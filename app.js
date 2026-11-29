@@ -2118,6 +2118,13 @@ function hsAnswerBtns(x, big) {
     const cls = a.js === 1 ? 'yes' : a.js === 2 ? 'no' : 'maybe';
     return `<button class="hs-b ${cls}${on ? ' on' : ''}" data-act="hsAnswer" data-k="${esc(x.key)}" data-js="${a.js}" ${busy || on ? 'disabled' : ''} title="${esc(a.name)}" aria-label="${esc(a.name)}">${a.js === 1 ? '✓' : a.js === 2 ? '✕' : '?'}${big ? `<span>${esc(a.name)}</span>` : ''}</button>`; }).join('')}</span>`;
 }
+// Hvem kommer? Deltager / Afbud / Måske / Mangler svar – navne som små brikker
+function hsPeople(x, open) {
+  const P = x.people || { yes: [], no: [], maybe: [], none: [] };
+  const grp = (k, label, list, extra) => list.length || extra ? `<div class="hs-pg ${k}"><div class="hs-pgh"><span class="hs-st ${k === 'none' ? 'none' : k}">${k === 'yes' ? '✓' : k === 'no' ? '✕' : k === 'maybe' ? '?' : '•'}</span>${label}<b>${list.length + (extra || 0)}</b></div><div class="hs-names">${list.map((n) => `<span>${esc(n)}</span>`).join('')}${extra ? `<span class="more">+${extra} flere</span>` : ''}</div></div>` : '';
+  const body = grp('yes', 'Deltager', P.yes) + grp('maybe', 'Måske', P.maybe) + grp('no', 'Afbud', P.no) + grp('none', 'Mangler svar', P.none, Math.max(0, x.noRsvp - P.none.length));
+  return body ? `<div class="hs-people${open ? ' open' : ''}">${body}</div>` : '';
+}
 function pageHoldsport() {
   if (!hasProxy()) return '<div class="empty">Holdsport kræver forbindelsen til jeres server.</div>';
   if (HS.state.connected === false) return '<div class="empty">Holdsport er ikke forbundet. Forbind under Indstillinger → Forbindelse.</div>';
@@ -2141,15 +2148,16 @@ function pageHoldsport() {
     <div class="hs-h-team"><i style="background:${esc(x.color || '#0EA5E9')}"></i>${esc(x.team)}${x.type && x.type !== x.name ? ' · ' + esc(x.type) : ''}</div>
     <div class="hs-h-facts">${x.meet ? `<div><small>Mødetid</small><b>${esc(x.meet)}</b></div>` : ''}${x.place ? `<div><small>Sted</small><b>${esc(x.place)}</b></div>` : ''}${x.meetPlace ? `<div><small>Mødested</small><b>${esc(x.meetPlace)}</b></div>` : ''}</div>
     <div class="hs-h-att"><div class="hs-h-bar"><i style="width:${pct.toFixed(0)}%"></i></div><span><b>${x.attending}</b> deltager${x.max ? ' af ' + x.max : ''}${x.noRsvp ? ` · ${x.noRsvp} mangler svar` : ''}${x.declined ? ` · ${x.declined} afbud` : ''}</span></div>
+    <div class="hs-h-people">${hsPeople(x, true)}</div>
     ${x.comment ? `<p class="hs-h-note">${esc(x.comment)}</p>` : ''}
     <div class="hs-h-ans"><span class="hs-h-st">${hsIcon(st)} ${esc(HS.STATUS[st] || '')}</span>${hsAnswerBtns(x, true)}</div>
   </section>`;
   const rest = all.slice(1);
   const days = new Map(); rest.forEach((y) => { const k = ymd(y.start); if (!days.has(k)) days.set(k, []); days.get(k).push(y); });
-  const row = (y) => { const s2 = hsStatus(y); return `<div class="hs-row ${HS_CLS[s2] || 'none'}${s2 === 0 && y.actions.length ? ' need' : ''}" style="--tc:${esc(y.color || '#0EA5E9')}">
+  const row = (y) => { const s2 = hsStatus(y); const open = ui.hsOpen === y.key; return `<div class="hs-row ${HS_CLS[s2] || 'none'}${s2 === 0 && y.actions.length ? ' need' : ''}${open ? ' open' : ''}" style="--tc:${esc(y.color || '#0EA5E9')}">
     <span class="hs-rt"><b>${hhmm(y.start)}</b>${y.meet ? `<small>møde ${esc(y.meet)}</small>` : ''}</span>
-    <span class="hs-rm"><b>${esc(y.name || y.type)}</b><small>${esc(y.team)}${y.place ? ' · ' + esc(y.place) : ''} · ${y.attending} deltager</small></span>
-    ${hsWho(y)}${hsAnswerBtns(y)}</div>`; };
+    <button class="hs-rm" data-act="hsOpen" data-k="${esc(y.key)}" aria-expanded="${open}"><b>${esc(y.name || y.type)}</b><small>${esc(y.team)}${y.place ? ' · ' + esc(y.place) : ''}</small><span class="hs-cnt"><i class="y">✓ ${y.attending}</i>${y.declined ? `<i class="n">✕ ${y.declined}</i>` : ''}${y.noRsvp ? `<i class="u">• ${y.noRsvp}</i>` : ''}<em>${open ? 'Skjul' : 'Hvem?'}</em></span></button>
+    ${hsWho(y)}${hsAnswerBtns(y)}${open ? `<div class="hs-rp">${hsPeople(y, true)}</div>` : ''}</div>`; };
   const list = rest.length ? [...days.values()].map((ys) => `<div class="hs-dgrp"><div class="hs-dh">${esc(hsDay(ys[0].start))}</div>${ys.map(row).join('')}</div>`).join('') : '<div class="empty">Ikke flere aktiviteter de næste 4 uger.</div>';
   return `<div class="hs-page">${chips}<div class="hs-main">${hero}<section class="card hs-side"><div class="sechead2"><b>Kommende</b><span class="small muted">${rest.length}</span></div><div class="hs-scroll">${list}</div></section></div>${HS.state.err ? `<div class="small err">${esc(HS.state.err)}</div>` : ''}</div>`;
 }
@@ -2947,6 +2955,7 @@ const act = {
     renderMain(false);
   },
   haClear: () => { ui.haDraft = settings.homeAddr ? settings.homeAddr.name : ''; settings.homeAddr = null; save(); renderMain(false); },
+  hsOpen: (b) => { ui.hsOpen = ui.hsOpen === b.dataset.k ? '' : b.dataset.k; renderMain(false); },
   hsWho: (b) => { ui.hsWho = b.dataset.k; renderMain(false); },
   hsAnswer: (b) => { const x = (HS.state.items || []).find((y) => y.key === b.dataset.k); if (!x) return; const p = HS.answer(x, +b.dataset.js); renderMain(false); p.then(() => { mergeHS(); renderMain(false); }).catch((e) => { HS.state.err = 'Svaret blev ikke sendt: ' + e.message; renderMain(false); }); },
   hsConnect: async () => { const u = ($('#hsUser') || {}).value || ''; const pw = ($('#hsPass') || {}).value || ''; if (!u || !pw) return;

@@ -2608,3 +2608,22 @@ body.navpinned .nav.open{box-shadow:none}
 @media (max-width:900px){.hs-main{grid-template-columns:1fr}.main:has(.hs-page){overflow-y:auto}.hs-scroll{overflow:visible}}
 .hs-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:8px 0}
 .hs-row{grid-template-columns:78px minmax(0,1fr) auto auto}.hs-rt small{white-space:nowrap}
+/* Holdsport: hvem kommer */
+.hs-people{display:flex;flex-direction:column;gap:8px}
+.hs-pgh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.hs-pgh .hs-st{width:18px;height:18px;font-size:10px}.hs-pgh b{color:var(--text)}
+.hs-names{display:flex;flex-wrap:wrap;gap:4px}
+.hs-names span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--bg);white-space:nowrap}
+.hs-pg.yes .hs-names span{background:color-mix(in srgb,#16A34A 14%,var(--card))}
+.hs-pg.no .hs-names span{background:color-mix(in srgb,#E5484D 12%,var(--card))}
+.hs-pg.maybe .hs-names span{background:color-mix(in srgb,#F59E0B 14%,var(--card))}
+.hs-names .more{background:none!important;color:var(--muted)}
+.hs-h-people{min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:0 1 auto;padding-right:2px}
+.hs-hero{min-height:0}
+.hs-rm{border:0;background:none;color:var(--text);font:inherit;text-align:left;padding:0;cursor:pointer}
+.hs-cnt{display:flex;gap:8px;align-items:center;font-size:11px;font-weight:800;margin-top:2px}
+.hs-cnt i{font-style:normal}.hs-cnt .y{color:#16A34A}.hs-cnt .n{color:#E5484D}.hs-cnt .u{color:#B45309}
+.hs-cnt em{font-style:normal;color:var(--accent);margin-left:2px}
+.hs-row.open{background:var(--bg)}
+.hs-rp{grid-column:1/-1;padding:4px 0 6px}
+.hs-pg.none .hs-names span:not(.more){background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}

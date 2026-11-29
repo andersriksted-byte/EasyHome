@@ -366,6 +366,11 @@ async function holdsport(req, env, ctx, path) {
               start: a.starttime || '', end: a.endtime || '', place: a.place || '', meet: a.pickup_time || '', meetPlace: a.pickup_place || '', status: a.status || 0,
               actions: payment ? [] : (a.actions || []).map((x) => ({ name: x.activities_user.name, js: x.activities_user.joined_status })), payment,
               attending: users.filter((u) => u.status_code === 1 || u.status_code === 4).length, declined: users.filter((u) => u.status_code === 2).length,
+              // Navne: hvem deltager, har meldt afbud, måske, og hvem mangler at svare (Holdsport viser kun de første 20 uden svar)
+              people: { yes: users.filter((u) => u.status_code === 1 || u.status_code === 4).map((u) => u.name || '').filter(Boolean).sort((p, q) => p.localeCompare(q, 'da')),
+                no: users.filter((u) => u.status_code === 2).map((u) => u.name || '').filter(Boolean).sort((p, q) => p.localeCompare(q, 'da')),
+                maybe: users.filter((u) => u.status_code === 3).map((u) => u.name || '').filter(Boolean).sort((p, q) => p.localeCompare(q, 'da')),
+                none: (a.no_rsvp || []).map((u) => u.name || '').filter(Boolean) },
               noRsvp: a.no_rsvp_count || 0, max: a.max_attendees && a.max_attendees !== 999 ? a.max_attendees : 0, comment: String(a.comment || '').slice(0, 400) });
           });
         }));

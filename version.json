@@ -1,5 +1,5 @@
 {
-  "version": "1.111.1",
+  "version": "1.111.2",
   "files": [
     "index.html",
     "app.js",
@@ -33,6 +33,15 @@
     "holdsport.js"
   ],
   "notes": [
+    {
+      "version": "1.111.2",
+      "date": "29. november 2026",
+      "title": "Hvem kommer?",
+      "items": [
+        "Holdsport viser nu navnene på dem, der deltager, har meldt afbud og mangler at svare",
+        "Tryk på en aktivitet i listen for at se, hvem der kommer"
+      ]
+    },
     {
       "version": "1.111.1",
       "date": "29. november 2026",
