@@ -1,5 +1,5 @@
 {
-  "version": "1.118.2",
+  "version": "1.118.3",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,14 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.118.3",
+      "date": "29. november 2026",
+      "title": "Fremskridt uden tests",
+      "items": [
+        "Tests er fjernet fra Fremskridt på Træning – kun dine målinger vises"
+      ]
+    },
     {
       "version": "1.118.2",
       "date": "29. november 2026",

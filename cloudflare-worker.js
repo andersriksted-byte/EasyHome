@@ -507,15 +507,14 @@ async function trainsoft(req, env, ctx, path) {
         filters: { centers: (P.filters || {}).centers || [], types: (P.filters || {}).event_types || [], trainers: (P.filters || {}).trainers || [], dates: (P.filters || {}).dates || [] }, filter: P.filter || {},
         cancellations: P.cancellations || 0, cancellationsNext: P.cancellations_next_month || 0, maxCancellations: P.max_cancellations || 0, flash: P.flash || {} });
     }
-    // Målinger og tests (fremskridt). Ændrer sig sjældent – gemmes 30 min i workerens cache (ikke KV).
+    // Målinger (fremskridt). Ændrer sig sjældent – gemmes 30 min i workerens cache (ikke KV).
     if (path === '/trainsoft/progress') {
-      const ck = new Request('https://cache.local/ts-progress/' + cred.site + '/' + encodeURIComponent(cred.email));
+      const ck = new Request('https://cache.local/ts-progress2/' + cred.site + '/' + encodeURIComponent(cred.email));
       if (!new URL(req.url).searchParams.get('force')) { const hit = await caches.default.match(ck); if (hit) return json(env, await hit.json()); }
-      const [M, T] = await Promise.all([tsPage(env, cred, '/measurements'), tsPage(env, cred, '/tests')]);
+      const M = await tsPage(env, cred, '/measurements');
       const ser = new Map(); const day = (d) => String(d || '').slice(0, 10);
       const add = (key, title, unit, group, d, v, lower) => { if (typeof v !== 'number' || !d) return; if (!ser.has(key)) ser.set(key, { key, title, unit: unit || '', group, lower, points: [] }); ser.get(key).points.push({ d, v: Math.round(v) / 100 }); };
       Object.entries((M.props || {}).measurements || {}).forEach(([grp, list]) => (list || []).forEach((m) => (m.fields || []).forEach((f) => { if (f.type === 'number' && f.key !== 'height') add('m:' + f.key, f.title, f.unit, /cm/i.test(grp) ? 'cm' : 'krop', day(m.date), f.value); })));
-      Object.entries((T.props || {}).tests || {}).forEach(([name, list]) => (list || []).forEach((t) => (t.fields || []).filter((f) => !f.is_context && typeof f.value === 'number').forEach((f, i, arr) => add('t:' + name + (arr.length > 1 ? ':' + f.key : ''), name + (arr.length > 1 ? ' – ' + f.title : ''), f.unit, 'test', day(t.date), f.value, f.improvement_direction === 'down' || f.improvement_direction === 'lower' ? true : f.improvement_direction ? false : null))));
       const out = { connected: true, series: [...ser.values()].map((x) => ({ ...x, points: x.points.sort((a, b) => (a.d < b.d ? -1 : 1)) })), at: Date.now() };
       ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=1800' } })));
       return json(env, out);

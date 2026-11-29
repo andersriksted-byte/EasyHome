@@ -2217,13 +2217,12 @@ function tpChart(x) {
 }
 function pageTsProgress(seg) {
   TS.loadProgress().then((ch) => { if (ch && ui.page === 'traening') softRender(); });
-  const all = TS.state.progress;
+  const all = TS.state.progress && TS.state.progress.filter((x) => x.group !== 'test');
   if (!all) return `<div class="tp-page"><aside class="card ts-left">${seg}<div class="empty">Henter dine målinger …</div></aside><section class="card"></section></div>`;
   if (!all.length) return `<div class="tp-page"><aside class="card ts-left">${seg}<div class="empty">${esc(TS.state.progressErr || 'Ingen målinger i TrainSoft endnu.')}</div></aside><section class="card"></section></div>`;
   const k0 = (x) => x.key.replace(/^m:/, '');
   const groups = [
     ['Krop', all.filter((x) => x.group === 'krop' && TP_MAIN.includes(k0(x))).sort((a, b) => TP_MAIN.indexOf(k0(a)) - TP_MAIN.indexOf(k0(b)))],
-    ['Tests', all.filter((x) => x.group === 'test')],
     ['Cm-mål', all.filter((x) => x.group === 'cm')],
     ['Fedt pr. kropsdel', all.filter((x) => x.group === 'krop' && !TP_MAIN.includes(k0(x)))],
   ].filter((g) => g[1].length);
