@@ -1,5 +1,5 @@
 {
-  "version": "1.125.2",
+  "version": "1.125.3",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,14 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.125.3",
+      "date": "29. november 2026",
+      "title": "Aula-beskeder til det rigtige barn",
+      "items": [
+        "Beskeder, som Aula sætter på begge børn, bliver nu knyttet til det barn, de reelt handler om – ud fra hvilke klasser modtagerne har børn i"
+      ]
+    },
     {
       "version": "1.125.2",
       "date": "29. november 2026",

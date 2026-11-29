@@ -579,7 +579,10 @@ async function aulaCall(env, method, opts = {}, retry = 0) {
 async function aulaInit(env) {
   AULA_MEM.cookies = {};
   const p = await aulaCall(env, 'profiles.getProfilesByLogin', { noRetry: true });
-  await aulaCall(env, 'profiles.getProfileContext&portalrole=guardian', { noRetry: true });
+  const pc = await aulaCall(env, 'profiles.getProfileContext&portalrole=guardian', { noRetry: true });
+  // Børnenes klasse (fx "8AM") – bruges til at finde ud af, hvilket barn en besked reelt handler om
+  AULA_MEM.kidClass = {}; (((pc || {}).institutionProfile || {}).relations || []).forEach((r) => { if (r.profileId) AULA_MEM.kidClass[r.profileId] = String(r.metadata || r.mainGroupName || ''); });
+  AULA_MEM.threadKids = AULA_MEM.threadKids || {};
   const prof = (p && p.profiles) || [];
   AULA_MEM.kids = prof.flatMap((x) => (x.children || []).map((c) => ({ id: c.id, pid: c.profileId, uid: c.userId, name: c.name, short: c.shortName || '', inst: (c.institutionProfile || {}).institutionName || '' })));
   AULA_MEM.me = prof.flatMap((x) => (x.institutionProfiles || []).map((i) => i.id));
@@ -667,6 +670,20 @@ async function aula(req, env, ctx, path) {
       const events = evs.filter((e) => { if (seen.has(e.id)) return false; seen.add(e.id); return true; }).map((e) => ({ id: e.id, type: e.type || '', title: e.title || '', start: e.startDateTime, end: e.endDateTime, allDay: !!e.allDay, place: ((e.primaryResource || {}).name) || e.primaryResourceText || '', kids: (e.belongsToProfiles || []).filter((x) => kidIds.includes(x)), inst: e.institutionName || '', creator: e.creatorName || '', response: e.responseRequired ? (e.responseStatus || 'waiting') : '',
         ...(e.type === 'lesson' && e.lesson ? { status: e.lesson.lessonStatus || '', teachers: (e.lesson.participants || []).map((p) => ({ n: p.teacherName || p.teacherInitials || '', i: p.teacherInitials || '', sub: p.participantRole === 'substituteTeacher' })) } : {}) }));
       let threads = []; try { const t = await aulaCall(env, 'messaging.getThreads&sortOn=date&orderDirection=desc&page=0'); threads = ((t && t.threads) || []).slice(0, 20).map((x) => { const lm = x.latestMessage || {}; const kp = (x.regardingChildren || []).map((c) => c.profileId); return { id: x.id, sub: x.subscriptionId || x.id, subject: x.subject || '', read: !!x.read, kidIds: AULA_MEM.kids.filter((k) => kp.includes(k.pid)).map((k) => k.id), at: lm.sendDateTime || x.latestMessageDateTime || '', from: ((lm.sender || {}).fullName) || '', text: aulaText((lm.text || {}).html || lm.text || '').slice(0, 400), kids: (x.regardingChildren || []).map((c) => c.displayName || c.name || '').filter(Boolean) }; }); } catch (e) { errs.push('beskeder: ' + e.message); }
+      // Aula sætter ofte begge børn på en besked, selv om den kun gælder den ene. Modtagerne står med deres børns klasser
+      // (fx "Benjamin 8AM, Tobias 5BM"): et barn regnes kun med, hvis mindst én modtager KUN har børn på barnets årgang.
+      const grade = (c) => { const m = /^(\d{1,2}|0)/.exec(String(c || '').trim()); return m ? m[1] : null; };
+      const classesOf = (meta) => (String(meta || '').match(/\b(\d{1,2}[A-ZÆØÅ]{1,3}|0[A-ZÆØÅ]{1,2})\b/g) || []);
+      await Promise.all(threads.filter((t) => t.kidIds.length > 1).slice(0, 20).map(async (t) => {
+        if (AULA_MEM.threadKids[t.id]) { t.kidIds = AULA_MEM.threadKids[t.id]; return; }
+        try {
+          const d = await aulaCall(env, 'messaging.getMessagesForThread&threadId=' + t.id + '&page=0');
+          const kids = AULA_MEM.kids.filter((k) => t.kidIds.includes(k.id)); const firsts = kids.map((k) => String(k.name).split(' ')[0].toLowerCase());
+          const recs = (d.recipients || []).map((r) => String(r.metadata || '')).filter((m) => !firsts.every((f) => m.toLowerCase().includes(f))); // ikke jer selv
+          const keep = kids.filter((k) => { const g = grade(AULA_MEM.kidClass[k.pid]); if (!g) return true; return recs.some((m) => { const cs = classesOf(m); return cs.length && cs.every((c) => grade(c) === g); }); }).map((k) => k.id);
+          if (keep.length) { t.kidIds = keep; AULA_MEM.threadKids[t.id] = keep; }
+        } catch (e) { /* behold Aulas egen angivelse */ }
+      }));
       let posts = []; try { const p = await aulaCall(env, 'posts.getAllPosts&parent=profile&index=0&limit=10&' + ids.map((i) => 'institutionProfileIds[]=' + i).join('&')); posts = ((p && p.posts) || []).map((x) => ({ id: x.id, title: x.title || '', at: x.publishAt || x.timestamp || '', from: ((x.ownerProfile || {}).fullName) || '', text: aulaText((x.content || {}).html || '').slice(0, 600), important: !!x.isImportant })); } catch (e) { errs.push('opslag: ' + e.message); }
       const out = { connected: true, kids: AULA_MEM.kids, events, threads, posts, errors: errs, at: Date.now() };
       ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=300' } })));
