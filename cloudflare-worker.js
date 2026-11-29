@@ -495,7 +495,7 @@ async function trainsoft(req, env, ctx, path) {
       const j = await tsPage(env, cred, '/booking/bctrain?' + p.toString());
       const P = j.props;
       return json(env, { connected: true, site: cred.site, events: ((P.events || {}).events || []).map((e) => tsEvent(e, base)), pagination: (P.events || {}).pagination || {},
-        filters: { centers: (P.filters || {}).centers || [], types: (P.filters || {}).event_types || [], dates: (P.filters || {}).dates || [] }, filter: P.filter || {},
+        filters: { centers: (P.filters || {}).centers || [], types: (P.filters || {}).event_types || [], trainers: (P.filters || {}).trainers || [], dates: (P.filters || {}).dates || [] }, filter: P.filter || {},
         cancellations: P.cancellations || 0, cancellationsNext: P.cancellations_next_month || 0, maxCancellations: P.max_cancellations || 0, flash: P.flash || {} });
     }
     if ((path === '/trainsoft/book' || path === '/trainsoft/cancel') && req.method === 'POST') {

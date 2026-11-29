@@ -2188,9 +2188,15 @@ function pageTraening() {
   const date = ui.tsDate && dates.includes(ui.tsDate) ? ui.tsDate : dates[0] || isoDay(new Date());
   const centers = ((TS.state.filters && TS.state.filters.centers) || []).filter((c) => c.value !== null);
   const center = ui.tsCenter !== undefined ? ui.tsCenter : (settings.trainsoft || {}).center || '';
-  const free = !!ui.tsFree;
-  TS.loadDay(date, center, free).then((ch) => { if (ch && ui.page === 'traening') softRender(); });
-  const D2 = TS.state.days[TS.dayKey(date, center, free)];
+  const free = !!ui.tsFree; const type = ui.tsType || ''; const trainer = ui.tsTrainer || '';
+  const F = { center, free, type, trainer };
+  TS.loadDay(date, F).then((ch) => { if (ch && ui.page === 'traening') softRender(); });
+  const D2 = TS.state.days[TS.dayKey(date, F)];
+  const types = ((TS.state.filters && TS.state.filters.types) || []).filter((x) => x.value !== null);
+  const trainers = ((TS.state.filters && TS.state.filters.trainers) || []).filter((x) => x.value !== null);
+  // Abonnement: bookinger brugt i den valgte dags måned
+  const q = tsQuota(); const used = tsUsed(new Date(date + 'T12:00')); const leftQ = Math.max(0, q - used);
+  const quota = `<div class="ts-qtop${leftQ === 0 ? ' over' : leftQ <= 2 ? ' low' : ''}"><b>${used}</b> af ${q} booket i ${esc(MONTHS[new Date(date + 'T12:00').getMonth()])} · <b>${leftQ}</b> ${leftQ === 1 ? 'tilbage' : 'tilbage'}${leftQ === 0 ? ' – næste koster ekstra' : ''}</div>`;
   const evs = D2 ? D2.events.filter((x) => !x.end || x.end > new Date()).sort((a, b) => a.start - b.start) : null;
   // Del dagen i morgen / formiddag / eftermiddag / aften
   const parts0 = [['Morgen', 0, 12], ['Middag', 12, 17], ['Aften', 17, 24]];
@@ -2208,8 +2214,11 @@ function pageTraening() {
       ${canc}
     </aside>
     <section class="card ts-right">
-      <div class="ts-rh"><b>${esc(cap(DAYS_LONG[dt.getDay()]))} ${dt.getDate()}. ${esc(MONTHS[dt.getMonth()])}</b>
-        <div class="tr-chips">${centers.length > 1 ? [{ value: '', label: 'Alle centre' }].concat(centers).map((c) => `<button class="chip${String(center) === String(c.value ?? '') ? ' accent' : ''}" data-act="tsCenter" data-v="${esc(c.value ?? '')}">${esc(c.label)}</button>`).join('') : ''}<button class="chip${free ? ' accent' : ''}" data-act="tsFree">Kun ledige</button></div></div>
+      <div class="ts-rh"><b>${esc(cap(DAYS_LONG[dt.getDay()]))} ${dt.getDate()}. ${esc(MONTHS[dt.getMonth()])}</b>${quota}</div>
+      <div class="ts-filters">${centers.length > 1 ? [{ value: '', label: 'Alle centre' }].concat(centers).map((c) => `<button class="chip${String(center) === String(c.value ?? '') ? ' accent' : ''}" data-act="tsCenter" data-v="${esc(c.value ?? '')}">${esc(c.label)}</button>`).join('') : ''}<button class="chip${free ? ' accent' : ''}" data-act="tsFree">Kun ledige</button>
+        <select class="ts-sel2${type ? ' on' : ''}" data-tsf="type" aria-label="Holdtype"><option value="">Alle holdtyper</option>${types.map((x) => `<option value="${x.value}"${String(type) === String(x.value) ? ' selected' : ''}>${esc(tsShort(x.label))}</option>`).join('')}</select>
+        <select class="ts-sel2${trainer ? ' on' : ''}" data-tsf="trainer" aria-label="Træner"><option value="">Alle trænere</option>${trainers.map((x) => `<option value="${x.value}"${String(trainer) === String(x.value) ? ' selected' : ''}>${esc(x.label.replace(/\s+/g, ' '))}</option>`).join('')}</select>
+        ${type || trainer ? '<button class="linkbtn" data-act="tsClear">Nulstil</button>' : ''}</div>
       <div class="seg ts-parts">${[['', 'Hele dagen'], ['Morgen', 'Morgen <small>før 12</small>'], ['Middag', 'Middag <small>12–17</small>'], ['Aften', 'Aften <small>efter 17</small>']].map(([v, l]) => `<button class="${part === v ? 'on' : ''}" data-act="tsPart" data-v="${v}">${l}</button>`).join('')}</div>
       <div class="ts-list">${body}${D2 && D2.err ? `<div class="small err">${esc(D2.err)}</div>` : ''}${ui.tsMsg ? `<div class="small ${ui.tsMsg.err ? 'err' : 'muted'}">${esc(ui.tsMsg.text)}</div>` : ''}</div>
     </section>
@@ -2279,7 +2288,7 @@ function tsAct(b, kind) {
   const p = kind === 'book' ? TS.book(ev) : TS.cancel(ev); renderMain(false);
   p.then((r) => { ui.tsMsg = { err: false, text: (r && r.message) || (kind === 'book' ? 'Booket ✓' : 'Afmeldt ✓') }; })
     .catch((e) => { ui.tsMsg = { err: true, text: e.message }; })
-    .finally(() => { TS.refreshAll(); loadTS(true); const dk = Object.keys(TS.state.days); dk.forEach((k) => { const [d, c, f] = k.split('|'); TS.loadDay(d, c, f === '1', true).then(() => softRender()); }); setTimeout(() => { ui.tsMsg = null; softRender(); }, 6000); });
+    .finally(() => { tsSync(); setTimeout(() => { ui.tsMsg = null; softRender(); }, 6000); }); // hent alt igen: mine hold, pladser og priser (fx bliver næste booking gratis igen efter en afmelding)
 }
 function hsAnswerBtns(x, big) {
   const st = hsStatus(x); const busy = HS.state.pending[x.key] !== undefined;
@@ -2909,7 +2918,7 @@ function mergeTS() {
   const ev = TS.state.mine.filter((x) => x.start).map((x) => ({ title: (x.onWait ? '⏳ ' : '🏋️ ') + x.title.replace(/^Small Group - /, ''), start: x.start, end: x.end || new Date(x.start.getTime() + 50 * 60000), allDay: false, location: [x.center, x.room].filter(Boolean).join(' · '), notes: x.trainer ? 'Træner: ' + x.trainer : '', cal: 'ts', color: (m && m.color) || '#EF4444', who: m ? m.name : '', ts: true, hsMember: m ? m.id : '' }));
   D.cal = { ...D.cal, events: other.concat(ev).sort((a, b) => a.start - b.start) };
 }
-function tsSync() { TS.refreshAll(); loadTS(true); Object.keys(TS.state.days).forEach((k) => { const [d, c, f] = k.split('|'); TS.loadDay(d, c, f === '1', true).then((ch) => { if (ch && ui.page === 'traening') softRender(); }); }); }
+function tsSync() { TS.refreshAll(); loadTS(true); Object.keys(TS.state.days).forEach((k) => { const [d, c, fr, ty, tr] = JSON.parse(k); TS.loadDay(d, { center: c, free: !!fr, type: ty, trainer: tr }, true).then((ch) => { if (ch && ui.page === 'traening') softRender(); }); }); }
 function loadTS(force = false) {
   if (!svcUsed('traening') || !hasProxy()) return;
   TS.loadMine(force).then((ch) => { if (!ch) return; mergeTS(); if (['traening', 'forside', 'kalender'].includes(ui.page)) softRender(); });
@@ -3168,6 +3177,7 @@ const act = {
   tsDate: (b) => { ui.tsDate = b.dataset.v; renderMain(false); },
   tsCenter: (b) => { ui.tsCenter = b.dataset.v; renderMain(false); },
   tsPart: (b) => { ui.tsPart = b.dataset.v; renderMain(false); },
+  tsClear: () => { ui.tsType = ''; ui.tsTrainer = ''; renderMain(false); },
   tsFree: () => { ui.tsFree = !ui.tsFree; renderMain(false); },
   tsOpen: (b) => { ui.tsOpen = ui.tsOpen === +b.dataset.id ? 0 : +b.dataset.id; renderMain(false); },
   tsBook: (b) => tsAct(b, 'book'),
@@ -3305,6 +3315,7 @@ document.addEventListener('change', (e) => {
     L.uploadImage(t.files[0]).then((r) => { ui.bgMsg = { err: false, text: r.shared ? 'Billedet er gemt og deles med jeres andre skærme ✓' : 'Billedet er gemt på denne skærm.' }; renderMain(); })
       .catch((e) => { ui.bgMsg = { err: true, text: e.message }; renderMain(); });
   }
+  else if (t.dataset.tsf !== undefined) { if (t.dataset.tsf === 'type') ui.tsType = t.value; else ui.tsTrainer = t.value; renderMain(false); }
   else if (t.dataset.tsset !== undefined) { settings.trainsoft = { ...(settings.trainsoft || {}), [t.dataset.tsset]: t.value }; save(); mergeTS(); renderMain(false); }
   else if (t.dataset.hsmap !== undefined) { const hs = settings.holdsport || {}; settings.holdsport = { ...hs, map: { ...(hs.map || {}), [t.dataset.hsmap]: t.value } }; save(); mergeHS(); renderMain(false); }
   else if (t.dataset.favname !== undefined) { settings.sonos.favName = { ...(settings.sonos.favName || {}), [t.dataset.favname]: t.checked }; save(); renderMain(); }

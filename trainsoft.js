@@ -31,16 +31,17 @@ export async function loadMine(force = false) {
     return true;
   } catch (e) { state.err = e.message; state.mineAt = Date.now() - 2 * 60000; if (!state.mine) state.mine = []; return true; } finally { state.busy.mine = false; }
 }
-// Holdplanen for én dag (og evt. ét center/holdtype). Gemmes 3 minutter.
-export const dayKey = (date, center, onlyFree) => `${date}|${center || ''}|${onlyFree ? 1 : 0}`;
-export async function loadDay(date, center, onlyFree, force = false) {
-  const k = dayKey(date, center, onlyFree); const d = state.days[k];
+// Holdplanen for én dag med filtre { center, free, type, trainer }. Gemmes 3 minutter.
+export const dayKey = (date, f = {}) => JSON.stringify([date, f.center || '', f.free ? 1 : 0, f.type || '', f.trainer || '']);
+export async function loadDay(date, f = {}, force = false) {
+  const k = dayKey(date, f); const d = state.days[k];
   if (!hasProxy() || state.busy[k]) return false;
   if (!force && d && Date.now() - d.at < 3 * 60000) return false;
   state.busy[k] = true;
   try {
     const out = []; let page = 1;
-    for (;;) { const j = await call(`list?events=${onlyFree ? 'no_waiting_list' : 'all'}&date=${date}${center ? '&center=' + center : ''}&page=${page}`); take(j); out.push(...(j.events || []).map(conv)); if (!j.pagination || !j.pagination.showNextPage || page >= 4) break; page++; }
+    const q = `events=${f.free ? 'no_waiting_list' : 'all'}&date=${date}${f.center ? '&center=' + f.center : ''}${f.type ? '&type=' + f.type : ''}${f.trainer ? '&trainer=' + f.trainer : ''}`;
+    for (;;) { const j = await call(`list?${q}&page=${page}`); take(j); out.push(...(j.events || []).map(conv)); if (!j.pagination || !j.pagination.showNextPage || page >= 4) break; page++; }
     state.days[k] = { at: Date.now(), events: out, err: '' };
     return true;
   } catch (e) { state.days[k] = { at: Date.now() - 2 * 60000, events: (d && d.events) || [], err: e.message }; return true; } finally { state.busy[k] = false; }

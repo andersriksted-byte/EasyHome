@@ -1,5 +1,5 @@
 {
-  "version": "1.115.2",
+  "version": "1.116.0",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,16 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.116.0",
+      "date": "29. november 2026",
+      "title": "Træning: status og flere filtre",
+      "items": [
+        "Øverst står, hvor mange hold du har booket i måneden, og hvor mange du har tilbage i abonnementet",
+        "Filtrér holdene på holdtype og træner",
+        "Når du afmelder et hold, opdateres priser og pladser med det samme – så kan næste booking igen være gratis"
+      ]
+    },
     {
       "version": "1.115.2",
       "date": "29. november 2026",
