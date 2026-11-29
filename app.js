@@ -2253,7 +2253,7 @@ function pageTraening() {
   const dates = ((TS.state.filters && TS.state.filters.dates) || []).map((d) => d.value).filter((v) => v && v <= horizon);
   const date = ui.tsDate && dates.includes(ui.tsDate) ? ui.tsDate : dates[0] || isoDay(new Date());
   const centers = ((TS.state.filters && TS.state.filters.centers) || []).filter((c) => c.value !== null);
-  const center = ui.tsCenter !== undefined ? ui.tsCenter : (settings.trainsoft || {}).center || '';
+  const center = (settings.trainsoft || {}).center || '';
   const free = !!ui.tsFree; const type = ui.tsType || ''; const trainer = ui.tsTrainer || '';
   const F = { center, free, type, trainer };
   // Med træner eller holdtype valgt: vis alle kommende hold på tværs af dage (kan skiftes til én dag)
@@ -2270,7 +2270,7 @@ function pageTraening() {
   const hits = span && evs ? [...new Set(evs.map((x) => isoDay(x.start)))] : null;
   // Del dagen i morgen / formiddag / eftermiddag / aften
   const parts0 = [['Morgen', 0, 12], ['Middag', 12, 17], ['Aften', 17, 24]];
-  const part = ui.tsPart || ''; const parts = part ? parts0.filter((p) => p[0] === part) : parts0;
+  const part = (settings.trainsoft || {}).part || ''; const parts = part ? parts0.filter((p) => p[0] === part) : parts0;
   const inPart = (x) => parts.some(([, a, b]) => x.start.getHours() >= a && x.start.getHours() < b);
   const body = evs === null ? '<div class="empty">Henter holdplanen …</div>' : !evs.length ? `<div class="empty">Ingen hold ${span ? 'i perioden' : 'denne dag'}.</div>`
     : span ? (() => { const xs = evs.filter(inPart); if (!xs.length) return `<div class="empty">Ingen hold ${part.toLowerCase()} i perioden.</div>`; const g = new Map(); xs.forEach((x) => { const k = isoDay(x.start); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }); return [...g].map(([k, ys]) => { const d = new Date(k + 'T12:00'); return `<div class="ts-part"><div class="hs-dh">${esc(tsDayLbl(d))}${tsDayLbl(d).includes('/') ? '' : ` · ${d.getDate()}/${d.getMonth() + 1}`}</div>${ys.map(tsRow).join('')}</div>`; }).join(''); })()
@@ -3247,8 +3247,8 @@ const act = {
   hsView: (b) => { ui.hsView = b.dataset.v; if (b.dataset.v === 'msg') { ui.hsSeenShown = HS.seenAt(); HS.markSeen(); } renderMain(false); },
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
   tsDate: (b) => { ui.tsDate = b.dataset.v; if (ui.tsType || ui.tsTrainer) ui.tsSpan = 'day'; renderMain(false); },
-  tsCenter: (b) => { ui.tsCenter = b.dataset.v; renderMain(false); },
-  tsPart: (b) => { ui.tsPart = b.dataset.v; renderMain(false); },
+  tsCenter: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), center: b.dataset.v }; save(); renderMain(false); },
+  tsPart: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), part: b.dataset.v }; save(); renderMain(false); },
   tsClear: () => { ui.tsType = ''; ui.tsTrainer = ''; ui.tsSpan = ''; renderMain(false); },
   tsSpan: (el) => { ui.tsSpan = el.dataset.v === 'day' ? 'day' : ''; renderMain(false); },
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
