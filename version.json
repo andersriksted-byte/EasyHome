@@ -1,5 +1,5 @@
 {
-  "version": "1.119.5",
+  "version": "1.119.6",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,14 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.119.6",
+      "date": "29. november 2026",
+      "title": "Tidligere træninger i kalenderen",
+      "items": [
+        "Dine tidligere hold fra centret står nu i kalenderen med ✓, så du kan bladre tilbage og se, hvornår du har trænet"
+      ]
+    },
     {
       "version": "1.119.5",
       "date": "29. november 2026",

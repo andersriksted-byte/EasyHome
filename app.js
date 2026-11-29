@@ -3113,12 +3113,16 @@ function mergeTS() {
   if (!svcUsed('traening') || (settings.trainsoft || {}).inCal === false || !TS.state.mine) { D.cal = { ...D.cal, events: other }; return; }
   const m = memberOf((settings.trainsoft || {}).member);
   const ev = TS.state.mine.filter((x) => x.start).map((x) => ({ title: (x.onWait ? '⏳ ' : '🏋️ ') + x.title.replace(/^Small Group - /, ''), start: x.start, end: x.end || new Date(x.start.getTime() + 50 * 60000), allDay: false, location: [x.center, x.room].filter(Boolean).join(' · '), notes: x.trainer ? 'Træner: ' + x.trainer : '', cal: 'ts', color: (m && m.color) || '#EF4444', who: m ? m.name : '', ts: true, hsMember: m ? m.id : '' }));
-  D.cal = { ...D.cal, events: other.concat(ev).sort((a, b) => a.start - b.start) };
+  // Tidligere hold (historik) – så man kan gå tilbage i kalenderen og se sine træninger
+  const ids = new Set(TS.state.mine.map((x) => x.id));
+  const past = (TS.state.history || []).filter((x) => x.start && !x.wait && !ids.has(x.id) && x.start < new Date()).map((x) => ({ title: '✓ ' + tsShort(x.title), start: x.start, end: x.end || new Date(x.start.getTime() + 50 * 60000), allDay: false, location: x.center || '', notes: x.trainer ? 'Træner: ' + x.trainer : '', cal: 'ts', color: (m && m.color) || '#EF4444', who: m ? m.name : '', ts: true, hsMember: m ? m.id : '' }));
+  D.cal = { ...D.cal, events: other.concat(ev, past).sort((a, b) => a.start - b.start) };
 }
 function tsSync() { TS.refreshAll(); loadTS(true); Object.keys(TS.state.days).forEach((k) => { const [d, c, fr, ty, tr] = JSON.parse(k); TS.loadDay(d, { center: c, free: !!fr, type: ty, trainer: tr }, true).then((ch) => { if (ch && ui.page === 'traening') softRender(); }); }); }
 function loadTS(force = false) {
   if (!svcUsed('traening') || !hasProxy()) return;
   TS.loadMine(force).then((ch) => { if (!ch) return; mergeTS(); if (['traening', 'forside', 'kalender'].includes(ui.page)) softRender(); });
+  if ((settings.trainsoft || {}).inCal !== false) TS.loadHistory().then((ch) => { if (!ch) return; mergeTS(); if (ui.page === 'kalender') softRender(); });
 }
 function loadHS(force = false) {
   if (!svcUsed('holdsport') || !hasProxy()) return;
