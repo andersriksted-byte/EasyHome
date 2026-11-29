@@ -3205,3 +3205,22 @@ details.fam-act summary::-webkit-details-marker{display:none}
 .au-rd-h{flex-direction:row!important;align-items:flex-start;justify-content:space-between;gap:10px}
 .au-rd-h>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .au-rdb{flex:none;white-space:nowrap}
+/* Aula: skjul noter og fravær */
+.au-wkrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;flex:none}
+.ao-notes{margin-left:auto;font-size:12px;padding:4px 10px}
+.ab-two{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.ab-form{overflow-y:auto;gap:12px}
+.ab-why{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ab-w{border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);font:inherit;font-weight:800;font-size:14px;padding:12px 6px;cursor:pointer}
+.ab-w.on{border-color:#F59E0B;background:color-mix(in srgb,#F59E0B 14%,var(--bg))}
+.ab-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.ab-dates input{width:100%}
+.ab-rec{display:flex;flex-wrap:wrap;gap:8px}
+.ab-r{display:flex;flex-direction:column;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer;position:relative;min-width:150px}
+.ab-r input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.ab-r.on{border-color:#6366F1;background:color-mix(in srgb,#6366F1 10%,var(--bg))}
+.ab-r b{font-size:14px}.ab-r small{font-size:11px;font-weight:700;color:var(--muted)}
+.ab-msg textarea{width:100%;min-height:120px;resize:vertical;font:inherit;line-height:1.45;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text)}
+.ab-send{display:flex;align-items:center;gap:12px;justify-content:flex-end;flex-wrap:wrap}
+.ab-ok{font-weight:800;color:#16A34A}
+@media (max-width:900px){.ab-why{grid-template-columns:repeat(2,minmax(0,1fr))}}

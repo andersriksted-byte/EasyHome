@@ -634,6 +634,21 @@ async function aula(req, env, ctx, path) {
       return json(env, { ok: true });
     } catch (e) { return json(env, { error: e.message }, 502); }
   }
+  // Meld fravær: en ny Aula-besked fra forælderen til de valgte lærere (samme kald som Aulas egen side)
+  if (path === '/aula/absence' && req.method === 'POST') {
+    try {
+      if (!AULA_MEM.ready) await aulaInit(env);
+      const b = await req.json().catch(() => ({}));
+      const to = (b.recipients || []).map((x) => +x).filter(Boolean).slice(0, 10);
+      const subject = String(b.subject || '').trim().slice(0, 200); const text = String(b.text || '').trim().slice(0, 4000);
+      if (!to.length || !subject || !text) return json(env, { error: 'Vælg modtager og skriv emne og besked' }, 400);
+      const me = AULA_MEM.me[0]; if (!me) return json(env, { error: 'Din Aula-profil blev ikke fundet' }, 400);
+      const html = text.split('\n').map((l) => l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).join('<br />');
+      await aulaCall(env, 'messaging.startNewThread', { body: { subject, recipients: to.map((id) => ({ id, mailBoxOwnerType: 'institutionProfile' })), bccRecipients: [], sensitive: false, creator: { id: me, mailBoxOwnerType: 'institutionProfile' }, message: { text: html, attachmentIds: [] }, forwardInfo: null } });
+      ctx.waitUntil(caches.default.delete(new Request('https://cache.local/aula-data')));
+      return json(env, { ok: true });
+    } catch (e) { return json(env, { error: e.message }, 502); }
+  }
   // Markér som læst eller ulæst (samme kald som Aulas egen side)
   if (path === '/aula/status' && req.method === 'POST') {
     try {
@@ -678,7 +693,7 @@ async function aula(req, env, ctx, path) {
         try { const d = await aulaCall(env, 'calendar.getEventsByProfileIdsAndResourceIds', { body: { instProfileIds: ids, resourceIds: [], start: day(a), end: day(z) } }); (d || []).forEach((e) => evs.push(e)); } catch (e) { errs.push('kalender: ' + e.message); break; } }
       const seen = new Set();
       const events = evs.filter((e) => { if (seen.has(e.id)) return false; seen.add(e.id); return true; }).map((e) => ({ id: e.id, type: e.type || '', title: e.title || '', start: e.startDateTime, end: e.endDateTime, allDay: !!e.allDay, place: ((e.primaryResource || {}).name) || e.primaryResourceText || '', kids: (e.belongsToProfiles || []).filter((x) => kidIds.includes(x)), inst: e.institutionName || '', creator: e.creatorName || '', response: e.responseRequired ? (e.responseStatus || 'waiting') : '',
-        ...(e.type === 'lesson' && e.lesson ? { status: e.lesson.lessonStatus || '', teachers: (e.lesson.participants || []).map((p) => ({ n: p.teacherName || p.teacherInitials || '', i: p.teacherInitials || '', sub: p.participantRole === 'substituteTeacher' })) } : {}) }));
+        ...(e.type === 'lesson' && e.lesson ? { status: e.lesson.lessonStatus || '', teachers: (e.lesson.participants || []).map((p) => ({ id: p.teacherId || null, n: p.teacherName || p.teacherInitials || '', i: p.teacherInitials || '', sub: p.participantRole === 'substituteTeacher' })) } : {}) }));
       let threads = []; try { const t = await aulaCall(env, 'messaging.getThreads&sortOn=date&orderDirection=desc&page=0'); threads = ((t && t.threads) || []).slice(0, 20).map((x) => { const lm = x.latestMessage || {}; const kp = (x.regardingChildren || []).map((c) => c.profileId); return { id: x.id, sub: x.subscriptionId || x.id, subject: x.subject || '', read: !!x.read, kidIds: AULA_MEM.kids.filter((k) => kp.includes(k.pid)).map((k) => k.id), at: lm.sendDateTime || x.latestMessageDateTime || '', from: ((lm.sender || {}).fullName) || '', text: aulaText((lm.text || {}).html || lm.text || '').slice(0, 400), kids: (x.regardingChildren || []).map((c) => c.displayName || c.name || '').filter(Boolean) }; }); } catch (e) { errs.push('beskeder: ' + e.message); }
       // Aula sætter ofte begge børn på en besked, selv om den kun gælder den ene. Modtagerne står med deres børns klasser
       // (fx "Benjamin 8AM, Tobias 5BM"): et barn regnes kun med, hvis mindst én modtager KUN har børn på barnets årgang.

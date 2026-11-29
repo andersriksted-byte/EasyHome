@@ -1,5 +1,5 @@
 {
-  "version": "1.126.2",
+  "version": "1.127.0",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,16 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.127.0",
+      "date": "29. november 2026",
+      "title": "Aula: fravær og noter",
+      "items": [
+        "Ny fane Fravær på Aula-siden: meld syg, fri eller læge – beskeden sendes som Aula-besked til barnets lærere",
+        "Se tidligere fraværsbeskeder samme sted",
+        "\"Skjul noter\" under Lektier og i Overblik viser kun lektier og opgaver"
+      ]
+    },
     {
       "version": "1.126.2",
       "date": "29. november 2026",

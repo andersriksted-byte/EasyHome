@@ -59,3 +59,5 @@ export async function loadHomework(week, force = false) {
 
 // Markér en tråd som læst eller ulæst i Aula (vises med det samme)
 export async function setRead(t, read) { const was = t.read; t.read = read; try { await call('status', { sub: t.sub, read }); return true; } catch (e) { t.read = was; throw e; } }
+// Meld fravær (ny Aula-besked til lærerne)
+export async function sendAbsence(recipients, subject, text) { await call('absence', { recipients, subject, text }); state.at = 0; }
