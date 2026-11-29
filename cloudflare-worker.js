@@ -106,8 +106,8 @@ async function authEpoch(env) {
   epochCache = { v, at: Date.now() };
   return v;
 }
-async function makeToken(env, device) {
-  const payload = b64u(enc.encode(JSON.stringify({ e: await authEpoch(env), t: Date.now(), d: String(device || '').slice(0, 40) })));
+async function makeToken(env, device, who = {}) {
+  const payload = b64u(enc.encode(JSON.stringify({ e: await authEpoch(env), t: Date.now(), d: String(device || '').slice(0, 40), ...who })));
   return 't1.' + payload + '.' + (await hmac(env, payload));
 }
 async function authOk(req, env) {
@@ -116,15 +116,59 @@ async function authOk(req, env) {
   const m = /^t1\.([A-Za-z0-9_-]+)\.([0-9a-f]{64})$/.exec(k);
   if (!m || !env.DASH_KEY) return false;
   if ((await hmac(env, m[1])) !== m[2]) return false;
-  try {
-    const p = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')));
-    return String(p.e) === String(await authEpoch(env));
-  } catch (e) { return false; }
+  let p; try { p = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return false; }
+  // Kan lageret ikke læses lige nu (fx dagens kvote er brugt), godtages et korrekt underskrevet bevis – så skærme ikke logges ud ved en fejl
+  let ep; try { ep = await authEpoch(env); } catch (e) { return true; }
+  return String(p.e) === String(ep);
+}
+// Hvem står på beviset? (bruger-id og rolle for personlige logins; tomt for fælles skærme)
+function tokenWho(req) {
+  const m = /^t1\.([A-Za-z0-9_-]+)\./.exec(req.headers.get('X-Dash-Key') || ''); if (!m) return {};
+  try { const p = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); return { u: p.u || '', r: p.r || '', p: p.p || '' }; } catch (e) { return {}; }
+}
+/* ---------- Login med Firebase (samme konti og familie som Madro) ---------- */
+const FB_PROJECT = 'madro-d166f';
+let FB_KEYS = { keys: null, at: 0 };
+const b64uDec = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+async function fbVerify(idToken) {
+  const [h, pl, sig] = String(idToken || '').split('.'); if (!sig) throw new Error('Ugyldigt login');
+  const head = JSON.parse(new TextDecoder().decode(b64uDec(h))); const p = JSON.parse(new TextDecoder().decode(b64uDec(pl)));
+  if (head.alg !== 'RS256') throw new Error('Ugyldigt login');
+  if (!FB_KEYS.keys || Date.now() - FB_KEYS.at > 3600000) { const r = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'); FB_KEYS = { keys: (await r.json()).keys || [], at: Date.now() }; }
+  const jwk = FB_KEYS.keys.find((k) => k.kid === head.kid); if (!jwk) throw new Error('Login-nøglen er ukendt – prøv igen');
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64uDec(sig), new TextEncoder().encode(h + '.' + pl));
+  const now = Date.now() / 1000;
+  if (!ok || p.aud !== FB_PROJECT || p.iss !== 'https://securetoken.google.com/' + FB_PROJECT || !p.sub || p.exp < now || p.iat > now + 300) throw new Error('Login kunne ikke bekræftes');
+  return p;
+}
+async function fbDoc(idToken, path) {
+  const r = await fetch('https://firestore.googleapis.com/v1/projects/' + FB_PROJECT + '/databases/(default)/documents/' + path, { headers: { Authorization: 'Bearer ' + idToken } });
+  if (r.status === 404) return null; if (!r.ok) throw new Error('Familien kunne ikke læses (' + r.status + ')');
+  return (await r.json()).fields || {};
 }
 async function auth(req, env, path) {
   if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
-  if (path === '/auth/info') return json(env, { configured: !!(await env.DASH_KV.get('auth_family')) });
+  if (path === '/auth/info') return json(env, { configured: !!(await env.DASH_KV.get('auth_family')), firebase: !!(await env.DASH_KV.get('auth_fb_fid')) });
+  if (path === '/auth/fb' && req.method === 'POST') {
+    const body = await req.json().catch(() => ({}));
+    try {
+      const p = await fbVerify(body.idToken); const uid = p.sub;
+      const u = await fbDoc(body.idToken, 'users/' + uid); const fid = u && u.familyId && u.familyId.stringValue;
+      if (!fid) return json(env, { error: 'nofamily' }, 403);
+      const fam = await fbDoc(body.idToken, 'families/' + fid);
+      const mem = (((((fam || {}).members || {}).mapValue || {}).fields || {})[uid] || {}).mapValue;
+      if (!mem) return json(env, { error: 'Du er ikke med i familien.' }, 403);
+      const role = ((mem.fields || {}).role || {}).stringValue || 'member'; const pid = ((mem.fields || {}).personId || {}).stringValue || '';
+      const bound = await env.DASH_KV.get('auth_fb_fid');
+      if (!bound) { if (role !== 'admin') return json(env, { error: 'Familiens administrator skal logge ind først.' }, 403); await env.DASH_KV.put('auth_fb_fid', fid); }
+      else if (bound !== fid) return json(env, { error: 'Din konto hører til en anden familie.' }, 403);
+      const name = ((fam.name || {}).stringValue) || '';
+      return json(env, { token: await makeToken(env, body.device, { u: uid, r: role, p: pid }), family: name, fid, role, personId: pid });
+    } catch (e) { return json(env, { error: e.message }, 401); }
+  }
   if (path === '/auth/login' && req.method === 'POST') {
+    if (await env.DASH_KV.get('auth_fb_fid')) return json(env, { error: 'Log ind med din mail i stedet.' }, 409);
     const ip = req.headers.get('CF-Connecting-IP') || 'x';
     const fails = +(await env.DASH_KV.get('auth_fail_' + ip)) || 0;
     if (fails >= 8) return json(env, { error: 'For mange forsøg. Vent 15 minutter, og prøv igen.' }, 429);
@@ -169,10 +213,11 @@ async function auth(req, env, path) {
     return json(env, { ok: true });
   }
   if (path === '/auth/logout-all' && req.method === 'POST') {
+    const who = tokenWho(req); if (who.u && who.r !== 'admin') return json(env, { error: 'Kun administratoren kan logge alle skærme ud.' }, 403);
     const next = String((+(await authEpoch(env)) || 1) + 1);
     await env.DASH_KV.put('auth_epoch', next);
     epochCache = { v: next, at: Date.now() };
-    return json(env, { ok: true, token: await makeToken(env, 'denne skærm') });
+    const w2 = tokenWho(req); return json(env, { ok: true, token: await makeToken(env, 'denne skærm', w2.u ? { u: w2.u, r: w2.r, p: w2.p } : {}) });
   }
   return json(env, { error: 'Ukendt' }, 404);
 }

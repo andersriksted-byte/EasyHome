@@ -1,5 +1,5 @@
 {
-  "version": "1.121.7",
+  "version": "1.122.0",
   "files": [
     "index.html",
     "app.js",
@@ -32,9 +32,21 @@
     "qrcode.js",
     "holdsport.js",
     "trainsoft.js",
-    "aula.js"
+    "aula.js",
+    "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.122.0",
+      "date": "29. november 2026",
+      "title": "Personligt login med mail",
+      "items": [
+        "Hver person kan nu logge ind med sin egen mail – samme konto og familie som i Madro",
+        "Administratoren inviterer familien med mail under Indstillinger → Familie og kan fjerne logins eller gøre andre til administrator",
+        "Fælles skærme som iPad'en på væggen forbindes med en kode fra en, der er logget ind",
+        "Skærme, der allerede er logget ind, fortsætter som før"
+      ]
+    },
     {
       "version": "1.121.7",
       "date": "29. november 2026",

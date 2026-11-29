@@ -23,6 +23,7 @@ import * as TRM from './trmap.js';
 import * as HS from './holdsport.js';
 import * as TS from './trainsoft.js';
 import * as AU from './aula.js';
+import * as FA from './fbauth.js';
 import { onAuthLost } from './util.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -2971,24 +2972,38 @@ function pageIndstillinger() {
       <details class="howto"><summary>Om mellemstillinger</summary><p class="note">Halvt, 25 % osv. virker kun med Somfy io-motorer. Ældre RTS-motorer kan kun køre helt op, helt ned eller til deres my-stilling.</p></details>
     </section>`; },
     familie: () => { const COLS = ['#D0563C', '#E5484D', '#F59E0B', '#D9A400', '#2E9D5B', '#14B8A6', '#4C78D0', '#7A5AC8', '#C2407E', '#64748B'];
+      const fbm = !!(settings.personal && FA.state.family); const adm = fbm && FA.isAdmin(); const meUid = FA.state.user && FA.state.user.uid;
+      const rows = fbm ? FA.people() : s.family.members.map((m) => ({ id: m.id, name: m.name }));
+      const colorOf = (id) => ((s.family.members.find((m) => m.id === id) || {}).color) || '#64748B';
+      const status = (r) => !fbm ? '' : r.m ? `${r.m.role === 'admin' ? 'Administrator' : 'Login'} · ${r.m.email}` : r.inv ? `Inviteret · ${r.inv.email}` : 'Uden login';
+      const acts = (r) => { if (!fbm) return ''; const a = [];
+        if (r.uid === meUid) return '<span class="fam-you">Dig</span>';
+        if (!adm) return '';
+        if (r.m) { a.push(`<button class="linkbtn" data-act="famRole" data-uid="${esc(r.uid)}" data-r="${r.m.role === 'admin' ? 'member' : 'admin'}">${r.m.role === 'admin' ? 'Fjern som administrator' : 'Gør til administrator'}</button>`); a.push(`<button class="linkbtn danger" data-act="famAsk" data-k="unmem:${esc(r.uid)}">Fjern login</button>`); }
+        else if (r.inv) a.push(`<button class="linkbtn" data-act="famUninv" data-mail="${esc(r.inv.email)}">Træk invitation tilbage</button>`);
+        else { a.push(`<button class="linkbtn" data-act="famInvOpen" data-id="${esc(r.id)}">Invitér</button>`); a.push(`<button class="linkbtn danger" data-act="famAsk" data-k="delp:${esc(r.id)}">Fjern</button>`); }
+        return `<div class="fam-acts2">${a.join('')}</div>`; };
+      const ask = (r) => { const k = ui.famAsk || ''; const hit = (r.uid && k === 'unmem:' + r.uid) || (!r.m && k === 'delp:' + r.id); return hit ? `<div class="fam-rm"><span>${k.startsWith('unmem') ? 'Fjern login for' : 'Fjern'} ${esc(r.name || 'personen')}?</span><button class="btn danger" data-act="famDo" data-k="${esc(k)}">Fjern</button><button class="btn line" data-act="famAsk" data-k="">Fortryd</button></div>` : ''; };
+      const canEdit = (r) => !fbm || adm || r.uid === meUid;
       return `
-    <section class="card wide fam-card"><div class="fam-h"><b>Familien</b><label class="fam-name"><span>Familienavn</span><input type="text" data-set="family.name" value="${esc(s.family.name)}" placeholder="Fx Familien Riksted"></label></div>
-      <div class="fam-grid">${s.family.members.map((m, i) => `<div class="fam-m" style="--c:${esc(m.color)}">
-        ${ui.memRm === i ? `<div class="fam-rm"><span>Fjern ${esc(m.name || 'personen')}?</span><button class="btn danger" data-act="memRm" data-i="${i}">Fjern</button><button class="btn line" data-act="memRmAsk" data-i="">Fortryd</button></div>` : `<button class="fam-x" data-act="memRmAsk" data-i="${i}" aria-label="Fjern ${esc(m.name)}">×</button>`}
-        <span class="fam-av" aria-hidden="true">${esc(initials(m.name) || '?')}</span>
-        <input class="fam-in" type="text" data-mem="${i}" data-field="name" value="${esc(m.name)}" placeholder="Navn" aria-label="Navn">
-        <div class="fam-cols">${COLS.map((c) => `<button class="fam-c${String(m.color).toLowerCase() === c.toLowerCase() ? ' on' : ''}" data-act="memColor" data-i="${i}" data-c="${c}" style="--k:${c}" aria-label="Farve ${c}"></button>`).join('')}<label class="fam-c fam-cc" style="--k:${esc(m.color)}" aria-label="Egen farve"><input type="color" data-mem="${i}" data-field="color" value="${esc(m.color)}"></label></div>
-      </div>`).join('')}<button class="fam-add" data-act="memAdd"><span>+</span>Tilføj</button></div>
+    <section class="card wide fam-card"><div class="fam-h"><b>${esc(s.family.name || 'Familien')}</b>${fbm ? `<span class="small muted">${adm ? 'Du er administrator' : 'Kun administratoren kan invitere og fjerne'}</span>` : ''}</div>
+      <div class="fam-grid">${rows.map((r) => `<div class="fam-m${r.m ? ' login' : ''}" style="--c:${esc(colorOf(r.id))}">${ask(r)}
+        <span class="fam-av" aria-hidden="true">${esc(initials(r.name) || '?')}</span>
+        ${canEdit(r) ? `<input class="fam-in" type="text" data-famname="${esc(r.id)}" value="${esc(r.name)}" placeholder="Navn" aria-label="Navn">` : `<b class="fam-nm">${esc(r.name)}</b>`}
+        ${status(r) ? `<small class="fam-st">${esc(status(r))}</small>` : ''}
+        <div class="fam-cols">${COLS.map((c) => `<button class="fam-c${colorOf(r.id).toLowerCase() === c.toLowerCase() ? ' on' : ''}" data-act="memColor" data-id="${esc(r.id)}" data-c="${c}" style="--k:${c}" aria-label="Farve ${c}"></button>`).join('')}</div>
+        ${ui.famInv === r.id ? `<div class="fam-invf"><input type="email" id="famInvMail" placeholder="${esc(r.name)}s mail" inputmode="email" autocomplete="off"><button class="btn primary" data-act="famInvSend" data-id="${esc(r.id)}">Send invitation</button></div>` : acts(r)}
+      </div>`).join('')}${!fbm || adm ? `<div class="fam-add2">${ui.famAdd ? `<input id="famAddName" placeholder="Navn" autocomplete="off"><input id="famAddMail" type="email" placeholder="Mail (giver login)" inputmode="email" autocomplete="off"><button class="btn primary" data-act="famAddDo">Tilføj</button><button class="linkbtn" data-act="famAdd" data-v="">Fortryd</button>` : `<button class="fam-add" data-act="famAdd" data-v="1"><span>+</span>Tilføj person</button>`}</div>` : ''}</div>
+      ${ui.famMsg ? `<div class="small ${ui.famMsg.err ? 'err' : 'muted'}">${esc(ui.famMsg.text)}</div>` : ''}
     </section>
     <section class="card wide fam-card"><b>Skærme og login</b>
       <div class="fam-acts">
-        <button class="fam-act" data-act="pairShow"><i>📱</i><b>Forbind ny skærm</b></button>
-        <details class="fam-act fam-code"><summary><i>🔑</i><b>Skift familiekode</b></summary>
-          <div class="fam-codef"><input type="password" id="famCode" autocomplete="new-password" placeholder="Ny kode" aria-label="Ny familiekode"><input type="password" id="famCode2" autocomplete="new-password" placeholder="Gentag" aria-label="Gentag koden"><button class="btn primary" data-act="famCodeSave">Gem</button></div></details>
-        <button class="fam-act" data-act="logoutHere"><i>🚪</i><b>Log denne skærm ud</b></button>
-        <button class="fam-act danger" data-act="logoutAll"><i>⛔</i><b>Log alle skærme ud</b></button>
+        <button class="fam-act" data-act="pairShow"><i>📱</i><b>Forbind fælles skærm</b></button>
+        ${fbm ? `<div class="fam-act"><i>👤</i><b>${esc(FA.state.user.email)}</b></div>` : `<details class="fam-act fam-code"><summary><i>🔑</i><b>Skift familiekode</b></summary>
+          <div class="fam-codef"><input type="password" id="famCode" autocomplete="new-password" placeholder="Ny kode" aria-label="Ny familiekode"><input type="password" id="famCode2" autocomplete="new-password" placeholder="Gentag" aria-label="Gentag koden"><button class="btn primary" data-act="famCodeSave">Gem</button></div></details>`}
+        <button class="fam-act" data-act="logoutHere"><i>🚪</i><b>Log ud her</b></button>
+        ${!fbm || adm ? '<button class="fam-act danger" data-act="logoutAll"><i>⛔</i><b>Log alle skærme ud</b></button>' : ''}
       </div>
-      ${ui.famMsg ? `<div class="small ${ui.famMsg.err ? 'err' : 'muted'}">${esc(ui.famMsg.text)}</div>` : ''}
     </section>`; },
     forbindelse: () => (svcOn('aula') ? aulaSettings() : '') + (svcOn('holdsport') ? holdsportSettings() : '') + (svcOn('traening') ? trainsoftSettings() : '') + `
     <section class="card"><b>Forbindelse til jeres server</b>
@@ -3380,8 +3395,22 @@ const act = {
   },
   pickMe: (b) => { settings.me = settings.me === b.dataset.id ? '' : b.dataset.id; save(); applyTheme(); L.applyLook(); renderHeader(); renderMain(); },
   memAdd: () => { const colors = ['#D0563C', '#4C78D0', '#D9A400', '#2E9D5B', '#7A5AC8', '#C2407E']; const m = settings.family.members; m.push({ id: uid(), name: '', color: colors[m.length % colors.length] }); save(); renderMain(); setTimeout(() => { const el = document.querySelectorAll('[data-mem][data-field=name]'); if (el.length) el[el.length - 1].focus(); }, 50); },
+  famAsk: (b) => { ui.famAsk = b.dataset.k; renderMain(); },
+  famDo: async (b) => { const [k, v] = b.dataset.k.split(':'); ui.famAsk = '';
+    try { if (k === 'unmem') await FA.removeMember(v); else if (settings.personal && FA.state.family) await FA.removePerson(v); else { const i = settings.family.members.findIndex((m) => m.id === v); if (i >= 0) settings.family.members.splice(i, 1); save(); } ui.famMsg = null; } catch (e) { ui.famMsg = { err: true, text: FA.errText(e) }; } renderMain(); },
+  famRole: async (b) => { try { await FA.setRole(b.dataset.uid, b.dataset.r); } catch (e) { ui.famMsg = { err: true, text: FA.errText(e) }; } renderMain(); },
+  famUninv: async (b) => { try { await FA.uninvite(b.dataset.mail); } catch (e) { ui.famMsg = { err: true, text: FA.errText(e) }; } renderMain(); },
+  famInvOpen: (b) => { ui.famInv = b.dataset.id; renderMain(); setTimeout(() => { const i = $('#famInvMail'); if (i) i.focus(); }, 30); },
+  famInvSend: async (b) => { const mail = ($('#famInvMail') || {}).value || ''; const r = FA.people().find((x) => x.id === b.dataset.id); ui.famInv = null;
+    try { const ok = await FA.invite(mail, b.dataset.id, r ? r.name : ''); ui.famMsg = { err: !ok, text: ok ? `Invitation sendt til ${mail.trim()}` : 'Invitationen er gemt, men mailen kunne ikke sendes.' }; } catch (e) { ui.famMsg = { err: true, text: FA.errText(e) }; } renderMain(); },
+  famAdd: (b) => { ui.famAdd = !!b.dataset.v; renderMain(); setTimeout(() => { const i = $('#famAddName'); if (i) i.focus(); }, 30); },
+  famAddDo: async () => { const nm = (($('#famAddName') || {}).value || '').trim(); const mail = (($('#famAddMail') || {}).value || '').trim(); if (!nm) return; ui.famAdd = false;
+    try {
+      if (settings.personal && FA.state.family) { const id = await FA.addPerson(nm); if (mail) { const ok = await FA.invite(mail, id, nm); ui.famMsg = { err: !ok, text: ok ? `${nm} er tilføjet, og invitationen er sendt` : `${nm} er tilføjet, men mailen kunne ikke sendes` }; } else ui.famMsg = { err: false, text: `${nm} er tilføjet` }; }
+      else { act.memAdd(); const m = settings.family.members[settings.family.members.length - 1]; if (m) { m.name = nm; save(); } }
+    } catch (e) { ui.famMsg = { err: true, text: FA.errText(e) }; } renderMain(); },
   memRmAsk: (b) => { ui.memRm = b.dataset.i === '' ? null : +b.dataset.i; renderMain(); },
-  memColor: (b) => { const m = settings.family.members[+b.dataset.i]; if (m) { m.color = b.dataset.c; save(); renderHeader(); renderMain(); } },
+  memColor: (b) => { const m = settings.family.members.find((x) => x.id === b.dataset.id); if (m) { m.color = b.dataset.c; save(); renderHeader(); renderMain(); } },
   memRm: (b) => { ui.memRm = null; const [m] = settings.family.members.splice(+b.dataset.i, 1); if (m) { settings.calendars.forEach((c) => { if (c.owner === m.id) c.owner = ''; }); if (settings.me === m.id) settings.me = ''; } save(); renderHeader(); renderMain(); },
   // QR-kode til en ny skærm/telefon: gælder i 5 minutter og kan kun bruges én gang
   pairShow: async () => {
@@ -3710,6 +3739,9 @@ document.addEventListener('change', (e) => {
     const l = (settings.somfyPresets && settings.somfyPresets.length ? settings.somfyPresets : SF.DEFAULT_PRESETS.map((p) => ({ ...p })));
     const p = l[+t.dataset.sp]; if (p) { p[t.dataset.field] = t.dataset.field === 'v' ? (t.value === 'my' ? 'my' : +t.value) : t.value.trim(); settings.somfyPresets = l; save(); }
   }
+  else if (t.dataset.famname !== undefined) { const v = t.value.trim(); const id = t.dataset.famname; if (!v) return;
+    if (settings.personal && FA.state.family) FA.renamePerson(id, v).catch((e) => { ui.famMsg = { err: true, text: FA.errText(e) }; renderMain(); });
+    else { const m = settings.family.members.find((x) => x.id === id); if (m) { m.name = v; save(); renderHeader(); renderMain(); } } }
   else if (t.dataset.mem !== undefined) { const m = settings.family.members[+t.dataset.mem]; if (m) { m[t.dataset.field] = t.value.trim(); save(); renderHeader(); renderMain(); } }
   else if (t.dataset.cdtop !== undefined) { settings.cdTop = t.dataset.cdtop; save(); renderHeader(); }
   else if (t.dataset.cdshow !== undefined) { const c = settings.countdowns[+t.dataset.cdshow]; if (c) { c[t.dataset.k] = t.checked; ui.cdIdx = 0; save(); renderHeader(); } }
@@ -3835,7 +3867,10 @@ function boot() {
     A.claimPair(pm[1]).then(() => location.reload()).catch((e) => { applyTheme(); A.showLogin(e.message); });
     return;
   }
+  if (/[?&]oobCode=/.test(location.search)) { applyTheme(); A.showLogin(); return; } // login-link fra mail (fx en invitation)
   if (A.needsLogin()) { applyTheme(); A.showLogin(); return; }
+  // Personligt login: følg familien i Madros database (personer, logins og invitationer)
+  if (settings.personal) FA.init().then(() => FA.watchFamily(() => { renderHeader(); if (ui.page === 'indstillinger') renderMain(); })).catch(() => {});
   onAuthLost(() => A.logout('Skærmen er logget ud. Log ind igen.'));
   if (!Array.isArray(settings.countdowns)) { const c = settings.countdown || {}; settings.countdowns = c.name || c.date ? [{ id: uid(), name: c.name || '', date: c.date || '', imageId: '' }] : []; save(); }
   // Kun én nedtælling øverst: vælg den nærmeste, første gang
@@ -3862,7 +3897,7 @@ function boot() {
   renderAll();
   loadAll();
   startUpdater();
-  startSync(() => { C.clearCalCache(); N.clearNewsCache(); D.wx = {}; D.compare = null; renderAll(); loadAll(); });
+  startSync(() => { if (settings.personal) FA.resync(); C.clearCalCache(); N.clearNewsCache(); D.wx = {}; D.compare = null; renderAll(); loadAll(); });
   setInterval(() => { const c = $('#clk'); const n = new Date(); if (c) c.textContent = hhmm(n); if (n.getSeconds() === 0) { renderHeader(); applyTheme(); } }, 1000);
   setInterval(() => { ui.tick++; renderFooter(); }, 8000);
   setInterval(loadWeather, 15 * 60000);

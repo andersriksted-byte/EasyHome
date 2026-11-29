@@ -2997,3 +2997,19 @@ details.fam-act{display:block}
 details.fam-act summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer}
 details.fam-act summary::-webkit-details-marker{display:none}
 .fam-codef{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+/* Familie: logins og invitationer */
+.fam-m.login .fam-av{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--c)}
+.fam-nm{font-size:16px;text-align:center}
+.fam-st{font-size:12px;font-weight:700;color:var(--muted);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fam-acts2{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px}
+.fam-acts2 .linkbtn{font-size:13px}
+.linkbtn.danger{color:#E5484D}
+.fam-you{font-size:12px;font-weight:800;color:var(--c);text-transform:uppercase;letter-spacing:.05em}
+.fam-invf{display:flex;flex-direction:column;gap:6px;width:100%}
+.fam-add2{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.fam-add2 .fam-add{flex:1}
+/* Login */
+.lform{display:flex;flex-direction:column;gap:12px}
+.lrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.lrow input{flex:1;min-width:0}
+.lshared summary,.loginbox details summary{cursor:pointer;font-weight:700;color:var(--muted)}
