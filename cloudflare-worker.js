@@ -482,6 +482,22 @@ function tsEvent(e, base) {
     waitList: !!meta.has_waiting_list, inSpan: meta.is_in_time_span !== false, access: e.customer_can_access !== false, cancelLate: !!meta.cancellation_overdue,
     desc: String(e.comment_customer || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&aelig;/g, 'æ').replace(/&oslash;/g, 'ø').replace(/&aring;/g, 'å').replace(/&AElig;/g, 'Æ').replace(/&Oslash;/g, 'Ø').replace(/&Aring;/g, 'Å').replace(/&rsquo;/g, '’').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\n{2,}/g, '\n').trim().slice(0, 600) };
 }
+// Hvem trænede du med? TrainSoft viser kun deltagere på kommende hold, så listen på dine bookede hold gemmes
+// løbende frem til holdstart (KV skrives sparsomt: højst hvert 15. min tæt på start, ellers hver 6. time).
+const TS_PEOPLE = {};
+async function tsPeopleSave(env, cred, evs) {
+  const mine = evs.filter((e) => e.booked && e.start); if (!mine.length) return;
+  const key = 'ts_people:' + cred.email.toLowerCase();
+  let st = TS_PEOPLE[key]; if (!st) { try { st = JSON.parse((await env.DASH_KV.get(key)) || 'null'); } catch (e) { st = null; } st = st || { ev: {}, saved: 0 }; TS_PEOPLE[key] = st; }
+  const now = Date.now(); let changed = false; let soon = false;
+  mine.forEach((e) => { const t = Date.parse(e.start); if (t < now - 2 * 3600000) return; // holdet er i gang/slut – behold det gemte
+    const names = (e.people || []).filter((p) => !p.me && !p.w).map((p) => p.n).filter(Boolean);
+    const prev = st.ev[e.id]; if (!prev || prev.n.join('|') !== names.join('|')) { st.ev[e.id] = { n: names, t: now }; changed = true; if (t - now < 3 * 3600000) soon = true; } });
+  if (!changed || now - (st.saved || 0) < (soon ? 15 * 60000 : 6 * 3600000)) return;
+  const ids = Object.keys(st.ev); if (ids.length > 1500) ids.sort((a, b) => st.ev[a].t - st.ev[b].t).slice(0, ids.length - 1500).forEach((k) => delete st.ev[k]);
+  st.saved = now;
+  try { await env.DASH_KV.put(key, JSON.stringify(st)); } catch (e) { st.saved = 0; }
+}
 async function trainsoft(req, env, ctx, path) {
   if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
   const cred = JSON.parse((await env.DASH_KV.get('ts_cred')) || 'null');
@@ -502,14 +518,15 @@ async function trainsoft(req, env, ctx, path) {
       ['date', 'center', 'type', 'trainer'].forEach((k) => { const v = q.get(k); if (v && /^[\w,-]{1,40}$/.test(v)) p.set(k, v); });
       p.set('page', String(Math.max(1, Math.min(30, +q.get('page') || 1))));
       const j = await tsPage(env, cred, '/booking/bctrain?' + p.toString());
-      const P = j.props;
-      return json(env, { connected: true, site: cred.site, events: ((P.events || {}).events || []).map((e) => tsEvent(e, base)), pagination: (P.events || {}).pagination || {},
+      const P = j.props; const evs = ((P.events || {}).events || []).map((e) => tsEvent(e, base));
+      ctx.waitUntil(tsPeopleSave(env, cred, evs).catch(() => {}));
+      return json(env, { connected: true, site: cred.site, events: evs, pagination: (P.events || {}).pagination || {},
         filters: { centers: (P.filters || {}).centers || [], types: (P.filters || {}).event_types || [], trainers: (P.filters || {}).trainers || [], dates: (P.filters || {}).dates || [] }, filter: P.filter || {},
         cancellations: P.cancellations || 0, cancellationsNext: P.cancellations_next_month || 0, maxCancellations: P.max_cancellations || 0, flash: P.flash || {} });
     }
     // Træningshistorik (tidligere hold) – gemmes 1 time i workerens cache (ikke KV)
     if (path === '/trainsoft/history') {
-      const ck = new Request('https://cache.local/ts-history2/' + cred.site + '/' + encodeURIComponent(cred.email));
+      const ck = new Request('https://cache.local/ts-history3/' + cred.site + '/' + encodeURIComponent(cred.email));
       if (!new URL(req.url).searchParams.get('force')) { const hit = await caches.default.match(ck); if (hit) return json(env, await hit.json()); }
       const [j, d] = await Promise.all([tsPage(env, cred, '/past-events'), tsPage(env, cred, '/').catch(() => ({}))]);
       const fresh = ((j.props || {}).events || []).filter((e) => !e.future).map((e) => ({ id: e.id, start: e.start, end: e.end, title: (e.type || {}).title || e.title || '', trainer: (e.employees || [])[0] || '', center: e.center || '', wait: !!e.waiting_list }));
@@ -520,9 +537,11 @@ async function trainsoft(req, env, ctx, path) {
       fresh.forEach((e) => { if (!byId.has(e.id)) added++; byId.set(e.id, e); });
       const events = [...byId.values()].sort((a, b) => (a.start < b.start ? -1 : 1));
       if (added && Date.now() - (old.saved || 0) > 12 * 3600000) { try { await env.DASH_KV.put(hk, JSON.stringify({ events, saved: Date.now() })); } catch (e) { /* lageret er fyldt – prøves igen senere */ } }
+      let pp = TS_PEOPLE['ts_people:' + cred.email.toLowerCase()]; if (!pp) { try { pp = JSON.parse((await env.DASH_KV.get('ts_people:' + cred.email.toLowerCase())) || 'null'); } catch (e) { pp = null; } }
+      if (pp && pp.ev) events.forEach((e) => { const x = pp.ev[e.id]; if (x) e.people = x.n; });
       const st = (d.props || {}).stats || {};
       const out = { connected: true, events, stats: { total: st.checkins_total, year: st.checkins_year, month: st.checkins_month, lastMonth: st.checkins_last_month, week: st.checkins_week, lastWeek: st.checkins_last_week, bookings: st.bc_train_bookings_total }, at: Date.now() };
-      ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=3600' } })));
+      ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=900' } })));
       return json(env, out);
     }
     // Målinger (fremskridt). Ændrer sig sjældent – gemmes 30 min i workerens cache (ikke KV).

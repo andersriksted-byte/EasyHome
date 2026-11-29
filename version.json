@@ -1,5 +1,5 @@
 {
-  "version": "1.119.7",
+  "version": "1.119.8",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,15 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.119.8",
+      "date": "29. november 2026",
+      "title": "Hvem trænede du med?",
+      "items": [
+        "easyHome husker nu, hvem der var tilmeldt dine hold",
+        "Tryk på en tidligere dag på Træning, eller åbn holdet i kalenderen, for at se hvem du trænede med"
+      ]
+    },
     {
       "version": "1.119.7",
       "date": "29. november 2026",
