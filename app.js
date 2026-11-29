@@ -2181,15 +2181,18 @@ function tsMonthCal(dates, date, hits) {
 /* ---------- Træning: vaner (seneste 3 mdr.) og påmindelser om booking ---------- */
 const TS_PARTS = [['morgen', 0, 12], ['middag', 12, 17], ['aften', 17, 24]];
 // Tendenser ud fra de hold, du har været på de seneste 13 uger (venteliste tæller ikke)
-function tsTrends() {
+function tsTrends(days = 91) {
   const H = TS.state.history; if (!H) return null;
-  const now = new Date(); const from = addDays(startOfDay(now), -91);
-  const evs = H.filter((x) => !x.wait && x.start && x.start >= from && x.start < now);
-  const weeks = 13; const perWeek = evs.length / weeks;
+  const now = new Date(); const done = H.filter((x) => !x.wait && x.start && x.start < now);
+  const first = done.reduce((m, x) => (x.start < m ? x.start : m), now);
+  const from = days ? addDays(startOfDay(now), -days) : startOfDay(first);
+  const evs = done.filter((x) => x.start >= from);
+  const weeks = Math.max(1, (now - Math.max(from, startOfDay(first))) / (7 * 86400000)); const perWeek = evs.length / weeks;
+  const minN = Math.max(2, Math.round(weeks * 0.3));
   const byDay = Array.from({ length: 7 }, () => []); evs.forEach((x) => byDay[x.start.getDay()].push(x));
   const mode = (arr) => { const m = new Map(); arr.forEach((v) => m.set(v, (m.get(v) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1]); };
   // Faste dage: mindst hver 3. uge (4 af 13), med det mest almindelige klokkeslæt
-  const habits = byDay.map((xs, wd) => ({ wd, n: xs.length, hour: xs.length ? mode(xs.map((x) => x.start.getHours()))[0][0] : 0 })).filter((h) => h.n >= 4).sort((a, b) => b.n - a.n);
+  const habits = byDay.map((xs, wd) => ({ wd, n: xs.length, hour: xs.length ? mode(xs.map((x) => x.start.getHours()))[0][0] : 0 })).filter((h) => h.n >= minN).sort((a, b) => b.n - a.n);
   const top = (f) => mode(evs.map(f).filter(Boolean)).slice(0, 4);
   return { evs, perWeek, byDay: byDay.map((x) => x.length), habits, types: top((x) => tsShort(x.title)), trainers: top((x) => x.trainer), hours: mode(evs.map((x) => x.start.getHours())) };
 }
@@ -2257,7 +2260,11 @@ function wBeskeder(size, h = 1, wd = 1) {
 // Vaner-visningen på Træning
 function pageTsVaner(seg) {
   TS.loadHistory().then((ch) => { if (ch && ui.page === 'traening') softRender(); });
-  const T = tsTrends();
+  const PER = [[30, '1 md.'], [91, '3 mdr.'], [182, '6 mdr.'], [365, '1 år'], [0, 'Alt']];
+  const per = (settings.trainsoft || {}).trend; const pd = per === undefined || per === null || per === '' ? 91 : +per;
+  const perLbl = pd ? 'seneste ' + PER.find((p) => p[0] === pd)[1].replace('1 md.', 'måned').replace('1 år', 'år') : 'hele perioden';
+  const pseg = `<div class="seg tv-per">${PER.map(([d, l]) => `<button class="${d === pd ? 'on' : ''}" data-act="tsTrend" data-v="${d}">${l}</button>`).join('')}</div>`;
+  const T = tsTrends(pd);
   if (!T) return `<div class="tp-page"><aside class="card ts-left">${seg}<div class="empty">Henter din træningshistorik …</div></aside><section class="card"></section></div>`;
   const WD = [1, 2, 3, 4, 5, 6, 0]; const WL = ['Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør', 'Søn'];
   const maxD = Math.max(1, ...T.byDay);
@@ -2265,10 +2272,10 @@ function pageTsVaner(seg) {
   // Træninger pr. uge (hele historikken, op til 26 uger)
   const all = (TS.state.history || []).filter((x) => !x.wait && x.start && x.start < new Date());
   const wk = new Map(); all.forEach((x) => { const k = tsWeekKey(x.start); wk.set(k, (wk.get(k) || 0) + 1); });
-  const nowWk = tsWeekKey(new Date()); const cols = []; for (let i = 25; i >= 0; i--) { const k = tsWeekKey(addDays(new Date(), -7 * i)); cols.push([k, wk.get(k) || 0]); }
+  const nowWk = tsWeekKey(new Date()); const nW = Math.min(52, Math.max(26, Math.ceil((pd || 365) / 7))); const cols = []; for (let i = nW - 1; i >= 0; i--) { const k = tsWeekKey(addDays(new Date(), -7 * i)); cols.push([k, wk.get(k) || 0]); }
   const firstK = all.length ? tsWeekKey(all.reduce((m, x) => (x.start < m ? x.start : m), all[0].start)) : nowWk;
   const shown = cols.filter(([k]) => k >= firstK); const maxW = Math.max(3, ...shown.map((c) => c[1]));
-  const cutK = tsWeekKey(addDays(new Date(), -91));
+  const cutK = pd ? tsWeekKey(addDays(new Date(), -pd)) : '';
   const weeks = `<div class="tv-weeks">${shown.map(([k, n]) => { const d = new Date(k + 'T12:00'); return `<div class="tv-w${k >= cutK ? ' recent' : ''}${k === nowWk ? ' now' : ''}" title="Uge med mandag ${d.getDate()}/${d.getMonth() + 1}: ${n}"><span><i style="height:${((n / maxW) * 100).toFixed(0)}%"></i></span><small>${d.getDate() <= 7 ? esc(MONTHS[d.getMonth()].slice(0, 3)) : ''}</small></div>`; }).join('')}</div>`;
   const bars = (list) => { const mx = Math.max(1, ...list.map((x) => x[1])); return list.map(([l, n]) => `<div class="tv-rank"><span>${esc(l)}</span><i><b style="width:${((n / mx) * 100).toFixed(0)}%"></b></i><em>${n}</em></div>`).join(''); };
   const parts = TS_PARTS.map(([l, a, b]) => [cap(l), T.evs.filter((x) => x.start.getHours() >= a && x.start.getHours() < b).length]).filter((p) => p[1]);
@@ -2279,10 +2286,10 @@ function pageTsVaner(seg) {
       <div class="hs-dh">Holdtyper</div>${bars(T.types)}
       <div class="hs-dh">Trænere</div>${bars(T.trainers.map(([n, c]) => [n.split(' ')[0], c]))}
       <div class="hs-dh">Tidspunkt</div>${bars(parts)}
-      <small class="muted">Seneste 3 måneder</small>
+
     </aside>
     <section class="card tv-main">
-      <div class="hs-dh">Dine træningsdage · seneste 3 mdr.</div>${days}
+      <div class="tv-top">${pseg}</div><div class="hs-dh">Dine træningsdage · ${esc(perLbl)}</div>${days}
       <div class="hs-dh">Træninger pr. uge</div>${weeks}
       <div class="hs-dh">Mangler at blive booket</div>
       <div class="tv-rem">${rem.length ? rem.map((r) => `<button class="tv-ri${r.fresh ? ' fresh' : ''}" data-act="msgTs" data-v="${r.date}" data-h="${r.hour}"><b>${esc(tsDayLbl(r.d))} kl. ${r.hour}</b><small>${r.fresh ? 'Lige åbnet for booking' : r.classes === undefined ? '…' : r.free > 0 ? `${r.free} ledige` : 'Fyldt'}</small></button>`).join('') : `<span class="small muted">${T.habits.length ? 'Alle dine faste dage er booket ✓' : 'Ingen faste træningsdage endnu'}</span>`}</div>
@@ -3359,6 +3366,7 @@ const act = {
   msgHide: (b) => { const h = { ...(settings.msgHidden || {}) }; const cut = Date.now() - 60 * 86400000; Object.keys(h).forEach((k) => { if (h[k] < cut) delete h[k]; }); h[b.dataset.k] = Date.now(); settings.msgHidden = h; save(); softRender(); },
   msgHs: () => { ui.hsView = 'msg'; ui.hsSeenShown = HS.seenAt(); HS.markSeen(); act.nav({ dataset: { page: 'holdsport' } }); },
   msgTs: (b) => { const hr = +b.dataset.h; ui.tsView = ''; ui.tsDate = b.dataset.v; ui.tsSpan = 'day'; ui.tsType = ''; ui.tsTrainer = ''; settings.trainsoft = { ...(settings.trainsoft || {}), part: (TS_PARTS.find(([, a, z]) => hr >= a && hr < z) || [''])[0].replace(/^./, (c) => c.toUpperCase()) }; save(); if (ui.page === 'traening') renderMain(false); else act.nav({ dataset: { page: 'traening' } }); },
+  tsTrend: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), trend: +b.dataset.v }; save(); renderMain(false); },
   tsRemind: () => { settings.trainsoft = { ...(settings.trainsoft || {}), remind: (settings.trainsoft || {}).remind === false }; save(); renderMain(false); },
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
   tsDate: (b) => { ui.tsDate = b.dataset.v; if (ui.tsType || ui.tsTrainer) ui.tsSpan = 'day'; renderMain(false); },

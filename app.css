@@ -2866,3 +2866,5 @@ body.navpinned .nav.open{box-shadow:none}
 .tv-ri{display:flex;flex-direction:column;align-items:flex-start;border:0;border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--text);font:inherit;text-align:left;border-left:3px solid #EF4444}
 .tv-ri b{font-size:14px}.tv-ri small{font-size:12px;font-weight:700;color:var(--muted)}
 .tv-ri.fresh{background:color-mix(in srgb,#EF4444 12%,transparent)}
+.tv-top{display:flex;justify-content:flex-end;margin-bottom:-4px}
+.tv-per{flex:none}.tv-per button{padding:6px 12px}
