@@ -1,5 +1,5 @@
 {
-  "version": "1.114.0",
+  "version": "1.114.1",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,16 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.114.1",
+      "date": "29. november 2026",
+      "title": "Bedre overblik over træning",
+      "items": [
+        "Kalender over alle dage, du kan booke (op til 30+ dage frem) – grøn prik viser, hvor du har et hold",
+        "Dagens hold står i en kompakt liste med ledige pladser og knap til at booke",
+        "Filtrér på tidspunkt: morgen, formiddag, eftermiddag eller aften"
+      ]
+    },
     {
       "version": "1.114.0",
       "date": "29. november 2026",

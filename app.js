@@ -2141,32 +2141,66 @@ function wTraening(size, h = 1, wd = 1) {
   if (kind === 'tiny') { const x = list[0]; return head('') + `<button class="ts-tiny" data-act="nav" data-page="traening"><small>${esc(tsDayLbl(x.start))}</small><b>${hhmm(x.start)}</b><span>${esc(tsShort(x.title))}</span></button>`; }
   return head(`<span class="small muted">${list.length} booket</span>`) + `<div class="ts-wl" data-trim>${list.slice(0, 10).map((x) => `<button class="ts-wr${x.onWait ? ' onwait' : ''}" data-act="nav" data-page="traening"><span class="ts-wt"><b>${hhmm(x.start)}</b><small>${esc(tsDayLbl(x.start))}</small></span><span class="ts-wm"><b>${esc(tsShort(x.title))}</b><small>${esc(x.trainer)}${x.center ? ' · ' + esc(x.center) : ''}</small></span>${x.onWait ? '<span class="hsw-p maybe"><i>⏳</i><span class="t">Venteliste</span></span>' : `<span class="ts-n">${x.count}/${x.max}</span>`}</button>`).join('')}</div>`;
 }
+// Træning: kalender over alle bookbare dage til venstre (grøn prik = du har et hold), dagens hold som kompakt liste til højre
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function tsRow(x) {
+  const open = ui.tsOpen === x.id; const full = x.max && x.count >= x.max; const left = x.max ? x.max - x.count : 0;
+  const cap = full ? `<span class="ts-capp full">Fuldt${x.waiting ? ` · ${x.waiting} venter` : ''}</span>` : `<span class="ts-capp${left <= 2 ? ' low' : ''}">${left} ${left === 1 ? 'plads' : 'pladser'}</span>`;
+  return `<div class="ts-row${x.booked ? ' booked' : x.onWait ? ' onwait' : ''}${open ? ' open' : ''}">
+    <button class="ts-rmain" data-act="tsOpen" data-id="${x.id}" aria-expanded="${open}">
+      <span class="ts-rt"><b>${hhmm(x.start)}</b><small>${x.end ? hhmm(x.end) : ''}</small></span>
+      <span class="ts-rm"><b>${x.booked ? '<i class="ts-ok">✓</i>' : x.onWait ? '<i class="ts-wt2">⏳</i>' : ''}${esc(tsShort(x.title))}</b><small>${esc(x.trainer.split(' ')[0])}${x.center ? ' · ' + esc(x.center) : ''}${x.room ? ' · ' + esc(x.room) : ''}</small></span>
+      ${cap}</button>
+    <span class="ts-ract">${tsBtn(x)}</span>
+    ${open ? `<div class="ts-rdet">${x.img ? `<img class="ts-tr" src="${esc(x.img)}" alt="">` : ''}<div><div class="ts-sub">${esc(x.trainer)} · ${x.count}/${x.max} tilmeldt</div><div class="ts-people">${x.people.map((p) => `<span class="${p.me ? 'me' : ''}${p.w ? ' w' : ''}">${esc(p.n)}${p.w ? ' ⏳' : ''}</span>`).join('') || '<span class="muted">Ingen endnu</span>'}</div>${x.desc ? `<p class="ts-desc">${esc(x.desc)}</p>` : ''}</div></div>` : ''}
+  </div>`;
+}
+function tsMonthCal(dates, date) {
+  const have = new Set(dates); const today = startOfDay(new Date());
+  const mineDays = new Map(); (TS.state.mine || []).forEach((x) => { if (x.start) { const k = isoDay(x.start); mineDays.set(k, (mineDays.get(k) || 0) + 1); } });
+  const last = dates.length ? new Date(dates[dates.length - 1] + 'T12:00') : addDays(today, 30);
+  const months = []; let m = new Date(today.getFullYear(), today.getMonth(), 1);
+  while (m <= last) { months.push(new Date(m)); m = new Date(m.getFullYear(), m.getMonth() + 1, 1); }
+  return months.map((m0) => {
+    const first = new Date(m0); const lead = (first.getDay() + 6) % 7; const dim = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate();
+    const cells = []; for (let i = 0; i < lead; i++) cells.push('<span></span>');
+    for (let d = 1; d <= dim; d++) { const dt = new Date(m0.getFullYear(), m0.getMonth(), d); const k = isoDay(dt); const ok = have.has(k); const n = mineDays.get(k) || 0;
+      cells.push(ok ? `<button class="ts-cd${k === date ? ' on' : ''}${sameDay(dt, today) ? ' today' : ''}${n ? ' mine' : ''}" data-act="tsDate" data-v="${k}" aria-label="${d}. ${MONTHS[dt.getMonth()]}${n ? ` – ${n} booket` : ''}">${d}${n ? '<i></i>' : ''}</button>` : `<span class="ts-cd off">${d}</span>`); }
+    return `<div class="ts-mon"><div class="ts-mh">${esc(cap(MONTHS[m0.getMonth()]))} ${m0.getFullYear()}</div><div class="ts-mg">${['M', 'T', 'O', 'T', 'F', 'L', 'S'].map((w) => `<small>${w}</small>`).join('')}${cells.join('')}</div></div>`;
+  }).join('');
+}
 function pageTraening() {
   if (!hasProxy()) return '<div class="empty">Kræver forbindelsen til jeres server.</div>';
   if (TS.state.connected === false) return '<div class="empty">TrainSoft er ikke forbundet. Forbind under Indstillinger → Forbindelse.</div>';
   if (!TS.state.mine) { loadTS(); return '<div class="empty">Henter fra TrainSoft …</div>'; }
-  const view = ui.tsView || 'book';
-  const canc = TS.state.maxCancellations ? `<span class="ts-canc">Afmeldinger denne måned: <b>${TS.state.cancellations}/${TS.state.maxCancellations}</b></span>` : '';
-  const seg = `<div class="hs-bar"><div class="seg"><button class="${view === 'book' ? 'on' : ''}" data-act="tsView" data-v="book">Book hold</button><button class="${view === 'mine' ? 'on' : ''}" data-act="tsView" data-v="mine">Mine hold <b class="hs-nu" style="background:#16A34A">${TS.state.mine.filter((x) => x.end && x.end > new Date()).length}</b></button></div>${canc}</div>`;
-  if (view === 'mine') {
-    const list = TS.state.mine.filter((x) => x.end && x.end > new Date()).sort((a, b) => a.start - b.start);
-    const days = new Map(); list.forEach((x) => { const k = ymd(x.start); if (!days.has(k)) days.set(k, []); days.get(k).push(x); });
-    return `<div class="ts-page">${seg}<div class="ts-scroll">${list.length ? [...days.values()].map((xs) => `<div class="hs-dh">${esc(hsDay(xs[0].start))}</div><div class="ts-grid">${xs.map(tsCard).join('')}</div>`).join('') : '<div class="empty">Du har ingen hold booket.</div>'}${TS.state.err ? `<div class="small err">${esc(TS.state.err)}</div>` : ''}</div></div>`;
-  }
-  // Book: dag, center og "kun ledige" er visningsvalg
-  const dates = ((TS.state.filters && TS.state.filters.dates) || []).filter((d) => d.value).slice(0, 14);
-  const date = ui.tsDate && dates.some((d) => d.value === ui.tsDate) ? ui.tsDate : (dates[0] && dates[0].value) || ymd(new Date());
+  const dates = ((TS.state.filters && TS.state.filters.dates) || []).map((d) => d.value).filter(Boolean);
+  const date = ui.tsDate && dates.includes(ui.tsDate) ? ui.tsDate : dates[0] || isoDay(new Date());
   const centers = ((TS.state.filters && TS.state.filters.centers) || []).filter((c) => c.value !== null);
   const center = ui.tsCenter !== undefined ? ui.tsCenter : (settings.trainsoft || {}).center || '';
   const free = !!ui.tsFree;
   TS.loadDay(date, center, free).then((ch) => { if (ch && ui.page === 'traening') softRender(); });
   const D2 = TS.state.days[TS.dayKey(date, center, free)];
   const evs = D2 ? D2.events.filter((x) => !x.end || x.end > new Date()).sort((a, b) => a.start - b.start) : null;
-  const dayBtn = (d) => { const dt = new Date(d.value + 'T12:00'); return `<button class="ts-day${d.value === date ? ' on' : ''}" data-act="tsDate" data-v="${d.value}"><small>${esc(cap(DAYS[dt.getDay()]))}</small><b>${dt.getDate()}</b></button>`; };
-  return `<div class="ts-page">${seg}
-    <div class="ts-days">${dates.map(dayBtn).join('')}</div>
-    <div class="tr-chips">${centers.length > 1 ? [{ value: '', label: 'Alle centre' }].concat(centers).map((c) => `<button class="chip${String(center) === String(c.value ?? '') ? ' accent' : ''}" data-act="tsCenter" data-v="${esc(c.value ?? '')}">${esc(c.label)}</button>`).join('') : ''}<button class="chip${free ? ' accent' : ''}" data-act="tsFree">Kun ledige</button></div>
-    <div class="ts-scroll">${evs === null ? '<div class="empty">Henter holdplanen …</div>' : evs.length ? `<div class="ts-grid">${evs.map(tsCard).join('')}</div>` : '<div class="empty">Ingen hold denne dag.</div>'}${D2 && D2.err ? `<div class="small err">${esc(D2.err)}</div>` : ''}${ui.tsMsg ? `<div class="small ${ui.tsMsg.err ? 'err' : 'muted'}">${esc(ui.tsMsg.text)}</div>` : ''}</div>
+  // Del dagen i morgen / formiddag / eftermiddag / aften
+  const parts0 = [['Morgen', 0, 9], ['Formiddag', 9, 12], ['Eftermiddag', 12, 17], ['Aften', 17, 24]];
+  const part = ui.tsPart || ''; const parts = part ? parts0.filter((p) => p[0] === part) : parts0;
+  const body = evs === null ? '<div class="empty">Henter holdplanen …</div>' : !evs.length ? '<div class="empty">Ingen hold denne dag.</div>'
+    : !parts.some(([, a, b]) => evs.some((x) => x.start.getHours() >= a && x.start.getHours() < b)) ? `<div class="empty">Ingen hold ${part ? part.toLowerCase() : ''} denne dag.</div>` : parts.map(([lbl, a, b]) => { const xs = evs.filter((x) => x.start.getHours() >= a && x.start.getHours() < b); return xs.length ? `<div class="ts-part"><div class="hs-dh">${lbl}</div>${xs.map(tsRow).join('')}</div>` : ''; }).join('');
+  const dt = new Date(date + 'T12:00');
+  const mine = (TS.state.mine || []).filter((x) => x.end && x.end > new Date()).sort((a, b) => a.start - b.start);
+  const canc = TS.state.maxCancellations ? `<div class="ts-canc">Afmeldinger denne måned <b>${TS.state.cancellations}/${TS.state.maxCancellations}</b></div>` : '';
+  return `<div class="ts-page2">
+    <aside class="card ts-left">
+      <div class="ts-cal">${tsMonthCal(dates, date)}</div>
+      <div class="ts-mine"><div class="hs-dh">Mine hold (${mine.length})</div>${mine.slice(0, 8).map((x) => `<button class="ts-mi${isoDay(x.start) === date ? ' on' : ''}" data-act="tsDate" data-v="${isoDay(x.start)}"><b>${esc(tsDayLbl(x.start))} ${hhmm(x.start)}</b><span>${x.onWait ? '⏳ ' : ''}${esc(tsShort(x.title))}</span></button>`).join('') || '<div class="small muted">Ingen hold booket</div>'}</div>
+      ${canc}
+    </aside>
+    <section class="card ts-right">
+      <div class="ts-rh"><b>${esc(cap(DAYS_LONG[dt.getDay()]))} ${dt.getDate()}. ${esc(MONTHS[dt.getMonth()])}</b>
+        <div class="tr-chips">${centers.length > 1 ? [{ value: '', label: 'Alle centre' }].concat(centers).map((c) => `<button class="chip${String(center) === String(c.value ?? '') ? ' accent' : ''}" data-act="tsCenter" data-v="${esc(c.value ?? '')}">${esc(c.label)}</button>`).join('') : ''}<button class="chip${free ? ' accent' : ''}" data-act="tsFree">Kun ledige</button></div></div>
+      <div class="seg ts-parts">${[['', 'Hele dagen'], ['Morgen', 'Morgen <small>før 9</small>'], ['Formiddag', 'Formiddag <small>9–12</small>'], ['Eftermiddag', 'Eftermiddag <small>12–17</small>'], ['Aften', 'Aften <small>efter 17</small>']].map(([v, l]) => `<button class="${part === v ? 'on' : ''}" data-act="tsPart" data-v="${v}">${l}</button>`).join('')}</div>
+      <div class="ts-list">${body}${D2 && D2.err ? `<div class="small err">${esc(D2.err)}</div>` : ''}${ui.tsMsg ? `<div class="small ${ui.tsMsg.err ? 'err' : 'muted'}">${esc(ui.tsMsg.text)}</div>` : ''}</div>
+    </section>
   </div>`;
 }
 function trainsoftSettings() {
@@ -3118,6 +3152,7 @@ const act = {
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
   tsDate: (b) => { ui.tsDate = b.dataset.v; renderMain(false); },
   tsCenter: (b) => { ui.tsCenter = b.dataset.v; renderMain(false); },
+  tsPart: (b) => { ui.tsPart = b.dataset.v; renderMain(false); },
   tsFree: () => { ui.tsFree = !ui.tsFree; renderMain(false); },
   tsOpen: (b) => { ui.tsOpen = ui.tsOpen === +b.dataset.id ? 0 : +b.dataset.id; renderMain(false); },
   tsBook: (b) => tsAct(b, 'book'),

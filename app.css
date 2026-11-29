@@ -2727,3 +2727,40 @@ body.navpinned .nav.open{box-shadow:none}
 .ts-tiny small{font-size:12px;font-weight:800;color:#EF4444;text-transform:uppercase}.ts-tiny b{font-size:28px}.ts-tiny span{font-size:13px;font-weight:700}
 .ts-none{font-size:14px;color:var(--muted)}.ts-none b{color:#EF4444}
 @media (max-width:900px){.main:has(.ts-page){overflow-y:auto}.ts-scroll{overflow:visible}}
+/* Træning: ny oversigt */
+.main:has(.ts-page2){overflow:hidden}
+.ts-page2{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px}
+.ts-left{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.ts-mon+.ts-mon{margin-top:10px}
+.ts-mh{font-size:14px;font-weight:800;margin-bottom:6px}
+.ts-mg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.ts-mg small{font-size:10px;font-weight:800;color:var(--muted)}
+.ts-cd{position:relative;height:34px;border-radius:10px;border:0;background:var(--bg);color:var(--text);font:inherit;font-weight:700;font-size:13px;display:grid;place-items:center}
+.ts-cd.off{background:none;color:var(--line)}
+.ts-cd.today{box-shadow:inset 0 0 0 1.5px #EF4444}
+.ts-cd.on{background:#EF4444;color:#fff}
+.ts-cd i{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#16A34A}
+.ts-cd.on i{background:#fff}
+.ts-mine{display:flex;flex-direction:column;gap:4px}
+.ts-mi{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;border-radius:10px;padding:6px 10px;background:color-mix(in srgb,#16A34A 10%,transparent);color:var(--text);font:inherit;text-align:left;border-left:3px solid #16A34A}
+.ts-mi b{font-size:12px;color:#15803D}.ts-mi span{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ts-mi.on{background:color-mix(in srgb,#16A34A 22%,transparent)}
+.ts-canc{margin-top:auto;font-size:12px;font-weight:700;color:var(--muted)}
+.ts-right{min-height:0;display:flex;flex-direction:column;gap:10px}
+.ts-rh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ts-rh>b{font-size:20px;margin-right:auto}
+.ts-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:0 8px}
+.ts-part{margin-bottom:8px}
+.ts-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 6px 4px 0;border-radius:12px}
+.ts-row+.ts-row{border-top:1px solid var(--line)}
+.ts-row.booked{background:color-mix(in srgb,#16A34A 10%,transparent)}.ts-row.onwait{background:color-mix(in srgb,#F59E0B 12%,transparent)}
+.ts-row.open{background:var(--bg)}
+.ts-rmain{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;border:0;background:none;color:var(--text);font:inherit;text-align:left;padding:6px 0 6px 8px;cursor:pointer;min-width:0}
+.ts-rt{display:flex;flex-direction:column;line-height:1.1}.ts-rt b{font-size:17px;font-variant-numeric:tabular-nums}.ts-rt small{font-size:11px;font-weight:700;color:var(--muted)}
+.ts-rm{display:flex;flex-direction:column;min-width:0;line-height:1.25}.ts-rm b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ts-rm small{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-ok{font-style:normal;color:#16A34A;margin-right:6px}.ts-wt2{font-style:normal;margin-right:6px}
+.ts-capp{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,#16A34A 14%,transparent);color:#15803D;white-space:nowrap}
+.ts-capp.low{background:color-mix(in srgb,#F59E0B 18%,transparent);color:#B45309}.ts-capp.full{background:color-mix(in srgb,#E5484D 14%,transparent);color:#C62F35}
+.ts-ract .ts-btn{min-height:38px;padding:0 14px;font-size:13px;margin:0;white-space:nowrap}
+.ts-rdet{grid-column:1/-1;display:flex;gap:12px;padding:0 8px 10px 82px}
+@media (max-width:900px){.ts-page2{grid-template-columns:1fr}.main:has(.ts-page2){overflow-y:auto}.ts-left,.ts-list{overflow:visible}.ts-rdet{padding-left:8px}}
+.ts-parts{align-self:flex-start}.ts-parts small{font-size:11px;opacity:.7;margin-left:3px}
