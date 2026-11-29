@@ -2278,7 +2278,7 @@ function pageTsVaner(seg) {
   const cutK = pd ? tsWeekKey(addDays(new Date(), -pd)) : '';
   const weeks = `<div class="tv-weeks">${shown.map(([k, n]) => { const d = new Date(k + 'T12:00'); return `<div class="tv-w${k >= cutK ? ' recent' : ''}${k === nowWk ? ' now' : ''}" title="Uge med mandag ${d.getDate()}/${d.getMonth() + 1}: ${n}"><span><i style="height:${((n / maxW) * 100).toFixed(0)}%"></i></span><small>${d.getDate() <= 7 ? esc(MONTHS[d.getMonth()].slice(0, 3)) : ''}</small></div>`; }).join('')}</div>`;
   const bars = (list) => { const mx = Math.max(1, ...list.map((x) => x[1])); return list.map(([l, n]) => `<div class="tv-rank"><span>${esc(l)}</span><i><b style="width:${((n / mx) * 100).toFixed(0)}%"></b></i><em>${n}</em></div>`).join(''); };
-  const parts = TS_PARTS.map(([l, a, b]) => [cap(l), T.evs.filter((x) => x.start.getHours() >= a && x.start.getHours() < b).length]).filter((p) => p[1]);
+  const parts = T.hours.slice().sort((x, y) => x[0] - y[0]).map(([h, n]) => [`kl. ${String(h).padStart(2, '0')}`, n]);
   const rem = tsReminders();
   return `<div class="tp-page">
     <aside class="card ts-left">${seg}
