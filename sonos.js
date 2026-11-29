@@ -59,7 +59,9 @@ export function lookupArt(artist, title) {
   return '';
 }
 
-export const state = { manualAt: 0, idleSince: 0, groupMeta: {}, groupsAt: 0, connected: false, checked: false, household: null, groups: [], players: [], favorites: [], playlists: [], playerVol: {}, meta: null, playback: null, volume: null, error: null };
+const keep = (k, v) => { try { localStorage.setItem('easyhome.sonos.' + k, JSON.stringify(v)); } catch (e) { /* ignorer */ } };
+const kept = (k) => { try { return JSON.parse(localStorage.getItem('easyhome.sonos.' + k) || '[]'); } catch (e) { return []; } };
+export const state = { manualAt: 0, idleSince: 0, groupMeta: {}, groupsAt: 0, connected: false, checked: false, household: null, groups: [], players: [], favorites: kept('fav'), playlists: kept('pl'), playerVol: {}, meta: null, playback: null, volume: null, error: null };
 
 export async function status() {
   if (!hasProxy()) { state.connected = false; state.checked = true; return state; }
@@ -91,8 +93,9 @@ export async function loadHousehold() {
     const playing = state.groups.find((x) => x.playbackState === 'PLAYBACK_STATE_PLAYING');
     const g = old || playing || state.groups[0]; if (g) setAnchor(g.coordinatorId || (g.playerIds || [])[0], true);
   }
-  try { const f = await api(`/households/${state.household}/favorites`); state.favorites = f.items || []; } catch (e) { state.favorites = []; }
-  try { const pl = await api(`/households/${state.household}/playlists`); state.playlists = pl.playlists || []; } catch (e) { state.playlists = []; }
+  // Favoritter og playlister: fejler et hent, beholdes den sidst kendte liste (gemt på skærmen), så de ikke forsvinder
+  try { const f = await api(`/households/${state.household}/favorites`); if ((f.items || []).length || !state.favorites.length) { state.favorites = f.items || []; keep('fav', state.favorites); } } catch (e) { /* behold */ }
+  try { const pl = await api(`/households/${state.household}/playlists`); if ((pl.playlists || []).length || !state.playlists.length) { state.playlists = pl.playlists || []; keep('pl', state.playlists); } } catch (e) { /* behold */ }
 }
 
 export async function refresh() {

@@ -1,5 +1,5 @@
 {
-  "version": "1.128.1",
+  "version": "1.128.2",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,14 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.128.2",
+      "date": "29. november 2026",
+      "title": "Sonos-favoritter bliver",
+      "items": [
+        "Favoritter og playlister forsvinder ikke længere, hvis Sonos kortvarigt ikke svarer – den sidst kendte liste bliver stående"
+      ]
+    },
     {
       "version": "1.128.1",
       "date": "29. november 2026",
