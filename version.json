@@ -1,5 +1,5 @@
 {
-  "version": "1.123.0",
+  "version": "1.123.1",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,14 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.123.1",
+      "date": "29. november 2026",
+      "title": "Trafik: kør til en adresse",
+      "items": [
+        "Skriv en adresse i feltet \"Kør til adresse …\" på Trafik-siden og se køretid, forsinkelser, meldinger og vejrforhold på vejen"
+      ]
+    },
     {
       "version": "1.123.0",
       "date": "29. november 2026",

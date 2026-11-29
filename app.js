@@ -622,6 +622,17 @@ function routeFor(e) {
   }
   return ROUTES[key].data || null;
 }
+// Rute fra hjem til en indtastet adresse (Trafik-siden: "Kør til …")
+function routeToAddr(q) {
+  if (!hasProxy() || !q) return null;
+  const h = travelHome(); if (!h) return null; const key = 'a|' + q + '|' + h.lat;
+  const r = ROUTES[key];
+  if (!r || Date.now() - r.at > 10 * 60000) {
+    ROUTES[key] = { at: Date.now(), data: r && r.data, busy: true };
+    workerFetch(`/route?from=${h.lat},${h.lon}&to=${encodeURIComponent(q)}&at=${encodeURIComponent(new Date().toISOString())}`).then((x) => x.json()).then((d) => { ROUTES[key] = { at: Date.now(), data: d }; if (ui.page === 'trafik') softRender(); }).catch(() => { ROUTES[key] = { at: Date.now(), data: { found: false } }; if (ui.page === 'trafik') softRender(); });
+  }
+  return ROUTES[key].data || (ROUTES[key].busy ? { busy: true } : null);
+}
 // Rute fra hjem til et af jeres steder (til Trafik-siden)
 function routeToPlace(p) {
   if (!hasProxy() || !p || !p.lat) return null;
@@ -2747,9 +2758,12 @@ function pageTrafik() {
   const nxt = D.cal ? D.cal.events.filter((e) => !e.allDay && e.start.getTime() > Date.now() && e.start.getTime() < Date.now() + 24 * 3600000 && mineEvent(e) && isPlace(e.location)).sort((a, b) => a.start - b.start)[0] : null;
   const nrt = nxt ? routeFor(nxt) : null;
   if (nrt && nrt.found && nrt.lat) dests.splice(1, 0, { id: 'cal', label: `📅 ${nxt.title} ${hhmm(nxt.start)}`, to: { lat: nrt.lat, lon: nrt.lon }, rt: nrt, ev: nxt });
+  // Indtastet adresse
+  let adrMsg = '';
+  if (ui.trAddr) { const ar = routeToAddr(ui.trAddr); if (ar && ar.found && ar.lat) dests.push({ id: 'adr', label: '📍 ' + ui.trAddr, to: { lat: ar.lat, lon: ar.lon }, rt: ar }); else if (ui.trDest === 'adr') adrMsg = ar && ar.busy ? 'Finder vej til ' + ui.trAddr + ' …' : 'Kunne ikke finde ' + ui.trAddr; }
   const dest = dests.find((d) => d.id === ui.trDest) || dests[0];
   if (dest.place) { const r = routeToPlace(dest.place); if (r && r.found) dest.rt = r; }
-  trafikLoad(dest.rt ? null : dest.to); // med en rigtig rute kommer TomTom's trafik med ruten – så hentes der kun omkring hjem
+  trafikLoad(dest.to); // området omkring hele turen (Vejdirektoratets meldinger og vejrforhold på vejen)
   if (!TR.state.items) return `<div class="empty">${TR.state.err ? 'Kunne ikke hente trafikken fra Vejdirektoratet.' : 'Henter trafikken …'}</div>`;
   const all = dest.to ? TR.along(travelHome(), dest.to, dest.rt) : TR.near(travelHome());
   const acute = all.filter((x) => x.kind !== 'vejarbejde' && x.kind !== 'vejr');
@@ -2762,7 +2776,8 @@ function pageTrafik() {
   ui.trMapArgs = { home: travelHome(), dest: dest.to || null, route: dest.rt && dest.rt.points || null, items: list, flow: TR.state.flow, radius: TR.cfg().radius };
   setTimeout(() => { const el = document.getElementById('trMap'); if (el && ui.trMapArgs) TRM.sync(el, { ...ui.trMapArgs, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
   return `<div class="tr-page">
-    ${dests.length > 1 ? `<div class="tr-chips tr-dests">${dests.map((d) => `<button class="chip${d.id === dest.id ? ' accent' : ''}" data-act="trDest" data-k="${esc(d.id)}">${esc(d.label)}</button>`).join('')}</div>` : ''}
+    <div class="tr-chips tr-dests">${dests.map((d) => `<button class="chip${d.id === dest.id ? ' accent' : ''}" data-act="trDest" data-k="${esc(d.id)}">${esc(d.label)}</button>`).join('')}<span class="tr-addr"><input id="trAddr" type="search" placeholder="Kør til adresse …" value="${esc(ui.trAddr || '')}" autocomplete="street-address" aria-label="Kør til adresse"><button class="chip accent" data-act="trAddrGo">Vis</button></span></div>
+    ${adrMsg ? `<div class="small muted">${esc(adrMsg)}</div>` : ''}
     ${sum}${wxLine}
     <div class="tr-bar"><div class="tr-chips">${chips.map(([k, l, n]) => `<button class="chip${f === k ? ' accent' : ''}" data-act="trFilter" data-k="${k}">${esc(l)} <span class="tr-n">${n}</span></button>`).join('')}</div>
 </div>
@@ -3614,6 +3629,7 @@ const act = {
   hsDisconnect: async () => { try { await HS.disconnect(); ui.hsMsg = null; mergeHS(); } catch (e) { ui.hsMsg = { err: true, text: e.message }; } renderMain(false); },
   hsInCal: () => { settings.holdsport = { ...(settings.holdsport || {}), inCal: (settings.holdsport || {}).inCal === false }; save(); mergeHS(); renderMain(false); },
   trDest: (b) => { ui.trDest = b.dataset.k; ui.trFilter = 'alle'; renderMain(false); },
+  trAddrGo: () => { const v = (($('#trAddr') || {}).value || '').trim(); ui.trAddr = v; ui.trDest = v ? 'adr' : 'hjem'; ui.trFilter = 'alle'; renderMain(false); },
   trFilter: (b) => { ui.trFilter = b.dataset.k; renderMain(false); },
   trRadius: (b) => { settings.trafik = { ...TR.cfg(), radius: +b.dataset.v }; save(); renderMain(false); },
   trRoadworks: () => { const c = TR.cfg(); settings.trafik = { ...c, roadworks: !c.roadworks }; save(); renderMain(false); },
@@ -3697,7 +3713,7 @@ document.addEventListener('input', (e) => {
   if (t.hasAttribute && t.hasAttribute('data-seekbar')) { ui.seeking = true; const el = t.closest('.mseek'); el.querySelector('[data-seekpos]').textContent = fmtMs(+t.value); el.querySelector('[data-seekleft]').textContent = '−' + fmtMs(+t.max - +t.value); }
   if (t.hasAttribute && t.hasAttribute('data-look-alpha')) { L.setLook({ alpha: +t.value }); const lab = t.previousElementSibling; if (lab) lab.textContent = t.value + ' %'; }
 });
-document.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; if (e.target.id === 'geoQ') act.geoSearch(); else if (e.target.id === 'haQ') act.haSave(); else if (e.target.dataset && e.target.dataset.place !== undefined) e.target.blur(); });
+document.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; if (e.target.id === 'geoQ') act.geoSearch(); else if (e.target.id === 'haQ') act.haSave(); else if (e.target.id === 'trAddr') { e.target.blur(); act.trAddrGo(); } else if (e.target.dataset && e.target.dataset.place !== undefined) e.target.blur(); });
 document.addEventListener('submit', (e) => {
   const tf = e.target.closest('[data-todoadd]');
   if (tf) { e.preventDefault(); const v = tf.t.value.trim(); if (!v) return; ui.tdNewWho = tf.w.value; TD.addItem({ title: v, who: tf.w.value, due: tf.d.value }); renderMain(); const n = document.querySelector('.tdadd input[name=t]'); if (n) n.focus(); return; }
