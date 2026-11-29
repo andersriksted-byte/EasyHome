@@ -436,23 +436,32 @@ async function tsLogin(env, cred) {
   if (chk.status === 409) sess.version = '';
   if (chk.status !== 200 && chk.status !== 409) throw Object.assign(new Error('Login virkede ikke'), { status: 401 });
   sess.at = Date.now();
-  await env.DASH_KV.put('ts_sess', JSON.stringify(sess));
+  await tsSave(env, sess, true);
   return sess;
+}
+// Sessionen holdes i hukommelsen og gemmes højst hvert 20. minut i KV (gratis KV tillader kun 1.000 skrivninger pr. døgn).
+// En fejl i KV må aldrig stoppe et opslag.
+let TS_MEM = null;
+async function tsSave(env, sess, force) {
+  TS_MEM = sess;
+  if (!force && Date.now() - (sess.saved || 0) < 20 * 60000) return;
+  sess.saved = Date.now();
+  try { await env.DASH_KV.put('ts_sess', JSON.stringify(sess)); } catch (e) { /* lageret er fyldt for i dag – sessionen lever videre i hukommelsen */ }
 }
 // Inertia-side som JSON. Logger ind igen, hvis sessionen er udløbet; henter ny version ved 409.
 async function tsPage(env, cred, path, opt = {}, retry = 0) {
   const base = `https://${cred.site}.trainsoft.dk`;
-  let sess = JSON.parse((await env.DASH_KV.get('ts_sess')) || 'null');
+  let sess = TS_MEM || JSON.parse((await env.DASH_KV.get('ts_sess').catch(() => null)) || 'null');
   if (!sess || !sess.jar) sess = await tsLogin(env, cred);
   let r = await tsRaw(base, sess, path, { ...opt, inertia: true });
-  if (r.status === 409) { sess.version = ''; const loc = r.headers.get('X-Inertia-Location') || base + '/booking/bctrain'; const r2 = await tsRaw(base, sess, loc.replace(base, '')); const h = await r2.text(); const m = /data-page="([^"]+)"/.exec(h); if (m) { try { sess.version = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')).version; } catch (e) { /* ignorer */ } } await env.DASH_KV.put('ts_sess', JSON.stringify(sess)); if (retry < 2) return tsPage(env, cred, path, opt, retry + 1); }
+  if (r.status === 409) { sess.version = ''; const loc = r.headers.get('X-Inertia-Location') || base + '/booking/bctrain'; const r2 = await tsRaw(base, sess, loc.replace(base, '')); const h = await r2.text(); const m = /data-page="([^"]+)"/.exec(h); if (m) { try { sess.version = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')).version; } catch (e) { /* ignorer */ } } await tsSave(env, sess, true); if (retry < 2) return tsPage(env, cred, path, opt, retry + 1); }
   if (r.status >= 300 && r.status < 400) {
     const loc = r.headers.get('Location') || '';
     if (/\/login\b/.test(loc)) { if (retry < 1) { await tsLogin(env, cred); return tsPage(env, cred, path, opt, retry + 1); } throw Object.assign(new Error('TrainSoft-login virker ikke længere – forbind igen'), { status: 401 }); }
     // Efter en booking/afmelding sender siden videre til holdlisten – hent den (med beskeden "flash")
     r = await tsRaw(base, sess, loc.replace(base, '') || '/booking/bctrain', { inertia: true });
   }
-  await env.DASH_KV.put('ts_sess', JSON.stringify(sess));
+  await tsSave(env, sess);
   if (!r.ok) throw new Error('TrainSoft svarede ' + r.status);
   const j = await r.json().catch(() => null);
   if (!j || !j.props) throw new Error('Uventet svar fra TrainSoft');
@@ -484,7 +493,7 @@ async function trainsoft(req, env, ctx, path) {
       await tsLogin(env, c); await env.DASH_KV.put('ts_cred', JSON.stringify(c));
       return json(env, { ok: true, site: c.site });
     }
-    if (path === '/trainsoft/disconnect' && req.method === 'POST') { await env.DASH_KV.delete('ts_cred'); await env.DASH_KV.delete('ts_sess'); return json(env, { ok: true }); }
+    if (path === '/trainsoft/disconnect' && req.method === 'POST') { TS_MEM = null; await env.DASH_KV.delete('ts_cred'); await env.DASH_KV.delete('ts_sess'); return json(env, { ok: true }); }
     if (!cred) return json(env, { connected: false });
     const base = `https://${cred.site}.trainsoft.dk`;
     if (path === '/trainsoft/list') {

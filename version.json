@@ -1,5 +1,5 @@
 {
-  "version": "1.116.0",
+  "version": "1.116.1",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,15 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.116.1",
+      "date": "29. november 2026",
+      "title": "Træning: fejlbesked rettet",
+      "items": [
+        "Fejlen \"KV PUT failed: 429\" på Træning-siden er væk",
+        "Træning bruger nu langt færre af de daglige gem-pladser, så det ikke sker igen"
+      ]
+    },
     {
       "version": "1.116.0",
       "date": "29. november 2026",
