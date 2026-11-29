@@ -1892,9 +1892,9 @@ function calLegend(cals) {
 }
 // Kalender: måned til venstre (prikker = aftaler) og den valgte dags aftaler som liste til højre – som Træning
 function pageKalender() {
-  const seg = `<div class="seg cal-seg"><button class="${ui.calView === 'uge' ? '' : 'on'}" data-act="calView" data-v="">Dag</button><button class="${ui.calView === 'uge' ? 'on' : ''}" data-act="calView" data-v="uge">Uge</button></div>`;
+  const seg = `<div class="seg cal-seg"><button class="${ui.calView === 'dag' ? 'on' : ''}" data-act="calView" data-v="dag">Dag</button><button class="${ui.calView !== 'dag' ? 'on' : ''}" data-act="calView" data-v="uge">Uge</button></div>`;
   const today = startOfDay(new Date());
-  const week = ui.calView === 'uge'; const ph = isPhone();
+  const week = ui.calView !== 'dag'; const ph = isPhone(); // ugevisning er standard
   const ws0 = weekStart(ui.calWeek || 0);
   // Ugevisning: den valgte dag følger ugen (pile/swipe flytter ugen)
   let day = ui.calDay ? new Date(ui.calDay + 'T00:00') : today;

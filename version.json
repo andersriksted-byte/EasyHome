@@ -1,5 +1,5 @@
 {
-  "version": "1.130.1",
+  "version": "1.130.2",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,14 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.130.2",
+      "date": "30. november 2026",
+      "title": "Kalenderen åbner i ugevisning",
+      "items": [
+        "Kalenderen viser nu ugen, når den åbnes – tryk Dag for at se en enkelt dag"
+      ]
+    },
     {
       "version": "1.130.1",
       "date": "30. november 2026",
