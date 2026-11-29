@@ -1,5 +1,5 @@
 {
-  "version": "1.110.2",
+  "version": "1.110.3",
   "files": [
     "index.html",
     "app.js",
@@ -32,6 +32,14 @@
     "qrcode.js"
   ],
   "notes": [
+    {
+      "version": "1.110.3",
+      "date": "29. november 2026",
+      "title": "Sonos følger musikken",
+      "items": [
+        "Står det valgte rum stille, mens der spilles musik i et andet rum, skifter Sonos-kortet og afspilleren til det rum, der spiller"
+      ]
+    },
     {
       "version": "1.110.2",
       "date": "29. november 2026",

@@ -24,7 +24,7 @@ const api = async (path, method = 'GET', body) => {
 // Den gruppe, denne skærm styrer, huskes som et RUM (Sonos giver grupper nye id'er, når rum flyttes – rummet er det samme).
 // Det gemmes pr. skærm, så to skærme ikke skifter hinandens gruppe.
 const anchor = () => settings.sonosRoom || '';
-const setAnchor = (pid) => { if (pid && settings.sonosRoom !== pid) { settings.sonosRoom = pid; save(); } };
+const setAnchor = (pid, auto = false) => { if (!auto) state.manualAt = Date.now(); if (pid && settings.sonosRoom !== pid) { settings.sonosRoom = pid; save(); } };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Coverbilleder: Sonos giver enten en almindelig https-adresse, en http-adresse eller en adresse på selve
@@ -59,7 +59,7 @@ export function lookupArt(artist, title) {
   return '';
 }
 
-export const state = { groupMeta: {}, groupsAt: 0, connected: false, checked: false, household: null, groups: [], players: [], favorites: [], playlists: [], playerVol: {}, meta: null, playback: null, volume: null, error: null };
+export const state = { manualAt: 0, idleSince: 0, groupMeta: {}, groupsAt: 0, connected: false, checked: false, household: null, groups: [], players: [], favorites: [], playlists: [], playerVol: {}, meta: null, playback: null, volume: null, error: null };
 
 export async function status() {
   if (!hasProxy()) { state.connected = false; state.checked = true; return state; }
@@ -89,7 +89,7 @@ export async function loadHousehold() {
     // Første gang (eller rummet findes ikke mere): den gruppe, der var valgt før, ellers en der spiller, ellers den første
     const old = state.groups.find((x) => x.id === (settings.sonos || {}).groupId);
     const playing = state.groups.find((x) => x.playbackState === 'PLAYBACK_STATE_PLAYING');
-    const g = old || playing || state.groups[0]; if (g) setAnchor(g.coordinatorId || (g.playerIds || [])[0]);
+    const g = old || playing || state.groups[0]; if (g) setAnchor(g.coordinatorId || (g.playerIds || [])[0], true);
   }
   try { const f = await api(`/households/${state.household}/favorites`); state.favorites = f.items || []; } catch (e) { state.favorites = []; }
   try { const pl = await api(`/households/${state.household}/playlists`); state.playlists = pl.playlists || []; } catch (e) { state.playlists = []; }
@@ -116,6 +116,14 @@ export async function refresh() {
       const gg = await api(`/households/${state.household}/groups`);
       state.groups = gg.groups || state.groups; state.players = gg.players || state.players;
       await Promise.all(state.groups.filter((x) => x.id !== gid).map((o) => api(`/groups/${o.id}/playbackMetadata`).then((mm) => { state.groupMeta[o.id] = metaTitle(mm); }).catch(() => {})));
+    }
+    // Følg musikken: står denne skærms gruppe stille, mens en anden gruppe spiller, så vis den der spiller.
+    // Ikke lige efter man selv har valgt et rum (så man kan nå at starte musik i et stille rum).
+    const playingHere = /PLAYING|BUFFERING/.test((pb && pb.playbackState) || '');
+    if (playingHere) state.idleSince = 0; else if (!state.idleSince) state.idleSince = Date.now();
+    if (!playingHere && Date.now() - state.idleSince > 15000 && Date.now() - (state.manualAt || 0) > 120000) {
+      const other = state.groups.find((x) => x.id !== gid && /PLAYING/.test(x.playbackState || ''));
+      if (other) { setAnchor(other.coordinatorId || (other.playerIds || [])[0], true); state.idleSince = 0; state.groupsAt = 0; return refresh(); }
     }
   } catch (e) {
     if (/HTTP 4(04|10)/.test(e.message)) { state.household = null; state.error = null; } // grupper ændret: hentes igen næste gang
