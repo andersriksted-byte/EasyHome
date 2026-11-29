@@ -974,6 +974,7 @@ async function sonosStore(env, t) {
   try { await env.DASH_KV.put('sonos_tokens', raw); } catch (e) { /* cachen og hukommelsen bærer indtil næste gang */ }
 }
 let SONOS_REFRESH = null;
+const SONOS_C = new Map(); let SONOS_BACKOFF = 0;
 async function getToken(env) {
   let t = await sonosLoad(env);
   if (!t) return null;
@@ -1025,17 +1026,37 @@ async function sonos(req, env, path) {
     return json(env, { url: SONOS_AUTH + '?' + q.toString() });
   }
   if (path.startsWith('/sonos/api/')) {
-    let token = null; try { token = await getToken(env); } catch (e) { return json(env, { error: 'Sonos-login kunne ikke fornyes: ' + e.message }, 503); }
-    if (!token) return json(env, { error: 'Sonos er ikke forbundet' }, 401);
     const sub = path.slice('/sonos/api'.length);
     if (!/^\/(households|groups|players|favorites|playlists|playbackSessions)[A-Za-z0-9_:./-]*$/.test(sub)) return json(env, { error: 'Ugyldig Sonos-sti' }, 400);
+    const out = (text, status, hit) => new Response(text || '{}', { status, headers: { 'Content-Type': 'application/json', 'X-Sonos-Cache': hit || 'miss', ...cors(env) } });
+    // Alle skærme deler svarene: samme spørgsmål inden for få sekunder besvares fra cachen (Sonos har en kvote pr. minut)
+    const ck = new Request('https://cache.local/sonos' + sub);
+    const ttl = /favorites|playlists|^\/households$/.test(sub) ? 300 : /\/groups$/.test(sub) ? 20 : 6;
+    if (req.method === 'GET') {
+      const m = SONOS_C.get(sub);
+      if (m && (Date.now() - m.at < ttl * 1000 || Date.now() < SONOS_BACKOFF)) return out(m.text, 200, 'mem');
+      if (Date.now() >= SONOS_BACKOFF) { try { const c = await caches.default.match(ck); if (c) { const text = await c.text(); SONOS_C.set(sub, { text, at: Date.now() - 1000 }); return out(text, 200, 'cache'); } } catch (e) { /* ignorer */ } }
+      if (Date.now() < SONOS_BACKOFF) return json(env, { error: 'Sonos beder os vente lidt (kvote) – prøver igen om ' + Math.ceil((SONOS_BACKOFF - Date.now()) / 1000) + ' sek.' }, 429);
+    }
+    let token = null; try { token = await getToken(env); } catch (e) { return json(env, { error: 'Sonos-login kunne ikke fornyes: ' + e.message }, 503); }
+    if (!token) return json(env, { error: 'Sonos er ikke forbundet' }, 401);
     const up = await fetch(SONOS_API + sub, {
       method: req.method,
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: req.method === 'POST' ? await req.text() : undefined
     });
     const text = await up.text();
-    return new Response(text || '{}', { status: up.status, headers: { 'Content-Type': 'application/json', ...cors(env) } });
+    if (up.status === 429 || /Quota violation/i.test(text)) {
+      SONOS_BACKOFF = Date.now() + 60000; // hold igen et minut – svar fra det, vi allerede har
+      const m = SONOS_C.get(sub); if (m && req.method === 'GET') return out(m.text, 200, 'stale');
+      return json(env, { error: 'Sonos beder os vente lidt (kvote) – prøver igen om et minut' }, 429);
+    }
+    if (req.method === 'GET' && up.ok) { SONOS_C.set(sub, { text, at: Date.now() }); if (SONOS_C.size > 200) SONOS_C.clear(); try { await caches.default.put(ck, new Response(text, { headers: { 'Cache-Control': 'max-age=' + ttl } })); } catch (e) { /* ignorer */ } }
+    if (req.method === 'POST') { // efter et tryk skal alle skærme se det nye med det samme
+      SONOS_C.clear();
+      const g = /^\/groups\/([^/]+)/.exec(sub); if (g) await Promise.all(['/playback', '/playbackMetadata', '/groupVolume'].map((x) => caches.default.delete(new Request('https://cache.local/sonos/groups/' + g[1] + x)).catch(() => {})));
+    }
+    return out(text, up.status);
   }
   return json(env, { error: 'Ukendt' }, 404);
 }

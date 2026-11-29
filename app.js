@@ -3529,7 +3529,7 @@ function loadHS(force = false) {
 }
 async function loadSonos(full = false) {
   if (full || !S.state.checked) await S.status();
-  if (S.state.connected) { if (full) S.state.household = null; await S.refresh(); }
+  if (S.state.connected) { if (full) S.state.household = null; await S.refresh(ui.page === 'musik'); }
   renderFooter();
   if (ui.page === 'musik' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'sonos'))) softRender();
 }
@@ -4215,7 +4215,9 @@ function boot() {
   setInterval(() => { if (!document.hidden && document.getElementById('spModal')) spModalRefresh(true); }, 30000); // åben kamp: nyt hvert halve minut, mens den spilles
   setInterval(() => { if (!document.hidden) loadEl(); }, 5 * 60000); // priserne skifter hvert kvarter; nye priser for i morgen kommer ved 13-tiden // FB.load bestemmer selv: hvert minut under kampe, ellers hvert 10. minut
   setInterval(loadCal, 5 * 60000); // kalenderen hentes hvert 5. minut (og med Opdater-knappen på Kalender-siden)
-  setInterval(() => { if (S.state.connected && !document.hidden) loadSonos(); }, 8000);
+  // Sonos har en kvote: hvert 8. sek. på Musik-siden, hvert 20. sek. når der spiller musik, ellers hvert minut
+  setInterval(() => { if (!S.state.connected || document.hidden) return; const playing = /PLAYING|BUFFERING/.test((S.state.playback && S.state.playback.playbackState) || '');
+    const every = ui.page === 'musik' ? 8000 : playing ? 20000 : 60000; if (Date.now() - (ui.sonosAt || 0) < every - 500) return; ui.sonosAt = Date.now(); loadSonos(); }, 4000);
   // Opdater dag-visninger ved midnat
   setInterval(() => { const n = new Date(); if (n.getHours() === 0 && n.getMinutes() === 0 && n.getSeconds() < 2) softRender(); }, 1000);
 }

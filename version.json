@@ -1,5 +1,5 @@
 {
-  "version": "1.128.3",
+  "version": "1.128.4",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,15 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.128.4",
+      "date": "30. november 2026",
+      "title": "Sonos spørger mindre",
+      "items": [
+        "Skærmene deler nu svarene fra Sonos og spørger langt sjældnere, så Sonos ikke afviser med \"Quota violation\"",
+        "Musik-siden opdaterer stadig hurtigt, når den er åben"
+      ]
+    },
     {
       "version": "1.128.3",
       "date": "30. november 2026",

@@ -98,8 +98,10 @@ export async function loadHousehold() {
   try { const pl = await api(`/households/${state.household}/playlists`); if ((pl.playlists || []).length || !state.playlists.length) { state.playlists = pl.playlists || []; keep('pl', state.playlists); } } catch (e) { /* behold */ }
 }
 
-export async function refresh() {
+// detail: Musik-siden er åben (lydstyrke pr. rum og de andre gruppers musik hentes kun der)
+export async function refresh(detail = true) {
   if (!state.connected) return state;
+  if (Date.now() < (state.pauseUntil || 0)) return state; // Sonos har bedt os vente (kvote)
   try {
     if (!state.household) await loadHousehold();
     const gid = curGid();
@@ -109,16 +111,16 @@ export async function refresh() {
     ]);
     state.meta = meta; state.playback = pb; state.pbAt = Date.now(); state.volume = vol; state.error = null;
     const g = currentGroup();
-    if (g) {
+    if (g && detail) {
       const vols = await Promise.all((g.playerIds || []).map((pid) => api(`/players/${pid}/playerVolume`).then((v) => [pid, v.volume]).catch(() => [pid, null])));
       state.playerVol = Object.fromEntries(vols);
     }
     // De andre grupper (fx kontoret, der spiller sit eget): hvad spiller de? Hentes hvert 10. sekund og lige efter hvert tryk.
-    if (Date.now() - state.groupsAt > 10000) {
+    if (Date.now() - state.groupsAt > (detail ? 15000 : 120000)) {
       state.groupsAt = Date.now();
       const gg = await api(`/households/${state.household}/groups`);
       state.groups = gg.groups || state.groups; state.players = gg.players || state.players;
-      await Promise.all(state.groups.filter((x) => x.id !== gid).map((o) => api(`/groups/${o.id}/playbackMetadata`).then((mm) => { state.groupMeta[o.id] = metaTitle(mm); }).catch(() => {})));
+      if (detail) await Promise.all(state.groups.filter((x) => x.id !== gid).map((o) => api(`/groups/${o.id}/playbackMetadata`).then((mm) => { state.groupMeta[o.id] = metaTitle(mm); }).catch(() => {})));
     }
     // Følg musikken: står denne skærms gruppe stille, mens en anden gruppe spiller, så vis den der spiller.
     // Ikke lige efter man selv har valgt et rum (så man kan nå at starte musik i et stille rum).
@@ -130,6 +132,7 @@ export async function refresh() {
     }
   } catch (e) {
     if (/HTTP 4(04|10)/.test(e.message)) { state.household = null; state.error = null; } // grupper ændret: hentes igen næste gang
+    else if (/429|kvote|Quota/i.test(e.message)) { state.pauseUntil = Date.now() + 60000; state.error = null; } // vent et minut, behold det vi har
     else state.error = e.message;
   }
   return state;
