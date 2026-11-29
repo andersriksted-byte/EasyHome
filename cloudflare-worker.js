@@ -957,14 +957,36 @@ async function tokenRequest(env, params) {
   return { access_token: t.access_token, refresh_token: t.refresh_token, expires_at: Date.now() + (t.expires_in || 86400) * 1000 };
 }
 
+// Sonos-login holdes i hukommelsen (og i Cloudflares cache) – lageret læses kun ved opstart og skrives kun ved fornyelse.
+// Fejler lageret (fx når dagens kvote er brugt), kører Sonos videre på den kopi, workeren allerede har.
+let SONOS_MEM = { t: null, err: '' };
+const SONOS_CK = new Request('https://cache.local/sonos-tok');
+async function sonosLoad(env) {
+  if (SONOS_MEM.t) return SONOS_MEM.t;
+  let raw = null; try { raw = await env.DASH_KV.get('sonos_tokens'); } catch (e) { /* lageret svarer ikke */ }
+  if (!raw) { try { const c = await caches.default.match(SONOS_CK); if (c) raw = await c.text(); } catch (e) { /* ingen cache */ } }
+  if (raw) SONOS_MEM.t = JSON.parse(raw);
+  return SONOS_MEM.t;
+}
+async function sonosStore(env, t) {
+  SONOS_MEM.t = t; const raw = JSON.stringify(t);
+  try { await caches.default.put(SONOS_CK, new Response(raw, { headers: { 'Cache-Control': 'max-age=2592000' } })); } catch (e) { /* ignorer */ }
+  try { await env.DASH_KV.put('sonos_tokens', raw); } catch (e) { /* cachen og hukommelsen bærer indtil næste gang */ }
+}
+let SONOS_REFRESH = null;
 async function getToken(env) {
-  const raw = await env.DASH_KV.get('sonos_tokens');
-  if (!raw) return null;
-  let t = JSON.parse(raw);
+  let t = await sonosLoad(env);
+  if (!t) return null;
   if (Date.now() > t.expires_at - 120000) {
-    const n = await tokenRequest(env, { grant_type: 'refresh_token', refresh_token: t.refresh_token });
-    t = { ...n, refresh_token: n.refresh_token || t.refresh_token };
-    await env.DASH_KV.put('sonos_tokens', JSON.stringify(t));
+    // Kun én fornyelse ad gangen, selv om flere skærme spørger samtidig
+    SONOS_REFRESH = SONOS_REFRESH || (async () => {
+      try { const n = await tokenRequest(env, { grant_type: 'refresh_token', refresh_token: t.refresh_token }); const nt = { ...n, refresh_token: n.refresh_token || t.refresh_token }; await sonosStore(env, nt); SONOS_MEM.err = ''; return nt; }
+      catch (e) { SONOS_MEM.err = e.message; // Måske har en anden worker-instans allerede fornyet – læs lageret igen
+        try { const raw = await env.DASH_KV.get('sonos_tokens'); const o = raw && JSON.parse(raw); if (o && o.refresh_token !== t.refresh_token) { SONOS_MEM.t = o; SONOS_MEM.err = ''; return o; } } catch (x) { /* ignorer */ }
+        throw e; }
+      finally { setTimeout(() => { SONOS_REFRESH = null; }, 0); }
+    })();
+    t = await SONOS_REFRESH;
   }
   return t.access_token;
 }
@@ -981,7 +1003,7 @@ async function sonos(req, env, path) {
     const back = JSON.parse(saved).returnTo;
     try {
       const t = await tokenRequest(env, { grant_type: 'authorization_code', code: p.get('code') || '', redirect_uri: callbackUrl(req) });
-      await env.DASH_KV.put('sonos_tokens', JSON.stringify(t));
+      SONOS_MEM.err = ''; await sonosStore(env, t);
       return Response.redirect(back + '?sonos=ok', 302);
     } catch (e) {
       return Response.redirect(back + '?sonos=fejl', 302);
@@ -990,8 +1012,8 @@ async function sonos(req, env, path) {
 
   if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401);
 
-  if (path === '/sonos/status') return json(env, { connected: !!(await env.DASH_KV.get('sonos_tokens')) });
-  if (path === '/sonos/logout' && req.method === 'POST') { await env.DASH_KV.delete('sonos_tokens'); return json(env, { ok: true }); }
+  if (path === '/sonos/status') { const t = await sonosLoad(env).catch(() => null); return json(env, { connected: !!t, error: SONOS_MEM.err || undefined }); }
+  if (path === '/sonos/logout' && req.method === 'POST') { SONOS_MEM = { t: null, err: '' }; try { await caches.default.delete(SONOS_CK); } catch (e) { /* ignorer */ } await env.DASH_KV.delete('sonos_tokens'); return json(env, { ok: true }); }
   if (path === '/sonos/login-url' && req.method === 'POST') {
     const body = await req.json().catch(() => ({}));
     let returnTo = String(body.returnTo || env.APP_ORIGIN || '');
@@ -1003,7 +1025,7 @@ async function sonos(req, env, path) {
     return json(env, { url: SONOS_AUTH + '?' + q.toString() });
   }
   if (path.startsWith('/sonos/api/')) {
-    const token = await getToken(env).catch(() => null);
+    let token = null; try { token = await getToken(env); } catch (e) { return json(env, { error: 'Sonos-login kunne ikke fornyes: ' + e.message }, 503); }
     if (!token) return json(env, { error: 'Sonos er ikke forbundet' }, 401);
     const sub = path.slice('/sonos/api'.length);
     if (!/^\/(households|groups|players|favorites|playlists|playbackSessions)[A-Za-z0-9_:./-]*$/.test(sub)) return json(env, { error: 'Ugyldig Sonos-sti' }, 400);

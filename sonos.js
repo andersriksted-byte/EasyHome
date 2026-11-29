@@ -65,8 +65,8 @@ export async function status() {
   if (!hasProxy()) { state.connected = false; state.checked = true; return state; }
   try {
     const s = await (await workerFetch('/sonos/status')).json();
-    state.connected = !!s.connected; state.error = null;
-  } catch (e) { state.connected = false; state.error = e.message; }
+    state.connected = !!s.connected; state.error = s.error ? 'Sonos-login kunne ikke fornyes – prøv at forbinde igen' : null;
+  } catch (e) { if (!state.checked) state.connected = false; state.error = state.connected ? null : e.message; } // et kort netværksbump smider ikke forbindelsen væk
   state.checked = true;
   return state;
 }

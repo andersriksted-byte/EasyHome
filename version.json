@@ -1,5 +1,5 @@
 {
-  "version": "1.128.0",
+  "version": "1.128.1",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,15 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.128.1",
+      "date": "29. november 2026",
+      "title": "Sonos holder forbindelsen",
+      "items": [
+        "Sonos mister ikke længere forbindelsen, når login fornyes eller der er travlt på serveren",
+        "Et kort netværksudfald får ikke Musik til at stå som \"ikke forbundet\""
+      ]
+    },
     {
       "version": "1.128.0",
       "date": "29. november 2026",
