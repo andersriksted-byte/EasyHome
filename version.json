@@ -1,5 +1,5 @@
 {
-  "version": "1.129.1",
+  "version": "1.129.2",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,15 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.129.2",
+      "date": "30. november 2026",
+      "title": "Noten skriver sig selv",
+      "items": [
+        "Fravær: noten til skolen udfyldes automatisk ud fra barn, dag og timer",
+        "Tryk Syg, Læge eller Tandlæge (ved frihed: Familie, Ferie eller Fri) for en anden formulering – eller ret teksten selv"
+      ]
+    },
     {
       "version": "1.129.1",
       "date": "30. november 2026",
