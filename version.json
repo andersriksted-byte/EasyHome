@@ -1,5 +1,5 @@
 {
-  "version": "1.119.3",
+  "version": "1.119.4",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,15 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.119.4",
+      "date": "29. november 2026",
+      "title": "Fodbold-runde og Træning",
+      "items": [
+        "Fodbold-kortet med en hel runde fylder nu kortet, så alle 6 Superliga-kampe kan ses i 2 i højden",
+        "Træning viser automatisk næste dag, når dagens hold er slut"
+      ]
+    },
     {
       "version": "1.119.3",
       "date": "29. november 2026",

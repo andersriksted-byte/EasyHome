@@ -727,6 +727,13 @@ function wFodboldRound(lg, h, wd, row) {
   const span = sameDay(a, b) ? `${a.getDate()}. ${MONTHS[a.getMonth()].slice(0, 3)}` : `${a.getDate()}.${a.getMonth() !== b.getMonth() ? ' ' + MONTHS[a.getMonth()].slice(0, 3) : ''}–${b.getDate()}. ${MONTHS[b.getMonth()].slice(0, 3)}`;
   // Kampene grupperet pr. dag
   const days = new Map(); rd.forEach((m) => { const k = ymd(m.date); if (!days.has(k)) days.set(k, []); days.get(k).push(m); });
+  // Hele runden som ét gitter, der fylder kortet (dag og tidspunkt står i hver kamp) – så alle kampe kan ses
+  if (h >= 2 || wd >= 2) {
+    const cols = wd >= 4 ? (h >= 2 ? 3 : 6) : wd >= 3 ? 3 : wd >= 2 ? (h >= 2 ? 2 : 3) : 1;
+    const dl = (d) => `${cap(DAYS_LONG[d.getDay()]).slice(0, 3)} ${d.getDate()}/${d.getMonth() + 1}`;
+    const tiles = rd.map((m) => { const r = row(m); return r.replace('class="fb-row ', 'class="fbr-tile ').replace(/<span class="fb-when">([\s\S]*?)<\/span>/, (_, w) => `<span class="fb-when">${esc(dl(m.date))}${w ? ` · ${w}` : ''}</span>`); }).join('');
+    return cardHead(L.name, `<span class="small muted">${esc(span)}</span>`) + `<div class="fbr-grid" style="--c:${cols};--r:${Math.ceil(rd.length / cols)}">${tiles}</div>`;
+  }
   const body = [...days.values()].map((ms) => `<div class="fb-grp"><div class="fb-sub">${esc(cap(DAYS_LONG[ms[0].date.getDay()]))} ${ms[0].date.getDate()}. ${MONTHS[ms[0].date.getMonth()].slice(0, 3)}</div>${wd >= 2 ? `<div class="fb-tiles">${ms.map((m) => row(m).replace('class="fb-row ', 'class="fb-tile ')).join('')}</div>` : ms.map(row).join('')}</div>`).join('');
   return cardHead(L.name, `<span class="small muted">${esc(span)}</span>`) + `<div class="fb-days" data-trim>${body}</div>`;
 }
@@ -2365,9 +2372,11 @@ function pageTraening() {
   // Kun de dage, der kan bookes: i dag + 30 dage (kan ændres under Indstillinger → Forbindelse)
   const horizon = isoDay(addDays(startOfDay(new Date()), +((settings.trainsoft || {}).days) || 30));
   const dates = ((TS.state.filters && TS.state.filters.dates) || []).map((d) => d.value).filter((v) => v && v <= horizon);
-  const date = ui.tsDate && dates.includes(ui.tsDate) ? ui.tsDate : dates[0] || isoDay(new Date());
-  const centers = ((TS.state.filters && TS.state.filters.centers) || []).filter((c) => c.value !== null);
   const center = (settings.trainsoft || {}).center || '';
+  let date = ui.tsDate && dates.includes(ui.tsDate) ? ui.tsDate : dates[0] || isoDay(new Date());
+  // Ingen valgt dag, og dagens hold er slut: vis næste dag
+  if (!ui.tsDate && date === isoDay(new Date())) { const Dt = TS.state.days[TS.dayKey(date, { center })]; if (!Dt) TS.loadDay(date, { center }).then((ch) => { if (ch && ui.page === 'traening') softRender(); }); if (Dt && !Dt.events.some((x) => !x.end || x.end > new Date()) && dates[dates.indexOf(date) + 1]) date = dates[dates.indexOf(date) + 1]; }
+  const centers = ((TS.state.filters && TS.state.filters.centers) || []).filter((c) => c.value !== null);
   const free = !!ui.tsFree; const type = ui.tsType || ''; const trainer = ui.tsTrainer || '';
   const F = { center, free, type, trainer };
   // Med træner eller holdtype valgt: vis alle kommende hold på tværs af dage (kan skiftes til én dag)
