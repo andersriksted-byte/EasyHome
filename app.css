@@ -3070,3 +3070,8 @@ details.fam-act summary::-webkit-details-marker{display:none}
 .el-sw input:checked+i{background:#2E9D5B}
 .el-sw input:checked+i::after{transform:translateX(18px)}
 .el-app .el-in{background:var(--card)}
+/* Trafik: vejrforhold (glat, sne, vind) */
+.tr-wx{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,#0EA5E9 12%,var(--card));font-size:14px}
+.tr-wx b{font-weight:800}
+.trw-wx{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px;font-size:13px;font-weight:700;color:#0369A1}
+.trw-wx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}

@@ -2685,7 +2685,8 @@ const trWhen2 = (x) => { const f = x.from; const t = x.to; const d = (v) => (sam
 const trKm = (k) => (k < 1 ? '< 1 km' : k < 10 ? k.toFixed(1).replace('.', ',') + ' km' : Math.round(k) + ' km');
 function trRow(x, full) {
   const K = TR.KINDS[x.kind] || TR.KINDS.haendelse;
-  return `<div class="tr-r k-${x.kind}" style="--kc:${K.c}"><i class="tr-ic" aria-hidden="true">${K.icon}</i><div class="tr-m"><div class="tr-top"><b>${esc(K.label)}</b>${x.delay ? `<em class="tr-delay">+${x.delay} min</em>` : ''}<span>${esc(trKm(x.km))}${x.kommune ? ' · ' + esc(x.kommune) : ''}</span></div><div class="tr-t">${esc(x.title)}</div>${full && x.text && x.text !== x.title ? `<div class="tr-d">${esc(x.text)}</div>` : ''}${full && trWhen(x) ? `<div class="tr-w">${esc(trWhen(x))}</div>` : ''}</div></div>`;
+  const wxl = x.kind === 'vejr' ? (TR.WX[x.wx] || TR.WX.glat) : null;
+  return `<div class="tr-r k-${x.kind}" style="--kc:${K.c}"><i class="tr-ic" aria-hidden="true">${wxl ? wxl[0] : K.icon}</i><div class="tr-m"><div class="tr-top"><b>${esc(wxl ? wxl[1] : K.label)}</b>${x.delay ? `<em class="tr-delay">+${x.delay} min</em>` : ''}<span>${esc(trKm(x.km))}${x.kommune ? ' · ' + esc(x.kommune) : ''}</span></div><div class="tr-t">${esc(x.title)}</div>${full && x.text && x.text !== x.title ? `<div class="tr-d">${esc(x.text)}</div>` : ''}${full && trWhen(x) ? `<div class="tr-w">${esc(trWhen(x))}</div>` : ''}</div></div>`;
 }
 // Kort sætning om en melding: "Uheld på E20 ved Odense S"
 function trShort(x, from) {
@@ -2717,10 +2718,12 @@ function wTrafik(size, h = 1, wd = 1) {
   const nrt = nxt ? routeFor(nxt) : null;
   if (nrt && nrt.found) trips.push({ name: nxt.title, at: nxt.start, rt: nrt });
   settings.places.slice(1).forEach((p) => { const r = routeToPlace(p); if (r && r.found) trips.push({ name: placeLabel(p), rt: r }); });
-  trips.forEach((t) => { t.ev = t.rt.points ? TR.along(H, t.rt, t.rt).filter((x) => x.kind !== 'vejarbejde') : []; t.extra = t.rt.traffic ? t.rt.delayMin || 0 : 0; });
+  trips.forEach((t) => { const ev = t.rt.points ? TR.along(H, t.rt, t.rt).filter((x) => x.kind !== 'vejarbejde') : []; t.wx = ev.filter((x) => x.kind === 'vejr'); t.ev = ev.filter((x) => x.kind !== 'vejr'); t.extra = t.rt.traffic ? t.rt.delayMin || 0 : 0; });
+  const nearAll = TR.near(H);
+  const wxs = TR.weatherSummary(nearAll.concat(...trips.map((t) => t.wx)));
   // Status: det vigtigste på de store veje omkring jer eller på en af turene
   const rank = { spaerring: 0, uheld: 1, koe: 2 };
-  const pool = TR.near(H).filter((x) => x.kind !== 'vejarbejde').concat(...trips.map((t) => t.ev));
+  const pool = nearAll.filter((x) => x.kind !== 'vejarbejde' && x.kind !== 'vejr').concat(...trips.map((t) => t.ev));
   pool.sort((p, q) => (rank[p.kind] ?? 3) - (rank[q.kind] ?? 3) || (q.delay || 0) - (p.delay || 0) || (p.km || 0) - (q.km || 0));
   const top = pool[0]; const worst = trips.reduce((m, t) => Math.max(m, t.extra), 0);
   const extra = Math.max(worst, top && top.delay ? top.delay : 0);
@@ -2731,7 +2734,7 @@ function wTrafik(size, h = 1, wd = 1) {
     return `<div class="trw-t ${s2}"><span class="trw-n">${t.at ? `<small>${hhmm(t.at)}</small>` : ''}${esc(t.name)}</span><b>${durTxt(t.rt.min)}</b><i>${t.extra >= 3 ? '+' + t.extra + ' min' : t.ev.length ? '⚠' : '✓'}</i></div>`; };
   const nTrips = kind === 'tiny' ? 0 : kind === 'wide' ? Math.min(trips.length, h >= 1 ? 2 : 1) : 6;
   return head + `<button class="trw ${st} k-${kind}" data-act="nav" data-page="trafik">
-    <div class="trw-box"><div class="trw-s"><span class="trw-dot"></span><div><b>${esc(title)}</b>${sub && kind !== 'tiny' ? `<span>${esc(sub)}</span>` : ''}</div></div></div>
+    <div class="trw-box"><div class="trw-s"><span class="trw-dot"></span><div><b>${esc(title)}</b>${sub && kind !== 'tiny' ? `<span>${esc(sub)}</span>` : ''}</div></div>${wxs.length ? `<div class="trw-wx">${wxs.slice(0, kind === 'tiny' ? 1 : 2).map((w) => `<span>${w.icon} ${esc(w.label)}${kind !== 'tiny' && w.where.length ? ' · ' + esc(w.where[0]) : ''}</span>`).join('')}</div>` : ''}</div>
     ${nTrips && trips.length ? `<div class="trw-trips" data-trim>${trips.slice(0, nTrips).map(tripRow).join('')}</div>` : ''}
   </button>`;
 }
@@ -2749,7 +2752,9 @@ function pageTrafik() {
   trafikLoad(dest.rt ? null : dest.to); // med en rigtig rute kommer TomTom's trafik med ruten – så hentes der kun omkring hjem
   if (!TR.state.items) return `<div class="empty">${TR.state.err ? 'Kunne ikke hente trafikken fra Vejdirektoratet.' : 'Henter trafikken …'}</div>`;
   const all = dest.to ? TR.along(travelHome(), dest.to, dest.rt) : TR.near(travelHome());
-  const acute = all.filter((x) => x.kind !== 'vejarbejde');
+  const acute = all.filter((x) => x.kind !== 'vejarbejde' && x.kind !== 'vejr');
+  const wxs = TR.weatherSummary(all);
+  const wxLine = wxs.length ? `<div class="tr-wx">${wxs.map((w) => `<span>${w.icon} <b>${esc(w.label)}</b>${w.where.length ? ' · ' + esc(w.where.join(', ')) : ''}</span>`).join('')}</div>` : '';
   const sum = dest.to ? `<div class="tr-sum ${acute.length ? 'warn' : 'ok'}"><span>${acute.length ? '⚠' : '✓'}</span><div><b>${acute.length ? `${acute.length} ${acute.length === 1 ? 'melding' : 'meldinger'} på vejen` : 'Fri vej'}${dest.rt ? ` · ${durTxt(dest.rt.min)} i bil${dest.rt.traffic && dest.rt.delayMin > 2 ? ` (+${dest.rt.delayMin} min pga. trafik)` : ''}` : ''}</b><small>${esc(dest.label.replace(/^\S+ /, ''))}${all.length - acute.length ? ` · 🚧 ${all.length - acute.length} vejarbejde` : ''}</small></div></div>` : '';
   const counts = {}; all.forEach((x) => { counts[x.kind] = (counts[x.kind] || 0) + 1; });
   const chips = [['alle', 'Alle', all.length]].concat(Object.keys(TR.KINDS).filter((k) => counts[k]).map((k) => [k, TR.KINDS[k].icon + ' ' + TR.KINDS[k].label, counts[k]]));
@@ -2758,7 +2763,7 @@ function pageTrafik() {
   setTimeout(() => { const el = document.getElementById('trMap'); if (el && ui.trMapArgs) TRM.sync(el, { ...ui.trMapArgs, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
   return `<div class="tr-page">
     ${dests.length > 1 ? `<div class="tr-chips tr-dests">${dests.map((d) => `<button class="chip${d.id === dest.id ? ' accent' : ''}" data-act="trDest" data-k="${esc(d.id)}">${esc(d.label)}</button>`).join('')}</div>` : ''}
-    ${sum}
+    ${sum}${wxLine}
     <div class="tr-bar"><div class="tr-chips">${chips.map(([k, l, n]) => `<button class="chip${f === k ? ' accent' : ''}" data-act="trFilter" data-k="${k}">${esc(l)} <span class="tr-n">${n}</span></button>`).join('')}</div>
 </div>
     <div class="tr-main"><div class="tr-map card" id="trMap" data-keep></div>

@@ -13,6 +13,9 @@ export const KINDS = {
   vejarbejde: { label: 'Vejarbejde', icon: '🚧', c: '#F97316' }
 };
 
+// Vejrforhold: ikon og kort betegnelse efter slags
+export const WX = { glat: ['🧊', 'Glatte veje'], sne: ['❄️', 'Sne på vejene'], vind: ['💨', 'Kraftig vind'], taage: ['🌫️', 'Tåge'], regn: ['🌧️', 'Kraftig regn'], vand: ['🌊', 'Vand på vejen'] };
+export const wxIcon = (x) => (WX[x.wx] || WX.glat)[0];
 export const cfg = () => ({ radius: 30, roadworks: true, ...(settings.trafik || {}) });
 
 // Området, der hentes for: en firkant omkring hjemmet (radius) eller omkring turen fra hjem til mål
@@ -72,7 +75,7 @@ export function near(place, opts = {}) {
   return state.items
     .filter((x) => !x.future && (!x.from || x.from.getTime() <= now + 3600000) && (!x.to || x.to.getTime() > now))
     .filter((x) => c.roadworks || x.kind !== 'vejarbejde')
-    .filter((x) => (x.kind === 'spaerring' ? isMotorway(x) : isMajor(x))) // omkring hjem: spærringer kun på motorveje, øvrige kun på større veje – resten tæller kun på jeres rute
+    .filter((x) => x.kind === 'vejr' || (x.kind === 'spaerring' ? isMotorway(x) : isMajor(x))) // omkring hjem: spærringer kun på motorveje, øvrige kun på større veje – resten tæller kun på jeres rute
     .map((x) => ({ ...x, km: km(place, x) }))
     .filter((x) => !c.radius || x.km <= c.radius)
     .sort((a, b) => (a.kind === 'vejarbejde') - (b.kind === 'vejarbejde') || a.km - b.km);
@@ -101,13 +104,16 @@ export function along(a, b, rt) {
     // Vejen ruten kører på ved hvert punkt (fra vejvisningen): et vejskilt gælder fra sit punkt og frem til det næste
     const roadAt = roadIndex(pts, rt.roads || []);
     const nearestIdx = (x) => { let m = Infinity; let k = 0; for (let i = 0; i < pts.length; i++) { const d = Math.abs(pts[i].lat - x.lat) + Math.abs(pts[i].lon - x.lon); if (d < m) { m = d; k = i; } } return k; };
-    out = live.filter((x) => x.lon >= bb[0] && x.lon <= bb[2] && x.lat >= bb[1] && x.lat <= bb[3]).map((x) => ({ ...x, off: offRoute(x) })).filter((x) => x.off <= 0.3)
+    // Vejrforhold gælder et område (fx en kommune): med, hvis meldingen ligger inden for 10 km af ruten
+    const wbb = [bb[0] - 0.15, bb[1] - 0.1, bb[2] + 0.15, bb[3] + 0.1];
+    const wx = live.filter((x) => x.kind === 'vejr' && x.lon >= wbb[0] && x.lon <= wbb[2] && x.lat >= wbb[1] && x.lat <= wbb[3]).map((x) => ({ ...x, off: offRoute(x) })).filter((x) => x.off <= 10);
+    out = live.filter((x) => x.kind !== 'vejr' && x.lon >= bb[0] && x.lon <= bb[2] && x.lat >= bb[1] && x.lat <= bb[3]).map((x) => ({ ...x, off: offRoute(x) })).filter((x) => x.off <= 0.3)
       .filter((x) => {
         const ids = roadAt ? roadAt(nearestIdx(x)) : null;
         if (!ids || !ids.length) return x.off <= 0.12; // ukendt vej: kun hvis meldingen ligger lige på ruten
         const t = norm(x.title + ' ' + (x.text || ''));
         return ids.some((id) => t.includes(id)); // meldingen skal nævne vejen (fx "e45", "rute 15", "djurslandmotorvejen")
-      });
+      }).concat(wx);
     (rt.sections || []).forEach((sec, i) => {
       if (!c.roadworks && sec.kind === 'vejarbejde') return;
       const dup = out.find((x) => x.kind === sec.kind && km(x, sec) < 2);
@@ -117,7 +123,7 @@ export function along(a, b, rt) {
     });
   } else {
     const len = km(a, b); const width = Math.max(3, Math.min(15, len * 0.08));
-    out = live.map((x) => ({ ...x, off: segKm(x, a, b) })).filter((x) => x.off <= width);
+    out = live.map((x) => ({ ...x, off: segKm(x, a, b) })).filter((x) => x.off <= (x.kind === 'vejr' ? Math.max(width, 10) : width));
   }
   return out.map((x) => ({ ...x, km: km(a, x) })).sort((p, q) => (p.kind === 'vejarbejde') - (q.kind === 'vejarbejde') || p.km - q.km);
 }
@@ -151,3 +157,13 @@ export function isMotorway(x) {
   const t = ' ' + (x.title + ' ' + (x.text || '')).toLowerCase() + ' ';
   return /\be\s?\d{1,3}\b|motorvej|motortrafikvej|motorring/.test(t);
 }
+
+// Vejrforhold samlet: én linje pr. slags (glat, sne, vind …) med de nærmeste steder
+export function weatherSummary(list) {
+  const by = new Map();
+  list.filter((x) => x.kind === 'vejr').forEach((x) => { const k = x.wx || 'glat'; if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
+  return [...by].map(([k, xs]) => { xs.sort((a, b) => (a.km || 0) - (b.km || 0)); const where = [...new Set(xs.map((x) => x.kommune || placeOf(x)).filter(Boolean))].slice(0, 2); return { k, icon: (WX[k] || WX.glat)[0], label: (WX[k] || WX.glat)[1], where, n: xs.length, first: xs[0] }; })
+    .sort((a, b) => ['glat', 'sne', 'vand', 'vind', 'taage', 'regn'].indexOf(a.k) - ['glat', 'sne', 'vand', 'vind', 'taage', 'regn'].indexOf(b.k));
+}
+// Kommune står i Vejdirektoratets tekst (fx "Morsø Kommune, Vejklasse 1")
+function placeOf(x) { const m = /([A-ZÆØÅ][\wæøå-]+(?:\s[A-ZÆØÅ][\wæøå-]+)?) Kommune/.exec(x.text || ''); return m ? m[1] : ''; }

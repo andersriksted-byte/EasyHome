@@ -271,11 +271,11 @@ function tKind(layer, type, text) {
 }
 // Vejdirektoratets meldinger (fælles for hele landet, gemmes 2 min)
 async function trafikVD(ctx) {
-  const ck = new Request('https://cache.easyhome/trafik/vd3');
+  const ck = new Request('https://cache.easyhome/trafik/vd4');
   const hit = await caches.default.match(ck);
   if (hit) return hit.json();
   const get = async (f) => { try { const r = await fetch(TRAFIK_SRC + f + '?t=' + Math.floor(Date.now() / 60000), { signal: AbortSignal.timeout(10000) }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
-  const [ev, ann] = await Promise.all([get('big-screen-events.json'), get('critical-announcements.json')]);
+  const [ev, ann, ice, slip, winter, wind] = await Promise.all([get('big-screen-events.json'), get('critical-announcements.json'), get('current-ice-snow.point.json'), get('current-slippery-road.point.json'), get('current-winter-road.point.json'), get('current-strong-wind-traffic-announcements.point.json')]);
   if (!ev && !ann) return null;
   const items = [];
   const add = (f, layer) => {
@@ -288,16 +288,19 @@ async function trafikVD(ctx) {
     // (Vejdirektoratets fil indeholder ofte meldinger, der er dage gamle.)
     const now = Date.now(); const fromT = Date.parse(tTime(p.beginPeriod) + '+01:00') || Date.parse(p.validFrom || '') || 0; const toT = Date.parse(tTime(p.endPeriod) + '+01:00') || 0;
     if (toT && toT < now) return;
-    if (layer !== 'announce' && !toT && fromT && now - fromT > 4 * 3600000) return;
-    if (layer !== 'announce' && fromT && now - fromT > 2 * 86400000) return;
-    const kind = tKind(layer, p.TrafficMan2_Type || p.category || '', title + ' ' + text);
-    // Kun det, der betyder noget for turen: uheld, kø, spærringer og vejarbejde (ikke "tabt gods", dyr, cyklister, blæst o.l.)
-    if (kind === 'haendelse' || kind === 'vejr') return;
-    items.push({ id: 'vd' + String(p.featureId || p.id || items.length), src: 'vd', kind, title, text: text.slice(0, 600),
+    if (layer !== 'announce' && !layer.startsWith('wx:') && !toT && fromT && now - fromT > 4 * 3600000) return;
+    if (layer !== 'announce' && !layer.startsWith('wx:') && fromT && now - fromT > 2 * 86400000) return;
+    const wx = layer.startsWith('wx:');
+    if (wx) { const lm = Date.parse(p.lastModifiedString || '') || fromT; if (lm && now - lm > 24 * 3600000) return; } // vejrmeldinger: højst et døgn gamle
+    const kind = wx ? 'vejr' : tKind(layer, p.TrafficMan2_Type || p.category || '', title + ' ' + text);
+    // Kun det, der betyder noget for turen: uheld, kø, spærringer, vejarbejde og vejrforhold (glat føre, sne, vind)
+    if (kind === 'haendelse' || (kind === 'vejr' && !wx)) return;
+    items.push({ id: 'vd' + String(p.featureId || p.id || items.length), src: 'vd', kind, wx: wx ? layer.slice(3) : '', title, text: text.slice(0, 600),
       lon: +c[0], lat: +c[1], from: tTime(p.beginPeriod) || p.validFrom || '', to: tTime(p.endPeriod) || '', kommune: p.kommune || '', future: String(p.future) === 'true' });
   };
   (Array.isArray(ev) ? ev : ev && ev.features ? [ev] : []).forEach((fc) => (fc.features || []).forEach((f) => add(f, fc.layerName || '')));
   ((ann && ann.features) || []).forEach((f) => add(f, 'announce'));
+  [[ice, 'glat'], [slip, 'glat'], [winter, 'sne'], [wind, 'vind']].forEach(([fc, k]) => ((fc && fc.features) || []).forEach((f) => add(f, 'wx:' + k)));
   // Samme melding ligger ofte flere gange (fx én pr. kørselsretning eller strækning) – slå dem sammen
   const out = []; const seen = new Map();
   items.forEach((x) => { const k = x.kind + '|' + x.title; const o = seen.get(k); if (o && Math.abs(o.lat - x.lat) < 0.05 && Math.abs(o.lon - x.lon) < 0.08) return; seen.set(k, x); out.push(x); });
@@ -331,12 +334,12 @@ async function trafikTT(env, ctx, bb) {
     let c = (f.geometry || {}).coordinates; if (Array.isArray(c) && Array.isArray(c[0])) c = c[Math.floor(c.length / 2)];
     if (!Array.isArray(c)) return;
     const kind = TT_KIND[p.iconCategory] || 'haendelse';
-    if (kind === 'haendelse' || kind === 'vejr') return;
+    if (kind === 'haendelse') return;
     if (kind === 'vejarbejde' && !(p.delay > 60)) return; // vejarbejde uden forsinkelse kommer fra Vejdirektoratet
     if (kind === 'koe' && (p.magnitudeOfDelay || 0) < 2 && (p.delay || 0) < 120) return; // kun mærkbar kø
     const road = (p.roadNumbers || []).join('/');
     const desc = (p.events || []).map((e) => e.description).filter(Boolean).join(', ');
-    out.push({ id: 'tt' + p.id, src: 'tt', kind, title: [road, p.from && p.to ? `${p.from} → ${p.to}` : p.from || p.to].filter(Boolean).join(' · ') || desc, text: desc,
+    out.push({ id: 'tt' + p.id, src: 'tt', kind, wx: kind === 'vejr' ? ({ 2: 'taage', 4: 'regn', 5: 'glat', 10: 'vind', 11: 'vand' }[p.iconCategory] || '') : '', title: [road, p.from && p.to ? `${p.from} → ${p.to}` : p.from || p.to].filter(Boolean).join(' · ') || desc, text: desc,
       lon: +c[0], lat: +c[1], from: p.startTime || '', to: p.endTime || '', seen: p.lastReportTime || '', delay: Math.round((p.delay || 0) / 60), lengthKm: Math.round((p.length || 0) / 100) / 10, kommune: '', future: false });
   }));
   return out;

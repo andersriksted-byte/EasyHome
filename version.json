@@ -1,5 +1,5 @@
 {
-  "version": "1.122.4",
+  "version": "1.123.0",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,16 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.123.0",
+      "date": "29. november 2026",
+      "title": "Trafik: glatte veje og vejr",
+      "items": [
+        "Trafik viser nu glatte veje, sne og is, kraftig vind og sidevind fra Vejdirektoratet",
+        "Vejrforhold omkring jer og på jeres ture står både på Trafik-siden og på Trafik-kortet",
+        "Tåge, kraftig regn og vand på vejen fra TomTom kommer også med"
+      ]
+    },
     {
       "version": "1.122.4",
       "date": "29. november 2026",
