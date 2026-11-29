@@ -2820,3 +2820,5 @@ body.navpinned .nav.open{box-shadow:none}
 .tp-tbl span{flex:none;display:flex;flex-direction:column;gap:1px;padding:6px 10px;border-radius:10px;background:var(--bg);min-width:96px}
 .tp-tbl small{font-size:11px;font-weight:700;color:var(--muted)}.tp-tbl b{font-size:14px}.tp-tbl .tp-d{font-size:11px}
 @media (max-width:900px){.tp-page{grid-template-columns:1fr}.main:has(.tp-page){overflow-y:auto}.tp-list{overflow:visible}.tp-cw{min-height:220px}}
+.hsw-list.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.hsw-list.scroll::-webkit-scrollbar{display:none}
+.hsw-list.scroll>.hsw-r{flex:none}

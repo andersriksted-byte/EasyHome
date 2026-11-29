@@ -2319,7 +2319,7 @@ const hsStatus = (x) => { const st = HS.state.pending[x.key] !== undefined ? (HS
 const HS_CLS = { 1: 'yes', 4: 'yes', 2: 'no', 3: 'maybe' };
 const hsIcon = (st) => (st === 1 || st === 4 ? '✓' : st === 2 ? '✕' : st === 3 ? '?' : '•');
 const hsDay = (d) => { const k = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); return k === 0 ? 'I dag' : k === 1 ? 'I morgen' : `${cap(DAYS_LONG[d.getDay()])} ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
-function hsVisible() { const me = meMember(); return HS.upcoming(21).filter((x) => !me || !HS.memberOf(x.pid) || HS.memberOf(x.pid) === me.id); }
+function hsVisible() { const me = meMember(); return HS.upcoming(365).filter((x) => !me || !HS.memberOf(x.pid) || HS.memberOf(x.pid) === me.id); }
 // Holdsport-kortet: hurtigt overblik – hvor mange mangler svar / er tilmeldt, og en linje pr. aktivitet med tydelig status
 const hsShortDay = (d) => { const k = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); return k === 0 ? 'I dag' : k === 1 ? 'I morgen' : `${cap(DAYS[d.getDay()])} ${d.getDate()}/${d.getMonth() + 1}`; };
 const hsIsMatch = (x) => /kamp|match|turnering|stævne|cup/i.test(x.name + ' ' + x.type);
@@ -2332,7 +2332,7 @@ function wHoldsport(size, h = 1, wd = 1) {
   const yes = list.filter((x) => [1, 4].includes(hsStatus(x)));
   const nmsg = HS.unread();
   const sum = `<span class="hsw-sum">${nmsg ? `<b class="msg">💬 ${nmsg}</b>` : ''}${need.length ? `<b class="need">${need.length} mangler svar</b>` : '<b class="ok">Alt besvaret ✓</b>'}</span>`;
-  if (!list.length) return cardHead('Holdsport') + '<div class="empty">Ingen aktiviteter de næste 3 uger.</div>';
+  if (!list.length) return cardHead('Holdsport') + '<div class="empty">Ingen kommende aktiviteter.</div>';
   const kind = shapeKind(wd, h);
   if (kind === 'tiny') {
     return cardHead('Holdsport') + `<button class="hsw-tiny" data-act="nav" data-page="holdsport"><span class="hsw-big ${need.length ? 'need' : 'ok'}">${need.length || '✓'}</span><span>${need.length ? (need.length === 1 ? 'mangler svar' : 'mangler svar') : 'Alt besvaret'}</span><small>${yes.length} tilmeldt</small></button>`;
@@ -2345,7 +2345,7 @@ function wHoldsport(size, h = 1, wd = 1) {
       <span class="hsw-when"><b>${hhmm(x.start)}</b><small>${esc(hsShortDay(x.start))}</small></span>
       <button class="hsw-m" data-act="hsSelGo" data-k="${esc(x.key)}"><b>${hsIsMatch(x) ? '<i class="hsw-k">KAMP</i>' : ''}${esc(x.name || x.type)}</b><small>${esc(x.place || x.team)}</small></button>
       ${wide ? hsWho(x) : ''}${needs && wide ? hsAnswerBtns(x) : pill}</div>`; };
-  return cardHead('Holdsport', sum) + `<div class="hsw-list" data-trim>${list.slice(0, 14).map(row).join('')}</div>`;
+  return cardHead('Holdsport', sum) + `<div class="hsw-list scroll">${list.map(row).join('')}</div>`;
 }
 // Holdsport-siden: "Næste" stort til venstre (med nedtælling og svar-knapper), resten som en kompakt dagsliste til højre
 // Svar-knapper: Har man svaret, vises svaret som én tydelig knap (✓ Tilmeldt / ✕ Afmeldt). Tryk på den for at skifte –
