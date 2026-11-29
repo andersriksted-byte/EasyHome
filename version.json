@@ -1,5 +1,5 @@
 {
-  "version": "1.120.1",
+  "version": "1.120.2",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,14 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.120.2",
+      "date": "29. november 2026",
+      "title": "To do i kalenderen",
+      "items": [
+        "Under Indstillinger → Kalender kan du nu slå til og fra, om to do vises i kalenderen"
+      ]
+    },
     {
       "version": "1.120.1",
       "date": "29. november 2026",

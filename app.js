@@ -2793,7 +2793,7 @@ function sonosConnSection() {
         <div><button class="btn" data-act="copyRedir">Kopiér adressen</button></div></div>` : ''}</section>`;
 }
 function calSection(s) {
-  return `<section class="card"><b>Visning</b><label class="check"><input type="checkbox" data-set="calMenu"${s.calMenu === false ? '' : ' checked'}>Vis dagens ret i kalenderen</label></section>
+  return `<section class="card"><b>Visning</b><label class="check"><input type="checkbox" data-set="calMenu"${s.calMenu === false ? '' : ' checked'}>Vis dagens ret i kalenderen</label><label class="check"><input type="checkbox" data-set="calTodo"${s.calTodo ? ' checked' : ''}>Vis to do i kalenderen</label></section>
     <section class="card wide"><b>Kalendere</b>
       <details class="howto"><summary>Sådan finder du kalenderlinket</summary><p class="note">Indsæt et link for hver kalender (fx én pr. familiemedlem). <b>iPhone/iPad:</b> Kalender → Kalendere → tryk ⓘ ved kalenderen → slå <i>Offentlig kalender</i> til → <i>Del link</i> → Kopiér. <b>Mac:</b> Kalender → højreklik på kalenderen → Del kalender → <i>Offentlig kalender</i> → kopiér adressen. Linket starter med <code>webcal://</code> – det klarer dashboardet. Andre: Google ("Hemmelig adresse i iCal-format") og Outlook (ICS-link) virker også. Behandl linkene som adgangskoder.</p></details>
       <div class="calgrid">${s.calendars.map((c, i) => { const err = D.cal && D.cal.errors.find((e) => e.cal === c.name); const open = ui.calEdit === c.id || !c.url; const own = members().find((m) => m.id === c.owner); return `<div class="caltile ${open ? 'open' : ''} ${err ? 'bad' : ''}" style="--c:${esc(c.color)}">
