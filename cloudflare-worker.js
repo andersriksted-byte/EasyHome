@@ -353,12 +353,17 @@ async function holdsport(req, env, ctx, path) {
     if (path === '/holdsport/status') return json(env, { connected: true, profiles: profiles.map((x) => ({ id: x.id, name: x.name })) });
     if (path === '/holdsport/feed') {
       const today = new Date(Date.now() + 3600000).toISOString().slice(0, 10);
-      const out = [];
+      const out = []; const msgs = new Map();
+      const txt = (h) => String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n{3,}/g, '\n\n').trim();
       await Promise.all(profiles.map(async (pr) => {
         const user = userOf(pr.id);
         const teams = (await hsGet(cred, user, '/v1/teams', 3600, ctx).catch(() => [])) || [];
         await Promise.all(teams.filter((t) => t.role !== 5).map(async (t) => {
           const acts = (await hsGet(cred, user, `/v1/teams/${t.id}/activities?date=${today}&per_page=40&locale=da`, 240, ctx).catch(() => [])) || [];
+          // Beskeder: holdets opslagstavle (noter) og kommentarer på aktiviteterne
+          const notes = (await hsGet(cred, user, `/v1/teams/${t.id}/notes`, 600, ctx).catch(() => [])) || [];
+          notes.forEach((n) => { const k = 'n' + t.id + '|' + n.created_at + '|' + n.title; if (!msgs.has(k)) msgs.set(k, { key: k, kind: 'note', team: t.name, color: t.primary_color || '', title: String(n.title || '').trim(), text: txt(n.body).slice(0, 2000), by: n.created_by || '', at: n.created_at || '', file: !!n.attachment_path }); });
+          acts.forEach((a) => (a.comments || []).forEach((c) => { const k = 'c' + c.id; if (!msgs.has(k)) msgs.set(k, { key: k, kind: 'comment', team: t.name, color: t.primary_color || '', title: String(a.name || '').trim(), actKey: pr.id + ':' + a.id, text: txt(c.comment).slice(0, 1000), by: c.name || '', at: c.created_at || '' }); }));
           acts.forEach((a) => {
             const users = a.activities_users || [];
             const payment = (a.action_method || '').toUpperCase() === 'GET';
@@ -377,7 +382,8 @@ async function holdsport(req, env, ctx, path) {
       }));
       // Samme aktivitet for flere profiler (fx to børn på samme hold) vises hver for sig – de svarer hver for sig
       out.sort((x, y) => String(x.start).localeCompare(String(y.start)));
-      return json(env, { connected: true, at: new Date().toISOString(), items: out });
+      const messages = [...msgs.values()].sort((x, y) => String(y.at).localeCompare(String(x.at))).slice(0, 60);
+      return json(env, { connected: true, at: new Date().toISOString(), items: out, messages });
     }
     if (path === '/holdsport/answer' && req.method === 'POST') {
       const b = await req.json().catch(() => ({}));

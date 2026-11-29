@@ -1,5 +1,5 @@
 {
-  "version": "1.112.0",
+  "version": "1.113.0",
   "files": [
     "index.html",
     "app.js",
@@ -33,6 +33,15 @@
     "holdsport.js"
   ],
   "notes": [
+    {
+      "version": "1.113.0",
+      "date": "29. november 2026",
+      "title": "Beskeder fra Holdsport",
+      "items": [
+        "Holdsport-siden har fået fanen Beskeder med holdenes opslag og kommentarer på aktiviteterne",
+        "Nye beskeder er markeret med rødt – også på Holdsport-kortet på forsiden"
+      ]
+    },
     {
       "version": "1.112.0",
       "date": "29. november 2026",

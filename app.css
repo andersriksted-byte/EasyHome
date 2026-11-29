@@ -2665,3 +2665,18 @@ body.navpinned .nav.open{box-shadow:none}
 .evi-hs-st.no{background:color-mix(in srgb,#E5484D 12%,var(--card));color:#C62F35}
 .evi-hs-people{max-height:34vh;overflow-y:auto}
 .evi-hs .linkbtn{align-self:flex-start}
+/* Holdsport: beskeder */
+.hs-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.hs-nu{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#E5484D;color:#fff;font-size:11px;font-weight:800;margin-left:4px}
+.hs-msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-content:start;padding-bottom:8px}
+.hs-msg{display:flex;flex-direction:column;gap:6px;border-left:5px solid var(--tc)}
+.hs-msg.new{box-shadow:0 0 0 2px #E5484D}
+.hs-msg-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--muted)}
+.hs-msg-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hs-msg-w{margin-left:auto;white-space:nowrap}
+.hs-msg-title{font-size:16px;line-height:1.3}
+.hs-msg-title.linkish{border:0;background:none;padding:0;font:inherit;font-weight:800;font-size:16px;color:var(--accent);text-align:left;cursor:pointer}
+.hs-msg-body{font-size:14px;line-height:1.5;color:var(--text2);max-height:220px;overflow-y:auto;overflow-wrap:anywhere}
+.hs-msg-by{font-size:12px;font-weight:700;color:var(--muted)}
+.hsw-sum .msg{background:#E5484D;color:#fff;margin-right:6px}

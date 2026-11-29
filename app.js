@@ -2121,7 +2121,8 @@ function wHoldsport(size, h = 1, wd = 1) {
   const list = hsVisible();
   const need = list.filter((x) => hsStatus(x) === 0 && x.actions.length);
   const yes = list.filter((x) => [1, 4].includes(hsStatus(x)));
-  const sum = `<span class="hsw-sum">${need.length ? `<b class="need">${need.length} mangler svar</b>` : '<b class="ok">Alt besvaret ✓</b>'}</span>`;
+  const nmsg = HS.unread();
+  const sum = `<span class="hsw-sum">${nmsg ? `<b class="msg">💬 ${nmsg}</b>` : ''}${need.length ? `<b class="need">${need.length} mangler svar</b>` : '<b class="ok">Alt besvaret ✓</b>'}</span>`;
   if (!list.length) return cardHead('Holdsport') + '<div class="empty">Ingen aktiviteter de næste 3 uger.</div>';
   const kind = shapeKind(wd, h);
   if (kind === 'tiny') {
@@ -2152,6 +2153,18 @@ function hsPeople(x, open) {
   const body = grp('yes', 'Deltager', P.yes) + grp('maybe', 'Måske', P.maybe) + grp('no', 'Afbud', P.no) + grp('none', 'Mangler svar', P.none, Math.max(0, x.noRsvp - P.none.length));
   return body ? `<div class="hs-people${open ? ' open' : ''}">${body}</div>` : '';
 }
+// Beskeder: holdenes opslagstavle og kommentarer på aktiviteter – nyeste først, nye er markeret
+function hsMessages() {
+  const ms = HS.state.messages || []; const seen = ui.hsSeenShown !== undefined ? ui.hsSeenShown : HS.seenAt();
+  if (!ms.length) return '<div class="empty">Ingen beskeder fra holdene.</div>';
+  const when = (d) => { if (!d) return ''; const m = Math.round((Date.now() - d) / 60000); return m < 60 ? `for ${Math.max(1, m)} min siden` : m < 1440 ? `for ${Math.floor(m / 60)} t siden` : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
+  return `<div class="hs-msgs">${ms.map((m) => { const isNew = m.at && m.at.getTime() > seen;
+    return `<section class="card hs-msg${isNew ? ' new' : ''}" style="--tc:${esc(m.color || '#0EA5E9')}">
+      <div class="hs-msg-h"><span class="hs-msg-k">${m.kind === 'note' ? '📌 Opslag' : '💬 Kommentar'}</span><span class="hs-msg-t">${esc(m.team)}</span>${isNew ? '<b class="hs-nu">Ny</b>' : ''}<span class="hs-msg-w">${esc(when(m.at))}</span></div>
+      ${m.title ? (m.kind === 'comment' && m.actKey ? `<button class="hs-msg-title linkish" data-act="hsSelGo" data-k="${esc(m.actKey)}">${esc(m.title)}</button>` : `<b class="hs-msg-title">${esc(m.title)}</b>`) : ''}
+      <div class="hs-msg-body">${esc(m.text).replace(/\n/g, '<br>')}</div>
+      <div class="hs-msg-by">${esc(m.by)}${m.file ? ' · 📎 vedhæftet fil (se i Holdsport-appen)' : ''}</div></section>`; }).join('')}</div>`;
+}
 function pageHoldsport() {
   if (!hasProxy()) return '<div class="empty">Holdsport kræver forbindelsen til jeres server.</div>';
   if (HS.state.connected === false) return '<div class="empty">Holdsport er ikke forbundet. Forbind under Indstillinger → Forbindelse.</div>';
@@ -2161,7 +2174,10 @@ function pageHoldsport() {
   const base = HS.upcoming(28).filter((x) => !x.end || x.end.getTime() > Date.now());
   const need = base.filter((x) => hsStatus(x) === 0 && x.actions.length);
   const all = base.filter((x) => (f === 'svar' ? hsStatus(x) === 0 && x.actions.length : !f || String(x.pid) === f));
-  const chips = `<div class="hs-bar"><div class="tr-chips"><button class="chip${!f ? ' accent' : ''}" data-act="hsWho" data-k="">Alle</button>${profs.length > 1 ? profs.map(([pid, nm]) => { const m = memberOf(HS.memberOf(pid)); return `<button class="chip${f === pid ? ' accent' : ''}" data-act="hsWho" data-k="${pid}">${m ? `<span class="tdav" style="--c:${esc(m.color)}">${esc(initials(m.name))}</span>` : ''}${esc(m ? m.name : (nm || '').split(' ')[0])}</button>`; }).join('') : ''}${need.length ? `<button class="chip hs-need${f === 'svar' ? ' accent' : ''}" data-act="hsWho" data-k="svar">● ${need.length} mangler svar</button>` : ''}</div></div>`;
+  const nu = HS.unread(); const view = ui.hsView || 'akt';
+  const seg = `<div class="seg hs-view"><button class="${view === 'akt' ? 'on' : ''}" data-act="hsView" data-v="akt">Aktiviteter</button><button class="${view === 'msg' ? 'on' : ''}" data-act="hsView" data-v="msg">Beskeder${nu ? ` <b class="hs-nu">${nu}</b>` : ''}</button></div>`;
+  if (view === 'msg') return `<div class="hs-page"><div class="hs-bar">${seg}</div>${hsMessages()}</div>`;
+  const chips = `<div class="hs-bar">${seg}<div class="tr-chips"><button class="chip${!f ? ' accent' : ''}" data-act="hsWho" data-k="">Alle</button>${profs.length > 1 ? profs.map(([pid, nm]) => { const m = memberOf(HS.memberOf(pid)); return `<button class="chip${f === pid ? ' accent' : ''}" data-act="hsWho" data-k="${pid}">${m ? `<span class="tdav" style="--c:${esc(m.color)}">${esc(initials(m.name))}</span>` : ''}${esc(m ? m.name : (nm || '').split(' ')[0])}</button>`; }).join('') : ''}${need.length ? `<button class="chip hs-need${f === 'svar' ? ' accent' : ''}" data-act="hsWho" data-k="svar">● ${need.length} mangler svar</button>` : ''}</div></div>`;
   if (!all.length) return `<div class="hs-page">${chips}<div class="empty">${f === 'svar' ? 'Alle aktiviteter er besvaret ✓' : 'Ingen aktiviteter de næste 4 uger.'}</div></div>`;
   // Den valgte aktivitet vises stort til venstre (standard: den næste)
   const x = all.find((y) => y.key === ui.hsSel) || all[0]; const st = hsStatus(x);
@@ -2984,8 +3000,9 @@ const act = {
     renderMain(false);
   },
   haClear: () => { ui.haDraft = settings.homeAddr ? settings.homeAddr.name : ''; settings.homeAddr = null; save(); renderMain(false); },
-  hsSelGo: (b) => { ui.hsSel = b.dataset.k; ui.hsWho = ''; act.nav({ dataset: { page: 'holdsport' } }); },
+  hsSelGo: (b) => { ui.hsSel = b.dataset.k; ui.hsWho = ''; ui.hsView = 'akt'; act.nav({ dataset: { page: 'holdsport' } }); },
   hsSel: (b) => { ui.hsSel = b.dataset.k; renderMain(false); if (isPhone()) { const h = document.querySelector('.hs-hero'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
+  hsView: (b) => { ui.hsView = b.dataset.v; if (b.dataset.v === 'msg') { ui.hsSeenShown = HS.seenAt(); HS.markSeen(); } renderMain(false); },
   hsWho: (b) => { ui.hsWho = b.dataset.k; renderMain(false); },
   hsAnswer: (b) => { const x = (HS.state.items || []).find((y) => y.key === b.dataset.k); if (!x) return; const p = HS.answer(x, +b.dataset.js); mergeHS(); renderMain(false); refreshEvModal(); p.then(() => { mergeHS(); renderMain(false); refreshEvModal(); }).catch((e) => { HS.state.err = 'Svaret blev ikke sendt: ' + e.message; mergeHS(); renderMain(false); refreshEvModal(); }); },
   hsConnect: async () => { const u = ($('#hsUser') || {}).value || ''; const pw = ($('#hsPass') || {}).value || ''; if (!u || !pw) return;

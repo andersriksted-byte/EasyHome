@@ -2,7 +2,7 @@
 // Login ligger kun i workeren; her hentes aktiviteterne og man kan melde til og fra.
 import { workerFetch, hasProxy, settings } from './util.js';
 
-export const state = { connected: null, profiles: [], items: null, at: 0, err: '', busy: false, pending: {} };
+export const state = { connected: null, profiles: [], items: null, messages: [], at: 0, err: '', busy: false, pending: {} };
 
 async function call(path, body) {
   const r = await workerFetch('/holdsport/' + path, body ? { method: 'POST', body: JSON.stringify(body) } : undefined);
@@ -27,6 +27,7 @@ export async function load(force = false) {
     const j = await call('feed');
     state.connected = j.connected !== false;
     if (!state.connected) { state.items = []; state.at = Date.now(); return true; }
+    state.messages = (j.messages || []).map((m) => ({ ...m, at: m.at ? new Date(m.at) : null }));
     state.items = (j.items || []).map((x) => ({ ...x, start: x.start ? new Date(x.start) : null, end: x.end ? new Date(x.end) : null }));
     if (!state.profiles.length) { const st = await call('status').catch(() => null); if (st && st.profiles) state.profiles = st.profiles; }
     state.err = ''; state.at = Date.now();
@@ -48,3 +49,9 @@ export async function answer(item, js) {
 export const memberOf = (pid) => ((settings.holdsport || {}).map || {})[pid] || '';
 export const upcoming = (days = 14) => (state.items || []).filter((x) => x.start && x.start.getTime() > Date.now() - 2 * 3600000 && x.start.getTime() < Date.now() + days * 86400000);
 export const STATUS = { 0: 'Ikke svaret', 1: 'Deltager', 2: 'Afbud', 3: 'Måske', 4: 'Udtaget', 5: 'Ukendt' };
+
+// Nye beskeder: dem der er kommet siden sidst, man så Beskeder på denne skærm
+const SEEN = 'easyhome.hsSeen';
+export const seenAt = () => { try { return +localStorage.getItem(SEEN) || 0; } catch (e) { return 0; } };
+export const markSeen = () => { try { localStorage.setItem(SEEN, String(Date.now())); } catch (e) { /* ignorer */ } };
+export const unread = () => { const s = seenAt(); return state.messages.filter((m) => m.at && m.at.getTime() > s).length; };
