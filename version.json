@@ -1,5 +1,5 @@
 {
-  "version": "1.129.3",
+  "version": "1.130.0",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,16 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.130.0",
+      "date": "30. november 2026",
+      "title": "Klokke med beskeder",
+      "items": [
+        "Ny klokke i toppen viser, hvor mange beskeder der venter – tryk for at se dem",
+        "Nye Aula-beskeder kommer i Beskeder og forsvinder, når de er læst",
+        "Tryk på en Aula-besked for at åbne netop den besked"
+      ]
+    },
     {
       "version": "1.129.3",
       "date": "30. november 2026",

@@ -291,8 +291,23 @@ function renderHeader() {
     <div class="clock"><b id="clk">${hhmm(now)}</b><span>${esc(longDate(now))}</span></div>
     ${w ? wxChip(w) : ''}
     ${next ? `<span class="chip accent">${next.days === 0 ? `I dag: ${esc(next.name)}` : `${next.days} ${next.days === 1 ? 'dag' : 'dage'} til ${esc(next.name.toLowerCase())}`}</span>` : ''}
-    <div class="right">${TM.timers().some((t) => !t.done && !t.paused) ? `<button class="chip tmchip" id="tmChip" data-act="nav" data-page="forside" aria-label="Timer">${svg('timer', 18)}<b>${TM.fmt(Math.min(...TM.timers().filter((t) => !t.done && !t.paused).map(TM.left)))}</b></button>` : ''}${ui.page === 'forside' ? `<button class="hdredit ${ui.editing ? 'on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 20) : ico('edit', 20)}</button>` : ''}${members().length ? `<div class="profiles${settings.me ? ' picked' : ''}" role="group" aria-label="Hvem bruger skærmen?">${members().map((m) => `<button class="avatar" data-act="pickMe" data-id="${esc(m.id)}" aria-pressed="${settings.me === m.id}" aria-label="${esc(m.name)}${settings.me === m.id ? ' (valgt – tryk for alle)' : ''}" style="--c:${esc(m.color)}">${esc(initials(m.name))}</button>`).join('')}</div>` : ''}</div>`;
+    <div class="right"><span class="bell-wrap" id="bellWrap">${bellHtml()}</span>${TM.timers().some((t) => !t.done && !t.paused) ? `<button class="chip tmchip" id="tmChip" data-act="nav" data-page="forside" aria-label="Timer">${svg('timer', 18)}<b>${TM.fmt(Math.min(...TM.timers().filter((t) => !t.done && !t.paused).map(TM.left)))}</b></button>` : ''}${ui.page === 'forside' ? `<button class="hdredit ${ui.editing ? 'on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 20) : ico('edit', 20)}</button>` : ''}${members().length ? `<div class="profiles${settings.me ? ' picked' : ''}" role="group" aria-label="Hvem bruger skærmen?">${members().map((m) => `<button class="avatar" data-act="pickMe" data-id="${esc(m.id)}" aria-pressed="${settings.me === m.id}" aria-label="${esc(m.name)}${settings.me === m.id ? ' (valgt – tryk for alle)' : ''}" style="--c:${esc(m.color)}">${esc(initials(m.name))}</button>`).join('')}</div>` : ''}</div>`;
 }
+
+/* ---------- Klokken i toppen: antal beskeder (samme som Beskeder-kortet) – tryk for at se dem ---------- */
+function bellHtml() {
+  let ms = []; try { ms = allMessages(); } catch (e) { ms = []; }
+  const n = ms.length;
+  const pop = ui.bellOpen ? `<div class="bell-pop" role="dialog" aria-label="Beskeder"><div class="bell-h"><b>Beskeder</b>${n ? `<span class="msw-n">${n}</span>` : ''}</div>${n ? `<div class="msw-list bell-list">${ms.map((m) => `<div class="msw-r${m.urgent ? ' urgent' : ''}" style="--mc:${esc(m.color)}"><button class="msw-m" ${m.act}><i class="msw-ic">${svg(m.icon, 16)}</i><span class="msw-t"><b>${esc(m.title)}</b><small>${esc(m.text)}</small></span><span class="msw-w">${esc(msgWhen(m.at))}</span></button><button class="msw-x" data-act="msgHide" data-k="${esc(m.key)}" aria-label="Skjul">×</button></div>`).join('')}</div>` : '<div class="msw-none"><b>✓</b><span>Ingen nye beskeder</span></div>'}</div>` : '';
+  const ring = n > (ui.bellN ?? n); ui.bellN = n;
+  return `<button class="bell${n ? ' has' : ''}${ring ? ' ring' : ''}${ui.bellOpen ? ' on' : ''}" data-act="bell" aria-label="Beskeder${n ? ': ' + n + ' nye' : ''}" aria-expanded="${!!ui.bellOpen}">${BELL_SVG}${n ? `<em>${n > 99 ? '99+' : n}</em>` : ''}</button>${pop}`;
+}
+const BELL_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+function renderBell() { const el = document.getElementById('bellWrap'); if (!el) return; const h = bellHtml(); if (el._h !== h.replace(' ring', '')) { el.innerHTML = h; el._h = h.replace(' ring', ''); } }
+function bellRefresh() { if (!ui.bellOpen) renderBell(); } // er listen åben, opdateres den ikke under fingeren
+// Luk listen ved tryk udenfor – eller når man har trykket på en besked
+document.addEventListener('click', (e) => { if (!ui.bellOpen) return; const w = e.target.closest && e.target.closest('#bellWrap');
+  if (!w || (e.target.closest('.bell-pop [data-act]') && !e.target.closest('[data-act="msgHide"]'))) { ui.bellOpen = false; setTimeout(renderBell, 0); } else if (e.target.closest('[data-act="msgHide"]')) setTimeout(renderBell, 0); });
 
 /* ---------- Footer ---------- */
 function renderFooter() {
@@ -2451,7 +2466,7 @@ function allMessages() {
   if (svcUsed('aula') && hasProxy() && AU.state.connected) {
     const seen = AU.seenAt();
     const mk = aulaMeKid(); const mine = (ids) => !mk || (ids || []).includes(mk.id);
-    AU.state.threads.filter((t) => !t.read && mine(t.kidIds)).forEach((t) => out.push({ key: 'at:' + t.id + ':' + (t.at ? t.at.getTime() : ''), app: 'aula', color: AULA_C, icon: 'skole', title: t.subject || 'Ny besked i Aula', text: [t.from, t.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: t.at, urgent: false, act: 'data-act="msgAula"' }));
+    AU.state.threads.filter((t) => !t.read && mine(t.kidIds)).forEach((t) => out.push({ key: 'at:' + t.id + ':' + (t.at ? t.at.getTime() : ''), app: 'aula', color: AULA_C, icon: 'skole', title: t.subject || 'Ny besked i Aula', text: [t.from, t.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: t.at, urgent: false, act: `data-act="msgAulaT" data-id="${t.id}"` }));
     AU.state.posts.filter((p) => p.at && p.at.getTime() > seen).forEach((p) => out.push({ key: 'ap:' + p.id, app: 'aula', color: AULA_C, icon: 'skole', title: p.title || 'Nyt opslag i Aula', text: [p.from, p.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: p.at, urgent: !!p.important, act: 'data-act="msgAula"' }));
     AU.state.events.filter((x) => x.response === 'waiting' && x.start && x.start > new Date() && mine(x.kids)).forEach((x) => out.push({ key: 'ae:' + x.id, app: 'aula', color: AULA_C, icon: 'skole', title: 'Svar på: ' + x.title, text: `${tsDayLbl(x.start)}${x.allDay ? '' : ' kl. ' + hhmm(x.start)} · ${aulaKids(x.kids).map((k) => k.name.split(' ')[0]).join(', ')}`, at: x.start, urgent: x.start < addDays(new Date(), 3), act: 'data-act="msgAula"' }));
   }
@@ -3343,7 +3358,7 @@ function mergeHS() {
 /* ---------- Aula ---------- */
 function loadAula(force = false) {
   if (!svcUsed('aula') || !hasProxy()) return;
-  AU.load(force).then((ch) => { if (!ch) return; mergeAula(); if (['aula', 'forside', 'kalender', 'indstillinger'].includes(ui.page)) softRender(); });
+  AU.load(force).then((ch) => { if (!ch) return; mergeAula(); bellRefresh(); if (['aula', 'forside', 'kalender', 'indstillinger'].includes(ui.page)) softRender(); });
 }
 const AULA_C = '#6366F1';
 // Et barn i Aula hører til et familiemedlem: valgt under Indstillinger → Forbindelse → Aula, ellers samme fornavn
@@ -3884,6 +3899,9 @@ const act = {
   auDisconnect: async () => { try { await AU.disconnect(); ui.auMsg = null; mergeAula(); } catch (e) { ui.auMsg = { err: true, text: e.message }; } renderMain(false); },
   auToggle: (b) => { const k = b.dataset.k; const a = settings.aula || {}; settings.aula = { ...a, [k]: k === 'inCal' ? a.inCal === false : !a.skema }; save(); mergeAula(); renderMain(false); },
   msgAula: () => act.nav({ dataset: { page: 'aula' } }),
+  // Åbn netop den besked på Aula-siden – den markeres som læst og forsvinder fra Beskeder og klokken
+  msgAulaT: (b) => { const id = +b.dataset.id; act.nav({ dataset: { page: 'aula' } }); ui.auView = 'besk'; ui.auThread = id; const t = AU.state.threads.find((x) => x.id === id); if (t) AU.openThread(t).then(() => { if (ui.page === 'aula') softRender(); bellRefresh(); }); renderMain(); bellRefresh(); },
+  bell: () => { ui.bellOpen = !ui.bellOpen; renderBell(); },
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
   tsDate: (b) => { ui.tsDate = b.dataset.v; if (ui.tsType || ui.tsTrainer) ui.tsSpan = 'day'; renderMain(false); },
   tsCenter: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), center: b.dataset.v }; save(); renderMain(false); },
@@ -4222,7 +4240,7 @@ function boot() {
   startUpdater();
   startSync(() => { if (settings.personal) FA.resync(); C.clearCalCache(); N.clearNewsCache(); D.wx = {}; D.compare = null; renderAll(); loadAll(); });
   setInterval(() => { const c = $('#clk'); const n = new Date(); if (c) c.textContent = hhmm(n); if (n.getSeconds() === 0) { renderHeader(); applyTheme(); } }, 1000);
-  setInterval(() => { ui.tick++; renderFooter(); }, 8000);
+  setInterval(() => { ui.tick++; renderFooter(); bellRefresh(); }, 8000);
   setInterval(loadWeather, 15 * 60000);
   setInterval(() => { if (!document.hidden) { loadHS(); loadTS(); loadAula(); } }, 3 * 60000);
   // Bookinger lavet andre steder (i TrainSofts egen app/browser, i Holdsport-appen) kommer med: hvert minut, mens siden er åben,
