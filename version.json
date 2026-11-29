@@ -1,5 +1,5 @@
 {
-  "version": "1.121.5",
+  "version": "1.121.6",
   "files": [
     "index.html",
     "app.js",
@@ -35,6 +35,16 @@
     "aula.js"
   ],
   "notes": [
+    {
+      "version": "1.121.6",
+      "date": "29. november 2026",
+      "title": "Ny Familie-side i Indstillinger",
+      "items": [
+        "Familiemedlemmerne står som kort med stort navneskilt og farvevalg med ét tryk",
+        "Fjern kræver nu et ekstra tryk, så ingen fjernes ved et uheld",
+        "Forbind ny skærm, familiekode og log ud er samlet i ét overskueligt felt"
+      ]
+    },
     {
       "version": "1.121.5",
       "date": "29. november 2026",

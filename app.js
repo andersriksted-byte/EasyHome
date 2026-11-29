@@ -2970,21 +2970,26 @@ function pageIndstillinger() {
       <div class="row"><button class="btn primary" data-act="spAdd">+ Tilføj knap</button>${settings.somfyPresets && settings.somfyPresets.length ? '<button class="btn line" data-act="spReset">Standard</button>' : ''}</div>
       <details class="howto"><summary>Om mellemstillinger</summary><p class="note">Halvt, 25 % osv. virker kun med Somfy io-motorer. Ældre RTS-motorer kan kun køre helt op, helt ned eller til deres my-stilling.</p></details>
     </section>`; },
-    familie: () => `
-    <section class="card wide"><b>Familien</b>
-      <label class="f">Familienavn (bruges ved login)<input type="text" data-set="family.name" value="${esc(s.family.name)}" placeholder="Fx Familien Riksted"></label>
-      <div class="memrows">${s.family.members.map((m, i) => `<div class="memrow"><span class="avatar" style="--c:${esc(m.color)}" aria-hidden="true">${esc(initials(m.name))}</span>
-        <input type="text" data-mem="${i}" data-field="name" value="${esc(m.name)}" placeholder="Navn" aria-label="Navn">
-        <input type="color" data-mem="${i}" data-field="color" value="${esc(m.color)}" aria-label="Farve">
-        <button class="btn" data-act="memRm" data-i="${i}" aria-label="Fjern ${esc(m.name)}">Fjern</button></div>`).join('')}</div>
-      <div><button class="btn primary" data-act="memAdd">+ Tilføj familiemedlem</button></div>
+    familie: () => { const COLS = ['#D0563C', '#E5484D', '#F59E0B', '#D9A400', '#2E9D5B', '#14B8A6', '#4C78D0', '#7A5AC8', '#C2407E', '#64748B'];
+      return `
+    <section class="card wide fam-card"><div class="fam-h"><b>Familien</b><label class="fam-name"><span>Familienavn</span><input type="text" data-set="family.name" value="${esc(s.family.name)}" placeholder="Fx Familien Riksted"></label></div>
+      <div class="fam-grid">${s.family.members.map((m, i) => `<div class="fam-m" style="--c:${esc(m.color)}">
+        ${ui.memRm === i ? `<div class="fam-rm"><span>Fjern ${esc(m.name || 'personen')}?</span><button class="btn danger" data-act="memRm" data-i="${i}">Fjern</button><button class="btn line" data-act="memRmAsk" data-i="">Fortryd</button></div>` : `<button class="fam-x" data-act="memRmAsk" data-i="${i}" aria-label="Fjern ${esc(m.name)}">×</button>`}
+        <span class="fam-av" aria-hidden="true">${esc(initials(m.name) || '?')}</span>
+        <input class="fam-in" type="text" data-mem="${i}" data-field="name" value="${esc(m.name)}" placeholder="Navn" aria-label="Navn">
+        <div class="fam-cols">${COLS.map((c) => `<button class="fam-c${String(m.color).toLowerCase() === c.toLowerCase() ? ' on' : ''}" data-act="memColor" data-i="${i}" data-c="${c}" style="--k:${c}" aria-label="Farve ${c}"></button>`).join('')}<label class="fam-c fam-cc" style="--k:${esc(m.color)}" aria-label="Egen farve"><input type="color" data-mem="${i}" data-field="color" value="${esc(m.color)}"></label></div>
+      </div>`).join('')}<button class="fam-add" data-act="memAdd"><span>+</span>Tilføj</button></div>
     </section>
-    <section class="card wide"><b>Familie-login</b>
-      <div class="form"><label class="f">Ny familiekode<input type="password" id="famCode" autocomplete="new-password"></label>
-      <label class="f">Gentag koden<input type="password" id="famCode2" autocomplete="new-password"></label></div>
-      <div class="row"><button class="btn primary" data-act="famCodeSave">Gem familiekode</button><button class="btn line" data-act="pairShow">📱 Forbind ny skærm</button>${ui.famMsg ? `<span class="small ${ui.famMsg.err ? 'err' : 'muted'}">${esc(ui.famMsg.text)}</span>` : ''}</div>
-      <div class="row" style="border-top:1.5px solid var(--line);padding-top:12px"><button class="btn line" data-act="logoutHere">Log denne skærm ud</button><button class="btn line danger" data-act="logoutAll">Log alle skærme ud</button></div>
-    </section>`,
+    <section class="card wide fam-card"><b>Skærme og login</b>
+      <div class="fam-acts">
+        <button class="fam-act" data-act="pairShow"><i>📱</i><b>Forbind ny skærm</b></button>
+        <details class="fam-act fam-code"><summary><i>🔑</i><b>Skift familiekode</b></summary>
+          <div class="fam-codef"><input type="password" id="famCode" autocomplete="new-password" placeholder="Ny kode" aria-label="Ny familiekode"><input type="password" id="famCode2" autocomplete="new-password" placeholder="Gentag" aria-label="Gentag koden"><button class="btn primary" data-act="famCodeSave">Gem</button></div></details>
+        <button class="fam-act" data-act="logoutHere"><i>🚪</i><b>Log denne skærm ud</b></button>
+        <button class="fam-act danger" data-act="logoutAll"><i>⛔</i><b>Log alle skærme ud</b></button>
+      </div>
+      ${ui.famMsg ? `<div class="small ${ui.famMsg.err ? 'err' : 'muted'}">${esc(ui.famMsg.text)}</div>` : ''}
+    </section>`; },
     forbindelse: () => (svcOn('aula') ? aulaSettings() : '') + (svcOn('holdsport') ? holdsportSettings() : '') + (svcOn('traening') ? trainsoftSettings() : '') + `
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
@@ -3375,7 +3380,9 @@ const act = {
   },
   pickMe: (b) => { settings.me = settings.me === b.dataset.id ? '' : b.dataset.id; save(); applyTheme(); L.applyLook(); renderHeader(); renderMain(); },
   memAdd: () => { const colors = ['#D0563C', '#4C78D0', '#D9A400', '#2E9D5B', '#7A5AC8', '#C2407E']; const m = settings.family.members; m.push({ id: uid(), name: '', color: colors[m.length % colors.length] }); save(); renderMain(); setTimeout(() => { const el = document.querySelectorAll('[data-mem][data-field=name]'); if (el.length) el[el.length - 1].focus(); }, 50); },
-  memRm: (b) => { const [m] = settings.family.members.splice(+b.dataset.i, 1); if (m) { settings.calendars.forEach((c) => { if (c.owner === m.id) c.owner = ''; }); if (settings.me === m.id) settings.me = ''; } save(); renderHeader(); renderMain(); },
+  memRmAsk: (b) => { ui.memRm = b.dataset.i === '' ? null : +b.dataset.i; renderMain(); },
+  memColor: (b) => { const m = settings.family.members[+b.dataset.i]; if (m) { m.color = b.dataset.c; save(); renderHeader(); renderMain(); } },
+  memRm: (b) => { ui.memRm = null; const [m] = settings.family.members.splice(+b.dataset.i, 1); if (m) { settings.calendars.forEach((c) => { if (c.owner === m.id) c.owner = ''; }); if (settings.me === m.id) settings.me = ''; } save(); renderHeader(); renderMain(); },
   // QR-kode til en ny skærm/telefon: gælder i 5 minutter og kan kun bruges én gang
   pairShow: async () => {
     let m = document.getElementById('pairModal');
