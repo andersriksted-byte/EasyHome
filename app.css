@@ -3013,3 +3013,6 @@ details.fam-act summary::-webkit-details-marker{display:none}
 .lrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
 .lrow input{flex:1;min-width:0}
 .lshared summary,.loginbox details summary{cursor:pointer;font-weight:700;color:var(--muted)}
+/* Indstillinger → Musik: favoritterne i én kolonne, der ruller for sig selv */
+.favorder{grid-template-columns:minmax(0,1fr)!important;max-height:min(58vh,620px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px;align-content:start}
+.favorder .forow{flex:none}

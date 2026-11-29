@@ -1,5 +1,5 @@
 {
-  "version": "1.122.0",
+  "version": "1.122.1",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,14 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.122.1",
+      "date": "29. november 2026",
+      "title": "Sonos-favoritter på række",
+      "items": [
+        "Under Indstillinger → Musik står favoritterne nu under hinanden i én liste, der ruller for sig selv"
+      ]
+    },
     {
       "version": "1.122.0",
       "date": "29. november 2026",
