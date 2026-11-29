@@ -3069,7 +3069,7 @@ function trimCards() {
 }
 let fitTimer = null;
 let wasPhone = isPhone();
-window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { const p = isPhone(); if (p !== wasPhone) { wasPhone = p; renderAll(); } else if (ui.page === 'forside') renderMain(); }, 150); });
+window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { const p = isPhone(); if (p !== wasPhone) { wasPhone = p; renderAll(); } else if (ui.page === 'forside') { $('#main')._rest = null; renderMain(); } }, 150); });
 // Opdater kun hvis brugeren ikke er i gang med at skrive eller trække
 function softRender() {
   if (ui.page === 'indstillinger' || drag) return;

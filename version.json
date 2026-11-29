@@ -1,5 +1,5 @@
 {
-  "version": "1.119.12",
+  "version": "1.119.13",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,14 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.119.13",
+      "date": "29. november 2026",
+      "title": "Forsiden tilpasser sig med det samme",
+      "items": [
+        "Når du låser sidemenuen fast eller op, tilpasser forsiden sig straks til den nye bredde"
+      ]
+    },
     {
       "version": "1.119.12",
       "date": "29. november 2026",
