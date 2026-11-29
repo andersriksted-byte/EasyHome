@@ -1,5 +1,5 @@
 {
-  "version": "1.120.2",
+  "version": "1.121.0",
   "files": [
     "index.html",
     "app.js",
@@ -31,9 +31,21 @@
     "leaflet.css",
     "qrcode.js",
     "holdsport.js",
-    "trainsoft.js"
+    "trainsoft.js",
+    "aula.js"
   ],
   "notes": [
+    {
+      "version": "1.121.0",
+      "date": "29. november 2026",
+      "title": "Aula",
+      "items": [
+        "Forbind Aula under Indstillinger → Forbindelse (log ind med MitID)",
+        "Skolens begivenheder står i kalenderen, og Aula kan slås til og fra nederst i kalenderen",
+        "Ny side Aula med beskeder, opslag og kommende begivenheder",
+        "Ulæste Aula-beskeder og nye opslag kommer også i Beskeder-kortet"
+      ]
+    },
     {
       "version": "1.120.2",
       "date": "29. november 2026",

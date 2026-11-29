@@ -482,6 +482,108 @@ function tsEvent(e, base) {
     waitList: !!meta.has_waiting_list, inSpan: meta.is_in_time_span !== false, access: e.customer_can_access !== false, cancelLate: !!meta.cancellation_overdue,
     desc: String(e.comment_customer || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&aelig;/g, 'æ').replace(/&oslash;/g, 'ø').replace(/&aring;/g, 'å').replace(/&AElig;/g, 'Æ').replace(/&Oslash;/g, 'Ø').replace(/&Aring;/g, 'Å').replace(/&rsquo;/g, '’').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\n{2,}/g, '\n').trim().slice(0, 600) };
 }
+/* ---------- Aula (skole/institution) – logger ind som Aula-appen (OAuth + PKCE) ----------
+   Forælderen logger selv ind med MitID i browseren; workeren bytter koden til nøgler og fornyer dem.
+   Nøgler (aula_tok) ligger kun i KV og sendes aldrig til skærmene. Aulas API kræver også en session-cookie. */
+const AULA_CLIENT = '_99949a54b8b65423862aac1bf629599ed64231607a';
+const AULA_LOGIN = 'https://login.aula.dk/simplesaml/module.php/oidc/';
+const AULA_REDIRECT = 'https://app-private.aula.dk';
+let AULA_API = 'https://www.aula.dk/api/v25/';
+const AULA_MEM = { tok: null, cookies: {}, ready: false };
+async function aulaTokens(env, body) {
+  const r = await fetch(AULA_LOGIN + 'token.php', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: new URLSearchParams({ client_id: AULA_CLIENT, ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) { const e = new Error(j.error_description || j.error || 'Aula-login svarede ' + r.status); e.status = r.status; throw e; }
+  const tok = { access: j.access_token, refresh: j.refresh_token || (AULA_MEM.tok || {}).refresh, exp: Date.now() + (j.expires_in || 3600) * 1000 };
+  AULA_MEM.tok = tok; AULA_MEM.cookies = {}; AULA_MEM.ready = false;
+  await env.DASH_KV.put('aula_tok', JSON.stringify(tok)); // nøglen skifter ved hver fornyelse (ca. én gang i timen, når der hentes)
+  return tok;
+}
+async function aulaTok(env) {
+  let t = AULA_MEM.tok; if (!t) { t = JSON.parse((await env.DASH_KV.get('aula_tok')) || 'null'); AULA_MEM.tok = t; }
+  if (!t) return null;
+  if (t.exp - Date.now() < 90000) t = await aulaTokens(env, { grant_type: 'refresh_token', refresh_token: t.refresh });
+  return t;
+}
+function aulaTakeCookies(r) {
+  const list = r.headers.getSetCookie ? r.headers.getSetCookie() : (r.headers.get('set-cookie') || '').split(/,(?=\s*[\w-]+=)/);
+  list.forEach((c) => { const m = /^\s*([^=;]+)=([^;]*)/.exec(c); if (m) AULA_MEM.cookies[m[1]] = m[2]; });
+}
+async function aulaCall(env, method, opts = {}, retry = 0) {
+  const t = await aulaTok(env); if (!t) { const e = new Error('Aula er ikke forbundet'); e.status = 401; throw e; }
+  const ck = Object.entries(AULA_MEM.cookies).map(([k, v]) => k + '=' + v).join('; ');
+  const h = { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Mobile Safari/537.36' };
+  if (ck) h.Cookie = ck;
+  if (opts.body) { h['Content-Type'] = 'application/json'; if (AULA_MEM.cookies['Csrfp-Token']) h['csrfp-token'] = AULA_MEM.cookies['Csrfp-Token']; }
+  const r = await fetch(AULA_API + '?method=' + method + '&access_token=' + encodeURIComponent(t.access), { method: opts.body ? 'POST' : 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  aulaTakeCookies(r);
+  if (r.status === 410 && retry < 3) { const v = +/v(\d+)/.exec(AULA_API)[1] + 1; AULA_API = 'https://www.aula.dk/api/v' + v + '/'; return aulaCall(env, method, opts, retry + 1); }
+  const j = await r.json().catch(() => null);
+  if ((r.status === 401 || r.status === 403) && retry < 1 && !opts.noRetry) { AULA_MEM.ready = false; await aulaInit(env); return aulaCall(env, method, opts, retry + 1); }
+  if (!j || (j.status && j.status.code !== 0)) { const e = new Error('Aula svarede ' + r.status + (j && j.status ? ' (' + j.status.code + '/' + (j.status.subCode || 0) + ')' : '')); e.status = r.status; throw e; }
+  return j.data;
+}
+// Ny session: profiler og profilkontekst (giver Aulas session-cookie)
+async function aulaInit(env) {
+  AULA_MEM.cookies = {};
+  const p = await aulaCall(env, 'profiles.getProfilesByLogin', { noRetry: true });
+  await aulaCall(env, 'profiles.getProfileContext&portalrole=guardian', { noRetry: true });
+  const prof = (p && p.profiles) || [];
+  AULA_MEM.kids = prof.flatMap((x) => (x.children || []).map((c) => ({ id: c.id, name: c.name, short: c.shortName || '', inst: (c.institutionProfile || {}).institutionName || '' })));
+  AULA_MEM.me = prof.flatMap((x) => (x.institutionProfiles || []).map((i) => i.id));
+  AULA_MEM.ready = true;
+}
+const aulaText = (h) => String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&aelig;/g, 'æ').replace(/&oslash;/g, 'ø').replace(/&aring;/g, 'å').replace(/&AElig;/g, 'Æ').replace(/&Oslash;/g, 'Ø').replace(/&Aring;/g, 'Å').replace(/\n{3,}/g, '\n\n').trim();
+async function aula(req, env, ctx, path) {
+  if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
+  // 1) Start: en login-adresse med PKCE (forælderen åbner den og logger ind med MitID)
+  if (path === '/aula/start' && req.method === 'POST') {
+    const v = b64u(crypto.getRandomValues(new Uint8Array(48))); const st = b64u(crypto.getRandomValues(new Uint8Array(12)));
+    const ch = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+    await env.DASH_KV.put('aula_pkce', JSON.stringify({ v, st, at: Date.now() }), { expirationTtl: 1800 });
+    const u = AULA_LOGIN + 'authorize.php?' + new URLSearchParams({ response_type: 'code', client_id: AULA_CLIENT, scope: 'aula-sensitive', redirect_uri: AULA_REDIRECT, state: st, code_challenge: ch, code_challenge_method: 'S256' });
+    return json(env, { url: u });
+  }
+  // 2) Afslut: adressen, browseren endte på (app-redirect.aula.dk/?returnUri=… eller app-private.aula.dk/?code=…)
+  if (path === '/aula/finish' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({})); let u = String(b.url || '').trim();
+    try { const x = new URL(u); const ru = x.searchParams.get('returnUri'); if (ru) u = atob(ru.replace(/-/g, '+').replace(/_/g, '/')); } catch (e) { /* ikke en adresse */ }
+    let code = '', st = ''; try { const x = new URL(u); code = x.searchParams.get('code') || ''; st = x.searchParams.get('state') || ''; } catch (e) { const m = /code=([^&\s]+)/.exec(u); code = m ? m[1] : ''; }
+    if (!code) return json(env, { error: 'Fandt ingen kode i adressen' }, 400);
+    const pk = JSON.parse((await env.DASH_KV.get('aula_pkce')) || 'null'); if (!pk) return json(env, { error: 'Login er udløbet – start forfra' }, 400);
+    if (st && st !== pk.st) return json(env, { error: 'Adressen hører til et andet login – start forfra' }, 400);
+    try { await aulaTokens(env, { grant_type: 'authorization_code', code, redirect_uri: AULA_REDIRECT, code_verifier: pk.v }); await env.DASH_KV.delete('aula_pkce'); await aulaInit(env); }
+    catch (e) { return json(env, { error: e.message }, 502); }
+    return json(env, { ok: true, kids: AULA_MEM.kids });
+  }
+  if (path === '/aula/disconnect' && req.method === 'POST') { AULA_MEM.tok = null; AULA_MEM.ready = false; await env.DASH_KV.delete('aula_tok'); return json(env, { ok: true }); }
+  if (!AULA_MEM.tok && !(await env.DASH_KV.get('aula_tok'))) return json(env, { connected: false });
+  // 3) Data: børn, kalender, beskeder og opslag (gemmes 5 min i workerens cache)
+  if (path === '/aula/data') {
+    const ck = new Request('https://cache.local/aula-data');
+    if (!new URL(req.url).searchParams.get('force')) { const hit = await caches.default.match(ck); if (hit) return json(env, await hit.json()); }
+    try {
+      if (!AULA_MEM.ready) await aulaInit(env);
+      const kidIds = AULA_MEM.kids.map((k) => k.id); const ids = kidIds.concat(AULA_MEM.me);
+      const day = (d) => d.toISOString().slice(0, 10) + ' 00:00:00.0000+0000';
+      const from = new Date(Date.now() - 7 * 86400000); const errs = [];
+      // Kalenderen hentes i bidder af 14 dage (Aula begrænser perioden), 8 uger frem
+      const evs = []; for (let i = 0; i < 5; i++) { const a = new Date(from.getTime() + i * 14 * 86400000); const z = new Date(a.getTime() + 14 * 86400000);
+        try { const d = await aulaCall(env, 'calendar.getEventsByProfileIdsAndResourceIds', { body: { instProfileIds: ids, resourceIds: [], start: day(a), end: day(z) } }); (d || []).forEach((e) => evs.push(e)); } catch (e) { errs.push('kalender: ' + e.message); break; } }
+      const seen = new Set();
+      const events = evs.filter((e) => { if (seen.has(e.id)) return false; seen.add(e.id); return true; }).map((e) => ({ id: e.id, type: e.type || '', title: e.title || '', start: e.startDateTime, end: e.endDateTime, allDay: !!e.allDay, place: ((e.primaryResource || {}).name) || e.primaryResourceText || '', kids: (e.belongsToProfiles || []).filter((x) => kidIds.includes(x)), inst: e.institutionName || '', creator: e.creatorName || '', response: e.responseRequired ? (e.responseStatus || 'waiting') : '' }));
+      let threads = []; try { const t = await aulaCall(env, 'messaging.getThreads&sortOn=date&orderDirection=desc&page=0'); threads = ((t && t.threads) || []).slice(0, 20).map((x) => { const lm = x.latestMessage || {}; return { id: x.id, subject: x.subject || '', read: !!x.read, at: lm.sendDateTime || x.latestMessageDateTime || '', from: ((lm.sender || {}).fullName) || '', text: aulaText((lm.text || {}).html || lm.text || '').slice(0, 400), kids: (x.regardingChildren || []).map((c) => c.displayName || c.name || '').filter(Boolean) }; }); } catch (e) { errs.push('beskeder: ' + e.message); }
+      let posts = []; try { const p = await aulaCall(env, 'posts.getAllPosts&parent=profile&index=0&limit=10&' + ids.map((i) => 'institutionProfileIds[]=' + i).join('&')); posts = ((p && p.posts) || []).map((x) => ({ id: x.id, title: x.title || '', at: x.publishAt || x.timestamp || '', from: ((x.ownerProfile || {}).fullName) || '', text: aulaText((x.content || {}).html || '').slice(0, 600), important: !!x.isImportant })); } catch (e) { errs.push('opslag: ' + e.message); }
+      const out = { connected: true, kids: AULA_MEM.kids, events, threads, posts, errors: errs, at: Date.now() };
+      ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=300' } })));
+      return json(env, out);
+    } catch (e) {
+      if (e.status === 400 || e.status === 401) { await env.DASH_KV.delete('aula_tok'); AULA_MEM.tok = null; return json(env, { connected: false, expired: true }); }
+      return json(env, { error: e.message }, 502);
+    }
+  }
+  return json(env, { error: 'Ukendt' }, 404);
+}
 // Hvem trænede du med? TrainSoft viser kun deltagere på kommende hold, så listen på dine bookede hold gemmes
 // løbende frem til holdstart (KV skrives sparsomt: højst hvert 15. min tæt på start, ellers hver 6. time).
 const TS_PEOPLE = {};
@@ -1031,6 +1133,7 @@ export default {
       }
       if (path.startsWith('/holdsport/')) return await holdsport(req, env, ctx, path);
       if (path.startsWith('/trainsoft/')) return await trainsoft(req, env, ctx, path);
+      if (path.startsWith('/aula/')) return await aula(req, env, ctx, path);
       if (path === '/trafik') return await trafik(env, ctx, req);
       { const fm = /^\/trafik\/(flow|base|night)\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})$/.exec(path); if (fm) return await trafikTile(env, fm[1], +fm[2], +fm[3], +fm[4]); }
       if (path.startsWith('/f1/')) {

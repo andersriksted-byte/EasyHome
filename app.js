@@ -22,6 +22,7 @@ import * as TR from './trafik.js';
 import * as TRM from './trmap.js';
 import * as HS from './holdsport.js';
 import * as TS from './trainsoft.js';
+import * as AU from './aula.js';
 import { onAuthLost } from './util.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -60,6 +61,8 @@ const themeLabel = (id) => (id === 'auto' ? 'Automatisk' : THEMES[id].label);
 const ICON = {
   traening: 'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12',
   holdsport: 'M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z',
+  skole: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6',
+  aula: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6',
   trafik: 'M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01',
   people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.1a4 4 0 0 1 0 7.8M22 21v-1a6 6 0 0 0-4-5.6', palette: 'M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0 0 22 9.7C22 5.4 17.5 2 12 2zM6.5 12.5h.01M9.5 7.5h.01M14.5 7.5h.01M17.5 11.5h.01', link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
   sunon: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4', sunoff: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
@@ -91,7 +94,7 @@ const GRIP = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"
 
 const PAGES = [
   { id: 'forside', label: 'Forside' }, { id: 'kalender', label: 'Kalender' }, { id: 'todo', label: 'To do' }, { id: 'madro', label: 'Madro' }, { id: 'vejr', label: 'Vejret' },
-  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'stroem', label: 'Strøm' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'holdsport', label: 'Holdsport' }, { id: 'traening', label: 'Træning' }, { id: 'tv', label: 'DR TV' }
+  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'stroem', label: 'Strøm' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'holdsport', label: 'Holdsport' }, { id: 'traening', label: 'Træning' }, { id: 'aula', label: 'Aula' }, { id: 'tv', label: 'DR TV' }
 ];
 // Tjenester ("app store"): hver tjeneste kan slås til og fra under Indstillinger → Tjenester.
 // Slås en tjeneste fra, skjules kun dens side i menuen. Kort og indstillinger er der stadig.
@@ -108,6 +111,7 @@ const SERVICES = [
   { id: 'fodbold', name: 'Sport', icon: 'ball', desc: 'Fodbold, Formel 1, tennis m.m. – kampe, resultater og stillinger.', pages: ['sport'], widgets: ['fodbold', 'stilling'], tabs: ['fodbold'] },
   { id: 'traening', name: 'Træning (TrainSoft)', icon: 'traening', desc: 'Holdbooking i fitnesscentret via TrainSoft.', pages: ['traening'], widgets: ['traening'] },
   { id: 'holdsport', name: 'Holdsport', icon: 'holdsport', desc: 'Træning og kampe fra Holdsport – meld til og fra.', pages: ['holdsport'], widgets: ['holdsport'] },
+  { id: 'aula', name: 'Aula', icon: 'skole', desc: 'Skolens kalender, beskeder og opslag.', pages: ['aula'], widgets: [] },
   { id: 'trafik', name: 'Trafik', icon: 'trafik', desc: 'Uheld, kø og vejarbejde nær jer fra Vejdirektoratet.', pages: ['trafik'], widgets: ['trafik'], tabs: ['trafik'] },
   { id: 'todo', name: 'To do', icon: 'todo', desc: 'Gøremål og faste pligter på skift.', pages: ['todo'], widgets: ['todo'], tabs: ['todo'] },
   { id: 'nedtaelling', name: 'Nedtællinger', icon: 'cd', desc: 'Dage til juleaften, ferie og fødselsdage.', pages: [], widgets: ['nedtaelling'], tabs: [] }
@@ -1812,7 +1816,7 @@ function calWkSync(dir) {
 }
 // Knapperne til at vælge kalendere (og To do) til og fra
 function calLegend(cals) {
-  return `<div class="legend"><button class="caltd-btn" data-act="calTodo" aria-pressed="${!!settings.calTodo}">✅ To do</button>${cals.length ? calGroups(cals).map((g) => { const on = g.ids.some((id) => !(settings.calHidden || []).includes(id)); return `<button class="lchip${on ? '' : ' off'}" data-act="calShow" data-id="${esc(g.ids.join(','))}" aria-pressed="${on}" style="--c:${esc(g.color)};--l:${lighten(g.color)}"><i></i>${esc(g.name)}</button>`; }).join('') : ''}${[['ts', 'Træning', '#EF4444'], ['hs', 'Holdsport', '#0EA5E9']].filter(([id]) => D.cal && D.cal.events.some((e) => e.cal === id)).map(([id, name, c]) => { const on = !(settings.calHidden || []).includes(id); return `<button class="lchip${on ? '' : ' off'}" data-act="calShow" data-id="${id}" aria-pressed="${on}" style="--c:${c};--l:${lighten(c)}"><i></i>${name}</button>`; }).join('')}</div>`;
+  return `<div class="legend"><button class="caltd-btn" data-act="calTodo" aria-pressed="${!!settings.calTodo}">✅ To do</button>${cals.length ? calGroups(cals).map((g) => { const on = g.ids.some((id) => !(settings.calHidden || []).includes(id)); return `<button class="lchip${on ? '' : ' off'}" data-act="calShow" data-id="${esc(g.ids.join(','))}" aria-pressed="${on}" style="--c:${esc(g.color)};--l:${lighten(g.color)}"><i></i>${esc(g.name)}</button>`; }).join('') : ''}${[['ts', 'Træning', '#EF4444'], ['hs', 'Holdsport', '#0EA5E9'], ['aula', 'Aula', '#6366F1']].filter(([id]) => D.cal && D.cal.events.some((e) => e.cal === id)).map(([id, name, c]) => { const on = !(settings.calHidden || []).includes(id); return `<button class="lchip${on ? '' : ' off'}" data-act="calShow" data-id="${id}" aria-pressed="${on}" style="--c:${c};--l:${lighten(c)}"><i></i>${name}</button>`; }).join('')}</div>`;
 }
 // Kalender: måned til venstre (prikker = aftaler) og den valgte dags aftaler som liste til højre – som Træning
 function pageKalender() {
@@ -2332,6 +2336,13 @@ function allMessages() {
     const seen = HS.seenAt();
     (HS.state.messages || []).filter((m) => m.at && m.at.getTime() > seen).forEach((m) => out.push({ key: 'hm:' + m.key, app: 'holdsport', color: m.color || '#0EA5E9', icon: 'holdsport', title: m.title || (m.kind === 'note' ? 'Nyt opslag' : 'Ny kommentar'), text: `${m.team}${m.by ? ' · ' + m.by : ''}: ${m.text.replace(/\s+/g, ' ')}`, at: m.at, urgent: false, act: 'data-act="msgHs"' }));
     hsVisible().filter((x) => hsStatus(x) === 0 && x.actions.length && x.start < addDays(new Date(), 14)).forEach((x) => out.push({ key: 'ha:' + x.key, app: 'holdsport', color: x.color || '#0EA5E9', icon: 'holdsport', title: `Svar på ${x.name || x.type}`, text: `${hsShortDay(x.start)} kl. ${hhmm(x.start)} · ${x.team}`, at: x.start, urgent: x.start < addDays(new Date(), 2), act: `data-act="hsSelGo" data-k="${esc(x.key)}"` }));
+  }
+  // Aula: ulæste beskeder, nye opslag og begivenheder, der venter på svar
+  if (svcUsed('aula') && hasProxy() && AU.state.connected) {
+    const seen = AU.seenAt();
+    AU.state.threads.filter((t) => !t.read).forEach((t) => out.push({ key: 'at:' + t.id + ':' + (t.at ? t.at.getTime() : ''), app: 'aula', color: AULA_C, icon: 'skole', title: t.subject || 'Ny besked i Aula', text: [t.from, t.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: t.at, urgent: false, act: 'data-act="msgAula"' }));
+    AU.state.posts.filter((p) => p.at && p.at.getTime() > seen).forEach((p) => out.push({ key: 'ap:' + p.id, app: 'aula', color: AULA_C, icon: 'skole', title: p.title || 'Nyt opslag i Aula', text: [p.from, p.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: p.at, urgent: !!p.important, act: 'data-act="msgAula"' }));
+    AU.state.events.filter((x) => x.response === 'waiting' && x.start && x.start > new Date()).forEach((x) => out.push({ key: 'ae:' + x.id, app: 'aula', color: AULA_C, icon: 'skole', title: 'Svar på: ' + x.title, text: `${tsDayLbl(x.start)}${x.allDay ? '' : ' kl. ' + hhmm(x.start)} · ${aulaKids(x.kids).map((k) => k.name.split(' ')[0]).join(', ')}`, at: x.start, urgent: x.start < addDays(new Date(), 3), act: 'data-act="msgAula"' }));
   }
   return out.filter((m) => !hid[m.key]).sort((a, b) => (b.urgent - a.urgent) || (a.at - b.at));
 }
@@ -2913,7 +2924,7 @@ function pageIndstillinger() {
   const needsConn = ['nyheder', 'kalender', 'musik'].includes(tab) && !hasProxy();
   const T = {
     tjenester: () => { const col = (id) => (SET_TABS.find((t) => t.id === id || (id === 'madro' && t.id === 'todo')) || {}).c || '#64748B';
-      const SC = { madro: '#F59E0B', kalender: '#EF4444', vejr: '#0EA5E9', nyheder: '#F97316', musik: '#EC4899', tv: '#3B82F6', somfy: '#14B8A6', el: '#EAB308', fodbold: '#16A34A', trafik: '#F43F5E', holdsport: '#0EA5E9', traening: '#EF4444', todo: '#22A35A', stroem: '#EAB308', sport: '#16A34A', forside: '#6E56CF', indstillinger: '#64748B' };
+      const SC = { madro: '#F59E0B', kalender: '#EF4444', vejr: '#0EA5E9', nyheder: '#F97316', musik: '#EC4899', tv: '#3B82F6', somfy: '#14B8A6', el: '#EAB308', fodbold: '#16A34A', trafik: '#F43F5E', holdsport: '#0EA5E9', traening: '#EF4444', aula: '#6366F1', todo: '#22A35A', stroem: '#EAB308', sport: '#16A34A', forside: '#6E56CF', indstillinger: '#64748B' };
       const svcs = SERVICES.filter((x) => x.pages.length); const nav = navPages(); const rows = Math.ceil(nav.length / (innerWidth > 900 ? 4 : 2));
       return `<section class="card wide"><div class="sechead2"><b>Tjenester</b></div><div class="svc2">${svcs.map((x) => { const on = svcOn(x.id); return `<button class="svc2-r${on ? ' on' : ''}" data-act="svcToggle" data-id="${x.id}" role="switch" aria-checked="${on}" style="--tc:${SC[x.id] || col(x.id)}"><i class="tab-ic">${svg(x.icon, 20)}</i><b>${esc(x.name.replace(/ \(.*\)$/, ''))}</b><span class="tgl" aria-hidden="true"><i></i></span></button>`; }).join('')}</div></section>
     <section class="card wide"><div class="sechead2"><b>Rækkefølge i sidemenuen</b></div><div class="navord2" style="grid-template-rows:repeat(${rows},auto)">${nav.map((p, i, all) => `<div class="navord-r" style="--tc:${SC[p.id] || '#64748B'}"><span class="navord-n">${i + 1}</span><i class="tab-ic sm">${svg(p.id, 16)}</i><b>${esc(p.label)}</b><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} op">${svg('up', 16)}</button><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="1" ${i === all.length - 1 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} ned">${svg('down', 16)}</button></div>`).join('')}</div></section>`; },
@@ -2974,7 +2985,7 @@ function pageIndstillinger() {
       <div class="row"><button class="btn primary" data-act="famCodeSave">Gem familiekode</button><button class="btn line" data-act="pairShow">📱 Forbind ny skærm</button>${ui.famMsg ? `<span class="small ${ui.famMsg.err ? 'err' : 'muted'}">${esc(ui.famMsg.text)}</span>` : ''}</div>
       <div class="row" style="border-top:1.5px solid var(--line);padding-top:12px"><button class="btn line" data-act="logoutHere">Log denne skærm ud</button><button class="btn line danger" data-act="logoutAll">Log alle skærme ud</button></div>
     </section>`,
-    forbindelse: () => (svcOn('holdsport') ? holdsportSettings() : '') + (svcOn('traening') ? trainsoftSettings() : '') + `
+    forbindelse: () => (svcOn('aula') ? aulaSettings() : '') + (svcOn('holdsport') ? holdsportSettings() : '') + (svcOn('traening') ? trainsoftSettings() : '') + `
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
       <label class="f">Nøgle (DASH_KEY)<input type="password" data-set="proxy.key" value="${esc(s.proxy.key)}" autocomplete="off"></label></div>
@@ -2993,7 +3004,7 @@ function pageIndstillinger() {
   <div class="form" role="tabpanel">${T[tab]()}</div>`;
 }
 
-const PAGE_RENDER = { traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
+const PAGE_RENDER = { aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
 
 // Madro vises som hele appen i en ramme, der bliver liggende (så den ikke genindlæses ved hver opdatering)
 let madroSub = '';
@@ -3176,7 +3187,7 @@ async function loadNews() {
 async function loadCal() {
   if (!svcUsed('kalender')) return;
   try { D.cal = await C.getEvents(); } catch (e) { D.cal = { events: [], errors: [{ cal: 'Kalender', msg: e.message }] }; }
-  mergeHS(); mergeTS();
+  mergeHS(); mergeTS(); mergeAula();
   softRender();
 }
 // Holdsport-aktiviteter lægges ind i kalenderen (træning, kampe) – med farven for den person, de hører til
@@ -3188,6 +3199,57 @@ function mergeHS() {
     const st = hsStatus(x); const pre = st === 0 && x.actions.length ? '❗ ' : st === 1 || st === 4 ? '✓ ' : st === 2 ? '✕ ' : st === 3 ? '? ' : '';
     return { title: pre + (x.name || x.type || 'Holdsport'), hsKey: x.key, start: x.start, end: x.end && x.end > x.start ? x.end : new Date(x.start.getTime() + 90 * 60000), allDay: false, location: x.place, notes: x.comment, cal: 'hs', color: (m && m.color) || x.color || '#0EA5E9', who: m ? m.name : x.who, hs: true, hsMember: m ? m.id : '' }; });
   D.cal = { ...D.cal, events: other.concat(hs).sort((a, b) => a.start - b.start) };
+}
+/* ---------- Aula ---------- */
+function loadAula(force = false) {
+  if (!svcUsed('aula') || !hasProxy()) return;
+  AU.load(force).then((ch) => { if (!ch) return; mergeAula(); if (['aula', 'forside', 'kalender', 'indstillinger'].includes(ui.page)) softRender(); });
+}
+const AULA_C = '#6366F1';
+// Et barn i Aula hører til det familiemedlem, der har samme fornavn
+const aulaMember = (kid) => { const f = String((kid && (kid.short || kid.name)) || '').split(' ')[0].toLowerCase(); return members().find((m) => String(m.name || '').split(' ')[0].toLowerCase() === f) || null; };
+const aulaKids = (ids) => (ids || []).map((id) => AU.state.kids.find((k) => k.id === id)).filter(Boolean);
+function mergeAula() {
+  if (!D.cal) return;
+  const other = (D.cal.events || []).filter((e) => !e.au);
+  const a = settings.aula || {};
+  if (!svcUsed('aula') || a.inCal === false || !AU.state.connected) { D.cal = { ...D.cal, events: other }; return; }
+  const ev = AU.state.events.filter((x) => x.start && (a.skema || x.type !== 'lesson')).map((x) => { const ks = aulaKids(x.kids); const m = ks.length === 1 ? aulaMember(ks[0]) : null;
+    return { title: (x.response === 'waiting' ? '❗ ' : '') + x.title, start: x.start, end: x.end && x.end > x.start ? x.end : new Date(x.start.getTime() + 60 * 60000), allDay: x.allDay, location: x.place, notes: [x.inst, x.creator ? 'Fra ' + x.creator : ''].filter(Boolean).join('\n'), cal: 'aula', color: (m && m.color) || AULA_C, who: ks.map((k) => (k.short || k.name).split(' ')[0]).join(', '), au: true }; });
+  D.cal = { ...D.cal, events: other.concat(ev).sort((p, q) => p.start - q.start) };
+}
+function aulaSettings() {
+  const c = AU.state.connected; const a = settings.aula || {};
+  if (c === null && hasProxy()) loadAula();
+  if (!c) return `<section class="card"><b>Aula${AU.state.expired ? ' – log ind igen' : ''}</b>
+    <div class="row"><button class="btn primary" data-act="auStart">1 · Log ind med MitID</button></div>
+    <div class="form"><label class="f">2 · Adressen efter login<input type="url" id="auUrl" placeholder="https://app-redirect.aula.dk/…" autocomplete="off"></label></div>
+    <div class="row"><button class="btn" data-act="auFinish">Forbind Aula</button></div>
+    <details class="mx-fold"><summary>Sådan gør du</summary><p class="small">Tryk 1 og log ind som forælder. Du ender på en side fra Aula, der vil åbne Aula-appen – åbn den ikke. Kopiér i stedet hele adressen fra adresselinjen, sæt den ind i feltet og tryk Forbind.</p></details>
+    ${ui.auMsg ? `<div class="small ${ui.auMsg.err ? 'err' : 'muted'}">${esc(ui.auMsg.text)}</div>` : ''}</section>`;
+  return `<section class="card"><div class="sechead2"><b>Aula ✓</b><button class="btn line" data-act="auDisconnect">Afbryd</button></div>
+    <div class="small muted">${esc(AU.state.kids.map((k) => k.name + (k.inst ? ' · ' + k.inst : '')).join(' — ') || 'Henter …')}</div>
+    <button class="svc2-r${a.inCal !== false ? ' on' : ''}" data-act="auToggle" data-k="inCal" role="switch" aria-checked="${a.inCal !== false}" style="--tc:${AULA_C}"><i class="tab-ic">${svg('kalender', 18)}</i><b>Vis i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>
+    <button class="svc2-r${a.skema ? ' on' : ''}" data-act="auToggle" data-k="skema" role="switch" aria-checked="${!!a.skema}" style="--tc:${AULA_C}"><i class="tab-ic">${svg('skole', 18)}</i><b>Vis skemaet (timer)</b><span class="tgl" aria-hidden="true"><i></i></span></button>
+    ${AU.state.errors && AU.state.errors.length ? `<div class="small err">${esc(AU.state.errors.join(' · '))}</div>` : ''}
+    ${ui.auMsg ? `<div class="small ${ui.auMsg.err ? 'err' : 'muted'}">${esc(ui.auMsg.text)}</div>` : ''}</section>`;
+}
+const auWhen = (d) => { if (!d) return ''; const k = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000); return k === 0 ? 'I dag ' + hhmm(d) : k === 1 ? 'I går ' + hhmm(d) : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
+function pageAula() {
+  if (!hasProxy()) return '<div class="empty">Kræver forbindelsen til jeres server.</div>';
+  if (AU.state.connected === false) return `<div class="empty">Aula er ikke forbundet${AU.state.expired ? ' længere' : ''}. Forbind under Indstillinger → Forbindelse.</div>`;
+  if (!AU.state.at) { loadAula(); return '<div class="empty">Henter fra Aula …</div>'; }
+  const seen = ui.auSeenShown !== undefined ? ui.auSeenShown : AU.seenAt();
+  const now = new Date(); const soon = AU.state.events.filter((x) => x.start && x.type !== 'lesson' && (x.end || x.start) > now).sort((a, b) => a.start - b.start).slice(0, 12);
+  const th = AU.state.threads.map((t) => `<section class="au-it${t.read ? '' : ' new'}"><div class="au-h"><b>${esc(t.subject || '(uden emne)')}</b>${t.read ? '' : '<i class="hs-nu">Ulæst</i>'}<span>${esc(auWhen(t.at))}</span></div><small>${esc([t.from, t.kids.join(', ')].filter(Boolean).join(' · '))}</small><p>${esc(t.text)}</p></section>`).join('') || '<div class="empty">Ingen beskeder.</div>';
+  const ps = AU.state.posts.map((p) => `<section class="au-it${p.at && p.at.getTime() > seen ? ' new' : ''}${p.important ? ' imp' : ''}"><div class="au-h"><b>${esc(p.title || 'Opslag')}</b>${p.at && p.at.getTime() > seen ? '<i class="hs-nu">Ny</i>' : ''}<span>${esc(auWhen(p.at))}</span></div><small>${esc(p.from)}</small><p>${esc(p.text)}</p></section>`).join('') || '<div class="empty">Ingen opslag.</div>';
+  const ev = soon.map((x) => { const ks = aulaKids(x.kids); return `<div class="au-ev${x.response === 'waiting' ? ' ask' : ''}"><b>${esc(cap(DAYS[x.start.getDay()]).slice(0, 3))} ${x.start.getDate()}/${x.start.getMonth() + 1}${x.allDay ? '' : ' ' + hhmm(x.start)}</b><span>${x.response === 'waiting' ? '❗ ' : ''}${esc(x.title)}</span><small>${esc(ks.map((k) => (k.short || k.name).split(' ')[0]).join(', '))}</small></div>`; }).join('') || '<div class="small muted">Ingen begivenheder</div>';
+  if (ui.auSeenShown === undefined) { ui.auSeenShown = AU.seenAt(); AU.markSeen(); }
+  return `<div class="au-page">
+    <section class="card au-col"><div class="hs-dh">Beskeder</div><div class="au-list">${th}</div></section>
+    <section class="card au-col"><div class="hs-dh">Opslag</div><div class="au-list">${ps}</div></section>
+    <section class="card au-col au-side"><div class="hs-dh">Kommende</div><div class="au-list">${ev}</div>${AU.state.errors.length ? `<div class="small err">${esc(AU.state.errors.join(' · '))}</div>` : ''}</section>
+  </div>`;
 }
 // TrainSoft: egne bookede hold i kalenderen
 function mergeTS() {
@@ -3229,11 +3291,11 @@ function loadEl(force = false) {
   EL.loadPrices(force).then(show).catch((e) => { EL.state.error = e.message; show(); clearTimeout(loadEl.retry); loadEl.retry = setTimeout(() => loadEl(), 75000); });
   EL.loadEloverblik(force).then(() => { show(); if (ui.page === 'stroem') return EL.loadHistory(force).then(show); });
 }
-function loadAll() { loadTS(); loadHS(); loadEl(); loadFootball(); loadWeather(); loadNews(); loadCal(); loadSonos(true); if (svcUsed('madro')) MD.start(); if (svcUsed('somfy')) SF.refresh(); }
+function loadAll() { loadTS(); loadHS(); loadAula(); loadEl(); loadFootball(); loadWeather(); loadNews(); loadCal(); loadSonos(true); if (svcUsed('madro')) MD.start(); if (svcUsed('somfy')) SF.refresh(); }
 
 /* ---------- Handlinger ---------- */
 const act = {
-  nav: (b) => { if (b.dataset.page === 'traening' && ui.page !== 'traening') setTimeout(tsSync, 0); if (b.dataset.page === 'holdsport' && ui.page !== 'holdsport') setTimeout(() => loadHS(true), 0); if (settings.navOpen && !settings.navPin) { settings.navOpen = false; save(); } ui.page = b.dataset.page; ui.editing = false; ui.fbDay = null; history.replaceState(null, '', '#' + ui.page); renderNav(); renderMain(false); $('#main').focus({ preventScroll: true }); if (ui.page === 'musik') loadSonos(); if (ui.page === 'sport') { ui.spOff = 0; loadFootball(); spLoad(); } if (ui.page === 'stroem') { loadEl(); EL.loadHistory().then(() => { if (ui.page === 'stroem') softRender(); }); } },
+  nav: (b) => { if (b.dataset.page === 'aula' && ui.page !== 'aula') { ui.auSeenShown = undefined; setTimeout(() => loadAula(true), 0); } if (b.dataset.page === 'traening' && ui.page !== 'traening') setTimeout(tsSync, 0); if (b.dataset.page === 'holdsport' && ui.page !== 'holdsport') setTimeout(() => loadHS(true), 0); if (settings.navOpen && !settings.navPin) { settings.navOpen = false; save(); } ui.page = b.dataset.page; ui.editing = false; ui.fbDay = null; history.replaceState(null, '', '#' + ui.page); renderNav(); renderMain(false); $('#main').focus({ preventScroll: true }); if (ui.page === 'musik') loadSonos(); if (ui.page === 'sport') { ui.spOff = 0; loadFootball(); spLoad(); } if (ui.page === 'stroem') { loadEl(); EL.loadHistory().then(() => { if (ui.page === 'stroem') softRender(); }); } },
   toggleNav: () => { if (settings.navPin) { settings.navPin = false; settings.navOpen = false; } else settings.navOpen = !settings.navOpen; save(); renderNav(); },
   pinNav: () => { settings.navPin = !settings.navPin; settings.navOpen = true; save(); renderNav(); },
   nextTheme: () => { const i = THEME_ORDER.indexOf(ap('theme')); setAp('theme', THEME_ORDER[(i + 1) % THEME_ORDER.length]); applyTheme(); renderHeader(); if (ui.editing || ui.page === 'indstillinger') renderMain(); },
@@ -3463,6 +3525,12 @@ const act = {
   tsMon: (b) => { const d = +b.dataset.dir; ui.tsMonOff = d === 0 ? 0 : Math.min(0, (ui.tsMonOff || 0) + d); if (d === 0) ui.tsDate = ''; renderMain(false); },
   tsTrend: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), trend: +b.dataset.v }; save(); renderMain(false); },
   tsRemind: () => { settings.trainsoft = { ...(settings.trainsoft || {}), remind: (settings.trainsoft || {}).remind === false }; save(); renderMain(false); },
+  auStart: async () => { try { const u = await AU.start(); window.open(u, '_blank'); ui.auMsg = { err: false, text: 'Log ind i det nye vindue, og kom tilbage med adressen.' }; } catch (e) { ui.auMsg = { err: true, text: e.message }; } renderMain(false); },
+  auFinish: async () => { const u = ($('#auUrl') || {}).value || ''; if (!u.trim()) { ui.auMsg = { err: true, text: 'Sæt adressen ind først' }; renderMain(false); return; } ui.auMsg = { err: false, text: 'Forbinder …' }; renderMain(false);
+    try { const r = await AU.finish(u.trim()); ui.auMsg = { err: false, text: `Forbundet ✓ – ${(r.kids || []).map((k) => k.name.split(' ')[0]).join(' og ')}` }; loadAula(true); } catch (e) { ui.auMsg = { err: true, text: e.message }; } renderMain(false); },
+  auDisconnect: async () => { try { await AU.disconnect(); ui.auMsg = null; mergeAula(); } catch (e) { ui.auMsg = { err: true, text: e.message }; } renderMain(false); },
+  auToggle: (b) => { const k = b.dataset.k; const a = settings.aula || {}; settings.aula = { ...a, [k]: k === 'inCal' ? a.inCal === false : !a.skema }; save(); mergeAula(); renderMain(false); },
+  msgAula: () => act.nav({ dataset: { page: 'aula' } }),
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
   tsDate: (b) => { ui.tsDate = b.dataset.v; if (ui.tsType || ui.tsTrainer) ui.tsSpan = 'day'; renderMain(false); },
   tsCenter: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), center: b.dataset.v }; save(); renderMain(false); },
@@ -3790,7 +3858,7 @@ function boot() {
   setInterval(() => { const c = $('#clk'); const n = new Date(); if (c) c.textContent = hhmm(n); if (n.getSeconds() === 0) { renderHeader(); applyTheme(); } }, 1000);
   setInterval(() => { ui.tick++; renderFooter(); }, 8000);
   setInterval(loadWeather, 15 * 60000);
-  setInterval(() => { if (!document.hidden) { loadHS(); loadTS(); } }, 3 * 60000);
+  setInterval(() => { if (!document.hidden) { loadHS(); loadTS(); loadAula(); } }, 3 * 60000);
   // Bookinger lavet andre steder (i TrainSofts egen app/browser, i Holdsport-appen) kommer med: hvert minut, mens siden er åben,
   // og med det samme, når skærmen vækkes eller siden åbnes
   setInterval(() => { if (document.hidden) return; if (ui.page === 'traening') tsSync(); if (ui.page === 'holdsport') loadHS(true); }, 60000);
