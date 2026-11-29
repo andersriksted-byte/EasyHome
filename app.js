@@ -2178,10 +2178,76 @@ function tsMonthCal(dates, date, hits) {
     return `<div class="ts-mon"><div class="ts-mh">${esc(cap(MONTHS[m0.getMonth()]))} ${m0.getFullYear()}</div><div class="ts-mg">${['M', 'T', 'O', 'T', 'F', 'L', 'S'].map((w) => `<small>${w}</small>`).join('')}${cells.join('')}</div></div>`;
   }).join('');
 }
+/* ---------- Træning: fremskridt (målinger og tests fra TrainSoft) ---------- */
+const TP_MAIN = ['weight', 'fat_percentage', 'muscle_mass', 'fat_mass', 'organ_fat', 'bodyage', 'water_percentage', 'bmi'];
+const TP_LOWER = /^(fat_percentage|fat_mass|organ_fat|bodyage|bmi|waist|upper_waist|hip|.*_fat_percentage)$/;
+const TP_HIGHER = /^(muscle_mass|water_percentage)$/;
+// Hvilken retning er en forbedring? true = lavere er bedre, false = højere er bedre, null = neutral
+function tpLower(x) {
+  if (x.lower !== null && x.lower !== undefined) return x.lower;
+  const k = x.key.replace(/^[mt]:/, '');
+  if (x.group === 'test') return /ron|løb|cykel|sprint|kondi|bike|row|run/i.test(x.title) ? true : false;
+  return TP_LOWER.test(k) ? true : TP_HIGHER.test(k) ? false : null;
+}
+const tpNum = (v, d = 1) => v.toLocaleString('da-DK', { minimumFractionDigits: 0, maximumFractionDigits: d });
+function tpFmt(v, unit) { if (unit === 'sek' && Math.abs(v) >= 60) { const a = Math.abs(Math.round(v)); return (v < 0 ? '−' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0') + ' min'; } return tpNum(v) + (unit ? (unit === '%' ? '%' : ' ' + unit) : ''); }
+const tpDate = (d, long) => { const t = new Date(d + 'T12:00'); return long ? `${t.getDate()}. ${MONTHS[t.getMonth()]} ${t.getFullYear()}` : `${MONTHS[t.getMonth()].slice(0, 3)} ${String(t.getFullYear()).slice(2)}`; };
+function tpDelta(x, a, b, short) {
+  const d = b - a; if (Math.abs(d) < 0.05) return `<span class="tp-d same">${short ? '±0' : 'uændret'}</span>`;
+  const lo = tpLower(x); const good = lo === null ? null : lo ? d < 0 : d > 0;
+  return `<span class="tp-d ${good === null ? 'neu' : good ? 'good' : 'bad'}">${d > 0 ? '▲' : '▼'} ${d > 0 ? '+' : '−'}${tpFmt(Math.abs(d), x.unit)}</span>`;
+}
+function tpSpark(pts) {
+  if (pts.length < 2) return '';
+  const vs = pts.map((p) => p.v); const lo = Math.min(...vs); const hi = Math.max(...vs); const r = hi - lo || 1;
+  return `<svg class="tp-spark" viewBox="0 0 60 20" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map((p, i) => `${(i / (pts.length - 1)) * 60},${18 - ((p.v - lo) / r) * 16}`).join(' ')}"/></svg>`;
+}
+function tpChart(x) {
+  const pts = x.points; const W = 640; const H = 320; const L = 44; const R = 16; const T = 22; const B = 30;
+  const ts = pts.map((p) => Date.parse(p.d + 'T12:00')); const t0 = ts[0]; const t1 = ts[ts.length - 1]; const tr = t1 - t0 || 1;
+  const vs = pts.map((p) => p.v); let lo = Math.min(...vs); let hi = Math.max(...vs); const pad0 = (hi - lo) * 0.18 || Math.max(1, hi * 0.05); lo -= pad0; hi += pad0;
+  const X = (t) => (pts.length === 1 ? (L + W - R) / 2 : L + ((t - t0) / tr) * (W - L - R)); const Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const grid = [0, 0.5, 1].map((f) => { const v = lo + (hi - lo) * f; return `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${tpNum(v, x.unit === 'sek' ? 0 : 1)}</text>`; }).join('');
+  const line = pts.map((p, i) => `${X(ts[i]).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ');
+  const area = pts.length > 1 ? `<polygon class="ar" points="${X(t0).toFixed(1)},${H - B} ${line} ${X(t1).toFixed(1)},${H - B}"/>` : '';
+  const many = pts.length > 10; let lastX = -99;
+  const dots = pts.map((p, i) => { const cx = X(ts[i]); const show = !many || i === 0 || i === pts.length - 1 || cx - lastX > 60; const lbl = show && cx - lastX > 34; if (lbl) lastX = cx;
+    return `<circle cx="${cx.toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i === pts.length - 1 ? 6 : 4}"${i === pts.length - 1 ? ' class="last"' : ''}/>${lbl ? `<text class="pv" x="${cx.toFixed(1)}" y="${(Y(p.v) - 10).toFixed(1)}" text-anchor="middle">${tpNum(p.v)}</text><text class="ax" x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle">${tpDate(p.d)}</text>` : ''}`; }).join('');
+  return `<svg class="tp-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(x.title)} over tid"><g class="gr">${grid}</g>${area}<polyline class="ln" points="${line}"/>${dots}</svg>`;
+}
+function pageTsProgress(seg) {
+  TS.loadProgress().then((ch) => { if (ch && ui.page === 'traening') softRender(); });
+  const all = TS.state.progress;
+  if (!all) return `<div class="tp-page"><aside class="card ts-left">${seg}<div class="empty">Henter dine målinger …</div></aside><section class="card"></section></div>`;
+  if (!all.length) return `<div class="tp-page"><aside class="card ts-left">${seg}<div class="empty">${esc(TS.state.progressErr || 'Ingen målinger i TrainSoft endnu.')}</div></aside><section class="card"></section></div>`;
+  const k0 = (x) => x.key.replace(/^m:/, '');
+  const groups = [
+    ['Krop', all.filter((x) => x.group === 'krop' && TP_MAIN.includes(k0(x))).sort((a, b) => TP_MAIN.indexOf(k0(a)) - TP_MAIN.indexOf(k0(b)))],
+    ['Tests', all.filter((x) => x.group === 'test')],
+    ['Cm-mål', all.filter((x) => x.group === 'cm')],
+    ['Fedt pr. kropsdel', all.filter((x) => x.group === 'krop' && !TP_MAIN.includes(k0(x)))],
+  ].filter((g) => g[1].length);
+  const sel = all.find((x) => x.key === ui.tpSel) || groups[0][1][0];
+  const P = sel.points; const first = P[0]; const last = P[P.length - 1]; const prev = P[P.length - 2];
+  const lo = tpLower(sel); const best = lo === null ? null : P.reduce((m, p) => ((lo ? p.v < m.v : p.v > m.v) ? p : m), P[0]);
+  const lastAll = all.reduce((m, x) => (x.points.length && x.points[x.points.length - 1].d > m ? x.points[x.points.length - 1].d : m), '');
+  const list = groups.map(([g, xs]) => `<div class="tp-g"><div class="hs-dh">${g}</div>${xs.map((x) => { const a = x.points[0]; const b = x.points[x.points.length - 1];
+    return `<button class="tp-it${x.key === sel.key ? ' on' : ''}" data-act="tpSel" data-v="${esc(x.key)}"><span class="tp-n">${esc(x.title)}</span><b>${tpFmt(b.v, x.unit)}</b>${tpSpark(x.points)}${x.points.length > 1 ? tpDelta(x, a.v, b.v, true) : '<span></span>'}</button>`; }).join('')}</div>`).join('');
+  return `<div class="tp-page">
+    <aside class="card ts-left">${seg}<div class="tp-list">${list}</div><small class="muted">Seneste måling ${esc(tpDate(lastAll, true))}</small></aside>
+    <section class="card tp-main">
+      <div class="tp-h"><div><span class="tp-ht">${esc(sel.title)}</span><b class="tp-big">${tpFmt(last.v, sel.unit)}</b><small class="muted">${esc(tpDate(last.d, true))} · ${P.length} ${P.length === 1 ? 'måling' : 'målinger'}</small></div>
+        <div class="tp-stats">${P.length > 1 ? `<div><small>Siden start · ${esc(tpDate(first.d))}</small>${tpDelta(sel, first.v, last.v)}</div><div><small>Siden sidst · ${esc(tpDate(prev.d))}</small>${tpDelta(sel, prev.v, last.v)}</div>` : ''}${best && P.length > 1 ? `<div><small>Bedste</small><b>${tpFmt(best.v, sel.unit)}</b><span class="muted">${esc(tpDate(best.d))}</span></div>` : ''}</div></div>
+      <div class="tp-cw">${tpChart(sel)}</div>
+      <div class="tp-tbl">${P.slice().reverse().map((p, i, arr) => `<span><small>${esc(tpDate(p.d, true))}</small><b>${tpFmt(p.v, sel.unit)}</b>${arr[i + 1] ? tpDelta(sel, arr[i + 1].v, p.v, true) : '<i></i>'}</span>`).join('')}</div>
+    </section></div>`;
+}
 function pageTraening() {
   if (!hasProxy()) return '<div class="empty">Kræver forbindelsen til jeres server.</div>';
   if (TS.state.connected === false) return '<div class="empty">TrainSoft er ikke forbundet. Forbind under Indstillinger → Forbindelse.</div>';
   if (!TS.state.mine) { loadTS(); return '<div class="empty">Henter fra TrainSoft …</div>'; }
+  const seg = `<div class="seg tp-seg"><button class="${ui.tsView === 'prog' ? '' : 'on'}" data-act="tsView" data-v="">Hold</button><button class="${ui.tsView === 'prog' ? 'on' : ''}" data-act="tsView" data-v="prog">Fremskridt</button></div>`;
+  if (ui.tsView === 'prog') return pageTsProgress(seg);
   // Kun de dage, der kan bookes: i dag + 30 dage (kan ændres under Indstillinger → Forbindelse)
   const horizon = isoDay(addDays(startOfDay(new Date()), +((settings.trainsoft || {}).days) || 30));
   const dates = ((TS.state.filters && TS.state.filters.dates) || []).map((d) => d.value).filter((v) => v && v <= horizon);
@@ -2213,7 +2279,7 @@ function pageTraening() {
   const mine = (TS.state.mine || []).filter((x) => x.end && x.end > new Date()).sort((a, b) => a.start - b.start);
   const canc = TS.state.maxCancellations ? `<div class="ts-canc">Afmeldinger denne måned <b>${TS.state.cancellations}/${TS.state.maxCancellations}</b></div>` : '';
   return `<div class="ts-page2">
-    <aside class="card ts-left">
+    <aside class="card ts-left">${seg}
       <div class="ts-cal">${tsMonthCal(dates, span ? '' : date, hits)}</div>
       <div class="ts-mine"><div class="hs-dh">Mine hold (${mine.length})</div>${mine.slice(0, 8).map((x) => `<button class="ts-mi${isoDay(x.start) === date ? ' on' : ''}" data-act="tsDate" data-v="${isoDay(x.start)}"><b>${esc(tsDayLbl(x.start))} ${hhmm(x.start)}</b><span>${x.onWait ? '⏳ ' : ''}${esc(tsShort(x.title))}</span></button>`).join('') || '<div class="small muted">Ingen hold booket</div>'}</div>
       <div class="ts-quota">${[new Date(), new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1)].map((m) => { const u = tsUsed(m); const q = tsQuota(); return `<div class="ts-q${u >= q ? ' over' : u >= q - 2 ? ' low' : ''}"><span>${esc(cap(MONTHS[m.getMonth()]))}</span><span class="ts-bar"><i style="width:${Math.min(100, (u / q) * 100).toFixed(0)}%"></i></span><b>${u}/${q}</b></div>`; }).join('')}<small>Bookinger i dit abonnement. Ud over det koster det ekstra.</small></div>
@@ -3185,6 +3251,8 @@ const act = {
   tsPart: (b) => { ui.tsPart = b.dataset.v; renderMain(false); },
   tsClear: () => { ui.tsType = ''; ui.tsTrainer = ''; ui.tsSpan = ''; renderMain(false); },
   tsSpan: (el) => { ui.tsSpan = el.dataset.v === 'day' ? 'day' : ''; renderMain(false); },
+  tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
+  tpSel: (b) => { ui.tpSel = b.dataset.v; renderMain(false); },
   tsFree: () => { ui.tsFree = !ui.tsFree; renderMain(false); },
   tsOpen: (b) => { ui.tsOpen = ui.tsOpen === +b.dataset.id ? 0 : +b.dataset.id; renderMain(false); },
   tsBook: (b) => tsAct(b, 'book'),

@@ -49,3 +49,12 @@ export async function loadDay(date, f = {}, force = false) {
 export async function book(ev) { state.pending[ev.id] = 'book'; try { const j = await call('book', { id: ev.id }); return j; } finally { delete state.pending[ev.id]; } }
 export async function cancel(ev) { state.pending[ev.id] = 'cancel'; try { const j = await call('cancel', { id: ev.id }); return j; } finally { delete state.pending[ev.id]; } }
 export function refreshAll() { state.mineAt = 0; Object.values(state.days).forEach((d) => { d.at = 0; }); }
+// Målinger og tests (fremskridt) – hentes højst hver 30. minut
+export async function loadProgress(force = false) {
+  if (!hasProxy() || state.busy.prog) return false;
+  if (!force && state.progress && Date.now() - state.progressAt < 30 * 60000) return false;
+  state.busy.prog = true;
+  try { const j = await call('progress' + (force ? '?force=1' : '')); take(j); state.progress = j.series || []; state.progressErr = ''; return true; }
+  catch (e) { state.progressErr = e.message; if (!state.progress) state.progress = []; return true; }
+  finally { state.progressAt = Date.now(); state.busy.prog = false; }
+}

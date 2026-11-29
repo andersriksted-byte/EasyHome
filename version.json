@@ -1,5 +1,5 @@
 {
-  "version": "1.117.0",
+  "version": "1.118.0",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,16 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.118.0",
+      "date": "29. november 2026",
+      "title": "Træning: følg dine målinger og tests",
+      "items": [
+        "Ny knap \"Fremskridt\" øverst på Træning",
+        "Se vægt, fedtprocent, muskelmasse, cm-mål og tests fra centret som grafer over tid",
+        "Grøn betyder fremgang, rød tilbagegang – siden start og siden sidste måling"
+      ]
+    },
     {
       "version": "1.117.0",
       "date": "29. november 2026",
