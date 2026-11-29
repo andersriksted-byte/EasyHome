@@ -1,5 +1,5 @@
 {
-  "version": "1.116.1",
+  "version": "1.117.0",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,16 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.117.0",
+      "date": "29. november 2026",
+      "title": "Træning: se en træners hold på tværs af dage",
+      "items": [
+        "Vælg en træner eller holdtype på Træning, så ser du alle deres hold i bookingperioden samlet dag for dag",
+        "Dagene med hold lyser rødt i kalenderen",
+        "Tryk \"Valgt dag\" eller en dag i kalenderen for at se en enkelt dag igen"
+      ]
+    },
     {
       "version": "1.116.1",
       "date": "29. november 2026",

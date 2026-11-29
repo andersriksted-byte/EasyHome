@@ -2164,8 +2164,8 @@ function tsRow(x) {
     ${open ? `<div class="ts-rdet">${x.img ? `<img class="ts-tr" src="${esc(x.img)}" alt="">` : ''}<div><div class="ts-sub">${esc(x.trainer)} · ${x.count}/${x.max} tilmeldt</div><div class="ts-people">${x.people.map((p) => `<span class="${p.me ? 'me' : ''}${p.w ? ' w' : ''}">${esc(p.n)}${p.w ? ' ⏳' : ''}</span>`).join('') || '<span class="muted">Ingen endnu</span>'}</div>${x.desc ? `<p class="ts-desc">${esc(x.desc)}</p>` : ''}</div></div>` : ''}
   </div>`;
 }
-function tsMonthCal(dates, date) {
-  const have = new Set(dates); const today = startOfDay(new Date());
+function tsMonthCal(dates, date, hits) {
+  const have = new Set(dates); const hit = hits ? new Set(hits) : null; const today = startOfDay(new Date());
   const mineDays = new Map(); (TS.state.mine || []).forEach((x) => { if (x.start) { const k = isoDay(x.start); mineDays.set(k, (mineDays.get(k) || 0) + 1); } });
   const last = dates.length ? new Date(dates[dates.length - 1] + 'T12:00') : addDays(today, 30);
   const months = []; let m = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -2174,7 +2174,7 @@ function tsMonthCal(dates, date) {
     const first = new Date(m0); const lead = (first.getDay() + 6) % 7; const dim = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate();
     const cells = []; for (let i = 0; i < lead; i++) cells.push('<span></span>');
     for (let d = 1; d <= dim; d++) { const dt = new Date(m0.getFullYear(), m0.getMonth(), d); const k = isoDay(dt); const ok = have.has(k); const n = mineDays.get(k) || 0;
-      cells.push(ok ? `<button class="ts-cd${k === date ? ' on' : ''}${sameDay(dt, today) ? ' today' : ''}${n ? ' mine' : ''}" data-act="tsDate" data-v="${k}" aria-label="${d}. ${MONTHS[dt.getMonth()]}${n ? ` – ${n} booket` : ''}">${d}${n ? '<i></i>' : ''}</button>` : `<span class="ts-cd off">${d}</span>`); }
+      cells.push(ok ? `<button class="ts-cd${k === date ? ' on' : ''}${sameDay(dt, today) ? ' today' : ''}${n ? ' mine' : ''}${hit ? (hit.has(k) ? ' hit' : ' dim') : ''}" data-act="tsDate" data-v="${k}" aria-label="${d}. ${MONTHS[dt.getMonth()]}${n ? ` – ${n} booket` : ''}">${d}${n ? '<i></i>' : ''}</button>` : `<span class="ts-cd off">${d}</span>`); }
     return `<div class="ts-mon"><div class="ts-mh">${esc(cap(MONTHS[m0.getMonth()]))} ${m0.getFullYear()}</div><div class="ts-mg">${['M', 'T', 'O', 'T', 'F', 'L', 'S'].map((w) => `<small>${w}</small>`).join('')}${cells.join('')}</div></div>`;
   }).join('');
 }
@@ -2190,31 +2190,37 @@ function pageTraening() {
   const center = ui.tsCenter !== undefined ? ui.tsCenter : (settings.trainsoft || {}).center || '';
   const free = !!ui.tsFree; const type = ui.tsType || ''; const trainer = ui.tsTrainer || '';
   const F = { center, free, type, trainer };
-  TS.loadDay(date, F).then((ch) => { if (ch && ui.page === 'traening') softRender(); });
-  const D2 = TS.state.days[TS.dayKey(date, F)];
+  // Med træner eller holdtype valgt: vis alle kommende hold på tværs af dage (kan skiftes til én dag)
+  const span = (type || trainer) && ui.tsSpan !== 'day';
+  const qd = span ? '' : date;
+  TS.loadDay(qd, F).then((ch) => { if (ch && ui.page === 'traening') softRender(); });
+  const D2 = TS.state.days[TS.dayKey(qd, F)];
   const types = ((TS.state.filters && TS.state.filters.types) || []).filter((x) => x.value !== null);
   const trainers = ((TS.state.filters && TS.state.filters.trainers) || []).filter((x) => x.value !== null);
   // Abonnement: bookinger brugt i den valgte dags måned
   const q = tsQuota(); const used = tsUsed(new Date(date + 'T12:00')); const leftQ = Math.max(0, q - used);
   const quota = `<div class="ts-qtop${leftQ === 0 ? ' over' : leftQ <= 2 ? ' low' : ''}"><b>${used}</b> af ${q} booket i ${esc(MONTHS[new Date(date + 'T12:00').getMonth()])} · <b>${leftQ}</b> ${leftQ === 1 ? 'tilbage' : 'tilbage'}${leftQ === 0 ? ' – næste koster ekstra' : ''}</div>`;
-  const evs = D2 ? D2.events.filter((x) => !x.end || x.end > new Date()).sort((a, b) => a.start - b.start) : null;
+  const evs = D2 ? D2.events.filter((x) => x.start && (!x.end || x.end > new Date()) && (!span || isoDay(x.start) <= horizon)).sort((a, b) => a.start - b.start) : null;
+  const hits = span && evs ? [...new Set(evs.map((x) => isoDay(x.start)))] : null;
   // Del dagen i morgen / formiddag / eftermiddag / aften
   const parts0 = [['Morgen', 0, 12], ['Middag', 12, 17], ['Aften', 17, 24]];
   const part = ui.tsPart || ''; const parts = part ? parts0.filter((p) => p[0] === part) : parts0;
-  const body = evs === null ? '<div class="empty">Henter holdplanen …</div>' : !evs.length ? '<div class="empty">Ingen hold denne dag.</div>'
+  const inPart = (x) => parts.some(([, a, b]) => x.start.getHours() >= a && x.start.getHours() < b);
+  const body = evs === null ? '<div class="empty">Henter holdplanen …</div>' : !evs.length ? `<div class="empty">Ingen hold ${span ? 'i perioden' : 'denne dag'}.</div>`
+    : span ? (() => { const xs = evs.filter(inPart); if (!xs.length) return `<div class="empty">Ingen hold ${part.toLowerCase()} i perioden.</div>`; const g = new Map(); xs.forEach((x) => { const k = isoDay(x.start); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }); return [...g].map(([k, ys]) => { const d = new Date(k + 'T12:00'); return `<div class="ts-part"><div class="hs-dh">${esc(tsDayLbl(d))}${tsDayLbl(d).includes('/') ? '' : ` · ${d.getDate()}/${d.getMonth() + 1}`}</div>${ys.map(tsRow).join('')}</div>`; }).join(''); })()
     : !parts.some(([, a, b]) => evs.some((x) => x.start.getHours() >= a && x.start.getHours() < b)) ? `<div class="empty">Ingen hold ${part ? part.toLowerCase() : ''} denne dag.</div>` : parts.map(([lbl, a, b]) => { const xs = evs.filter((x) => x.start.getHours() >= a && x.start.getHours() < b); return xs.length ? `<div class="ts-part"><div class="hs-dh">${lbl}</div>${xs.map(tsRow).join('')}</div>` : ''; }).join('');
   const dt = new Date(date + 'T12:00');
   const mine = (TS.state.mine || []).filter((x) => x.end && x.end > new Date()).sort((a, b) => a.start - b.start);
   const canc = TS.state.maxCancellations ? `<div class="ts-canc">Afmeldinger denne måned <b>${TS.state.cancellations}/${TS.state.maxCancellations}</b></div>` : '';
   return `<div class="ts-page2">
     <aside class="card ts-left">
-      <div class="ts-cal">${tsMonthCal(dates, date)}</div>
+      <div class="ts-cal">${tsMonthCal(dates, span ? '' : date, hits)}</div>
       <div class="ts-mine"><div class="hs-dh">Mine hold (${mine.length})</div>${mine.slice(0, 8).map((x) => `<button class="ts-mi${isoDay(x.start) === date ? ' on' : ''}" data-act="tsDate" data-v="${isoDay(x.start)}"><b>${esc(tsDayLbl(x.start))} ${hhmm(x.start)}</b><span>${x.onWait ? '⏳ ' : ''}${esc(tsShort(x.title))}</span></button>`).join('') || '<div class="small muted">Ingen hold booket</div>'}</div>
       <div class="ts-quota">${[new Date(), new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1)].map((m) => { const u = tsUsed(m); const q = tsQuota(); return `<div class="ts-q${u >= q ? ' over' : u >= q - 2 ? ' low' : ''}"><span>${esc(cap(MONTHS[m.getMonth()]))}</span><span class="ts-bar"><i style="width:${Math.min(100, (u / q) * 100).toFixed(0)}%"></i></span><b>${u}/${q}</b></div>`; }).join('')}<small>Bookinger i dit abonnement. Ud over det koster det ekstra.</small></div>
       ${canc}
     </aside>
     <section class="card ts-right">
-      <div class="ts-rh"><b>${esc(cap(DAYS_LONG[dt.getDay()]))} ${dt.getDate()}. ${esc(MONTHS[dt.getMonth()])}</b>${quota}</div>
+      <div class="ts-rh">${span ? `<b>${esc(trainer ? ((trainers.find((x) => String(x.value) === String(trainer)) || {}).label || 'Træner').replace(/\s+/g, ' ') : tsShort((types.find((x) => String(x.value) === String(type)) || {}).label || 'Holdtype'))}${evs ? ` <small class="ts-cnt">${evs.filter(inPart).length} hold</small>` : ''}</b>` : `<b>${esc(cap(DAYS_LONG[dt.getDay()]))} ${dt.getDate()}. ${esc(MONTHS[dt.getMonth()])}</b>`}${type || trainer ? `<div class="seg ts-span"><button class="${span ? 'on' : ''}" data-act="tsSpan" data-v="all">Alle dage</button><button class="${span ? '' : 'on'}" data-act="tsSpan" data-v="day">Valgt dag</button></div>` : ''}${span ? '' : quota}</div>
       <div class="ts-filters">${centers.length > 1 ? [{ value: '', label: 'Alle centre' }].concat(centers).map((c) => `<button class="chip${String(center) === String(c.value ?? '') ? ' accent' : ''}" data-act="tsCenter" data-v="${esc(c.value ?? '')}">${esc(c.label)}</button>`).join('') : ''}<button class="chip${free ? ' accent' : ''}" data-act="tsFree">Kun ledige</button>
         <select class="ts-sel2${type ? ' on' : ''}" data-tsf="type" aria-label="Holdtype"><option value="">Alle holdtyper</option>${types.map((x) => `<option value="${x.value}"${String(type) === String(x.value) ? ' selected' : ''}>${esc(tsShort(x.label))}</option>`).join('')}</select>
         <select class="ts-sel2${trainer ? ' on' : ''}" data-tsf="trainer" aria-label="Træner"><option value="">Alle trænere</option>${trainers.map((x) => `<option value="${x.value}"${String(trainer) === String(x.value) ? ' selected' : ''}>${esc(x.label.replace(/\s+/g, ' '))}</option>`).join('')}</select>
@@ -3174,10 +3180,11 @@ const act = {
   hsSel: (b) => { ui.hsSel = b.dataset.k; renderMain(false); if (isPhone()) { const h = document.querySelector('.hs-hero'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
   hsView: (b) => { ui.hsView = b.dataset.v; if (b.dataset.v === 'msg') { ui.hsSeenShown = HS.seenAt(); HS.markSeen(); } renderMain(false); },
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
-  tsDate: (b) => { ui.tsDate = b.dataset.v; renderMain(false); },
+  tsDate: (b) => { ui.tsDate = b.dataset.v; if (ui.tsType || ui.tsTrainer) ui.tsSpan = 'day'; renderMain(false); },
   tsCenter: (b) => { ui.tsCenter = b.dataset.v; renderMain(false); },
   tsPart: (b) => { ui.tsPart = b.dataset.v; renderMain(false); },
-  tsClear: () => { ui.tsType = ''; ui.tsTrainer = ''; renderMain(false); },
+  tsClear: () => { ui.tsType = ''; ui.tsTrainer = ''; ui.tsSpan = ''; renderMain(false); },
+  tsSpan: (el) => { ui.tsSpan = el.dataset.v === 'day' ? 'day' : ''; renderMain(false); },
   tsFree: () => { ui.tsFree = !ui.tsFree; renderMain(false); },
   tsOpen: (b) => { ui.tsOpen = ui.tsOpen === +b.dataset.id ? 0 : +b.dataset.id; renderMain(false); },
   tsBook: (b) => tsAct(b, 'book'),
@@ -3315,7 +3322,7 @@ document.addEventListener('change', (e) => {
     L.uploadImage(t.files[0]).then((r) => { ui.bgMsg = { err: false, text: r.shared ? 'Billedet er gemt og deles med jeres andre skærme ✓' : 'Billedet er gemt på denne skærm.' }; renderMain(); })
       .catch((e) => { ui.bgMsg = { err: true, text: e.message }; renderMain(); });
   }
-  else if (t.dataset.tsf !== undefined) { if (t.dataset.tsf === 'type') ui.tsType = t.value; else ui.tsTrainer = t.value; renderMain(false); }
+  else if (t.dataset.tsf !== undefined) { if (t.dataset.tsf === 'type') ui.tsType = t.value; else ui.tsTrainer = t.value; ui.tsSpan = ''; renderMain(false); }
   else if (t.dataset.tsset !== undefined) { settings.trainsoft = { ...(settings.trainsoft || {}), [t.dataset.tsset]: t.value }; save(); mergeTS(); renderMain(false); }
   else if (t.dataset.hsmap !== undefined) { const hs = settings.holdsport || {}; settings.holdsport = { ...hs, map: { ...(hs.map || {}), [t.dataset.hsmap]: t.value } }; save(); mergeHS(); renderMain(false); }
   else if (t.dataset.favname !== undefined) { settings.sonos.favName = { ...(settings.sonos.favName || {}), [t.dataset.favname]: t.checked }; save(); renderMain(); }
