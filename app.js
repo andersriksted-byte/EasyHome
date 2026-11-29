@@ -3391,26 +3391,18 @@ const hm = (d, up) => { const m = d.getHours() * 60 + d.getMinutes(); const r = 
 // De valgte timer udfylder altid et sammenhængende stykke (fra første til sidste valgte)
 function absSpan(A, k) { const ls = absLessons(k, A.from); const idx = ls.map((x, i) => (A.lessons.includes(x.id) ? i : -1)).filter((i) => i >= 0); if (!idx.length) return []; return ls.slice(Math.min(...idx), Math.max(...idx) + 1); }
 const absWhen = (iso) => (iso === isoDay(new Date()) ? 'i dag' : iso === isoDay(addDays(new Date(), 1)) ? 'i morgen' : absDate(iso));
-// Forslag til noten – skifter med årsagen og de små valg under feltet (Syg/Læge/Tandlæge eller Familie/Ferie/Fri)
-const ABS_NV = { 1: ['Syg', 'Læge', 'Tandlæge'], 3: ['Familie', 'Ferie', 'Fri'] };
+// Forslag til noten (uden datoer – dem har skolen allerede):
+// Sygdom hele dagen → "er syg". Sygdom i udvalgte timer → læge/tandlæge (kan skiftes). Frihed → "holder fri hele dagen" eller går tidligere/kommer senere.
+const absNvList = (A) => (A.why === 1 && A.mode === 'lessons' ? ['Læge', 'Tandlæge', 'Syg'] : []);
 function absNote(A, names, span, all) {
-  const one = !A.to || A.to === A.from; const when = one ? absWhen(A.from) : `fra ${absDate(A.from)} til ${absDate(A.to)}`;
-  const v = (ABS_NV[A.why] || [])[A.nv || 0] || '';
-  let part = '';
-  if (span.length && all.length) { const i0 = all.indexOf(span[0]), i1 = all.indexOf(span[span.length - 1]); const a = hm(span[0].start), z = hm(span[span.length - 1].end || span[span.length - 1].start, true);
-    part = i0 > 0 && i1 === all.length - 1 ? `early|${a}` : i0 === 0 && i1 < all.length - 1 ? `late|${z}` : i0 === 0 && i1 === all.length - 1 ? '' : `mid|${a}–${z}`; }
-  const [k, t] = part.split('|');
-  const why = { Syg: 'pga. sygdom', Læge: 'pga. lægebesøg', Tandlæge: 'pga. tandlægebesøg', Familie: 'pga. en familiebegivenhed', Ferie: 'pga. ferie', Fri: '' }[v] || '';
-  const tail = why ? ' ' + why : '';
-  if (k === 'early') return `${names} går hjem kl. ${t} ${when}${v === 'Syg' ? ' pga. sygdom' : tail}.`;
-  if (k === 'late') return `${names} kommer først kl. ${t} ${when}${tail}.`;
-  if (k === 'mid') return `${names} er væk kl. ${t} ${when}${tail}.`;
-  if (v === 'Syg') return `${names} er syg ${when} og bliver hjemme.`;
-  if (v === 'Læge') return `${names} skal til læge ${when} og er væk ${one ? 'hele dagen' : 'i perioden'}.`;
-  if (v === 'Tandlæge') return `${names} skal til tandlæge ${when} og er væk ${one ? 'hele dagen' : 'i perioden'}.`;
-  if (v === 'Ferie') return `${names} holder ferie ${when}. Vi følger selv op på klassens arbejde.`;
-  if (v === 'Familie') return `${names} holder fri ${when} pga. en familiebegivenhed. Vi følger selv op på klassens arbejde.`;
-  return `${names} holder fri ${when}. Vi følger selv op på klassens arbejde.`;
+  if (!span.length || !all.length) return A.why === 1 ? `${names} er syg.` : `${names} holder fri ${!A.to || A.to === A.from ? 'hele dagen' : 'i hele perioden'}.`;
+  const i0 = all.indexOf(span[0]), i1 = all.indexOf(span[span.length - 1]); const a = hhmm(span[0].start); const back = all[i1 + 1]; const z = back ? hhmm(back.start) : hhmm(span[span.length - 1].end || span[span.length - 1].start);
+  const kind = i0 > 0 && i1 === all.length - 1 ? 'early' : i0 === 0 && i1 < all.length - 1 ? 'late' : i0 === 0 ? 'all' : 'mid';
+  if (A.why === 3) return kind === 'early' ? `${names} går tidligere hjem kl. ${a}.` : kind === 'late' ? `${names} kommer senere, kl. ${z}.` : kind === 'all' ? `${names} holder fri hele dagen.` : `${names} er væk kl. ${a}–${z}.`;
+  const v = absNvList(A)[A.nv || 0] || 'Læge';
+  if (v === 'Syg') return kind === 'early' ? `${names} går hjem kl. ${a} pga. sygdom.` : kind === 'late' ? `${names} kommer først kl. ${z} pga. sygdom.` : kind === 'all' ? `${names} er syg.` : `${names} er væk kl. ${a}–${z} pga. sygdom.`;
+  const to = v === 'Læge' ? 'til læge' : 'til tandlæge';
+  return kind === 'early' ? `${names} skal ${to} og går hjem kl. ${a}.` : kind === 'late' ? `${names} skal ${to} og kommer først kl. ${z}.` : kind === 'all' ? `${names} skal ${to} og er væk hele dagen.` : `${names} skal ${to} og er væk kl. ${a}–${z}.`;
 }
 function aulaAbsence(kid, kids) {
   if (!AU.mu.at && !AU.mu.busy) AU.loadMu().then(() => { if (ui.page === 'aula') renderMain(false); });
@@ -3442,7 +3434,7 @@ function aulaAbsence(kid, kids) {
   const names = AU.mu.kids.filter((m) => A.sel.includes(m.guid)).map((m) => m.name).join(' og ');
   const what = !single ? `${absDate(A.from)} – ${absDate(A.to)}` : span.length ? `${absDate(A.from)} kl. ${hm(span[0].start)}–${hm(span[span.length - 1].end || span[span.length - 1].start, true)}` : `${absDate(A.from)} · hele dagen`;
   if (!A.noteEdited) A.note = absNote(A, names, span, lessons);
-  const nv = `<span class="ab-nv">${(ABS_NV[A.why] || []).map((l, i) => `<button class="${(A.nv || 0) === i && !A.noteEdited ? 'on' : ''}" data-act="absNv" data-v="${i}">${l}</button>`).join('')}</span>`;
+  const nv = `<span class="ab-nv">${absNvList(A).map((l, i) => `<button class="${(A.nv || 0) === i && !A.noteEdited ? 'on' : ''}" data-act="absNv" data-v="${i}">${l}</button>`).join('')}</span>`;
   const send = `<div class="ab-foot"><div class="ab-sum"><i>${ABS_WHY.find((w) => w[0] === A.why)[1]}</i><div><b>${esc(names)}</b><small>${esc(cap(what))}</small></div></div>
     <div class="ab-nrow"><textarea class="ab-note" data-abs="note" rows="2" placeholder="Note til skolen" aria-label="Note til skolen">${esc(A.note || '')}</textarea>${nv}</div>
     <div class="ab-send">${A.sent ? `<span class="ab-ok">✓ ${esc(A.sent)}</span>` : ''}${A.err ? `<span class="small err">${esc(A.err)}</span>` : ''}
@@ -3868,7 +3860,7 @@ const act = {
   absNv: (b) => { const A = ui.abs; A.nv = +b.dataset.v; A.noteEdited = false; A.confirm = false; renderMain(false); },
   absWhy: (b) => { const A = ui.abs; A.nv = 0; A.noteEdited = false; A.why = +b.dataset.v; A.confirm = false; A.sent = ''; renderMain(false); },
   absDay: (b) => { const A = ui.abs; const v = b.dataset.v; if (A.from && !A.to && v > A.from && A.mode !== 'lessons' && A.rangeArm) { A.to = v; A.rangeArm = false; } else { A.from = v; A.to = ''; A.lessons = []; A.rangeArm = true; } A.confirm = false; A.sent = ''; renderMain(false); },
-  absMode: (b) => { const A = ui.abs; A.mode = b.dataset.v; A.lessons = []; A.confirm = false; renderMain(false); },
+  absMode: (b) => { const A = ui.abs; A.nv = 0; A.noteEdited = false; A.mode = b.dataset.v; A.lessons = []; A.confirm = false; renderMain(false); },
   absLesson: (b) => { const A = ui.abs; if (A.mode !== 'lessons') { A.mode = 'lessons'; A.lessons = []; } const id = +b.dataset.v; A.lessons = A.lessons.includes(id) ? A.lessons.filter((x) => x !== id) : A.lessons.concat(id); A.confirm = false; renderMain(false); },
   absQuick: (b) => { const A = ui.abs; const k = aulaKidOfMu(AU.mu.kids.find((m) => m.guid === A.sel[0])); const ls = absLessons(k, A.from); const now = new Date(); const sel = absSpan(A, k);
     if (b.dataset.v === 'early') { const from = sel.length ? ls.indexOf(sel[0]) : Math.max(0, ls.findIndex((x) => x.start > now)); A.lessons = ls.slice(from < 0 ? 0 : from).map((x) => x.id); }

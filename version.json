@@ -1,5 +1,5 @@
 {
-  "version": "1.129.2",
+  "version": "1.129.3",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,16 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.129.3",
+      "date": "30. november 2026",
+      "title": "Bedre forslag til fraværsnoten",
+      "items": [
+        "Syg hele dagen: kort og godt \"er syg\" – uden datoer",
+        "Udvalgte timer: læge eller tandlæge med tidspunkt for hjemgang eller fremmøde",
+        "Fri: \"holder fri hele dagen\" eller går tidligere hjem / kommer senere"
+      ]
+    },
     {
       "version": "1.129.2",
       "date": "30. november 2026",
