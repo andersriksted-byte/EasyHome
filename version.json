@@ -1,5 +1,5 @@
 {
-  "version": "1.119.11",
+  "version": "1.119.12",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,14 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.119.12",
+      "date": "29. november 2026",
+      "title": "Kalendervalg gælder overalt",
+      "items": [
+        "Slår du en kalender fra nederst i Kalender, forsvinder den også fra kalenderkortene på forsiden"
+      ]
+    },
     {
       "version": "1.119.11",
       "date": "29. november 2026",

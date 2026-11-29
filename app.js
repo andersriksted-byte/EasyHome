@@ -178,7 +178,7 @@ function mineEvent(ev) {
 const initials = (n) => String(n || '?').trim().slice(0, 1).toUpperCase();
 function eventsOn(day, page = false) {
   if (!D.cal) return [];
-  const s = startOfDay(day); const e = addDays(s, 1); const hid = page ? settings.calHidden || [] : [];
+  const s = startOfDay(day); const e = addDays(s, 1); const hid = settings.calHidden || [];
   const evs = D.cal.events.filter((ev) => ev.start < e && ev.end > s && mineEvent(ev) && !hid.includes(ev.cal));
   return evs;
 }
@@ -630,7 +630,7 @@ function wNaeste(size, h = 1, wd = 1, x = null) {
   const now = Date.now();
   // Kun aftaler, der ikke er begyndt endnu – en aftale i gang springes over
   // En aftale, der er i gang, bliver stående, til den er slut (vises som "I gang – til kl. …")
-  const evs = D.cal.events.filter((e) => !e.allDay && e.end.getTime() > now && mineEvent(e)).sort((a, b) => a.start - b.start);
+  const evs = D.cal.events.filter((e) => !e.allDay && e.end.getTime() > now && mineEvent(e) && !(settings.calHidden || []).includes(e.cal)).sort((a, b) => a.start - b.start);
   if (!evs.length) return cardHead('Næste') + '<div class="empty">Ingen kommende aftaler.</div>';
   const e = evs[0]; const running = e.start.getTime() <= now;
   const mins = Math.round((e.start.getTime() - now) / 60000);
