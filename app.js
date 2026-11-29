@@ -3354,16 +3354,20 @@ function aulaOverview(kid, kids, forKid) {
         return `<div class="ao-l${st}${sub ? ' sub' : ''}${canc ? ' canc' : ''}"><span class="ao-t">${hhmm(x.start)}</span><span class="ao-bar"></span><div><b>${esc(x.title)}</b><small>${esc([x.place, sub ? 'Vikar: ' + sub.n : (x.teachers || []).map((t) => t.i || t.n).join(', ')].filter(Boolean).join(' · '))}${canc ? ' · Aflyst' : ''}</small></div></div>`; }).join('') || '<div class="small muted">Ingen timer</div>'}</div>`; };
   const sched = `<section class="card ao-win ao-sk"><div class="ao-h"><i style="--c:#0EA5E9">🗓️</i><b>Skema · ${esc(dayName)}</b><small class="muted">${day.getDate()}. ${esc(MONTHS[day.getMonth()])}</small></div>
     <div class="ao-tls${who.length > 1 ? ' two' : ''}">${who.map(tl).join('')}</div><button class="linkbtn ao-more" data-act="auView" data-v="skema">Hele ugen ›</button></section>`;
-  // Vindue 3: lektier til skoledagen og dagen efter (Meebook)
-  const wkOf = (d) => isoWeekKey(d); const d1 = day; let d2 = addDays(day, 1); while (d2.getDay() === 0 || d2.getDay() === 6) d2 = addDays(d2, 1);
-  const need = [...new Set([wkOf(d1), wkOf(d2)])];
-  need.forEach((w) => { const H = AU.homework[w]; if (!H || (!H.busy && Date.now() - H.at > 30 * 60000)) AU.loadHomework(w).then((ch) => { if (ch && ui.page === 'aula') softRender(); }); });
+  // Vindue 3: hele ugens lektier (Meebook) – ugen for skoledagen; dage, der er gået, nedtones, og i dag/i morgen fremhæves
+  const mon = addDays(day, -((day.getDay() + 6) % 7)); const wk = isoWeekKey(mon); const H = AU.homework[wk];
+  if (!H || (!H.busy && Date.now() - H.at > 30 * 60000)) AU.loadHomework(wk).then((ch) => { if (ch && ui.page === 'aula') softRender(); });
   const TYPE = { task: ['Lektie', '#E5484D'], assignment: ['Opgave', '#F59E0B'], comment: ['Note', '#64748B'] };
-  const tasksFor = (k, d) => { const H = AU.homework[wkOf(d)]; const P = H && (H.persons || []).find((p) => p.kid === k.id || auFirst({ name: p.name }).toLowerCase() === auFirst(k).toLowerCase()); const idx = (d.getDay() + 6) % 7; const D = P && P.days[idx]; return D ? D.tasks.filter((t) => t.type !== 'comment' || t.text.length < 400) : null; };
-  const loading = need.some((w) => !AU.homework[w] || (AU.homework[w].busy && !AU.homework[w].persons));
-  const hwRows = [[d1, sameDay(d1, now) ? 'I dag' : 'Til ' + DAYS_LONG[d1.getDay()]], [d2, 'Til ' + (sameDay(d2, addDays(startOfDay(now), 1)) ? 'i morgen' : DAYS_LONG[d2.getDay()])]].map(([d, l]) => { const items = who.flatMap((k) => (tasksFor(k, d) || []).map((t) => ({ k, t })));
-    return `<div class="ao-hwd"><div class="ao-hwl">${esc(cap(l))}</div>${items.map(({ k, t }) => { const T = TYPE[t.type] || ['Info', '#64748B']; return `<div class="ao-hw" style="--tc:${T[1]}"><div class="ao-hwh"><i>${T[0]}</i>${t.subject ? `<b>${esc(t.subject)}</b>` : ''}${who.length > 1 ? `<span class="ao-tag" style="--c:${esc(color(k))}">${esc(auFirst(k).slice(0, 1))}</span>` : ''}</div><p>${esc(t.text)}</p></div>`; }).join('') || '<div class="small muted">Intet</div>'}</div>`; }).join('');
-  const hw = `<section class="card ao-win ao-hwx"><div class="ao-h"><i style="--c:#E5484D">📚</i><b>Lektier</b></div><div class="ao-list">${loading ? '<div class="empty">Henter lektier …</div>' : hwRows}</div><button class="linkbtn ao-more" data-act="auView" data-v="lektier">Hele ugeplanen ›</button></section>`;
+  const person = (k) => H && (H.persons || []).find((p) => p.kid === k.id || auFirst({ name: p.name }).toLowerCase() === auFirst(k).toLowerCase());
+  const loading = !H || (H.busy && !H.persons);
+  const today0 = startOfDay(now); const tom0 = addDays(today0, 1);
+  const hwRows = [0, 1, 2, 3, 4].map((i) => { const d = addDays(mon, i);
+    const items = who.flatMap((k) => { const P = person(k); const D = P && P.days[i]; return D ? D.tasks.map((t) => ({ k, t })) : []; });
+    const lbl = sameDay(d, today0) ? 'I dag' : sameDay(d, tom0) ? 'I morgen' : cap(DAYS_LONG[d.getDay()]);
+    const cls = d < today0 ? ' past' : sameDay(d, today0) || sameDay(d, tom0) ? ' soon' : '';
+    if (!items.length) return `<div class="ao-hwd${cls} none"><div class="ao-hwl">${esc(lbl)} <small>${d.getDate()}/${d.getMonth() + 1} · intet</small></div></div>`;
+    return `<div class="ao-hwd${cls}"><div class="ao-hwl">${esc(lbl)} <small>${d.getDate()}/${d.getMonth() + 1}</small><em>${items.length}</em></div>${items.map(({ k, t }) => { const T = TYPE[t.type] || ['Info', '#64748B']; return `<div class="ao-hw" style="--tc:${T[1]}"><div class="ao-hwh"><i>${T[0]}</i>${t.subject ? `<b>${esc(t.subject)}</b>` : ''}${who.length > 1 ? `<span class="ao-tag" style="--c:${esc(color(k))}">${esc(auFirst(k).slice(0, 1))}</span>` : ''}</div><p>${esc(t.text)}</p></div>`; }).join('') || '<div class="small muted ao-none">Intet</div>'}</div>`; }).join('');
+  const hw = `<section class="card ao-win ao-hwx"><div class="ao-h"><i style="--c:#E5484D">📚</i><b>Lektier · uge ${isoWeek(mon)}</b></div><div class="ao-list">${loading ? '<div class="empty">Henter lektier …</div>' : H && H.err && !(H.persons || []).length ? `<div class="empty">${esc(H.err)}</div>` : hwRows}</div><button class="linkbtn ao-more" data-act="auView" data-v="lektier">Hele ugeplanen ›</button></section>`;
   return `<div class="ao-strip">${strip}</div><div class="ao-grid">${msgs}${sched}${hw}</div>`;
 }
 // ISO-uge som "2026-W49" (Meebook)

@@ -1,5 +1,5 @@
 {
-  "version": "1.126.0",
+  "version": "1.126.1",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,14 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.126.1",
+      "date": "29. november 2026",
+      "title": "Hele ugens lektier i Overblik",
+      "items": [
+        "Lektie-vinduet i Aulas Overblik viser nu hele ugen, dag for dag – i dag og i morgen er fremhævet, og dage der er gået, er nedtonet"
+      ]
+    },
     {
       "version": "1.126.0",
       "date": "29. november 2026",
