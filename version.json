@@ -1,5 +1,5 @@
 {
-  "version": "1.119.8",
+  "version": "1.119.9",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,14 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.119.9",
+      "date": "29. november 2026",
+      "title": "Vælg Træning og Holdsport i kalenderen",
+      "items": [
+        "Nederst i kalenderen kan Træning og Holdsport nu slås til og fra ligesom jeres andre kalendere"
+      ]
+    },
     {
       "version": "1.119.8",
       "date": "29. november 2026",
