@@ -1536,24 +1536,34 @@ function elExplorer() {
   return `<div class="elx"><div class="elx-head">${seg}${head}${cmpBtn}</div>${body}</div>`;
 }
 function elSettings() {
-  const e = settings.el || {}; const st = EL.state.status;
-  const hrs = (sel, k, id) => `<select data-elapp="${id}" data-k="${k}" aria-label="${k === 'from' ? 'Fra' : 'Til'} kl.">${Array.from({ length: 25 }, (_, i) => `<option value="${i}"${+sel === i ? ' selected' : ''}>${pad(i % 24)}${i === 24 ? ' (midnat)' : ''}</option>`).join('')}</select>`;
-  const apps = `<section class="card wide"><b>Billig strøm – hvornår vil I bruge apparaterne?</b>
-    <div class="elapps">${elApps().map((a, i, all) => `<div class="elapp${a.on ? '' : ' off'}"><span class="elapp-mv"><button class="fobtn" data-act="elAppMove" data-id="${a.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Flyt ${esc(a.name)} op">${svg('up', 18)}</button><button class="fobtn" data-act="elAppMove" data-id="${a.id}" data-d="1" ${i === all.length - 1 ? 'disabled' : ''} aria-label="Flyt ${esc(a.name)} ned">${svg('down', 18)}</button></span><label class="elapp-on"><input type="checkbox" data-elapp="${a.id}" data-k="on"${a.on ? ' checked' : ''}><span class="vt-ico">${a.ico}</span><b>${esc(a.name)}</b></label>
-      <label class="inl">Fra kl. ${hrs(a.win[0], 'from', a.id)}</label><label class="inl">til kl. ${hrs(a.win[1], 'to', a.id)}</label>
-      ${a.id === 'bad' ? `<label class="inl">Minutter<select data-elapp="bad" data-k="min">${Array.from({ length: 61 }, (_, v) => `<option value="${v}"${a.min === v ? ' selected' : ''}>${v} min</option>`).join('')}</select></label>
-      <label class="inl">kWh pr. 10 min<input type="text" inputmode="decimal" data-elapp="bad" data-k="kwh" value="${esc(String(a.kwh10).replace('.', ','))}" style="width:60px" aria-label="Forbrug i kWh pr. 10 minutter"></label>` : `<label class="inl">Varighed<select data-elapp="${a.id}" data-k="n">${[1, 2, 3, 4, 5, 6, 8].map((v) => `<option value="${v}"${a.n === v ? ' selected' : ''}>${v} t</option>`).join('')}</select></label>
-      <label class="inl">kWh<input type="text" inputmode="decimal" data-elapp="${a.id}" data-k="kwh" value="${esc(String(a.kwh).replace('.', ','))}" style="width:60px" aria-label="Forbrug i kWh"></label>`}</div>`).join('')}</div></section>`;
-  return apps + `<section class="card"><b>Elpris</b>
-      <label class="inl">Prisområde<select data-set="el.area" aria-label="Prisområde"><option value="auto"${!e.area || e.area === 'auto' ? ' selected' : ''}>Automatisk (${EL.area() === 'DK1' ? 'Vest' : 'Øst'})</option><option value="DK1"${e.area === 'DK1' ? ' selected' : ''}>Vestdanmark (DK1)</option><option value="DK2"${e.area === 'DK2' ? ' selected' : ''}>Østdanmark (DK2)</option></select></label>
-       ${e.supplier ? `<div class="small muted">${esc(e.supplier)}</div>` : ''}
-      <label class="inl">Elselskabets tillæg (øre/kWh inkl. moms)<input type="text" inputmode="decimal" data-set="el.markup" value="${esc(String(e.markup ?? ''))}" placeholder="0" aria-label="Elselskabets tillæg i øre pr. kWh" style="width:90px"></label>
-      <label class="inl">Abonnement (kr./md.)<input type="text" inputmode="decimal" data-set="el.sub" value="${esc(String(e.sub ?? ''))}" placeholder="0" aria-label="Abonnement i kroner pr. måned" style="width:90px"></label>
-      <div class="lab" style="margin-top:8px">Ny pris fra</div>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><input type="date" data-set="el.change.from" value="${esc((e.change || {}).from || '')}" aria-label="Ny pris fra dato"><label class="inl">øre/kWh<input type="text" inputmode="decimal" data-set="el.change.markup" value="${esc(String((e.change || {}).markup ?? ''))}" aria-label="Nyt tillæg" style="width:70px"></label><label class="inl">kr./md.<input type="text" inputmode="decimal" data-set="el.change.sub" value="${esc(String((e.change || {}).sub ?? ''))}" aria-label="Nyt abonnement" style="width:70px"></label></div></section>
-    <section class="card"><b>Eloverblik (forbrug og nettarif)</b>
-      <div class="small ${st && st.configured ? '' : 'muted'}">${!hasProxy() ? 'Kræver forbindelsen til jeres server.' : !st ? 'Tjekker …' : st.configured ? (EL.state.usageError ? 'Fejl: ' + esc(EL.state.usageError) : '✓ Forbundet' + (EL.hasTariffs() ? ' · nettarif hentet' : '')) : 'Ikke forbundet'}</div>
-      <details class="small"><summary>Sådan forbinder du</summary><ol style="margin:6px 0 0 18px;padding:0;display:flex;flex-direction:column;gap:4px"><li>Log ind på eloverblik.dk → Min profil → Datadeling → Opret token.</li><li>Cloudflare → Workers & Pages → easyhome → Settings → Variables and Secrets → Add: type <b>Secret</b>, navn <b>ELOVERBLIK_TOKEN</b>, værdi = token.</li><li>Tryk Deploy og vent et minut.</li></ol></details></section>`;
+  const e = settings.el || {}; const st = EL.state.status; const ch = e.change || {};
+  const hrs = (sel, k, id) => `<select data-elapp="${id}" data-k="${k}" aria-label="${k === 'from' ? 'Fra' : 'Til'} kl.">${Array.from({ length: 25 }, (_, i) => `<option value="${i}"${+sel === i ? ' selected' : ''}>${pad(i % 24)}</option>`).join('')}</select>`;
+  const num = (attr, val, unit, label) => `<label class="el-num"><span>${label}</span><span class="el-in"><input type="text" inputmode="decimal" ${attr} value="${esc(String(val ?? '').replace('.', ','))}" placeholder="0" aria-label="${esc(label)}"><em>${unit}</em></span></label>`;
+  const area = e.area || 'auto';
+  const conn = !hasProxy() ? ['off', 'Kræver serveren'] : !st ? ['wait', 'Tjekker …'] : st.configured ? (EL.state.usageError ? ['err', 'Fejl'] : ['ok', 'Forbundet']) : ['off', 'Ikke forbundet'];
+  const price = `<section class="card el-card"><div class="el-h"><i class="el-ic" style="--c:#EAB308">${svg('bolt', 20)}</i><b>Elpris</b></div>
+      <div class="el-lab">Prisområde</div>
+      <div class="seg el-seg">${[['auto', `Automatisk (${EL.area() === 'DK1' ? 'Vest' : 'Øst'})`], ['DK1', 'Vest'], ['DK2', 'Øst']].map(([v, l]) => `<label class="${area === v ? 'on' : ''}"><input type="radio" name="elarea" data-set="el.area" value="${v}"${area === v ? ' checked' : ''}>${l}</label>`).join('')}</div>
+      <div class="el-lab">Dit elselskab${e.supplier ? ` · ${esc(e.supplier)}` : ''}</div>
+      <div class="el-grid">${num('data-set="el.markup"', e.markup, 'øre/kWh', 'Tillæg')}${num('data-set="el.sub"', e.sub, 'kr./md.', 'Abonnement')}</div>
+      <details class="el-fold"${ch.from ? ' open' : ''}><summary>📅 Prisen ændres${ch.from ? ' ' + esc(ch.from.split('-').reverse().join('/')) : ''}</summary>
+        <div class="el-grid"><label class="el-num"><span>Fra dato</span><input type="date" data-set="el.change.from" value="${esc(ch.from || '')}" aria-label="Ny pris fra dato"></label><span></span>${num('data-set="el.change.markup"', ch.markup, 'øre/kWh', 'Nyt tillæg')}${num('data-set="el.change.sub"', ch.sub, 'kr./md.', 'Nyt abonnement')}</div></details>
+    </section>`;
+  const elo = `<section class="card el-card"><div class="el-h"><i class="el-ic" style="--c:#0EA5E9">${svg('kalender', 20)}</i><b>Eloverblik</b><span class="el-pill ${conn[0]}">${conn[1]}</span></div>
+      <div class="el-chips"><span class="el-chip${st && st.configured ? ' on' : ''}">Forbrug</span><span class="el-chip${EL.hasTariffs() ? ' on' : ''}">Nettarif</span></div>
+      ${EL.state.usageError ? `<div class="small err">${esc(EL.state.usageError)}</div>` : ''}
+      <details class="el-fold"><summary>Sådan forbinder du</summary><ol class="el-steps"><li>eloverblik.dk → Min profil → Datadeling → Opret token.</li><li>Cloudflare → Workers &amp; Pages → easyhome → Settings → Variables and Secrets → Add: <b>Secret</b> med navnet <b>ELOVERBLIK_TOKEN</b>.</li><li>Deploy og vent et minut.</li></ol></details>
+    </section>`;
+  const apps = `<section class="card wide el-card"><div class="el-h"><i class="el-ic" style="--c:#2E9D5B">${svg('bolt', 20)}</i><b>Billig strøm</b></div>
+    <div class="el-apps">${elApps().map((a, i, all) => `<div class="el-app${a.on ? '' : ' off'}">
+      <div class="el-app-h"><span class="vt-ico">${a.ico}</span><b>${esc(a.name)}</b>
+        <span class="el-mv"><button class="fobtn" data-act="elAppMove" data-id="${a.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Flyt ${esc(a.name)} op">${svg('up', 16)}</button><button class="fobtn" data-act="elAppMove" data-id="${a.id}" data-d="1" ${i === all.length - 1 ? 'disabled' : ''} aria-label="Flyt ${esc(a.name)} ned">${svg('down', 16)}</button></span>
+        <label class="el-sw" aria-label="Vis ${esc(a.name)}"><input type="checkbox" data-elapp="${a.id}" data-k="on"${a.on ? ' checked' : ''}><i></i></label></div>
+      ${a.on ? `<div class="el-app-b"><label class="el-num"><span>Tidsrum</span><span class="el-in el-time">${hrs(a.win[0], 'from', a.id)}<em>–</em>${hrs(a.win[1], 'to', a.id)}</span></label>
+        ${a.id === 'bad' ? `<label class="el-num"><span>Varighed</span><select data-elapp="bad" data-k="min">${Array.from({ length: 61 }, (_, v) => v).map((v) => `<option value="${v}"${a.min === v ? ' selected' : ''}>${v} min</option>`).join('')}</select></label>${num('data-elapp="bad" data-k="kwh"', a.kwh10, 'kWh/10 min', 'Forbrug')}`
+        : `<label class="el-num"><span>Varighed</span><select data-elapp="${a.id}" data-k="n">${[1, 2, 3, 4, 5, 6, 8].map((v) => `<option value="${v}"${a.n === v ? ' selected' : ''}>${v} ${v === 1 ? 'time' : 'timer'}</option>`).join('')}</select></label>${num(`data-elapp="${a.id}" data-k="kwh"`, a.kwh, 'kWh', 'Forbrug')}`}</div>` : ''}
+    </div>`).join('')}</div></section>`;
+  return price + elo + apps;
 }
 // Stilling: én liga ad gangen (den foretrukne først) – swipe eller pile skifter liga
 function stLeagues() {

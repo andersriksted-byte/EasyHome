@@ -1,5 +1,5 @@
 {
-  "version": "1.122.3",
+  "version": "1.122.4",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,16 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.122.4",
+      "date": "29. november 2026",
+      "title": "Ny Strøm-side i Indstillinger",
+      "items": [
+        "Elpris og Eloverblik står side om side med tydelige felter og status",
+        "Apparaterne under Billig strøm er kort med en tænd/sluk-knap – tidsrum, varighed og forbrug står samlet i hvert kort",
+        "Prisændring er foldet ind under \"Prisen ændres\""
+      ]
+    },
     {
       "version": "1.122.3",
       "date": "29. november 2026",
