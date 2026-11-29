@@ -63,8 +63,8 @@ const themeLabel = (id) => (id === 'auto' ? 'Automatisk' : THEMES[id].label);
 const ICON = {
   traening: 'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12',
   holdsport: 'M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z',
-  skole: 'M2.5 21h15M4 21v-9.5l5.5-5 5.5 5V21M8 21v-4.5h3V21M15.5 2h5.5a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1v2l-2.5-2h-3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z', // skole med talebobbel (eget ikon)
-  aula: 'M2.5 21h15M4 21v-9.5l5.5-5 5.5 5V21M8 21v-4.5h3V21M15.5 2h5.5a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1v2l-2.5-2h-3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z', // samme som skole
+  skole: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6',
+  aula: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6',
   kampklar: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4L12 7.5zM12 3v4.5M15.8 10.3l4.3-1.4M14.3 14.7l2.7 3.7M9.7 14.7 7 18.4M8.2 10.3 3.9 8.9',
   trafik: 'M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01',
   people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.1a4 4 0 0 1 0 7.8M22 21v-1a6 6 0 0 0-4-5.6', palette: 'M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0 0 22 9.7C22 5.4 17.5 2 12 2zM6.5 12.5h.01M9.5 7.5h.01M14.5 7.5h.01M17.5 11.5h.01', link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
@@ -91,7 +91,10 @@ const ICON = {
   grip: '', play: 'M8 5v14l11-7z', pause: 'M7 5h3v14H7zM14 5h3v14h-3z', next: 'M6 5l9 7-9 7zM17 5v14', prev: 'M18 5l-9 7 9 7zM7 5v14',
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7'
 };
-const svg = (name, size = 24, extra = '') => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}><path d="${ICON[name]}"/></svg>`;
+// Nogle tjenester vises bare med navnet som "ikon" (fx aula, DBU)
+const TEXT_ICON = { aula: 'aula', kampklar: 'DBU' };
+const textIcon = (t, size) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24"><text x="12" y="12" dominant-baseline="central" text-anchor="middle" fill="currentColor" font-family="system-ui,-apple-system,sans-serif" font-weight="800" font-size="${t.length > 3 ? 8.6 : 9.6}" letter-spacing="-0.3">${t}</text></svg>`;
+const svg = (name, size = 24, extra = '') => TEXT_ICON[name] ? textIcon(TEXT_ICON[name], size) : `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}><path d="${ICON[name]}"/></svg>`;
 const fillSvg = (name, size = 20) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><path d="${ICON[name]}"/></svg>`;
 const GRIP = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 
@@ -114,7 +117,7 @@ const SERVICES = [
   { id: 'fodbold', name: 'Sport', icon: 'ball', desc: 'Fodbold, Formel 1, tennis m.m. – kampe, resultater og stillinger.', pages: ['sport'], widgets: ['fodbold', 'stilling'], tabs: ['fodbold'] },
   { id: 'traening', name: 'Træning (TrainSoft)', icon: 'traening', desc: 'Holdbooking i fitnesscentret via TrainSoft.', pages: ['traening'], widgets: ['traening'] },
   { id: 'holdsport', name: 'Holdsport', icon: 'holdsport', desc: 'Træning og kampe fra Holdsport – meld til og fra.', pages: ['holdsport'], widgets: ['holdsport'] },
-  { id: 'aula', name: 'Aula', icon: 'skole', desc: 'Skolens kalender, beskeder og opslag.', pages: ['aula'], widgets: ['auskema', 'aulektier'] },
+  { id: 'aula', name: 'Aula', icon: 'aula', desc: 'Skolens kalender, beskeder og opslag.', pages: ['aula'], widgets: ['auskema', 'aulektier'] },
   { id: 'kampklar', name: 'KampKlar (DBU)', icon: 'kampklar', desc: 'Fodbold fra DBU: holdets kampe og træning – tilmeld og frameld.', pages: ['kampklar'], widgets: [] },
   { id: 'trafik', name: 'Trafik', icon: 'trafik', desc: 'Uheld, kø og vejarbejde nær jer fra Vejdirektoratet.', pages: ['trafik'], widgets: ['trafik'], tabs: ['trafik'] },
   { id: 'todo', name: 'To do', icon: 'todo', desc: 'Gøremål og faste pligter på skift.', pages: ['todo'], widgets: ['todo'], tabs: ['todo'] },
@@ -2480,9 +2483,9 @@ function allMessages() {
   if (svcUsed('aula') && hasProxy() && AU.state.connected) {
     const seen = AU.seenAt();
     const mk = aulaMeKid(); const mine = (ids) => !mk || (ids || []).includes(mk.id);
-    AU.state.threads.filter((t) => !t.read && mine(t.kidIds)).forEach((t) => out.push({ key: 'at:' + t.id + ':' + (t.at ? t.at.getTime() : ''), app: 'aula', color: AULA_C, icon: 'skole', title: t.subject || 'Ny besked i Aula', text: [t.from, t.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: t.at, urgent: false, act: `data-act="msgAulaT" data-id="${t.id}"` }));
-    AU.state.posts.filter((p) => p.at && p.at.getTime() > seen).forEach((p) => out.push({ key: 'ap:' + p.id, app: 'aula', color: AULA_C, icon: 'skole', title: p.title || 'Nyt opslag i Aula', text: [p.from, p.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: p.at, urgent: !!p.important, act: 'data-act="msgAula"' }));
-    AU.state.events.filter((x) => x.response === 'waiting' && x.start && x.start > new Date() && mine(x.kids)).forEach((x) => out.push({ key: 'ae:' + x.id, app: 'aula', color: AULA_C, icon: 'skole', title: 'Svar på: ' + x.title, text: `${tsDayLbl(x.start)}${x.allDay ? '' : ' kl. ' + hhmm(x.start)} · ${aulaKids(x.kids).map((k) => k.name.split(' ')[0]).join(', ')}`, at: x.start, urgent: x.start < addDays(new Date(), 3), act: 'data-act="msgAula"' }));
+    AU.state.threads.filter((t) => !t.read && mine(t.kidIds)).forEach((t) => out.push({ key: 'at:' + t.id + ':' + (t.at ? t.at.getTime() : ''), app: 'aula', color: AULA_C, icon: 'aula', title: t.subject || 'Ny besked i Aula', text: [t.from, t.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: t.at, urgent: false, act: `data-act="msgAulaT" data-id="${t.id}"` }));
+    AU.state.posts.filter((p) => p.at && p.at.getTime() > seen).forEach((p) => out.push({ key: 'ap:' + p.id, app: 'aula', color: AULA_C, icon: 'aula', title: p.title || 'Nyt opslag i Aula', text: [p.from, p.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: p.at, urgent: !!p.important, act: 'data-act="msgAula"' }));
+    AU.state.events.filter((x) => x.response === 'waiting' && x.start && x.start > new Date() && mine(x.kids)).forEach((x) => out.push({ key: 'ae:' + x.id, app: 'aula', color: AULA_C, icon: 'aula', title: 'Svar på: ' + x.title, text: `${tsDayLbl(x.start)}${x.allDay ? '' : ' kl. ' + hhmm(x.start)} · ${aulaKids(x.kids).map((k) => k.name.split(' ')[0]).join(', ')}`, at: x.start, urgent: x.start < addDays(new Date(), 3), act: 'data-act="msgAula"' }));
   }
   return out.filter((m) => !hid[m.key]).sort((a, b) => (b.urgent - a.urgent) || (a.at - b.at));
 }
@@ -3386,43 +3389,75 @@ function mergeDbu() {
     return { title: pre + (a.name || a.type), start: a.start, end: a.end && a.end > a.start ? a.end : new Date(a.start.getTime() + 90 * 60000), allDay: false, location: a.pool, notes: [a.type, a.meet].filter(Boolean).join('\n'), cal: 'db', color: (m && m.color) || DBC, who: m ? m.name : '', db: true, hsMember: m ? m.id : '' }; });
   D.cal = { ...D.cal, events: other.concat(ev).sort((p, q) => p.start - q.start) };
 }
+// KampKlar bruger samme layout som Holdsport (hs-*): stor aktivitet til venstre, liste pr. dag til højre
+const DB_HS = { yes: 'yes', no: 'no' };
+function dbAnswerBtns(a, big) {
+  const busy = !!DB.state.pending[a.id]; const D2 = DB.state.details[a.id]; const acts = D2 && D2.actions ? D2.actions : a.state === 'yes' ? ['Frameld'] : a.state === 'no' ? ['Tilmeld'] : ['Tilmeld', 'Frameld'];
+  if (a.locked && !acts.length) return '';
+  const ask = ui.dbConfirm === a.id;
+  const toggle = (cls, icon, label, action, askTxt) => { const can = acts.includes(action) && !busy;
+    return `<button class="hs-tg ${cls}${big ? ' big' : ''}${ask ? ' ask' : ''}" data-act="dbToggle" data-id="${a.id}" data-v="${action}" ${can ? '' : 'disabled'} aria-label="${esc(label)}${can ? ' – ' + esc(askTxt) : ''}">${ask ? `<span>${esc(askTxt)}</span>` : `<i>${icon}</i>${big ? `<span>${esc(label)}</span>${can ? `<small>Tryk for at ${action === 'Frameld' ? 'framelde' : 'tilmelde'}</small>` : ''}` : ''}`}</button>`; };
+  if (a.state === 'yes') return toggle('yes', '✓', a.my || 'Tilmeldt', 'Frameld', 'Tryk igen for at framelde');
+  if (a.state === 'no') return toggle('no', '✕', 'Frameldt', 'Tilmeld', 'Tryk igen for at tilmelde');
+  return `<span class="hs-seg${big ? ' big' : ''}">${acts.map((v) => { const cls = v === 'Tilmeld' ? 'yes' : 'no';
+    return `<button class="hs-b ${cls}" data-act="dbSign" data-id="${a.id}" data-v="${v}" ${busy ? 'disabled' : ''} title="${v}" aria-label="${v}">${v === 'Tilmeld' ? '✓' : '✕'}${big ? `<span>${v}</span>` : ''}</button>`; }).join('')}</span>`;
+}
+const dbWho = (a) => { const m = dbuMember(a.team); return m ? `<span class="tdav" style="--c:${esc(m.color)}" title="${esc(m.name)}">${esc(initials(m.name))}</span>` : ''; };
+function dbMessages() {
+  const ms = DB.state.messages; const seen = ui.dbSeenAt ?? DB.seenAt();
+  if (!ms.length) return '<div class="empty">Ingen beskeder fra DBU.</div>';
+  const when = (d) => { if (!d) return ''; const m = Math.round((Date.now() - d) / 60000); return m < 60 ? `for ${Math.max(1, m)} min siden` : m < 1440 ? `for ${Math.floor(m / 60)} t siden` : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
+  return `<div class="hs-msgs">${ms.map((m) => { const isNew = m.at && m.at.getTime() > seen; const full = DB.state.msgs[m.id]; const open = ui.dbMsg === m.id;
+    return `<section class="card hs-msg${isNew ? ' new' : ''}" style="--tc:${DBC}">
+      <div class="hs-msg-h"><span class="hs-msg-k">${m.cat === 'Klub' ? '🏟️ Klub' : '⚽ ' + esc(m.cat || 'KampKlar')}</span><span class="hs-msg-t">${esc(m.kind)}</span>${isNew ? '<b class="hs-nu">Ny</b>' : ''}<span class="hs-msg-w">${esc(when(m.at))}</span></div>
+      <button class="hs-msg-title linkish" data-act="dbMsg" data-id="${m.id}">${esc(m.subject)}</button>
+      <div class="hs-msg-body">${esc(open && full && full.text ? full.text : m.text).replace(/\n/g, '<br>')}${open && full && full.busy ? '<br><small class="muted">Henter hele beskeden …</small>' : ''}</div>
+      <div class="hs-msg-by">${esc(m.from)}</div></section>`; }).join('')}</div>`;
+}
 function pageKampklar() {
-  if (!hasProxy()) return '<div class="empty">Kræver forbindelsen til jeres server.</div>';
+  if (!hasProxy()) return '<div class="empty">KampKlar kræver forbindelsen til jeres server.</div>';
   if (DB.state.connected === false) return '<div class="empty">KampKlar er ikke forbundet. Forbind under Indstillinger → Forbindelse.</div>';
-  if (!DB.state.at) { loadDbu(); return '<div class="empty">Henter fra DBU …</div>'; }
+  if (!DB.state.at) { loadDbu(); return `<div class="empty">${DB.state.err ? esc(DB.state.err) : 'Henter fra DBU …'}</div>`; }
   DB.initSeen();
   const seenA = ui.dbSeenShown || DB.seenActs() || []; const seenM = ui.dbSeenAt ?? DB.seenAt();
   if (!ui.dbMarked) { ui.dbMarked = true; setTimeout(() => { DB.markSeen(); bellRefresh(); ui.dbMarked = false; }, 4000); }
-  const acts = DB.upcoming().sort((a, b) => a.start - b.start);
-  const view = ui.dbView || 'akt';
-  const seg = `<div class="seg db-seg"><button class="${view === 'akt' ? 'on' : ''}" data-act="dbView" data-v="akt">Aktiviteter <small>${acts.length}</small></button><button class="${view === 'msg' ? 'on' : ''}" data-act="dbView" data-v="msg">Beskeder${DB.state.messages.some((m) => m.at && m.at.getTime() > seenM) ? ' <i class="db-dot"></i>' : ''}</button></div>`;
-  const teams = DB.state.teams.map((t) => { const m = dbuMember(t.team); return `<span class="db-team" style="--c:${esc((m && m.color) || DBC)}">${m ? `<b>${esc(m.name)}</b> · ` : ''}${esc(t.team)} · ${esc(t.club)}</span>`; }).join('');
-  let body;
-  if (view === 'msg') {
-    const ms = DB.state.messages; const sel = ms.find((m) => m.id === ui.dbMsg) || null;
-    if (sel) DB.message(sel).then((ch) => { if (ch && ui.page === 'kampklar') softRender(); });
-    const full = sel && DB.state.msgs[sel.id];
-    body = `<div class="au-two"><section class="card au-col"><div class="au-list">${ms.map((m) => `<button class="au-tl${m.at && m.at.getTime() > seenM ? ' new' : ''}${sel && sel.id === m.id ? ' on' : ''}" data-act="dbMsg" data-id="${m.id}"><div class="au-h"><b>${esc(m.subject)}</b><span>${m.at ? esc(`${m.at.getDate()}/${m.at.getMonth() + 1}`) : ''}</span></div><small>${esc([m.from, m.kind].filter(Boolean).join(' · '))}</small><p>${esc(m.text)}</p></button>`).join('') || '<div class="empty">Ingen beskeder</div>'}</div></section>
-      <section class="card au-col">${sel ? `<div class="au-rh"><b>${esc(sel.subject)}</b><small>${esc([sel.from, sel.at ? longDate(sel.at) + ' ' + hhmm(sel.at) : ''].filter(Boolean).join(' · '))}</small></div><div class="au-msg"><p>${esc(full && full.text ? full.text : sel.text)}</p>${full && full.busy ? '<small class="muted">Henter hele beskeden …</small>' : ''}</div>` : '<div class="empty">Vælg en besked</div>'}</section></div>`;
-  } else {
-    const sel = acts.find((a) => a.id === ui.dbAct) || acts.find((a) => a.state === 'open' && !a.locked) || acts[0];
-    if (sel) DB.details(sel).then((ch) => { if (ch && ui.page === 'kampklar') softRender(); });
-    const D2 = sel && DB.state.details[sel.id];
-    const btns = (a, big) => { const p = DB.state.pending[a.id]; const acts2 = D2 && a === sel && D2.actions ? D2.actions : a.state === 'yes' ? ['Frameld'] : a.state === 'no' ? ['Tilmeld'] : ['Tilmeld', 'Frameld'];
-      if (a.locked && !acts2.length) return '<span class="small muted">Lukket</span>';
-      if (ui.dbOff === a.id) return `<span class="db-off"><input type="text" id="dbCmt" placeholder="Besked til træneren" value="${esc(ui.dbCmt || '')}" aria-label="Besked til træneren"><button class="btn danger" data-act="dbSign" data-id="${a.id}" data-v="Frameld">Frameld</button><button class="linkbtn" data-act="dbOffX">Fortryd</button></span>`;
-      return `<span class="db-btns${big ? ' big' : ''}">${acts2.includes('Tilmeld') ? `<button class="btn ${a.state === 'yes' ? 'line' : 'primary'}" data-act="dbSign" data-id="${a.id}" data-v="Tilmeld" ${p ? 'disabled' : ''}>${p === 'Tilmeld' ? '…' : '✓ Tilmeld'}</button>` : ''}${acts2.includes('Frameld') ? `<button class="btn line" data-act="dbOffAsk" data-id="${a.id}" ${p ? 'disabled' : ''}>${p === 'Frameld' ? '…' : '✕ Frameld'}</button>` : ''}</span>`; };
-    const hero = sel ? (() => { const st = DB_ST[sel.state] || DB_ST.open; const m = dbuMember(sel.team);
-      return `<section class="card db-hero ${st[2]}" style="--c:${esc((m && m.color) || DBC)}"><div class="db-hh"><span class="db-cal"><small>${esc(MONTHS[sel.start.getMonth()].slice(0, 3))}</small><b>${sel.start.getDate()}</b></span><div><span class="db-type">${esc(sel.type)}</span><h2>${esc(sel.name)}</h2><small>${esc(sel.when)}</small></div></div>
-        ${[sel.meet && '🕒 ' + sel.meet, D2 && D2.place && '📍 ' + D2.place, sel.pool && '🏆 ' + sel.pool].filter(Boolean).map((x) => `<div class="db-line">${esc(x)}</div>`).join('')}
-        ${D2 && D2.desc ? `<p class="db-desc">${esc(D2.desc)}</p>` : ''}
-        <div class="db-cnt"><i class="y">✓ ${sel.yes} tilmeldt</i><i class="n">✕ ${sel.no} frameldt</i><i class="u">• ${sel.open} mangler svar</i>${sel.coaches ? `<i class="c">${sel.coaches} trænere</i>` : ''}</div>
-        <div class="db-me"><span class="db-st ${st[2]}">${st[0]} ${esc(sel.my || st[1])}</span>${btns(sel, true)}</div>${ui.dbErr ? `<div class="small err">${esc(ui.dbErr)}</div>` : ''}</section>`; })() : '<section class="card"><div class="empty">Ingen kommende aktiviteter</div></section>';
-    const list = acts.map((a) => { const st = DB_ST[a.state] || DB_ST.open; const isNew = !seenA.includes(a.id);
-      return `<button class="db-row ${st[2]}${sel && sel.id === a.id ? ' sel' : ''}" data-act="dbSel" data-id="${a.id}"><span class="db-rd"><small>${esc(cap(DAYS[a.start.getDay()]).slice(0, 3))}</small><b>${a.start.getDate()}/${a.start.getMonth() + 1}</b></span><span class="db-rm"><b>${isNew ? '<em class="db-new">Ny</em> ' : ''}${esc(a.name || a.type)}</b><small>${esc(a.type)}${a.allDay ? '' : ' · kl. ' + hhmm(a.start)}</small></span><span class="db-rs">${st[0]}</span></button>`; }).join('');
-    body = `<div class="db-main">${hero}<section class="card db-side"><div class="sechead2"><b>Kommende</b><span class="small muted">${acts.length}</span></div><div class="db-list">${list || '<div class="empty">Ingen aktiviteter</div>'}</div></section></div>`;
-  }
-  return `<div class="db-page"><div class="db-top">${seg}<span class="db-teams">${teams}</span></div>${body}${DB.state.err ? `<div class="small err">${esc(DB.state.err)}</div>` : ''}</div>`;
+  const f = ui.dbWho || '';
+  const base = DB.upcoming().filter((a) => !a.end || a.end.getTime() > Date.now()).sort((a, b) => a.start - b.start);
+  const need = base.filter((a) => a.state === 'open' && !a.locked);
+  const all = base.filter((a) => (f === 'svar' ? a.state === 'open' && !a.locked : !f || a.team === f));
+  const nu = DB.state.messages.filter((m) => m.at && m.at.getTime() > seenM).length; const view = ui.dbView || 'akt';
+  const seg = `<div class="seg hs-view"><button class="${view === 'akt' ? 'on' : ''}" data-act="dbView" data-v="akt">Aktiviteter</button><button class="${view === 'msg' ? 'on' : ''}" data-act="dbView" data-v="msg">Beskeder${nu ? ` <b class="hs-nu">${nu}</b>` : ''}</button></div>`;
+  if (view === 'msg') { if (ui.dbMsg) { const m = DB.state.messages.find((x) => x.id === ui.dbMsg); if (m) DB.message(m).then((ch) => { if (ch && ui.page === 'kampklar') softRender(); }); } return `<div class="hs-page"><div class="hs-bar">${seg}</div>${dbMessages()}</div>`; }
+  const teams = DB.state.teams;
+  const chips = `<div class="hs-bar">${seg}<div class="tr-chips"><button class="chip${!f ? ' accent' : ''}" data-act="dbWho" data-k="">Alle</button>${teams.length > 1 ? teams.map((t) => { const m = dbuMember(t.team); return `<button class="chip${f === t.team ? ' accent' : ''}" data-act="dbWho" data-k="${esc(t.team)}">${m ? `<span class="tdav" style="--c:${esc(m.color)}">${esc(initials(m.name))}</span>` : ''}${esc(m ? m.name : t.team)}</button>`; }).join('') : ''}${need.length ? `<button class="chip hs-need${f === 'svar' ? ' accent' : ''}" data-act="dbWho" data-k="svar">● ${need.length} mangler svar</button>` : ''}</div></div>`;
+  if (!all.length) return `<div class="hs-page">${chips}<div class="empty">${f === 'svar' ? 'Alle aktiviteter er besvaret ✓' : 'Ingen kommende aktiviteter.'}</div></div>`;
+  const x = all.find((y) => y.id === ui.dbAct) || all[0];
+  DB.details(x).then((ch) => { if (ch && ui.page === 'kampklar') softRender(); });
+  const D2 = DB.state.details[x.id] || {};
+  const mins = Math.round((x.start - Date.now()) / 60000);
+  const until = mins <= 0 ? 'I gang nu' : mins < 60 ? `Om ${mins} min` : mins < 24 * 60 ? `Om ${Math.floor(mins / 60)} t ${mins % 60 ? (mins % 60) + ' min' : ''}` : hsDay(x.start);
+  const total = x.yes + x.no + x.open; const pct = total ? (x.yes / total) * 100 : 0;
+  const m = dbuMember(x.team); const team = DB.state.teams.find((t) => t.team === x.team) || {};
+  const multi = x.end && !sameDay(x.start, x.end);
+  const hero = `<section class="card hs-hero ${DB_HS[x.state] || 'none'}" style="--tc:${DBC}">
+    <div class="hs-h-top"><span class="hs-h-until">${esc(until)}</span>${m ? `<span class="hs-h-who" style="--c:${esc(m.color)}">${esc(m.name)}</span>` : ''}</div>
+    <div class="hs-h-time">${x.allDay ? 'Hele dagen' : hhmm(x.start)}${x.end && !x.allDay ? `<small>–${multi ? hsDay(x.end).toLowerCase() + ' ' : ''}${hhmm(x.end)}</small>` : ''}</div>
+    <b class="hs-h-name">${!seenA.includes(x.id) ? '<em class="db-new">Ny</em> ' : ''}${esc(x.name || x.type)}</b>
+    <div class="hs-h-team"><i style="background:${DBC}"></i>${esc(x.team)}${team.club ? ' · ' + esc(team.club) : ''}${x.type && x.type !== x.name ? ' · ' + esc(x.type) : ''}</div>
+    <div class="hs-h-facts">${x.meet ? `<div><small>Mødetid</small><b>${esc(x.meet.replace(/^Mødetid:?\s*/i, ''))}</b></div>` : ''}${D2.place ? `<div><small>Sted</small><b>${esc(D2.place)}</b></div>` : ''}${x.pool ? `<div><small>Række / pulje</small><b>${esc(x.pool)}</b></div>` : ''}</div>
+    <div class="hs-h-att"><div class="hs-h-bar"><i style="width:${pct.toFixed(0)}%"></i></div><span><b>${x.yes}</b> tilmeldt${D2.max ? ' af ' + esc(D2.max) : ''}${x.open ? ` · ${x.open} mangler svar` : ''}${x.no ? ` · ${x.no} frameldt` : ''}${x.coaches ? ` · ${x.coaches} trænere` : ''}</span></div>
+    ${D2.desc ? `<p class="hs-h-note">${esc(D2.desc)}</p>` : ''}
+    ${ui.dbConfirm === x.id && x.state === 'yes' ? `<input class="db-cmt" id="dbCmt" placeholder="Besked til træneren (valgfri)" value="${esc(ui.dbCmt || '')}" aria-label="Besked til træneren">` : ''}
+    <div class="hs-h-ans">${x.state === 'open' ? `<span class="hs-h-st">${x.locked ? '🔒 Lukket for tilmelding' : '❗ Du mangler at svare'}</span>` : ''}${dbAnswerBtns(x, true)}</div>
+    ${ui.dbErr ? `<div class="small err">${esc(ui.dbErr)}</div>` : ''}
+  </section>`;
+  const days = new Map(); all.forEach((y) => { const k = ymd(y.start); if (!days.has(k)) days.set(k, []); days.get(k).push(y); });
+  const row = (y) => { const sel = y.id === x.id; return `<div class="hs-row ${DB_HS[y.state] || 'none'}${y.state === 'open' && !y.locked ? ' need' : ''}${sel ? ' sel' : ''}" style="--tc:${DBC}">
+    <span class="hs-rt"><b>${y.allDay ? '–' : hhmm(y.start)}</b>${y.meet ? `<small>${esc(y.meet.replace(/^Mødetid:?\s*/i, 'møde '))}</small>` : ''}</span>
+    <button class="hs-rm" data-act="dbSel" data-id="${y.id}" aria-pressed="${sel}"><b>${!seenA.includes(y.id) ? '<em class="db-new">Ny</em> ' : ''}${esc(y.name || y.type)}</b><small>${esc(y.type)}${y.pool ? ' · ' + esc(y.pool) : ''}</small><span class="hs-cnt"><i class="y">✓ ${y.yes}</i>${y.no ? `<i class="n">✕ ${y.no}</i>` : ''}${y.open ? `<i class="u">• ${y.open}</i>` : ''}</span></button>
+    ${dbWho(y)}${dbAnswerBtns(y)}</div>`; };
+  const list = [...days.values()].map((ys) => `<div class="hs-dgrp"><div class="hs-dh">${esc(hsDay(ys[0].start))}</div>${ys.map(row).join('')}</div>`).join('');
+  return `<div class="hs-page">${chips}<div class="hs-main">${hero}<section class="card hs-side"><div class="sechead2"><b>Aktiviteter</b><span class="small muted">${all.length}</span></div><div class="hs-scroll">${list}</div></section></div>${DB.state.err ? `<div class="small err">${esc(DB.state.err)}</div>` : ''}</div>`;
 }
 function dbuSettings() {
   const c = DB.state.connected; const ds = settings.dbu || {};
@@ -3981,13 +4016,15 @@ const act = {
   auDisconnect: async () => { try { await AU.disconnect(); ui.auMsg = null; mergeAula(); } catch (e) { ui.auMsg = { err: true, text: e.message }; } renderMain(false); },
   auToggle: (b) => { const k = b.dataset.k; const a = settings.aula || {}; settings.aula = { ...a, [k]: k === 'inCal' ? a.inCal === false : !a.skema }; save(); mergeAula(); renderMain(false); },
   dbView: (b) => { ui.dbView = b.dataset.v; if (b.dataset.v === 'msg') { ui.dbSeenAt = DB.seenAt(); } renderMain(false); },
-  dbSel: (b) => { ui.dbAct = +b.dataset.id; ui.dbOff = null; ui.dbErr = ''; renderMain(false); },
-  dbMsg: (b) => { ui.dbMsg = +b.dataset.id; renderMain(false); },
+  dbSel: (b) => { ui.dbAct = +b.dataset.id; ui.dbConfirm = null; ui.dbErr = ''; renderMain(false); },
+  dbWho: (b) => { ui.dbWho = b.dataset.k; ui.dbAct = null; renderMain(false); },
+  // Samme dobbelttryk som Holdsport: første tryk spørger, andet tryk sender (frameld med valgfri besked til træneren)
+  dbToggle: (b) => { const id = +b.dataset.id; if (ui.dbConfirm !== id) { ui.dbConfirm = id; ui.dbCmt = ''; ui.dbAct = ui.dbAct || id; renderMain(false); setTimeout(() => { if (ui.dbConfirm === id && !document.activeElement.matches('#dbCmt')) { ui.dbConfirm = null; if (ui.page === 'kampklar') renderMain(false); } }, 8000); return; }
+    act.dbSign(b); },
+  dbMsg: (b) => { ui.dbMsg = ui.dbMsg === +b.dataset.id ? null : +b.dataset.id; renderMain(false); },
   dbGo: (b) => { if (b.dataset.m) { ui.dbView = 'msg'; ui.dbMsg = +b.dataset.m; } else { ui.dbView = 'akt'; ui.dbAct = +b.dataset.a; } act.nav({ dataset: { page: 'kampklar' } }); },
-  dbOffAsk: (b) => { ui.dbOff = +b.dataset.id; ui.dbCmt = ''; ui.dbAct = ui.dbAct || +b.dataset.id; renderMain(false); setTimeout(() => { const i = $('#dbCmt'); if (i) i.focus(); }, 50); },
-  dbOffX: () => { ui.dbOff = null; renderMain(false); },
   dbSign: async (b) => { const a = DB.state.activities.find((x) => x.id === +b.dataset.id); if (!a) return; const v = b.dataset.v; const cmt = v === 'Frameld' ? (($('#dbCmt') || {}).value || '') : '';
-    ui.dbOff = null; ui.dbErr = ''; const p = DB.signup(a, v, cmt); renderMain(false);
+    ui.dbConfirm = null; ui.dbErr = ''; const p = DB.signup(a, v, cmt); renderMain(false);
     try { await p; toast(v === 'Tilmeld' ? 'Tilmeldt ✓' : 'Frameldt'); mergeDbu(); bellRefresh(); } catch (e) { ui.dbErr = e.message; } renderMain(false); },
   dbConnect: async () => { const u = ($('#dbUser') || {}).value || ''; const pw = ($('#dbPass') || {}).value || ''; if (!u || !pw) return;
     ui.dbMsgTxt = { err: false, text: 'Forbinder …' }; renderMain(false);

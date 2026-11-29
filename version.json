@@ -1,5 +1,5 @@
 {
-  "version": "1.132.0",
+  "version": "1.133.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,16 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.133.0",
+      "date": "30. november 2026",
+      "title": "KampKlar som Holdsport",
+      "items": [
+        "KampKlar har fået samme layout som Holdsport: stor aktivitet til venstre, dagene til højre og samme knapper til at tilmelde og framelde",
+        "Filtrér på \"mangler svar\", og se beskeder som kort",
+        "I menuen står der nu bare \"aula\" og \"DBU\""
+      ]
+    },
     {
       "version": "1.132.0",
       "date": "30. november 2026",
