@@ -1,5 +1,5 @@
 {
-  "version": "1.125.3",
+  "version": "1.126.0",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,16 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.126.0",
+      "date": "29. november 2026",
+      "title": "Aula: ny forside",
+      "items": [
+        "Aula-siden åbner nu med Overblik: beskeder, dagens skema og lektier i tre vinduer",
+        "Øverst ses hvert barns skoledag: hvad de har nu, hvornår de har fri, og hvor langt dagen er",
+        "Skemaet viser dagens timer som tidslinje med nedtælling til næste time"
+      ]
+    },
     {
       "version": "1.125.3",
       "date": "29. november 2026",

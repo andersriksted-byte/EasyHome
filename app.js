@@ -3325,6 +3325,47 @@ function aulaSettings() {
     ${ui.auMsg ? `<div class="small ${ui.auMsg.err ? 'err' : 'muted'}">${esc(ui.auMsg.text)}</div>` : ''}</section>`;
 }
 const auWhen = (d) => { if (!d) return ''; const k = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000); return k === 0 ? 'I dag ' + hhmm(d) : k === 1 ? 'I går ' + hhmm(d) : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
+/* ---------- Aula: Overblik (forside) – beskeder, dagens skema og lektier i tre vinduer ---------- */
+function aulaOverview(kid, kids, forKid) {
+  const now = new Date(); const who = kid ? [kid] : kids;
+  const lessonsOn = (k, d) => AU.state.events.filter((x) => x.type === 'lesson' && x.start && sameDay(x.start, d) && (x.kids || []).includes(k.id)).sort((a, b) => a.start - b.start);
+  // Skoledagen: i dag, hvis der stadig er timer – ellers næste dag med timer
+  let day = startOfDay(now);
+  for (let i = 0; i < 10; i++) { const d = addDays(startOfDay(now), i); const ls = who.flatMap((k) => lessonsOn(k, d)); if (ls.length && (i > 0 || ls.some((x) => x.end > now))) { day = d; break; } }
+  const isToday = sameDay(day, now);
+  const dayName = isToday ? 'I dag' : sameDay(day, addDays(startOfDay(now), 1)) ? 'I morgen' : cap(DAYS_LONG[day.getDay()]);
+  const color = (k) => { const m = aulaMember(k); return (m && m.color) || '#6366F1'; };
+  // Stribe øverst: hvert barn med fremskridt i skoledagen og fri-tid
+  const strip = who.map((k) => { const ls = lessonsOn(k, day); if (!ls.length) return `<div class="ao-kid" style="--c:${esc(color(k))}"><span class="ao-av">${esc(auFirst(k).slice(0, 1))}</span><div><b>${esc(auFirst(k))}</b><small>Ingen timer</small></div></div>`;
+    const a = ls[0].start; const z = ls[ls.length - 1].end || ls[ls.length - 1].start; const pct = isToday ? Math.max(0, Math.min(100, ((now - a) / (z - a)) * 100)) : 0;
+    const cur = isToday && ls.find((x) => x.start <= now && x.end > now); const next = isToday && ls.find((x) => x.start > now);
+    const st = !isToday ? `Møder ${hhmm(a)} · fri ${hhmm(z)}` : now < a ? `Møder ${hhmm(a)} · fri ${hhmm(z)}` : now >= z ? `Fri siden ${hhmm(z)}` : cur ? `${cur.title} nu · fri ${hhmm(z)}` : `Pause · fri ${hhmm(z)}`;
+    return `<div class="ao-kid" style="--c:${esc(color(k))}"><span class="ao-av">${esc(auFirst(k).slice(0, 1))}</span><div><b>${esc(auFirst(k))}</b><small>${esc(st)}${next && !cur ? '' : ''}</small><span class="ao-prog"><i style="width:${pct.toFixed(0)}%"></i></span></div></div>`; }).join('');
+  // Vindue 1: beskeder (ulæste først)
+  const th = AU.state.threads.filter((t) => forKid(t.kidIds)).slice().sort((a, b) => (a.read - b.read) || (b.at - a.at)).slice(0, 7);
+  const nUn = AU.state.threads.filter((t) => !t.read && forKid(t.kidIds)).length;
+  const msgs = `<section class="card ao-win ao-msg"><div class="ao-h"><i style="--c:#6366F1">💬</i><b>Beskeder</b>${nUn ? `<em class="au-n">${nUn} ulæst${nUn === 1 ? '' : 'e'}</em>` : '<small class="muted">Alt er læst ✓</small>'}</div>
+    <div class="ao-list">${th.map((t) => `<button class="ao-m${t.read ? '' : ' new'}" data-act="auGo" data-id="${t.id}"><span class="ao-dot"></span><div><b>${esc(t.subject || '(uden emne)')}</b><small>${esc([t.from, auWhen(t.at)].filter(Boolean).join(' · '))}</small><p>${esc(t.text)}</p></div>${!kid && (t.kidIds || []).length === 1 ? `<span class="ao-tag" style="--c:${esc(color(kids.find((k) => k.id === t.kidIds[0])))}">${esc(auFirst(kids.find((k) => k.id === t.kidIds[0])).slice(0, 1))}</span>` : ''}</button>`).join('') || '<div class="empty">Ingen beskeder</div>'}</div>
+    <button class="linkbtn ao-more" data-act="auView" data-v="besk">Alle beskeder ›</button></section>`;
+  // Vindue 2: skoleskema som tidslinje (nu-markering og nedtælling til næste time)
+  const tl = (k) => { const ls = lessonsOn(k, day); const next = isToday && ls.find((x) => x.start > now); const mins = next ? Math.round((next.start - now) / 60000) : 0;
+    return `<div class="ao-tl" style="--c:${esc(color(k))}">${who.length > 1 ? `<div class="ao-tln">${esc(auFirst(k))}</div>` : ''}${next && mins <= 90 ? `<div class="ao-next">Næste: <b>${esc(next.title)}</b> om ${mins} min</div>` : ''}
+      ${ls.map((x) => { const st = !isToday ? '' : x.end <= now ? ' done' : x.start <= now ? ' now' : ''; const sub = (x.teachers || []).find((t) => t.sub); const canc = /cancel|aflys/i.test(x.status || '');
+        return `<div class="ao-l${st}${sub ? ' sub' : ''}${canc ? ' canc' : ''}"><span class="ao-t">${hhmm(x.start)}</span><span class="ao-bar"></span><div><b>${esc(x.title)}</b><small>${esc([x.place, sub ? 'Vikar: ' + sub.n : (x.teachers || []).map((t) => t.i || t.n).join(', ')].filter(Boolean).join(' · '))}${canc ? ' · Aflyst' : ''}</small></div></div>`; }).join('') || '<div class="small muted">Ingen timer</div>'}</div>`; };
+  const sched = `<section class="card ao-win ao-sk"><div class="ao-h"><i style="--c:#0EA5E9">🗓️</i><b>Skema · ${esc(dayName)}</b><small class="muted">${day.getDate()}. ${esc(MONTHS[day.getMonth()])}</small></div>
+    <div class="ao-tls${who.length > 1 ? ' two' : ''}">${who.map(tl).join('')}</div><button class="linkbtn ao-more" data-act="auView" data-v="skema">Hele ugen ›</button></section>`;
+  // Vindue 3: lektier til skoledagen og dagen efter (Meebook)
+  const wkOf = (d) => isoWeekKey(d); const d1 = day; let d2 = addDays(day, 1); while (d2.getDay() === 0 || d2.getDay() === 6) d2 = addDays(d2, 1);
+  const need = [...new Set([wkOf(d1), wkOf(d2)])];
+  need.forEach((w) => { const H = AU.homework[w]; if (!H || (!H.busy && Date.now() - H.at > 30 * 60000)) AU.loadHomework(w).then((ch) => { if (ch && ui.page === 'aula') softRender(); }); });
+  const TYPE = { task: ['Lektie', '#E5484D'], assignment: ['Opgave', '#F59E0B'], comment: ['Note', '#64748B'] };
+  const tasksFor = (k, d) => { const H = AU.homework[wkOf(d)]; const P = H && (H.persons || []).find((p) => p.kid === k.id || auFirst({ name: p.name }).toLowerCase() === auFirst(k).toLowerCase()); const idx = (d.getDay() + 6) % 7; const D = P && P.days[idx]; return D ? D.tasks.filter((t) => t.type !== 'comment' || t.text.length < 400) : null; };
+  const loading = need.some((w) => !AU.homework[w] || (AU.homework[w].busy && !AU.homework[w].persons));
+  const hwRows = [[d1, sameDay(d1, now) ? 'I dag' : 'Til ' + DAYS_LONG[d1.getDay()]], [d2, 'Til ' + (sameDay(d2, addDays(startOfDay(now), 1)) ? 'i morgen' : DAYS_LONG[d2.getDay()])]].map(([d, l]) => { const items = who.flatMap((k) => (tasksFor(k, d) || []).map((t) => ({ k, t })));
+    return `<div class="ao-hwd"><div class="ao-hwl">${esc(cap(l))}</div>${items.map(({ k, t }) => { const T = TYPE[t.type] || ['Info', '#64748B']; return `<div class="ao-hw" style="--tc:${T[1]}"><div class="ao-hwh"><i>${T[0]}</i>${t.subject ? `<b>${esc(t.subject)}</b>` : ''}${who.length > 1 ? `<span class="ao-tag" style="--c:${esc(color(k))}">${esc(auFirst(k).slice(0, 1))}</span>` : ''}</div><p>${esc(t.text)}</p></div>`; }).join('') || '<div class="small muted">Intet</div>'}</div>`; }).join('');
+  const hw = `<section class="card ao-win ao-hwx"><div class="ao-h"><i style="--c:#E5484D">📚</i><b>Lektier</b></div><div class="ao-list">${loading ? '<div class="empty">Henter lektier …</div>' : hwRows}</div><button class="linkbtn ao-more" data-act="auView" data-v="lektier">Hele ugeplanen ›</button></section>`;
+  return `<div class="ao-strip">${strip}</div><div class="ao-grid">${msgs}${sched}${hw}</div>`;
+}
 // ISO-uge som "2026-W49" (Meebook)
 const isoWeekKey = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); return t.getUTCFullYear() + '-W' + String(isoWeek(d)).padStart(2, '0'); };
 const auFirst = (k) => String((k && (k.short || k.name)) || '').split(' ')[0];
@@ -3333,14 +3374,15 @@ function pageAula() {
   if (AU.state.connected === false) return `<div class="empty">Aula er ikke forbundet${AU.state.expired ? ' længere' : ''}. Forbind under Indstillinger → Forbindelse.</div>`;
   if (!AU.state.at) { loadAula(); return '<div class="empty">Henter fra Aula …</div>'; }
   const lockKid = aulaMeKid(); const kids = lockKid ? [lockKid] : AU.state.kids; const kid = lockKid || kids.find((k) => k.id === ui.auKid) || null;
-  const view = ui.auView || 'besk';
+  const view = ui.auView || 'over';
   const forKid = (ids) => !kid || !ids || !ids.length || ids.includes(kid.id);
   const unread = AU.state.threads.filter((t) => !t.read && forKid(t.kidIds)).length;
   const top = `<div class="au-top"><div class="tr-chips">${lockKid ? `<span class="chip accent">${esc(auFirst(lockKid))}</span>` : [{ id: null, name: 'Alle' }].concat(kids).map((k) => `<button class="chip${(kid ? kid.id : null) === k.id ? ' accent' : ''}" data-act="auKid" data-v="${k.id || ''}">${esc(k.id ? auFirst(k) : 'Alle')}</button>`).join('')}</div>
-    <div class="seg au-seg">${[['besk', `Beskeder${unread ? ` <i class="au-n">${unread}</i>` : ''}`], ['opslag', 'Opslag'], ['skema', 'Skema'], ['lektier', 'Lektier'], ['kal', 'Kalender']].map(([v, l]) => `<button class="${view === v ? 'on' : ''}" data-act="auView" data-v="${v}">${l}</button>`).join('')}</div></div>`;
+    <div class="seg au-seg">${[['over', 'Overblik'], ['besk', `Beskeder${unread ? ` <i class="au-n">${unread}</i>` : ''}`], ['opslag', 'Opslag'], ['skema', 'Skema'], ['lektier', 'Lektier'], ['kal', 'Kalender']].map(([v, l]) => `<button class="${view === v ? 'on' : ''}" data-act="auView" data-v="${v}">${l}</button>`).join('')}</div></div>`;
   const now = new Date();
   let body = '';
-  if (view === 'besk') {
+  if (view === 'over') body = aulaOverview(kid, kids, forKid);
+  else if (view === 'besk') {
     const list = AU.state.threads.filter((t) => forKid(t.kidIds));
     const sel = list.find((t) => t.id === ui.auThread) || null;
     if (sel && !AU.threads[sel.id]) AU.openThread(sel).then(() => { if (ui.page === 'aula') softRender(); });
@@ -3673,6 +3715,7 @@ const act = {
   auKid: (b) => { ui.auKid = b.dataset.v ? +b.dataset.v : null; ui.auThread = null; renderMain(false); },
   auView: (b) => { ui.auView = b.dataset.v; renderMain(false); },
   auOpen: (b) => { ui.auThread = +b.dataset.id; const t = AU.state.threads.find((x) => x.id === ui.auThread); if (t) AU.openThread(t).then(() => { if (ui.page === 'aula') softRender(); }); renderMain(); },
+  auGo: (b) => { ui.auView = 'besk'; act.auOpen(b); },
   auWk: (b) => { const d = +b.dataset.d; ui.auWk = d === 0 ? 0 : Math.max(-1, Math.min(8, (ui.auWk || 0) + d)); renderMain(false); },
   auStart: async () => { try { const u = await AU.start(); window.open(u, '_blank'); ui.auMsg = { err: false, text: 'Log ind i det nye vindue, og kom tilbage med adressen.' }; } catch (e) { ui.auMsg = { err: true, text: e.message }; } renderMain(false); },
   auFinish: async () => { const u = ($('#auUrl') || {}).value || ''; if (!u.trim()) { ui.auMsg = { err: true, text: 'Sæt adressen ind først' }; renderMain(false); return; } ui.auMsg = { err: false, text: 'Forbinder …' }; renderMain(false);
