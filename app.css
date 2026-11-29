@@ -2627,3 +2627,6 @@ body.navpinned .nav.open{box-shadow:none}
 .hs-row.open{background:var(--bg)}
 .hs-rp{grid-column:1/-1;padding:4px 0 6px}
 .hs-pg.none .hs-names span:not(.more){background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
+.hs-row .hs-rm{cursor:pointer}
+.hs-row.sel{background:color-mix(in srgb,var(--tc) 12%,var(--card));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 55%,transparent)}
+.hs-row:not(.sel):hover{background:var(--bg)}

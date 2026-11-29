@@ -1,5 +1,5 @@
 {
-  "version": "1.111.2",
+  "version": "1.111.3",
   "files": [
     "index.html",
     "app.js",
@@ -33,6 +33,14 @@
     "holdsport.js"
   ],
   "notes": [
+    {
+      "version": "1.111.3",
+      "date": "29. november 2026",
+      "title": "Holdsport: vælg en aktivitet",
+      "items": [
+        "Alle aktiviteter står i listen til højre – tryk på en, så åbner den til venstre med alle detaljer og hvem der kommer"
+      ]
+    },
     {
       "version": "1.111.2",
       "date": "29. november 2026",
