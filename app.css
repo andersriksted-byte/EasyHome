@@ -2904,3 +2904,31 @@ body.navpinned .nav.open{box-shadow:none}
 .fbr-tile .fb-mid{font-size:clamp(12px,min(22cqh,11cqw),22px)}
 .fb-tile .fb-t img{width:48px;height:48px}
 .fb-tile .fb-mid{font-size:20px}
+/* Blød overgang, når menuen låses fast/op */
+body.vt .col,body.vt .nav{transition:none!important}
+.nav{view-transition-name:nav}
+::view-transition-group(*){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-old(*),::view-transition-new(*){height:100%;object-fit:fill}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+/* Kalender som Træning: måned til venstre, dagens aftaler til højre */
+.cal-seg{flex:none;align-self:stretch}.cal-seg button{flex:1}
+.ptitle .tools .cal-seg{align-self:center}
+.cal-cd{flex-direction:column;gap:1px}
+.cal-cd.past{color:var(--muted)}
+.cal-dots{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
+.cal-dots i{position:static!important;transform:none!important;width:5px!important;height:5px!important;border-radius:50%}
+.cal-cd.on .cal-dots i{box-shadow:0 0 0 1px #fff}
+.cal-mi{border-left:3px solid var(--c)!important}
+.cal-right .ts-rh .parrows{margin-left:auto}
+.cal-list{display:flex;flex-direction:column;gap:10px}
+.cal-all{display:flex;flex-wrap:wrap;gap:6px}
+.cal-all .ev{margin:0;padding:6px 10px;border-radius:10px;border-left:4px solid;font-size:14px;font-weight:700}
+.cal-who{font-weight:600;opacity:.8}
+.cal-row{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center;padding:8px 10px 8px 8px;border-radius:12px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);cursor:pointer;min-width:0}
+.cal-row+.cal-row{margin-top:4px}
+.cal-row.past{opacity:.55}
+.cal-row.now{box-shadow:inset 0 0 0 2px var(--c)}
+.cal-row .ts-rm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.cal-row .ts-rm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.cal-menu .daymenu{width:100%}
+.cal-right .legend{margin-top:auto;flex:none}

@@ -1,5 +1,5 @@
 {
-  "version": "1.119.13",
+  "version": "1.120.0",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,16 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.120.0",
+      "date": "29. november 2026",
+      "title": "Ny kalender og blødere forside",
+      "items": [
+        "Kalenderen er bygget om som Træning: måneder til venstre med farvede prikker på dage med aftaler, og dagens aftaler som liste til højre",
+        "Tryk på en dag, eller brug pilene, for at skifte dag – \"Uge\" øverst viser den gamle ugevisning",
+        "Når du låser menuen fast eller op, glider kortene på forsiden blødt på plads"
+      ]
+    },
     {
       "version": "1.119.13",
       "date": "29. november 2026",
