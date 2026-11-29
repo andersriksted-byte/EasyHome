@@ -1,5 +1,5 @@
 {
-  "version": "1.119.10",
+  "version": "1.119.11",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,14 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.119.11",
+      "date": "29. november 2026",
+      "title": "Større klublogoer",
+      "items": [
+        "Klublogoerne på Fodbold-kortet er gjort større"
+      ]
+    },
     {
       "version": "1.119.10",
       "date": "29. november 2026",

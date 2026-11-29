@@ -2899,3 +2899,8 @@ body.navpinned .nav.open{box-shadow:none}
 .ts-lsc>.tp-list{overflow:visible;flex:none;margin:0;padding:0}
 .ts-lsc>*{flex:none}
 @media (max-width:900px){.ts-left:has(>.ts-lsc){overflow:visible}.ts-lsc{overflow:visible}}
+/* Fodbold-kort: større klublogoer */
+.fbr-tile .fb-t img{width:clamp(20px,min(60cqh,33cqw),76px);height:clamp(20px,min(60cqh,33cqw),76px)}
+.fbr-tile .fb-mid{font-size:clamp(12px,min(22cqh,11cqw),22px)}
+.fb-tile .fb-t img{width:48px;height:48px}
+.fb-tile .fb-mid{font-size:20px}
