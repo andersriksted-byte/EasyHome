@@ -3077,3 +3077,47 @@ details.fam-act summary::-webkit-details-marker{display:none}
 .trw-wx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tr-addr{display:inline-flex;gap:6px;align-items:center;flex:1 1 260px;min-width:220px;max-width:420px}
 .tr-addr input{flex:1;min-width:0;border-radius:99px;padding:8px 14px}
+/* Aula-siden: børn, beskeder, skema og lektier */
+.au-page2{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.au-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.au-seg button{white-space:nowrap}
+.au-n{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#6366F1;color:#fff;font-size:11px;font-weight:800;margin-left:4px}
+.au-two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1.5fr);gap:14px}
+.au-wide{flex:1;min-height:0}
+.au-tl{flex:none;display:flex;flex-direction:column;gap:2px;text-align:left;border:0;border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--text);font:inherit;border-left:4px solid transparent;cursor:pointer}
+.au-tl.new{border-left-color:#6366F1;background:color-mix(in srgb,#6366F1 9%,var(--bg))}
+.au-tl.new b{font-weight:900}
+.au-tl.on{box-shadow:inset 0 0 0 2px #6366F1}
+.au-tl small{font-size:12px;font-weight:700;color:var(--text2)}
+.au-tl p{margin:2px 0 0;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.au-reader{overflow:hidden}
+.au-rd-h{display:flex;flex-direction:column;gap:2px;padding-bottom:8px;border-bottom:1.5px solid var(--line)}
+.au-rd-h b{font-size:18px}.au-rd-h small{font-size:12px;font-weight:700;color:var(--muted)}
+.au-msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-top:8px}
+.au-m{flex:none;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.au-m p{margin:6px 0 0;font-size:15px;line-height:1.5;white-space:pre-line}
+.au-files{display:block;margin-top:6px;color:var(--muted);font-weight:700}
+.au-it p.full{-webkit-line-clamp:unset;display:block}
+.au-wk{display:flex;align-items:center;gap:10px;flex:none}
+.au-wk b{font-size:16px}
+.au-sks{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.au-skg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.au-skd{display:flex;flex-direction:column;gap:4px;min-width:0}
+.au-skd.today .au-skdh{color:#6366F1}
+.au-skdh{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:2px 0}
+.au-ls{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;padding:6px 8px;border-radius:10px;background:var(--bg);border-left:3px solid #6366F1;min-width:0}
+.au-ls .au-lt{grid-row:span 2;font-size:12px;font-weight:800;color:var(--muted);padding-top:2px}
+.au-ls b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-ls small{font-size:11px;font-weight:700;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-ls.sub{border-left-color:#F59E0B;background:color-mix(in srgb,#F59E0B 12%,var(--bg))}
+.au-ls.canc{opacity:.55}.au-ls.canc b{text-decoration:line-through}
+.au-ls em{grid-column:2;font-style:normal;font-size:11px;font-weight:800;color:#E5484D}
+.au-hws{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-content:start}
+.au-hwd{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.au-hw{padding:8px 10px;border-radius:10px;background:var(--bg);border-left:3px solid var(--tc)}
+.au-hwh{display:flex;align-items:center;gap:8px}
+.au-hwh i{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--tc);padding:2px 8px;border-radius:99px}
+.au-hwh b{font-size:13px}
+.au-hw p{margin:6px 0 0;font-size:14px;line-height:1.45;white-space:pre-line}
+@media (min-width:901px){.main:has(.au-page2){overflow:hidden}}
+@media (max-width:900px){.au-two{grid-template-columns:1fr}.au-skg{grid-template-columns:1fr}.au-list,.au-msgs,.au-sks{overflow:visible}}

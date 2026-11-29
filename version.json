@@ -1,5 +1,5 @@
 {
-  "version": "1.123.2",
+  "version": "1.124.0",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,17 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.124.0",
+      "date": "29. november 2026",
+      "title": "Aula: skema, lektier og beskeder",
+      "items": [
+        "Vælg barn øverst på Aula-siden – eller se alle",
+        "Ny fane Skema med ugens timer, lokale, lærer, vikarer og aflysninger",
+        "Ny fane Lektier med lektier, opgaver og ugeplan fra Meebook",
+        "Beskeder kan læses i fuld længde – og bliver markeret som læst i Aula, når du åbner dem"
+      ]
+    },
     {
       "version": "1.123.2",
       "date": "29. november 2026",

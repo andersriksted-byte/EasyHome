@@ -581,8 +581,9 @@ async function aulaInit(env) {
   const p = await aulaCall(env, 'profiles.getProfilesByLogin', { noRetry: true });
   await aulaCall(env, 'profiles.getProfileContext&portalrole=guardian', { noRetry: true });
   const prof = (p && p.profiles) || [];
-  AULA_MEM.kids = prof.flatMap((x) => (x.children || []).map((c) => ({ id: c.id, name: c.name, short: c.shortName || '', inst: (c.institutionProfile || {}).institutionName || '' })));
+  AULA_MEM.kids = prof.flatMap((x) => (x.children || []).map((c) => ({ id: c.id, pid: c.profileId, uid: c.userId, name: c.name, short: c.shortName || '', inst: (c.institutionProfile || {}).institutionName || '' })));
   AULA_MEM.me = prof.flatMap((x) => (x.institutionProfiles || []).map((i) => i.id));
+  AULA_MEM.insts = [...new Set(prof.flatMap((x) => (x.institutionProfiles || []).map((i) => i.institutionCode)).concat(prof.flatMap((x) => (x.children || []).map((c) => c.institutionCode))).filter(Boolean))];
   AULA_MEM.ready = true;
 }
 const aulaText = (h) => String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&aelig;/g, 'æ').replace(/&oslash;/g, 'ø').replace(/&aring;/g, 'å').replace(/&AElig;/g, 'Æ').replace(/&Oslash;/g, 'Ø').replace(/&Aring;/g, 'Å').replace(/\n{3,}/g, '\n\n').trim();
@@ -610,6 +611,46 @@ async function aula(req, env, ctx, path) {
   }
   if (path === '/aula/disconnect' && req.method === 'POST') { AULA_MEM.tok = null; AULA_MEM.ready = false; await env.DASH_KV.delete('aula_tok'); return json(env, { ok: true }); }
   if (!AULA_MEM.tok && !(await env.DASH_KV.get('aula_tok'))) return json(env, { connected: false });
+  // Hele tråden (beskeder i fuld længde)
+  if (path === '/aula/thread') {
+    try {
+      if (!AULA_MEM.ready) await aulaInit(env);
+      const id = String(new URL(req.url).searchParams.get('id') || '').replace(/\D/g, '');
+      const d = await aulaCall(env, 'messaging.getMessagesForThread&threadId=' + id + '&page=0');
+      const msgs = (d.messages || []).filter((m) => m.messageType === 'Message' || m.messageType === 'MessageEdited' || m.messageType === 'AutoReply').map((m) => ({ id: m.id, at: m.sendDateTime, from: ((m.sender || {}).fullName) || '', text: aulaText((m.text || {}).html || ''), files: (m.attachments || []).map((a) => (a.name || (a.file || {}).name || '')).filter(Boolean) }));
+      return json(env, { id: d.id, subject: d.subject || '', sensitive: !!d.sensitive, messages: msgs, more: !!d.moreMessagesExist });
+    } catch (e) { return json(env, { error: /\(10\//.test(e.message) ? 'Beskeden er følsom og kan kun læses i Aula med MitID' : e.message }, 502); }
+  }
+  // Markér som læst i Aula (samme kald som Aulas egen side)
+  if (path === '/aula/read' && req.method === 'POST') {
+    try {
+      if (!AULA_MEM.ready) await aulaInit(env);
+      const b = await req.json().catch(() => ({}));
+      await aulaCall(env, 'messaging.setLastReadMessage', { body: { threadId: +b.sub, messageId: +b.msg, commonInboxId: null, otpInboxId: null } });
+      ctx.waitUntil(caches.default.delete(new Request('https://cache.local/aula-data')));
+      return json(env, { ok: true });
+    } catch (e) { return json(env, { error: e.message }, 502); }
+  }
+  // Lektier og ugeplan fra Meebook (Aula-widget 0004) for en uge, fx 2026-W49 – gemmes 30 min
+  if (path === '/aula/homework') {
+    const week = String(new URL(req.url).searchParams.get('week') || '').replace(/[^\dW-]/g, '');
+    const ck = new Request('https://cache.local/aula-hw/' + week);
+    const hit = await caches.default.match(ck); if (hit && !new URL(req.url).searchParams.get('force')) return json(env, await hit.json());
+    try {
+      if (!AULA_MEM.ready) await aulaInit(env);
+      const tok = await aulaCall(env, 'aulaToken.getAulaToken&widgetId=0004');
+      const ctxd = await aulaCall(env, 'profiles.getProfileContext&portalrole=guardian');
+      const u = 'https://app.meebook.com/aulaapi/relatedweekplan/all?currentWeekNumber=' + week + '&userProfile=guardian&childFilter[]=' + AULA_MEM.kids.map((k) => k.uid).join('&childFilter[]=') + '&institutionFilter[]=' + AULA_MEM.insts.join('&institutionFilter[]=');
+      const r = await fetch(u, { headers: { authorization: 'Bearer ' + tok, accept: 'application/json', sessionuuid: (ctxd && ctxd.userId) || '', 'x-version': '1.0', origin: 'https://www.aula.dk', referer: 'https://www.aula.dk/' } });
+      const j = JSON.parse(await r.text());
+      if (!Array.isArray(j)) return json(env, { error: 'Meebook svarede ikke som forventet', persons: [] });
+      const persons = j.map((p) => { const first = String(p.name || '').split(' ')[0].toLowerCase(); const kid = AULA_MEM.kids.find((k) => String(k.short || k.name).split(' ')[0].toLowerCase() === first || String(k.name).split(' ')[0].toLowerCase() === first);
+        return { kid: kid ? kid.id : null, name: p.name || '', days: (p.weekPlan || []).map((d) => ({ date: d.date || '', tasks: (d.tasks || []).map((t) => ({ type: t.type || '', subject: t.pill && t.pill !== 'Ingen fag tilknyttet' ? t.pill : '', group: t.group || '', author: t.author || '', text: aulaText(t.content || t.title || '').slice(0, 2000) })) })) }; });
+      const out = { week, persons, at: Date.now() };
+      ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=1800' } })));
+      return json(env, out);
+    } catch (e) { return json(env, { error: e.message, persons: [] }, 502); }
+  }
   // 3) Data: børn, kalender, beskeder og opslag (gemmes 5 min i workerens cache)
   if (path === '/aula/data') {
     const ck = new Request('https://cache.local/aula-data');
@@ -623,8 +664,9 @@ async function aula(req, env, ctx, path) {
       const evs = []; for (let i = 0; i < 5; i++) { const a = new Date(from.getTime() + i * 14 * 86400000); const z = new Date(a.getTime() + 14 * 86400000);
         try { const d = await aulaCall(env, 'calendar.getEventsByProfileIdsAndResourceIds', { body: { instProfileIds: ids, resourceIds: [], start: day(a), end: day(z) } }); (d || []).forEach((e) => evs.push(e)); } catch (e) { errs.push('kalender: ' + e.message); break; } }
       const seen = new Set();
-      const events = evs.filter((e) => { if (seen.has(e.id)) return false; seen.add(e.id); return true; }).map((e) => ({ id: e.id, type: e.type || '', title: e.title || '', start: e.startDateTime, end: e.endDateTime, allDay: !!e.allDay, place: ((e.primaryResource || {}).name) || e.primaryResourceText || '', kids: (e.belongsToProfiles || []).filter((x) => kidIds.includes(x)), inst: e.institutionName || '', creator: e.creatorName || '', response: e.responseRequired ? (e.responseStatus || 'waiting') : '' }));
-      let threads = []; try { const t = await aulaCall(env, 'messaging.getThreads&sortOn=date&orderDirection=desc&page=0'); threads = ((t && t.threads) || []).slice(0, 20).map((x) => { const lm = x.latestMessage || {}; return { id: x.id, subject: x.subject || '', read: !!x.read, at: lm.sendDateTime || x.latestMessageDateTime || '', from: ((lm.sender || {}).fullName) || '', text: aulaText((lm.text || {}).html || lm.text || '').slice(0, 400), kids: (x.regardingChildren || []).map((c) => c.displayName || c.name || '').filter(Boolean) }; }); } catch (e) { errs.push('beskeder: ' + e.message); }
+      const events = evs.filter((e) => { if (seen.has(e.id)) return false; seen.add(e.id); return true; }).map((e) => ({ id: e.id, type: e.type || '', title: e.title || '', start: e.startDateTime, end: e.endDateTime, allDay: !!e.allDay, place: ((e.primaryResource || {}).name) || e.primaryResourceText || '', kids: (e.belongsToProfiles || []).filter((x) => kidIds.includes(x)), inst: e.institutionName || '', creator: e.creatorName || '', response: e.responseRequired ? (e.responseStatus || 'waiting') : '',
+        ...(e.type === 'lesson' && e.lesson ? { status: e.lesson.lessonStatus || '', teachers: (e.lesson.participants || []).map((p) => ({ n: p.teacherName || p.teacherInitials || '', i: p.teacherInitials || '', sub: p.participantRole === 'substituteTeacher' })) } : {}) }));
+      let threads = []; try { const t = await aulaCall(env, 'messaging.getThreads&sortOn=date&orderDirection=desc&page=0'); threads = ((t && t.threads) || []).slice(0, 20).map((x) => { const lm = x.latestMessage || {}; const kp = (x.regardingChildren || []).map((c) => c.profileId); return { id: x.id, sub: x.subscriptionId || x.id, subject: x.subject || '', read: !!x.read, kidIds: AULA_MEM.kids.filter((k) => kp.includes(k.pid)).map((k) => k.id), at: lm.sendDateTime || x.latestMessageDateTime || '', from: ((lm.sender || {}).fullName) || '', text: aulaText((lm.text || {}).html || lm.text || '').slice(0, 400), kids: (x.regardingChildren || []).map((c) => c.displayName || c.name || '').filter(Boolean) }; }); } catch (e) { errs.push('beskeder: ' + e.message); }
       let posts = []; try { const p = await aulaCall(env, 'posts.getAllPosts&parent=profile&index=0&limit=10&' + ids.map((i) => 'institutionProfileIds[]=' + i).join('&')); posts = ((p && p.posts) || []).map((x) => ({ id: x.id, title: x.title || '', at: x.publishAt || x.timestamp || '', from: ((x.ownerProfile || {}).fullName) || '', text: aulaText((x.content || {}).html || '').slice(0, 600), important: !!x.isImportant })); } catch (e) { errs.push('opslag: ' + e.message); }
       const out = { connected: true, kids: AULA_MEM.kids, events, threads, posts, errors: errs, at: Date.now() };
       ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=300' } })));

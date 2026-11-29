@@ -35,3 +35,24 @@ export async function load(force = false) {
 const SEEN = 'easyhome.aulaSeen';
 export const seenAt = () => { try { return +localStorage.getItem(SEEN) || 0; } catch (e) { return 0; } };
 export const markSeen = () => { try { localStorage.setItem(SEEN, String(Date.now())); } catch (e) { /* ignorer */ } };
+
+// Hele tråden og "markér som læst" i Aula
+export const threads = {}; // id → { msgs, err, busy }
+export async function openThread(t) {
+  const st = threads[t.id] = threads[t.id] || {}; if (st.busy) return st; st.busy = true; st.err = '';
+  try {
+    const j = await call('thread?id=' + t.id); st.msgs = (j.messages || []).map(conv); st.subject = j.subject;
+    const last = st.msgs[0]; // nyeste først
+    if (!t.read && last) { await call('read', { sub: t.sub, msg: last.id }).catch(() => {}); t.read = true; }
+  } catch (e) { st.err = e.message; } finally { st.busy = false; }
+  return st;
+}
+// Lektier og ugeplan (Meebook) pr. uge, fx "2026-W49"
+export const homework = {};
+export async function loadHomework(week, force = false) {
+  const h = homework[week]; if (h && (h.busy || (!force && Date.now() - h.at < 30 * 60000))) return false;
+  homework[week] = { ...(h || {}), busy: true, at: Date.now() };
+  try { const j = await call('homework?week=' + week + (force ? '&force=1' : '')); homework[week] = { persons: j.persons || [], err: j.error || '', at: Date.now() }; }
+  catch (e) { homework[week] = { persons: (h && h.persons) || [], err: e.message, at: Date.now() }; }
+  return true;
+}
