@@ -1,5 +1,5 @@
 {
-  "version": "1.111.0",
+  "version": "1.111.1",
   "files": [
     "index.html",
     "app.js",
@@ -33,6 +33,16 @@
     "holdsport.js"
   ],
   "notes": [
+    {
+      "version": "1.111.1",
+      "date": "29. november 2026",
+      "title": "Ny Holdsport-side",
+      "items": [
+        "Den næste aktivitet står stort med nedtælling, mødetid, sted og tilmeldinger",
+        "Resten står i en kompakt liste pr. dag, hvor man kan melde til (✓) og fra (✕) med ét tryk",
+        "\"Mangler svar\" viser, hvad der endnu ikke er besvaret"
+      ]
+    },
     {
       "version": "1.111.0",
       "date": "29. november 2026",
