@@ -1,5 +1,5 @@
 {
-  "version": "1.108.0",
+  "version": "1.109.0",
   "files": [
     "index.html",
     "app.js",
@@ -32,6 +32,15 @@
     "qrcode.js"
   ],
   "notes": [
+    {
+      "version": "1.109.0",
+      "date": "29. november 2026",
+      "title": "Vælg afspiller på Sonos-kortet",
+      "items": [
+        "Under ✎ Tilpas forside kan hver bruger vælge, hvilken Sonos-afspiller kortet viser",
+        "Når du vælger dig selv øverst, skifter skærmen til din afspiller"
+      ]
+    },
     {
       "version": "1.108.0",
       "date": "29. november 2026",

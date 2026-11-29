@@ -191,6 +191,7 @@ export const toggleGroupPlay = (id) => { const g = state.groups.find((x) => x.id
 export const currentGroup = () => groupOfPlayer(anchor());
 function curGid() { const g = currentGroup(); return g ? g.id : null; }
 // "Styr" en gruppe: husk et af dens rum (det, musikken styres fra)
+export const anchorTo = (pid) => setAnchor(pid); // vis den gruppe, en bestemt afspiller er i
 export function controlGroup(id) { const g = state.groups.find((x) => x.id === id); if (g) setAnchor(g.coordinatorId || (g.playerIds || [])[0]); }
 // Efter en ændring af grupperne: hent dem igen, til Sonos har gjort ændringen færdig
 async function settle(check = () => true) {
