@@ -3019,7 +3019,9 @@ details.fam-act summary::-webkit-details-marker{display:none}
 /* Musik-fanen fylder højden: favoritkortet tager resten, og kun listen ruller – sidste række kan altid ses */
 @media (min-width:901px){
   .set-body:has(.favorder){display:flex;flex-direction:column;overflow:hidden}
-  .set-body:has(.favorder)>.form{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr)}
-  .set-body:has(.favorder) .card.wide:has(.favorder){min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .set-body:has(.favorder)>.form{flex:1;min-height:0;display:flex;flex-direction:column}
+  .set-body:has(.favorder)>.form>.card{flex:none}
+  .set-body:has(.favorder)>.form>.card:not(.wide){align-self:flex-start;min-width:50%}
+  .set-body:has(.favorder) .card.wide:has(.favorder){flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
   .set-body .favorder{flex:1;min-height:0;max-height:none;padding-bottom:6px}
 }

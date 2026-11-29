@@ -1,5 +1,5 @@
 {
-  "version": "1.122.2",
+  "version": "1.122.3",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,14 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.122.3",
+      "date": "29. november 2026",
+      "title": "Sonos-favoritter kan rulles igen",
+      "items": [
+        "Favoritlisten under Indstillinger → Musik kan rulles igen – også på iPad"
+      ]
+    },
     {
       "version": "1.122.2",
       "date": "29. november 2026",
