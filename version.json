@@ -1,5 +1,5 @@
 {
-  "version": "1.125.0",
+  "version": "1.125.1",
   "files": [
     "index.html",
     "app.js",
@@ -37,7 +37,7 @@
   ],
   "notes": [
     {
-      "version": "1.125.0",
+      "version": "1.125.1",
       "date": "29. november 2026",
       "title": "Elprisen over tid",
       "items": [

@@ -997,6 +997,27 @@ async function eloMeter(env) {
 }
 async function el(req, env, path, ctx) {
   const q = new URL(req.url).searchParams;
+  // Elprisens udvikling: gennemsnitlig spotpris pr. dag (kr/kWh uden moms). To dele, så hvert kald holder sig inden for workerens tidsgrænse:
+  // part=old: Elspotprices (timepriser, 3 år tilbage til 30/9-2025 – ændrer sig aldrig, gemmes 30 dage); part=new: DayAheadPrices (kvarterpriser fra 1/10-2025, gemmes 6 timer)
+  if (path === '/el/history') {
+    const area = q.get('area') === 'DK2' ? 'DK2' : 'DK1'; const part = q.get('part') === 'old' ? 'old' : 'new';
+    const ck = new Request('https://cache.local/el-history/' + area + '/' + part);
+    const hit = await caches.default.match(ck); if (hit) return json(env, await hit.json());
+    const f = encodeURIComponent(JSON.stringify({ PriceArea: [area] }));
+    const from = new Date(Date.now() - 3 * 366 * 86400000).toISOString().slice(0, 10);
+    const u = part === 'old' ? `https://api.energidataservice.dk/dataset/Elspotprices?start=${from}&end=2025-10-01&filter=${f}&columns=HourDK,SpotPriceDKK&limit=0`
+      : `https://api.energidataservice.dk/dataset/DayAheadPrices?start=2025-10-01&end=now%2BP2D&filter=${f}&columns=TimeDK,DayAheadPriceDKK&limit=0`;
+    try {
+      const r = await fetch(u, { signal: AbortSignal.timeout(25000) });
+      if (!r.ok) return json(env, { error: r.status === 429 ? 'Energi Data Service har travlt – prøver igen senere' : 'Energi Data Service svarede ' + r.status, days: [] }, 502);
+      const recs = (await r.json()).records || []; const tk = part === 'old' ? 'HourDK' : 'TimeDK'; const vk = part === 'old' ? 'SpotPriceDKK' : 'DayAheadPriceDKK';
+      const sums = {}; for (const x of recs) { const v = x[vk]; if (typeof v !== 'number') continue; const d = x[tk].slice(0, 10); const o = sums[d] || (sums[d] = [0, 0, Infinity, -Infinity]); o[0] += v; o[1]++; if (v < o[2]) o[2] = v; if (v > o[3]) o[3] = v; }
+      const days = Object.keys(sums).sort().map((d) => { const o = sums[d]; return { d, v: Math.round(o[0] / o[1]) / 1000, lo: Math.round(o[2]) / 1000, hi: Math.round(o[3]) / 1000 }; });
+      const out = { area, part, days, at: Date.now() };
+      ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=' + (part === 'old' ? 30 * 86400 : 21600) } })));
+      return json(env, out);
+    } catch (e) { return json(env, { error: e.message, days: [] }, 502); }
+  }
   if (path === '/el/prices') {
     // Energi Data Service tillader kun 1 kald pr. minut pr. IP pr. datasæt. Derfor henter workeren priserne
     // højst hver 20. minut, gemmer dem (40 dage) og deler dem med alle skærme.

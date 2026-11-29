@@ -235,28 +235,24 @@ export function avgPrice() {
 export function dayCost(t) { const d = days(40).find((x) => +x.t === +day0(t)); return d && d.cost !== null ? { kr: d.cost, est: false } : null; }
 export const hourCost = (u) => { const p = priceAtHour(u.t); return p === null ? null : p * u.kwh; };
 
-// Elprisens udvikling: gennemsnitlig spotpris pr. dag op til 3 år tilbage (Energi Data Service, hentes direkte af skærmen).
-// Elspotprices har timepriser til 30/9-2025, DayAheadPrices kvarterpriser derefter. Dagsgennemsnittene gemmes på skærmen og hentes højst hver 12. time.
+// Elprisens udvikling: gennemsnitlig spotpris pr. dag op til 3 år tilbage (Energi Data Service via workeren).
+// Gamle år (til 30/9-2025) ændrer sig aldrig og hentes kun én gang; de nyeste hentes højst hver 6. time. Dagsgennemsnittene gemmes på skærmen.
 export const hist = { days: null, err: '', busy: false };
-const HKEY = (ar) => 'easyhome.elhist.' + ar;
+const HKEY = (ar) => 'easyhome.elhist2.' + ar;
 export async function loadPriceHistory(force = false) {
   const ar = area(); if (hist.busy) return false;
   let saved = null; try { saved = JSON.parse(localStorage.getItem(HKEY(ar)) || 'null'); } catch (e) { /* ignorer */ }
-  if (saved && !hist.days) hist.days = saved.days;
-  if (saved && !force && Date.now() - saved.at < 12 * 3600000) return false;
-  hist.busy = true;
+  saved = saved || { old: [], oldAt: 0, neu: [], neuAt: 0 };
+  const merge = () => { hist.days = saved.old.concat(saved.neu).sort((a, b) => (a.d < b.d ? -1 : 1)); };
+  if (!hist.days && (saved.old.length || saved.neu.length)) merge();
+  const needOld = !saved.old.length && Date.now() - saved.oldAt > 10 * 60000; const needNew = force || Date.now() - saved.neuAt > 6 * 3600000;
+  if (!needOld && !needNew) return false;
+  hist.busy = true; let err = '';
   try {
-    const sums = new Map(); const add = (t, v) => { if (typeof v !== 'number') return; const d = String(t).slice(0, 10); const o = sums.get(d) || { s: 0, n: 0, lo: Infinity, hi: -Infinity }; o.s += v; o.n++; o.lo = Math.min(o.lo, v); o.hi = Math.max(o.hi, v); sums.set(d, o); };
-    const f = encodeURIComponent(JSON.stringify({ PriceArea: [ar] }));
-    const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(r.status === 429 ? 'Energi Data Service har travlt – prøver igen senere' : 'Energi Data Service svarede ' + r.status); return (await r.json()).records || []; };
-    // Gamle år ændrer sig aldrig: hentes kun første gang
-    const oldDays = (saved && saved.days || []).filter((d) => d.d < '2025-10-01');
-    if (oldDays.length) oldDays.forEach((d) => sums.set(d.d, { s: d.v * 1000, n: 1, lo: d.lo * 1000, hi: d.hi * 1000 }));
-    else { const from = new Date(Date.now() - 3 * 366 * 86400000).toISOString().slice(0, 10); (await get(`https://api.energidataservice.dk/dataset/Elspotprices?start=${from}&end=2025-10-01&filter=${f}&columns=HourDK,SpotPriceDKK&limit=0`)).forEach((r) => add(r.HourDK, r.SpotPriceDKK)); }
-    (await get(`https://api.energidataservice.dk/dataset/DayAheadPrices?start=2025-10-01&end=now%2BP2D&filter=${f}&columns=TimeDK,DayAheadPriceDKK&limit=0`)).forEach((r) => add(r.TimeDK, r.DayAheadPriceDKK));
-    const days = [...sums].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([d, o]) => ({ d, v: Math.round(o.s / o.n) / 1000, lo: Math.round(o.lo) / 1000, hi: Math.round(o.hi) / 1000 }));
-    hist.days = days; hist.err = '';
-    try { localStorage.setItem(HKEY(ar), JSON.stringify({ at: Date.now(), days })); } catch (e) { /* fuld */ }
-  } catch (e) { hist.err = e.message; if (!hist.days) hist.days = []; } finally { hist.busy = false; }
+    if (needNew) { try { const j = await (await workerFetch(`/el/history?area=${ar}&part=new`)).json(); if (j.days && j.days.length) saved.neu = j.days; err = j.error || ''; } catch (e) { err = e.message; } saved.neuAt = Date.now(); }
+    if (needOld) { try { const j = await (await workerFetch(`/el/history?area=${ar}&part=old`)).json(); if (j.days && j.days.length) saved.old = j.days; else err = err || j.error || ''; } catch (e) { err = err || e.message; } saved.oldAt = Date.now(); }
+    try { localStorage.setItem(HKEY(ar), JSON.stringify(saved)); } catch (e) { /* fuld */ }
+    merge(); hist.err = err;
+  } finally { hist.busy = false; }
   return true;
 }
