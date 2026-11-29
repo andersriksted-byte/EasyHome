@@ -2182,7 +2182,7 @@ function pageTraening() {
   const D2 = TS.state.days[TS.dayKey(date, center, free)];
   const evs = D2 ? D2.events.filter((x) => !x.end || x.end > new Date()).sort((a, b) => a.start - b.start) : null;
   // Del dagen i morgen / formiddag / eftermiddag / aften
-  const parts0 = [['Morgen', 0, 9], ['Formiddag', 9, 12], ['Eftermiddag', 12, 17], ['Aften', 17, 24]];
+  const parts0 = [['Morgen', 0, 12], ['Middag', 12, 17], ['Aften', 17, 24]];
   const part = ui.tsPart || ''; const parts = part ? parts0.filter((p) => p[0] === part) : parts0;
   const body = evs === null ? '<div class="empty">Henter holdplanen …</div>' : !evs.length ? '<div class="empty">Ingen hold denne dag.</div>'
     : !parts.some(([, a, b]) => evs.some((x) => x.start.getHours() >= a && x.start.getHours() < b)) ? `<div class="empty">Ingen hold ${part ? part.toLowerCase() : ''} denne dag.</div>` : parts.map(([lbl, a, b]) => { const xs = evs.filter((x) => x.start.getHours() >= a && x.start.getHours() < b); return xs.length ? `<div class="ts-part"><div class="hs-dh">${lbl}</div>${xs.map(tsRow).join('')}</div>` : ''; }).join('');
@@ -2198,7 +2198,7 @@ function pageTraening() {
     <section class="card ts-right">
       <div class="ts-rh"><b>${esc(cap(DAYS_LONG[dt.getDay()]))} ${dt.getDate()}. ${esc(MONTHS[dt.getMonth()])}</b>
         <div class="tr-chips">${centers.length > 1 ? [{ value: '', label: 'Alle centre' }].concat(centers).map((c) => `<button class="chip${String(center) === String(c.value ?? '') ? ' accent' : ''}" data-act="tsCenter" data-v="${esc(c.value ?? '')}">${esc(c.label)}</button>`).join('') : ''}<button class="chip${free ? ' accent' : ''}" data-act="tsFree">Kun ledige</button></div></div>
-      <div class="seg ts-parts">${[['', 'Hele dagen'], ['Morgen', 'Morgen <small>før 9</small>'], ['Formiddag', 'Formiddag <small>9–12</small>'], ['Eftermiddag', 'Eftermiddag <small>12–17</small>'], ['Aften', 'Aften <small>efter 17</small>']].map(([v, l]) => `<button class="${part === v ? 'on' : ''}" data-act="tsPart" data-v="${v}">${l}</button>`).join('')}</div>
+      <div class="seg ts-parts">${[['', 'Hele dagen'], ['Morgen', 'Morgen <small>før 12</small>'], ['Middag', 'Middag <small>12–17</small>'], ['Aften', 'Aften <small>efter 17</small>']].map(([v, l]) => `<button class="${part === v ? 'on' : ''}" data-act="tsPart" data-v="${v}">${l}</button>`).join('')}</div>
       <div class="ts-list">${body}${D2 && D2.err ? `<div class="small err">${esc(D2.err)}</div>` : ''}${ui.tsMsg ? `<div class="small ${ui.tsMsg.err ? 'err' : 'muted'}">${esc(ui.tsMsg.text)}</div>` : ''}</div>
     </section>
   </div>`;
