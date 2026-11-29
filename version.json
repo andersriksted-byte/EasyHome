@@ -1,5 +1,5 @@
 {
-  "version": "1.129.0",
+  "version": "1.129.1",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,14 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.129.1",
+      "date": "30. november 2026",
+      "title": "Fravær uden at scrolle",
+      "items": [
+        "Fraværssiden er gjort kompakt, og \"Send fravær til skolen\" står fast nederst – altid synlig"
+      ]
+    },
     {
       "version": "1.129.0",
       "date": "30. november 2026",

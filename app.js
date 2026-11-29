@@ -3403,7 +3403,7 @@ function aulaAbsence(kid, kids) {
   const kc = color(AU.mu.kids.find((m) => m.guid === A.sel[0]));
   // 1 · Hvem og hvorfor
   const who = `<div class="ab-step"><span class="ab-n">1</span><div class="ab-kids">${shown.map((m) => `<button class="ab-kid${A.sel.includes(m.guid) ? ' on' : ''}" style="--c:${esc(color(m))}" data-act="absKid" data-v="${m.guid}"><span>${esc(m.name.slice(0, 1))}</span><b>${esc(m.name)}</b><small>${esc(m.klasse)}</small></button>`).join('')}</div>
-    <div class="ab-why two">${ABS_WHY.map(([v, ic, l, sub]) => `<button class="ab-w${A.why === v ? ' on' : ''}" data-act="absWhy" data-v="${v}"><i>${ic}</i><b>${l}</b><small>${sub}</small></button>`).join('')}</div></div>`;
+    <div class="ab-why two">${ABS_WHY.map(([v, ic, l, sub]) => `<button class="ab-w${A.why === v ? ' on' : ''}" data-act="absWhy" data-v="${v}"><i>${ic}</i><span><b>${l}</b><small>${sub}</small></span></button>`).join('')}</div></div>`;
   // 2 · Hvornår: dagstribe og timerne den dag
   const strip = absDays().map((iso) => { const d = new Date(iso + 'T12:00'); const inR = A.to ? iso >= A.from && iso <= A.to : iso === A.from; const n = absLessons(one, iso).length;
     const has = AU.mu.groups.some((g) => g.day === iso && A.sel.includes(g.kid));
@@ -3419,8 +3419,8 @@ function aulaAbsence(kid, kids) {
   // 3 · Note og send
   const names = AU.mu.kids.filter((m) => A.sel.includes(m.guid)).map((m) => m.name).join(' og ');
   const what = !single ? `${absDate(A.from)} – ${absDate(A.to)}` : span.length ? `${absDate(A.from)} kl. ${hm(span[0].start)}–${hm(span[span.length - 1].end || span[span.length - 1].start, true)}` : `${absDate(A.from)} · hele dagen`;
-  const send = `<div class="ab-step"><span class="ab-n">3</span><div class="ab-sum"><i>${ABS_WHY.find((w) => w[0] === A.why)[1]}</i><div><b>${esc(names)}</b><small>${esc(cap(what))}</small></div></div>
-    <textarea class="ab-note" data-abs="note" rows="2" placeholder="Note til skolen (valgfri)">${esc(A.note || '')}</textarea>
+  const send = `<div class="ab-foot"><div class="ab-sum"><i>${ABS_WHY.find((w) => w[0] === A.why)[1]}</i><div><b>${esc(names)}</b><small>${esc(cap(what))}</small></div></div>
+    <input class="ab-note" data-abs="note" value="${esc(A.note || '')}" placeholder="Note til skolen (valgfri)" aria-label="Note til skolen">
     <div class="ab-send">${A.sent ? `<span class="ab-ok">✓ ${esc(A.sent)}</span>` : ''}${A.err ? `<span class="small err">${esc(A.err)}</span>` : ''}
     <button class="btn big ${A.confirm ? 'danger' : 'primary'}" data-act="absSend" ${A.busy || (A.mode === 'lessons' && !span.length) ? 'disabled' : ''}>${A.busy ? 'Sender …' : A.confirm ? 'Tryk igen for at sende' : '🏫 Send fravær til skolen'}</button></div></div>`;
   // Registreret fravær fra skolen
@@ -3437,7 +3437,7 @@ function aulaAbsence(kid, kids) {
   const list = `<section class="card au-col"><div class="ao-h"><i style="--c:#64748B">🗂️</i><b>Fravær i skoleåret${kid ? ' · ' + esc(auFirst(kid)) : ''}</b></div>
     <div class="ab-stats"><span><i>🤒</i><b>${days(1)}</b><small>dage syg</small></span><span><i>🏖️</i><b>${days(3)}</b><small>dage fri</small></span><span><i>⚠️</i><b>${days(2)}</b><small>ulovligt</small></span></div>
     <div class="au-list ab-logs">${gs.slice(0, 60).map(card).join('') || '<div class="empty">Intet fravær registreret</div>'}</div></section>`;
-  return `<div class="au-two ab-two"><section class="card au-col ab-form" style="--kc:${esc(kc)}"><div class="ao-h"><i style="--c:#F59E0B">🏫</i><b>Meld fravær</b></div>${who}${when}${send}</section>${list}</div>`;
+  return `<div class="au-two ab-two"><section class="card au-col ab-form" style="--kc:${esc(kc)}"><div class="ao-h"><i style="--c:#F59E0B">🏫</i><b>Meld fravær</b></div><div class="ab-body">${who}${when}</div>${send}</section>${list}</div>`;
 }
 /* ---------- Aula: Overblik (forside) – beskeder, dagens skema og lektier i tre vinduer ---------- */
 function aulaOverview(kid, kids, forKid) {
