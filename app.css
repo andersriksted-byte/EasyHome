@@ -2556,3 +2556,4 @@ body.navpinned .nav.open{box-shadow:none}
   .rdbox{width:100%;height:100%}
   .reader{padding:0}
 }
+@media (max-width:640px){.editpanel .wopt{display:none}}

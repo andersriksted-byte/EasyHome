@@ -1,5 +1,5 @@
 {
-  "version": "1.109.1",
+  "version": "1.110.0",
   "files": [
     "index.html",
     "app.js",
@@ -32,6 +32,15 @@
     "qrcode.js"
   ],
   "notes": [
+    {
+      "version": "1.110.0",
+      "date": "29. november 2026",
+      "title": "Egne kortstørrelser på telefonen",
+      "items": [
+        "På telefonen kan kortene nu have deres egen størrelse: 1×1, 2×1, 1×2, 2×2 eller 2×3",
+        "Størrelsen vælges under ✎ og ændrer ikke vægskærmens forside"
+      ]
+    },
     {
       "version": "1.109.1",
       "date": "29. november 2026",
