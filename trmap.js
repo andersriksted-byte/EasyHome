@@ -60,7 +60,15 @@ export async function sync(el, { home, dest, route, items, flow, dark, radius })
   // Ruten tegnes langs vejene (kant + farve, så den kan ses oven på trafikfarverne); uden rute en stiplet linje
   if (dest && route && route.length > 1) { L.polyline(route, { color: '#fff', weight: 9, opacity: 0.9 }).addTo(M.layer); L.polyline(route, { color: '#6E56CF', weight: 5, opacity: 0.95 }).addTo(M.layer); }
   else if (dest) L.polyline([[home.lat, home.lon], [dest.lat, dest.lon]], { color: '#6E56CF', weight: 4, opacity: 0.55, dashArray: '8 8' }).addTo(M.layer);
+  // Vejrmeldinger med et område (fx en kommune med glatte veje) farvelægges i stedet for et ikon
+  const WXC = { glat: '#38BDF8', sne: '#93C5FD', vind: '#A78BFA', taage: '#94A3B8', regn: '#60A5FA', vand: '#2563EB' };
+  items.filter((x) => x.kind === 'vejr' && x.geo).forEach((x) => {
+    const c = WXC[x.wx] || WXC.glat; const line = /LineString/.test(x.geo.type);
+    L.geoJSON(x.geo, { style: line ? { color: c, weight: 7, opacity: 0.85 } : { color: c, weight: 1.5, opacity: 0.9, fillColor: c, fillOpacity: 0.28 } })
+      .bindPopup(`<b>${esc(x.title)}</b><br>${esc((x.text || '').slice(0, 220))}`, { maxWidth: 280 }).addTo(M.layer);
+  });
   items.forEach((x) => {
+    if (x.kind === 'vejr' && x.geo) return;
     const K = KINDS[x.kind] || KINDS.haendelse;
     const icon = L.divIcon({ className: 'tr-pin', html: `<span style="--kc:${K.c}">${K.icon}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] });
     L.marker([x.lat, x.lon], { icon, zIndexOffset: x.kind === 'vejarbejde' ? 0 : 500 }).bindPopup(`<b>${esc(K.label)}</b><br>${esc(x.title)}`, { maxWidth: 260 }).addTo(M.layer);

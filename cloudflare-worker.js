@@ -271,11 +271,15 @@ function tKind(layer, type, text) {
 }
 // Vejdirektoratets meldinger (fælles for hele landet, gemmes 2 min)
 async function trafikVD(ctx) {
-  const ck = new Request('https://cache.easyhome/trafik/vd4');
+  const ck = new Request('https://cache.easyhome/trafik/vd5');
   const hit = await caches.default.match(ck);
   if (hit) return hit.json();
   const get = async (f) => { try { const r = await fetch(TRAFIK_SRC + f + '?t=' + Math.floor(Date.now() / 60000), { signal: AbortSignal.timeout(10000) }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
-  const [ev, ann, ice, slip, winter, wind] = await Promise.all([get('big-screen-events.json'), get('critical-announcements.json'), get('current-ice-snow.point.json'), get('current-slippery-road.point.json'), get('current-winter-road.point.json'), get('current-strong-wind-traffic-announcements.point.json')]);
+  const [ev, ann, ice, slip, winter, wind, iceA, slipA, winterA, windA, windL] = await Promise.all(['big-screen-events.json', 'critical-announcements.json', 'current-ice-snow.point.json', 'current-slippery-road.point.json', 'current-winter-road.point.json', 'current-strong-wind-traffic-announcements.point.json',
+    'current-ice-snow.area.json', 'current-slippery-road.area.json', 'current-winter-road.area.json', 'current-strong-wind-traffic-announcements.area.json', 'current-strong-wind-traffic-announcements.line.json'].map(get));
+  // Områder/strækninger for vejrmeldinger (samme featureId som punktet) – koordinater afrundes, så svaret er lille
+  const rnd = (c) => (Array.isArray(c[0]) ? c.map(rnd) : [Math.round(c[0] * 1e4) / 1e4, Math.round(c[1] * 1e4) / 1e4]);
+  const shapes = new Map(); [iceA, slipA, winterA, windA, windL].forEach((fc) => ((fc && fc.features) || []).forEach((f) => { const id = String((f.properties || {}).featureId || ''); if (id && f.geometry && !shapes.has(id)) shapes.set(id, { type: f.geometry.type, coordinates: rnd(f.geometry.coordinates) }); }));
   if (!ev && !ann) return null;
   const items = [];
   const add = (f, layer) => {
@@ -295,7 +299,7 @@ async function trafikVD(ctx) {
     const kind = wx ? 'vejr' : tKind(layer, p.TrafficMan2_Type || p.category || '', title + ' ' + text);
     // Kun det, der betyder noget for turen: uheld, kø, spærringer, vejarbejde og vejrforhold (glat føre, sne, vind)
     if (kind === 'haendelse' || (kind === 'vejr' && !wx)) return;
-    items.push({ id: 'vd' + String(p.featureId || p.id || items.length), src: 'vd', kind, wx: wx ? layer.slice(3) : '', title, text: text.slice(0, 600),
+    items.push({ id: 'vd' + String(p.featureId || p.id || items.length), src: 'vd', kind, wx: wx ? layer.slice(3) : '', geo: wx ? shapes.get(String(p.featureId || '')) || null : null, title, text: text.slice(0, 600),
       lon: +c[0], lat: +c[1], from: tTime(p.beginPeriod) || p.validFrom || '', to: tTime(p.endPeriod) || '', kommune: p.kommune || '', future: String(p.future) === 'true' });
   };
   (Array.isArray(ev) ? ev : ev && ev.features ? [ev] : []).forEach((fc) => (fc.features || []).forEach((f) => add(f, fc.layerName || '')));

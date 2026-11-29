@@ -1,5 +1,5 @@
 {
-  "version": "1.123.1",
+  "version": "1.123.2",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,16 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.123.2",
+      "date": "29. november 2026",
+      "title": "Trafikkort: farvede områder for glatte veje",
+      "items": [
+        "Glatte veje, sne og is vises nu som farvede områder på trafikkortet i stedet for snefnug",
+        "Sidevind og kraftig vind vises som farvede strækninger",
+        "Tryk på et område for at læse meldingen"
+      ]
+    },
     {
       "version": "1.123.1",
       "date": "29. november 2026",
