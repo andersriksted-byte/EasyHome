@@ -1,5 +1,5 @@
 {
-  "version": "1.121.4",
+  "version": "1.121.5",
   "files": [
     "index.html",
     "app.js",
@@ -35,6 +35,14 @@
     "aula.js"
   ],
   "notes": [
+    {
+      "version": "1.121.5",
+      "date": "29. november 2026",
+      "title": "Familie-indstillinger i rækker",
+      "items": [
+        "Under Indstillinger → Familie står Familien og Familie-login nu under hinanden i fuld bredde"
+      ]
+    },
     {
       "version": "1.121.4",
       "date": "29. november 2026",

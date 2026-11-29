@@ -2971,7 +2971,7 @@ function pageIndstillinger() {
       <details class="howto"><summary>Om mellemstillinger</summary><p class="note">Halvt, 25 % osv. virker kun med Somfy io-motorer. Ældre RTS-motorer kan kun køre helt op, helt ned eller til deres my-stilling.</p></details>
     </section>`; },
     familie: () => `
-    <section class="card"><b>Familien</b>
+    <section class="card wide"><b>Familien</b>
       <label class="f">Familienavn (bruges ved login)<input type="text" data-set="family.name" value="${esc(s.family.name)}" placeholder="Fx Familien Riksted"></label>
       <div class="memrows">${s.family.members.map((m, i) => `<div class="memrow"><span class="avatar" style="--c:${esc(m.color)}" aria-hidden="true">${esc(initials(m.name))}</span>
         <input type="text" data-mem="${i}" data-field="name" value="${esc(m.name)}" placeholder="Navn" aria-label="Navn">
@@ -2979,7 +2979,7 @@ function pageIndstillinger() {
         <button class="btn" data-act="memRm" data-i="${i}" aria-label="Fjern ${esc(m.name)}">Fjern</button></div>`).join('')}</div>
       <div><button class="btn primary" data-act="memAdd">+ Tilføj familiemedlem</button></div>
     </section>
-    <section class="card"><b>Familie-login</b>
+    <section class="card wide"><b>Familie-login</b>
       <div class="form"><label class="f">Ny familiekode<input type="password" id="famCode" autocomplete="new-password"></label>
       <label class="f">Gentag koden<input type="password" id="famCode2" autocomplete="new-password"></label></div>
       <div class="row"><button class="btn primary" data-act="famCodeSave">Gem familiekode</button><button class="btn line" data-act="pairShow">📱 Forbind ny skærm</button>${ui.famMsg ? `<span class="small ${ui.famMsg.err ? 'err' : 'muted'}">${esc(ui.famMsg.text)}</span>` : ''}</div>
