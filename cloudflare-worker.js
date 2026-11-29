@@ -649,6 +649,16 @@ async function aula(req, env, ctx, path) {
       return json(env, { ok: true });
     } catch (e) { return json(env, { error: e.message }, 502); }
   }
+  // Slet en tråd i Aula (samme kald som Aulas egen side)
+  if (path === '/aula/delete' && req.method === 'POST') {
+    try {
+      if (!AULA_MEM.ready) await aulaInit(env);
+      const b = await req.json().catch(() => ({}));
+      await aulaCall(env, 'messaging.deleteThreads', { body: { threadIds: [+b.id], subscriptionIds: [] } });
+      ctx.waitUntil(caches.default.delete(new Request('https://cache.local/aula-data')));
+      return json(env, { ok: true });
+    } catch (e) { return json(env, { error: e.message }, 502); }
+  }
   // Markér som læst eller ulæst (samme kald som Aulas egen side)
   if (path === '/aula/status' && req.method === 'POST') {
     try {

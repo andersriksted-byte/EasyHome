@@ -1,5 +1,5 @@
 {
-  "version": "1.127.0",
+  "version": "1.128.0",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,16 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.128.0",
+      "date": "29. november 2026",
+      "title": "Fravær i skemaet og slet beskeder",
+      "items": [
+        "Fravær er bygget om: vælg barn og årsag, tryk på dagen – og på de timer i skemaet, barnet ikke er med til",
+        "Genveje til \"Går tidligt\" og \"Kommer senere\" – beskeden skriver sig selv, og lærerne for timerne kommer med som modtagere",
+        "Aula-beskeder kan slettes med 🗑 Slet øverst i beskeden"
+      ]
+    },
     {
       "version": "1.127.0",
       "date": "29. november 2026",

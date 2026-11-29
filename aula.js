@@ -61,3 +61,6 @@ export async function loadHomework(week, force = false) {
 export async function setRead(t, read) { const was = t.read; t.read = read; try { await call('status', { sub: t.sub, read }); return true; } catch (e) { t.read = was; throw e; } }
 // Meld fravær (ny Aula-besked til lærerne)
 export async function sendAbsence(recipients, subject, text) { await call('absence', { recipients, subject, text }); state.at = 0; }
+
+// Slet en tråd i Aula
+export async function deleteThread(t) { await call('delete', { id: t.id }); state.threads = state.threads.filter((x) => x.id !== t.id); delete threads[t.id]; }

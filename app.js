@@ -3325,43 +3325,73 @@ function aulaSettings() {
     ${ui.auMsg ? `<div class="small ${ui.auMsg.err ? 'err' : 'muted'}">${esc(ui.auMsg.text)}</div>` : ''}</section>`;
 }
 const auWhen = (d) => { if (!d) return ''; const k = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000); return k === 0 ? 'I dag ' + hhmm(d) : k === 1 ? 'I går ' + hhmm(d) : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
-/* ---------- Aula: fravær – meld fravær som en Aula-besked til lærerne, og se tidligere fravær ---------- */
-const ABS_WHY = [['syg', '🤒 Syg'], ['fri', '🏖️ Fri'], ['laege', '🩺 Læge/tandlæge'], ['andet', '✏️ Andet']];
+/* ---------- Aula: fravær – vælg dag(e) eller timer i skemaet; beskeden sendes som Aula-besked til lærerne ---------- */
+const ABS_WHY = [['syg', '🤒', 'Syg'], ['laege', '🩺', 'Læge / tandlæge'], ['fri', '🏖️', 'Fri'], ['andet', '✏️', 'Andet']];
+const absLessons = (k, iso) => AU.state.events.filter((x) => x.type === 'lesson' && x.start && isoDay(x.start) === iso && (x.kids || []).includes(k.id)).sort((a, b) => a.start - b.start);
 function absTeachers(k) {
-  const m = new Map(); AU.state.events.filter((x) => x.type === 'lesson' && (x.kids || []).includes(k.id)).forEach((x) => (x.teachers || []).forEach((t) => { if (!t.id || t.sub) return; const o = m.get(t.id) || { id: t.id, n: t.n, subj: new Map(), c: 0 }; o.c++; o.subj.set(x.title, (o.subj.get(x.title) || 0) + 1); m.set(t.id, o); }));
-  return [...m.values()].sort((a, b) => b.c - a.c).map((o) => ({ id: o.id, n: o.n, c: o.c, subj: [...o.subj].sort((a, b) => b[1] - a[1]).slice(0, 2).map((x) => x[0]).join(', ') }));
+  const m = new Map(); AU.state.events.filter((x) => x.type === 'lesson' && (x.kids || []).includes(k.id)).forEach((x) => (x.teachers || []).forEach((t) => { if (!t.id || t.sub) return; const o = m.get(t.id) || { id: t.id, n: t.n, i: t.i, subj: new Map(), c: 0 }; o.c++; o.subj.set(x.title, (o.subj.get(x.title) || 0) + 1); m.set(t.id, o); }));
+  return [...m.values()].sort((a, b) => b.c - a.c).map((o) => ({ id: o.id, n: o.n, i: o.i || o.n.split(' ').map((w) => w[0]).join('').slice(0, 3), c: o.c, subj: [...o.subj].sort((a, b) => b[1] - a[1]).slice(0, 2).map((x) => x[0]).join(', ') }));
 }
 const absDate = (iso) => { const d = new Date(iso + 'T12:00'); return `${DAYS_LONG[d.getDay()]} d. ${d.getDate()}/${d.getMonth() + 1}`; };
+const absWhen = (iso) => (iso === isoDay(new Date()) ? 'i dag' : iso === isoDay(addDays(new Date(), 1)) ? 'i morgen' : absDate(iso));
+// Næste skoledage (uden weekender) til dagstriben
+const absDays = () => { const out = []; for (let i = 0; out.length < 10 && i < 20; i++) { const d = addDays(startOfDay(new Date()), i); if (d.getDay() !== 0 && d.getDay() !== 6) out.push(isoDay(d)); } return out; };
 function absText(A, k) {
-  const nm = auFirst(k); const today = isoDay(new Date()); const one = !A.to || A.to === A.from;
-  const when = one ? (A.from === today ? 'i dag' : A.from === isoDay(addDays(new Date(), 1)) ? 'i morgen' : absDate(A.from)) : `fra ${absDate(A.from)} til ${absDate(A.to)}`;
+  const nm = auFirst(k); const why = { syg: ' pga. sygdom', laege: ' pga. læge/tandlæge', fri: '', andet: '' }[A.why] || '';
+  let line;
+  if (A.mode === 'lessons' && A.lessons.length) {
+    const all = absLessons(k, A.from); const sel = all.filter((x) => A.lessons.includes(x.id)); const idx = sel.map((x) => all.indexOf(x));
+    const toEnd = idx[idx.length - 1] === all.length - 1 && idx.every((v, n) => n === 0 || v === idx[n - 1] + 1);
+    const fromStart = idx[0] === 0 && idx.every((v, n) => n === 0 || v === idx[n - 1] + 1);
+    const list = sel.map((x) => `${x.title} kl. ${hhmm(x.start)}`).join(', ').replace(/, ([^,]*)$/, ' og $1');
+    if (toEnd && !fromStart) line = `${nm} går hjem kl. ${hhmm(sel[0].start)} ${absWhen(A.from)}${why} og er derfor ikke med til ${list}.`;
+    else if (fromStart && !toEnd) line = `${nm} kommer først kl. ${hhmm(sel[sel.length - 1].end || sel[sel.length - 1].start)} ${absWhen(A.from)}${why} og er derfor ikke med til ${list}.`;
+    else if (fromStart && toEnd) line = A.why === 'syg' ? `${nm} er syg ${absWhen(A.from)} og bliver hjemme.` : `${nm} er fraværende hele dagen ${absWhen(A.from)}${why}.`;
+    else line = `${nm} er ikke med til ${list} ${absWhen(A.from)}${why}.`;
+  } else {
+    const one = !A.to || A.to === A.from; const when = one ? absWhen(A.from) : `fra ${absDate(A.from)} til ${absDate(A.to)}`;
+    line = A.why === 'syg' ? `${nm} er syg ${when} og bliver hjemme.` : A.why === 'fri' ? `${nm} har fri ${when}.` : A.why === 'laege' ? `${nm} skal til læge/tandlæge ${when} og er fraværende.` : `${nm} er fraværende ${when}.`;
+  }
   const me = meMember(); const sign = me && !aulaKidOf(me.id) ? `\n\nVenlig hilsen\n${me.name}` : '';
-  const line = A.why === 'syg' ? `${nm} er syg ${when} og bliver hjemme.` : A.why === 'fri' ? `${nm} har fri ${when}.` : A.why === 'laege' ? `${nm} skal til læge/tandlæge ${when}${A.t1 ? ` kl. ${A.t1}${A.t2 ? '–' + A.t2 : ''}` : ''}.` : `${nm} er fraværende ${when}.`;
   return `Hej\n\n${line}${sign}`;
 }
 function aulaAbsence(kid, kids) {
-  const A = ui.abs = ui.abs || { from: isoDay(new Date()), to: '', why: 'syg', t1: '', t2: '' };
+  const A = ui.abs = ui.abs || { from: absDays()[0], to: '', why: 'syg', mode: 'day', lessons: [] };
   const k = kid || kids.find((x) => x.id === A.kid) || kids[0]; if (!k) return '<div class="empty">Ingen børn i Aula</div>';
-  if (A.kid !== k.id) { A.kid = k.id; A.rec = null; A.edited = false; }
-  const tch = absTeachers(k); if (!A.rec) A.rec = tch.slice(0, 1).map((t) => t.id);
-  if (!A.edited) { A.subject = `${auFirst(k)} – ${A.why === 'syg' ? 'sygdom' : A.why === 'fri' ? 'fri' : A.why === 'laege' ? 'læge/tandlæge' : 'fravær'} ${(() => { const d = new Date(A.from + 'T12:00'); return d.getDate() + '/' + (d.getMonth() + 1); })()}`; A.text = absText(A, k); }
-  const names = tch.filter((t) => A.rec.includes(t.id)).map((t) => t.n);
-  const form = `<section class="card au-col ab-form"><div class="ao-h"><i style="--c:#F59E0B">📝</i><b>Meld fravær</b></div>
-    ${kid ? '' : `<div class="tr-chips">${kids.map((x) => `<button class="chip${x.id === k.id ? ' accent' : ''}" data-act="absSet" data-k="kid" data-v="${x.id}">${esc(auFirst(x))}</button>`).join('')}</div>`}
-    <div class="ab-why">${ABS_WHY.map(([v, l]) => `<button class="ab-w${A.why === v ? ' on' : ''}" data-act="absSet" data-k="why" data-v="${v}">${l}</button>`).join('')}</div>
-    <div class="ab-dates"><label class="el-num"><span>Fra</span><input type="date" data-abs="from" value="${esc(A.from)}"></label><label class="el-num"><span>Til (valgfri)</span><input type="date" data-abs="to" value="${esc(A.to || '')}" min="${esc(A.from)}"></label>
-      ${A.why === 'laege' ? `<label class="el-num"><span>Kl.</span><input type="time" data-abs="t1" value="${esc(A.t1 || '')}"></label><label class="el-num"><span>Til kl.</span><input type="time" data-abs="t2" value="${esc(A.t2 || '')}"></label>` : ''}</div>
-    <div class="el-lab">Til</div>
-    <div class="ab-rec">${tch.map((t) => `<label class="ab-r${A.rec.includes(t.id) ? ' on' : ''}"><input type="checkbox" data-absrec="${t.id}"${A.rec.includes(t.id) ? ' checked' : ''}><b>${esc(t.n)}</b><small>${esc(t.subj)}</small></label>`).join('') || '<div class="small muted">Ingen lærere fundet i skemaet</div>'}</div>
-    <label class="el-num"><span>Emne</span><input type="text" data-abs="subject" value="${esc(A.subject)}"></label>
-    <label class="el-num ab-msg"><span>Besked</span><textarea data-abs="text" rows="6">${esc(A.text)}</textarea></label>
-    <div class="ab-send">${A.sent ? `<span class="ab-ok">✓ Sendt til ${esc(A.sent)}</span>` : ''}${A.err ? `<span class="small err">${esc(A.err)}</span>` : ''}
-      <button class="btn ${A.confirm ? 'danger' : 'primary'}" data-act="absSend" ${!A.rec.length || A.busy ? 'disabled' : ''}>${A.busy ? 'Sender …' : A.confirm ? `Tryk igen for at sende til ${esc(names.join(' og '))}` : 'Send fravær'}</button></div></section>`;
-  // Tidligere fravær: beskeder om sygdom, fri og fravær
+  if (A.kid !== k.id) { A.kid = k.id; A.rec = null; A.lessons = []; A.edited = false; }
+  const color = (x) => { const m = aulaMember(x); return (m && m.color) || '#6366F1'; };
+  const tch = absTeachers(k); const main = tch[0];
+  const lessons = absLessons(k, A.from); const single = !A.to || A.to === A.from;
+  if (!single && A.mode === 'lessons') A.mode = 'day';
+  // Modtagere: klasselæreren (flest timer) + lærerne for de valgte timer – kan ændres
+  if (!A.recTouched) { const ids = new Set(main ? [main.id] : []); if (A.mode === 'lessons') lessons.filter((x) => A.lessons.includes(x.id)).forEach((x) => (x.teachers || []).forEach((t) => { if (t.id && !t.sub) ids.add(t.id); })); A.rec = [...ids]; }
+  const dd = new Date(A.from + 'T12:00');
+  if (!A.edited) { A.subject = `${auFirst(k)} – ${A.why === 'syg' ? 'sygdom' : A.why === 'fri' ? 'fri' : A.why === 'laege' ? 'læge/tandlæge' : 'fravær'} ${dd.getDate()}/${dd.getMonth() + 1}${!single ? '–' + (() => { const t = new Date(A.to + 'T12:00'); return t.getDate() + '/' + (t.getMonth() + 1); })() : ''}`; A.text = absText(A, k); }
+  const recT = tch.filter((t) => A.rec.includes(t.id));
+  // 1 · Hvem og hvorfor
+  const who = `<div class="ab-step"><span class="ab-n">1</span><div class="ab-kids">${(kid ? [k] : kids).map((x) => `<button class="ab-kid${x.id === k.id ? ' on' : ''}" style="--c:${esc(color(x))}" data-act="absSet" data-k="kid" data-v="${x.id}"><span>${esc(auFirst(x).slice(0, 1))}</span><b>${esc(auFirst(x))}</b></button>`).join('')}</div>
+    <div class="ab-why">${ABS_WHY.map(([v, ic, l]) => `<button class="ab-w${A.why === v ? ' on' : ''}" data-act="absSet" data-k="why" data-v="${v}"><i>${ic}</i><b>${l}</b></button>`).join('')}</div></div>`;
+  // 2 · Hvornår: dagstribe (tryk på en dag; tryk på en senere dag for en periode) og timerne den dag
+  const strip = absDays().map((iso) => { const d = new Date(iso + 'T12:00'); const inR = A.to ? iso >= A.from && iso <= A.to : iso === A.from; const n = absLessons(k, iso).length;
+    return `<button class="ab-day${inR ? ' on' : ''}${iso === A.from ? ' first' : ''}${A.to && iso === A.to ? ' last' : ''}" data-act="absDay" data-v="${iso}"><small>${esc(cap(DAYS[d.getDay()]).slice(0, 3))}</small><b>${d.getDate()}</b><i>${n ? n + ' t' : ''}</i></button>`; }).join('');
+  const lessonBlocks = single ? (lessons.length ? `<div class="ab-mode"><button class="${A.mode !== 'lessons' ? 'on' : ''}" data-act="absMode" data-v="day">Hele dagen</button><button class="${A.mode === 'lessons' ? 'on' : ''}" data-act="absMode" data-v="lessons">Udvalgte timer</button>
+      ${A.mode === 'lessons' ? '<span class="ab-quick"><button class="linkbtn" data-act="absQuick" data-v="late">Kommer senere</button><button class="linkbtn" data-act="absQuick" data-v="early">Går tidligt</button></span>' : ''}</div>
+      <div class="ab-ls${A.mode === 'lessons' ? ' pick' : ''}">${lessons.map((x, i) => { const on = A.mode !== 'lessons' || A.lessons.includes(x.id); const t = (x.teachers || []).find((y) => !y.sub) || (x.teachers || [])[0];
+        return `<button class="ab-l${on ? ' off' : ''}" data-act="absLesson" data-v="${x.id}" ${A.mode !== 'lessons' ? 'tabindex="-1"' : ''}><span class="ab-lt">${hhmm(x.start)}</span><b>${esc(x.title)}</b><small>${esc([x.place, t && (t.i || t.n)].filter(Boolean).join(' · '))}</small><em>${on ? 'Fravær' : ''}</em></button>`; }).join('')}</div>`
+      : '<div class="small muted ab-nol">Ingen timer i skemaet den dag</div>') : `<div class="ab-range">📅 ${esc(absDate(A.from))} – ${esc(absDate(A.to))} · hele dage <button class="linkbtn" data-act="absDay" data-v="${A.from}">Kun én dag</button></div>`;
+  const when = `<div class="ab-step"><span class="ab-n">2</span><div class="ab-strip">${strip}<label class="ab-other" title="Anden dato">📆<input type="date" data-abs="pick" aria-label="Anden dato"></label></div>${lessonBlocks}</div>`;
+  // 3 · Beskeden som chatboble med modtagerne som runde initialer
+  const recRow = `<div class="ab-to"><span>Til</span>${tch.slice(0, 8).map((t) => `<button class="ab-t${A.rec.includes(t.id) ? ' on' : ''}" data-act="absRec" data-v="${t.id}" title="${esc(t.n + (t.subj ? ' · ' + t.subj : ''))}"><i>${esc(t.i)}</i><small>${esc(t.n.split(' ')[0])}</small></button>`).join('') || '<small class="muted">Ingen lærere i skemaet</small>'}</div>`;
+  const bubble = A.editing ? `<label class="ab-ed"><input type="text" data-abs="subject" value="${esc(A.subject)}" aria-label="Emne"><textarea data-abs="text" rows="7" aria-label="Besked">${esc(A.text)}</textarea></label><button class="linkbtn" data-act="absEdit" data-v="">Færdig</button>`
+    : `<button class="ab-bub" data-act="absEdit" data-v="1" title="Tryk for at rette"><b>${esc(A.subject)}</b><p>${esc(A.text)}</p><small>✎ Tryk for at rette</small></button>`;
+  const send = `<div class="ab-send">${A.sent ? `<span class="ab-ok">✓ Sendt til ${esc(A.sent)}</span>` : ''}${A.err ? `<span class="small err">${esc(A.err)}</span>` : ''}
+    <button class="btn big ${A.confirm ? 'danger' : 'primary'}" data-act="absSend" ${!A.rec.length || A.busy || (A.mode === 'lessons' && !A.lessons.length) ? 'disabled' : ''}>${A.busy ? 'Sender …' : A.confirm ? `Tryk igen – sendes til ${esc(recT.map((t) => t.n.split(' ')[0]).join(' og '))}` : `📨 Send til ${recT.length} ${recT.length === 1 ? 'lærer' : 'lærere'}`}</button></div>`;
+  const msg = `<div class="ab-step"><span class="ab-n">3</span>${recRow}${bubble}${send}</div>`;
+  // Tidligere fravær
   const re = /fravær|syg|rask|fri\b|fridag|læge|tandlæge|hjemme/i;
-  const old = AU.state.threads.filter((t) => re.test(t.subject + ' ' + t.text) && (!kid || !(t.kidIds || []).length || t.kidIds.includes(k.id) || !kid)).slice(0, 15);
-  const list = `<section class="card au-col"><div class="ao-h"><i style="--c:#64748B">🗂️</i><b>Tidligere fravær</b></div><div class="au-list">${old.map((t) => `<button class="au-tl" data-act="auGo" data-id="${t.id}"><div class="au-h"><b>${esc(t.subject || '(uden emne)')}</b><span>${esc(auWhen(t.at))}</span></div><small>${esc([t.from, (t.kidIds || []).map((id) => auFirst(kids.find((x) => x.id === id) || AU.state.kids.find((x) => x.id === id))).join(', ')].filter(Boolean).join(' · '))}</small><p>${esc(t.text)}</p></button>`).join('') || '<div class="empty">Ingen fraværsbeskeder blandt de seneste</div>'}</div></section>`;
-  return `<div class="au-two ab-two">${form}${list}</div>`;
+  const old = AU.state.threads.filter((t) => re.test(t.subject + ' ' + t.text) && (!(t.kidIds || []).length || t.kidIds.includes(k.id))).slice(0, 15);
+  const list = `<section class="card au-col"><div class="ao-h"><i style="--c:#64748B">🗂️</i><b>Tidligere fravær · ${esc(auFirst(k))}</b></div><div class="au-list">${old.map((t) => `<button class="au-tl" data-act="auGo" data-id="${t.id}"><div class="au-h"><b>${esc(t.subject || '(uden emne)')}</b><span>${esc(auWhen(t.at))}</span></div><small>${esc(t.from)}</small><p>${esc(t.text)}</p></button>`).join('') || '<div class="empty">Ingen fraværsbeskeder blandt de seneste</div>'}</div></section>`;
+  return `<div class="au-two ab-two"><section class="card au-col ab-form" style="--kc:${esc(color(k))}"><div class="ao-h"><i style="--c:#F59E0B">📝</i><b>Meld fravær</b></div>${who}${when}${msg}</section>${list}</div>`;
 }
 /* ---------- Aula: Overblik (forside) – beskeder, dagens skema og lektier i tre vinduer ---------- */
 function aulaOverview(kid, kids, forKid) {
@@ -3430,7 +3460,7 @@ function pageAula() {
     if (sel && !AU.threads[sel.id]) AU.openThread(sel).then(() => { if (ui.page === 'aula') softRender(); });
     const st = sel && AU.threads[sel.id];
     const reader = !sel ? '<div class="empty">Vælg en besked</div>' : !st || (!st.msgs && !st.err) ? '<div class="empty">Henter beskeden …</div>' : st.err ? `<div class="empty">${esc(st.err)}</div>`
-      : `<div class="au-rd-h"><div><b>${esc(sel.subject || '(uden emne)')}</b>${sel.kidIds && sel.kidIds.length ? `<small>${esc(sel.kidIds.map((id) => auFirst(kids.find((k) => k.id === id))).join(', '))}</small>` : ''}</div><button class="chip au-rdb" data-act="auRead" data-id="${sel.id}" data-v="${sel.read ? '0' : '1'}">${sel.read ? '● Markér som ulæst' : '✓ Markér som læst'}</button></div>
+      : `<div class="au-rd-h"><div><b>${esc(sel.subject || '(uden emne)')}</b>${sel.kidIds && sel.kidIds.length ? `<small>${esc(sel.kidIds.map((id) => auFirst(kids.find((k) => k.id === id))).join(', '))}</small>` : ''}</div><span class="au-rdbs"><button class="chip au-rdb" data-act="auRead" data-id="${sel.id}" data-v="${sel.read ? '0' : '1'}">${sel.read ? '● Ulæst' : '✓ Læst'}</button><button class="chip au-rdb${ui.auDel === sel.id ? ' danger' : ''}" data-act="auDel" data-id="${sel.id}">${ui.auDel === sel.id ? 'Tryk igen for at slette' : '🗑 Slet'}</button></span></div>
         <div class="au-msgs">${st.msgs.slice().reverse().map((m) => `<section class="au-m"><div class="au-h"><b>${esc(m.from)}</b><span>${esc(auWhen(m.at))}</span></div><p>${esc(m.text)}</p>${m.files.length ? `<small class="au-files">📎 ${esc(m.files.join(', '))}</small>` : ''}</section>`).join('')}</div>`;
     body = `<div class="au-two"><section class="card au-col"><div class="au-list">${list.map((t) => `<div class="au-tlw"><button class="au-rdot${t.read ? '' : ' on'}" data-act="auRead" data-id="${t.id}" data-v="${t.read ? '0' : '1'}" aria-label="${t.read ? 'Markér som ulæst' : 'Markér som læst'}" title="${t.read ? 'Markér som ulæst' : 'Markér som læst'}"></button><button class="au-tl${t.read ? '' : ' new'}${sel && sel.id === t.id ? ' on' : ''}" data-act="auOpen" data-id="${t.id}"><div class="au-h"><b>${esc(t.subject || '(uden emne)')}</b><span>${esc(auWhen(t.at))}</span></div><small>${esc([t.from, (t.kidIds || []).map((id) => auFirst(kids.find((k) => k.id === id))).join(', ')].filter(Boolean).join(' · '))}</small><p>${esc(t.text)}</p></button></div>`).join('') || '<div class="empty">Ingen beskeder.</div>'}</div></section>
       <section class="card au-col au-reader">${reader}</section></div>`;
@@ -3763,11 +3793,24 @@ const act = {
   auOpen: (b) => { ui.auThread = +b.dataset.id; const t = AU.state.threads.find((x) => x.id === ui.auThread); if (t) AU.openThread(t).then(() => { if (ui.page === 'aula') softRender(); }); renderMain(); },
   auRead: async (b) => { const t = AU.state.threads.find((x) => x.id === +b.dataset.id); if (!t) return; const p = AU.setRead(t, b.dataset.v === '1'); renderMain(); try { await p; } catch (e) { toast('Kunne ikke ændre i Aula: ' + e.message); } renderMain(); },
   auNotes: () => { settings.aula = { ...(settings.aula || {}), hideNotes: !(settings.aula || {}).hideNotes }; save(); renderMain(false); },
-  absSet: (b) => { const A = ui.abs; if (b.dataset.k === 'kid') A.kid = +b.dataset.v; else { A[b.dataset.k] = b.dataset.v; A.edited = false; } A.confirm = false; A.sent = ''; A.err = ''; renderMain(false); },
+  absSet: (b) => { const A = ui.abs; if (b.dataset.k === 'kid') { A.kid = +b.dataset.v; } else { A[b.dataset.k] = b.dataset.v; } A.edited = false; A.confirm = false; A.sent = ''; A.err = ''; renderMain(false); },
+  absDay: (b) => { const A = ui.abs; const v = b.dataset.v; if (A.from && !A.to && v > A.from && A.mode !== 'lessons' && A.rangeArm) { A.to = v; A.rangeArm = false; } else { A.from = v; A.to = ''; A.lessons = []; A.rangeArm = true; } A.edited = false; A.recTouched = false; A.confirm = false; A.sent = ''; renderMain(false); },
+  absMode: (b) => { const A = ui.abs; A.mode = b.dataset.v; A.lessons = []; A.edited = false; A.recTouched = false; A.confirm = false; renderMain(false); },
+  absLesson: (b) => { const A = ui.abs; if (A.mode !== 'lessons') { A.mode = 'lessons'; A.lessons = []; } const id = +b.dataset.v; A.lessons = A.lessons.includes(id) ? A.lessons.filter((x) => x !== id) : A.lessons.concat(id); A.edited = false; A.recTouched = false; A.confirm = false; renderMain(false); },
+  absQuick: (b) => { const A = ui.abs; const k = AU.state.kids.find((x) => x.id === A.kid); const ls = absLessons(k, A.from); const now = new Date(); const sel = A.lessons.length ? ls.filter((x) => A.lessons.includes(x.id)) : [];
+    // Går tidligt: fra den første valgte time (ellers den næste time) og resten af dagen. Kommer senere: fra morgenen til og med den sidste valgte (ellers den første time)
+    if (b.dataset.v === 'early') { const from = sel.length ? ls.indexOf(sel[0]) : Math.max(0, ls.findIndex((x) => x.start > now)); A.lessons = ls.slice(from < 0 ? 0 : from).map((x) => x.id); }
+    else { const to = sel.length ? ls.indexOf(sel[sel.length - 1]) : 0; A.lessons = ls.slice(0, to + 1).map((x) => x.id); }
+    A.edited = false; A.recTouched = false; A.confirm = false; renderMain(false); },
+  absRec: (b) => { const A = ui.abs; const id = +b.dataset.v; A.rec = A.rec.includes(id) ? A.rec.filter((x) => x !== id) : A.rec.concat(id); A.recTouched = true; A.confirm = false; renderMain(false); },
+  absEdit: (b) => { ui.abs.editing = !!b.dataset.v; renderMain(false); },
   absSend: async () => { const A = ui.abs; if (!A || A.busy) return; if (!A.confirm) { A.confirm = true; renderMain(false); setTimeout(() => { if (A.confirm && !A.busy) { A.confirm = false; if (ui.page === 'aula') renderMain(false); } }, 6000); return; }
     const k = AU.state.kids.find((x) => x.id === A.kid); const names = absTeachers(k).filter((t) => A.rec.includes(t.id)).map((t) => t.n).join(' og ');
     A.busy = true; A.confirm = false; A.err = ''; renderMain(false);
-    try { await AU.sendAbsence(A.rec, A.subject, A.text); A.sent = names; A.edited = false; loadAula(true); } catch (e) { A.err = e.message; } A.busy = false; renderMain(false); },
+    try { await AU.sendAbsence(A.rec, A.subject, A.text); A.sent = names; A.edited = false; A.editing = false; loadAula(true); } catch (e) { A.err = e.message; } A.busy = false; renderMain(false); },
+  auDel: async (b) => { const id = +b.dataset.id; if (ui.auDel !== id) { ui.auDel = id; renderMain(); setTimeout(() => { if (ui.auDel === id) { ui.auDel = null; if (ui.page === 'aula') renderMain(); } }, 5000); return; }
+    ui.auDel = null; const t = AU.state.threads.find((x) => x.id === id); if (!t) return;
+    try { await AU.deleteThread(t); ui.auThread = null; toast('Beskeden er slettet i Aula'); } catch (e) { toast('Kunne ikke slette: ' + e.message); } renderMain(); },
   auGo: (b) => { ui.auView = 'besk'; act.auOpen(b); },
   auWk: (b) => { const d = +b.dataset.d; ui.auWk = d === 0 ? 0 : Math.max(-1, Math.min(8, (ui.auWk || 0) + d)); renderMain(false); },
   auStart: async () => { try { const u = await AU.start(); window.open(u, '_blank'); ui.auMsg = { err: false, text: 'Log ind i det nye vindue, og kom tilbage med adressen.' }; } catch (e) { ui.auMsg = { err: true, text: e.message }; } renderMain(false); },
@@ -3932,8 +3975,9 @@ document.addEventListener('change', (e) => {
   }
   else if (t.dataset.tsf !== undefined) { if (t.dataset.tsf === 'type') ui.tsType = t.value; else ui.tsTrainer = t.value; ui.tsSpan = ''; renderMain(false); }
   else if (t.dataset.tsset !== undefined) { settings.trainsoft = { ...(settings.trainsoft || {}), [t.dataset.tsset]: t.value }; save(); mergeTS(); renderMain(false); }
-  else if (t.dataset.abs !== undefined && ui.abs) { const A = ui.abs; const k = t.dataset.abs; A[k] = t.value; if (k === 'subject' || k === 'text') A.edited = true; else A.edited = false; if (k === 'from' && A.to && A.to < A.from) A.to = ''; A.confirm = false; A.sent = ''; if (k !== 'subject' && k !== 'text') renderMain(false); }
-  else if (t.dataset.absrec !== undefined && ui.abs) { const id = +t.dataset.absrec; const A = ui.abs; A.rec = t.checked ? [...new Set(A.rec.concat(id))] : A.rec.filter((x) => x !== id); A.confirm = false; renderMain(false); }
+  else if (t.dataset.abs !== undefined && ui.abs) { const A = ui.abs; const k = t.dataset.abs;
+    if (k === 'pick') { if (t.value) { A.from = t.value; A.to = ''; A.lessons = []; A.edited = false; A.recTouched = false; renderMain(false); } }
+    else { A[k] = t.value; A.edited = true; A.confirm = false; A.sent = ''; } }
   else if (t.dataset.aumap !== undefined) { const a = settings.aula || {}; settings.aula = { ...a, map: { ...(a.map || {}), [t.dataset.aumap]: t.value } }; save(); mergeAula(); renderMain(false); }
   else if (t.dataset.hsmap !== undefined) { const hs = settings.holdsport || {}; settings.holdsport = { ...hs, map: { ...(hs.map || {}), [t.dataset.hsmap]: t.value } }; save(); mergeHS(); renderMain(false); }
   else if (t.dataset.favname !== undefined) { settings.sonos.favName = { ...(settings.sonos.favName || {}), [t.dataset.favname]: t.checked }; save(); renderMain(); }
