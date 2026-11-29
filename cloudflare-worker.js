@@ -509,10 +509,19 @@ async function trainsoft(req, env, ctx, path) {
     }
     // Træningshistorik (tidligere hold) – gemmes 1 time i workerens cache (ikke KV)
     if (path === '/trainsoft/history') {
-      const ck = new Request('https://cache.local/ts-history/' + cred.site + '/' + encodeURIComponent(cred.email));
+      const ck = new Request('https://cache.local/ts-history2/' + cred.site + '/' + encodeURIComponent(cred.email));
       if (!new URL(req.url).searchParams.get('force')) { const hit = await caches.default.match(ck); if (hit) return json(env, await hit.json()); }
-      const j = await tsPage(env, cred, '/past-events');
-      const out = { connected: true, events: ((j.props || {}).events || []).filter((e) => !e.future).map((e) => ({ id: e.id, start: e.start, end: e.end, title: (e.type || {}).title || e.title || '', trainer: (e.employees || [])[0] || '', center: e.center || '', wait: !!e.waiting_list })), at: Date.now() };
+      const [j, d] = await Promise.all([tsPage(env, cred, '/past-events'), tsPage(env, cred, '/').catch(() => ({}))]);
+      const fresh = ((j.props || {}).events || []).filter((e) => !e.future).map((e) => ({ id: e.id, start: e.start, end: e.end, title: (e.type || {}).title || e.title || '', trainer: (e.employees || [])[0] || '', center: e.center || '', wait: !!e.waiting_list }));
+      // TrainSoft viser kun ca. 6 måneder tilbage – ældre hold gemmes i KV, så historikken vokser fremover (skrives højst hver 12. time)
+      const hk = 'ts_hist:' + cred.email.toLowerCase();
+      let old = { events: [], saved: 0 }; try { old = JSON.parse((await env.DASH_KV.get(hk)) || 'null') || old; } catch (e) { /* ignorer */ }
+      const byId = new Map((old.events || []).map((e) => [e.id, e])); let added = 0;
+      fresh.forEach((e) => { if (!byId.has(e.id)) added++; byId.set(e.id, e); });
+      const events = [...byId.values()].sort((a, b) => (a.start < b.start ? -1 : 1));
+      if (added && Date.now() - (old.saved || 0) > 12 * 3600000) { try { await env.DASH_KV.put(hk, JSON.stringify({ events, saved: Date.now() })); } catch (e) { /* lageret er fyldt – prøves igen senere */ } }
+      const st = (d.props || {}).stats || {};
+      const out = { connected: true, events, stats: { total: st.checkins_total, year: st.checkins_year, month: st.checkins_month, lastMonth: st.checkins_last_month, week: st.checkins_week, lastWeek: st.checkins_last_week, bookings: st.bc_train_bookings_total }, at: Date.now() };
       ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=3600' } })));
       return json(env, out);
     }

@@ -2289,6 +2289,7 @@ function pageTsVaner(seg) {
   return `<div class="tp-page">
     <aside class="card ts-left">${seg}
       <div class="tv-sum"><div><b>${T.evs.length}</b><small>træninger</small></div><div><b>${tpNum(T.perWeek)}</b><small>pr. uge</small></div><div><b>${T.habits.length}</b><small>faste dage</small></div></div>
+      ${TS.state.stats && TS.state.stats.total ? `<div class="tv-life"><div><b>${TS.state.stats.total}</b><small>i alt</small></div><div><b>${TS.state.stats.year ?? '–'}</b><small>i år</small></div><div><b>${TS.state.stats.month ?? '–'}</b><small>denne md.</small></div><div><b>${TS.state.stats.week ?? '–'}</b><small>denne uge</small></div></div>` : ''}
       <div class="hs-dh">Holdtyper</div>${bars(T.types)}
       <div class="hs-dh">Trænere</div>${bars(T.trainers.map(([n, c]) => [n.split(' ')[0], c]))}
       <div class="hs-dh">Tidspunkt</div>${bars(parts)}

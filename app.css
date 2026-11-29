@@ -2882,3 +2882,6 @@ body.navpinned .nav.open{box-shadow:none}
 .fbr-tile .fb-t b,.fbr-row .fb-t b{font-size:clamp(10px,22cqh,14px)}
 .fbr-tile .fb-mid,.fbr-row .fb-mid{font-size:clamp(12px,26cqh,18px);min-width:0;white-space:nowrap}
 .fbr-row>.fb-t:last-child{flex-direction:row}
+.tv-life{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:-4px}
+.tv-life div{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border-radius:10px;border:1.5px solid var(--line)}
+.tv-life b{font-size:16px}.tv-life small{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
