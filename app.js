@@ -2173,7 +2173,9 @@ function pageTraening() {
   if (!hasProxy()) return '<div class="empty">Kræver forbindelsen til jeres server.</div>';
   if (TS.state.connected === false) return '<div class="empty">TrainSoft er ikke forbundet. Forbind under Indstillinger → Forbindelse.</div>';
   if (!TS.state.mine) { loadTS(); return '<div class="empty">Henter fra TrainSoft …</div>'; }
-  const dates = ((TS.state.filters && TS.state.filters.dates) || []).map((d) => d.value).filter(Boolean);
+  // Kun de dage, der kan bookes: i dag + 30 dage (kan ændres under Indstillinger → Forbindelse)
+  const horizon = isoDay(addDays(startOfDay(new Date()), +((settings.trainsoft || {}).days) || 30));
+  const dates = ((TS.state.filters && TS.state.filters.dates) || []).map((d) => d.value).filter((v) => v && v <= horizon);
   const date = ui.tsDate && dates.includes(ui.tsDate) ? ui.tsDate : dates[0] || isoDay(new Date());
   const centers = ((TS.state.filters && TS.state.filters.centers) || []).filter((c) => c.value !== null);
   const center = ui.tsCenter !== undefined ? ui.tsCenter : (settings.trainsoft || {}).center || '';
@@ -2213,6 +2215,7 @@ function trainsoftSettings() {
   const centers = ((TS.state.filters && TS.state.filters.centers) || []).filter((x) => x.value !== null);
   return `<section class="card"><div class="sechead2"><b>Træning (TrainSoft) ✓</b><button class="btn line" data-act="tsDisconnect">Afbryd</button></div>
     <div class="hs-map"><label class="f">Hører til<select data-tsset="member"><option value="">Ingen</option>${members().map((m) => `<option value="${m.id}"${t.member === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
+    <label class="f">Kan booke dage frem<input type="number" min="1" max="90" data-tsset="days" value="${esc(t.days || 30)}"></label>
     ${centers.length ? `<label class="f">Foretrukket center<select data-tsset="center"><option value="">Alle centre</option>${centers.map((x) => `<option value="${x.value}"${String(t.center) === String(x.value) ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}</div>
     <button class="svc2-r${t.inCal !== false ? ' on' : ''}" data-act="tsInCal" role="switch" aria-checked="${t.inCal !== false}" style="--tc:#EF4444"><i class="tab-ic">${svg('kalender', 18)}</i><b>Vis mine hold i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>
     ${ui.tsSetMsg ? `<div class="small ${ui.tsSetMsg.err ? 'err' : 'muted'}">${esc(ui.tsSetMsg.text)}</div>` : ''}</section>`;

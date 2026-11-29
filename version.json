@@ -1,5 +1,5 @@
 {
-  "version": "1.114.2",
+  "version": "1.114.3",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,14 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.114.3",
+      "date": "29. november 2026",
+      "title": "Træning: kun dage du kan booke",
+      "items": [
+        "Kalenderen viser kun de 30 dage frem, du kan booke (kan ændres under Indstillinger → Forbindelse)"
+      ]
+    },
     {
       "version": "1.114.2",
       "date": "29. november 2026",
