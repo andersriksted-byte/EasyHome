@@ -1,5 +1,5 @@
 {
-  "version": "1.110.3",
+  "version": "1.111.0",
   "files": [
     "index.html",
     "app.js",
@@ -29,9 +29,20 @@
     "trmap.js",
     "leaflet.js",
     "leaflet.css",
-    "qrcode.js"
+    "qrcode.js",
+    "holdsport.js"
   ],
   "notes": [
+    {
+      "version": "1.111.0",
+      "date": "29. november 2026",
+      "title": "Holdsport",
+      "items": [
+        "Forbind Holdsport under Indstillinger → Forbindelse – også børnenes profiler kommer med",
+        "Ny side Holdsport: træning og kampe med mødetid, sted og hvor mange der deltager – meld til og fra direkte på skærmen",
+        "Aktiviteterne kan vises i kalenderen, og Holdsport kan vælges som kort på forsiden"
+      ]
+    },
     {
       "version": "1.110.3",
       "date": "29. november 2026",

@@ -20,6 +20,7 @@ import * as SF from './somfy.js';
 import * as TM from './timer.js';
 import * as TR from './trafik.js';
 import * as TRM from './trmap.js';
+import * as HS from './holdsport.js';
 import { onAuthLost } from './util.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -56,6 +57,7 @@ const themeLabel = (id) => (id === 'auto' ? 'Automatisk' : THEMES[id].label);
 
 /* ---------- Ikoner ---------- */
 const ICON = {
+  holdsport: 'M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z',
   trafik: 'M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01',
   people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.1a4 4 0 0 1 0 7.8M22 21v-1a6 6 0 0 0-4-5.6', palette: 'M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0 0 22 9.7C22 5.4 17.5 2 12 2zM6.5 12.5h.01M9.5 7.5h.01M14.5 7.5h.01M17.5 11.5h.01', link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
   sunon: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4', sunoff: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
@@ -87,7 +89,7 @@ const GRIP = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"
 
 const PAGES = [
   { id: 'forside', label: 'Forside' }, { id: 'kalender', label: 'Kalender' }, { id: 'todo', label: 'To do' }, { id: 'madro', label: 'Madro' }, { id: 'vejr', label: 'Vejret' },
-  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'stroem', label: 'Strøm' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'tv', label: 'DR TV' }
+  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'stroem', label: 'Strøm' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'holdsport', label: 'Holdsport' }, { id: 'tv', label: 'DR TV' }
 ];
 // Tjenester ("app store"): hver tjeneste kan slås til og fra under Indstillinger → Tjenester.
 // Slås en tjeneste fra, skjules kun dens side i menuen. Kort og indstillinger er der stadig.
@@ -102,6 +104,7 @@ const SERVICES = [
   { id: 'timer', name: 'Timer nedtælling', icon: 'timer', desc: 'Køkkentimer med alarm – fx til madlavning.', pages: [], widgets: ['timer'], tabs: [] },
   { id: 'el', name: 'Strøm', icon: 'bolt', desc: 'Elpriser time for time og jeres elforbrug.', pages: ['stroem'], widgets: ['elpris', 'elforbrug', 'vasketid'], tabs: ['el'] },
   { id: 'fodbold', name: 'Sport', icon: 'ball', desc: 'Fodbold, Formel 1, tennis m.m. – kampe, resultater og stillinger.', pages: ['sport'], widgets: ['fodbold', 'stilling'], tabs: ['fodbold'] },
+  { id: 'holdsport', name: 'Holdsport', icon: 'holdsport', desc: 'Træning og kampe fra Holdsport – meld til og fra.', pages: ['holdsport'], widgets: ['holdsport'] },
   { id: 'trafik', name: 'Trafik', icon: 'trafik', desc: 'Uheld, kø og vejarbejde nær jer fra Vejdirektoratet.', pages: ['trafik'], widgets: ['trafik'], tabs: ['trafik'] },
   { id: 'todo', name: 'To do', icon: 'todo', desc: 'Gøremål og faste pligter på skift.', pages: ['todo'], widgets: ['todo'], tabs: ['todo'] },
   { id: 'nedtaelling', name: 'Nedtællinger', icon: 'cd', desc: 'Dage til juleaften, ferie og fødselsdage.', pages: [], widgets: ['nedtaelling'], tabs: [] }
@@ -114,13 +117,13 @@ const tabOn = () => true;
 // Bruges tjenesten (side i menuen eller et kort på en forside)? Så hentes dens data.
 const svcUsed = (id) => { const x = SERVICES.find((y) => y.id === id); if (!x || svcOn(id)) return true;
   return [settings.layout || []].concat(Object.values(settings.layouts || {})).some((l) => (l || []).some((w) => x.widgets.includes(w.id))); };
-const WIDGETS = { todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik' };
+const WIDGETS = { todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik', holdsport: 'Holdsport' };
 // Forsiden er et gitter af ens kvadrater. Et kort fylder w kvadrater i bredden og h i højden.
 const SHAPES = [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [1, 3], [1, 4], [2, 2]];
 // Telefon: egne størrelser (x.pw × x.ph), højst 2 i bredden – ændrer ikke vægskærmens forside
 const PHONE_SHAPES = [[1, 1], [2, 1], [1, 2], [2, 2], [2, 3]];
 const phoneShape = (x) => (x.pw && x.ph ? [x.pw, x.ph] : [2, 2]); // standard på telefonen: 2×2
-const DEFAULT_SHAPE = { todo: [1, 2], vasketid: [2, 1], elpris: [2, 1], elforbrug: [2, 1], stilling: [1, 2], fodbold: [2, 1], naeste: [1, 1], dagensret: [2, 1], nyhed1: [2, 1], timer: [1, 1], screens: [2, 1], madplan: [4, 1], indkob: [2, 1], inspiration: [2, 1], uge: [4, 1], vejr: [2, 1], steder: [2, 1], nyheder: [2, 1], sonos: [1, 1], tv: [1, 1], nedtaelling: [1, 1], trafik: [2, 1] };
+const DEFAULT_SHAPE = { todo: [1, 2], vasketid: [2, 1], elpris: [2, 1], elforbrug: [2, 1], stilling: [1, 2], fodbold: [2, 1], naeste: [1, 1], dagensret: [2, 1], nyhed1: [2, 1], timer: [1, 1], screens: [2, 1], madplan: [4, 1], indkob: [2, 1], inspiration: [2, 1], uge: [4, 1], vejr: [2, 1], steder: [2, 1], nyheder: [2, 1], sonos: [1, 1], tv: [1, 1], nedtaelling: [1, 1], trafik: [2, 1], holdsport: [2, 2] };
 const LEGACY = { S: [1, 1], M: [2, 1], L: [4, 1] };
 // Smartphone (smal skærm): forsiden har 2 kolonner, og kortene højst 2 i bredden; man scroller på langs
 const isPhone = () => window.matchMedia('(max-width:640px)').matches;
@@ -165,6 +168,7 @@ const members = () => (settings.family && settings.family.members) || [];
 const meMember = () => members().find((m) => m.id === settings.me) || null;
 function mineEvent(ev) {
   const me = meMember(); if (!me) return true;
+  if (ev.hs) return !ev.hsMember || ev.hsMember === me.id; // Holdsport: den profil, aktiviteten hører til
   const cal = settings.calendars.find((c) => c.id === ev.cal);
   return !cal || !cal.owner || cal.owner === me.id;
 }
@@ -1727,7 +1731,7 @@ function wNed(size, h = 1, wd = 1) {
     <div class="cdw"><div class="cdn">${c.days < 0 ? '✓' : c.days}</div><div class="cdl">${label}</div><div class="cdd">${cap(DAYS_LONG[d.getDay()])} ${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}</div></div></div></div>`;
 }
 
-const WRENDER = { trafik: wTrafik, todo: wTodo, vasketid: wVasketid, elpris: wElpris, elforbrug: wElforbrug, stilling: wStilling, fodbold: wFodbold, naeste: wNaeste, dagensret: wDagensRet, nyhed1: wNyhed1, timer: wTimer, screens: wScreens, madplan: wMadplan, indkob: wIndkob, inspiration: wInspiration, uge: wUge, vejr: wVejr, steder: wSteder, nyheder: wNyheder, sonos: wSonos, tv: wTv, nedtaelling: wNed };
+const WRENDER = { holdsport: wHoldsport, trafik: wTrafik, todo: wTodo, vasketid: wVasketid, elpris: wElpris, elforbrug: wElforbrug, stilling: wStilling, fodbold: wFodbold, naeste: wNaeste, dagensret: wDagensRet, nyhed1: wNyhed1, timer: wTimer, screens: wScreens, madplan: wMadplan, indkob: wIndkob, inspiration: wInspiration, uge: wUge, vejr: wVejr, steder: wSteder, nyheder: wNyheder, sonos: wSonos, tv: wTv, nedtaelling: wNed };
 
 function pageForside() {
   const inLayout = (id) => curLayout().some((x) => x.id === id);
@@ -2086,6 +2090,64 @@ function pageMusik() {
   </div>`;
 }
 
+/* ---------- Holdsport ---------- */
+const hsWho = (x) => { const m = memberOf(HS.memberOf(x.pid)); return m ? `<span class="tdav" style="--c:${esc(m.color)}" title="${esc(m.name)}">${esc(initials(m.name))}</span>` : `<span class="hs-who">${esc((x.who || '').split(' ')[0])}</span>`; };
+const hsStatus = (x) => { const st = HS.state.pending[x.key] !== undefined ? (HS.state.pending[x.key] === 1 ? 1 : HS.state.pending[x.key] === 2 ? 2 : 3) : x.status; return st; };
+const HS_CLS = { 1: 'yes', 4: 'yes', 2: 'no', 3: 'maybe' };
+const hsIcon = (st) => (st === 1 || st === 4 ? '✓' : st === 2 ? '✕' : st === 3 ? '?' : '•');
+const hsDay = (d) => { const k = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); return k === 0 ? 'I dag' : k === 1 ? 'I morgen' : `${cap(DAYS_LONG[d.getDay()])} ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
+function hsVisible() { const me = meMember(); return HS.upcoming(21).filter((x) => !me || !HS.memberOf(x.pid) || HS.memberOf(x.pid) === me.id); }
+function wHoldsport(size, h = 1, wd = 1) {
+  const head = cardHead('Holdsport');
+  if (!hasProxy()) return head + '<div class="empty">Kræver forbindelsen.</div>';
+  if (HS.state.connected === false) return head + '<div class="empty">Holdsport er ikke forbundet.</div>';
+  if (!HS.state.items) { loadHS(); return head + `<div class="empty">${HS.state.err ? esc(HS.state.err) : 'Henter fra Holdsport …'}</div>`; }
+  const list = hsVisible();
+  if (!list.length) return head + '<div class="empty">Ingen aktiviteter de næste 3 uger.</div>';
+  const kind = shapeKind(wd, h);
+  if (kind === 'tiny') { const x = list[0]; const st = hsStatus(x);
+    return head + `<button class="hs-tiny ${HS_CLS[st] || 'none'}" data-act="nav" data-page="holdsport"><span class="hs-st">${hsIcon(st)}</span><b>${esc(x.name || x.type)}</b><span>${esc(hsDay(x.start))} ${hhmm(x.start)}</span></button>`; }
+  return head + `<div class="hs-list" data-trim>${list.slice(0, 12).map((x) => { const st = hsStatus(x);
+    return `<button class="hs-r" data-act="nav" data-page="holdsport"><span class="hs-when"><b>${hhmm(x.start)}</b><small>${esc(hsDay(x.start))}</small></span><span class="hs-m"><b>${esc(x.name || x.type)}</b><small>${esc(x.team)}${x.place ? ' · ' + esc(x.place) : ''}</small></span>${hsWho(x)}<span class="hs-st ${HS_CLS[st] || 'none'}" title="${esc(HS.STATUS[st] || '')}">${hsIcon(st)}</span></button>`; }).join('')}</div>`;
+}
+function pageHoldsport() {
+  if (!hasProxy()) return '<div class="empty">Holdsport kræver forbindelsen til jeres server.</div>';
+  if (HS.state.connected === false) return '<div class="empty">Holdsport er ikke forbundet. Forbind under Indstillinger → Forbindelse.</div>';
+  if (!HS.state.items) { loadHS(); return `<div class="empty">${HS.state.err ? esc(HS.state.err) : 'Henter fra Holdsport …'}</div>`; }
+  const f = ui.hsWho || '';
+  const profs = [...new Map(HS.state.items.map((x) => [x.pid, x.who])).entries()];
+  const all = HS.upcoming(28).filter((x) => !f || String(x.pid) === f);
+  const days = new Map(); all.forEach((x) => { const k = ymd(x.start); if (!days.has(k)) days.set(k, []); days.get(k).push(x); });
+  const card = (x) => { const st = hsStatus(x); const busy = HS.state.pending[x.key] !== undefined;
+    const acts = x.actions.length ? `<div class="hs-acts">${x.actions.map((a) => { const on = (a.js === 1 && (st === 1 || st === 4)) || (a.js === 2 && st === 2) || (a.js === 0 && st === 3);
+      return `<button class="hs-a ${a.js === 1 ? 'yes' : a.js === 2 ? 'no' : 'maybe'}${on ? ' on' : ''}" data-act="hsAnswer" data-k="${esc(x.key)}" data-js="${a.js}" ${busy || on ? 'disabled' : ''}>${a.js === 1 ? '✓' : a.js === 2 ? '✕' : '?'} ${esc(a.name)}</button>`; }).join('')}</div>`
+      : x.payment ? '<div class="small muted">Tilmelding med betaling – meld til i Holdsport-appen</div>' : '';
+    return `<section class="card hs-card ${HS_CLS[st] || 'none'}" style="--tc:${esc(x.color || '#0EA5E9')}">
+      <div class="hs-top"><span class="hs-time"><b>${hhmm(x.start)}${x.end ? '–' + hhmm(x.end) : ''}</b>${x.meet ? `<small>Mødetid ${esc(x.meet)}${x.meetPlace ? ' · ' + esc(x.meetPlace) : ''}</small>` : ''}</span>${hsWho(x)}</div>
+      <b class="hs-name">${esc(x.name || x.type)}</b>
+      <div class="hs-sub">${esc(x.team)}${x.type && x.type !== x.name ? ' · ' + esc(x.type) : ''}${x.place ? ' · 📍 ' + esc(x.place) : ''}</div>
+      <div class="hs-count"><span class="hs-st ${HS_CLS[st] || 'none'}">${hsIcon(st)}</span><span>${esc(HS.STATUS[st] || '')}</span><em>${x.attending} deltager${x.max ? ' af ' + x.max : ''}${x.noRsvp ? ` · ${x.noRsvp} mangler svar` : ''}</em></div>
+      ${acts}</section>`; };
+  return `<div class="hs-page">
+    ${profs.length > 1 ? `<div class="tr-chips"><button class="chip${!f ? ' accent' : ''}" data-act="hsWho" data-k="">Alle</button>${profs.map(([pid, nm]) => `<button class="chip${f === String(pid) ? ' accent' : ''}" data-act="hsWho" data-k="${pid}">${esc((nm || '').split(' ')[0])}</button>`).join('')}</div>` : ''}
+    ${all.length ? [...days.values()].map((xs) => `<div class="hs-day"><div class="hs-dh">${esc(hsDay(xs[0].start))}</div><div class="hs-grid">${xs.map(card).join('')}</div></div>`).join('') : '<div class="empty">Ingen aktiviteter de næste 4 uger.</div>'}
+    ${HS.state.err ? `<div class="small err">${esc(HS.state.err)}</div>` : ''}
+  </div>`;
+}
+function holdsportSettings() {
+  const c = HS.state.connected; const hs = settings.holdsport || {};
+  if (c === null && hasProxy()) loadHS();
+  if (!c) return `<section class="card"><b>Holdsport</b>
+    <div class="form"><label class="f">Brugernavn (e-mail)<input type="email" id="hsUser" autocomplete="username"></label><label class="f">Adgangskode<input type="password" id="hsPass" autocomplete="current-password"></label></div>
+    <div class="row"><button class="btn primary" data-act="hsConnect">Forbind Holdsport</button></div>
+    ${ui.hsMsg ? `<div class="small ${ui.hsMsg.err ? 'err' : 'muted'}">${esc(ui.hsMsg.text)}</div>` : ''}</section>`;
+  const profs = HS.state.profiles.length ? HS.state.profiles : [...new Map((HS.state.items || []).map((x) => [x.pid, { id: x.pid, name: x.who }])).values()];
+  return `<section class="card"><div class="sechead2"><b>Holdsport ✓</b><button class="btn line" data-act="hsDisconnect">Afbryd</button></div>
+    <div class="hs-map">${profs.map((p) => `<label class="f">${esc(p.name)}<select data-hsmap="${p.id}"><option value="">Hele familien</option>${members().map((m) => `<option value="${m.id}"${HS.memberOf(p.id) === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>`).join('')}</div>
+    <button class="svc2-r${hs.inCal !== false ? ' on' : ''}" data-act="hsInCal" role="switch" aria-checked="${hs.inCal !== false}" style="--tc:#0EA5E9"><i class="tab-ic">${svg('kalender', 18)}</i><b>Vis i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>
+    ${ui.hsMsg ? `<div class="small ${ui.hsMsg.err ? 'err' : 'muted'}">${esc(ui.hsMsg.text)}</div>` : ''}</section>`;
+}
+
 /* ---------- Trafik ---------- */
 function trafikLoad(dest) { TR.load(TR.bboxFor(travelHome(), dest || null, TR.cfg().radius)).then((ch) => { if (ch) softRender(); }); }
 const ago = (d) => { const m = Math.round((Date.now() - d.getTime()) / 60000); return m < 1 ? 'lige nu' : m < 60 ? `for ${m} min siden` : m < 24 * 60 ? `for ${Math.floor(m / 60)} t siden` : `for ${Math.floor(m / 1440)} d siden`; };
@@ -2344,7 +2406,7 @@ function pageIndstillinger() {
   const needsConn = ['nyheder', 'kalender', 'musik'].includes(tab) && !hasProxy();
   const T = {
     tjenester: () => { const col = (id) => (SET_TABS.find((t) => t.id === id || (id === 'madro' && t.id === 'todo')) || {}).c || '#64748B';
-      const SC = { madro: '#F59E0B', kalender: '#EF4444', vejr: '#0EA5E9', nyheder: '#F97316', musik: '#EC4899', tv: '#3B82F6', somfy: '#14B8A6', el: '#EAB308', fodbold: '#16A34A', trafik: '#F43F5E', todo: '#22A35A', stroem: '#EAB308', sport: '#16A34A', forside: '#6E56CF', indstillinger: '#64748B' };
+      const SC = { madro: '#F59E0B', kalender: '#EF4444', vejr: '#0EA5E9', nyheder: '#F97316', musik: '#EC4899', tv: '#3B82F6', somfy: '#14B8A6', el: '#EAB308', fodbold: '#16A34A', trafik: '#F43F5E', holdsport: '#0EA5E9', todo: '#22A35A', stroem: '#EAB308', sport: '#16A34A', forside: '#6E56CF', indstillinger: '#64748B' };
       const svcs = SERVICES.filter((x) => x.pages.length); const nav = navPages(); const rows = Math.ceil(nav.length / (innerWidth > 900 ? 4 : 2));
       return `<section class="card wide"><div class="sechead2"><b>Tjenester</b></div><div class="svc2">${svcs.map((x) => { const on = svcOn(x.id); return `<button class="svc2-r${on ? ' on' : ''}" data-act="svcToggle" data-id="${x.id}" role="switch" aria-checked="${on}" style="--tc:${SC[x.id] || col(x.id)}"><i class="tab-ic">${svg(x.icon, 20)}</i><b>${esc(x.name.replace(/ \(.*\)$/, ''))}</b><span class="tgl" aria-hidden="true"><i></i></span></button>`; }).join('')}</div></section>
     <section class="card wide"><div class="sechead2"><b>Rækkefølge i sidemenuen</b></div><div class="navord2" style="grid-template-rows:repeat(${rows},auto)">${nav.map((p, i, all) => `<div class="navord-r" style="--tc:${SC[p.id] || '#64748B'}"><span class="navord-n">${i + 1}</span><i class="tab-ic sm">${svg(p.id, 16)}</i><b>${esc(p.label)}</b><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} op">${svg('up', 16)}</button><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="1" ${i === all.length - 1 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} ned">${svg('down', 16)}</button></div>`).join('')}</div></section>`; },
@@ -2405,7 +2467,7 @@ function pageIndstillinger() {
       <div class="row"><button class="btn primary" data-act="famCodeSave">Gem familiekode</button><button class="btn line" data-act="pairShow">📱 Forbind ny skærm</button>${ui.famMsg ? `<span class="small ${ui.famMsg.err ? 'err' : 'muted'}">${esc(ui.famMsg.text)}</span>` : ''}</div>
       <div class="row" style="border-top:1.5px solid var(--line);padding-top:12px"><button class="btn line" data-act="logoutHere">Log denne skærm ud</button><button class="btn line danger" data-act="logoutAll">Log alle skærme ud</button></div>
     </section>`,
-    forbindelse: () => `
+    forbindelse: () => (svcOn('holdsport') ? holdsportSettings() : '') + `
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
       <label class="f">Nøgle (DASH_KEY)<input type="password" data-set="proxy.key" value="${esc(s.proxy.key)}" autocomplete="off"></label></div>
@@ -2424,7 +2486,7 @@ function pageIndstillinger() {
   <div class="form" role="tabpanel">${T[tab]()}</div>`;
 }
 
-const PAGE_RENDER = { trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
+const PAGE_RENDER = { holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
 
 // Madro vises som hele appen i en ramme, der bliver liggende (så den ikke genindlæses ved hver opdatering)
 let madroSub = '';
@@ -2607,7 +2669,21 @@ async function loadNews() {
 async function loadCal() {
   if (!svcUsed('kalender')) return;
   try { D.cal = await C.getEvents(); } catch (e) { D.cal = { events: [], errors: [{ cal: 'Kalender', msg: e.message }] }; }
+  mergeHS();
   softRender();
+}
+// Holdsport-aktiviteter lægges ind i kalenderen (træning, kampe) – med farven for den person, de hører til
+function mergeHS() {
+  if (!D.cal) return;
+  const other = (D.cal.events || []).filter((e) => !e.hs);
+  if (!svcUsed('holdsport') || (settings.holdsport || {}).inCal === false || !HS.state.items) { D.cal = { ...D.cal, events: other }; return; }
+  const hs = HS.state.items.filter((x) => x.start).map((x) => { const m = memberOf(HS.memberOf(x.pid));
+    return { title: x.name || x.type || 'Holdsport', start: x.start, end: x.end && x.end > x.start ? x.end : new Date(x.start.getTime() + 90 * 60000), allDay: false, location: x.place, notes: x.comment, cal: 'hs', color: (m && m.color) || x.color || '#0EA5E9', who: m ? m.name : x.who, hs: true, hsMember: m ? m.id : '' }; });
+  D.cal = { ...D.cal, events: other.concat(hs).sort((a, b) => a.start - b.start) };
+}
+function loadHS(force = false) {
+  if (!svcUsed('holdsport') || !hasProxy()) return;
+  HS.load(force).then((ch) => { if (!ch) return; mergeHS(); if (['holdsport', 'forside', 'kalender'].includes(ui.page)) softRender(); });
 }
 async function loadSonos(full = false) {
   if (full || !S.state.checked) await S.status();
@@ -2627,7 +2703,7 @@ function loadEl(force = false) {
   EL.loadPrices(force).then(show).catch((e) => { EL.state.error = e.message; show(); clearTimeout(loadEl.retry); loadEl.retry = setTimeout(() => loadEl(), 75000); });
   EL.loadEloverblik(force).then(() => { show(); if (ui.page === 'stroem') return EL.loadHistory(force).then(show); });
 }
-function loadAll() { loadEl(); loadFootball(); loadWeather(); loadNews(); loadCal(); loadSonos(true); if (svcUsed('madro')) MD.start(); if (svcUsed('somfy')) SF.refresh(); }
+function loadAll() { loadHS(); loadEl(); loadFootball(); loadWeather(); loadNews(); loadCal(); loadSonos(true); if (svcUsed('madro')) MD.start(); if (svcUsed('somfy')) SF.refresh(); }
 
 /* ---------- Handlinger ---------- */
 const act = {
@@ -2852,6 +2928,14 @@ const act = {
     renderMain(false);
   },
   haClear: () => { ui.haDraft = settings.homeAddr ? settings.homeAddr.name : ''; settings.homeAddr = null; save(); renderMain(false); },
+  hsWho: (b) => { ui.hsWho = b.dataset.k; renderMain(false); },
+  hsAnswer: (b) => { const x = (HS.state.items || []).find((y) => y.key === b.dataset.k); if (!x) return; const p = HS.answer(x, +b.dataset.js); renderMain(false); p.then(() => { mergeHS(); renderMain(false); }).catch((e) => { HS.state.err = 'Svaret blev ikke sendt: ' + e.message; renderMain(false); }); },
+  hsConnect: async () => { const u = ($('#hsUser') || {}).value || ''; const pw = ($('#hsPass') || {}).value || ''; if (!u || !pw) return;
+    ui.hsMsg = { err: false, text: 'Forbinder …' }; renderMain(false);
+    try { const r = await HS.connect(u.trim(), pw); ui.hsMsg = { err: false, text: `Forbundet ✓ – ${r.profiles.length} ${r.profiles.length === 1 ? 'profil' : 'profiler'}` }; loadHS(true); } catch (e) { ui.hsMsg = { err: true, text: e.message }; }
+    renderMain(false); },
+  hsDisconnect: async () => { try { await HS.disconnect(); ui.hsMsg = null; mergeHS(); } catch (e) { ui.hsMsg = { err: true, text: e.message }; } renderMain(false); },
+  hsInCal: () => { settings.holdsport = { ...(settings.holdsport || {}), inCal: (settings.holdsport || {}).inCal === false }; save(); mergeHS(); renderMain(false); },
   trDest: (b) => { ui.trDest = b.dataset.k; ui.trFilter = 'alle'; renderMain(false); },
   trFilter: (b) => { ui.trFilter = b.dataset.k; renderMain(false); },
   trRadius: (b) => { settings.trafik = { ...TR.cfg(), radius: +b.dataset.v }; save(); renderMain(false); },
@@ -2967,6 +3051,7 @@ document.addEventListener('change', (e) => {
     L.uploadImage(t.files[0]).then((r) => { ui.bgMsg = { err: false, text: r.shared ? 'Billedet er gemt og deles med jeres andre skærme ✓' : 'Billedet er gemt på denne skærm.' }; renderMain(); })
       .catch((e) => { ui.bgMsg = { err: true, text: e.message }; renderMain(); });
   }
+  else if (t.dataset.hsmap !== undefined) { const hs = settings.holdsport || {}; settings.holdsport = { ...hs, map: { ...(hs.map || {}), [t.dataset.hsmap]: t.value } }; save(); mergeHS(); renderMain(false); }
   else if (t.dataset.favname !== undefined) { settings.sonos.favName = { ...(settings.sonos.favName || {}), [t.dataset.favname]: t.checked }; save(); renderMain(); }
   else if (t.dataset.favshow !== undefined) {
     const h = new Set(settings.sonos.favHidden || []); if (t.checked) h.delete(t.dataset.favshow); else h.add(t.dataset.favshow);
@@ -3141,6 +3226,7 @@ function boot() {
   setInterval(() => { const c = $('#clk'); const n = new Date(); if (c) c.textContent = hhmm(n); if (n.getSeconds() === 0) { renderHeader(); applyTheme(); } }, 1000);
   setInterval(() => { ui.tick++; renderFooter(); }, 8000);
   setInterval(loadWeather, 15 * 60000);
+  setInterval(() => { if (!document.hidden) loadHS(); }, 3 * 60000);
   setInterval(() => { if (!document.hidden && (ui.page === 'trafik' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'trafik')))) softRender(); }, 2 * 60000); // siden/kortet henter selv igen, når data er over 2 min gamle
   // Nyhedskortet: tæl ned og skift til næste medie efter 20 sekunder
   setInterval(() => {

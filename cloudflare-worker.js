@@ -321,6 +321,76 @@ async function trafikTile(env, kind, z, x, y) {
   return new Response(up.body, { headers: { 'Content-Type': up.headers.get('Content-Type') || 'image/png', 'Cache-Control': 'max-age=' + ttl, ...cors(env) } });
 }
 
+/* ---------- Holdsport / SportMember (api.holdsport.dk v1, HTTP Basic) ----------
+   Login gemmes kun i workeren (KV 'hs_cred') og sendes aldrig tilbage til skærmene.
+   Børn (administrerede profiler) kaldes med profilens id som brugernavn og forælderens adgangskode. */
+const HS = 'https://api.holdsport.dk';
+async function hsGet(cred, user, path, ttl, ctx) {
+  const ck = new Request('https://cache.easyhome/hs/' + (cred.v || 0) + '/' + encodeURIComponent(user + path));
+  if (ttl) { const hit = await caches.default.match(ck); if (hit) return hit.json(); }
+  const r = await fetch(HS + path, { headers: { Authorization: 'Basic ' + btoa(unescape(encodeURIComponent(user + ':' + cred.p))), Accept: 'application/json', 'User-Agent': 'easyHome/1.0 (familie-infoskærm)' }, signal: AbortSignal.timeout(12000) });
+  if (r.status === 401) throw Object.assign(new Error('Holdsport afviste login'), { status: 401 });
+  if (!r.ok) throw new Error('Holdsport svarede ' + r.status);
+  const j = await r.json();
+  if (ttl) ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(j), { headers: { 'Cache-Control': 'max-age=' + ttl } })));
+  return j;
+}
+async function holdsport(req, env, ctx, path) {
+  if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
+  const cred = JSON.parse((await env.DASH_KV.get('hs_cred')) || 'null');
+  if (path === '/holdsport/connect' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const c = { u: String(b.username || '').trim(), p: String(b.password || ''), v: Date.now() };
+    if (!c.u || !c.p) return json(env, { error: 'Skriv brugernavn og adgangskode' }, 400);
+    try { const prof = await hsGet(c, c.u, '/v1/profiles', 0, ctx); await env.DASH_KV.put('hs_cred', JSON.stringify(c)); return json(env, { ok: true, profiles: (prof || []).map((x) => ({ id: x.id, name: x.name })) }); }
+    catch (e) { return json(env, { error: e.status === 401 ? 'Forkert brugernavn eller adgangskode' : e.message }, e.status === 401 ? 401 : 502); }
+  }
+  if (path === '/holdsport/disconnect' && req.method === 'POST') { await env.DASH_KV.delete('hs_cred'); return json(env, { ok: true }); }
+  if (!cred) return json(env, { connected: false });
+  try {
+    const profiles = (await hsGet(cred, cred.u, '/v1/profiles', 3600, ctx)) || [];
+    const userOf = (pid) => (profiles[0] && String(profiles[0].id) === String(pid) ? cred.u : String(pid));
+    if (path === '/holdsport/status') return json(env, { connected: true, profiles: profiles.map((x) => ({ id: x.id, name: x.name })) });
+    if (path === '/holdsport/feed') {
+      const today = new Date(Date.now() + 3600000).toISOString().slice(0, 10);
+      const out = [];
+      await Promise.all(profiles.map(async (pr) => {
+        const user = userOf(pr.id);
+        const teams = (await hsGet(cred, user, '/v1/teams', 3600, ctx).catch(() => [])) || [];
+        await Promise.all(teams.filter((t) => t.role !== 5).map(async (t) => {
+          const acts = (await hsGet(cred, user, `/v1/teams/${t.id}/activities?date=${today}&per_page=40&locale=da`, 240, ctx).catch(() => [])) || [];
+          acts.forEach((a) => {
+            const users = a.activities_users || [];
+            const payment = (a.action_method || '').toUpperCase() === 'GET';
+            out.push({ key: pr.id + ':' + a.id, pid: pr.id, who: pr.name, team: t.name, color: t.primary_color || '', id: a.id, name: String(a.name || '').trim(), type: a.event_type || '',
+              start: a.starttime || '', end: a.endtime || '', place: a.place || '', meet: a.pickup_time || '', meetPlace: a.pickup_place || '', status: a.status || 0,
+              actions: payment ? [] : (a.actions || []).map((x) => ({ name: x.activities_user.name, js: x.activities_user.joined_status })), payment,
+              attending: users.filter((u) => u.status_code === 1 || u.status_code === 4).length, declined: users.filter((u) => u.status_code === 2).length,
+              noRsvp: a.no_rsvp_count || 0, max: a.max_attendees && a.max_attendees !== 999 ? a.max_attendees : 0, comment: String(a.comment || '').slice(0, 400) });
+          });
+        }));
+      }));
+      // Samme aktivitet for flere profiler (fx to børn på samme hold) vises hver for sig – de svarer hver for sig
+      out.sort((x, y) => String(x.start).localeCompare(String(y.start)));
+      return json(env, { connected: true, at: new Date().toISOString(), items: out });
+    }
+    if (path === '/holdsport/answer' && req.method === 'POST') {
+      const b = await req.json().catch(() => ({}));
+      const pr = profiles.find((x) => String(x.id) === String(b.pid)); if (!pr) return json(env, { error: 'Ukendt profil' }, 400);
+      const user = userOf(pr.id);
+      const a = await hsGet(cred, user, `/v1/activities/${encodeURIComponent(b.id)}?locale=da`, 0, ctx);
+      const act = (a.actions || []).find((x) => x.activities_user.joined_status === +b.js);
+      const ap = String(a.action_path || '');
+      if (!act || !/^\/v1\/activities\/\d+\/activities_users(\/\d+)?$/.test(ap)) return json(env, { error: 'Svaret kan ikke gives lige nu' }, 409);
+      const r = await fetch(HS + ap, { method: (a.action_method || 'POST').toUpperCase() === 'PUT' ? 'PUT' : 'POST', headers: { Authorization: 'Basic ' + btoa(unescape(encodeURIComponent(user + ':' + cred.p))), 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ activities_user: act.activities_user }), signal: AbortSignal.timeout(12000) });
+      if (!r.ok && r.status !== 422) return json(env, { error: 'Holdsport svarede ' + r.status }, 502);
+      cred.v = Date.now(); await env.DASH_KV.put('hs_cred', JSON.stringify(cred)); // nyt versionsnr. = frisk data næste gang
+      return json(env, { ok: true });
+    }
+    return json(env, { error: 'Ukendt' }, 404);
+  } catch (e) { return json(env, { error: e.status === 401 ? 'Holdsport-login virker ikke længere – forbind igen' : e.message }, e.status === 401 ? 401 : 502); }
+}
+
 /* ---------- Somfy (Connexoon/TaHoma via Somfys sky, samme login som TaHoma-appen) ---------- */
 const SOMFY_AUTH = 'https://accounts.somfy.com/oauth/oauth/v2/token/jwt';
 const SOMFY_CID = '0d8e920c-1478-11e7-a377-02dd59bd3041_1ewvaqmclfogo4kcsoo0c8k4kso884owg08sg8c40sk4go4ksg';
@@ -782,6 +852,7 @@ export default {
         }
         return new Response(up.body, { headers: hdr });
       }
+      if (path.startsWith('/holdsport/')) return await holdsport(req, env, ctx, path);
       if (path === '/trafik') return await trafik(env, ctx, req);
       { const fm = /^\/trafik\/(flow|base|night)\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})$/.exec(path); if (fm) return await trafikTile(env, fm[1], +fm[2], +fm[3], +fm[4]); }
       if (path.startsWith('/f1/')) {
