@@ -1,5 +1,5 @@
 {
-  "version": "1.120.0",
+  "version": "1.120.1",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,16 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.120.1",
+      "date": "29. november 2026",
+      "title": "Kalender: uge eller dag",
+      "items": [
+        "Månedskalenderen står altid til venstre – til højre vælger du Dag eller Uge",
+        "Ugenumre i månedskalenderen: tryk på et ugenummer for at se hele ugen",
+        "Den valgte uge er markeret i månedskalenderen"
+      ]
+    },
     {
       "version": "1.120.0",
       "date": "29. november 2026",
