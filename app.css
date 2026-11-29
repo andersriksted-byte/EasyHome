@@ -3137,3 +3137,4 @@ details.fam-act summary::-webkit-details-marker{display:none}
 .el-hist .tp-chart .ln{stroke:#EAB308}.el-hist .tp-chart .ar{fill:color-mix(in srgb,#EAB308 12%,transparent)}
 .el-hist .tp-chart circle{stroke:#EAB308}.el-hist .tp-chart circle.last{fill:#EAB308}
 @media (max-width:900px){.main:has(.el-hist){overflow-y:auto}.el-hist .tp-cw{min-height:220px}}
+.au-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}

@@ -1,5 +1,5 @@
 {
-  "version": "1.125.1",
+  "version": "1.125.2",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,15 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.125.2",
+      "date": "29. november 2026",
+      "title": "Aula pr. barn",
+      "items": [
+        "Under Indstillinger → Forbindelse → Aula vælger du, hvilken profil hvert barn hører til",
+        "Når barnets profil er valgt, viser Aula-siden, kalenderen og Beskeder-kortet kun barnets eget"
+      ]
+    },
     {
       "version": "1.125.1",
       "date": "29. november 2026",

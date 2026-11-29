@@ -177,6 +177,7 @@ const meMember = () => members().find((m) => m.id === settings.me) || null;
 function mineEvent(ev) {
   const me = meMember(); if (!me) return true;
   if (ev.hs || ev.ts) return !ev.hsMember || ev.hsMember === me.id; // Holdsport/TrainSoft: den profil, aktiviteten hører til
+  if (ev.au) { const k = aulaKidOf(me.id); return !k || (ev.auKids || []).includes(k.id); } // Aula: et barns profil ser kun sit eget
   const cal = settings.calendars.find((c) => c.id === ev.cal);
   return !cal || !cal.owner || cal.owner === me.id;
 }
@@ -2395,9 +2396,10 @@ function allMessages() {
   // Aula: ulæste beskeder, nye opslag og begivenheder, der venter på svar
   if (svcUsed('aula') && hasProxy() && AU.state.connected) {
     const seen = AU.seenAt();
-    AU.state.threads.filter((t) => !t.read).forEach((t) => out.push({ key: 'at:' + t.id + ':' + (t.at ? t.at.getTime() : ''), app: 'aula', color: AULA_C, icon: 'skole', title: t.subject || 'Ny besked i Aula', text: [t.from, t.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: t.at, urgent: false, act: 'data-act="msgAula"' }));
+    const mk = aulaMeKid(); const mine = (ids) => !mk || (ids || []).includes(mk.id);
+    AU.state.threads.filter((t) => !t.read && mine(t.kidIds)).forEach((t) => out.push({ key: 'at:' + t.id + ':' + (t.at ? t.at.getTime() : ''), app: 'aula', color: AULA_C, icon: 'skole', title: t.subject || 'Ny besked i Aula', text: [t.from, t.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: t.at, urgent: false, act: 'data-act="msgAula"' }));
     AU.state.posts.filter((p) => p.at && p.at.getTime() > seen).forEach((p) => out.push({ key: 'ap:' + p.id, app: 'aula', color: AULA_C, icon: 'skole', title: p.title || 'Nyt opslag i Aula', text: [p.from, p.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: p.at, urgent: !!p.important, act: 'data-act="msgAula"' }));
-    AU.state.events.filter((x) => x.response === 'waiting' && x.start && x.start > new Date()).forEach((x) => out.push({ key: 'ae:' + x.id, app: 'aula', color: AULA_C, icon: 'skole', title: 'Svar på: ' + x.title, text: `${tsDayLbl(x.start)}${x.allDay ? '' : ' kl. ' + hhmm(x.start)} · ${aulaKids(x.kids).map((k) => k.name.split(' ')[0]).join(', ')}`, at: x.start, urgent: x.start < addDays(new Date(), 3), act: 'data-act="msgAula"' }));
+    AU.state.events.filter((x) => x.response === 'waiting' && x.start && x.start > new Date() && mine(x.kids)).forEach((x) => out.push({ key: 'ae:' + x.id, app: 'aula', color: AULA_C, icon: 'skole', title: 'Svar på: ' + x.title, text: `${tsDayLbl(x.start)}${x.allDay ? '' : ' kl. ' + hhmm(x.start)} · ${aulaKids(x.kids).map((k) => k.name.split(' ')[0]).join(', ')}`, at: x.start, urgent: x.start < addDays(new Date(), 3), act: 'data-act="msgAula"' }));
   }
   return out.filter((m) => !hid[m.key]).sort((a, b) => (b.urgent - a.urgent) || (a.at - b.at));
 }
@@ -3290,8 +3292,12 @@ function loadAula(force = false) {
   AU.load(force).then((ch) => { if (!ch) return; mergeAula(); if (['aula', 'forside', 'kalender', 'indstillinger'].includes(ui.page)) softRender(); });
 }
 const AULA_C = '#6366F1';
-// Et barn i Aula hører til det familiemedlem, der har samme fornavn
-const aulaMember = (kid) => { const f = String((kid && (kid.short || kid.name)) || '').split(' ')[0].toLowerCase(); return members().find((m) => String(m.name || '').split(' ')[0].toLowerCase() === f) || null; };
+// Et barn i Aula hører til et familiemedlem: valgt under Indstillinger → Forbindelse → Aula, ellers samme fornavn
+const aulaMember = (kid) => { if (!kid) return null; const map = (settings.aula || {}).map || {}; if (map[kid.id] !== undefined) return members().find((m) => m.id === map[kid.id]) || null;
+  const f = String(kid.short || kid.name || '').split(' ')[0].toLowerCase(); return members().find((m) => String(m.name || '').split(' ')[0].toLowerCase() === f) || null; };
+// Er profilen (hvem er du) et af børnene i Aula? Så vises kun barnets Aula
+const aulaKidOf = (memberId) => (memberId ? AU.state.kids.find((k) => { const m = aulaMember(k); return m && m.id === memberId; }) || null : null);
+const aulaMeKid = () => aulaKidOf(settings.me);
 const aulaKids = (ids) => (ids || []).map((id) => AU.state.kids.find((k) => k.id === id)).filter(Boolean);
 function mergeAula() {
   if (!D.cal) return;
@@ -3299,7 +3305,7 @@ function mergeAula() {
   const a = settings.aula || {};
   if (!svcUsed('aula') || a.inCal === false || !AU.state.connected) { D.cal = { ...D.cal, events: other }; return; }
   const ev = AU.state.events.filter((x) => x.start && (a.skema || x.type !== 'lesson')).map((x) => { const ks = aulaKids(x.kids); const m = ks.length === 1 ? aulaMember(ks[0]) : null;
-    return { title: (x.response === 'waiting' ? '❗ ' : '') + x.title, start: x.start, end: x.end && x.end > x.start ? x.end : new Date(x.start.getTime() + 60 * 60000), allDay: x.allDay, location: x.place, notes: [x.inst, x.creator ? 'Fra ' + x.creator : ''].filter(Boolean).join('\n'), cal: 'aula', color: (m && m.color) || AULA_C, who: ks.map((k) => (k.short || k.name).split(' ')[0]).join(', '), au: true }; });
+    return { title: (x.response === 'waiting' ? '❗ ' : '') + x.title, start: x.start, end: x.end && x.end > x.start ? x.end : new Date(x.start.getTime() + 60 * 60000), allDay: x.allDay, location: x.place, notes: [x.inst, x.creator ? 'Fra ' + x.creator : ''].filter(Boolean).join('\n'), cal: 'aula', color: (m && m.color) || AULA_C, who: ks.map((k) => (k.short || k.name).split(' ')[0]).join(', '), au: true, auKids: x.kids || [] }; });
   D.cal = { ...D.cal, events: other.concat(ev).sort((p, q) => p.start - q.start) };
 }
 function aulaSettings() {
@@ -3312,7 +3318,7 @@ function aulaSettings() {
     <details class="mx-fold"><summary>Sådan gør du</summary><p class="small">Tryk 1 og log ind som forælder. Du ender på en hvid side med knappen "Fortsæt login" – tryk ikke på den. Tryk i adresselinjen øverst (den starter med app-redirect.aula.dk), kopiér hele adressen, kom tilbage hertil og tryk "Indsæt kopieret adresse og forbind".</p></details>
     ${ui.auMsg ? `<div class="small ${ui.auMsg.err ? 'err' : 'muted'}">${esc(ui.auMsg.text)}</div>` : ''}</section>`;
   return `<section class="card"><div class="sechead2"><b>Aula ✓</b><button class="btn line" data-act="auDisconnect">Afbryd</button></div>
-    <div class="small muted">${esc(AU.state.kids.map((k) => k.name + (k.inst ? ' · ' + k.inst : '')).join(' — ') || 'Henter …')}</div>
+    <div class="au-map">${AU.state.kids.map((k) => { const m = aulaMember(k); return `<label class="f">${esc(k.name)}${k.inst ? `<small class="muted"> · ${esc(k.inst)}</small>` : ''}<select data-aumap="${k.id}"><option value="">Ingen profil</option>${members().map((x) => `<option value="${x.id}"${m && m.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`; }).join('') || '<div class="small muted">Henter …</div>'}</div>
     <button class="svc2-r${a.inCal !== false ? ' on' : ''}" data-act="auToggle" data-k="inCal" role="switch" aria-checked="${a.inCal !== false}" style="--tc:${AULA_C}"><i class="tab-ic">${svg('kalender', 18)}</i><b>Vis i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>
     <button class="svc2-r${a.skema ? ' on' : ''}" data-act="auToggle" data-k="skema" role="switch" aria-checked="${!!a.skema}" style="--tc:${AULA_C}"><i class="tab-ic">${svg('skole', 18)}</i><b>Vis skemaet (timer)</b><span class="tgl" aria-hidden="true"><i></i></span></button>
     ${AU.state.errors && AU.state.errors.length ? `<div class="small err">${esc(AU.state.errors.join(' · '))}</div>` : ''}
@@ -3326,11 +3332,11 @@ function pageAula() {
   if (!hasProxy()) return '<div class="empty">Kræver forbindelsen til jeres server.</div>';
   if (AU.state.connected === false) return `<div class="empty">Aula er ikke forbundet${AU.state.expired ? ' længere' : ''}. Forbind under Indstillinger → Forbindelse.</div>`;
   if (!AU.state.at) { loadAula(); return '<div class="empty">Henter fra Aula …</div>'; }
-  const kids = AU.state.kids; const kid = kids.find((k) => k.id === ui.auKid) || null;
+  const lockKid = aulaMeKid(); const kids = lockKid ? [lockKid] : AU.state.kids; const kid = lockKid || kids.find((k) => k.id === ui.auKid) || null;
   const view = ui.auView || 'besk';
   const forKid = (ids) => !kid || !ids || !ids.length || ids.includes(kid.id);
   const unread = AU.state.threads.filter((t) => !t.read && forKid(t.kidIds)).length;
-  const top = `<div class="au-top"><div class="tr-chips">${[{ id: null, name: 'Alle' }].concat(kids).map((k) => `<button class="chip${(kid ? kid.id : null) === k.id ? ' accent' : ''}" data-act="auKid" data-v="${k.id || ''}">${esc(k.id ? auFirst(k) : 'Alle')}</button>`).join('')}</div>
+  const top = `<div class="au-top"><div class="tr-chips">${lockKid ? `<span class="chip accent">${esc(auFirst(lockKid))}</span>` : [{ id: null, name: 'Alle' }].concat(kids).map((k) => `<button class="chip${(kid ? kid.id : null) === k.id ? ' accent' : ''}" data-act="auKid" data-v="${k.id || ''}">${esc(k.id ? auFirst(k) : 'Alle')}</button>`).join('')}</div>
     <div class="seg au-seg">${[['besk', `Beskeder${unread ? ` <i class="au-n">${unread}</i>` : ''}`], ['opslag', 'Opslag'], ['skema', 'Skema'], ['lektier', 'Lektier'], ['kal', 'Kalender']].map(([v, l]) => `<button class="${view === v ? 'on' : ''}" data-act="auView" data-v="${v}">${l}</button>`).join('')}</div></div>`;
   const now = new Date();
   let body = '';
@@ -3830,6 +3836,7 @@ document.addEventListener('change', (e) => {
   }
   else if (t.dataset.tsf !== undefined) { if (t.dataset.tsf === 'type') ui.tsType = t.value; else ui.tsTrainer = t.value; ui.tsSpan = ''; renderMain(false); }
   else if (t.dataset.tsset !== undefined) { settings.trainsoft = { ...(settings.trainsoft || {}), [t.dataset.tsset]: t.value }; save(); mergeTS(); renderMain(false); }
+  else if (t.dataset.aumap !== undefined) { const a = settings.aula || {}; settings.aula = { ...a, map: { ...(a.map || {}), [t.dataset.aumap]: t.value } }; save(); mergeAula(); renderMain(false); }
   else if (t.dataset.hsmap !== undefined) { const hs = settings.holdsport || {}; settings.holdsport = { ...hs, map: { ...(hs.map || {}), [t.dataset.hsmap]: t.value } }; save(); mergeHS(); renderMain(false); }
   else if (t.dataset.favname !== undefined) { settings.sonos.favName = { ...(settings.sonos.favName || {}), [t.dataset.favname]: t.checked }; save(); renderMain(); }
   else if (t.dataset.favshow !== undefined) {
