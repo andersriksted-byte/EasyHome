@@ -1,5 +1,5 @@
 {
-  "version": "1.124.0",
+  "version": "1.125.0",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,16 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.125.0",
+      "date": "29. november 2026",
+      "title": "Elprisen over tid",
+      "items": [
+        "Ny visning \"Elpris over tid\" øverst på Strøm-siden",
+        "Se kWh-prisens udvikling over 3 mdr., 6 mdr., 1 år, 2 år eller alt – som kurve og som måneder",
+        "Snit, billigste og dyreste måned og udviklingen i forhold til året før"
+      ]
+    },
     {
       "version": "1.124.0",
       "date": "29. november 2026",

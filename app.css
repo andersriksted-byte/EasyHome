@@ -3121,3 +3121,19 @@ details.fam-act summary::-webkit-details-marker{display:none}
 .au-hw p{margin:6px 0 0;font-size:14px;line-height:1.45;white-space:pre-line}
 @media (min-width:901px){.main:has(.au-page2){overflow:hidden}}
 @media (max-width:900px){.au-two{grid-template-columns:1fr}.au-skg{grid-template-columns:1fr}.au-list,.au-msgs,.au-sks{overflow:visible}}
+/* Strøm: elpris over tid */
+.el-pseg{flex:none;align-self:flex-start}
+.el-hist{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.elh-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.elh-stats>div{min-width:130px}
+.elh-bars{flex:none;display:flex;gap:4px;height:120px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.elh-bars::-webkit-scrollbar{display:none}
+.elh-b{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:34px}
+.elh-b span{flex:1;width:100%;display:flex;align-items:flex-end;border-radius:6px;background:var(--bg);overflow:hidden}
+.elh-b i{display:block;width:100%;background:color-mix(in srgb,#EAB308 60%,var(--bg));border-radius:6px}
+.elh-b.lo i{background:#16A34A}.elh-b.hi i{background:#E5484D}
+.elh-b b{font-size:10px;font-weight:800}
+.elh-b small{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
+.el-hist .tp-chart .ln{stroke:#EAB308}.el-hist .tp-chart .ar{fill:color-mix(in srgb,#EAB308 12%,transparent)}
+.el-hist .tp-chart circle{stroke:#EAB308}.el-hist .tp-chart circle.last{fill:#EAB308}
+@media (max-width:900px){.main:has(.el-hist){overflow-y:auto}.el-hist .tp-cw{min-height:220px}}

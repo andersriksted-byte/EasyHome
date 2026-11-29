@@ -1473,7 +1473,40 @@ function pageStroem() {
     }
   }
   // Hele siden skal kunne ses uden at scrolle: forbruget fylder resten af højden, priserne en smal stribe
-  return `<div class="elpage fit">${usage}${prices}</div>`;
+  const elSeg = `<div class="seg el-pseg"><button class="${ui.elPage === 'hist' ? '' : 'on'}" data-act="elPage" data-v="">Forbrug og pris</button><button class="${ui.elPage === 'hist' ? 'on' : ''}" data-act="elPage" data-v="hist">Elpris over tid</button></div>`;
+  if (ui.elPage === 'hist') return `<div class="elpage fit">${elSeg}${elHistory()}</div>`;
+  return `<div class="elpage fit">${elSeg}${usage}${prices}</div>`;
+}
+// Elprisens udvikling over tid (spotpris inkl. moms) – kurve og måneder, ligesom Fremskridt under Træning
+function elHistory() {
+  if (!EL.hist.days || (!EL.hist.days.length && EL.hist.busy)) { EL.loadPriceHistory().then((ch) => { if (ch && ui.page === 'stroem') softRender(); }); return '<section class="card wide el-hist"><div class="empty">Henter elpriser tilbage i tiden …</div></section>'; }
+  EL.loadPriceHistory().then((ch) => { if (ch && ui.page === 'stroem') softRender(); });
+  if (!EL.hist.days.length) return `<section class="card wide el-hist"><div class="empty">${esc(EL.hist.err || 'Ingen priser')}</div></section>`;
+  const PER = [[92, '3 mdr.'], [183, '6 mdr.'], [365, '1 år'], [730, '2 år'], [0, 'Alt']]; const per = ui.elHistPer ?? 365;
+  const today = isoDay(new Date()); const fromD = per ? isoDay(addDays(new Date(), -per)) : '0';
+  const days = EL.hist.days.filter((d) => d.d >= fromD && d.d <= today).map((d) => ({ d: d.d, v: d.v * 1.25, lo: d.lo * 1.25, hi: d.hi * 1.25 }));
+  if (!days.length) return '<section class="card wide el-hist"><div class="empty">Ingen priser i perioden</div></section>';
+  // Lange perioder: ugegennemsnit, så kurven er til at læse
+  const pts = days.length > 140 ? (() => { const m = new Map(); days.forEach((d) => { const k = tsWeekKey(new Date(d.d + 'T12:00')); const o = m.get(k) || { s: 0, n: 0 }; o.s += d.v; o.n++; m.set(k, o); }); return [...m].map(([k, o]) => ({ d: k, v: o.s / o.n })); })() : days.map((d) => ({ d: d.d, v: d.v }));
+  const avg = days.reduce((s, d) => s + d.v, 0) / days.length;
+  const months = new Map(); days.forEach((d) => { const k = d.d.slice(0, 7); const o = months.get(k) || { s: 0, n: 0 }; o.s += d.v; o.n++; months.set(k, o); });
+  const ml = [...months].map(([k, o]) => ({ k, v: o.s / o.n }));
+  const lo = ml.reduce((m, x) => (x.v < m.v ? x : m), ml[0]); const hi = ml.reduce((m, x) => (x.v > m.v ? x : m), ml[0]);
+  const mName = (k) => `${MONTHS[+k.slice(5) - 1].slice(0, 3)} ${k.slice(2, 4)}`;
+  // Samme periode året før
+  const prev = EL.hist.days.filter((d) => per && d.d >= isoDay(addDays(new Date(), -per - 365)) && d.d <= isoDay(addDays(new Date(), -365)));
+  const pAvg = prev.length > days.length * 0.6 ? prev.reduce((s, d) => s + d.v * 1.25, 0) / prev.length : null;
+  const chg = pAvg ? ((avg - pAvg) / pAvg) * 100 : null;
+  const last = days[days.length - 1];
+  const mx = Math.max(...ml.map((x) => x.v));
+  const bars = `<div class="elh-bars">${ml.map((x) => `<div class="elh-b${x === lo ? ' lo' : x === hi ? ' hi' : ''}" title="${esc(mName(x.k))}: ${kr(x.v)} kr/kWh"><span><i style="height:${((x.v / mx) * 100).toFixed(0)}%"></i></span><b>${kr(x.v)}</b><small>${esc(mName(x.k))}</small></div>`).join('')}</div>`;
+  return `<section class="card wide el-hist">
+    <div class="elh-top"><div class="seg">${PER.map(([d, l]) => `<button class="${per === d ? 'on' : ''}" data-act="elHistPer" data-v="${d}">${l}</button>`).join('')}</div><span class="small muted">Spotpris inkl. moms · ${EL.area() === 'DK1' ? 'Vestdanmark' : 'Østdanmark'}</span></div>
+    <div class="tp-stats elh-stats"><div><small>Snit i perioden</small><b>${kr(avg)} kr</b></div><div><small>Seneste dag · ${esc(last.d.split('-').reverse().slice(0, 2).join('/'))}</small><b>${kr(last.v)} kr</b></div>${chg !== null ? `<div><small>Mod året før</small><span class="tp-d ${chg < 0 ? 'good' : 'bad'}">${chg > 0 ? '▲ +' : '▼ '}${tpNum(chg, 0)}%</span></div>` : ''}<div><small>Billigste måned</small><b>${esc(mName(lo.k))}</b><span class="muted">${kr(lo.v)} kr</span></div><div><small>Dyreste måned</small><b>${esc(mName(hi.k))}</b><span class="muted">${kr(hi.v)} kr</span></div></div>
+    <div class="tp-cw">${tpChart({ title: 'Elpris', unit: 'kr', dec: 2, noDots: pts.length > 40, points: pts })}</div>
+    ${bars}
+    ${EL.hist.err ? `<div class="small muted">${esc(EL.hist.err)}</div>` : ''}
+  </section>`;
 }
 // Forbrug over tid: time, dag, måned, kvartal, år og akkumuleret – med sammenligning med tidligere år
 const YEAR_COL = ['var(--accent)', '#F59E0B', '#A855F7', '#10B981', '#EF4444'];
@@ -2441,12 +2474,13 @@ function tpChart(x) {
   const ts = pts.map((p) => Date.parse(p.d + 'T12:00')); const t0 = ts[0]; const t1 = ts[ts.length - 1]; const tr = t1 - t0 || 1;
   const vs = pts.map((p) => p.v); let lo = Math.min(...vs); let hi = Math.max(...vs); const pad0 = (hi - lo) * 0.18 || Math.max(1, hi * 0.05); lo -= pad0; hi += pad0;
   const X = (t) => (pts.length === 1 ? (L + W - R) / 2 : L + ((t - t0) / tr) * (W - L - R)); const Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
-  const grid = [0, 0.5, 1].map((f) => { const v = lo + (hi - lo) * f; return `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${tpNum(v, x.unit === 'sek' ? 0 : 1)}</text>`; }).join('');
+  const dec = x.dec ?? 1;
+  const grid = [0, 0.5, 1].map((f) => { const v = lo + (hi - lo) * f; return `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${tpNum(v, x.unit === 'sek' ? 0 : dec)}</text>`; }).join('');
   const line = pts.map((p, i) => `${X(ts[i]).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ');
   const area = pts.length > 1 ? `<polygon class="ar" points="${X(t0).toFixed(1)},${H - B} ${line} ${X(t1).toFixed(1)},${H - B}"/>` : '';
   const many = pts.length > 10; let lastX = -99;
   const dots = pts.map((p, i) => { const cx = X(ts[i]); const show = !many || i === 0 || i === pts.length - 1 || cx - lastX > 60; const lbl = show && cx - lastX > 34; if (lbl) lastX = cx;
-    return `<circle cx="${cx.toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i === pts.length - 1 ? 6 : 4}"${i === pts.length - 1 ? ' class="last"' : ''}/>${lbl ? `<text class="pv" x="${cx.toFixed(1)}" y="${(Y(p.v) - 10).toFixed(1)}" text-anchor="middle">${tpNum(p.v)}</text><text class="ax" x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle">${tpDate(p.d)}</text>` : ''}`; }).join('');
+    return `${x.noDots && i !== pts.length - 1 ? '' : `<circle cx="${cx.toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i === pts.length - 1 ? 6 : 4}"${i === pts.length - 1 ? ' class="last"' : ''}/>`}${lbl ? `<text class="pv" x="${cx.toFixed(1)}" y="${(Y(p.v) - 10).toFixed(1)}" text-anchor="middle">${tpNum(p.v, dec)}</text><text class="ax" x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle">${tpDate(p.d)}</text>` : ''}`; }).join('');
   return `<svg class="tp-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(x.title)} over tid"><g class="gr">${grid}</g>${area}<polyline class="ln" points="${line}"/>${dots}</svg>`;
 }
 function pageTsProgress(seg) {
@@ -3705,6 +3739,8 @@ const act = {
   spToggle: (b) => { const sp = settings.sport = settings.sport || { on: [] }; const id = b.dataset.id; sp.on = (sp.on || []).includes(id) ? sp.on.filter((x) => x !== id) : (sp.on || []).concat(id); save(); renderMain(); },
   fbLeague: (b) => { const fb = settings.football = settings.football || { leagues: [], teams: [] }; fb.leagues = fb.leagues || []; const id = b.dataset.id; fb.leagues = fb.leagues.includes(id) ? fb.leagues.filter((x) => x !== id) : fb.leagues.concat(id); if (!fb.leagues.includes(id)) { fb.teams = (fb.teams || []).filter((t) => t.lg !== id); fb.follow = (fb.follow || []).filter((x) => x !== id); } save(); renderMain(); loadFootball(true); },
   elRefresh: () => { loadEl(true); toast('Henter strøm-data …'); },
+  elPage: (b) => { ui.elPage = b.dataset.v; renderMain(false); },
+  elHistPer: (b) => { ui.elHistPer = +b.dataset.v; renderMain(false); },
   elView: (b) => { ui.elView = b.dataset.v; ui.elRef = null; renderMain(); },
   elUnit: (b) => { ui.elUnit = b.dataset.v; renderMain(); },
   elYear: (b) => { const y = +b.dataset.y; let p = ui.elYears || []; if (!p.length && ui.elView === 'akk') { const cy = new Date().getFullYear(); p = EL.years().filter((x) => x < cy).slice(-3); } ui.elYears = p.includes(y) ? p.filter((x) => x !== y) : p.concat(y); renderMain(); },
