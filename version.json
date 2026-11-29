@@ -1,5 +1,5 @@
 {
-  "version": "1.130.3",
+  "version": "1.131.0",
   "files": [
     "index.html",
     "app.js",
@@ -33,9 +33,21 @@
     "holdsport.js",
     "trainsoft.js",
     "aula.js",
-    "fbauth.js"
+    "fbauth.js",
+    "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.131.0",
+      "date": "30. november 2026",
+      "title": "KampKlar fra DBU",
+      "items": [
+        "Ny side KampKlar: holdets kampe, træninger og stævner fra DBU – tilmeld eller frameld direkte (med besked til træneren)",
+        "Nye aktiviteter, aktiviteter der mangler svar, og beskeder fra træner og klub kommer i Beskeder og under klokken",
+        "Aktiviteterne kommer også i kalenderen. Forbind under Indstillinger → Forbindelse",
+        "Aula har fået sit nye ikon i menuen"
+      ]
+    },
     {
       "version": "1.130.3",
       "date": "30. november 2026",

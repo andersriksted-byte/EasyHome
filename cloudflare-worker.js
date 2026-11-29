@@ -591,6 +591,146 @@ async function aulaInit(env) {
   AULA_MEM.ready = true;
 }
 const aulaText = (h) => String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&aelig;/g, 'æ').replace(/&oslash;/g, 'ø').replace(/&aring;/g, 'å').replace(/&AElig;/g, 'Æ').replace(/&Oslash;/g, 'Ø').replace(/&Aring;/g, 'Å').replace(/\n{3,}/g, '\n\n').trim();
+/* ---------- DBU KampKlar (mit.dbu.dk): holdets aktiviteter, tilmeld/frameld og beskeder ----------
+   Forælderens DBU-login gemmes kun i workeren (KV 'dbu_cred'); sessionen holdes i hukommelsen og Cloudflares cache. */
+const DBU = 'https://mit.dbu.dk';
+let DBU_MEM = { jar: null, at: 0 };
+const DBU_CK = new Request('https://cache.local/dbu-sess');
+const dbuTxt = (h) => String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/[ \t]+/g, ' ').replace(/\n /g, '\n').trim();
+const dbuAttr = (tag, a) => { const m = new RegExp('\\s' + a + '="([^"]*)"', 'i').exec(tag); return m ? m[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"') : null; };
+function dbuHidden(html) { const out = {}; (html.match(/<input[^>]*>/gi) || []).forEach((t) => { if ((dbuAttr(t, 'type') || '').toLowerCase() === 'hidden' && dbuAttr(t, 'name')) out[dbuAttr(t, 'name')] = dbuAttr(t, 'value') || ''; }); return out; }
+const dbuSpan = (html, idEnd) => { const m = new RegExp('<span[^>]*id="[^"]*' + idEnd + '"[^>]*>([\\s\\S]*?)</span>').exec(html); return m ? dbuTxt(m[1]) : ''; };
+async function dbuFetch(url, jar, opt = {}) {
+  let u = url; let method = opt.method || 'GET'; let body = opt.body; let r;
+  for (let i = 0; i < 8; i++) {
+    r = await fetch(u, { method, redirect: 'manual', body, headers: { 'User-Agent': 'Mozilla/5.0 (easyHome)', Accept: 'text/html,application/xhtml+xml', Cookie: tsCookieHdr(jar), ...(body ? { 'Content-Type': 'application/x-www-form-urlencoded', Origin: DBU, Referer: opt.referer || u } : {}) } });
+    tsCookies(r, jar); const loc = r.headers.get('location');
+    if (r.status >= 300 && r.status < 400 && loc) { u = new URL(loc, u).toString(); method = 'GET'; body = undefined; continue; }
+    break;
+  }
+  return { status: r.status, url: u, text: await r.text() };
+}
+async function dbuLogin(cred) {
+  const jar = {};
+  const pg = await dbuFetch(DBU + '/login.aspx', jar);
+  const f = { ...dbuHidden(pg.text), tbUserName: cred.u, tbPassword: cred.p, btnLogin: 'Log ind' };
+  const r = await dbuFetch(DBU + '/login.aspx', jar, { method: 'POST', body: new URLSearchParams(f).toString(), referer: DBU + '/login.aspx' });
+  if (/login\.aspx/i.test(r.url) && /tbPassword/.test(r.text)) throw new Error('DBU afviste brugernavn eller adgangskode');
+  DBU_MEM = { jar, at: Date.now() };
+  try { await caches.default.put(DBU_CK, new Response(JSON.stringify(DBU_MEM), { headers: { 'Cache-Control': 'max-age=21600' } })); } catch (e) { /* ignorer */ }
+  return jar;
+}
+async function dbuSess(env, cred, fresh = false) {
+  if (!fresh && DBU_MEM.jar && Date.now() - DBU_MEM.at < 6 * 3600000) return DBU_MEM.jar;
+  if (!fresh) { try { const c = await caches.default.match(DBU_CK); if (c) { DBU_MEM = await c.json(); if (DBU_MEM.jar) return DBU_MEM.jar; } } catch (e) { /* ignorer */ } }
+  return dbuLogin(cred);
+}
+// GET/POST med automatisk nyt login, hvis DBU har sendt os til login-siden
+async function dbuPage(env, cred, path, opt = {}, retry = 0) {
+  const jar = await dbuSess(env, cred, retry > 0);
+  const r = await dbuFetch(DBU + path, jar, opt);
+  if (/login\.aspx/i.test(r.url) && retry < 1) return dbuPage(env, cred, path, opt, retry + 1);
+  if (r.status >= 400) throw new Error('DBU svarede ' + r.status);
+  return r;
+}
+const DBU_MON = { jan: 0, feb: 1, mar: 2, apr: 3, maj: 4, jun: 5, jul: 6, aug: 7, sep: 8, okt: 9, nov: 10, dec: 11 };
+const DBU_WD = { søndag: 0, mandag: 1, tirsdag: 2, onsdag: 3, torsdag: 4, fredag: 5, lørdag: 6 };
+// Dansk tid → ISO med forskydning (workeren kører i UTC)
+const dbuIso = (y, mo, d, h, mi) => muIso(`${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`);
+function dbuActivities(html, team) {
+  const now = new Date(); const out = [];
+  html.split(/<div id="[^"]*divactivityItem_\d+" class="activityItem/).slice(1).forEach((c) => {
+    const id = +((/PlayerActivity\.aspx\?activityid=(\d+)/.exec(c) || [])[1] || 0); if (!id) return;
+    const mo = DBU_MON[(dbuSpan(c, '_lblMonth_\\d+') || '').toLowerCase().slice(0, 3)]; const d = +dbuSpan(c, '_lblDate_\\d+');
+    let y = now.getFullYear(); if (mo !== undefined && mo < now.getMonth() - 2) y++;
+    const when = dbuSpan(c, '_lblDatetime_\\d+'); const times = [...when.matchAll(/(\d{1,2})[:.](\d{2})/g)];
+    const wds = [...when.toLowerCase().matchAll(/(søndag|mandag|tirsdag|onsdag|torsdag|fredag|lørdag)/g)].map((m) => DBU_WD[m[1]]);
+    const st = times[0] ? [+times[0][1], +times[0][2]] : [0, 0]; const en = times[1] ? [+times[1][1], +times[1][2]] : null;
+    let span = 0; if (wds.length === 2) span = (wds[1] - wds[0] + 7) % 7;
+    const start = mo === undefined || !d ? null : dbuIso(y, mo, d, st[0], st[1]);
+    let end = null; if (start && en) { const e = new Date(Date.UTC(y, mo, d + span)); end = dbuIso(e.getUTCFullYear(), e.getUTCMonth(), e.getUTCDate(), en[0], en[1]); }
+    const cnt = {}; [...c.matchAll(/<span title="([^"]+)" class="status help (\w+)">(\d+)<\/span>/g)].forEach((m) => { cnt[m[2]] = +m[3]; });
+    const nm = /_hlName_\d+"[^>]*>([\s\S]*?)<\/a>/.exec(c);
+    out.push({ id, team, name: nm ? dbuTxt(nm[1]) : '', type: dbuSpan(c, '_lblActivityName_\\d+'), when, start, end, allDay: !times.length, meet: dbuSpan(c, '_lblMeetingDateTime_\\d+'), pool: dbuSpan(c, '_lblRowAndPool_\\d+'),
+      my: dbuSpan(c, '_lblSignUpStatus_\\d+'), locked: /_imgLocked_\d+/.test(c), yes: cnt.green || 0, no: cnt.red || 0, open: cnt.gray || 0, coaches: cnt.blue || 0 });
+  });
+  return out;
+}
+function dbuInbox(html) {
+  const out = [];
+  html.split(/<tr class="rg(?:Alt)?Row"/).slice(1).forEach((r) => {
+    const a = /_hlType"[^>]*href="MessageDetails\.aspx\?id=(\d+)"[^>]*>([\s\S]*?)<\/a>/.exec(r); if (!a) return;
+    const cr = /(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})/.exec(dbuSpan(r, '_lblCreated'));
+    out.push({ id: +a[1], subject: dbuTxt(a[2]), cat: dbuSpan(r, '_lblType'), kind: dbuSpan(r, '_Label1'), text: dbuSpan(r, '_lblMsg').slice(0, 400), from: dbuSpan(r, '_lblFrom'), at: cr ? dbuIso(+cr[3], +cr[2] - 1, +cr[1], +cr[4], +cr[5]) : null, unread: /Ny besked/.test(r) });
+  });
+  return out;
+}
+const dbuStatusKey = (t) => { const s = String(t || '').toLowerCase(); return /afmeldt|frameldt/.test(s) ? 'no' : /ikke svaret|ikke tilmeldt|afventer/.test(s) ? 'open' : /tilmeldt|udtaget|rådighed/.test(s) ? 'yes' : 'open'; };
+async function dbu(req, env, ctx, path) {
+  if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
+  if (path === '/dbu/connect' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({})); const c = { u: String(b.username || '').trim(), p: String(b.password || '') };
+    if (!c.u || !c.p) return json(env, { error: 'Skriv brugernavn og adgangskode' }, 400);
+    try { await dbuLogin(c); await env.DASH_KV.put('dbu_cred', JSON.stringify(c)); ctx.waitUntil(caches.default.delete(new Request('https://cache.local/dbu-data'))); return json(env, { ok: true }); }
+    catch (e) { return json(env, { error: e.message }, 401); }
+  }
+  if (path === '/dbu/disconnect' && req.method === 'POST') { await env.DASH_KV.delete('dbu_cred'); DBU_MEM = { jar: null, at: 0 }; ctx.waitUntil(caches.default.delete(DBU_CK)); ctx.waitUntil(caches.default.delete(new Request('https://cache.local/dbu-data'))); return json(env, { ok: true }); }
+  const cred = JSON.parse((await env.DASH_KV.get('dbu_cred').catch(() => null)) || 'null');
+  if (!cred) return json(env, { connected: false });
+  try {
+    if (path === '/dbu/data') {
+      const ck = new Request('https://cache.local/dbu-data');
+      if (!new URL(req.url).searchParams.get('force')) { const hit = await caches.default.match(ck); if (hit) return json(env, await hit.json()); }
+      const first = await dbuPage(env, cred, '/MyTeam/MyTeams.aspx');
+      const teams = [];
+      if (/cphMain_lblTeam"/.test(first.text)) teams.push({ html: first.text });
+      else { // flere børn/hold: vælg hvert hold i KampKlar-vælgeren
+        const form = dbuHidden(first.text); const rows = [...first.text.matchAll(/__doPostBack\(&#39;([^&]+)&#39;|__doPostBack\('([^']+)'/g)].map((m) => m[1] || m[2]).filter((t) => /rgPlayerContact/.test(t));
+        for (const t of [...new Set(rows)].slice(0, 6)) { const r = await dbuPage(env, cred, '/MyTeam/MyTeams.aspx', { method: 'POST', body: new URLSearchParams({ ...form, __EVENTTARGET: t, __EVENTARGUMENT: '' }).toString(), referer: DBU + '/MyTeam/MyTeams.aspx' }); teams.push({ html: r.text }); }
+      }
+      const out = { connected: true, teams: [], activities: [], messages: [], at: Date.now() };
+      teams.forEach((t) => { const team = { team: dbuSpan(t.html, 'cphMain_lblTeam'), club: dbuSpan(t.html, 'cphMain_lblClubName') }; out.teams.push(team); out.activities.push(...dbuActivities(t.html, team.team)); });
+      out.activities.forEach((a) => { a.state = dbuStatusKey(a.my); });
+      try { out.messages = dbuInbox((await dbuPage(env, cred, '/Message/Inbox.aspx')).text).slice(0, 30); } catch (e) { out.msgErr = e.message; }
+      ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=180' } })));
+      return json(env, out);
+    }
+    if (path === '/dbu/activity') {
+      const id = +new URL(req.url).searchParams.get('id'); if (!id) return json(env, { error: 'Mangler id' }, 400);
+      const h = (await dbuPage(env, cred, '/MyTeam/PlayerActivity.aspx?activityid=' + id)).text;
+      const btns = [...h.matchAll(/<button[^>]*id="cphMain_rptStatusButton_btn_\d+"[^>]*>(?:<img[^>]*>)?\s*([^<]+?)\s*<\/button>/g)].map((m) => dbuTxt(m[1]));
+      const d = /id="cphMain_lblDescription"[^>]*>([\s\S]*?)<\/span>/.exec(h);
+      return json(env, { id, desc: d ? dbuTxt(d[1]).slice(0, 2000) : '', type: dbuSpan(h, 'cphMain_lblType'), date: dbuSpan(h, 'cphMain_lblStartDateTime'), time: dbuSpan(h, 'cphMain_lblStartTime'), meet: dbuSpan(h, 'cphMain_lblMeetingTime') || dbuSpan(h, 'cphMain_lblMeeting'), place: dbuSpan(h, 'cphMain_lblAddress') || dbuSpan(h, 'cphMain_lblLocation') || dbuSpan(h, 'cphMain_lblPlace'), status: dbuSpan(h, 'cphMain_lblStatusInfo'), max: dbuSpan(h, 'cphMain_lblMaxParticipants'), actions: btns });
+    }
+    if (path === '/dbu/message') {
+      const id = +new URL(req.url).searchParams.get('id'); if (!id) return json(env, { error: 'Mangler id' }, 400);
+      const h = (await dbuPage(env, cred, '/Message/MessageDetails.aspx?id=' + id)).text;
+      const b = /id="cphMain_lblMsg"[^>]*>([\s\S]*?)<\/span>/.exec(h);
+      return json(env, { id, subject: dbuSpan(h, 'cphMain_lblSubject'), date: dbuSpan(h, 'cphMain_lblDate'), cat: dbuSpan(h, 'cphMain_lblCategory'), text: b ? dbuTxt(b[1]).slice(0, 6000) : '' });
+    }
+    // Tilmeld / frameld (samme knapper som på mit.dbu.dk) – status læses bagefter, så vi ved, at DBU tog imod det
+    if (path === '/dbu/signup' && req.method === 'POST') {
+      const b = await req.json().catch(() => ({})); const id = +b.id; const action = String(b.action || ''); const comment = String(b.comment || '').slice(0, 500);
+      if (!id || !['Tilmeld', 'Frameld'].includes(action)) return json(env, { error: 'Ugyldig handling' }, 400);
+      const url = '/MyTeam/PlayerActivity.aspx?activityid=' + id;
+      const h = (await dbuPage(env, cred, url)).text;
+      const btn = [...h.matchAll(/<button[^>]*id="cphMain_rptStatusButton_btn_\d+"[^>]*onclick="__doPostBack\('([^']+)','([^']*)'\)"[^>]*>(?:<img[^>]*>)?\s*([^<]+?)\s*<\/button>/g)].find((m) => dbuTxt(m[3]).toLowerCase() === action.toLowerCase());
+      if (!btn) return json(env, { error: `"${action}" er ikke muligt for denne aktivitet` }, 409);
+      const want = action === 'Tilmeld' ? 'yes' : 'no';
+      await dbuPage(env, cred, url, { method: 'POST', body: new URLSearchParams({ ...dbuHidden(h), __EVENTTARGET: btn[1], __EVENTARGUMENT: btn[2], 'ctl00$cphMain$rtbComment': comment }).toString(), referer: DBU + url });
+      let after = (await dbuPage(env, cred, url)).text; let st = dbuSpan(after, 'cphMain_lblStatusInfo');
+      if (dbuStatusKey(st) !== want && action === 'Frameld') { // afbud går gennem DBU's lille kommentar-vindue
+        const du = '/MyTeam/Dialog/PlayerActivityUnsubscribe.aspx?activityid=' + id; const dh = (await dbuPage(env, cred, du)).text;
+        await dbuPage(env, cred, du, { method: 'POST', body: new URLSearchParams({ ...dbuHidden(dh), __EVENTTARGET: 'ctl00$cphBottom$butUnsubscribe', __EVENTARGUMENT: '', 'ctl00$ContentPlaceHolder1$rtbComment': comment }).toString(), referer: DBU + du });
+        after = (await dbuPage(env, cred, url)).text; st = dbuSpan(after, 'cphMain_lblStatusInfo');
+      }
+      ctx.waitUntil(caches.default.delete(new Request('https://cache.local/dbu-data')));
+      if (dbuStatusKey(st) !== want) return json(env, { error: 'DBU bekræftede ikke ændringen' + (st ? ' (' + st + ')' : '') }, 502);
+      return json(env, { ok: true, status: st });
+    }
+  } catch (e) { return json(env, { error: e.message }, 502); }
+  return json(env, { error: 'Ukendt' }, 404);
+}
 /* ---------- MinUddannelse (skolens fravær) – samme login som Aulas widget "MU Elev - fravær" (0072) ---------- */
 const MU = 'https://www.minuddannelse.net';
 let MU_MEM = { jar: {}, at: 0 };
@@ -1423,6 +1563,7 @@ export default {
       if (path.startsWith('/holdsport/')) return await holdsport(req, env, ctx, path);
       if (path.startsWith('/trainsoft/')) return await trainsoft(req, env, ctx, path);
       if (path.startsWith('/aula/')) return await aula(req, env, ctx, path);
+      if (path.startsWith('/dbu/')) return await dbu(req, env, ctx, path);
       if (path === '/trafik') return await trafik(env, ctx, req);
       { const fm = /^\/trafik\/(flow|base|night)\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})$/.exec(path); if (fm) return await trafikTile(env, fm[1], +fm[2], +fm[3], +fm[4]); }
       if (path.startsWith('/f1/')) {

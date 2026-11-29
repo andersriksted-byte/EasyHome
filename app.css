@@ -3372,3 +3372,44 @@ details.fam-act summary::-webkit-details-marker{display:none}
 .bell-pop{position:absolute;top:calc(100% + 8px);right:0;width:min(420px,92vw);max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--card);color:var(--text);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:12px;z-index:60}
 .bell-h{display:flex;align-items:center;gap:8px;height:32px;font-size:16px;margin-bottom:6px}
 .bell-list{overflow-y:auto;min-height:0}
+/* KampKlar (DBU) */
+.db-page{display:flex;flex-direction:column;gap:12px;height:100%;min-height:0}
+.db-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.db-seg small{opacity:.7;font-weight:700;margin-left:2px}
+.db-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#E5484D;margin-left:4px;vertical-align:middle}
+.db-teams{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.db-team{font-size:13px;font-weight:700;color:var(--muted);padding:5px 10px;border-radius:99px;background:var(--card);border-left:4px solid var(--c)}
+.db-team b{color:var(--text)}
+.db-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+.db-hero{display:flex;flex-direction:column;gap:10px;overflow-y:auto;border-top:5px solid var(--c)}
+.db-hh{display:flex;gap:14px;align-items:flex-start}
+.db-cal{flex:none;width:60px;border-radius:14px;overflow:hidden;background:var(--bg);text-align:center}
+.db-cal small{display:block;background:var(--c);color:#fff;font-size:11px;font-weight:900;text-transform:uppercase;padding:3px 0}
+.db-cal b{display:block;font-size:26px;padding:4px 0}
+.db-type{display:inline-block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--c)}
+.db-hh h2{margin:2px 0;font-size:22px;line-height:1.2}
+.db-hh small{font-size:14px;font-weight:700;color:var(--muted)}
+.db-line{font-size:14px;font-weight:700}
+.db-desc{margin:0;font-size:14px;line-height:1.45;white-space:pre-line;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.db-cnt{display:flex;gap:8px;flex-wrap:wrap}
+.db-cnt i{font-style:normal;font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--bg)}
+.db-cnt .y{color:#16A34A}.db-cnt .n{color:#E5484D}.db-cnt .u{color:var(--muted)}.db-cnt .c{color:#3B82F6}
+.db-me{margin-top:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
+.db-st{font-size:15px;font-weight:900;padding:8px 12px;border-radius:12px}
+.db-st.y{background:color-mix(in srgb,#16A34A 14%,var(--bg));color:#16A34A}.db-st.n{background:color-mix(in srgb,#E5484D 14%,var(--bg));color:#E5484D}.db-st.u{background:color-mix(in srgb,#F59E0B 16%,var(--bg));color:#B45309}
+.db-btns{display:flex;gap:8px;margin-left:auto}
+.db-btns.big .btn{min-height:46px;font-size:15px;padding:0 18px}
+.db-off{display:flex;gap:8px;align-items:center;flex:1;min-width:260px}
+.db-off input{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text)}
+.db-side{display:flex;flex-direction:column;min-height:0}
+.db-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.db-row{display:flex;align-items:center;gap:10px;border:0;border-left:4px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;padding:8px 10px;text-align:left;cursor:pointer}
+.db-row.y{border-left-color:#16A34A}.db-row.n{border-left-color:#E5484D;opacity:.7}.db-row.u{border-left-color:#F59E0B}
+.db-row.sel{box-shadow:inset 0 0 0 2px var(--text)}
+.db-rd{flex:none;width:48px;display:flex;flex-direction:column;align-items:center}
+.db-rd small{font-size:11px;font-weight:800;color:var(--muted)}.db-rd b{font-size:14px}
+.db-rm{flex:1;min-width:0;display:flex;flex-direction:column}
+.db-rm b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.db-rm small{font-size:12px;color:var(--muted);font-weight:700}
+.db-rs{flex:none;font-size:16px;font-weight:900}
+.db-new{font-style:normal;font-size:10px;font-weight:900;background:#16A34A;color:#fff;border-radius:6px;padding:1px 5px;vertical-align:middle}
+@media (max-width:900px){.db-main{grid-template-columns:1fr}.db-teams{margin-left:0}}
