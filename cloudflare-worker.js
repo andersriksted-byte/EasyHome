@@ -402,6 +402,114 @@ async function holdsport(req, env, ctx, path) {
   } catch (e) { return json(env, { error: e.status === 401 ? 'Holdsport-login virker ikke længere – forbind igen' : e.message }, e.status === 401 ? 401 : 502); }
 }
 
+/* ---------- TrainSoft (fx Claus Sloth Fitness): holdbooking via sidens egen Laravel/Inertia-app ----------
+   Login (e-mail + adgangskode) og sessionens cookies gemmes kun i workeren (KV 'ts_cred' / 'ts_sess'). */
+const TS_MON = { januar: 1, februar: 2, marts: 3, april: 4, maj: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, december: 12 };
+function tsCookies(res, jar) {
+  const list = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : (res.headers.getAll ? res.headers.getAll('Set-Cookie') : [res.headers.get('Set-Cookie')].filter(Boolean));
+  list.forEach((c) => { const [kv] = c.split(';'); const i = kv.indexOf('='); if (i > 0) jar[kv.slice(0, i).trim()] = kv.slice(i + 1).trim(); });
+  return jar;
+}
+const tsCookieHdr = (jar) => Object.entries(jar).map(([k, v]) => k + '=' + v).join('; ');
+async function tsRaw(base, sess, path, opt = {}) {
+  const h = { 'User-Agent': 'Mozilla/5.0 (easyHome)', Accept: 'text/html, application/xhtml+xml', 'X-Requested-With': 'XMLHttpRequest', Cookie: tsCookieHdr(sess.jar), ...(opt.headers || {}) };
+  if (opt.inertia) { h['X-Inertia'] = 'true'; if (sess.version) h['X-Inertia-Version'] = sess.version; }
+  if (sess.jar['XSRF-TOKEN']) h['X-XSRF-TOKEN'] = decodeURIComponent(sess.jar['XSRF-TOKEN']);
+  if (opt.body) h['Content-Type'] = 'application/json';
+  const r = await fetch(base + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, redirect: 'manual', signal: AbortSignal.timeout(15000) });
+  tsCookies(r, sess.jar);
+  return r;
+}
+async function tsLogin(env, cred) {
+  const base = `https://${cred.site}.trainsoft.dk`;
+  const sess = { jar: {}, version: '' };
+  const r0 = await tsRaw(base, sess, '/login');
+  const html = await r0.text();
+  const m = /data-page="([^"]+)"/.exec(html);
+  if (m) { try { sess.version = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')).version || ''; } catch (e) { /* ignorer */ } }
+  const r1 = await tsRaw(base, sess, '/auth/authenticate', { method: 'POST', inertia: true, body: { email: cred.email, password: cred.password } });
+  const loc = r1.headers.get('Location') || '';
+  if (r1.status === 409) { const r2 = await tsRaw(base, sess, '/login'); const h2 = await r2.text(); const m2 = /data-page="([^"]+)"/.exec(h2); if (m2) { try { sess.version = JSON.parse(m2[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')).version; } catch (e) { /* ignorer */ } } return tsLogin(env, cred); }
+  if (r1.status >= 400 || /\/login\b/.test(loc)) throw Object.assign(new Error('Forkert e-mail eller adgangskode'), { status: 401 });
+  // Tjek at vi er logget ind
+  const chk = await tsRaw(base, sess, '/booking/bctrain?events=booked&page=1', { inertia: true });
+  if (chk.status === 409) sess.version = '';
+  if (chk.status !== 200 && chk.status !== 409) throw Object.assign(new Error('Login virkede ikke'), { status: 401 });
+  sess.at = Date.now();
+  await env.DASH_KV.put('ts_sess', JSON.stringify(sess));
+  return sess;
+}
+// Inertia-side som JSON. Logger ind igen, hvis sessionen er udløbet; henter ny version ved 409.
+async function tsPage(env, cred, path, opt = {}, retry = 0) {
+  const base = `https://${cred.site}.trainsoft.dk`;
+  let sess = JSON.parse((await env.DASH_KV.get('ts_sess')) || 'null');
+  if (!sess || !sess.jar) sess = await tsLogin(env, cred);
+  let r = await tsRaw(base, sess, path, { ...opt, inertia: true });
+  if (r.status === 409) { sess.version = ''; const loc = r.headers.get('X-Inertia-Location') || base + '/booking/bctrain'; const r2 = await tsRaw(base, sess, loc.replace(base, '')); const h = await r2.text(); const m = /data-page="([^"]+)"/.exec(h); if (m) { try { sess.version = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')).version; } catch (e) { /* ignorer */ } } await env.DASH_KV.put('ts_sess', JSON.stringify(sess)); if (retry < 2) return tsPage(env, cred, path, opt, retry + 1); }
+  if (r.status >= 300 && r.status < 400) {
+    const loc = r.headers.get('Location') || '';
+    if (/\/login\b/.test(loc)) { if (retry < 1) { await tsLogin(env, cred); return tsPage(env, cred, path, opt, retry + 1); } throw Object.assign(new Error('TrainSoft-login virker ikke længere – forbind igen'), { status: 401 }); }
+    // Efter en booking/afmelding sender siden videre til holdlisten – hent den (med beskeden "flash")
+    r = await tsRaw(base, sess, loc.replace(base, '') || '/booking/bctrain', { inertia: true });
+  }
+  await env.DASH_KV.put('ts_sess', JSON.stringify(sess));
+  if (!r.ok) throw new Error('TrainSoft svarede ' + r.status);
+  const j = await r.json().catch(() => null);
+  if (!j || !j.props) throw new Error('Uventet svar fra TrainSoft');
+  if (j.component === 'Login') { if (retry < 1) { await tsLogin(env, cred); return tsPage(env, cred, path, opt, retry + 1); } throw Object.assign(new Error('TrainSoft-login virker ikke længere – forbind igen'), { status: 401 }); }
+  return j;
+}
+function tsEvent(e, base) {
+  const t = String(e.time || '').replace(/<br\s*\/?>/gi, ' ');
+  const d = /(\d{1,2})\.?\s+([a-zæøå]+)\s+(\d{4})/i.exec(t); const k = /(\d{1,2})[:.](\d{2})\s*-\s*(\d{1,2})[:.](\d{2})/.exec(t);
+  const iso = (hh, mm) => d ? `${d[3]}-${String(TS_MON[d[2].toLowerCase()] || 1).padStart(2, '0')}-${d[1].padStart(2, '0')}T${hh.padStart(2, '0')}:${mm}:00` : '';
+  const people = (e.bookings || []);
+  const meta = e.meta || {};
+  return { id: e.id, title: String(e.title || '').trim(), start: k ? iso(k[1], k[2]) : '', end: k ? iso(k[3], k[4]) : '', trainer: (e.employee || {}).name || '', img: (e.employee || {}).image ? base + (e.employee || {}).image : '',
+    center: e.center || '', room: e.resources || '', max: e.max_participants || 0,
+    count: people.filter((p) => !p.waiting_list).length, waiting: people.filter((p) => p.waiting_list).length,
+    people: people.map((p) => ({ n: p.name, w: !!p.waiting_list, me: !!p.me })),
+    booked: !!e.booking && !e.booking.waiting_list, onWait: !!(e.booking && e.booking.waiting_list), price: e.price || 0,
+    waitList: !!meta.has_waiting_list, inSpan: meta.is_in_time_span !== false, access: e.customer_can_access !== false, cancelLate: !!meta.cancellation_overdue,
+    desc: String(e.comment_customer || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&aelig;/g, 'æ').replace(/&oslash;/g, 'ø').replace(/&aring;/g, 'å').replace(/&AElig;/g, 'Æ').replace(/&Oslash;/g, 'Ø').replace(/&Aring;/g, 'Å').replace(/&rsquo;/g, '’').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\n{2,}/g, '\n').trim().slice(0, 600) };
+}
+async function trainsoft(req, env, ctx, path) {
+  if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
+  const cred = JSON.parse((await env.DASH_KV.get('ts_cred')) || 'null');
+  try {
+    if (path === '/trainsoft/connect' && req.method === 'POST') {
+      const b = await req.json().catch(() => ({}));
+      const c = { site: String(b.site || 'claussloth').toLowerCase().replace(/[^a-z0-9-]/g, ''), email: String(b.email || '').trim(), password: String(b.password || '') };
+      if (!c.site || !c.email || !c.password) return json(env, { error: 'Udfyld e-mail og adgangskode' }, 400);
+      await tsLogin(env, c); await env.DASH_KV.put('ts_cred', JSON.stringify(c));
+      return json(env, { ok: true, site: c.site });
+    }
+    if (path === '/trainsoft/disconnect' && req.method === 'POST') { await env.DASH_KV.delete('ts_cred'); await env.DASH_KV.delete('ts_sess'); return json(env, { ok: true }); }
+    if (!cred) return json(env, { connected: false });
+    const base = `https://${cred.site}.trainsoft.dk`;
+    if (path === '/trainsoft/list') {
+      const q = new URL(req.url).searchParams; const p = new URLSearchParams();
+      p.set('events', ['all', 'booked', 'no_waiting_list'].includes(q.get('events')) ? q.get('events') : 'all');
+      ['date', 'center', 'type', 'trainer'].forEach((k) => { const v = q.get(k); if (v && /^[\w,-]{1,40}$/.test(v)) p.set(k, v); });
+      p.set('page', String(Math.max(1, Math.min(30, +q.get('page') || 1))));
+      const j = await tsPage(env, cred, '/booking/bctrain?' + p.toString());
+      const P = j.props;
+      return json(env, { connected: true, site: cred.site, events: ((P.events || {}).events || []).map((e) => tsEvent(e, base)), pagination: (P.events || {}).pagination || {},
+        filters: { centers: (P.filters || {}).centers || [], types: (P.filters || {}).event_types || [], dates: (P.filters || {}).dates || [] }, filter: P.filter || {},
+        cancellations: P.cancellations || 0, cancellationsNext: P.cancellations_next_month || 0, maxCancellations: P.max_cancellations || 0, flash: P.flash || {} });
+    }
+    if ((path === '/trainsoft/book' || path === '/trainsoft/cancel') && req.method === 'POST') {
+      const b = await req.json().catch(() => ({})); const id = +b.id; if (!id) return json(env, { error: 'Mangler hold' }, 400);
+      const j = await tsPage(env, cred, '/booking/bctrain', { method: path.endsWith('book') ? 'POST' : 'DELETE', body: { event_id: id } });
+      const f = (j.props || {}).flash || {}; const errs = Object.values((j.props || {}).errors || {}).flat().filter(Boolean);
+      if (errs.length) return json(env, { error: String(errs[0]) }, 409);
+      if (f['notify-type'] === 'error' || f['notify-type'] === 'danger') return json(env, { error: f['notify-message'] || 'TrainSoft afviste' }, 409);
+      return json(env, { ok: true, message: f['notify-message'] || '' });
+    }
+    return json(env, { error: 'Ukendt' }, 404);
+  } catch (e) { return json(env, { error: e.message }, e.status === 401 ? 401 : 502); }
+}
+
 /* ---------- Somfy (Connexoon/TaHoma via Somfys sky, samme login som TaHoma-appen) ---------- */
 const SOMFY_AUTH = 'https://accounts.somfy.com/oauth/oauth/v2/token/jwt';
 const SOMFY_CID = '0d8e920c-1478-11e7-a377-02dd59bd3041_1ewvaqmclfogo4kcsoo0c8k4kso884owg08sg8c40sk4go4ksg';
@@ -864,6 +972,7 @@ export default {
         return new Response(up.body, { headers: hdr });
       }
       if (path.startsWith('/holdsport/')) return await holdsport(req, env, ctx, path);
+      if (path.startsWith('/trainsoft/')) return await trainsoft(req, env, ctx, path);
       if (path === '/trafik') return await trafik(env, ctx, req);
       { const fm = /^\/trafik\/(flow|base|night)\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})$/.exec(path); if (fm) return await trafikTile(env, fm[1], +fm[2], +fm[3], +fm[4]); }
       if (path.startsWith('/f1/')) {

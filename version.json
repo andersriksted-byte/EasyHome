@@ -1,5 +1,5 @@
 {
-  "version": "1.113.1",
+  "version": "1.114.0",
   "files": [
     "index.html",
     "app.js",
@@ -30,9 +30,20 @@
     "leaflet.js",
     "leaflet.css",
     "qrcode.js",
-    "holdsport.js"
+    "holdsport.js",
+    "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.114.0",
+      "date": "29. november 2026",
+      "title": "Træning hos Claus Sloth",
+      "items": [
+        "Forbind TrainSoft under Indstillinger → Forbindelse",
+        "Ny side Træning: se holdplanen dag for dag, hvem der er tilmeldt, og book eller afmeld hold direkte",
+        "Dine bookede hold kan vises i kalenderen og som kortet \"Mine hold\" på forsiden"
+      ]
+    },
     {
       "version": "1.113.1",
       "date": "29. november 2026",

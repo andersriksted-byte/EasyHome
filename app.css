@@ -2690,3 +2690,40 @@ body.navpinned .nav.open{box-shadow:none}
 .hs-tg.big{width:100%;height:58px;font-size:17px;flex-direction:row;gap:10px}
 .hs-tg.big small{font-weight:700;font-size:12px;opacity:.85;margin-left:6px}
 .hs-tg.big.ask{font-size:16px}
+/* Træning (TrainSoft) */
+.main:has(.ts-page){overflow:hidden}
+.ts-page{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.ts-canc{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted)}
+.ts-days{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}.ts-days::-webkit-scrollbar{display:none}
+.ts-day{flex:none;width:56px;height:62px;border-radius:14px;border:0;background:var(--card);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.ts-day small{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase}.ts-day b{font-size:20px}
+.ts-day.on{background:#EF4444;color:#fff}.ts-day.on small{color:#fff}
+.ts-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+.ts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:12px}
+.ts-card{display:flex;flex-direction:column;gap:6px}
+.ts-card.booked{box-shadow:inset 0 0 0 2px #16A34A}.ts-card.onwait{box-shadow:inset 0 0 0 2px #F59E0B}
+.ts-top{display:flex;justify-content:space-between;align-items:flex-start}
+.ts-time b{font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}.ts-time small{font-size:14px;color:var(--muted);font-weight:700}
+.ts-tr{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.ts-title{font-size:17px;line-height:1.25}
+.ts-sub{font-size:13px;color:var(--text2);font-weight:600}
+.ts-cap{display:flex;align-items:center;gap:10px;border:0;background:none;padding:2px 0;font:inherit;font-size:13px;font-weight:700;color:var(--text2);cursor:pointer;text-align:left}
+.ts-bar{flex:1;height:6px;border-radius:99px;background:var(--dayBg);overflow:hidden}.ts-bar i{display:block;height:100%;background:#16A34A}
+.ts-cap.full .ts-bar i{background:#E5484D}
+.ts-cap em{font-style:normal;color:var(--accent)}
+.ts-people{display:flex;flex-wrap:wrap;gap:4px}
+.ts-people span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--bg)}
+.ts-people .me{background:#16A34A;color:#fff}.ts-people .w{opacity:.7}
+.ts-desc{margin:0;font-size:12px;line-height:1.45;color:var(--text2);max-height:120px;overflow-y:auto;white-space:pre-line}
+.ts-btn{margin-top:auto;min-height:46px;border-radius:12px;border:0;font:inherit;font-weight:800;font-size:15px;background:var(--dayBg);color:var(--muted)}
+.ts-btn.go{background:#EF4444;color:#fff}.ts-btn.yes{background:#16A34A;color:#fff}.ts-btn.waitl{background:#F59E0B;color:#fff}
+.ts-btn.ask{background:#1f2937;color:#fff}.ts-btn.wait{opacity:.7}
+.ts-wl{display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden}
+.ts-wr{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font:inherit;text-align:left;flex:none}
+.ts-wt{display:flex;flex-direction:column;line-height:1.15}.ts-wt b{font-size:16px}.ts-wt small{font-size:11px;font-weight:700;color:var(--muted)}
+.ts-wm{display:flex;flex-direction:column;min-width:0}.ts-wm b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ts-wm small{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-n{font-size:12px;font-weight:800;color:var(--muted)}
+.ts-tiny,.ts-none{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--text);font:inherit;text-align:center}
+.ts-tiny small{font-size:12px;font-weight:800;color:#EF4444;text-transform:uppercase}.ts-tiny b{font-size:28px}.ts-tiny span{font-size:13px;font-weight:700}
+.ts-none{font-size:14px;color:var(--muted)}.ts-none b{color:#EF4444}
+@media (max-width:900px){.main:has(.ts-page){overflow-y:auto}.ts-scroll{overflow:visible}}
