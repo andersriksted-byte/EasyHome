@@ -1,5 +1,5 @@
 {
-  "version": "1.114.3",
+  "version": "1.114.4",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,14 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.114.4",
+      "date": "29. november 2026",
+      "title": "Kalenderen viser længere frem",
+      "items": [
+        "Kalenderen henter nu aftaler et halvt år frem – før stoppede den efter ca. 3 uger"
+      ]
+    },
     {
       "version": "1.114.3",
       "date": "29. november 2026",

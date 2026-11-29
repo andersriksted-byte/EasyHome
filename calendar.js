@@ -41,7 +41,7 @@ export function expandIcs(text, from, to, meta = {}) {
 
 let cache = { key: '', t: 0, data: null };
 
-export async function getEvents(weeksAhead = 3) {
+export async function getEvents(weeksAhead = 26) { // et halvt år frem (før: kun 3 uger, så alt efter ca. 3 uger manglede)
   const cals = settings.calendars.filter((c) => c.url);
   const key = cals.map((c) => c.url + c.color + c.name).join('|');
   if (cache.key === key && Date.now() - cache.t < 4 * 60000) return cache.data;
