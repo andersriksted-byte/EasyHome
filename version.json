@@ -1,5 +1,5 @@
 {
-  "version": "1.111.4",
+  "version": "1.112.0",
   "files": [
     "index.html",
     "app.js",
@@ -33,6 +33,15 @@
     "holdsport.js"
   ],
   "notes": [
+    {
+      "version": "1.112.0",
+      "date": "29. november 2026",
+      "title": "Holdsport i kalenderen",
+      "items": [
+        "Holdsport-aktiviteter i kalenderen viser status: ✓ tilmeldt, ✕ afbud eller ❗ mangler svar",
+        "Tryk på en aktivitet i kalenderen for at se hvem der kommer – og melde til eller fra direkte"
+      ]
+    },
     {
       "version": "1.111.4",
       "date": "29. november 2026",

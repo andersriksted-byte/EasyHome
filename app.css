@@ -2656,3 +2656,12 @@ body.navpinned .nav.open{box-shadow:none}
   .hsw-p .t{display:none}.hsw-p i{margin:0}.hsw-p.need i{display:inline}
   .hsw-m b{font-size:13px}
 }
+/* Holdsport i kalender-vinduet */
+.evi-hs{display:flex;flex-direction:column;gap:10px;margin:6px 0 12px}
+.evi-hs-st{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800;font-size:15px;padding:10px 14px;border-radius:12px;background:var(--bg)}
+.evi-hs-st span{font-weight:700;font-size:13px;color:var(--muted);margin-left:auto}
+.evi-hs-st.need{background:color-mix(in srgb,#F59E0B 18%,var(--card));color:#B45309}
+.evi-hs-st.yes{background:color-mix(in srgb,#16A34A 14%,var(--card));color:#15803D}
+.evi-hs-st.no{background:color-mix(in srgb,#E5484D 12%,var(--card));color:#C62F35}
+.evi-hs-people{max-height:34vh;overflow-y:auto}
+.evi-hs .linkbtn{align-self:flex-start}

@@ -1823,6 +1823,18 @@ function calTimeGrid(days, today) {
   return `<div class="tgrid" data-swipe="cal">${head}${ad}<div class="tg-body" id="tgBody"><div class="tg-inner" style="${cols};height:${24 * CAL_HH}px"><div class="tg-hours">${hours}</div>${body}</div></div>${todoRow}${menu}</div>`;
 }
 // Info om en aftale
+// Holdsport i kalenderens begivenhedsvindue: status, hvem der kommer, og til-/framelding
+function hsEvBlock(x) {
+  const st = hsStatus(x); const needs = st === 0 && x.actions.length;
+  return `<div class="evi-hs">
+    <div class="evi-hs-st ${needs ? 'need' : HS_CLS[st] || 'none'}">${needs ? '❗ Du mangler at svare' : hsIcon(st) + ' ' + esc(HS.STATUS[st] || '')}${x.meet ? `<span>Mødetid ${esc(x.meet)}</span>` : ''}</div>
+    ${x.comment ? `<div class="evi-notes">${esc(x.comment)}</div>` : ''}
+    <div class="evi-hs-people">${hsPeople(x, true)}</div>
+    <div class="hs-h-ans">${hsAnswerBtns(x, true)}</div>
+    <button class="linkbtn" data-act="hsSelGo" data-k="${esc(x.key)}" data-close>Åbn i Holdsport-siden</button>
+  </div>`;
+}
+function refreshEvModal() { const m = document.getElementById('evModal'); if (m && m._ev && m._ev.hs) { const e = (D.cal && D.cal.events || []).find((y) => y.hsKey === m._ev.hsKey) || m._ev; showEvent(e); } }
 function showEvent(e) {
   const sd = startOfDay(e.start), ed = startOfDay(new Date(e.end - 1));
   const dt = (d) => `${cap(DAYS_LONG[d.getDay()])} ${d.getDate()}. ${MONTHS[d.getMonth()]}`;
@@ -1831,14 +1843,16 @@ function showEvent(e) {
   const dur = e.allDay ? '' : mins < 60 ? `${mins} min` : `${num(mins / 60, mins % 60 ? 1 : 0)} t`;
   const cal = settings.calendars.find((c) => c.id === e.cal);
   const notes = String(e.notes || '').trim();
-  const m = document.createElement('div'); m.className = 'upd-modal';
+  const hx = e.hs && (HS.state.items || []).find((y) => y.key === e.hsKey);
+  const old = document.getElementById('evModal'); if (old) old.remove();
+  const m = document.createElement('div'); m.className = 'upd-modal'; m.id = 'evModal'; m._ev = e;
   m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
   m.innerHTML = `<div class="upd-box evinfo" style="--c:${esc(e.color || '#888')}"><h2>${esc(e.title)}</h2>
     <div class="evi-row"><span>🕒</span><span>${esc(when)}${dur ? ` <span class="muted">· ${dur}</span>` : ''}</span></div>
     ${e.location ? `<div class="evi-row"><span>📍</span><span>${esc(e.location)}</span></div>` : ''}
     <div class="evi-row"><span><i class="evi-dot"></i></span><span>${esc((cal && cal.name) || e.who || 'Kalender')}</span></div>
-    ${notes ? `<div class="evi-notes">${esc(notes)}</div>` : ''}
-    <button class="btn primary big" data-close>Luk</button></div>`;
+    ${hx ? hsEvBlock(hx) : notes ? `<div class="evi-notes">${esc(notes)}</div>` : ''}
+    <button class="btn ${hx ? 'line' : 'primary'} big" data-close>Luk</button></div>`;
   document.body.appendChild(m);
   const close = () => m.remove();
   m.addEventListener('click', (ev) => { if (ev.target === m || ev.target.closest('[data-close]')) close(); });
@@ -2719,7 +2733,8 @@ function mergeHS() {
   const other = (D.cal.events || []).filter((e) => !e.hs);
   if (!svcUsed('holdsport') || (settings.holdsport || {}).inCal === false || !HS.state.items) { D.cal = { ...D.cal, events: other }; return; }
   const hs = HS.state.items.filter((x) => x.start).map((x) => { const m = memberOf(HS.memberOf(x.pid));
-    return { title: x.name || x.type || 'Holdsport', start: x.start, end: x.end && x.end > x.start ? x.end : new Date(x.start.getTime() + 90 * 60000), allDay: false, location: x.place, notes: x.comment, cal: 'hs', color: (m && m.color) || x.color || '#0EA5E9', who: m ? m.name : x.who, hs: true, hsMember: m ? m.id : '' }; });
+    const st = hsStatus(x); const pre = st === 0 && x.actions.length ? '❗ ' : st === 1 || st === 4 ? '✓ ' : st === 2 ? '✕ ' : st === 3 ? '? ' : '';
+    return { title: pre + (x.name || x.type || 'Holdsport'), hsKey: x.key, start: x.start, end: x.end && x.end > x.start ? x.end : new Date(x.start.getTime() + 90 * 60000), allDay: false, location: x.place, notes: x.comment, cal: 'hs', color: (m && m.color) || x.color || '#0EA5E9', who: m ? m.name : x.who, hs: true, hsMember: m ? m.id : '' }; });
   D.cal = { ...D.cal, events: other.concat(hs).sort((a, b) => a.start - b.start) };
 }
 function loadHS(force = false) {
@@ -2972,7 +2987,7 @@ const act = {
   hsSelGo: (b) => { ui.hsSel = b.dataset.k; ui.hsWho = ''; act.nav({ dataset: { page: 'holdsport' } }); },
   hsSel: (b) => { ui.hsSel = b.dataset.k; renderMain(false); if (isPhone()) { const h = document.querySelector('.hs-hero'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
   hsWho: (b) => { ui.hsWho = b.dataset.k; renderMain(false); },
-  hsAnswer: (b) => { const x = (HS.state.items || []).find((y) => y.key === b.dataset.k); if (!x) return; const p = HS.answer(x, +b.dataset.js); renderMain(false); p.then(() => { mergeHS(); renderMain(false); }).catch((e) => { HS.state.err = 'Svaret blev ikke sendt: ' + e.message; renderMain(false); }); },
+  hsAnswer: (b) => { const x = (HS.state.items || []).find((y) => y.key === b.dataset.k); if (!x) return; const p = HS.answer(x, +b.dataset.js); mergeHS(); renderMain(false); refreshEvModal(); p.then(() => { mergeHS(); renderMain(false); refreshEvModal(); }).catch((e) => { HS.state.err = 'Svaret blev ikke sendt: ' + e.message; mergeHS(); renderMain(false); refreshEvModal(); }); },
   hsConnect: async () => { const u = ($('#hsUser') || {}).value || ''; const pw = ($('#hsPass') || {}).value || ''; if (!u || !pw) return;
     ui.hsMsg = { err: false, text: 'Forbinder …' }; renderMain(false);
     try { const r = await HS.connect(u.trim(), pw); ui.hsMsg = { err: false, text: `Forbundet ✓ – ${r.profiles.length} ${r.profiles.length === 1 ? 'profil' : 'profiler'}` }; loadHS(true); } catch (e) { ui.hsMsg = { err: true, text: e.message }; }
