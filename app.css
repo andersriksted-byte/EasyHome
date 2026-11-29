@@ -3279,3 +3279,12 @@ details.fam-act summary::-webkit-details-marker{display:none}
 @media (max-width:900px){.ab-why{grid-template-columns:repeat(2,minmax(0,1fr))}.ab-step{padding-left:0}.ab-n,.ab-step+.ab-step::before{display:none}}
 .au-rdbs{display:flex;gap:6px;flex:none}
 .chip.danger{background:#E5484D;color:#fff;border-color:#E5484D}
+.ab-logs{gap:8px}
+.ab-log{display:flex;gap:12px;align-items:center;text-align:left;border:0;border-radius:14px;background:var(--bg);color:var(--text);font:inherit;padding:10px 12px;cursor:pointer}
+.ab-cal{flex:none;width:52px;border-radius:12px;overflow:hidden;background:var(--card);text-align:center;box-shadow:0 1px 0 var(--line)}
+.ab-cal small{display:block;background:#E5484D;color:#fff;font-size:10px;font-weight:900;text-transform:uppercase;padding:2px 0}
+.ab-cal b{display:block;font-size:18px;padding:4px 0}
+.ab-lgt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ab-lgt b{font-size:15px}
+.ab-lgt small{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-lgt i{font-style:normal;font-size:12px;color:var(--muted)}

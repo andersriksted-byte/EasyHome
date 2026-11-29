@@ -1,5 +1,5 @@
 {
-  "version": "1.128.2",
+  "version": "1.128.3",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,15 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.128.3",
+      "date": "30. november 2026",
+      "title": "Rigtigt fraværsoverblik",
+      "items": [
+        "\"Tidligere fravær\" viser nu kun det fravær, I har meldt – med dato, årsag, timer og hvem der fik beskeden",
+        "Børnene står med fornavn i stedet for Aulas forkortelser"
+      ]
+    },
     {
       "version": "1.128.2",
       "date": "29. november 2026",

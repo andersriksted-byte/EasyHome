@@ -3387,10 +3387,17 @@ function aulaAbsence(kid, kids) {
   const send = `<div class="ab-send">${A.sent ? `<span class="ab-ok">✓ Sendt til ${esc(A.sent)}</span>` : ''}${A.err ? `<span class="small err">${esc(A.err)}</span>` : ''}
     <button class="btn big ${A.confirm ? 'danger' : 'primary'}" data-act="absSend" ${!A.rec.length || A.busy || (A.mode === 'lessons' && !A.lessons.length) ? 'disabled' : ''}>${A.busy ? 'Sender …' : A.confirm ? `Tryk igen – sendes til ${esc(recT.map((t) => t.n.split(' ')[0]).join(' og '))}` : `📨 Send til ${recT.length} ${recT.length === 1 ? 'lærer' : 'lærere'}`}</button></div>`;
   const msg = `<div class="ab-step"><span class="ab-n">3</span>${recRow}${bubble}${send}</div>`;
-  // Tidligere fravær
-  const re = /fravær|syg|rask|fri\b|fridag|læge|tandlæge|hjemme/i;
-  const old = AU.state.threads.filter((t) => re.test(t.subject + ' ' + t.text) && (!(t.kidIds || []).length || t.kidIds.includes(k.id))).slice(0, 15);
-  const list = `<section class="card au-col"><div class="ao-h"><i style="--c:#64748B">🗂️</i><b>Tidligere fravær · ${esc(auFirst(k))}</b></div><div class="au-list">${old.map((t) => `<button class="au-tl" data-act="auGo" data-id="${t.id}"><div class="au-h"><b>${esc(t.subject || '(uden emne)')}</b><span>${esc(auWhen(t.at))}</span></div><small>${esc(t.from)}</small><p>${esc(t.text)}</p></button>`).join('') || '<div class="empty">Ingen fraværsbeskeder blandt de seneste</div>'}</div></section>`;
+  // Tidligere fravær: det, der er meldt herfra (gemt og delt mellem skærmene) + Aula-tråde med samme emneform
+  const log = (settings.auAbsLog || []).filter((x) => x.kid === k.id);
+  const fn = auFirst(k).toLowerCase(); const subjRe = /^(.+?) – (sygdom|fri|læge\/tandlæge|fravær) (\d+)\/(\d+)/;
+  AU.state.threads.forEach((t) => { const m = subjRe.exec(t.subject || ''); if (!m || m[1].toLowerCase() !== fn || log.some((x) => x.thread === t.id || x.subj === t.subject)) return;
+    const y = new Date(t.at).getFullYear(); log.push({ kid: k.id, subj: t.subject, thread: t.id, at: +new Date(t.at), from: `${y}-${String(m[4]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`, why: { sygdom: 'syg', fri: 'fri', 'læge/tandlæge': 'laege' }[m[2]] || 'andet', what: '', rec: '' }); });
+  log.sort((a, b) => (b.from || '').localeCompare(a.from || '') || b.at - a.at);
+  const W = Object.fromEntries(ABS_WHY.map(([v, ic, l]) => [v, { ic, l }]));
+  const card = (x) => { const d = new Date(x.from + 'T12:00'); const w = W[x.why] || W.andet; const multi = x.to && x.to !== x.from; const t2 = multi ? new Date(x.to + 'T12:00') : null;
+    return `<button class="ab-log" ${x.thread ? `data-act="auGo" data-id="${x.thread}"` : ''}><span class="ab-cal"><small>${esc(MONTHS[d.getMonth()].slice(0, 3))}</small><b>${d.getDate()}${multi ? '–' + t2.getDate() : ''}</b></span>
+      <span class="ab-lgt"><b>${w.ic} ${esc(w.l)}${multi ? ` · ${Math.round((t2 - d) / 864e5) + 1} dage` : ''}</b><small>${esc(x.what || (multi ? 'Hele perioden' : 'Hele dagen'))}</small>${x.rec ? `<i>Sendt til ${esc(x.rec)}</i>` : ''}</span></button>`; };
+  const list = `<section class="card au-col"><div class="ao-h"><i style="--c:#64748B">🗂️</i><b>Tidligere fravær · ${esc(auFirst(k))}</b></div><div class="au-list ab-logs">${log.slice(0, 30).map(card).join('') || '<div class="empty">Intet fravær meldt endnu</div>'}</div></section>`;
   return `<div class="au-two ab-two"><section class="card au-col ab-form" style="--kc:${esc(color(k))}"><div class="ao-h"><i style="--c:#F59E0B">📝</i><b>Meld fravær</b></div>${who}${when}${msg}</section>${list}</div>`;
 }
 /* ---------- Aula: Overblik (forside) – beskeder, dagens skema og lektier i tre vinduer ---------- */
@@ -3440,7 +3447,7 @@ function aulaOverview(kid, kids, forKid) {
 }
 // ISO-uge som "2026-W49" (Meebook)
 const isoWeekKey = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); return t.getUTCFullYear() + '-W' + String(isoWeek(d)).padStart(2, '0'); };
-const auFirst = (k) => String((k && (k.short || k.name)) || '').split(' ')[0];
+const auFirst = (k) => String((k && (k.name || k.short)) || '').split(' ')[0]; // fornavn – ikke Aulas initialer (fx OTR)
 function pageAula() {
   if (!hasProxy()) return '<div class="empty">Kræver forbindelsen til jeres server.</div>';
   if (AU.state.connected === false) return `<div class="empty">Aula er ikke forbundet${AU.state.expired ? ' længere' : ''}. Forbind under Indstillinger → Forbindelse.</div>`;
@@ -3807,7 +3814,9 @@ const act = {
   absSend: async () => { const A = ui.abs; if (!A || A.busy) return; if (!A.confirm) { A.confirm = true; renderMain(false); setTimeout(() => { if (A.confirm && !A.busy) { A.confirm = false; if (ui.page === 'aula') renderMain(false); } }, 6000); return; }
     const k = AU.state.kids.find((x) => x.id === A.kid); const names = absTeachers(k).filter((t) => A.rec.includes(t.id)).map((t) => t.n).join(' og ');
     A.busy = true; A.confirm = false; A.err = ''; renderMain(false);
-    try { await AU.sendAbsence(A.rec, A.subject, A.text); A.sent = names; A.edited = false; A.editing = false; loadAula(true); } catch (e) { A.err = e.message; } A.busy = false; renderMain(false); },
+    try { await AU.sendAbsence(A.rec, A.subject, A.text); A.sent = names;
+      const ls = A.mode === 'lessons' ? absLessons(k, A.from).filter((x) => A.lessons.includes(x.id)) : [];
+      settings.auAbsLog = [{ kid: k.id, from: A.from, to: A.to || '', why: A.why, subj: A.subject, at: Date.now(), rec: absTeachers(k).filter((t) => A.rec.includes(t.id)).map((t) => t.n.split(' ')[0]).join(', '), what: ls.length ? ls.map((x) => `${hhmm(x.start)} ${x.title}`).join(' · ') : '' }].concat(settings.auAbsLog || []).slice(0, 200); save(); A.edited = false; A.editing = false; loadAula(true); } catch (e) { A.err = e.message; } A.busy = false; renderMain(false); },
   auDel: async (b) => { const id = +b.dataset.id; if (ui.auDel !== id) { ui.auDel = id; renderMain(); setTimeout(() => { if (ui.auDel === id) { ui.auDel = null; if (ui.page === 'aula') renderMain(); } }, 5000); return; }
     ui.auDel = null; const t = AU.state.threads.find((x) => x.id === id); if (!t) return;
     try { await AU.deleteThread(t); ui.auThread = null; toast('Beskeden er slettet i Aula'); } catch (e) { toast('Kunne ikke slette: ' + e.message); } renderMain(); },
