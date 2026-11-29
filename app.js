@@ -2115,7 +2115,9 @@ const tsQuota = () => +((settings.trainsoft || {}).quota) || 12;
 const tsMonthKey = (d) => `${d.getFullYear()}-${d.getMonth()}`;
 function tsUsed(d) { const k = tsMonthKey(d); return (TS.state.mine || []).filter((x) => x.booked && x.start && tsMonthKey(x.start) === k).length; }
 // Koster det ekstra at booke dette hold? TrainSofts egen pris går forud; ellers vores optælling af månedens bookinger
-function tsExtra(x) { if (x.price > 0) return { price: x.price, text: `Ekstra betaling ${x.price} kr` }; if (x.start && tsUsed(x.start) >= tsQuota()) return { price: 0, text: `Over dine ${tsQuota()} bookinger i ${MONTHS[x.start.getMonth()]} – ekstra betaling` }; return null; }
+// TrainSoft angiver prisen i øre (6900 = 69,00 kr)
+const tsKr = (ore) => (ore / 100).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kr';
+function tsExtra(x) { if (x.price > 0) return { price: x.price, text: `Ekstra betaling ${tsKr(x.price)}` }; if (x.start && tsUsed(x.start) >= tsQuota()) return { price: 0, text: `Over dine ${tsQuota()} bookinger i ${MONTHS[x.start.getMonth()]} – ekstra betaling` }; return null; }
 function tsBtn(x) {
   const busy = TS.state.pending[x.id]; const ask = ui.tsConfirm === x.id;
   if (busy) return `<button class="ts-btn wait" disabled>${busy === 'book' ? 'Booker …' : 'Afmelder …'}</button>`;
@@ -2125,7 +2127,7 @@ function tsBtn(x) {
   const full = x.max && x.count >= x.max;
   if (full && !x.waitList) return '<button class="ts-btn" disabled>Fuldt</button>';
   const ex = tsExtra(x);
-  return `<button class="ts-btn ${full ? 'waitl' : ex ? 'pay' : 'go'}${ask ? ' ask' : ''}" data-act="tsBook" data-id="${x.id}" ${ex ? `title="${esc(ex.text)}"` : ''}>${ask ? (ex ? esc(ex.text) + ' – tryk igen' : 'Tryk igen for at ' + (full ? 'skrive dig på venteliste' : 'booke')) : full ? 'Skriv på venteliste' : ex ? `Book · ${ex.price ? ex.price + ' kr' : 'ekstra betaling'}` : 'Book'}</button>`;
+  return `<button class="ts-btn ${full ? 'waitl' : ex ? 'pay' : 'go'}${ask ? ' ask' : ''}" data-act="tsBook" data-id="${x.id}" ${ex ? `title="${esc(ex.text)}"` : ''}>${ask ? (ex ? esc(ex.text) + ' – tryk igen' : 'Tryk igen for at ' + (full ? 'skrive dig på venteliste' : 'booke')) : full ? 'Skriv på venteliste' : ex ? `Book · ${ex.price ? tsKr(ex.price) : 'ekstra betaling'}` : 'Book'}</button>`;
 }
 function tsCard(x) {
   const open = ui.tsOpen === x.id; const pct = x.max ? Math.min(100, (x.count / x.max) * 100) : 0; const full = x.max && x.count >= x.max;

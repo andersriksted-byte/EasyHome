@@ -1,5 +1,5 @@
 {
-  "version": "1.115.0",
+  "version": "1.115.1",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,14 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.115.1",
+      "date": "29. november 2026",
+      "title": "Rigtige priser",
+      "items": [
+        "Ekstra betaling for hold vises nu korrekt i kroner og øre, fx 69,00 kr"
+      ]
+    },
     {
       "version": "1.115.0",
       "date": "29. november 2026",
