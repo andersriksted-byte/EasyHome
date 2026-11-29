@@ -1,5 +1,5 @@
 {
-  "version": "1.130.0",
+  "version": "1.130.1",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,14 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.130.1",
+      "date": "30. november 2026",
+      "title": "Nyt ikon til Aula",
+      "items": [
+        "Aula har fået et nyt ikon i menuen: en skole med en talebobbel"
+      ]
+    },
     {
       "version": "1.130.0",
       "date": "30. november 2026",
