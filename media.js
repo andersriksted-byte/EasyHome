@@ -25,18 +25,27 @@ async function fetchImage(id) {
 }
 
 export async function saveImage(file, maxPx = 1400) {
-  const img = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => reject(new Error('Billedet kunne ikke læses')); i.src = URL.createObjectURL(file); });
-  const scale = Math.min(1, maxPx / Math.max(img.width, img.height));
-  const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  URL.revokeObjectURL(img.src);
+  // Billedet læses robust: createImageBitmap (hurtigst, retter rotation), ellers et almindeligt <img>
+  let src = null; let w = 0; let h = 0; let url = '';
+  try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); w = src.width; h = src.height; } catch (e) { src = null; }
+  if (!src) {
+    url = URL.createObjectURL(file);
+    src = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => reject(new Error('Billedformatet kan ikke læses – prøv et JPEG- eller PNG-billede')); i.src = url; });
+    w = src.naturalWidth || src.width; h = src.naturalHeight || src.height;
+  }
+  if (!w || !h) throw new Error('Billedet er tomt');
+  const scale = Math.min(1, maxPx / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * scale)); c.height = Math.max(1, Math.round(h * scale));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  if (url) URL.revokeObjectURL(url); if (src.close) src.close();
   let data = c.toDataURL('image/jpeg', 0.82);
   if (data.length > 1500000) data = c.toDataURL('image/jpeg', 0.6);
+  if (!/^data:image\/jpeg/.test(data)) throw new Error('Billedet kunne ikke omdannes');
   const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   mem[id] = data;
   try { localStorage.setItem(PREFIX + id, data); } catch (e) { /* ignorer */ }
   let shared = false;
-  if (hasProxy()) { try { await workerFetch('/media/' + id, { method: 'POST', body: JSON.stringify({ data }) }); shared = true; } catch (e) { shared = false; } }
+  if (hasProxy()) { try { const r = await workerFetch('/media/' + id, { method: 'POST', body: JSON.stringify({ data }) }); shared = !r || r.ok !== false; } catch (e) { shared = false; } }
   return { id, shared };
 }
 

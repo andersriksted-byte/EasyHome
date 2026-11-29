@@ -1,5 +1,5 @@
 {
-  "version": "1.110.1",
+  "version": "1.110.2",
   "files": [
     "index.html",
     "app.js",
@@ -32,6 +32,15 @@
     "qrcode.js"
   ],
   "notes": [
+    {
+      "version": "1.110.2",
+      "date": "29. november 2026",
+      "title": "Billeder til nedtællinger",
+      "items": [
+        "Det virker nu at vælge et foto til en ny nedtælling",
+        "Store billeder og billeder taget på skrå med telefonen gemmes korrekt"
+      ]
+    },
     {
       "version": "1.110.1",
       "date": "29. november 2026",

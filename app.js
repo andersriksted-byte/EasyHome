@@ -2239,6 +2239,18 @@ function calSection(s) {
       <button class="caladd" data-act="calAdd">+ Tilføj kalender</button></div>
       </section>`;
 }
+function cdFilePicked(f) {
+  const file = f.files && f.files[0]; const id = ui.cdFor; if (!file || !id) return;
+  ui.cdMsg = { err: false, text: 'Gemmer billedet …' }; renderMain(false);
+  M.saveImage(file).then((r) => {
+    const c = (settings.countdowns || []).find((x) => x.id === id);
+    if (!c) throw new Error('Nedtællingen findes ikke længere');
+    if (c.imageId) M.removeImage(c.imageId);
+    c.imageId = r.id; save();
+    ui.cdMsg = { err: false, text: r.shared ? 'Billedet er gemt og deles med jeres andre skærme ✓' : 'Billedet er gemt på denne skærm.' };
+    renderMain(false); renderHeader();
+  }).catch((e) => { ui.cdMsg = { err: true, text: 'Billedet kunne ikke gemmes: ' + (e.message || 'ukendt fejl') }; renderMain(false); });
+}
 function cdSection(s) {
   return `<section class="card wide"><div class="sechead2"><b>Nedtællinger</b><button class="svc mini ${settings.cdTop ? 'on' : ''}" data-act="cdTopToggle" role="switch" aria-checked="${!!settings.cdTop}"><span>Vis øverst på skærmen</span><span class="tgl" aria-hidden="true"><i></i></span></button></div>
       <div class="cdrows">${(s.countdowns || []).map((c, i) => { const img = M.getImage(c.imageId); return `<div class="cdrow">
@@ -2248,7 +2260,6 @@ function cdSection(s) {
         <span class="cdshow"><label class="check small"><input type="checkbox" data-cdshow="${i}" data-k="showCard" ${c.showCard !== false ? 'checked' : ''}>Vis i kortet på forsiden</label>${settings.cdTop ? `<label class="check small"><input type="radio" name="cdtop" data-cdtop="${esc(c.id)}" ${settings.cdTop === c.id ? 'checked' : ''}>Vis øverst på skærmen</label>` : ''}</span>
         <span class="row" style="gap:6px">${c.imageId ? `<button class="ibtn" data-act="cdImgRm" data-i="${i}">Fjern billede</button>` : ''}<button class="ibtn danger" data-act="cdRm" data-i="${i}" aria-label="Slet nedtællingen ${esc(c.name)}">Slet</button></span>
       </div>`; }).join('')}</div>
-      <input type="file" id="cdFile" accept="image/*" hidden>
       <div><button class="btn primary" data-act="cdAdd">+ Tilføj nedtælling</button></div>
       ${ui.cdMsg ? `<div class="small ${ui.cdMsg.err ? 'err' : 'muted'}">${esc(ui.cdMsg.text)}</div>` : ''}
     </section>`;
@@ -2737,7 +2748,13 @@ const act = {
   },
   cdAdd: () => { settings.countdowns = (settings.countdowns || []).concat([{ id: uid(), name: '', date: '', imageId: '' }]); save(); renderMain(); setTimeout(() => { const el = document.querySelectorAll('[data-cd][data-field=name]'); if (el.length) el[el.length - 1].focus(); }, 50); },
   cdRm: (b) => { const [c] = settings.countdowns.splice(+b.dataset.i, 1); if (c && settings.cdTop === c.id) settings.cdTop = ''; if (c && c.imageId) M.removeImage(c.imageId); ui.cdIdx = 0; save(); renderHeader(); renderMain(); },
-  cdImg: (b) => { const f = $('#cdFile'); if (f) { f.dataset.i = b.dataset.i; f.value = ''; f.click(); } },
+  // Billedvælgeren ligger uden for siden, så den ikke bliver tegnet om (og mister sit valg), mens man vælger et foto
+  cdImg: (b) => {
+    const c = settings.countdowns[+b.dataset.i]; if (!c) return;
+    let f = document.getElementById('cdPick');
+    if (!f) { f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'cdPick'; f.hidden = true; document.body.appendChild(f); f.addEventListener('change', () => cdFilePicked(f)); }
+    ui.cdFor = c.id; f.value = ''; f.click();
+  },
   cdImgRm: (b) => { const c = settings.countdowns[+b.dataset.i]; if (c) { M.removeImage(c.imageId); c.imageId = ''; save(); renderMain(); } },
   bgPick: (b) => { ui.bgMsg = null; L.setLook({ bg: b.dataset.id }); renderMain(); },
   bgFile: () => { const f = $('#bgFileInput'); if (f) f.click(); },
@@ -2949,11 +2966,6 @@ document.addEventListener('change', (e) => {
     ui.bgMsg = { err: false, text: 'Gemmer billedet …' }; renderMain();
     L.uploadImage(t.files[0]).then((r) => { ui.bgMsg = { err: false, text: r.shared ? 'Billedet er gemt og deles med jeres andre skærme ✓' : 'Billedet er gemt på denne skærm.' }; renderMain(); })
       .catch((e) => { ui.bgMsg = { err: true, text: e.message }; renderMain(); });
-  }
-  else if (t.id === 'cdFile' && t.files && t.files[0]) {
-    const i = +t.dataset.i; ui.cdMsg = { err: false, text: 'Gemmer billedet …' }; renderMain();
-    M.saveImage(t.files[0]).then((r) => { const c = settings.countdowns[i]; if (c) { if (c.imageId) M.removeImage(c.imageId); c.imageId = r.id; save(); } ui.cdMsg = { err: false, text: r.shared ? 'Billedet er gemt og deles med jeres andre skærme ✓' : 'Billedet er gemt på denne skærm.' }; renderMain(); })
-      .catch((e) => { ui.cdMsg = { err: true, text: e.message }; renderMain(); });
   }
   else if (t.dataset.favname !== undefined) { settings.sonos.favName = { ...(settings.sonos.favName || {}), [t.dataset.favname]: t.checked }; save(); renderMain(); }
   else if (t.dataset.favshow !== undefined) {
