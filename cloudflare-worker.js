@@ -590,6 +590,83 @@ async function aulaInit(env) {
   AULA_MEM.ready = true;
 }
 const aulaText = (h) => String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&aelig;/g, 'æ').replace(/&oslash;/g, 'ø').replace(/&aring;/g, 'å').replace(/&AElig;/g, 'Æ').replace(/&Oslash;/g, 'Ø').replace(/&Aring;/g, 'Å').replace(/\n{3,}/g, '\n\n').trim();
+/* ---------- MinUddannelse (skolens fravær) – samme login som Aulas widget "MU Elev - fravær" (0072) ---------- */
+const MU = 'https://www.minuddannelse.net';
+let MU_MEM = { jar: {}, at: 0 };
+// Dansk tid som ISO med forskydning, fx 2026-12-01T08:00:00+01:00 (sådan sender MinUddannelse selv tiderne)
+function muIso(day, hm) {
+  const [y, mo, d] = day.split('-').map(Number); const [h, mi] = String(hm || '00:00').split(':').map(Number);
+  const guess = new Date(Date.UTC(y, mo - 1, d, h, mi));
+  const loc = new Date(guess.toLocaleString('en-US', { timeZone: 'Europe/Copenhagen' })); const off = Math.round((loc - new Date(guess.toLocaleString('en-US', { timeZone: 'UTC' }))) / 60000);
+  const p2 = (n) => String(n).padStart(2, '0');
+  return `${y}-${p2(mo)}-${p2(d)}T${p2(h)}:${p2(mi)}:00${off >= 0 ? '+' : '-'}${p2(Math.floor(Math.abs(off) / 60))}:${p2(Math.abs(off) % 60)}`;
+}
+async function muLogin(env) {
+  if (!AULA_MEM.ready) await aulaInit(env);
+  const tok = await aulaCall(env, 'aulaToken.getAulaToken&widgetId=0072');
+  const ctxd = await aulaCall(env, 'profiles.getProfileContext&portalrole=guardian');
+  const q = new URLSearchParams({ sessionUUID: (ctxd && ctxd.userId) || '', placement: 'RightOfOverview', currentWeekNumber: '', isMobileApp: 'false', assuranceLevel: '3', userProfile: 'guardian', childFilter: AULA_MEM.kids.map((k) => k.uid).join(','), institutionFilter: AULA_MEM.insts.join(','), group: '', aulaToken: tok, widgetName: 'AbsenceRegistration' });
+  const jar = {}; let url = 'https://api.minuddannelse.net/aula/redirect?' + q;
+  for (let i = 0; i < 10 && url; i++) {
+    const r = await fetch(url, { redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 (easyHome)', Accept: 'text/html', Cookie: tsCookieHdr(jar) } });
+    tsCookies(r, jar); const loc = r.headers.get('location'); url = loc ? new URL(loc, url).toString() : '';
+  }
+  if (!Object.keys(jar).length) throw new Error('MinUddannelse gav ikke adgang');
+  MU_MEM = { jar, at: Date.now() };
+}
+async function muCall(env, path, body, retry = 0) {
+  if (!MU_MEM.at || Date.now() - MU_MEM.at > 50 * 60000) await muLogin(env);
+  const r = await fetch(MU + path, { method: body ? 'POST' : 'GET', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 (easyHome)', Cookie: tsCookieHdr(MU_MEM.jar) }, body: body ? JSON.stringify(body) : undefined });
+  tsCookies(r, MU_MEM.jar);
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) { /* login-side i stedet for JSON */ }
+  if ((!j || r.status === 401 || r.status === 403) && retry < 1) { MU_MEM.at = 0; return muCall(env, path, body, retry + 1); }
+  if (!r.ok || !j) throw new Error('MinUddannelse svarede ' + r.status);
+  return j;
+}
+async function muAbsence(req, env, ctx, path) {
+  const ck = new Request('https://cache.local/mu-absence');
+  try {
+    if (path === '/aula/mu' && req.method === 'GET') {
+      if (!new URL(req.url).searchParams.get('force')) { const hit = await caches.default.match(ck); if (hit) return json(env, await hit.json()); }
+      const b = await muCall(env, '/api/elev/foraelder/getBoern');
+      const kids = (b.boern || []).map((k) => ({ guid: k.personGuid, name: String(k.fornavn || '').split(' ')[0], klasse: k.klasseNavn || '' })); // ingen cpr eller andet følsomt
+      const now = new Date(); const sy = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+      const per = await muCall(env, '/api/elev/fravaer/hentfravaerforperiode', { personGuider: kids.map((k) => k.guid), fra: { dato: muIso(sy + '-08-01', '00:00') }, til: { dato: muIso((sy + 1) + '-07-31', '00:00') } });
+      const groups = [];
+      (per.elever || []).forEach((e) => { const by = {};
+        (e.fravaerRegistreringer || []).forEach((x) => { const day = String(x.fravaersDato || '').slice(0, 10); const key = (x.grupperingsId || x.guid) + '|' + day;
+          const g = by[key] || (by[key] = { kid: e.personGuid, day, why: x.aarsagTekst || '', whyId: x.aarsagId, cat: x.kategori, type: x.fravaerType || '', state: (x.tilstandBehavior || {}).tekst || x.tilstand || '', pending: !!(x.tilstandBehavior || {}).erAnmodningOmFri, by: x.oprettetAfRolleDisplay || '', byName: String(x.oprettetAfFornavn || '').split(' ')[0], at: x.oprettet || '', del: true, guids: [], lessons: [] });
+          g.guids.push(x.guid); g.del = g.del && !!x.mayBeDeleted;
+          if (x.lektion) g.lessons.push({ n: +x.lektion || x.lektion, fag: x.lektionFagbetegnelse || '', fra: x.lektionFraTid || '', til: x.lektionTilTid || '' }); });
+        Object.values(by).forEach((g) => { g.lessons.sort((a, b) => a.n - b.n); groups.push(g); }); });
+      groups.sort((a, b) => b.day.localeCompare(a.day));
+      const out = { kids, groups, at: Date.now() };
+      ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=300' } })));
+      return json(env, out);
+    }
+    if (path === '/aula/mu/report' && req.method === 'POST') {
+      const b = await req.json().catch(() => ({}));
+      const guids = (b.guids || []).map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 6);
+      const why = [1, 3].includes(+b.why) ? +b.why : 1; const day = /^\d{4}-\d\d-\d\d$/;
+      if (!guids.length || !day.test(b.from || '') || !day.test(b.to || b.from || '')) return json(env, { error: 'Vælg barn og dato' }, 400);
+      const tS = /^\d\d:\d\d$/.test(b.tStart || '') ? b.tStart : '00:00'; const tE = /^\d\d:\d\d$/.test(b.tEnd || '') ? b.tEnd : '00:00';
+      const note = String(b.note || '').trim().slice(0, 500);
+      const fravaer = guids.map((g) => ({ personGuid: g, aarsagId: why, fra: { dato: muIso(b.from, tS) }, til: { dato: muIso(b.to || b.from, tE) }, note, optimisticConcurrencyStamp: new Date().toISOString() }));
+      const r = await muCall(env, '/api/elev/fravaer/opretfravaer', { fravaer });
+      ctx.waitUntil(caches.default.delete(ck));
+      return json(env, { ok: true, guids: r.fravaerGuider || [], lessons: (r.fravaer || []).reduce((n, x) => n + (x.lektionerIPerioden || 0), 0) });
+    }
+    if (path === '/aula/mu/delete' && req.method === 'POST') {
+      const b = await req.json().catch(() => ({}));
+      const g = (b.guids || []).map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 40);
+      if (!g.length) return json(env, { error: 'Intet at slette' }, 400);
+      await muCall(env, '/api/elev/fravaer/sletfravaer', { fravaerGuider: g });
+      ctx.waitUntil(caches.default.delete(ck));
+      return json(env, { ok: true });
+    }
+  } catch (e) { return json(env, { error: e.message }, 502); }
+  return json(env, { error: 'Ukendt' }, 404);
+}
 async function aula(req, env, ctx, path) {
   if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
   // 1) Start: en login-adresse med PKCE (forælderen åbner den og logger ind med MitID)
@@ -649,6 +726,7 @@ async function aula(req, env, ctx, path) {
       return json(env, { ok: true });
     } catch (e) { return json(env, { error: e.message }, 502); }
   }
+  if (path.startsWith('/aula/mu')) return muAbsence(req, env, ctx, path);
   // Slet en tråd i Aula (samme kald som Aulas egen side)
   if (path === '/aula/delete' && req.method === 'POST') {
     try {

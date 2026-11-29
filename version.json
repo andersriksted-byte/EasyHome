@@ -1,5 +1,5 @@
 {
-  "version": "1.128.4",
+  "version": "1.129.0",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,16 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.129.0",
+      "date": "30. november 2026",
+      "title": "Fravær til skolen og Aula på forsiden",
+      "items": [
+        "Fravær meldes nu direkte til skolen (MinUddannelse) – præcis som i Aula: barn, sygdom eller frihed, dag eller udvalgte timer i skemaet",
+        "Se børnenes registrerede fravær i skoleåret, og slet en indmelding, der var en fejl",
+        "Nye kort til forsiden: \"Skoleskema\" for dagen og \"Ugens lektier\" – tryk på barnets bogstav for kun at se det ene barn"
+      ]
+    },
     {
       "version": "1.128.4",
       "date": "30. november 2026",

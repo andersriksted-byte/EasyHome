@@ -64,3 +64,15 @@ export async function sendAbsence(recipients, subject, text) { await call('absen
 
 // Slet en tråd i Aula
 export async function deleteThread(t) { await call('delete', { id: t.id }); state.threads = state.threads.filter((x) => x.id !== t.id); delete threads[t.id]; }
+
+// Skolens fravær i MinUddannelse (samme sted som Aulas "Meld fravær"): børn, registreret fravær, indmeld og slet
+export const mu = { kids: [], groups: [], at: 0, err: '', busy: false };
+export async function loadMu(force = false) {
+  if (!hasProxy() || mu.busy) return false;
+  if (!force && mu.at && Date.now() - mu.at < 5 * 60000) return false;
+  mu.busy = true;
+  try { const j = await call('mu' + (force ? '?force=1' : '')); mu.kids = j.kids || []; mu.groups = j.groups || []; mu.err = ''; mu.at = Date.now(); return true; }
+  catch (e) { mu.err = e.message; mu.at = Date.now(); return true; } finally { mu.busy = false; }
+}
+export async function reportMu(o) { const j = await call('mu/report', o); mu.at = 0; await loadMu(true); return j; }
+export async function deleteMu(guids) { await call('mu/delete', { guids }); mu.groups = mu.groups.filter((g) => !g.guids.some((x) => guids.includes(x))); mu.at = 0; loadMu(true); }
