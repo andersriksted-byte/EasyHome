@@ -1,5 +1,5 @@
 {
-  "version": "1.130.2",
+  "version": "1.130.3",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,14 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.130.3",
+      "date": "30. november 2026",
+      "title": "Fodbold fra DBU i kalenderen",
+      "items": [
+        "Holdets kampe og træninger fra DBU (KampKlar) kan nu komme med i kalenderen – tilføj linket under Indstillinger → Kalender"
+      ]
+    },
     {
       "version": "1.130.2",
       "date": "30. november 2026",

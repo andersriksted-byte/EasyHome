@@ -17,7 +17,8 @@ const ALLOWED_HOSTS = [
   'www.dr.dk', 'dr.dk', 'feeds.services.tv2.dk', 'nyheder.tv2.dk',
   'newsletter-proxy.aws.jyllands-posten.dk', 'rss-feed-api.aws.jyllands-posten.dk',
   'politiken.dk', 'www.berlingske.dk', 'berlingske.dk',
-  'calendar.google.com', 'icloud.com', 'outlook.office365.com', 'outlook.live.com', 'outlook.office.com'
+  'calendar.google.com', 'icloud.com', 'outlook.office365.com', 'outlook.live.com', 'outlook.office.com',
+  'ical.dbu.dk' // DBU KampKlar: holdets kampe og træninger (Eksporter kalender på mit.dbu.dk)
 ];
 const SONOS_AUTH = 'https://api.sonos.com/login/v3/oauth';
 const SONOS_API = 'https://api.ws.sonos.com/control/api/v1';
