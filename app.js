@@ -2909,6 +2909,7 @@ function mergeTS() {
   const ev = TS.state.mine.filter((x) => x.start).map((x) => ({ title: (x.onWait ? '⏳ ' : '🏋️ ') + x.title.replace(/^Small Group - /, ''), start: x.start, end: x.end || new Date(x.start.getTime() + 50 * 60000), allDay: false, location: [x.center, x.room].filter(Boolean).join(' · '), notes: x.trainer ? 'Træner: ' + x.trainer : '', cal: 'ts', color: (m && m.color) || '#EF4444', who: m ? m.name : '', ts: true, hsMember: m ? m.id : '' }));
   D.cal = { ...D.cal, events: other.concat(ev).sort((a, b) => a.start - b.start) };
 }
+function tsSync() { TS.refreshAll(); loadTS(true); Object.keys(TS.state.days).forEach((k) => { const [d, c, f] = k.split('|'); TS.loadDay(d, c, f === '1', true).then((ch) => { if (ch && ui.page === 'traening') softRender(); }); }); }
 function loadTS(force = false) {
   if (!svcUsed('traening') || !hasProxy()) return;
   TS.loadMine(force).then((ch) => { if (!ch) return; mergeTS(); if (['traening', 'forside', 'kalender'].includes(ui.page)) softRender(); });
@@ -2939,7 +2940,7 @@ function loadAll() { loadTS(); loadHS(); loadEl(); loadFootball(); loadWeather()
 
 /* ---------- Handlinger ---------- */
 const act = {
-  nav: (b) => { if (settings.navOpen && !settings.navPin) { settings.navOpen = false; save(); } ui.page = b.dataset.page; ui.editing = false; ui.fbDay = null; history.replaceState(null, '', '#' + ui.page); renderNav(); renderMain(false); $('#main').focus({ preventScroll: true }); if (ui.page === 'musik') loadSonos(); if (ui.page === 'sport') { ui.spOff = 0; loadFootball(); spLoad(); } if (ui.page === 'stroem') { loadEl(); EL.loadHistory().then(() => { if (ui.page === 'stroem') softRender(); }); } },
+  nav: (b) => { if (b.dataset.page === 'traening' && ui.page !== 'traening') setTimeout(tsSync, 0); if (b.dataset.page === 'holdsport' && ui.page !== 'holdsport') setTimeout(() => loadHS(true), 0); if (settings.navOpen && !settings.navPin) { settings.navOpen = false; save(); } ui.page = b.dataset.page; ui.editing = false; ui.fbDay = null; history.replaceState(null, '', '#' + ui.page); renderNav(); renderMain(false); $('#main').focus({ preventScroll: true }); if (ui.page === 'musik') loadSonos(); if (ui.page === 'sport') { ui.spOff = 0; loadFootball(); spLoad(); } if (ui.page === 'stroem') { loadEl(); EL.loadHistory().then(() => { if (ui.page === 'stroem') softRender(); }); } },
   toggleNav: () => { if (settings.navPin) { settings.navPin = false; settings.navOpen = false; } else settings.navOpen = !settings.navOpen; save(); renderNav(); },
   pinNav: () => { settings.navPin = !settings.navPin; settings.navOpen = true; save(); renderNav(); },
   nextTheme: () => { const i = THEME_ORDER.indexOf(ap('theme')); setAp('theme', THEME_ORDER[(i + 1) % THEME_ORDER.length]); applyTheme(); renderHeader(); if (ui.editing || ui.page === 'indstillinger') renderMain(); },
@@ -3481,6 +3482,10 @@ function boot() {
   setInterval(() => { ui.tick++; renderFooter(); }, 8000);
   setInterval(loadWeather, 15 * 60000);
   setInterval(() => { if (!document.hidden) { loadHS(); loadTS(); } }, 3 * 60000);
+  // Bookinger lavet andre steder (i TrainSofts egen app/browser, i Holdsport-appen) kommer med: hvert minut, mens siden er åben,
+  // og med det samme, når skærmen vækkes eller siden åbnes
+  setInterval(() => { if (document.hidden) return; if (ui.page === 'traening') tsSync(); if (ui.page === 'holdsport') loadHS(true); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (ui.page === 'traening') tsSync(); else if (ui.page === 'holdsport') loadHS(true); else { loadTS(); loadHS(); } } });
   setInterval(() => { if (!document.hidden && (ui.page === 'trafik' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'trafik')))) softRender(); }, 2 * 60000); // siden/kortet henter selv igen, når data er over 2 min gamle
   // Nyhedskortet: tæl ned og skift til næste medie efter 20 sekunder
   setInterval(() => {

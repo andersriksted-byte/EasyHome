@@ -1,5 +1,5 @@
 {
-  "version": "1.115.1",
+  "version": "1.115.2",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,14 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.115.2",
+      "date": "29. november 2026",
+      "title": "Bookinger synkroniseres",
+      "items": [
+        "Hold du booker eller afmelder i TrainSoft (eller Holdsport) direkte, kommer med i easyHome – hvert minut mens siden er åben, og med det samme når du åbner siden eller vækker skærmen"
+      ]
+    },
     {
       "version": "1.115.1",
       "date": "29. november 2026",
