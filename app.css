@@ -3016,3 +3016,10 @@ details.fam-act summary::-webkit-details-marker{display:none}
 /* Indstillinger → Musik: favoritterne i én kolonne, der ruller for sig selv */
 .favorder{grid-template-columns:minmax(0,1fr)!important;max-height:min(58vh,620px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px;align-content:start}
 .favorder .forow{flex:none}
+/* Musik-fanen fylder højden: favoritkortet tager resten, og kun listen ruller – sidste række kan altid ses */
+@media (min-width:901px){
+  .set-body:has(.favorder){display:flex;flex-direction:column;overflow:hidden}
+  .set-body:has(.favorder)>.form{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr)}
+  .set-body:has(.favorder) .card.wide:has(.favorder){min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .set-body .favorder{flex:1;min-height:0;max-height:none;padding-bottom:6px}
+}
