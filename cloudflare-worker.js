@@ -507,6 +507,15 @@ async function trainsoft(req, env, ctx, path) {
         filters: { centers: (P.filters || {}).centers || [], types: (P.filters || {}).event_types || [], trainers: (P.filters || {}).trainers || [], dates: (P.filters || {}).dates || [] }, filter: P.filter || {},
         cancellations: P.cancellations || 0, cancellationsNext: P.cancellations_next_month || 0, maxCancellations: P.max_cancellations || 0, flash: P.flash || {} });
     }
+    // Træningshistorik (tidligere hold) – gemmes 1 time i workerens cache (ikke KV)
+    if (path === '/trainsoft/history') {
+      const ck = new Request('https://cache.local/ts-history/' + cred.site + '/' + encodeURIComponent(cred.email));
+      if (!new URL(req.url).searchParams.get('force')) { const hit = await caches.default.match(ck); if (hit) return json(env, await hit.json()); }
+      const j = await tsPage(env, cred, '/past-events');
+      const out = { connected: true, events: ((j.props || {}).events || []).filter((e) => !e.future).map((e) => ({ id: e.id, start: e.start, end: e.end, title: (e.type || {}).title || e.title || '', trainer: (e.employees || [])[0] || '', center: e.center || '', wait: !!e.waiting_list })), at: Date.now() };
+      ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=3600' } })));
+      return json(env, out);
+    }
     // Målinger (fremskridt). Ændrer sig sjældent – gemmes 30 min i workerens cache (ikke KV).
     if (path === '/trainsoft/progress') {
       const ck = new Request('https://cache.local/ts-progress2/' + cred.site + '/' + encodeURIComponent(cred.email));

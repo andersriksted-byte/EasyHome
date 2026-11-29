@@ -2822,3 +2822,47 @@ body.navpinned .nav.open{box-shadow:none}
 @media (max-width:900px){.tp-page{grid-template-columns:1fr}.main:has(.tp-page){overflow-y:auto}.tp-list{overflow:visible}.tp-cw{min-height:220px}}
 .hsw-list.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.hsw-list.scroll::-webkit-scrollbar{display:none}
 .hsw-list.scroll>.hsw-r{flex:none}
+/* Beskeder-kortet */
+.msw-n{min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:#EF4444;color:#fff;font-size:12px;font-weight:800;display:inline-grid;place-items:center}
+.msw-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:4px}.msw-list::-webkit-scrollbar{display:none}
+.msw-r{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 30px;align-items:center;border-radius:12px;background:color-mix(in srgb,var(--mc) 8%,transparent);border-left:3px solid var(--mc)}
+.msw-r.urgent{background:color-mix(in srgb,var(--mc) 16%,transparent)}
+.msw-m{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;border:0;background:none;color:var(--text);font:inherit;text-align:left;padding:7px 4px 7px 8px;min-width:0}
+.msw-ic{width:26px;height:26px;border-radius:8px;background:var(--mc);color:#fff;display:grid;place-items:center}.msw-ic svg{stroke:#fff}
+.msw-t{display:flex;flex-direction:column;min-width:0}
+.msw-t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msw-t small{font-size:12px;color:var(--text2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msw-w{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
+.msw-r.urgent .msw-w{color:var(--mc)}
+.msw-x{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;height:100%;border-radius:0 12px 12px 0}
+.msw-none{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-weight:700;font-size:14px}.msw-none b{font-size:26px;color:#16A34A}
+.msw-tiny{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--text);font:inherit;text-align:center;min-width:0}
+.msw-tiny i{width:32px;height:32px;border-radius:10px;background:var(--mc);display:grid;place-items:center}.msw-tiny i svg{stroke:#fff}
+.msw-tiny b{font-size:13px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.msw-tiny small{font-size:11px;color:var(--muted);font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Træning: vaner */
+.tv-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tv-sum div{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:12px;background:var(--bg)}
+.tv-sum b{font-size:24px;line-height:1.1}.tv-sum small{font-size:11px;font-weight:700;color:var(--muted)}
+.tv-rank{display:grid;grid-template-columns:110px minmax(0,1fr) 22px;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.tv-rank span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-rank i{height:8px;border-radius:99px;background:var(--dayBg);overflow:hidden}.tv-rank i b{display:block;height:100%;background:#EF4444;border-radius:99px}
+.tv-rank em{font-style:normal;color:var(--muted);text-align:right}
+.tv-main{min-height:0;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.tv-days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:170px;flex:none}
+.tv-d{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0}
+.tv-bar{flex:1;width:100%;max-width:56px;border-radius:10px;background:var(--bg);display:flex;align-items:flex-end;overflow:hidden}
+.tv-bar i{display:block;width:100%;background:color-mix(in srgb,#EF4444 35%,var(--bg));border-radius:10px}
+.tv-d.habit .tv-bar i{background:#EF4444}
+.tv-d b{font-size:15px}.tv-d small{font-size:12px;font-weight:800;color:var(--muted)}
+.tv-d em{font-style:normal;font-size:11px;font-weight:800;color:#EF4444;min-height:14px}
+.tv-weeks{display:flex;gap:4px;height:110px;flex:none;align-items:stretch}
+.tv-w{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.tv-w span{flex:1;display:flex;align-items:flex-end;border-radius:6px;background:var(--bg);overflow:hidden}
+.tv-w i{display:block;width:100%;background:color-mix(in srgb,#EF4444 30%,var(--bg))}
+.tv-w.recent i{background:#EF4444}.tv-w.now span{box-shadow:inset 0 0 0 1.5px #EF4444}
+.tv-w small{font-size:10px;font-weight:700;color:var(--muted);height:12px;white-space:nowrap;overflow:visible}
+.tv-rem{display:flex;flex-wrap:wrap;gap:6px}
+.tv-ri{display:flex;flex-direction:column;align-items:flex-start;border:0;border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--text);font:inherit;text-align:left;border-left:3px solid #EF4444}
+.tv-ri b{font-size:14px}.tv-ri small{font-size:12px;font-weight:700;color:var(--muted)}
+.tv-ri.fresh{background:color-mix(in srgb,#EF4444 12%,transparent)}

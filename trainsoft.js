@@ -58,3 +58,12 @@ export async function loadProgress(force = false) {
   catch (e) { state.progressErr = e.message; if (!state.progress) state.progress = []; return true; }
   finally { state.progressAt = Date.now(); state.busy.prog = false; }
 }
+// Træningshistorik (tidligere hold) – hentes højst hver time
+export async function loadHistory(force = false) {
+  if (!hasProxy() || state.busy.hist) return false;
+  if (!force && state.history && Date.now() - state.historyAt < 60 * 60000) return false;
+  state.busy.hist = true;
+  try { const j = await call('history' + (force ? '?force=1' : '')); take(j); state.history = (j.events || []).map(conv); return true; }
+  catch (e) { if (!state.history) state.history = []; return true; }
+  finally { state.historyAt = Date.now(); state.busy.hist = false; }
+}
