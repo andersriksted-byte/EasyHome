@@ -2958,3 +2958,13 @@ body.vt .col,body.vt .nav{transition:none!important}
 @media (max-width:900px){.au-page{grid-template-columns:1fr}.main:has(.au-page){overflow-y:auto}.au-list{overflow:visible}}
 @media (min-width:901px){.main:has(.au-page){overflow:hidden}}
 .paircode{font:800 30px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-align:center;user-select:all;-webkit-user-select:all}
+/* Indstillinger: fanerne lodret i venstre side, indholdet til højre */
+@media (min-width:901px){
+  .main:has(.set-wrap){overflow:hidden;display:flex;flex-direction:column}
+  .set-wrap{flex:1;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}
+  .set-wrap>.tabs{display:flex;flex-direction:column;gap:6px;padding:0 6px 0 0;border-bottom:0;border-right:2px solid var(--line);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  .set-wrap>.tabs::-webkit-scrollbar{display:none}
+  .set-wrap>.tabs .tab{flex:none;min-height:46px;margin-right:10px}
+  .has-bg .set-wrap>.tabs{padding:8px;border-right:0}
+  .set-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+}

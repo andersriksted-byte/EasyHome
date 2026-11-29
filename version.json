@@ -1,5 +1,5 @@
 {
-  "version": "1.121.3",
+  "version": "1.121.4",
   "files": [
     "index.html",
     "app.js",
@@ -35,6 +35,14 @@
     "aula.js"
   ],
   "notes": [
+    {
+      "version": "1.121.4",
+      "date": "29. november 2026",
+      "title": "Indstillinger med faner i siden",
+      "items": [
+        "Fanerne i Indstillinger står nu under hinanden i venstre side, og indholdet vises til højre"
+      ]
+    },
     {
       "version": "1.121.3",
       "date": "29. november 2026",
