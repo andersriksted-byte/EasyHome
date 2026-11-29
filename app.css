@@ -2956,3 +2956,4 @@ body.vt .col,body.vt .nav{transition:none!important}
 .au-ev small{grid-column:2;font-size:12px;color:var(--muted);font-weight:600}
 .au-ev.ask{background:color-mix(in srgb,#F59E0B 14%,var(--bg));border-left-color:#F59E0B}
 @media (max-width:900px){.au-page{grid-template-columns:1fr}.main:has(.au-page){overflow-y:auto}.au-list{overflow:visible}}
+@media (min-width:901px){.main:has(.au-page){overflow:hidden}}
