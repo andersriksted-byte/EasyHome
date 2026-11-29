@@ -2885,3 +2885,10 @@ body.navpinned .nav.open{box-shadow:none}
 .tv-life{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:-4px}
 .tv-life div{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border-radius:10px;border:1.5px solid var(--line)}
 .tv-life b{font-size:16px}.tv-life small{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
+/* Træning: tidligere dage i kalenderen og alle bookede hold */
+.ts-mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:-6px}
+.ts-cd.done{color:var(--text2)}.ts-cd.done i{background:var(--muted)}
+.ts-cd.done.on{color:#fff}
+.ts-done{font-size:13px;font-weight:800;color:#16A34A;white-space:nowrap;padding-right:6px}
+.ts-row.onwait .ts-done{color:#B45309}
+.ts-wl.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.ts-wl.scroll::-webkit-scrollbar{display:none}.ts-wl.scroll>*{flex:none}

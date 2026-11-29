@@ -1,5 +1,5 @@
 {
-  "version": "1.119.6",
+  "version": "1.119.7",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,16 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.119.7",
+      "date": "29. november 2026",
+      "title": "Træning: alle hold og tidligere dage",
+      "items": [
+        "\"Mine hold\" viser nu alle dine bookede hold – både på siden og på kortet (rul for at se flere)",
+        "Bladr tilbage i kalenderen på Træning med ‹ og se de dage, du har trænet (grå prik)",
+        "Tryk på en tidligere dag for at se, hvilke hold du var på"
+      ]
+    },
     {
       "version": "1.119.6",
       "date": "29. november 2026",
