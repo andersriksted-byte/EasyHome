@@ -2110,6 +2110,12 @@ function pageMusik() {
 /* ---------- Træning (TrainSoft) ---------- */
 const tsShort = (t) => String(t || '').replace(/^Small Group - /i, '').replace(/ - \d+ deltagere$/i, '');
 const tsDayLbl = (d) => { const k = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); return k === 0 ? 'I dag' : k === 1 ? 'I morgen' : `${cap(DAYS[d.getDay()])} ${d.getDate()}/${d.getMonth() + 1}`; };
+// Abonnement (fx Train Plus: 12 bookinger pr. måned). Bookinger ud over det koster ekstra.
+const tsQuota = () => +((settings.trainsoft || {}).quota) || 12;
+const tsMonthKey = (d) => `${d.getFullYear()}-${d.getMonth()}`;
+function tsUsed(d) { const k = tsMonthKey(d); return (TS.state.mine || []).filter((x) => x.booked && x.start && tsMonthKey(x.start) === k).length; }
+// Koster det ekstra at booke dette hold? TrainSofts egen pris går forud; ellers vores optælling af månedens bookinger
+function tsExtra(x) { if (x.price > 0) return { price: x.price, text: `Ekstra betaling ${x.price} kr` }; if (x.start && tsUsed(x.start) >= tsQuota()) return { price: 0, text: `Over dine ${tsQuota()} bookinger i ${MONTHS[x.start.getMonth()]} – ekstra betaling` }; return null; }
 function tsBtn(x) {
   const busy = TS.state.pending[x.id]; const ask = ui.tsConfirm === x.id;
   if (busy) return `<button class="ts-btn wait" disabled>${busy === 'book' ? 'Booker …' : 'Afmelder …'}</button>`;
@@ -2118,7 +2124,8 @@ function tsBtn(x) {
   if (!x.inSpan || !x.access) return '<button class="ts-btn" disabled>Kan ikke bookes endnu</button>';
   const full = x.max && x.count >= x.max;
   if (full && !x.waitList) return '<button class="ts-btn" disabled>Fuldt</button>';
-  return `<button class="ts-btn ${full ? 'waitl' : 'go'}${ask ? ' ask' : ''}" data-act="tsBook" data-id="${x.id}">${ask ? 'Tryk igen for at ' + (full ? 'skrive dig på venteliste' : 'booke') : full ? 'Skriv på venteliste' : 'Book'}</button>`;
+  const ex = tsExtra(x);
+  return `<button class="ts-btn ${full ? 'waitl' : ex ? 'pay' : 'go'}${ask ? ' ask' : ''}" data-act="tsBook" data-id="${x.id}" ${ex ? `title="${esc(ex.text)}"` : ''}>${ask ? (ex ? esc(ex.text) + ' – tryk igen' : 'Tryk igen for at ' + (full ? 'skrive dig på venteliste' : 'booke')) : full ? 'Skriv på venteliste' : ex ? `Book · ${ex.price ? ex.price + ' kr' : 'ekstra betaling'}` : 'Book'}</button>`;
 }
 function tsCard(x) {
   const open = ui.tsOpen === x.id; const pct = x.max ? Math.min(100, (x.count / x.max) * 100) : 0; const full = x.max && x.count >= x.max;
@@ -2149,7 +2156,7 @@ function tsRow(x) {
   return `<div class="ts-row${x.booked ? ' booked' : x.onWait ? ' onwait' : ''}${open ? ' open' : ''}">
     <button class="ts-rmain" data-act="tsOpen" data-id="${x.id}" aria-expanded="${open}">
       <span class="ts-rt"><b>${hhmm(x.start)}</b><small>${x.end ? hhmm(x.end) : ''}</small></span>
-      <span class="ts-rm"><b>${x.booked ? '<i class="ts-ok">✓</i>' : x.onWait ? '<i class="ts-wt2">⏳</i>' : ''}${esc(tsShort(x.title))}</b><small>${esc(x.trainer.split(' ')[0])}${x.center ? ' · ' + esc(x.center) : ''}${x.room ? ' · ' + esc(x.room) : ''}</small></span>
+      <span class="ts-rm"><b>${x.booked ? '<i class="ts-ok">✓</i>' : x.onWait ? '<i class="ts-wt2">⏳</i>' : ''}${esc(tsShort(x.title))}${!x.booked && !x.onWait && tsExtra(x) ? ' <i class="ts-pay">kr</i>' : ''}</b><small>${esc(x.trainer.split(' ')[0])}${x.center ? ' · ' + esc(x.center) : ''}${x.room ? ' · ' + esc(x.room) : ''}</small></span>
       ${cap}</button>
     <span class="ts-ract">${tsBtn(x)}</span>
     ${open ? `<div class="ts-rdet">${x.img ? `<img class="ts-tr" src="${esc(x.img)}" alt="">` : ''}<div><div class="ts-sub">${esc(x.trainer)} · ${x.count}/${x.max} tilmeldt</div><div class="ts-people">${x.people.map((p) => `<span class="${p.me ? 'me' : ''}${p.w ? ' w' : ''}">${esc(p.n)}${p.w ? ' ⏳' : ''}</span>`).join('') || '<span class="muted">Ingen endnu</span>'}</div>${x.desc ? `<p class="ts-desc">${esc(x.desc)}</p>` : ''}</div></div>` : ''}
@@ -2195,6 +2202,7 @@ function pageTraening() {
     <aside class="card ts-left">
       <div class="ts-cal">${tsMonthCal(dates, date)}</div>
       <div class="ts-mine"><div class="hs-dh">Mine hold (${mine.length})</div>${mine.slice(0, 8).map((x) => `<button class="ts-mi${isoDay(x.start) === date ? ' on' : ''}" data-act="tsDate" data-v="${isoDay(x.start)}"><b>${esc(tsDayLbl(x.start))} ${hhmm(x.start)}</b><span>${x.onWait ? '⏳ ' : ''}${esc(tsShort(x.title))}</span></button>`).join('') || '<div class="small muted">Ingen hold booket</div>'}</div>
+      <div class="ts-quota">${[new Date(), new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1)].map((m) => { const u = tsUsed(m); const q = tsQuota(); return `<div class="ts-q${u >= q ? ' over' : u >= q - 2 ? ' low' : ''}"><span>${esc(cap(MONTHS[m.getMonth()]))}</span><span class="ts-bar"><i style="width:${Math.min(100, (u / q) * 100).toFixed(0)}%"></i></span><b>${u}/${q}</b></div>`; }).join('')}<small>Bookinger i dit abonnement. Ud over det koster det ekstra.</small></div>
       ${canc}
     </aside>
     <section class="card ts-right">
@@ -2215,6 +2223,7 @@ function trainsoftSettings() {
   const centers = ((TS.state.filters && TS.state.filters.centers) || []).filter((x) => x.value !== null);
   return `<section class="card"><div class="sechead2"><b>Træning (TrainSoft) ✓</b><button class="btn line" data-act="tsDisconnect">Afbryd</button></div>
     <div class="hs-map"><label class="f">Hører til<select data-tsset="member"><option value="">Ingen</option>${members().map((m) => `<option value="${m.id}"${t.member === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
+    <label class="f">Bookinger pr. måned i abonnement<input type="number" min="0" max="99" data-tsset="quota" value="${esc(t.quota || 12)}"></label>
     <label class="f">Kan booke dage frem<input type="number" min="1" max="90" data-tsset="days" value="${esc(t.days || 30)}"></label>
     ${centers.length ? `<label class="f">Foretrukket center<select data-tsset="center"><option value="">Alle centre</option>${centers.map((x) => `<option value="${x.value}"${String(t.center) === String(x.value) ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}</div>
     <button class="svc2-r${t.inCal !== false ? ' on' : ''}" data-act="tsInCal" role="switch" aria-checked="${t.inCal !== false}" style="--tc:#EF4444"><i class="tab-ic">${svg('kalender', 18)}</i><b>Vis mine hold i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>

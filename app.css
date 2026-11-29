@@ -2764,3 +2764,10 @@ body.navpinned .nav.open{box-shadow:none}
 .ts-rdet{grid-column:1/-1;display:flex;gap:12px;padding:0 8px 10px 82px}
 @media (max-width:900px){.ts-page2{grid-template-columns:1fr}.main:has(.ts-page2){overflow-y:auto}.ts-left,.ts-list{overflow:visible}.ts-rdet{padding-left:8px}}
 .ts-parts{align-self:flex-start}.ts-parts small{font-size:11px;opacity:.7;margin-left:3px}
+.ts-btn.pay{background:#7C3AED;color:#fff}
+.ts-pay{font-style:normal;font-size:10px;font-weight:900;background:#7C3AED;color:#fff;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.ts-quota{display:flex;flex-direction:column;gap:6px}
+.ts-quota small{font-size:11px;color:var(--muted);font-weight:600}
+.ts-q{display:grid;grid-template-columns:72px 1fr auto;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.ts-q b{font-variant-numeric:tabular-nums}
+.ts-q.low .ts-bar i{background:#F59E0B}.ts-q.over .ts-bar i{background:#7C3AED}.ts-q.over b{color:#7C3AED}

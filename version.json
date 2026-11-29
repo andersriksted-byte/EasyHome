@@ -1,5 +1,5 @@
 {
-  "version": "1.114.4",
+  "version": "1.115.0",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,16 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.115.0",
+      "date": "29. november 2026",
+      "title": "Træning: pas på ekstra betaling",
+      "items": [
+        "Hold, der koster ekstra, er markeret med lilla \"kr\" – og knappen siger fx \"Book · 75 kr\"",
+        "Når du har brugt dine bookinger i abonnementet (12 pr. måned), advarer easyHome før du booker",
+        "Venstre side viser, hvor mange bookinger du har brugt i denne og næste måned"
+      ]
+    },
     {
       "version": "1.114.4",
       "date": "29. november 2026",
