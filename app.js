@@ -483,7 +483,9 @@ function seekTick() {
 }
 
 // Drejehjul-afspiller: et alternativt udseende (Indstillinger → Musik). Hjulet drejes for lydstyrke – eller for at vælge i MENU
-const ipSkin = () => (settings.sonos || {}).skin === 'wheel';
+// Sonos-udseende: kortets eget valg (✎ Tilpas forside) → den valgte brugers valg → familiens valg (Indstillinger → Musik)
+const userSkin = () => { const by = settings.sonosSkinBy || {}; return settings.me && by[settings.me] !== undefined ? by[settings.me] : (settings.sonos || {}).skin || ''; };
+const ipSkin = (x) => ((x && x.skin) || userSkin()) === 'wheel';
 function ipodHtml(compact = false) {
   const np = S.nowPlaying(); const p = S.position();
   const menu = ui.ipMode === 'menu'; const fl = S.favorites();
@@ -547,7 +549,7 @@ function wSonos(size, h = 1, wd = 1, x = {}) {
   const favs = fl.length ? `<div class="mwfavs mlogos" data-trim>${fl.map((f) => favLogo('sFav', f.id, f.name, S.art(f), S.favKind(f), f.id === S.playingFavId())).join('')}</div>` : '';
   if (kind === 'tiny') return `<div class="mw mw-tiny" style="${art}"><div class="mwshade">${info}${ctl}</div></div>`;
   if (kind === 'wide') return `<div class="mw mw-wide" style="grid-template-columns:auto minmax(0,1fr)${wd >= 3 ? ` minmax(0,${wd - 2}fr)` : ''}"><div class="mwart" style="${art}"></div><div class="mwside">${info}${ctlR}${vol}</div>${wd >= 3 ? `<div class="mwfavcol">${favs}</div>` : ''}</div>`;
-  if (ipSkin() && (kind === 'tall' || kind === 'big')) return `<div class="mw mw-ip">${ipodHtml(true)}</div>`;
+  if (ipSkin(x) && (kind === 'tall' || kind === 'big')) return `<div class="mw mw-ip">${ipodHtml(true)}</div>`;
   if (kind === 'tall') return `<div class="mw mw-tall"><div class="mwart" style="${art}"></div><div class="mwinforow">${info}${progRing()}</div>${ctl}${vol}${favs}</div>`;
   return `<div class="mw mw-big"><div class="mwtop"><div class="mwart" style="${art}"></div><div class="mwside">${info}${ctlR}${vol}</div></div>${favs}</div>`;
 }
@@ -1740,6 +1742,7 @@ function pageForside() {
         ${x.id === 'naeste' ? `<select class="wsel" data-wsel="naeste" data-k="count" aria-label="Antal aftaler">${[['', 'Så mange som muligt'], ...[1, 2, 3, 4, 5, 6].map((v) => [String(v), v === 1 ? 'Den næste + én til' : v + ' aftaler'])].map(([v, l]) => `<option value="${v}"${String(x.count || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'uge' ? `<select class="wsel" data-wsel="uge" data-k="days" aria-label="Antal dage">${[['', 'Automatisk'], ...[1, 2, 3, 4, 5, 6, 7].map((v) => [String(v), v === 1 ? '1 dag' : v + ' dage'])].map(([v, l]) => `<option value="${v}"${String(x.days || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'sonos' && S.state.players.length ? `<select class="wsel" data-wsel="sonos" data-k="room" aria-label="Afspiller">${[['', 'Afspiller: som på Musik'], ...S.state.players.map((p) => [p.id, 'Afspiller: ' + p.name])].map(([v, l]) => `<option value="${esc(v)}"${(x.room || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
+        ${x.id === 'sonos' ? `<select class="wsel" data-wsel="sonos" data-k="skin" aria-label="Udseende">${[['', 'Udseende: som i Indstillinger'], ['std', 'Sonos-afspiller'], ['wheel', 'iPod-afspiller']].map(([v, l]) => `<option value="${v}"${(x.skin || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'sonos' ? `<select class="wsel" data-wsel="sonos" data-k="fav" aria-label="Favoritter">${[['', 'Alle favoritter'], ['radio', 'Kun radio'], ['playlist', 'Kun playlister'], ['podcast', 'Kun podcasts']].map(([v, l]) => `<option value="${v}"${(x.fav || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'todo' ? `<select class="wsel" data-wsel="todo" data-k="who" aria-label="Hvis opgaver">${[['', 'Hele familien'], ['me', 'Den valgte på skærmen'], ...members().map((m) => [m.id, m.name])].map(([v, l]) => `<option value="${esc(v)}"${(x.who || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
         ${x.id === 'fodbold' ? `<select class="wsel" data-wsel="fodbold" data-k="show" aria-label="Vis">${[['', 'Dagens kampe'], ...((settings.football || {}).teams || []).map((t) => ['t:' + t.id, 'Næste kamp: ' + t.name]), ...((settings.football || {}).leagues || []).map((lg) => ['r:' + lg, 'Næste runde: ' + ((FB.LEAGUES.find((L) => L.id === lg) || {}).name || lg)])].map(([v, l]) => `<option value="${esc(v)}"${(x.show || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
@@ -2356,7 +2359,7 @@ function pageIndstillinger() {
     musik: () => {
       const fav = S.favorites(true); const hidden = settings.sonos.favHidden || [];
       const skinTile = (v, name, prev) => `<button class="skin-t${(ipSkin() ? 'wheel' : '') === v ? ' on' : ''}" data-act="sonosSkin" data-v="${v}" aria-pressed="${(ipSkin() ? 'wheel' : '') === v}"><span class="skin-p ${prev}"><i></i><i></i></span><b>${name}</b></button>`;
-      return `<section class="card"><b>Udseende</b><div class="skins">${skinTile('', 'Sonos-afspiller', 'sp-std')}${skinTile('wheel', 'iPod-afspiller', 'sp-ipod')}</div></section>
+      return `<section class="card"><b>Udseende${meMember() ? ' · ' + esc(meMember().name) : ''}</b><div class="skins">${skinTile('', 'Sonos-afspiller', 'sp-std')}${skinTile('wheel', 'iPod-afspiller', 'sp-ipod')}</div></section>
       <section class="card wide"><b>Favoritter</b>
         ${!S.state.connected ? '<div class="muted">Forbind Sonos under Forbindelse for at se jeres favoritter.</div>' : !fav.length ? '<div class="muted">Ingen favoritter i Sonos endnu.</div>' : `<div class="favorder">${fav.map((f, i) => `<div class="forow${hidden.includes(f.id) ? ' off' : ''}">
           <span class="foart" style="background-color:${logoColor(f.name)};${S.art(f) && !BAD_IMG.has(S.art(f)) ? `background-image:url('${esc(S.art(f))}')` : ''}">${S.art(f) && !BAD_IMG.has(S.art(f)) ? '' : esc((f.name || '?').slice(0, 2))}</span><b title="${esc(f.name)}">${esc(f.name)}</b>
@@ -2748,7 +2751,7 @@ const act = {
   elAppMove: (b) => { const ids = elApps().map((a) => a.id); const i = ids.indexOf(b.dataset.id); const j = i + +b.dataset.d; if (i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; settings.el = settings.el || {}; settings.el.order = ids; save(); renderMain(); },
   ipMenu: () => { ui.ipMode = ui.ipMode === 'menu' ? 'now' : 'menu'; if (ui.ipMode === 'menu') { const i = S.favorites().findIndex((f) => f.id === S.playingFavId()); ui.ipSel = i < 0 ? 0 : i; } renderMain(); },
   ipSelect: () => { if (ui.ipMode === 'menu') { const f = S.favorites()[ui.ipSel || 0]; ui.ipMode = 'now'; renderMain(); if (f) act.sFav({ dataset: { id: f.id } }); } else sonosDo(S.togglePlay); },
-  sonosSkin: (b) => { settings.sonos.skin = b.dataset.v; ui.ipMode = 'now'; save(); renderMain(); },
+  sonosSkin: (b) => { if (settings.me) { settings.sonosSkinBy = { ...(settings.sonosSkinBy || {}), [settings.me]: b.dataset.v }; } else settings.sonos.skin = b.dataset.v; ui.ipMode = 'now'; save(); renderMain(); },
   choreAt: (b) => { const c = TD.chores().find((x) => x.id === b.dataset.id); if (c) { c.at = b.dataset.v; save(); renderMain(); } },
   tdsOpen: (b) => { ui.tdOpen = b.dataset.id || null; renderMain(); },
   navMove: (b) => { const ids = navPages().map((p) => p.id); const i = ids.indexOf(b.dataset.id); const j = i + +b.dataset.d; if (i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; settings.navOrder = ids; save(); renderNav(); renderMain(); },
@@ -2920,7 +2923,7 @@ document.addEventListener('submit', (e) => {
 });
 document.addEventListener('change', (e) => {
   const t = e.target;
-  if (t.hasAttribute('data-sonosskin')) { settings.sonos.skin = t.value; ui.ipMode = 'now'; save(); renderMain(); return; }
+  if (t.hasAttribute('data-sonosskin')) { if (settings.me) settings.sonosSkinBy = { ...(settings.sonosSkinBy || {}), [settings.me]: t.value }; else settings.sonos.skin = t.value; ui.ipMode = 'now'; save(); renderMain(); return; }
   if (t.dataset.chorecarry) { const c = TD.chores().find((x) => x.id === t.dataset.chorecarry); if (c) { c.carry = t.checked; if (t.checked) c.carryFrom = TD.iso(new Date()); save(); renderMain(); } return; }
   if (t.dataset.favpod) { settings.sonos.favPod = { ...(settings.sonos.favPod || {}), [t.dataset.favpod]: t.value.trim() }; save(); return; }
   if (t.dataset.favkind) { settings.sonos.favKind = { ...(settings.sonos.favKind || {}), [t.dataset.favkind]: t.value }; save(); renderMain(); return; }

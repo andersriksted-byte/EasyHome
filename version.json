@@ -1,5 +1,5 @@
 {
-  "version": "1.109.0",
+  "version": "1.109.1",
   "files": [
     "index.html",
     "app.js",
@@ -32,6 +32,15 @@
     "qrcode.js"
   ],
   "notes": [
+    {
+      "version": "1.109.1",
+      "date": "29. november 2026",
+      "title": "Sonos- eller iPod-afspiller pr. bruger",
+      "items": [
+        "Hver bruger kan vælge Sonos- eller iPod-afspiller – under Indstillinger → Musik, mens man er valgt øverst",
+        "Sonos-kortet på forsiden kan også få sit eget udseende under ✎ Tilpas forside"
+      ]
+    },
     {
       "version": "1.109.0",
       "date": "29. november 2026",
