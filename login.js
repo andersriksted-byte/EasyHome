@@ -1,5 +1,5 @@
 // easyHome – familie-login. Vises på en skærm, der endnu ikke er logget ind.
-import { esc, settings, save } from './util.js';
+import { esc, settings, save, saveLogin } from './util.js';
 
 const base = () => (settings.proxy.url || '').replace(/\/+$/, '');
 
@@ -35,14 +35,14 @@ export function showLogin(msg = '') {
     const m = el.querySelector('#loginMsg');
     const d = Object.fromEntries(new FormData(f));
     if (d.url) settings.proxy.url = d.url.trim();
-    if (d.key && d.key.trim()) { settings.proxy.key = d.key.trim(); save(); location.reload(); return; }
+    if (d.key && d.key.trim()) { settings.proxy.key = d.key.trim(); saveLogin(); location.reload(); return; }
     m.className = 'small'; m.textContent = 'Logger ind …';
     try {
       const r = await fetch(base() + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ family: d.family, code: d.code, device: navigator.platform || 'skærm' }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.token) throw new Error(j.error || 'Kunne ikke logge ind (' + r.status + ')');
       settings.proxy.key = j.token;
-      save();
+      saveLogin();
       location.reload();
     } catch (err) {
       m.className = 'small err';
@@ -57,12 +57,12 @@ export async function claimPair(code) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.token) throw new Error(j.error || 'Kunne ikke forbinde (' + r.status + ')');
   settings.proxy.key = j.token; if (j.family && settings.family && !settings.family.name) settings.family.name = j.family;
-  save();
+  saveLogin();
 }
 
 export function logout(msg) {
   settings.proxy.key = '';
-  save();
+  saveLogin();
   showLogin(msg);
 }
 

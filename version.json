@@ -1,5 +1,5 @@
 {
-  "version": "1.121.6",
+  "version": "1.121.7",
   "files": [
     "index.html",
     "app.js",
@@ -35,6 +35,14 @@
     "aula.js"
   ],
   "notes": [
+    {
+      "version": "1.121.7",
+      "date": "29. november 2026",
+      "title": "Rettet: indstillinger blev overskrevet ved login",
+      "items": [
+        "En skærm, der logger ind igen, henter nu altid de fælles indstillinger først – den kan ikke længere overskrive de andre skærmes indstillinger med gamle"
+      ]
+    },
     {
       "version": "1.121.6",
       "date": "29. november 2026",

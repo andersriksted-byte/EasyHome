@@ -83,6 +83,9 @@ let savedHook = null;
 export function onSaved(fn) { savedHook = fn; }
 function write() { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (e) { /* fx privat tilstand */ } }
 export function save() { settings.updatedAt = Date.now(); write(); if (savedHook) savedHook(); }
+// Login/log ud: gem kun denne skærms egne felter. Tidsstemplet nulstilles, så skærmen altid henter de fælles indstillinger først
+// (ellers kunne gamle indstillinger fra en skærm, der har været logget ud længe, overskrive alle de andre skærmes)
+export function saveLogin() { settings.updatedAt = 0; write(); try { localStorage.removeItem('easyhome.syncedOnce'); } catch (e) { /* ignorer */ } }
 export function replaceSettings(obj) {
   const next = merge(DEFAULTS, obj);
   for (const k of Object.keys(settings)) delete settings[k];
