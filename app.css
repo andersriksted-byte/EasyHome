@@ -3413,3 +3413,8 @@ details.fam-act summary::-webkit-details-marker{display:none}
 .db-rs{flex:none;font-size:16px;font-weight:900}
 .db-new{font-style:normal;font-size:10px;font-weight:900;background:#16A34A;color:#fff;border-radius:6px;padding:1px 5px;vertical-align:middle}
 @media (max-width:900px){.db-main{grid-template-columns:1fr}.db-teams{margin-left:0}}
+.navord2 .navord-r{grid-template-columns:26px 28px minmax(0,1fr) 34px 34px}
+.navord-eye{width:24px;height:24px;border-radius:7px;border:2px solid var(--tc);background:var(--tc);color:#fff;font:inherit;font-size:13px;font-weight:900;display:grid;place-items:center;padding:0;cursor:pointer}
+.navord-r.off .navord-eye{background:transparent;border-color:var(--line)}
+.navord-r.off .tab-ic{background:var(--line);color:var(--muted)}
+.navord-r.off>b{color:var(--muted);text-decoration:line-through}

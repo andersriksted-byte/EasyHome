@@ -1,5 +1,5 @@
 {
-  "version": "1.131.0",
+  "version": "1.132.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.132.0",
+      "date": "30. november 2026",
+      "title": "Din egen sidemenu",
+      "items": [
+        "Hver person vælger selv, hvilke ikoner der vises i sidemenuen – under Indstillinger → Tjenester → Sidemenuen",
+        "Vælg personen øverst først; uden valgt person gælder det familiens menu"
+      ]
+    },
     {
       "version": "1.131.0",
       "date": "30. november 2026",

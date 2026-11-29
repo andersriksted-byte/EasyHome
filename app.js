@@ -226,7 +226,10 @@ const needProxyMsg = (what) => `<div class="empty">${esc(what)} kræver forbinde
 /* ---------- Navigation ---------- */
 // Sidemenuens rækkefølge (Indstillinger → Tjenester); sider uden plads i listen kommer bagest i standardrækkefølgen
 const navPos = (id) => { const o = settings.navOrder || []; const i = o.indexOf(id); return i < 0 ? 1000 + PAGES.findIndex((p) => p.id === id) : i; };
-const navPages = () => PAGES.filter((p) => pageOn(p.id)).sort((a, b) => navPos(a.id) - navPos(b.id));
+// Alle sider, der er slået til under Tjenester – og dem den valgte person selv har valgt at vise i sin menu
+const navAll = () => PAGES.filter((p) => pageOn(p.id)).sort((a, b) => navPos(a.id) - navPos(b.id));
+const navHidden = () => ((settings.navHide || {})[settings.me || ''] || []);
+const navPages = () => { const h = navHidden(); return navAll().filter((p) => p.id === 'forside' || !h.includes(p.id)); };
 function renderNav() {
   const nav = $('#nav');
   if (settings.navPin) settings.navOpen = true; // fastlåst menu er altid åben
@@ -3072,9 +3075,9 @@ function pageIndstillinger() {
   const T = {
     tjenester: () => { const col = (id) => (SET_TABS.find((t) => t.id === id || (id === 'madro' && t.id === 'todo')) || {}).c || '#64748B';
       const SC = { madro: '#F59E0B', kalender: '#EF4444', vejr: '#0EA5E9', nyheder: '#F97316', musik: '#EC4899', tv: '#3B82F6', somfy: '#14B8A6', el: '#EAB308', fodbold: '#16A34A', trafik: '#F43F5E', holdsport: '#0EA5E9', traening: '#EF4444', aula: '#6366F1', kampklar: '#16A34A', todo: '#22A35A', stroem: '#EAB308', sport: '#16A34A', forside: '#6E56CF', indstillinger: '#64748B' };
-      const svcs = SERVICES.filter((x) => x.pages.length); const nav = navPages(); const rows = Math.ceil(nav.length / (innerWidth > 900 ? 4 : 2));
+      const svcs = SERVICES.filter((x) => x.pages.length); const nav = navAll(); const rows = Math.ceil(nav.length / (innerWidth > 900 ? 4 : 2));
       return `<section class="card wide"><div class="sechead2"><b>Tjenester</b></div><div class="svc2">${svcs.map((x) => { const on = svcOn(x.id); return `<button class="svc2-r${on ? ' on' : ''}" data-act="svcToggle" data-id="${x.id}" role="switch" aria-checked="${on}" style="--tc:${SC[x.id] || col(x.id)}"><i class="tab-ic">${svg(x.icon, 20)}</i><b>${esc(x.name.replace(/ \(.*\)$/, ''))}</b><span class="tgl" aria-hidden="true"><i></i></span></button>`; }).join('')}</div></section>
-    <section class="card wide"><div class="sechead2"><b>Rækkefølge i sidemenuen</b></div><div class="navord2" style="grid-template-rows:repeat(${rows},auto)">${nav.map((p, i, all) => `<div class="navord-r" style="--tc:${SC[p.id] || '#64748B'}"><span class="navord-n">${i + 1}</span><i class="tab-ic sm">${svg(p.id, 16)}</i><b>${esc(p.label)}</b><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} op">${svg('up', 16)}</button><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="1" ${i === all.length - 1 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} ned">${svg('down', 16)}</button></div>`).join('')}</div></section>`; },
+    <section class="card wide"><div class="sechead2"><b>Sidemenuen · ${esc(meMember() ? meMember().name : 'Familien')}</b></div><div class="navord2" style="grid-template-rows:repeat(${rows},auto)">${nav.map((p, i, all) => { const off = p.id !== 'forside' && navHidden().includes(p.id); return `<div class="navord-r${off ? ' off' : ''}" style="--tc:${SC[p.id] || '#64748B'}">${p.id === 'forside' ? '<span class="navord-n">✓</span>' : `<button class="navord-eye" data-act="navHide" data-id="${p.id}" role="switch" aria-checked="${!off}" aria-label="${off ? 'Vis' : 'Skjul'} ${esc(p.label)} i menuen">${off ? '' : '✓'}</button>`}<i class="tab-ic sm">${svg(p.id, 16)}</i><b>${esc(p.label)}</b><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} op">${svg('up', 16)}</button><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="1" ${i === all.length - 1 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} ned">${svg('down', 16)}</button></div>`; }).join('')}</div></section>`; },
     vejr: () => vejrSettings(),
     trafik: () => trafikSettings(),
     fodbold: () => fodboldSettings(),
@@ -3776,7 +3779,7 @@ const act = {
     S.state.volume.volume = v; renderFooter();
     clearTimeout(volTimer); volTimer = setTimeout(() => sonosDo(() => S.setVolume(v)), 350);
   },
-  pickMe: (b) => { settings.me = settings.me === b.dataset.id ? '' : b.dataset.id; save(); applyTheme(); L.applyLook(); renderHeader(); renderMain(); },
+  pickMe: (b) => { settings.me = settings.me === b.dataset.id ? '' : b.dataset.id; save(); applyTheme(); L.applyLook(); renderHeader(); renderNav(); renderMain(); },
   memAdd: () => { const colors = ['#D0563C', '#4C78D0', '#D9A400', '#2E9D5B', '#7A5AC8', '#C2407E']; const m = settings.family.members; m.push({ id: uid(), name: '', color: colors[m.length % colors.length] }); save(); renderMain(); setTimeout(() => { const el = document.querySelectorAll('[data-mem][data-field=name]'); if (el.length) el[el.length - 1].focus(); }, 50); },
   famAsk: (b) => { ui.famAsk = b.dataset.k; renderMain(); },
   famDo: async (b) => { const [k, v] = b.dataset.k.split(':'); ui.famAsk = '';
@@ -3857,7 +3860,8 @@ const act = {
   sonosSkin: (b) => { if (settings.me) { settings.sonosSkinBy = { ...(settings.sonosSkinBy || {}), [settings.me]: b.dataset.v }; } else settings.sonos.skin = b.dataset.v; ui.ipMode = 'now'; save(); renderMain(); },
   choreAt: (b) => { const c = TD.chores().find((x) => x.id === b.dataset.id); if (c) { c.at = b.dataset.v; save(); renderMain(); } },
   tdsOpen: (b) => { ui.tdOpen = b.dataset.id || null; renderMain(); },
-  navMove: (b) => { const ids = navPages().map((p) => p.id); const i = ids.indexOf(b.dataset.id); const j = i + +b.dataset.d; if (i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; settings.navOrder = ids; save(); renderNav(); renderMain(); },
+  navHide: (b) => { const k = settings.me || ''; const all = { ...(settings.navHide || {}) }; const h = new Set(all[k] || []); if (h.has(b.dataset.id)) h.delete(b.dataset.id); else h.add(b.dataset.id); all[k] = [...h]; settings.navHide = all; save(); renderNav(); renderMain(false); },
+  navMove: (b) => { const ids = navAll().map((p) => p.id); const i = ids.indexOf(b.dataset.id); const j = i + +b.dataset.d; if (i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; settings.navOrder = ids; save(); renderNav(); renderMain(); },
   spStar: (b) => { const id = b.dataset.id; const l = (settings.spStar || []).filter((x) => x !== id); if (b.getAttribute('aria-pressed') !== 'true') l.push(id); settings.spStar = l.slice(-200); save(); renderMain(false); },
   sFav: (b) => { S.markFav(b.dataset.id); sonosDo(async () => { const pod = await S.playFav(b.dataset.id); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); },
   sGroup: (b) => { const cg = S.currentGroup(); if (cg) { const np = S.nowPlaying(); S.state.groupMeta[cg.id] = { title: np.title, image: np.image }; } S.controlGroup(b.dataset.id); S.state.playerVol = {}; S.state.meta = null; renderMain(false); loadSonos(); },
