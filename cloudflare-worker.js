@@ -634,6 +634,16 @@ async function aula(req, env, ctx, path) {
       return json(env, { ok: true });
     } catch (e) { return json(env, { error: e.message }, 502); }
   }
+  // Markér som læst eller ulæst (samme kald som Aulas egen side)
+  if (path === '/aula/status' && req.method === 'POST') {
+    try {
+      if (!AULA_MEM.ready) await aulaInit(env);
+      const b = await req.json().catch(() => ({}));
+      await aulaCall(env, 'messaging.updateSubscriptionStatus', { body: { subscriptionIds: [+b.sub], status: b.read ? 'Read' : 'Unread' } });
+      ctx.waitUntil(caches.default.delete(new Request('https://cache.local/aula-data')));
+      return json(env, { ok: true });
+    } catch (e) { return json(env, { error: e.message }, 502); }
+  }
   // Lektier og ugeplan fra Meebook (Aula-widget 0004) for en uge, fx 2026-W49 – gemmes 30 min
   if (path === '/aula/homework') {
     const week = String(new URL(req.url).searchParams.get('week') || '').replace(/[^\dW-]/g, '');

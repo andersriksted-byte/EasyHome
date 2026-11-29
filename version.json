@@ -1,5 +1,5 @@
 {
-  "version": "1.126.1",
+  "version": "1.126.2",
   "files": [
     "index.html",
     "app.js",
@@ -36,6 +36,15 @@
     "fbauth.js"
   ],
   "notes": [
+    {
+      "version": "1.126.2",
+      "date": "29. november 2026",
+      "title": "Aula: læst og ulæst",
+      "items": [
+        "Markér en Aula-besked som læst eller ulæst – med prikken ud for beskeden eller knappen øverst i beskeden",
+        "Ændringen sker også i Aula"
+      ]
+    },
     {
       "version": "1.126.1",
       "date": "29. november 2026",
