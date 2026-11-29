@@ -2680,3 +2680,13 @@ body.navpinned .nav.open{box-shadow:none}
 .hs-msg-body{font-size:14px;line-height:1.5;color:var(--text2);max-height:220px;overflow-y:auto;overflow-wrap:anywhere}
 .hs-msg-by{font-size:12px;font-weight:700;color:var(--muted)}
 .hsw-sum .msg{background:#E5484D;color:#fff;margin-right:6px}
+/* Holdsport: svar som én knap, der kan skiftes */
+.hs-tg{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;min-width:38px;padding:0 10px;border-radius:12px;border:0;font:inherit;font-weight:900;color:#fff;cursor:pointer;transition:transform .1s}
+.hs-tg.yes{background:#16A34A}.hs-tg.no{background:#E5484D}
+.hs-tg:disabled{cursor:default;opacity:1}
+.hs-tg:active:not(:disabled){transform:scale(.96)}
+.hs-tg.ask{background:#1f2937;color:#fff;font-size:12px;padding:0 12px;white-space:nowrap}
+.hs-tg i{font-style:normal;font-size:16px}
+.hs-tg.big{width:100%;height:58px;font-size:17px;flex-direction:row;gap:10px}
+.hs-tg.big small{font-weight:700;font-size:12px;opacity:.85;margin-left:6px}
+.hs-tg.big.ask{font-size:16px}

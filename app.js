@@ -2139,11 +2139,18 @@ function wHoldsport(size, h = 1, wd = 1) {
   return cardHead('Holdsport', sum) + `<div class="hsw-list" data-trim>${list.slice(0, 14).map(row).join('')}</div>`;
 }
 // Holdsport-siden: "Næste" stort til venstre (med nedtælling og svar-knapper), resten som en kompakt dagsliste til højre
+// Svar-knapper: Har man svaret, vises svaret som én tydelig knap (✓ Tilmeldt / ✕ Afmeldt). Tryk på den for at skifte –
+// første tryk spørger ("Tryk igen for at afmelde"), så man ikke kommer til det ved et uheld.
 function hsAnswerBtns(x, big) {
   const st = hsStatus(x); const busy = HS.state.pending[x.key] !== undefined;
-  if (!x.actions.length) return x.payment ? `<span class="hs-pay">Betaling – meld til i appen</span>` : '';
-  return `<span class="hs-seg${big ? ' big' : ''}">${x.actions.map((a) => { const on = (a.js === 1 && (st === 1 || st === 4)) || (a.js === 2 && st === 2) || (a.js === 0 && st === 3);
-    const cls = a.js === 1 ? 'yes' : a.js === 2 ? 'no' : 'maybe';
+  const has = (js) => x.actions.some((a) => a.js === js);
+  if (!x.actions.length && !(st === 1 || st === 4 || st === 2)) return x.payment ? `<span class="hs-pay">Betaling – meld til i appen</span>` : '';
+  const ask = ui.hsConfirm === x.key;
+  const toggle = (cls, icon, label, js, askTxt) => { const can = has(js) && !busy;
+    return `<button class="hs-tg ${cls}${big ? ' big' : ''}${ask ? ' ask' : ''}" data-act="hsToggle" data-k="${esc(x.key)}" data-js="${js}" ${can ? '' : 'disabled'} aria-label="${esc(label)}${can ? ' – ' + esc(askTxt) : ''}">${ask ? `<span>${esc(askTxt)}</span>` : `<i>${icon}</i>${big ? `<span>${esc(label)}</span>${can ? `<small>Tryk for at ${js === 2 ? 'afmelde' : 'tilmelde'}</small>` : ''}` : ''}`}</button>`; };
+  if (st === 1 || st === 4) return toggle('yes', '✓', st === 4 ? 'Udtaget' : 'Tilmeldt', 2, 'Tryk igen for at afmelde');
+  if (st === 2) return toggle('no', '✕', 'Afmeldt', 1, 'Tryk igen for at tilmelde');
+  return `<span class="hs-seg${big ? ' big' : ''}">${x.actions.map((a) => { const cls = a.js === 1 ? 'yes' : a.js === 2 ? 'no' : 'maybe'; const on = a.js === 0 && st === 3;
     return `<button class="hs-b ${cls}${on ? ' on' : ''}" data-act="hsAnswer" data-k="${esc(x.key)}" data-js="${a.js}" ${busy || on ? 'disabled' : ''} title="${esc(a.name)}" aria-label="${esc(a.name)}">${a.js === 1 ? '✓' : a.js === 2 ? '✕' : '?'}${big ? `<span>${esc(a.name)}</span>` : ''}</button>`; }).join('')}</span>`;
 }
 // Hvem kommer? Deltager / Afbud / Måske / Mangler svar – navne som små brikker
@@ -2194,7 +2201,7 @@ function pageHoldsport() {
     <div class="hs-h-att"><div class="hs-h-bar"><i style="width:${pct.toFixed(0)}%"></i></div><span><b>${x.attending}</b> deltager${x.max ? ' af ' + x.max : ''}${x.noRsvp ? ` · ${x.noRsvp} mangler svar` : ''}${x.declined ? ` · ${x.declined} afbud` : ''}</span></div>
     <div class="hs-h-people">${hsPeople(x, true)}</div>
     ${x.comment ? `<p class="hs-h-note">${esc(x.comment)}</p>` : ''}
-    <div class="hs-h-ans"><span class="hs-h-st">${hsIcon(st)} ${esc(HS.STATUS[st] || '')}</span>${hsAnswerBtns(x, true)}</div>
+    <div class="hs-h-ans">${[1, 2, 4].includes(st) ? '' : `<span class="hs-h-st">${st === 0 ? '❗ Du mangler at svare' : hsIcon(st) + ' ' + esc(HS.STATUS[st] || '')}</span>`}${hsAnswerBtns(x, true)}</div>
   </section>`;
   const rest = all;
   const days = new Map(); rest.forEach((y) => { const k = ymd(y.start); if (!days.has(k)) days.set(k, []); days.get(k).push(y); });
@@ -3004,6 +3011,10 @@ const act = {
   hsSel: (b) => { ui.hsSel = b.dataset.k; renderMain(false); if (isPhone()) { const h = document.querySelector('.hs-hero'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
   hsView: (b) => { ui.hsView = b.dataset.v; if (b.dataset.v === 'msg') { ui.hsSeenShown = HS.seenAt(); HS.markSeen(); } renderMain(false); },
   hsWho: (b) => { ui.hsWho = b.dataset.k; renderMain(false); },
+  hsToggle: (b) => {
+    if (ui.hsConfirm !== b.dataset.k) { ui.hsConfirm = b.dataset.k; clearTimeout(ui.hsConfirmT); ui.hsConfirmT = setTimeout(() => { ui.hsConfirm = ''; renderMain(false); refreshEvModal(); }, 4000); renderMain(false); refreshEvModal(); return; }
+    ui.hsConfirm = ''; clearTimeout(ui.hsConfirmT); act.hsAnswer(b);
+  },
   hsAnswer: (b) => { const x = (HS.state.items || []).find((y) => y.key === b.dataset.k); if (!x) return; const p = HS.answer(x, +b.dataset.js); mergeHS(); renderMain(false); refreshEvModal(); p.then(() => { mergeHS(); renderMain(false); refreshEvModal(); }).catch((e) => { HS.state.err = 'Svaret blev ikke sendt: ' + e.message; mergeHS(); renderMain(false); refreshEvModal(); }); },
   hsConnect: async () => { const u = ($('#hsUser') || {}).value || ''; const pw = ($('#hsPass') || {}).value || ''; if (!u || !pw) return;
     ui.hsMsg = { err: false, text: 'Forbinder …' }; renderMain(false);

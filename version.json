@@ -1,5 +1,5 @@
 {
-  "version": "1.113.0",
+  "version": "1.113.1",
   "files": [
     "index.html",
     "app.js",
@@ -33,6 +33,15 @@
     "holdsport.js"
   ],
   "notes": [
+    {
+      "version": "1.113.1",
+      "date": "29. november 2026",
+      "title": "Tydeligt tilmeldt – og nemt at fortryde",
+      "items": [
+        "Når du er tilmeldt, står der \"✓ Tilmeldt\" i grønt – afmeldt står i rødt",
+        "Tryk på knappen og tryk igen for at afmelde (eller tilmelde) – også i kalenderen og på forsiden"
+      ]
+    },
     {
       "version": "1.113.0",
       "date": "29. november 2026",
