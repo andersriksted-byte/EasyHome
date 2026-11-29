@@ -119,6 +119,8 @@ const WIDGETS = { todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', el
 const SHAPES = [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [1, 3], [1, 4], [2, 2]];
 const DEFAULT_SHAPE = { todo: [1, 2], vasketid: [2, 1], elpris: [2, 1], elforbrug: [2, 1], stilling: [1, 2], fodbold: [2, 1], naeste: [1, 1], dagensret: [2, 1], nyhed1: [2, 1], timer: [1, 1], screens: [2, 1], madplan: [4, 1], indkob: [2, 1], inspiration: [2, 1], uge: [4, 1], vejr: [2, 1], steder: [2, 1], nyheder: [2, 1], sonos: [1, 1], tv: [1, 1], nedtaelling: [1, 1], trafik: [2, 1] };
 const LEGACY = { S: [1, 1], M: [2, 1], L: [4, 1] };
+// Smartphone (smal skærm): forsiden har 2 kolonner, og kortene højst 2 i bredden; man scroller på langs
+const isPhone = () => window.matchMedia('(max-width:640px)').matches;
 const shapeOf = (x) => (x.w && x.h ? [x.w, x.h] : LEGACY[x.size] || [1, 1]);
 const FIT = ['uge']; // kort der aldrig må skære indhold af – de bliver kompakte og vokser i højden ved behov
 const sizeKey = (w) => (w >= 4 ? 'L' : w >= 2 ? 'M' : 'S');
@@ -264,6 +266,7 @@ function renderHeader() {
   const w = D.weather;
   const next = settings.cdTop ? countdowns('all').find((c) => c.id === settings.cdTop && c.days >= 0) : null;
   $('#hdr').innerHTML = `
+    <button class="hdr-menu" data-act="toggleNav" aria-label="Åbn menu">${svg('menu', 22)}</button>
     <div class="clock"><b id="clk">${hhmm(now)}</b><span>${esc(longDate(now))}</span></div>
     ${w ? wxChip(w) : ''}
     ${next ? `<span class="chip accent">${next.days === 0 ? `I dag: ${esc(next.name)}` : `${next.days} ${next.days === 1 ? 'dag' : 'dage'} til ${esc(next.name.toLowerCase())}`}</span>` : ''}
@@ -1725,7 +1728,7 @@ function pageForside() {
       <div class="choices">${Object.entries(WIDGETS).filter(([id]) => widgetOn(id)).map(([id, name]) => `<button class="pill" data-act="toggleW" data-id="${id}" aria-pressed="${inLayout(id)}">${inLayout(id) ? '✓' : '+'} ${esc(name)}</button>`).join('')}</div>
     </section>` : '';
   const cards = curLayout().filter((x) => WIDGETS[x.id] && widgetOn(x.id)).map((x) => {
-    const [w, h] = shapeOf(x);
+    const [w0, h] = shapeOf(x); const w = isPhone() ? Math.min(w0, 2) : w0;
     const picker = ui.editing && ui.sizeFor === x.id ? `<div class="shapes" role="group" aria-label="Størrelse på ${esc(WIDGETS[x.id])}">${SHAPES.map(([sw, sh]) => `<button class="shape" data-act="shape" data-id="${x.id}" data-w="${sw}" data-h="${sh}" aria-pressed="${sw === w && sh === h}" aria-label="${sw} gange ${sh} kvadrater">${shapeIcon(sw, sh)}<span>${sw}×${sh}</span></button>`).join('')}</div>` : '';
     return `
     <section class="card w" data-wid="${x.id}" ${FIT.includes(x.id) ? `data-fit data-h="${h}"` : ''} style="--w:${w};--h:${h}">
@@ -1756,10 +1759,12 @@ function themePicker() {
 
 /* ---------- Kalender ---------- */
 function pageKalender() {
-  const ws = weekStart(ui.calWeek); const today = startOfDay(new Date());
-  const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(ws, i));
-  const we = days[6];
-  const title = `Uge ${isoWeek(ws)} · ${ws.getDate()}. ${MONTHS[ws.getMonth()].slice(0, 3)} – ${we.getDate()}. ${MONTHS[we.getMonth()].slice(0, 3)}`;
+  const today = startOfDay(new Date());
+  // Telefon: 3 dage ad gangen fra i dag; ellers hele ugen
+  const ph = isPhone(); const ws = ph ? addDays(today, ui.calWeek * 3) : weekStart(ui.calWeek);
+  const days = (ph ? [0, 1, 2] : [0, 1, 2, 3, 4, 5, 6]).map((i) => addDays(ws, i));
+  const we = days[days.length - 1];
+  const title = ph ? `${ws.getDate()}. ${MONTHS[ws.getMonth()].slice(0, 3)} – ${we.getDate()}. ${MONTHS[we.getMonth()].slice(0, 3)}` : `Uge ${isoWeek(ws)} · ${ws.getDate()}. ${MONTHS[ws.getMonth()].slice(0, 3)} – ${we.getDate()}. ${MONTHS[we.getMonth()].slice(0, 3)}`;
   const meK0 = meMember(); const cals = settings.calendars.filter((c) => c.url && (!meK0 || !c.owner || c.owner === meK0.id));
   const meK = meMember();
   return `<div class="ptitle"><h1>Kalender</h1><span class="muted" style="font-weight:700">${esc(title)}</span>
@@ -1778,7 +1783,7 @@ function calTimeGrid(days, today) {
   const now0 = Date.now(); const evs = days.map((d) => eventsOn(d, true).filter((e) => !sameDay(d, today) || e.allDay || e.end.getTime() > now0)); // i dag: overståede aftaler vises ikke
   const allDay = evs.map((l, i) => l.filter((e) => e.allDay || (e.start <= startOfDay(days[i]) && e.end >= addDays(startOfDay(days[i]), 1))));
   const timed = evs.map((l, i) => l.filter((e) => !allDay[i].includes(e)));
-  const cols = 'grid-template-columns:52px repeat(7,minmax(0,1fr))';
+  const cols = `grid-template-columns:52px repeat(${days.length},minmax(0,1fr))`;
   const head = `<div class="tg-row tg-head" style="${cols}"><span></span>${days.map((d) => `<div class="${sameDay(d, today) ? 'today' : ''}">${cap(DAYS[d.getDay()]).slice(0, 3)} <b>${d.getDate()}.</b></div>`).join('')}</div>`;
   const ad = allDay.some((l) => l.length) ? `<div class="tg-row tg-all" style="${cols}"><span class="tg-lab">Hele<br>dagen</span>${allDay.map((l) => `<div>${l.map((e) => `<div class="ev" ${evRef(e)} style="${evStyle(e)}">${esc(e.title)}</div>`).join('')}</div>`).join('')}</div>` : '';
   const hours = Array.from({ length: 24 }, (_, h) => `<span class="tg-h" style="top:${h * CAL_HH}px">${h ? pad(h) + ':00' : ''}</span>`).join('');
@@ -2546,7 +2551,8 @@ function trimCards() {
   });
 }
 let fitTimer = null;
-window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { if (ui.page === 'forside') renderMain(); }, 150); });
+let wasPhone = isPhone();
+window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { const p = isPhone(); if (p !== wasPhone) { wasPhone = p; renderAll(); } else if (ui.page === 'forside') renderMain(); }, 150); });
 // Opdater kun hvis brugeren ikke er i gang med at skrive eller trække
 function softRender() {
   if (ui.page === 'indstillinger' || drag) return;
@@ -2674,7 +2680,7 @@ const act = {
   sRepeat: () => { const m = S.nowPlaying().modes; const nx = m.repeatOne ? { repeat: false, repeatOne: false } : m.repeat ? { repeat: false, repeatOne: true } : { repeat: true, repeatOne: false }; S.setPlayModes(nx).catch(() => toast('Sonos kunne ikke skifte')); renderMain(); },
   wxDay: (b) => { ui.wxDay = +b.dataset.i; renderMain(); },
   newsView: (b) => { settings.newsView = b.dataset.v; save(); renderMain(false); },
-  newsPick: (b) => { ui.newsSel = b.dataset.url; renderMain(); },
+  newsPick: (b) => { if (isPhone()) { const it = (D.news && D.news.items || []).find((i) => i.link === b.dataset.url); R.openReader(b.dataset.url, it ? it.source : ''); return; } ui.newsSel = b.dataset.url; renderMain(); }, // telefon: artiklen åbnes i fuld skærm
   newsFilter: (b) => { ui.newsFilter = b.dataset.id; ui.newsSel = null; renderMain(false); },
   sVol: (b) => {
     if (!S.state.volume) return;

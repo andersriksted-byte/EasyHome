@@ -1,5 +1,5 @@
 {
-  "version": "1.107.0",
+  "version": "1.108.0",
   "files": [
     "index.html",
     "app.js",
@@ -32,6 +32,17 @@
     "qrcode.js"
   ],
   "notes": [
+    {
+      "version": "1.108.0",
+      "date": "29. november 2026",
+      "title": "easyHome på telefonen",
+      "items": [
+        "På en smartphone tilpasser easyHome sig nu skærmen: menuen gemmer sig bag ☰ øverst til venstre",
+        "Forsiden står i to kolonner, som man scroller igennem",
+        "Kalenderen viser tre dage ad gangen, og nyheder åbner i fuld skærm",
+        "Indstillingernes faner står som små fliser"
+      ]
+    },
     {
       "version": "1.107.0",
       "date": "27. november 2026",
