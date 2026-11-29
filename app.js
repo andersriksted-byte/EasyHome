@@ -2278,7 +2278,7 @@ function pageTsVaner(seg) {
   const perLbl = pd ? 'seneste ' + PER.find((p) => p[0] === pd)[1].replace('1 md.', 'måned').replace('1 år', 'år') : 'hele perioden';
   const pseg = `<div class="seg tv-per">${PER.map(([d, l]) => `<button class="${d === pd ? 'on' : ''}" data-act="tsTrend" data-v="${d}">${l}</button>`).join('')}</div>`;
   const T = tsTrends(pd);
-  if (!T) return `<div class="tp-page"><aside class="card ts-left">${seg}<div class="empty">Henter din træningshistorik …</div></aside><section class="card"></section></div>`;
+  if (!T) return `<div class="tp-page"><aside class="card ts-left">${seg}<div class="ts-lsc"><div class="empty">Henter din træningshistorik …</div></div></aside><section class="card"></section></div>`;
   const WD = [1, 2, 3, 4, 5, 6, 0]; const WL = ['Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør', 'Søn'];
   const maxD = Math.max(1, ...T.byDay);
   const days = `<div class="tv-days">${WD.map((wd, i) => { const n = T.byDay[wd]; const hb = T.habits.find((x) => x.wd === wd); return `<div class="tv-d${hb ? ' habit' : ''}"><span class="tv-bar"><i style="height:${((n / maxD) * 100).toFixed(0)}%"></i></span><b>${n}</b><small>${WL[i]}</small>${hb ? `<em>kl. ${hb.hour}</em>` : '<em></em>'}</div>`; }).join('')}</div>`;
@@ -2293,14 +2293,14 @@ function pageTsVaner(seg) {
   const bars = (list) => { const mx = Math.max(1, ...list.map((x) => x[1])); return list.map(([l, n]) => `<div class="tv-rank"><span>${esc(l)}</span><i><b style="width:${((n / mx) * 100).toFixed(0)}%"></b></i><em>${n}</em></div>`).join(''); };
   const parts = T.hours.slice().sort((x, y) => x[0] - y[0]).map(([h, n]) => [`kl. ${String(h).padStart(2, '0')}`, n]);
   return `<div class="tp-page">
-    <aside class="card ts-left">${seg}
+    <aside class="card ts-left">${seg}<div class="ts-lsc">
       <div class="tv-sum"><div><b>${T.evs.length}</b><small>træninger</small></div><div><b>${tpNum(T.perWeek)}</b><small>pr. uge</small></div><div><b>${T.habits.length}</b><small>faste dage</small></div></div>
       ${TS.state.stats && TS.state.stats.total ? `<div class="tv-life"><div><b>${TS.state.stats.total}</b><small>i alt</small></div><div><b>${TS.state.stats.year ?? '–'}</b><small>i år</small></div><div><b>${TS.state.stats.month ?? '–'}</b><small>denne md.</small></div><div><b>${TS.state.stats.week ?? '–'}</b><small>denne uge</small></div></div>` : ''}
       <div class="hs-dh">Holdtyper</div>${bars(T.types)}
       <div class="hs-dh">Trænere</div>${bars(T.trainers.map(([n, c]) => [n.split(' ')[0], c]))}
       <div class="hs-dh">Tidspunkt</div>${bars(parts)}
 
-    </aside>
+    </div></aside>
     <section class="card tv-main">
       <div class="tv-top">${pseg}</div><div class="hs-dh">Dine træningsdage · ${esc(perLbl)}</div>${days}
       <div class="hs-dh">Træninger pr. uge</div>${weeks}
@@ -2346,8 +2346,8 @@ function tpChart(x) {
 function pageTsProgress(seg) {
   TS.loadProgress().then((ch) => { if (ch && ui.page === 'traening') softRender(); });
   const all = TS.state.progress && TS.state.progress.filter((x) => x.group !== 'test');
-  if (!all) return `<div class="tp-page"><aside class="card ts-left">${seg}<div class="empty">Henter dine målinger …</div></aside><section class="card"></section></div>`;
-  if (!all.length) return `<div class="tp-page"><aside class="card ts-left">${seg}<div class="empty">${esc(TS.state.progressErr || 'Ingen målinger i TrainSoft endnu.')}</div></aside><section class="card"></section></div>`;
+  if (!all) return `<div class="tp-page"><aside class="card ts-left">${seg}<div class="ts-lsc"><div class="empty">Henter dine målinger …</div></div></aside><section class="card"></section></div>`;
+  if (!all.length) return `<div class="tp-page"><aside class="card ts-left">${seg}<div class="ts-lsc"><div class="empty">${esc(TS.state.progressErr || 'Ingen målinger i TrainSoft endnu.')}</div></div></aside><section class="card"></section></div>`;
   const k0 = (x) => x.key.replace(/^m:/, '');
   const groups = [
     ['Krop', all.filter((x) => x.group === 'krop' && TP_MAIN.includes(k0(x))).sort((a, b) => TP_MAIN.indexOf(k0(a)) - TP_MAIN.indexOf(k0(b)))],
@@ -2361,7 +2361,7 @@ function pageTsProgress(seg) {
   const list = groups.map(([g, xs]) => `<div class="tp-g"><div class="hs-dh">${g}</div>${xs.map((x) => { const a = x.points[0]; const b = x.points[x.points.length - 1];
     return `<button class="tp-it${x.key === sel.key ? ' on' : ''}" data-act="tpSel" data-v="${esc(x.key)}"><span class="tp-n">${esc(x.title)}</span><b>${tpFmt(b.v, x.unit)}</b>${tpSpark(x.points)}${x.points.length > 1 ? tpDelta(x, a.v, b.v, true) : '<span></span>'}</button>`; }).join('')}</div>`).join('');
   return `<div class="tp-page">
-    <aside class="card ts-left">${seg}<div class="tp-list">${list}</div><small class="muted">Seneste måling ${esc(tpDate(lastAll, true))}</small></aside>
+    <aside class="card ts-left">${seg}<div class="ts-lsc"><div class="tp-list">${list}</div><small class="muted">Seneste måling ${esc(tpDate(lastAll, true))}</small></div></aside>
     <section class="card tp-main">
       <div class="tp-h"><div><span class="tp-ht">${esc(sel.title)}</span><b class="tp-big">${tpFmt(last.v, sel.unit)}</b><small class="muted">${esc(tpDate(last.d, true))} · ${P.length} ${P.length === 1 ? 'måling' : 'målinger'}</small></div>
         <div class="tp-stats">${P.length > 1 ? `<div><small>Siden start · ${esc(tpDate(first.d))}</small>${tpDelta(sel, first.v, last.v)}</div><div><small>Siden sidst · ${esc(tpDate(prev.d))}</small>${tpDelta(sel, prev.v, last.v)}</div>` : ''}${best && P.length > 1 ? `<div><small>Bedste</small><b>${tpFmt(best.v, sel.unit)}</b><span class="muted">${esc(tpDate(best.d))}</span></div>` : ''}</div></div>
@@ -2413,12 +2413,12 @@ function pageTraening() {
   const mine = (TS.state.mine || []).filter((x) => x.end && x.end > new Date()).sort((a, b) => a.start - b.start);
   const canc = TS.state.maxCancellations ? `<div class="ts-canc">Afmeldinger denne måned <b>${TS.state.cancellations}/${TS.state.maxCancellations}</b></div>` : '';
   return `<div class="ts-page2">
-    <aside class="card ts-left">${seg}
+    <aside class="card ts-left">${seg}<div class="ts-lsc">
       <div class="ts-cal">${tsMonthCal(dates, span ? '' : date, hits)}</div>
       <div class="ts-mine"><div class="hs-dh">Mine hold (${mine.length})</div>${mine.map((x) => `<button class="ts-mi${isoDay(x.start) === date ? ' on' : ''}" data-act="tsDate" data-v="${isoDay(x.start)}"><b>${esc(tsDayLbl(x.start))} ${hhmm(x.start)}</b><span>${x.onWait ? '⏳ ' : ''}${esc(tsShort(x.title))}</span></button>`).join('') || '<div class="small muted">Ingen hold booket</div>'}</div>
       <div class="ts-quota">${[new Date(), new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1)].map((m) => { const u = tsUsed(m); const q = tsQuota(); return `<div class="ts-q${u >= q ? ' over' : u >= q - 2 ? ' low' : ''}"><span>${esc(cap(MONTHS[m.getMonth()]))}</span><span class="ts-bar"><i style="width:${Math.min(100, (u / q) * 100).toFixed(0)}%"></i></span><b>${u}/${q}</b></div>`; }).join('')}<small>Bookinger i dit abonnement. Ud over det koster det ekstra.</small></div>
       ${canc}
-    </aside>
+    </div></aside>
     <section class="card ts-right">
       <div class="ts-rh">${span ? `<b>${esc(trainer ? ((trainers.find((x) => String(x.value) === String(trainer)) || {}).label || 'Træner').replace(/\s+/g, ' ') : tsShort((types.find((x) => String(x.value) === String(type)) || {}).label || 'Holdtype'))}${evs ? ` <small class="ts-cnt">${evs.filter(inPart).length} hold</small>` : ''}</b>` : `<b>${esc(cap(DAYS_LONG[dt.getDay()]))} ${dt.getDate()}. ${esc(MONTHS[dt.getMonth()])}</b>`}${type || trainer ? `<div class="seg ts-span"><button class="${span ? 'on' : ''}" data-act="tsSpan" data-v="all">Alle dage</button><button class="${span ? '' : 'on'}" data-act="tsSpan" data-v="day">Valgt dag</button></div>` : ''}${span ? '' : quota}</div>
       <div class="ts-filters">${centers.length > 1 ? [{ value: '', label: 'Alle centre' }].concat(centers).map((c) => `<button class="chip${String(center) === String(c.value ?? '') ? ' accent' : ''}" data-act="tsCenter" data-v="${esc(c.value ?? '')}">${esc(c.label)}</button>`).join('') : ''}<button class="chip${free ? ' accent' : ''}" data-act="tsFree">Kun ledige</button>

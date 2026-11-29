@@ -1,5 +1,5 @@
 {
-  "version": "1.119.9",
+  "version": "1.119.10",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,14 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.119.10",
+      "date": "29. november 2026",
+      "title": "Træning: fast menu",
+      "items": [
+        "Valget Hold / Vaner / Fremskridt bliver nu stående øverst, når du ruller i venstre side"
+      ]
+    },
     {
       "version": "1.119.9",
       "date": "29. november 2026",
