@@ -1,5 +1,5 @@
 {
-  "version": "1.111.3",
+  "version": "1.111.4",
   "files": [
     "index.html",
     "app.js",
@@ -33,6 +33,16 @@
     "holdsport.js"
   ],
   "notes": [
+    {
+      "version": "1.111.4",
+      "date": "29. november 2026",
+      "title": "Holdsport-kortet giver overblik",
+      "items": [
+        "Øverst står, hvor mange aktiviteter der mangler svar",
+        "Hver aktivitet viser tydeligt Tilmeldt, Afbud eller Mangler svar – og kampe er markeret",
+        "På brede kort kan man melde til og fra direkte; tryk på en aktivitet for at åbne den"
+      ]
+    },
     {
       "version": "1.111.3",
       "date": "29. november 2026",

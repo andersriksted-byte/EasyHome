@@ -2097,18 +2097,31 @@ const HS_CLS = { 1: 'yes', 4: 'yes', 2: 'no', 3: 'maybe' };
 const hsIcon = (st) => (st === 1 || st === 4 ? '✓' : st === 2 ? '✕' : st === 3 ? '?' : '•');
 const hsDay = (d) => { const k = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); return k === 0 ? 'I dag' : k === 1 ? 'I morgen' : `${cap(DAYS_LONG[d.getDay()])} ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
 function hsVisible() { const me = meMember(); return HS.upcoming(21).filter((x) => !me || !HS.memberOf(x.pid) || HS.memberOf(x.pid) === me.id); }
+// Holdsport-kortet: hurtigt overblik – hvor mange mangler svar / er tilmeldt, og en linje pr. aktivitet med tydelig status
+const hsShortDay = (d) => { const k = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); return k === 0 ? 'I dag' : k === 1 ? 'I morgen' : `${cap(DAYS[d.getDay()])} ${d.getDate()}/${d.getMonth() + 1}`; };
+const hsIsMatch = (x) => /kamp|match|turnering|stævne|cup/i.test(x.name + ' ' + x.type);
 function wHoldsport(size, h = 1, wd = 1) {
-  const head = cardHead('Holdsport');
-  if (!hasProxy()) return head + '<div class="empty">Kræver forbindelsen.</div>';
-  if (HS.state.connected === false) return head + '<div class="empty">Holdsport er ikke forbundet.</div>';
-  if (!HS.state.items) { loadHS(); return head + `<div class="empty">${HS.state.err ? esc(HS.state.err) : 'Henter fra Holdsport …'}</div>`; }
+  if (!hasProxy()) return cardHead('Holdsport') + '<div class="empty">Kræver forbindelsen.</div>';
+  if (HS.state.connected === false) return cardHead('Holdsport') + '<div class="empty">Holdsport er ikke forbundet.</div>';
+  if (!HS.state.items) { loadHS(); return cardHead('Holdsport') + `<div class="empty">${HS.state.err ? esc(HS.state.err) : 'Henter fra Holdsport …'}</div>`; }
   const list = hsVisible();
-  if (!list.length) return head + '<div class="empty">Ingen aktiviteter de næste 3 uger.</div>';
+  const need = list.filter((x) => hsStatus(x) === 0 && x.actions.length);
+  const yes = list.filter((x) => [1, 4].includes(hsStatus(x)));
+  const sum = `<span class="hsw-sum">${need.length ? `<b class="need">${need.length} mangler svar</b>` : '<b class="ok">Alt besvaret ✓</b>'}</span>`;
+  if (!list.length) return cardHead('Holdsport') + '<div class="empty">Ingen aktiviteter de næste 3 uger.</div>';
   const kind = shapeKind(wd, h);
-  if (kind === 'tiny') { const x = list[0]; const st = hsStatus(x);
-    return head + `<button class="hs-tiny ${HS_CLS[st] || 'none'}" data-act="nav" data-page="holdsport"><span class="hs-st">${hsIcon(st)}</span><b>${esc(x.name || x.type)}</b><span>${esc(hsDay(x.start))} ${hhmm(x.start)}</span></button>`; }
-  return head + `<div class="hs-list" data-trim>${list.slice(0, 12).map((x) => { const st = hsStatus(x);
-    return `<button class="hs-r" data-act="nav" data-page="holdsport"><span class="hs-when"><b>${hhmm(x.start)}</b><small>${esc(hsDay(x.start))}</small></span><span class="hs-m"><b>${esc(x.name || x.type)}</b><small>${esc(x.team)}${x.place ? ' · ' + esc(x.place) : ''}</small></span>${hsWho(x)}<span class="hs-st ${HS_CLS[st] || 'none'}" title="${esc(HS.STATUS[st] || '')}">${hsIcon(st)}</span></button>`; }).join('')}</div>`;
+  if (kind === 'tiny') {
+    return cardHead('Holdsport') + `<button class="hsw-tiny" data-act="nav" data-page="holdsport"><span class="hsw-big ${need.length ? 'need' : 'ok'}">${need.length || '✓'}</span><span>${need.length ? (need.length === 1 ? 'mangler svar' : 'mangler svar') : 'Alt besvaret'}</span><small>${yes.length} tilmeldt</small></button>`;
+  }
+  const wide = wd >= 2;
+  const row = (x) => { const st = hsStatus(x); const needs = st === 0 && x.actions.length;
+    const P = (c, i, t) => `<span class="hsw-p ${c}" title="${t}"><i>${i}</i><span class="t">${t}</span></span>`;
+    const pill = needs ? P('need', '!', 'Mangler svar') : st === 1 || st === 4 ? P('yes', '✓', 'Tilmeldt') : st === 2 ? P('no', '✕', 'Afbud') : st === 3 ? P('maybe', '?', 'Måske') : P('', '–', '');
+    return `<div class="hsw-r${needs ? ' need' : ''}" style="--tc:${esc(x.color || '#0EA5E9')}">
+      <span class="hsw-when"><b>${hhmm(x.start)}</b><small>${esc(hsShortDay(x.start))}</small></span>
+      <button class="hsw-m" data-act="hsSelGo" data-k="${esc(x.key)}"><b>${hsIsMatch(x) ? '<i class="hsw-k">KAMP</i>' : ''}${esc(x.name || x.type)}</b><small>${esc(x.place || x.team)}</small></button>
+      ${wide ? hsWho(x) : ''}${needs && wide ? hsAnswerBtns(x) : pill}</div>`; };
+  return cardHead('Holdsport', sum) + `<div class="hsw-list" data-trim>${list.slice(0, 14).map(row).join('')}</div>`;
 }
 // Holdsport-siden: "Næste" stort til venstre (med nedtælling og svar-knapper), resten som en kompakt dagsliste til højre
 function hsAnswerBtns(x, big) {
@@ -2956,6 +2969,7 @@ const act = {
     renderMain(false);
   },
   haClear: () => { ui.haDraft = settings.homeAddr ? settings.homeAddr.name : ''; settings.homeAddr = null; save(); renderMain(false); },
+  hsSelGo: (b) => { ui.hsSel = b.dataset.k; ui.hsWho = ''; act.nav({ dataset: { page: 'holdsport' } }); },
   hsSel: (b) => { ui.hsSel = b.dataset.k; renderMain(false); if (isPhone()) { const h = document.querySelector('.hs-hero'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
   hsWho: (b) => { ui.hsWho = b.dataset.k; renderMain(false); },
   hsAnswer: (b) => { const x = (HS.state.items || []).find((y) => y.key === b.dataset.k); if (!x) return; const p = HS.answer(x, +b.dataset.js); renderMain(false); p.then(() => { mergeHS(); renderMain(false); }).catch((e) => { HS.state.err = 'Svaret blev ikke sendt: ' + e.message; renderMain(false); }); },
