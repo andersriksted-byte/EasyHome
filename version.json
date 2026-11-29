@@ -1,5 +1,5 @@
 {
-  "version": "1.121.2",
+  "version": "1.121.3",
   "files": [
     "index.html",
     "app.js",
@@ -35,6 +35,15 @@
     "aula.js"
   ],
   "notes": [
+    {
+      "version": "1.121.3",
+      "date": "29. november 2026",
+      "title": "Sikkerhed for familien",
+      "items": [
+        "Indstillingerne gemmes nu automatisk som sikkerhedskopi hver dag",
+        "En skærm uden familiemedlemmer kan ikke længere slette familien på de andre skærme"
+      ]
+    },
     {
       "version": "1.121.2",
       "date": "29. november 2026",

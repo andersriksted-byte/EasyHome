@@ -15,6 +15,9 @@ async function push(force = false) {
   if (!hasProxy()) return;
   if (!force && !syncedOnce()) return; // en ny skærm må aldrig overskrive de fælles indstillinger, før den har hentet dem
   try {
+    // Sikring: en skærm uden familiemedlemmer må aldrig overskrive fælles indstillinger, der har familiemedlemmer
+    const mine = ((settings.family || {}).members || []).length;
+    if (!mine) { const r = await (await workerFetch('/settings')).json().catch(() => null); const theirs = (((r && r.data) || {}).family || {}).members || []; if (theirs.length) { applyShared(r.data, r.updatedAt || Date.now()); markSynced(); onRemoteChange(); return; } }
     await workerFetch('/settings', { method: 'POST', body: JSON.stringify({ updatedAt: settings.updatedAt || Date.now(), data: sharedSettings() }) });
     markSynced(); syncState.ok = true; syncState.last = new Date(); syncState.msg = '';
   } catch (e) { syncState.ok = false; syncState.msg = e.message; }

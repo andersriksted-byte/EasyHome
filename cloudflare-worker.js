@@ -1189,9 +1189,19 @@ export default {
           const body = await req.text();
           if (body.length > 200000) return json(env, { error: 'For stor' }, 413);
           const parsed = JSON.parse(body);
+          // Sikkerhedskopi: én om dagen, og altid før familiemedlemmer forsvinder (gemmes 60 dage)
+          try {
+            const oldRaw = await env.DASH_KV.get('shared_settings'); const old = oldRaw ? JSON.parse(oldRaw) : null;
+            const n = (x) => (((x || {}).family || {}).members || []).length;
+            const day = new Date().toISOString().slice(0, 10);
+            if (old && old.data && (n(old.data) > n(parsed.data) || !(await env.DASH_KV.get('settings_bak_' + day)))) await env.DASH_KV.put('settings_bak_' + day + (n(old.data) > n(parsed.data) ? '_' + Date.now() : ''), oldRaw, { expirationTtl: 60 * 86400 });
+          } catch (e) { /* sikkerhedskopi må aldrig stoppe en gemning */ }
           await env.DASH_KV.put('shared_settings', JSON.stringify({ updatedAt: parsed.updatedAt || Date.now(), data: parsed.data || {} }));
           return json(env, { ok: true });
         }
+        const bq = new URL(req.url).searchParams;
+        if (bq.get('backups') === '1') { const l = await env.DASH_KV.list({ prefix: 'settings_bak_' }); return json(env, { backups: l.keys.map((k) => k.name) }); }
+        if (bq.get('backup')) { const raw = await env.DASH_KV.get(String(bq.get('backup')).replace(/[^\w-]/g, '')); return json(env, raw ? JSON.parse(raw) : { error: 'Findes ikke' }); }
         const raw = await env.DASH_KV.get('shared_settings');
         return json(env, raw ? JSON.parse(raw) : { updatedAt: 0, data: null });
       }
