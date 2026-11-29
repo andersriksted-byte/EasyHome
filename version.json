@@ -1,5 +1,5 @@
 {
-  "version": "1.119.2",
+  "version": "1.119.3",
   "files": [
     "index.html",
     "app.js",
@@ -34,6 +34,14 @@
     "trainsoft.js"
   ],
   "notes": [
+    {
+      "version": "1.119.3",
+      "date": "29. november 2026",
+      "title": "Vaner ryddet op",
+      "items": [
+        "\"Mangler at blive booket\" er fjernet fra Vaner – påmindelserne står i Beskeder-kortet"
+      ]
+    },
     {
       "version": "1.119.2",
       "date": "29. november 2026",

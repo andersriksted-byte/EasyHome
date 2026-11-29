@@ -2279,7 +2279,6 @@ function pageTsVaner(seg) {
   const weeks = `<div class="tv-weeks">${shown.map(([k, n]) => { const d = new Date(k + 'T12:00'); return `<div class="tv-w${k >= cutK ? ' recent' : ''}${k === nowWk ? ' now' : ''}" title="Uge med mandag ${d.getDate()}/${d.getMonth() + 1}: ${n}"><span><i style="height:${((n / maxW) * 100).toFixed(0)}%"></i></span><small>${d.getDate() <= 7 ? esc(MONTHS[d.getMonth()].slice(0, 3)) : ''}</small></div>`; }).join('')}</div>`;
   const bars = (list) => { const mx = Math.max(1, ...list.map((x) => x[1])); return list.map(([l, n]) => `<div class="tv-rank"><span>${esc(l)}</span><i><b style="width:${((n / mx) * 100).toFixed(0)}%"></b></i><em>${n}</em></div>`).join(''); };
   const parts = T.hours.slice().sort((x, y) => x[0] - y[0]).map(([h, n]) => [`kl. ${String(h).padStart(2, '0')}`, n]);
-  const rem = tsReminders();
   return `<div class="tp-page">
     <aside class="card ts-left">${seg}
       <div class="tv-sum"><div><b>${T.evs.length}</b><small>træninger</small></div><div><b>${tpNum(T.perWeek)}</b><small>pr. uge</small></div><div><b>${T.habits.length}</b><small>faste dage</small></div></div>
@@ -2291,8 +2290,6 @@ function pageTsVaner(seg) {
     <section class="card tv-main">
       <div class="tv-top">${pseg}</div><div class="hs-dh">Dine træningsdage · ${esc(perLbl)}</div>${days}
       <div class="hs-dh">Træninger pr. uge</div>${weeks}
-      <div class="hs-dh">Mangler at blive booket</div>
-      <div class="tv-rem">${rem.length ? rem.map((r) => `<button class="tv-ri${r.fresh ? ' fresh' : ''}" data-act="msgTs" data-v="${r.date}" data-h="${r.hour}"><b>${esc(tsDayLbl(r.d))} kl. ${r.hour}</b><small>${r.fresh ? 'Lige åbnet for booking' : r.classes === undefined ? '…' : r.free > 0 ? `${r.free} ledige` : 'Fyldt'}</small></button>`).join('') : `<span class="small muted">${T.habits.length ? 'Alle dine faste dage er booket ✓' : 'Ingen faste træningsdage endnu'}</span>`}</div>
     </section></div>`;
 }
 /* ---------- Træning: fremskridt (målinger og tests fra TrainSoft) ---------- */
