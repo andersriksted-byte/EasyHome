@@ -3224,8 +3224,8 @@ function aulaSettings() {
   if (!c) return `<section class="card"><b>Aula${AU.state.expired ? ' – log ind igen' : ''}</b>
     <div class="row"><button class="btn primary" data-act="auStart">1 · Log ind med MitID</button></div>
     <div class="form"><label class="f">2 · Adressen efter login<input type="url" id="auUrl" placeholder="https://app-redirect.aula.dk/…" autocomplete="off"></label></div>
-    <div class="row"><button class="btn" data-act="auFinish">Forbind Aula</button></div>
-    <details class="mx-fold"><summary>Sådan gør du</summary><p class="small">Tryk 1 og log ind som forælder. Du ender på en side fra Aula, der vil åbne Aula-appen – åbn den ikke. Kopiér i stedet hele adressen fra adresselinjen, sæt den ind i feltet og tryk Forbind.</p></details>
+    <div class="row"><button class="btn" data-act="auPaste">Indsæt kopieret adresse og forbind</button><button class="btn line" data-act="auFinish">Forbind</button></div>
+    <details class="mx-fold"><summary>Sådan gør du</summary><p class="small">Tryk 1 og log ind som forælder. Du ender på en hvid side med knappen "Fortsæt login" – tryk ikke på den. Tryk i adresselinjen øverst (den starter med app-redirect.aula.dk), kopiér hele adressen, kom tilbage hertil og tryk "Indsæt kopieret adresse og forbind".</p></details>
     ${ui.auMsg ? `<div class="small ${ui.auMsg.err ? 'err' : 'muted'}">${esc(ui.auMsg.text)}</div>` : ''}</section>`;
   return `<section class="card"><div class="sechead2"><b>Aula ✓</b><button class="btn line" data-act="auDisconnect">Afbryd</button></div>
     <div class="small muted">${esc(AU.state.kids.map((k) => k.name + (k.inst ? ' · ' + k.inst : '')).join(' — ') || 'Henter …')}</div>
@@ -3528,6 +3528,7 @@ const act = {
   auStart: async () => { try { const u = await AU.start(); window.open(u, '_blank'); ui.auMsg = { err: false, text: 'Log ind i det nye vindue, og kom tilbage med adressen.' }; } catch (e) { ui.auMsg = { err: true, text: e.message }; } renderMain(false); },
   auFinish: async () => { const u = ($('#auUrl') || {}).value || ''; if (!u.trim()) { ui.auMsg = { err: true, text: 'Sæt adressen ind først' }; renderMain(false); return; } ui.auMsg = { err: false, text: 'Forbinder …' }; renderMain(false);
     try { const r = await AU.finish(u.trim()); ui.auMsg = { err: false, text: `Forbundet ✓ – ${(r.kids || []).map((k) => k.name.split(' ')[0]).join(' og ')}` }; loadAula(true); } catch (e) { ui.auMsg = { err: true, text: e.message }; } renderMain(false); },
+  auPaste: async () => { let u = ''; try { u = await navigator.clipboard.readText(); } catch (e) { /* ikke tilladt */ } if (!/aula\.dk/.test(u || '')) { ui.auMsg = { err: true, text: 'Fandt ingen Aula-adresse i udklipsholderen – sæt den ind i feltet og tryk Forbind' }; renderMain(false); return; } const el = $('#auUrl'); if (el) el.value = u; act.auFinish(); },
   auDisconnect: async () => { try { await AU.disconnect(); ui.auMsg = null; mergeAula(); } catch (e) { ui.auMsg = { err: true, text: e.message }; } renderMain(false); },
   auToggle: (b) => { const k = b.dataset.k; const a = settings.aula || {}; settings.aula = { ...a, [k]: k === 'inCal' ? a.inCal === false : !a.skema }; save(); mergeAula(); renderMain(false); },
   msgAula: () => act.nav({ dataset: { page: 'aula' } }),
