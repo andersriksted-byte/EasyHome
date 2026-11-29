@@ -16,7 +16,8 @@ export function showLogin(msg = '') {
     <label class="f">Familienavn<input name="family" type="text" autocomplete="username" placeholder="Fx Familien Riksted" value="${esc(settings.family && settings.family.name || '')}" required></label>
     <label class="f">Familiekode<input name="code" type="password" autocomplete="current-password" required></label>
     <button class="btn primary big" type="submit">Log ind</button>
-    <p class="small muted">Eller scan QR-koden fra en skærm, der er logget ind: Indstillinger → Familie → Forbind ny skærm.</p>
+    <p class="small muted">Eller scan QR-koden – eller skriv koden under den – fra en skærm, der er logget ind: Indstillinger → Familie → Forbind ny skærm.</p>
+    <div class="row"><input id="pairCode" type="text" autocomplete="off" autocapitalize="characters" placeholder="Kode fra anden skærm" aria-label="Kode fra anden skærm" style="flex:1"><button class="btn" type="button" id="pairBtn">Forbind</button></div>
     <div class="small ${msg ? 'err' : ''}" id="loginMsg" role="status">${esc(msg)}</div>
     <details class="small"><summary>Avanceret</summary>
       <label class="f">Worker-adresse<input name="url" type="url" value="${esc(settings.proxy.url)}"></label>
@@ -24,6 +25,11 @@ export function showLogin(msg = '') {
     </details>
   </form>`;
   const f = el.querySelector('form');
+  el.querySelector('#pairBtn').addEventListener('click', async () => {
+    const m = el.querySelector('#loginMsg'); const c = el.querySelector('#pairCode').value.replace(/[\s-]/g, '').toUpperCase();
+    if (!c) return; m.className = 'small'; m.textContent = 'Forbinder …';
+    try { await claimPair(c); location.reload(); } catch (err) { m.className = 'small err'; m.textContent = err.message; }
+  });
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const m = el.querySelector('#loginMsg');

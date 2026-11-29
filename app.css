@@ -2957,3 +2957,4 @@ body.vt .col,body.vt .nav{transition:none!important}
 .au-ev.ask{background:color-mix(in srgb,#F59E0B 14%,var(--bg));border-left-color:#F59E0B}
 @media (max-width:900px){.au-page{grid-template-columns:1fr}.main:has(.au-page){overflow-y:auto}.au-list{overflow:visible}}
 @media (min-width:901px){.main:has(.au-page){overflow:hidden}}
+.paircode{font:800 30px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-align:center;user-select:all;-webkit-user-select:all}

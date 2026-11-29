@@ -1,5 +1,5 @@
 {
-  "version": "1.121.1",
+  "version": "1.121.2",
   "files": [
     "index.html",
     "app.js",
@@ -35,6 +35,15 @@
     "aula.js"
   ],
   "notes": [
+    {
+      "version": "1.121.2",
+      "date": "29. november 2026",
+      "title": "Forbind ny skærm med kode",
+      "items": [
+        "\"Forbind ny skærm\" viser nu også en kode under QR-koden",
+        "Koden kan skrives på login-siden på den nye skærm – så behøver man ikke familiekoden"
+      ]
+    },
     {
       "version": "1.121.1",
       "date": "29. november 2026",

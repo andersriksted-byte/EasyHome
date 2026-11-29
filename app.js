@@ -3386,7 +3386,7 @@ const act = {
       const r = await A.authCall('/auth/pair');
       const url = location.origin + location.pathname + '#pair=' + r.code;
       const q = window.qrcode(0, 'M'); q.addData(url); q.make();
-      m.innerHTML = `<div class="pairbox"><b>Scan med telefonens kamera</b><div class="pairqr">${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}</div><div class="small muted" id="pairLeft"></div><button class="btn dark" data-pclose>Luk</button></div>`;
+      m.innerHTML = `<div class="pairbox"><b>Scan med telefonens kamera</b><div class="pairqr">${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}</div><div class="paircode" aria-label="Kode">${esc(r.code)}</div><div class="small muted" id="pairLeft"></div><button class="btn dark" data-pclose>Luk</button></div>`;
       const tick = () => { const left = Math.max(0, Math.round((r.expires - Date.now()) / 1000)); const el = document.getElementById('pairLeft'); if (el) el.textContent = left ? `Gælder ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} · kan bruges én gang` : 'Udløbet – luk og prøv igen'; if (!left) clearInterval(m._t); };
       tick(); clearInterval(m._t); m._t = setInterval(tick, 1000);
     } catch (e) { m.innerHTML = `<div class="pairbox"><b>Kunne ikke lave QR-kode</b><div class="small err">${esc(e.message === 'QR' ? 'QR-modulet kunne ikke hentes.' : e.message)}</div><button class="btn dark" data-pclose>Luk</button></div>`; }
