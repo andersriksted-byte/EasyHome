@@ -855,10 +855,11 @@ function wFodbold(size, h = 1, wd = 1, x = {}) {
 const memberOf = (id) => members().find((m) => m.id === id);
 const tdAv = (id, big) => { if (Array.isArray(id)) { const l = id.filter(Boolean); if (l.length > 1) return `<span class="tdavs">${l.map((x) => tdAv(x, big)).join('')}</span>`; id = l[0] || ''; } const m = memberOf(id); return m ? `<span class="tdav${big ? ' big' : ''}" style="--c:${esc(m.color)}" title="${esc(m.name)}">${esc(initials(m.name))}</span>` : `<span class="tdav none${big ? ' big' : ''}" title="Alle">👪</span>`; };
 const tdDue = (s) => { if (!s) return ''; const d = TD.fromIso(s); const t = startOfDay(new Date());
-  const txt = sameDay(d, t) ? 'I dag' : sameDay(d, addDays(t, 1)) ? 'I morgen' : d < t ? `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}` : dayDiffTxt(d);
+  const txt = d < t ? `Over tid · skulle være klaret ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}` : sameDay(d, t) ? 'Senest i dag' : sameDay(d, addDays(t, 1)) ? 'Senest i morgen' : `Senest ${DAYS_LONG[d.getDay()]} ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`;
   return `<span class="tddue${d < t ? ' late' : sameDay(d, t) ? ' today' : ''}">${d < t ? '⚠️ ' : ''}${esc(txt)}</span>`; };
 const dayDiffTxt = (d) => { const n = Math.round((d - startOfDay(new Date())) / 86400000); return n < 7 ? cap(DAYS_LONG[d.getDay()]) : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
-const choreWhen = (x) => { if (x.late) return `Fra ${DAYS_LONG[x.occ.due.getDay()]} – ikke klaret`; const e = x.c.every; if (e === 'day') return ''; if (e === 'month') return 'Denne måned'; return x.c.at === 'on' ? '' : `Denne uge · senest ${DAYS_LONG[x.occ.due.getDay()]}`; };
+const choreWhen = (x) => { const d = x.occ.due; const dd = `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; if (x.late) return `Fra ${DAYS_LONG[d.getDay()]} ${dd} – ikke klaret`; const e = x.c.every; if (e === 'day') return 'Senest i dag';
+  if (e === 'month') { const m = new Date(d.getFullYear(), d.getMonth() + 1, 0); return `Senest ${m.getDate()}. ${MONTHS[m.getMonth()].slice(0, 3)}`; } return x.c.at === 'on' ? `Senest ${sameDay(d, new Date()) ? 'i dag' : DAYS_LONG[d.getDay()] + ' ' + dd}` : `Senest ${DAYS_LONG[d.getDay()]} ${dd}`; };
 const tdCheck = (done, attrs, label) => `<button class="tdchk${done ? ' on' : ''}" ${attrs} aria-pressed="${!!done}" aria-label="${esc(label)}">${done ? '✓' : ''}</button>`;
 function tdChoreRow(x) {
   return `<div class="tdrow chore${x.done ? ' done' : ''}${x.late ? ' late carried' : ''}">${tdCheck(x.done, `data-act="todoChore" data-id="${esc(x.c.id)}" data-key="${esc(x.occ.key)}" data-who="${esc(x.who)}"`, (x.done ? 'Fortryd: ' : 'Udført: ') + x.c.title)}

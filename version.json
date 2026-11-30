@@ -1,5 +1,5 @@
 {
-  "version": "1.155.0",
+  "version": "1.156.0",
   "files": [
     "index.html",
     "app.js",
@@ -38,6 +38,15 @@
     "house.js"
   ],
   "notes": [
+    {
+      "version": "1.156.0",
+      "date": "30. november 2026",
+      "title": "To do viser fristen",
+      "items": [
+        "På To do-kortet står der nu, hvornår opgaven senest skal være klaret, fx \"Senest fredag 4. dec\"",
+        "Er fristen overskredet, står det med rødt"
+      ]
+    },
     {
       "version": "1.155.0",
       "date": "30. november 2026",
