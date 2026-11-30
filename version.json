@@ -1,5 +1,5 @@
 {
-  "version": "1.143.0",
+  "version": "1.143.1",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.143.1",
+      "date": "30. november 2026",
+      "title": "Forbrugssøjlerne er tilbage",
+      "items": [
+        "Rettet: søjlerne med forbrug forsvandt i Time-visningen, da prislinjen kom på"
+      ]
+    },
     {
       "version": "1.143.0",
       "date": "30. november 2026",

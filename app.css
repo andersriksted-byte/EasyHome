@@ -3582,3 +3582,9 @@ nav button.logo .lbl{}
 .elpleg i.sw.bar{background:#3B82F6 !important}
 .elsw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;background:#3B82F6}
 .elsw.line{height:3px;background:#F59E0B;vertical-align:3px}
+/* Prislinjens boks skal give grafen samme højde som før (på den tilpassede Strøm-side fylder grafen resten af kortet) */
+.elpwrap{display:flex;flex-direction:column}
+.elpwrap>.elg{flex:none}
+.elpage.fit .elpwrap{flex:1;min-height:100px}
+.elpage.fit .elpwrap>.elg{flex:1;height:auto;min-height:100px}
+.elpage.fit .elpo{top:22px}
