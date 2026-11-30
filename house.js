@@ -75,7 +75,9 @@ const all = () => settings.house || {};
 export const chosen = () => CATALOG.filter((t) => (all()[t.id] || {}).on).map((t) => ({ ...t, ...all()[t.id], every: (all()[t.id] || {}).every || t.every }));
 export function state(t) {
   const today = day0(new Date());
-  const due = intoWindow(t.last ? add(fromIso(t.last), t.every) : today, t.win);
+  let due = intoWindow(t.last ? add(fromIso(t.last), t.every) : today, t.win);
+  // Ugentlige opgaver i en sæson (græs, ukrudt, blade): er sæsonen slut, venter de til næste sæson i stedet for at hænge som forsinkede
+  if (t.every[0] === 'w' && t.win && t.win.length && !t.win.includes(today.getMonth() + 1) && due <= today) due = intoWindow(today, t.win);
   const end = periodEnd(due, t, t.every);
   return { due, end, now: due <= today, late: end < today, daysLate: Math.round((today - end) / 86400000) };
 }
