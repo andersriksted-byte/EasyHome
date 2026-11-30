@@ -3660,6 +3660,7 @@ function pageBilen() {
     ['📍', where, ''],
     cl.inside != null ? ['🌡️', `${Math.round(cl.inside)}° inde`, cl.on ? 'on' : ''] : null,
     lk.sentry ? ['👁️', 'Vagttilstand', ''] : null,
+    lk.odo ? ['🛣️', `${lk.odo.toLocaleString('da-DK')} km`, ''] : null,
     !car.online ? ['💤', 'Sover', ''] : null
   ].filter(Boolean).map(([i, t, k]) => `<span class="tp-chip ${k}"><i>${i}</i>${esc(t)}</span>`).join('');
   const lockBtn = lk.locked === false ? `<button class="tp-act warn${B('lock')}" data-act="teCmd" data-v="lock"${busy}><i>🔓</i><b>Lås bilen</b><small>Bilen er ulåst</small></button>`
@@ -3717,7 +3718,7 @@ function pageBilen() {
       <div class="tp-days">${d14.map((x) => `<span title="${x.d.getDate()}/${x.d.getMonth() + 1}: ${Math.round(x.km)} km"><i style="height:${Math.round((x.km / mk) * 100)}%"></i><small>${cap(DAYS[x.d.getDay()]).slice(0, 1)}</small></span>`).join('')}</div>
       ${!full ? '<div class="tp-foot">Måles fra i dag – tallene kommer, efterhånden som bilen kører og lader.</div>' : ''}</section>`;
   }
-  return head(upd) + `<div class="tp">${hero}${charge}${use}${map}${histHtml}</div>`;
+  return head(upd) + `<div class="tp fit">${hero}${charge}${use}${map}${histHtml.replace('<section class="card tp-hist">', '<section class="card tp-hist" data-n="' + hist.length + '">') || '<section class="card tp-hist"><div class="tp-h"><b>Tidligere opladninger</b></div><div class="empty">Ingen endnu.</div></section>'}</div>`;
 }
 function teslaSettings() {
   const st = TE.state.status; if (st === null && hasProxy()) loadTesla();
