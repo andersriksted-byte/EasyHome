@@ -1,5 +1,5 @@
 {
-  "version": "1.135.3",
+  "version": "1.135.4",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.135.4",
+      "date": "30. november 2026",
+      "title": "Trafik gætter ikke",
+      "items": [
+        "Trafik foreslår kun en tur, når stedet i kalenderaftalen kan findes sikkert – ellers springes aftalen over"
+      ]
+    },
     {
       "version": "1.135.3",
       "date": "30. november 2026",

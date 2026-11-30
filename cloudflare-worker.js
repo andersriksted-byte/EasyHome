@@ -1097,19 +1097,20 @@ async function somfy(req, env, path) {
 // Finder adressen (stedet i kalenderen) og beregner køretiden hjemmefra. Med TOMTOM_KEY: med trafik og ankomsttid.
 const UA = { 'User-Agent': 'easyHome/1.0 (privat familie-dashboard)' };
 // near = {lat, lon}: opslaget foretrækker steder tæt på (så fx "Pakhusgården" bliver den i Odense, ikke den i Struer)
-async function geocode(env, q, near) {
-  const key = 'geo_' + (near ? Math.round(near.lat * 10) / 10 + ',' + Math.round(near.lon * 10) / 10 + '|' : '') + q.toLowerCase().slice(0, 200);
+// strict: kun et sikkert match på hele teksten (til kalenderaftaler) – ellers intet forslag
+async function geocode(env, q, near, strict) {
+  const key = 'geo_' + (strict ? 's|' : '') + (near ? Math.round(near.lat * 10) / 10 + ',' + Math.round(near.lon * 10) / 10 + '|' : '') + q.toLowerCase().slice(0, 200);
   const hit = env.DASH_KV && (await env.DASH_KV.get(key));
   if (hit) return JSON.parse(hit);
-  const tries = [q, q.split(/\n|, /).slice(1).join(', ')].filter((x, i, a) => x && a.indexOf(x) === i);
+  const tries = strict ? [q.replace(/\n/g, ', ')] : [q, q.split(/\n|, /).slice(1).join(', ')].filter((x, i, a) => x && a.indexOf(x) === i);
   let found = null;
   for (const t of tries) {
     if (env.TOMTOM_KEY) {
       const r = await fetch(`https://api.tomtom.com/search/2/search/${encodeURIComponent(t)}.json?key=${env.TOMTOM_KEY}&countrySet=DK&limit=1&language=da-DK${near ? `&lat=${near.lat}&lon=${near.lon}` : ''}`).then((x) => x.json()).catch(() => null);
-      const p = r && r.results && r.results[0]; if (p) { found = { lat: p.position.lat, lon: p.position.lon, name: (p.poi && p.poi.name) || (p.address && p.address.freeformAddress) || t }; break; }
+      const p = r && r.results && r.results[0]; if (p && strict && !((p.matchConfidence && p.matchConfidence.score >= 0.85) || (!p.matchConfidence && p.score >= 5))) break; if (p) { found = { lat: p.position.lat, lon: p.position.lon, name: (p.poi && p.poi.name) || (p.address && p.address.freeformAddress) || t }; break; }
     } else {
       const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=dk&q=${encodeURIComponent(t)}${near ? `&viewbox=${near.lon - 1.2},${near.lat + 0.8},${near.lon + 1.2},${near.lat - 0.8}` : ''}`, { headers: UA }).then((x) => x.json()).catch(() => null);
-      const p = r && r[0]; if (p) { found = { lat: +p.lat, lon: +p.lon, name: p.name || t }; break; }
+      const p = r && r[0]; if (p && strict && !(+p.importance >= 0.2 || /house|building|amenity|shop|office|leisure|tourism|place|village|town|city|suburb|hamlet|road/.test(p.addresstype || p.type || ''))) break; if (p) { found = { lat: +p.lat, lon: +p.lon, name: p.name || t }; break; }
     }
   }
   if (env.DASH_KV) await env.DASH_KV.put(key, JSON.stringify(found), { expirationTtl: found ? 60 * 60 * 24 * 30 : 60 * 60 * 24 });
@@ -1127,11 +1128,11 @@ async function route(req, env, ctx) {
   const [flat, flon] = (p.get('from') || '').split(',').map(Number);
   const to = (p.get('to') || '').trim().slice(0, 300); const at = p.get('at') || '';
   if (!isFinite(flat) || !isFinite(flon) || !to) return json(env, { error: 'Mangler fra/til' }, 400);
-  const ck = new Request('https://cache.easyhome/route4/' + encodeURIComponent([flat.toFixed(3), flon.toFixed(3), to, at.slice(0, 15)].join('|')));
+  const ck = new Request('https://cache.easyhome/route5/' + encodeURIComponent([flat.toFixed(3), flon.toFixed(3), to, at.slice(0, 15), p.get('strict') || ''].join('|')));
   const hit = await caches.default.match(ck);
   if (hit) { const o = new Response(hit.body, hit); for (const [k, v] of Object.entries(cors(env))) o.headers.set(k, v); return o; }
   const ll = /^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/.exec(to);
-  const dest = ll ? { lat: +ll[1], lon: +ll[2], name: '' } : await geocode(env, to, { lat: flat, lon: flon });
+  const dest = ll ? { lat: +ll[1], lon: +ll[2], name: '' } : await geocode(env, to, { lat: flat, lon: flon }, p.get('strict') === '1');
   let out = { found: !!dest };
   if (dest) {
     if (env.TOMTOM_KEY) {

@@ -640,11 +640,11 @@ function routeFor(e) {
   const to = e.routeTo || e.location;
   if (!hasProxy() || !isPlace(to)) return null;
   const home = travelHome(); if (!home) return null;
-  const key = to + '|' + e.start.toISOString() + '|' + home.lat;
+  const key = 's|' + to + '|' + e.start.toISOString() + '|' + home.lat;
   const r = ROUTES[key];
   if (!r || Date.now() - r.at > 10 * 60000) {
     ROUTES[key] = { at: Date.now(), data: r && r.data };
-    workerFetch(`/route?from=${home.lat},${home.lon}&to=${encodeURIComponent(to)}&at=${encodeURIComponent(e.start.toISOString())}`).then((x) => x.json()).then((d) => { ROUTES[key] = { at: Date.now(), data: d }; if (ui.page === 'forside') softRender(); }).catch(() => {});
+    workerFetch(`/route?from=${home.lat},${home.lon}&to=${encodeURIComponent(to)}&at=${encodeURIComponent(e.start.toISOString())}&strict=1`).then((x) => x.json()).then((d) => { ROUTES[key] = { at: Date.now(), data: d }; if (ui.page === 'forside') softRender(); }).catch(() => {});
   }
   return ROUTES[key].data || null;
 }
