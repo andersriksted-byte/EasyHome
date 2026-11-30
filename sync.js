@@ -1,9 +1,11 @@
 // easyHome – deler indstillinger mellem alle skærme via jeres Cloudflare Worker.
 // Den nyeste ændring vinder. En ny skærm henter altid de fælles indstillinger første gang.
-import { settings, hasProxy, workerFetch, onSaved, applyShared, sharedSettings } from './util.js';
+import { settings, hasProxy, workerFetch, onSaved, applyShared, sharedSettings, save, LOCAL_ONLY } from './util.js';
 
 const SYNCED_KEY = 'easyhome.syncedOnce';
 let onRemoteChange = () => {};
+let onFirst = () => {};
+export const onFirstSync = (fn) => { onFirst = fn; };
 let pushTimer = null;
 let busy = false;
 export const syncState = { ok: null, last: null, msg: '' };
@@ -44,8 +46,46 @@ export async function syncNow() {
 
 export function startSync(onChange) {
   onRemoteChange = onChange || onRemoteChange;
-  onSaved(() => { clearTimeout(pushTimer); pushTimer = setTimeout(push, 1500); });
-  syncNow();
+  screenId();
+  onSaved(() => { clearTimeout(pushTimer); pushTimer = setTimeout(push, 1500); pushScreen(); });
+  syncNow().then(() => { pushScreen(); onFirst(); });
   setInterval(syncNow, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
 }
+
+/* ---------- Skærm-profiler ----------
+   Hver skærm gemmer sine egne valg (hvem bruger den, kortstørrelse, lys/mørk, skærm tændt …) i workeren.
+   Slettes web-appen og sættes op igen, kan den nye skærm hente opsætningen fra den gamle. */
+const SCREEN_KEYS = LOCAL_ONLY.filter((k) => !['proxy', 'personal', 'timers'].includes(k));
+const ID_KEY = 'easyhome.screenId'; const ASK_KEY = 'easyhome.screenAsk'; const PUSHED_KEY = 'easyhome.screenPushed';
+const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignorer */ } }, del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* ignorer */ } } };
+export function screenId() {
+  let id = ls.get(ID_KEY);
+  if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 36); ls.set(ID_KEY, id); if (!syncedOnce()) ls.set(ASK_KEY, '1'); }
+  return id;
+}
+export const askRestore = () => ls.get(ASK_KEY) === '1';
+export const doneAsking = () => { ls.del(ASK_KEY); pushScreen(); };
+function device() { const u = navigator.userAgent; if (/iPad|Macintosh/.test(u) && navigator.maxTouchPoints > 1) return 'iPad'; if (/iPhone/.test(u)) return 'iPhone'; if (/Android/.test(u)) return /Mobile/.test(u) ? 'Android-telefon' : 'Android-tablet'; if (/Mac/.test(u)) return 'Mac'; if (/Windows/.test(u)) return 'PC'; return 'Skærm'; }
+export function screenName() { const m = ((settings.family || {}).members || []).find((x) => x.id === settings.me); return `${device()} ${screen.width}×${screen.height}${m ? ' · ' + m.name : ' · fælles'}`; }
+const screenData = () => { const o = {}; SCREEN_KEYS.forEach((k) => { if (settings[k] !== undefined) o[k] = settings[k]; }); return o; };
+let screenTimer = null;
+export function pushScreen() {
+  clearTimeout(screenTimer);
+  screenTimer = setTimeout(async () => {
+    if (!hasProxy() || !syncedOnce() || askRestore()) return;
+    const body = { id: screenId(), name: screenName(), data: screenData() }; const sig = JSON.stringify(body);
+    if (ls.get(PUSHED_KEY) === sig) return;
+    try { const r = await workerFetch('/screens', { method: 'POST', body: sig }); if (r.ok) ls.set(PUSHED_KEY, sig); } catch (e) { /* prøver igen ved næste ændring */ }
+  }, 3000);
+}
+export async function listScreens() {
+  const r = await (await workerFetch('/screens')).json().catch(() => ({}));
+  const me = screenId();
+  return Object.entries((r && r.screens) || {}).filter(([id]) => id !== me).map(([id, x]) => ({ id, ...x })).sort((a, b) => b.at - a.at);
+}
+export function restoreScreen(x) {
+  SCREEN_KEYS.forEach((k) => { if (x.data && x.data[k] !== undefined) settings[k] = x.data[k]; });
+  ls.del(ASK_KEY); save(); pushScreen(); onRemoteChange();
+}
+export async function forgetScreen(id) { await workerFetch('/screens', { method: 'POST', body: JSON.stringify({ id, remove: true }) }); }

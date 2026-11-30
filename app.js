@@ -6,6 +6,7 @@ import * as C from './calendar.js';
 import * as S from './sonos.js';
 import { startUpdater } from './updater.js';
 import { startSync, syncNow, syncState } from './sync.js';
+import * as SY from './sync.js';
 import * as R from './reader.js';
 import * as L from './look.js';
 import * as M from './media.js';
@@ -3325,7 +3326,7 @@ function pageIndstillinger() {
         ${!fbm || adm ? '<button class="fam-act danger" data-act="logoutAll"><i>⛔</i><b>Log alle skærme ud</b></button>' : ''}
       </div>
     </section>`; },
-    forbindelse: () => (svcOn('aula') ? aulaSettings() : '') + (svcOn('holdsport') ? holdsportSettings() : '') + (svcOn('kampklar') ? dbuSettings() : '') + (svcOn('tesla') ? teslaSettings() : '') + (svcOn('traening') ? trainsoftSettings() : '') + `
+    forbindelse: () => (svcOn('aula') ? aulaSettings() : '') + (svcOn('holdsport') ? holdsportSettings() : '') + (svcOn('kampklar') ? dbuSettings() : '') + (svcOn('tesla') ? teslaSettings() : '') + screenSettings() + (svcOn('traening') ? trainsoftSettings() : '') + `
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
       <label class="f">Nøgle (DASH_KEY)<input type="password" data-set="proxy.key" value="${esc(s.proxy.key)}" autocomplete="off"></label></div>
@@ -3615,6 +3616,19 @@ function teslaSettings() {
   const t = settings.tesla || {};
   return `<section class="card"><div class="sechead2"><b>Bilen (Tesla) ✓</b><button class="btn line" data-act="teLogout">Afbryd</button></div>
     <div class="form"><label class="f">Pris pr. kWh<input type="text" inputmode="decimal" data-set="tesla.price" value="${esc(t.price || '')}" placeholder="Timepris fra Strøm"></label></div>${msg}</section>`;
+}
+/* ---------- Skærm-profiler ---------- */
+const scrWhen = (x) => { const d = new Date(x.at); return `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)} ${hhmm(d)}`; };
+function showScreenAsk() {
+  let el = document.getElementById('scrAsk'); if (!el) { el = document.createElement('div'); el.id = 'scrAsk'; el.className = 'scr-ask'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="scr-box" role="dialog" aria-label="Gendan skærm"><b>Gendan opsætning?</b><div class="scr-list">${(ui.scrList || []).slice(0, 6).map((x) => `<button class="scr-r" data-act="scrRestore" data-id="${esc(x.id)}"><span>${esc(x.name)}</span><small>${esc(scrWhen(x))}</small></button>`).join('')}</div><button class="btn line" data-act="scrNew">Ny skærm</button></div>`;
+}
+function screenSettings() {
+  if (!hasProxy()) return '';
+  if (!ui.scrList && !ui.scrLoading) { ui.scrLoading = true; SY.listScreens().then((l) => { ui.scrList = l; ui.scrLoading = false; if (ui.page === 'indstillinger') softRender(); }).catch(() => { ui.scrLoading = false; }); }
+  const l = ui.scrList || [];
+  return `<section class="card"><div class="sechead2"><b>Skærme</b><span class="small muted">${esc(SY.screenName())}</span></div>
+    ${l.length ? `<div class="scr-list">${l.map((x) => `<div class="scr-row"><span><b>${esc(x.name)}</b><small>${esc(scrWhen(x))}</small></span><button class="btn line" data-act="scrRestore" data-id="${esc(x.id)}">Hent</button><button class="tddel" data-act="scrForget" data-id="${esc(x.id)}" aria-label="Glem ${esc(x.name)}">×</button></div>`).join('')}</div>` : '<div class="small muted">Ingen andre skærme gemt.</div>'}</section>`;
 }
 function loadDbu(force = false) {
   if (!svcUsed('kampklar') || !hasProxy()) return;
@@ -4485,6 +4499,9 @@ const act = {
   teRefresh: () => { TE.load(true).then(() => softRender()); },
   teCmd: async (b) => { ui.teErr = ''; renderMain(false); try { await TE.cmd(b.dataset.v); toast(b.dataset.v === 'start' ? 'Opladningen starter' : 'Opladningen stopper'); } catch (e) { ui.teErr = e.message; } renderMain(false); },
   teLimit: async (b) => { ui.teErr = ''; try { await TE.cmd('limit', { percent: +b.dataset.v }); toast('Ladegrænse ' + b.dataset.v + ' %'); } catch (e) { ui.teErr = e.message; } renderMain(false); },
+  scrRestore: (b) => { const x = (ui.scrList || []).find((y) => y.id === b.dataset.id); if (!x) return; SY.restoreScreen(x); const el = document.getElementById('scrAsk'); if (el) el.remove(); applyTheme(); applyWakeLock(); toast('Opsætningen er hentet ✓'); renderAll(); },
+  scrNew: () => { SY.doneAsking(); const el = document.getElementById('scrAsk'); if (el) el.remove(); },
+  scrForget: async (b) => { await SY.forgetScreen(b.dataset.id); ui.scrList = (ui.scrList || []).filter((x) => x.id !== b.dataset.id); renderMain(false); },
   tdArchEdit: (b) => { ui.tdArchEdit = ui.tdArchEdit === b.dataset.k ? null : b.dataset.k; renderMain(false); },
   tdBy: (b) => { const [kind, id, n] = b.dataset.k.split(':'); const m = b.dataset.m;
     const cur = kind === 'i' ? (TD.items().find((i) => i.id === id) || {}).doneBy : (((settings.house || {})[id] || {}).log || [])[+n]?.by;
@@ -4796,6 +4813,8 @@ function boot() {
   renderAll();
   loadAll();
   startUpdater();
+  // Ny skærm (fx efter web-appen er slettet og sat op igen): tilbyd at hente opsætningen fra en tidligere skærm
+  SY.onFirstSync(() => { if (SY.askRestore()) SY.listScreens().then((l) => { if (l.length) { ui.scrList = l; showScreenAsk(); } else SY.doneAsking(); }).catch(() => {}); });
   startSync(() => { if (settings.personal) FA.resync(); C.clearCalCache(); N.clearNewsCache(); D.wx = {}; D.compare = null; renderAll(); loadAll(); });
   setInterval(() => { const c = $('#clk'); const n = new Date(); if (c) c.textContent = hhmm(n); if (n.getSeconds() === 0) { renderHeader(); applyTheme(); } }, 1000);
   setInterval(() => { ui.tick++; renderFooter(); bellRefresh(); }, 8000);

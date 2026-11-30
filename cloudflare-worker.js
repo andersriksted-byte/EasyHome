@@ -1777,6 +1777,19 @@ export default {
         const raw = await env.DASH_KV.get('bg_image');
         return json(env, raw ? JSON.parse(raw) : { id: '', data: '' });
       }
+      // Skærm-profiler: hver skærms egne valg (hvem bruger den, kortstørrelse, lys/mørk …), så en skærm kan sættes op igen efter sletning
+      if (path === '/screens') {
+        if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
+        const all = (await env.DASH_KV.get('screens', 'json')) || {};
+        if (req.method === 'POST') {
+          const b = await req.json().catch(() => ({})); const id = String(b.id || '').slice(0, 40);
+          if (!/^[a-z0-9-]{8,40}$/.test(id)) return json(env, { error: 'Ugyldig skærm' }, 400);
+          if (b.remove) delete all[id]; else { const data = JSON.stringify(b.data || {}); if (data.length > 20000) return json(env, { error: 'For stor' }, 413); all[id] = { name: String(b.name || 'Skærm').slice(0, 60), at: Date.now(), data: b.data || {} }; }
+          const ids = Object.keys(all).sort((a, c) => all[c].at - all[a].at); ids.slice(30).forEach((k) => delete all[k]);
+          await env.DASH_KV.put('screens', JSON.stringify(all)); return json(env, { ok: true });
+        }
+        return json(env, { screens: all });
+      }
       if (path === '/settings') {
         if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
         if (req.method === 'POST') {

@@ -3740,3 +3740,13 @@ nav button.logo .lbl{}
 .te-lim small{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}
 .te-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.te-kpi span{display:flex;flex-direction:column;background:var(--bg);border-radius:12px;padding:10px}.te-kpi b{font-size:20px;font-weight:900}.te-kpi small{font-size:12px;color:var(--muted);font-weight:700}
 .te-hist{display:flex;flex-direction:column;margin-top:8px}.te-hr{display:grid;grid-template-columns:1fr auto auto;gap:14px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}.te-hr b{text-align:right}
+
+/* Skærm-profiler */
+.scr-ask{position:fixed;inset:0;z-index:30000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
+.scr-box{background:var(--card);color:var(--text);border-radius:20px;padding:20px;width:min(440px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.scr-box>b{font-size:20px}
+.scr-list{display:flex;flex-direction:column;gap:6px}
+.scr-r{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-radius:12px;background:var(--bg);padding:12px 14px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.scr-r span{font-weight:800}.scr-r small,.scr-row small{color:var(--muted);font-weight:700;font-size:12px}
+.scr-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.scr-row span{display:flex;flex-direction:column;min-width:0}.scr-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

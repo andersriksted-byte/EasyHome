@@ -1,5 +1,5 @@
 {
-  "version": "1.157.1",
+  "version": "1.158.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,16 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.158.0",
+      "date": "30. november 2026",
+      "title": "Skærmen huskes",
+      "items": [
+        "Hver skærm gemmer nu sine egne valg (hvem bruger den, kortstørrelse, lys/mørk, skærm tændt m.m.) hos jer selv",
+        "Sletter I web-appen og sætter den op igen, kan I hente opsætningen fra den gamle skærm med ét tryk",
+        "Gemte skærme ses under Indstillinger → Forbindelse → Skærme"
+      ]
+    },
     {
       "version": "1.157.1",
       "date": "30. november 2026",
