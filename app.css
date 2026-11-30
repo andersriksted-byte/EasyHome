@@ -3750,3 +3750,11 @@ nav button.logo .lbl{}
 .scr-r span{font-weight:800}.scr-r small,.scr-row small{color:var(--muted);font-weight:700;font-size:12px}
 .scr-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .scr-row span{display:flex;flex-direction:column;min-width:0}.scr-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.te-map{height:260px;border-radius:14px;overflow:hidden;margin:8px 0 12px;position:relative}
+.te-map .tr-leaf{position:absolute;inset:0}
+.te-btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.te-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;border-radius:14px;background:var(--bg);padding:12px;font:inherit;color:var(--text);text-align:left;cursor:pointer;min-width:0}
+.te-b i{font-style:normal;font-size:22px}.te-b b{font-size:15px}.te-b small{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.te-b.on{background:color-mix(in srgb,#0EA5E9 18%,var(--bg))}.te-b.warn{background:color-mix(in srgb,#F59E0B 22%,var(--bg))}.te-b.danger{background:#E11D48;color:#fff}.te-b.danger small{color:#fff}
+.te-b:disabled{opacity:.5}

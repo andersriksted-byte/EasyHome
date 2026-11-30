@@ -1520,7 +1520,7 @@ async function cloudQueue(req, env, id, op) {
 const TESLA_AUTH = 'https://auth.tesla.com/oauth2/v3/authorize';
 const TESLA_TOKEN = 'https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token';
 const TESLA_API = 'https://fleet-api.prd.eu.vn.cloud.tesla.com';
-const TESLA_SCOPES = 'openid offline_access vehicle_device_data vehicle_charging_cmds';
+const TESLA_SCOPES = 'openid offline_access vehicle_device_data vehicle_location vehicle_cmds vehicle_charging_cmds';
 let TESLA_MEM = { tok: null, data: null, at: 0, err: '' };
 const teslaHost = (req) => new URL(req.url).host;
 async function teslaKey(env) {
@@ -1590,10 +1590,14 @@ async function teslaData(env, force) {
   let prev = (last && last.car && last.car.vin === car.vin) ? last.car : null;
   let carOut = { ...(prev || {}), ...base };
   if (car.state === 'online') {
-    const vd = await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(car.vin) + '/vehicle_data?endpoints=' + encodeURIComponent('charge_state;vehicle_state'));
+    const vd = await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(car.vin) + '/vehicle_data?endpoints=' + encodeURIComponent('charge_state;vehicle_state;climate_state;location_data;drive_state'));
     if (!vd.asleep) {
       const v = vd.response || {}; const cs = v.charge_state || {};
       carOut.charge = { level: cs.battery_level, range: cs.est_battery_range ? Math.round(cs.est_battery_range * 1.609) : null, state: cs.charging_state, kw: cs.charger_power, added: cs.charge_energy_added, toFull: cs.minutes_to_full_charge, limit: cs.charge_limit_soc, amps: cs.charge_current_request, ampsMax: cs.charge_current_request_max, port: cs.charge_port_door_open, cable: cs.conn_charge_cable, sched: cs.scheduled_charging_start_time ? cs.scheduled_charging_start_time * 1000 : null, at: Date.now() };
+      const vs = v.vehicle_state || {}; const cl = v.climate_state || {}; const ds = v.drive_state || {};
+      carOut.lock = { locked: vs.locked, sentry: vs.sentry_mode, odo: vs.odometer ? Math.round(vs.odometer * 1.609) : null, open: !!(vs.df || vs.dr || vs.pf || vs.pr || vs.ft || vs.rt), windows: !!(vs.fd_window || vs.fp_window || vs.rd_window || vs.rp_window), users: vs.is_user_present };
+      carOut.climate = { inside: cl.inside_temp, outside: cl.outside_temp, on: cl.is_climate_on, set: cl.driver_temp_setting };
+      if (ds.latitude || ds.longitude) carOut.loc = { lat: ds.latitude, lon: ds.longitude, heading: ds.heading, speed: ds.speed ? Math.round(ds.speed * 1.609) : 0, shift: ds.shift_state || '', at: Date.now() };
       carOut.sess = await teslaTrack(env, v);
     }
   }
@@ -1654,7 +1658,9 @@ async function tesla(req, env, path, ctx) {
   if (path === '/tesla/cmd' && req.method === 'POST') {
     const b = await req.json().catch(() => ({})); const d = TESLA_MEM.data || await env.DASH_KV.get('tesla_last', 'json');
     const vin = d && d.car && d.car.vin; if (!vin) return json(env, { error: 'Ingen bil fundet' }, 400);
-    const cmd = { start: ['charge_start', {}], stop: ['charge_stop', {}], limit: ['set_charge_limit', { percent: Math.max(50, Math.min(100, +b.percent || 80)) }] }[b.cmd];
+    const cmd = { start: ['charge_start', {}], stop: ['charge_stop', {}], limit: ['set_charge_limit', { percent: Math.max(50, Math.min(100, +b.percent || 80)) }],
+      lock: ['door_lock', {}], unlock: ['door_unlock', {}], climate_on: ['auto_conditioning_start', {}], climate_off: ['auto_conditioning_stop', {}], flash: ['flash_lights', {}], honk: ['honk_horn', {}] }[b.cmd];
+    if (b.cmd === 'wake') { try { await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(vin) + '/wake_up', { method: 'POST', body: '{}' }); TESLA_MEM.data = null; await env.DASH_KV.delete('tesla_last'); return json(env, { ok: true }); } catch (e) { return json(env, { error: e.message }, 502); } }
     if (!cmd) return json(env, { error: 'Ukendt kommando' }, 400);
     try {
       const r = await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(vin) + '/command/' + cmd[0], { method: 'POST', body: JSON.stringify(cmd[1]) });

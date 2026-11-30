@@ -75,13 +75,13 @@ export async function sync(el, { home, dest, route, items, flow, dark, radius })
   });
   const hm = L.divIcon({ className: 'tr-pin home', html: '<span>🏠</span>', iconSize: [30, 30], iconAnchor: [15, 15] });
   L.marker([home.lat, home.lon], { icon: hm, zIndexOffset: 1000 }).addTo(M.layer);
-  if (dest) L.marker([dest.lat, dest.lon], { icon: L.divIcon({ className: 'tr-pin home', html: '<span>📍</span>', iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 1000 }).addTo(M.layer);
+  if (dest) L.marker([dest.lat, dest.lon], { icon: L.divIcon({ className: 'tr-pin home', html: `<span>${dest.icon || '📍'}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 1000 }).addTo(M.layer);
 
   // Udsnittet sættes kun, når mål eller radius skifter – ellers bliver kortet, hvor brugeren har flyttet det hen
   const key = dest ? `d${dest.lat},${dest.lon}${route ? 'r' : ''}` : `r${radius}`;
   if (M.viewKey !== key) {
     M.viewKey = key;
-    if (dest) map.fitBounds(L.latLngBounds(route && route.length > 1 ? route : [[home.lat, home.lon], [dest.lat, dest.lon]]).pad(0.08));
+    if (dest) map.fitBounds(L.latLngBounds(route && route.length > 1 ? route : [[home.lat, home.lon], [dest.lat, dest.lon]]).pad(0.08), { maxZoom: 16 });
     else if (radius) map.fitBounds(L.latLng(home.lat, home.lon).toBounds(radius * 2000));
     else map.fitBounds([[54.55, 8.0], [57.8, 15.2]]);
   }

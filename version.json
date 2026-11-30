@@ -1,5 +1,5 @@
 {
-  "version": "1.158.1",
+  "version": "1.159.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,16 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.159.0",
+      "date": "30. november 2026",
+      "title": "Bilen: hvor er den, og lås op",
+      "items": [
+        "Bilen viser nu, hvor bilen står, på et kort – og hvor langt den er fra hjemme",
+        "Lås op og i, tænd klimaet, blink eller dyt – oplåsning kræver et ekstra tryk",
+        "Kan den sovende bil vækkes med ét tryk"
+      ]
+    },
     {
       "version": "1.158.1",
       "date": "30. november 2026",

@@ -3589,20 +3589,35 @@ function pageBilen() {
   const main = `<section class="card te-main${charging ? ' on' : ''}"><div class="sechead2"><b>${esc(car.name || 'Bilen')}</b><span class="small muted">${TE.state.dataAt ? 'Opdateret ' + hhmm(new Date(TE.state.dataAt)) : ''} <button class="linkbtn" data-act="teRefresh">↻</button></span></div>
     <div class="te-big"><span class="te-pct"><b>${c.level ?? '–'}</b><small>%</small></span><span class="te-r">${c.range ? `<b>${c.range} km</b>` : ''}<span>${esc(teslaLine(car))}</span></span></div>${teslaBar(c)}
     <div class="te-ctl">${startStop}<div class="te-lim"><small>Ladegrænse</small><div class="choices">${lim}</div></div></div>
-    ${ui.teErr ? `<div class="small err">${esc(ui.teErr === 'signed' ? 'Bilen kræver underskrevne kommandoer – start/stop kommer i næste opdatering.' : ui.teErr)}</div>` : ''}
+    ${ui.teErr ? `<div class="small err">${esc(ui.teErr === 'signed' ? 'Bilen kræver underskrevne kommandoer – styring kommer i næste opdatering.' : ui.teErr)}</div>` : ''}
     ${TE.state.err ? `<div class="small err">${esc(TE.state.err)}</div>` : ''}</section>`;
   const now = sess && sess.kwh ? `<section class="card te-sess"><b>${charging ? 'Denne opladning' : 'Seneste opladning'}</b>
     <div class="te-kpi"><span><b>${esc(kwhTxt(sess.kwh))}</b><small>ladet</small></span><span><b>${esc(teKr(cost))}</b><small>${fixed ? 'fast pris' : 'efter timepris'}</small></span><span><b>${cost !== null && sess.kwh ? esc(teKr(cost / sess.kwh)) : '–'}</b><small>pr. kWh</small></span></div>
     <div class="small muted">Startet ${esc(tdDate(new Date(sess.start)))} kl. ${hhmm(new Date(sess.start))}${sess.end ? ' · slut ' + hhmm(new Date(sess.end)) : ''}</div></section>` : '';
+  // Hvor er bilen, låst/ulåst, klima – og styring (oplåsning kræver et ekstra tryk)
+  const lk = car.lock || {}; const cl = car.climate || {}; const loc = car.loc; const hm = home();
+  const dist = loc && hm ? (() => { const R = 6371, r = Math.PI / 180, a = Math.sin((loc.lat - hm.lat) * r / 2) ** 2 + Math.cos(hm.lat * r) * Math.cos(loc.lat * r) * Math.sin((loc.lon - hm.lon) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(a)); })() : null;
+  const where = !loc ? 'Placering ukendt' : loc.speed ? `Kører ${loc.speed} km/t` : dist !== null && dist < 0.15 ? 'Hjemme' : dist !== null ? `${dist < 10 ? dist.toLocaleString('da-DK', { maximumFractionDigits: 1 }) : Math.round(dist)} km fra hjemme` : '';
+  const busy = TE.state.cmdBusy ? ' disabled' : '';
+  const ctl = `<section class="card te-car"><div class="sechead2"><b>${esc(where)}</b>${loc ? `<a class="linkbtn" href="https://maps.apple.com/?q=${loc.lat},${loc.lon}" target="_blank" rel="noopener">Åbn kort ›</a>` : ''}</div>
+    ${loc && hm ? '<div class="te-map" id="teMap"></div>' : ''}
+    <div class="te-btns">
+      ${lk.locked === false ? (ui.teConfirm === 'lock' ? '' : `<button class="te-b warn" data-act="teCmd" data-v="lock"${busy}><i>🔓</i><b>Ulåst</b><small>Tryk for at låse</small></button>`) : ui.teConfirm === 'unlock' ? `<button class="te-b danger" data-act="teCmd" data-v="unlock"${busy}><i>🔓</i><b>Lås op?</b><small>Tryk igen</small></button>` : `<button class="te-b" data-act="teAsk" data-v="unlock"${busy}><i>🔒</i><b>Låst</b><small>Lås op</small></button>`}
+      <button class="te-b${cl.on ? ' on' : ''}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>❄️</i><b>${cl.inside != null ? Math.round(cl.inside) + '°' : 'Klima'}</b><small>${cl.on ? 'Klima tændt – sluk' : 'Tænd klima'}</small></button>
+      <button class="te-b" data-act="teCmd" data-v="flash"${busy}><i>💡</i><b>Blink</b><small>Find bilen</small></button>
+      <button class="te-b" data-act="teCmd" data-v="honk"${busy}><i>📣</i><b>Dyt</b><small>Find bilen</small></button>
+      ${!car.online ? `<button class="te-b" data-act="teCmd" data-v="wake"${busy}><i>⏰</i><b>Væk bilen</b><small>Sover nu</small></button>` : ''}
+    </div>${lk.open ? '<div class="small err">En dør eller bagklappen står åben</div>' : ''}${lk.windows ? '<div class="small err">Et vindue står åbent</div>' : ''}${lk.odo ? `<div class="small muted">${lk.odo.toLocaleString('da-DK')} km kørt</div>` : ''}</section>`;
+  if (loc && hm) setTimeout(() => { const el = document.getElementById('teMap'); if (el) TRM.sync(el, { home: hm, dest: { lat: loc.lat, lon: loc.lon, icon: '🚗' }, route: null, items: [], flow: false, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
   const hist = TE.sessions(); const histHtml = hist.length ? `<section class="card"><b>Tidligere opladninger</b><div class="te-hist">${hist.map((x) => { const cc = teslaCost(x); return `<div class="te-hr"><span>${esc(tdDate(new Date(x.start)))} kl. ${hhmm(new Date(x.start))}</span><b>${esc(kwhTxt(x.kwh))}</b><b>${esc(teKr(cc))}</b></div>`; }).join('')}</div></section>` : '';
-  return top + `<div class="te-page">${main}${now}${histHtml}</div>`;
+  return top + `<div class="te-page">${main}${ctl}${now}${histHtml}</div>`;
 }
 function teslaSettings() {
   const st = TE.state.status; if (st === null && hasProxy()) loadTesla();
   const base = (settings.proxy.url || '').replace(/\/+$/, ''); const msg = ui.teMsg ? `<div class="small ${ui.teMsg.err ? 'err' : 'muted'}">${esc(ui.teMsg.text)}</div>` : '';
   const guide = `<details class="howto"><summary>Sådan opretter du Tesla-appen</summary><ol class="note">
     <li>Gå til <b>developer.tesla.com/request</b> (eller <b>developer.tesla.com/dashboard</b> → <b>Create new application</b>), og log ind med jeres Tesla-konto.</li>
-    <li>Navn og beskrivelse: fx <i>easyHome</i> – til egen brug. Vælg adgang til <b>Vehicle Information</b> og <b>Vehicle Charging Management</b>.</li>
+    <li>Navn og beskrivelse: fx <i>easyHome</i> – til egen brug. Vælg adgang til <b>Køretøjsoplysninger</b>, <b>Køretøjets placering</b>, <b>Køretøjskommandoer</b> og <b>Administration af køretøjsopladning</b>.</li>
     <li><b>Allowed Origin(s)</b>: <code style="user-select:all">${esc(base)}</code></li>
     <li><b>Allowed Redirect URI(s)</b>: <code style="user-select:all">${esc(base + '/tesla/callback')}</code></li>
     <li>Kopiér <b>Client ID</b> og <b>Client Secret</b> herind, og tryk Gem.</li></ol></details>`;
@@ -4497,7 +4512,10 @@ const act = {
   teLogin: async () => { try { await TE.startLogin(); } catch (e) { ui.teMsg = { err: true, text: e.message }; renderMain(false); } },
   teLogout: async () => { await TE.logout(false); renderMain(false); },
   teRefresh: () => { TE.load(true).then(() => softRender()); },
-  teCmd: async (b) => { ui.teErr = ''; renderMain(false); try { await TE.cmd(b.dataset.v); toast(b.dataset.v === 'start' ? 'Opladningen starter' : 'Opladningen stopper'); } catch (e) { ui.teErr = e.message; } renderMain(false); },
+  teAsk: (b) => { ui.teConfirm = b.dataset.v; renderMain(false); clearTimeout(ui.teConfirmT); ui.teConfirmT = setTimeout(() => { ui.teConfirm = ''; if (ui.page === 'bilen') renderMain(false); }, 5000); },
+  teCmd: async (b) => { const v = b.dataset.v; ui.teErr = ''; ui.teConfirm = ''; renderMain(false);
+    const MSG = { start: 'Opladningen starter', stop: 'Opladningen stopper', lock: 'Bilen låses', unlock: 'Bilen låses op', climate_on: 'Klimaet tændes', climate_off: 'Klimaet slukkes', flash: 'Bilen blinker', honk: 'Bilen dytter', wake: 'Bilen vækkes …' };
+    try { await TE.cmd(v); toast(MSG[v] || 'OK'); if (v === 'wake') setTimeout(() => TE.load(true).then(() => softRender()), 20000); } catch (e) { ui.teErr = e.message; } renderMain(false); },
   teLimit: async (b) => { ui.teErr = ''; try { await TE.cmd('limit', { percent: +b.dataset.v }); toast('Ladegrænse ' + b.dataset.v + ' %'); } catch (e) { ui.teErr = e.message; } renderMain(false); },
   scrRestore: (b) => { const x = (ui.scrList || []).find((y) => y.id === b.dataset.id); if (!x) return; SY.restoreScreen(x); const el = document.getElementById('scrAsk'); if (el) el.remove(); applyTheme(); applyWakeLock(); toast('Opsætningen er hentet ✓'); renderAll(); },
   scrNew: () => { SY.doneAsking(); const el = document.getElementById('scrAsk'); if (el) el.remove(); },
