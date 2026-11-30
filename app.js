@@ -183,7 +183,7 @@ const members = () => (settings.family && settings.family.members) || [];
 const meMember = () => members().find((m) => m.id === settings.me) || null;
 function mineEvent(ev) {
   const me = meMember(); if (!me) return true;
-  if (ev.hs || ev.ts) return !ev.hsMember || ev.hsMember === me.id; // Holdsport/TrainSoft: den profil, aktiviteten hører til
+  if (ev.hs || ev.ts || ev.db) return !ev.hsMember || ev.hsMember === me.id; // Holdsport/TrainSoft: den profil, aktiviteten hører til
   if (ev.au) { const k = aulaKidOf(me.id); return !k || (ev.auKids || []).includes(k.id); } // Aula: et barns profil ser kun sit eget
   const cal = settings.calendars.find((c) => c.id === ev.cal);
   return !cal || !cal.owner || cal.owner === me.id;
@@ -637,13 +637,14 @@ function wMadplan(size, h = 1, wd = 1, x = {}) {
 const ROUTES = {};
 const isPlace = (loc) => loc && !/^https?:|teams|zoom|meet\.google|online|virtuel/i.test(loc) && loc.trim().length > 2;
 function routeFor(e) {
-  if (!hasProxy() || !isPlace(e.location)) return null;
+  const to = e.routeTo || e.location;
+  if (!hasProxy() || !isPlace(to)) return null;
   const home = travelHome(); if (!home) return null;
-  const key = e.location + '|' + e.start.toISOString() + '|' + home.lat;
+  const key = to + '|' + e.start.toISOString() + '|' + home.lat;
   const r = ROUTES[key];
   if (!r || Date.now() - r.at > 10 * 60000) {
     ROUTES[key] = { at: Date.now(), data: r && r.data };
-    workerFetch(`/route?from=${home.lat},${home.lon}&to=${encodeURIComponent(e.location)}&at=${encodeURIComponent(e.start.toISOString())}`).then((x) => x.json()).then((d) => { ROUTES[key] = { at: Date.now(), data: d }; if (ui.page === 'forside') softRender(); }).catch(() => {});
+    workerFetch(`/route?from=${home.lat},${home.lon}&to=${encodeURIComponent(to)}&at=${encodeURIComponent(e.start.toISOString())}`).then((x) => x.json()).then((d) => { ROUTES[key] = { at: Date.now(), data: d }; if (ui.page === 'forside') softRender(); }).catch(() => {});
   }
   return ROUTES[key].data || null;
 }
@@ -2823,8 +2824,8 @@ function trShort(x, from) {
 function calTrips(max = 4) {
   if (!D.cal) return [];
   const now = Date.now(); const end = addDays(startOfDay(new Date()), 2).getTime(); const seen = new Set();
-  return D.cal.events.filter((e) => mineEvent(e) && isPlace(e.location) && (e.allDay ? (e.end || e.start).getTime() > now : e.start.getTime() > now - 15 * 60000) && e.start.getTime() < end)
-    .sort((p, q) => p.start - q.start).filter((e) => { const k = e.location.trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, max);
+  return D.cal.events.filter((e) => mineEvent(e) && isPlace(e.routeTo || e.location) && (e.allDay ? (e.end || e.start).getTime() > now : e.start.getTime() > now - 15 * 60000) && e.start.getTime() < end)
+    .sort((p, q) => p.start - q.start).filter((e) => { const k = (e.routeTo || e.location).trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, max);
 }
 const tripWhen = (e) => { const t = sameDay(e.start, new Date()) ? '' : 'i morgen '; return e.allDay ? (t ? 'I morgen' : 'I dag') : t + hhmm(e.start); };
 function wTrafik(size, h = 1, wd = 1) {
@@ -2849,8 +2850,9 @@ function wTrafik(size, h = 1, wd = 1) {
   const st = !top && extra < 5 ? 'ok' : (top && (top.kind === 'spaerring' || top.kind === 'uheld')) || extra >= 15 ? 'bad' : 'warn';
   const title = st === 'ok' ? 'Fri bane' : top ? trShort(top, H) : 'Tæt trafik';
   const sub = st === 'ok' ? 'Ingen uheld eller kø på de store veje' : extra >= 3 ? `Forvent ca. ${extra >= 15 ? Math.round(extra / 5) * 5 : extra} min ekstra` : top && top.from ? 'Meldt ' + ago(top.from) : '';
-  const tripRow = (t) => { const s2 = t.ev.length || t.extra >= 15 ? 'bad' : t.extra >= 5 ? 'warn' : 'ok';
-    return `<div class="trw-t ${s2}"><span class="trw-n">${t.when ? `<small>${esc(t.when)}</small>` : ''}${esc(t.name)}</span><b>${durTxt(t.rt.min)}</b><i>${t.extra >= 3 ? '+' + t.extra + ' min' : t.ev.length ? '⚠' : '✓'}</i></div>`; };
+  // Glatte veje eller andet vejr på ruten giver turen et vejrikon i stedet for ✓
+  const tripRow = (t) => { const w = t.wx.length ? TR.weatherSummary(t.wx)[0] : null; const s2 = t.ev.length || t.extra >= 15 ? 'bad' : t.extra >= 5 || w ? 'warn' : 'ok';
+    return `<div class="trw-t ${s2}"><span class="trw-n">${t.when ? `<small>${esc(t.when)}</small>` : ''}${esc(t.name)}</span><b>${durTxt(t.rt.min)}</b><i${w ? ` title="${esc(w.label)}"` : ''}>${t.extra >= 3 ? '+' + t.extra + ' min' : t.ev.length ? '⚠' : w ? w.icon : '✓'}</i></div>`; };
   const nTrips = kind === 'tiny' ? 0 : kind === 'wide' ? Math.min(trips.length, h >= 1 ? 2 : 1) : 6;
   return head + `<button class="trw ${st} k-${kind}" data-act="nav" data-page="trafik">
     <div class="trw-box"><div class="trw-s"><span class="trw-dot"></span><div><b>${esc(title)}</b>${sub && kind !== 'tiny' ? `<span>${esc(sub)}</span>` : ''}</div></div>${wxs.length ? `<div class="trw-wx">${wxs.slice(0, kind === 'tiny' ? 1 : 2).map((w) => `<span>${w.icon} ${esc(w.label)}${kind !== 'tiny' && w.where.length ? ' · ' + esc(w.where[0]) : ''}</span>`).join('')}</div>` : ''}</div>
@@ -3676,12 +3678,15 @@ function pageAula() {
   return `<div class="au-page2">${top}${body}${AU.state.errors.length ? `<div class="small err">${esc(AU.state.errors.join(' · '))}</div>` : ''}</div>`;
 }
 // TrainSoft: egne bookede hold i kalenderen
+// Træningscentrene som adresse til ruten (kalenderen viser kun centrets navn og salen)
+const TS_PLACE = { 'Pakhusgården': 'Pakhusgården, Odense C', 'Munkebjerg Park': 'Munkebjerg Park, Odense' };
+const tsRouteTo = (center) => (center ? `Claus Sloth Fitness ${TS_PLACE[center] || center + ', Odense'}` : '');
 function mergeTS() {
   if (!D.cal) return;
   const other = (D.cal.events || []).filter((e) => !e.ts);
   if (!svcUsed('traening') || (settings.trainsoft || {}).inCal === false || !TS.state.mine) { D.cal = { ...D.cal, events: other }; return; }
   const m = memberOf((settings.trainsoft || {}).member);
-  const ev = TS.state.mine.filter((x) => x.start).map((x) => ({ title: (x.onWait ? '⏳ ' : '🏋️ ') + x.title.replace(/^Small Group - /, ''), start: x.start, end: x.end || new Date(x.start.getTime() + 50 * 60000), allDay: false, location: [x.center, x.room].filter(Boolean).join(' · '), notes: x.trainer ? 'Træner: ' + x.trainer : '', cal: 'ts', color: (m && m.color) || '#EF4444', who: m ? m.name : '', ts: true, hsMember: m ? m.id : '' }));
+  const ev = TS.state.mine.filter((x) => x.start).map((x) => ({ title: (x.onWait ? '⏳ ' : '🏋️ ') + x.title.replace(/^Small Group - /, ''), start: x.start, end: x.end || new Date(x.start.getTime() + 50 * 60000), allDay: false, location: [x.center, x.room].filter(Boolean).join(' · '), routeTo: tsRouteTo(x.center), notes: x.trainer ? 'Træner: ' + x.trainer : '', cal: 'ts', color: (m && m.color) || '#EF4444', who: m ? m.name : '', ts: true, hsMember: m ? m.id : '' }));
   // Tidligere hold (historik) – så man kan gå tilbage i kalenderen og se sine træninger
   const ids = new Set(TS.state.mine.map((x) => x.id));
   const past = (TS.state.history || []).filter((x) => x.start && !x.wait && !ids.has(x.id) && x.start < new Date()).map((x) => ({ title: '✓ ' + tsShort(x.title), start: x.start, end: x.end || new Date(x.start.getTime() + 50 * 60000), allDay: false, location: x.center || '', notes: [x.trainer ? 'Træner: ' + x.trainer : '', x.people && x.people.length ? 'Trænede med: ' + x.people.join(', ') : ''].filter(Boolean).join('\n'), cal: 'ts', color: (m && m.color) || '#EF4444', who: m ? m.name : '', ts: true, hsMember: m ? m.id : '' }));
