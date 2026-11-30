@@ -3688,8 +3688,8 @@ function pageBilen() {
   const histHtml = hist.length ? `<section class="card tp-hist"><div class="tp-h"><b>Tidligere opladninger</b><small>${hist.length}</small></div><div class="tp-hl">${hist.map((x) => { const cc = teslaCost(x); const d = new Date(x.start);
     return `<div class="tp-hr"><span class="tp-hd"><b>${esc(cap(DAYS[d.getDay()]))} ${d.getDate()}. ${esc(MONTHS[d.getMonth()].slice(0, 3))}</b><small>kl. ${hhmm(d)}</small></span><span class="tp-hb"><i style="width:${Math.round(((x.kwh || 0) / mx) * 100)}%"></i></span><b>${esc(kwhTxt(x.kwh))}</b><b class="tp-hc">${esc(teKr(cc))}</b></div>`; }).join('')}</div></section>` : '';
   // Forbrug: km og brugte % pr. dag (workeren logger kilometertæller og batteri) → km pr. opladning og Wh/km
-  const dv = car.drive; let use = '';
-  if (dv && dv.days) {
+  const dv = car.drive || { days: {}, samples: [] }; let use = '';
+  {
     const today0 = startOfDay(new Date()); const dayKey = (d) => TD.iso(d);
     const last = (n) => [...Array(n)].map((_, k) => addDays(today0, -(n - 1 - k)));
     const d30 = last(30).map((d) => dv.days[dayKey(d)] || { km: 0, pct: 0 }); const km30 = d30.reduce((a, x) => a + x.km, 0); const pct30 = d30.reduce((a, x) => a + x.pct, 0);
@@ -3709,7 +3709,7 @@ function pageBilen() {
       <div class="tp-rng"><b>Forbrug</b></div><div class="tp-kpis">${kpi(full ? `≈ ${full} km` : '–', 'på en fuld opladning')}${kpi(c.limit && kmPct ? `≈ ${Math.round(kmPct * c.limit)} km` : '–', `ved ${c.limit || 80} % ladegrænse`)}${kpi(wh ? `${wh} Wh/km` : '–', 'forbrug')}${kpi(`${Math.round(km30).toLocaleString('da-DK')} km`, 'kørt')}</div>
       ${sinceKm !== null ? `<div class="tp-since"><b>Siden sidste opladning</b><span>${sinceKm.toLocaleString('da-DK')} km · ${Math.round(sincePct)} % brugt</span></div>` : ''}
       <div class="tp-days">${d14.map((x) => `<span title="${x.d.getDate()}/${x.d.getMonth() + 1}: ${Math.round(x.km)} km"><i style="height:${Math.round((x.km / mk) * 100)}%"></i><small>${cap(DAYS[x.d.getDay()]).slice(0, 1)}</small></span>`).join('')}</div>
-      ${!full ? '<div class="tp-foot">Tallene kommer, efterhånden som bilen kører og lader.</div>' : ''}</section>`;
+      ${!full ? '<div class="tp-foot">Måles fra i dag – tallene kommer, efterhånden som bilen kører og lader.</div>' : ''}</section>`;
   }
   return head(upd) + `<div class="tp">${hero}${charge}${use}${map}${histHtml}</div>`;
 }

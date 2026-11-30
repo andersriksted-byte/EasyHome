@@ -1,5 +1,5 @@
 {
-  "version": "1.164.0",
+  "version": "1.164.1",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,15 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.164.1",
+      "date": "30. november 2026",
+      "title": "Bilen: rækkevidde",
+      "items": [
+        "Bilens rækkevidde vises nu altid (Teslas eget bud), også før easyHome har målt jeres egen kørsel",
+        "Kørsel og forbrug vises fra start og fyldes ud, efterhånden som bilen kører"
+      ]
+    },
     {
       "version": "1.164.0",
       "date": "30. november 2026",
