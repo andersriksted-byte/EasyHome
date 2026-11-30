@@ -1,5 +1,5 @@
 {
-  "version": "1.136.1",
+  "version": "1.137.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.137.0",
+      "date": "30. november 2026",
+      "title": "Nyhedskildernes logoer",
+      "items": [
+        "Nyhederne viser nu kildens eget logo ved navnet – DR, TV 2, Jyllands-Posten osv. (også i bundlinjen og under Indstillinger)",
+        "Ekstra Bladet kan nu vælges som nyhedskilde under Indstillinger → Nyheder"
+      ]
+    },
     {
       "version": "1.136.1",
       "date": "30. november 2026",

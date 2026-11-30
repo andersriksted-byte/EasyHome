@@ -3427,3 +3427,6 @@ details.fam-act summary::-webkit-details-marker{display:none}
 .trw-next.bad{border-left-color:#E5484D;background:color-mix(in srgb,#E5484D 12%,var(--bg))}
 .trw-next b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trw-next span{font-size:13px;font-weight:700;color:var(--text2,var(--muted));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Nyhedskildens eget ikon foran navnet */
+.srcico{width:1.1em;height:1.1em;border-radius:3px;vertical-align:-0.18em;margin-right:5px;object-fit:contain;flex:none;display:inline-block}
+.srcchip .srcico{width:16px;height:16px;margin-right:2px}

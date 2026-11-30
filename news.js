@@ -11,7 +11,8 @@ export const SOURCES = [
   { id: 'tv2', group: 'TV 2', name: 'TV 2 Nyheder', url: 'http://feeds.services.tv2.dk/api/feeds/nyheder/rss' },
   { id: 'jp', group: 'JP', name: 'Jyllands-Posten · Topnyheder', url: 'https://newsletter-proxy.aws.jyllands-posten.dk/v1/top-stories/jyllands-posten.dk' },
   { id: 'politiken', group: 'Politiken', name: 'Politiken · Seneste', url: 'https://politiken.dk/rss/senestenyt.rss', unverified: true },
-  { id: 'berlingske', group: 'Berlingske', name: 'Berlingske', url: 'https://www.berlingske.dk/content/rss', unverified: true }
+  { id: 'berlingske', group: 'Berlingske', name: 'Berlingske', url: 'https://www.berlingske.dk/content/rss', unverified: true },
+  { id: 'eb', group: 'Ekstra Bladet', name: 'Ekstra Bladet · Seneste', url: 'https://ekstrabladet.dk/rssfeed/all/', unverified: true }
 ];
 
 export function allSources() {

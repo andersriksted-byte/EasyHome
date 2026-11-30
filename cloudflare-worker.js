@@ -16,7 +16,7 @@
 const ALLOWED_HOSTS = [
   'www.dr.dk', 'dr.dk', 'feeds.services.tv2.dk', 'nyheder.tv2.dk',
   'newsletter-proxy.aws.jyllands-posten.dk', 'rss-feed-api.aws.jyllands-posten.dk',
-  'politiken.dk', 'www.berlingske.dk', 'berlingske.dk',
+  'politiken.dk', 'www.berlingske.dk', 'berlingske.dk', 'ekstrabladet.dk',
   'calendar.google.com', 'icloud.com', 'outlook.office365.com', 'outlook.live.com', 'outlook.office.com',
   'ical.dbu.dk' // DBU KampKlar: holdets kampe og træninger (Eksporter kalender på mit.dbu.dk)
 ];
