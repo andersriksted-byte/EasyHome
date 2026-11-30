@@ -3778,3 +3778,9 @@ nav button.logo .lbl{}
 .w .te-wb i{font-size:clamp(22px,min(8cqh,9cqw),36px)}
 .w .te-w.tiny .te-wb{min-height:clamp(46px,22cqh,80px);font-size:clamp(13px,min(5cqh,5.5cqw),18px)}
 .w .te-w.tiny .te-wb i{font-size:clamp(20px,min(8cqh,9cqw),30px)}
+.w .te-w>*{flex:none}
+.w .te-w .te-wbs{flex:1 1 auto;min-height:clamp(46px,20cqh,96px);max-height:34cqh;align-items:stretch}
+.w .te-w .te-wb{min-height:0;height:auto}
+.w .te-w.tiny .te-wb span{display:none}
+.w .te-w.tiny .te-wb i{font-size:clamp(24px,min(10cqh,11cqw),36px)}
+.w .te-w{gap:clamp(4px,2.2cqh,12px)}

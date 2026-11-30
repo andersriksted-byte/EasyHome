@@ -1,5 +1,5 @@
 {
-  "version": "1.160.1",
+  "version": "1.160.2",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,14 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.160.2",
+      "date": "30. november 2026",
+      "title": "Bilen-kortet: større",
+      "items": [
+        "Større batteriprocent og store knapper på Bilen-kortet – de fylder mere, jo større kortet er"
+      ]
+    },
     {
       "version": "1.160.1",
       "date": "30. november 2026",
