@@ -1,5 +1,5 @@
 {
-  "version": "1.166.3",
+  "version": "1.166.4",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,15 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.166.4",
+      "date": "30. november 2026",
+      "title": "Bilen: knapperne",
+      "items": [
+        "Teksten i knapperne på siden Bilen bliver ikke længere skåret af",
+        "\"Væk bilen\" fylder hele bredden under de andre knapper"
+      ]
+    },
     {
       "version": "1.166.3",
       "date": "30. november 2026",
