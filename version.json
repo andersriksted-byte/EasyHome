@@ -1,5 +1,5 @@
 {
-  "version": "1.142.12",
+  "version": "1.142.13",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.142.13",
+      "date": "30. november 2026",
+      "title": "Nyt Trafik-ikon",
+      "items": [
+        "Trafik har nu en advarselstrekant med en regnbyge ind over som ikon"
+      ]
+    },
     {
       "version": "1.142.12",
       "date": "30. november 2026",
