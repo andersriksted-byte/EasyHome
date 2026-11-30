@@ -3793,3 +3793,11 @@ nav button.logo .lbl{}
 .w .te-w .te-wbs{flex:1 1 auto;max-height:none;min-height:clamp(46px,22cqh,140px)}
 .w .te-w .te-wb{font-size:clamp(16px,min(7cqh,7cqw),30px)}
 .w .te-w .te-wb i{font-size:clamp(22px,min(10cqh,10cqw),44px)}
+.te-wbt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;min-width:0}
+.te-wbt>small{font-size:.72em;font-weight:700;opacity:.75;white-space:nowrap}
+.w .te-w.tiny .te-wb .te-wbt{display:flex}.w .te-w.tiny .te-wbt>span{display:none}.w .te-w.tiny .te-wbt>small{font-size:clamp(13px,6cqh,18px);opacity:1;font-weight:800}
+@container (min-height: 280px) {
+  .te-w:not(.tiny) .te-wb{flex-direction:column;gap:4px;text-align:center;padding:6px}
+  .te-w:not(.tiny) .te-wbt{align-items:center}
+  .te-w:not(.tiny) .te-wb{font-size:clamp(15px,min(6cqh,5.2cqw),28px)}
+}

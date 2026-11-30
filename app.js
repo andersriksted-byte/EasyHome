@@ -3575,7 +3575,8 @@ function wBilen(size, h = 1, wd = 1) {
   const lock = lk.locked === false ? `<button class="te-wb warn" data-act="teCmd" data-v="lock"${busy}><i>🔓</i><span>Lås</span></button>`
     : ui.teConfirm === 'unlock' ? `<button class="te-wb danger" data-act="teCmd" data-v="unlock"${busy}><i>🔓</i><span>Lås op?</span></button>`
       : `<button class="te-wb" data-act="teAsk" data-v="unlock"${busy}><i>🔒</i><span>Lås op</span></button>`;
-  const clim = `<button class="te-wb${cl.on ? ' on' : ''}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>❄️</i><span>${cl.on ? 'Sluk' : cl.inside != null ? Math.round(cl.inside) + '°' : 'Klima'}</span></button>`;
+  const tIn = cl.inside != null ? Math.round(cl.inside) + '°' : ''; const tSet = cl.set != null ? Math.round(cl.set) + '°' : '';
+  const clim = `<button class="te-wb${cl.on ? ' on' : ''}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>❄️</i><span class="te-wbt"><span>${cl.on ? 'Sluk klima' : 'Start klima'}</span>${tIn ? `<small>${tiny ? tIn : `Inde ${tIn}${tSet ? ' · mål ' + tSet : ''}`}</small>` : ''}</span></button>`;
   return cardHead(car.name || 'Bilen', TE.state.dataAt ? `<span class="small muted">${hhmm(new Date(TE.state.dataAt))}</span>` : '') + `<div class="te-w${tiny ? ' tiny' : ''}${charging ? ' on' : ''}">
     <button class="te-wtop" data-act="nav" data-page="bilen"><span class="te-pct"><b>${c.level ?? '–'}</b><small>%</small></span>${!tiny && c.range ? `<span class="te-km">${c.range} km</span>` : ''}</button>${teslaBar(c)}
     ${tiny ? '' : `<span class="te-st">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</span>`}
