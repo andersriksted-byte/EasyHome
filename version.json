@@ -1,5 +1,5 @@
 {
-  "version": "1.140.1",
+  "version": "1.140.2",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.140.2",
+      "date": "30. november 2026",
+      "title": "Nemmere at ramme skraldespanden",
+      "items": [
+        "Når du trækker en seddel, åbner der sig en stor rund zone om skraldespanden – slip hvor som helst i den, så ryger sedlen i spanden"
+      ]
+    },
     {
       "version": "1.140.1",
       "date": "30. november 2026",

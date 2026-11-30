@@ -3509,3 +3509,9 @@ details.fam-act summary::-webkit-details-marker{display:none}
 .au-nw.ghosted{opacity:.25}
 .au-ghost{transform-origin:center}
 .au-ghost .au-read{display:none}
+/* Zonen om skraldespanden, mens man trækker */
+.au-bin::before{content:'';position:absolute;left:50%;top:50%;width:0;height:0;border-radius:50%;transform:translate(-50%,-50%);border:3px dashed rgba(255,255,255,.0);background:rgba(43,42,38,0);transition:width .2s ease-out,height .2s ease-out,background .15s,border-color .15s;pointer-events:none;z-index:-1}
+.au-bin.open::before{width:254px;height:254px;border-color:rgba(255,255,255,.75);background:rgba(43,42,38,.35)}
+.au-bin.open.hot::before{border-color:#fff;background:rgba(229,72,77,.45)}
+.au-bin.open{transform:scale(1.12)}
+.au-bin.open.hot{transform:scale(1.3)}

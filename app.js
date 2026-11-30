@@ -3549,17 +3549,19 @@ const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [setting
    Mus: træk med det samme. Finger: hold et øjeblik (sedlen løfter sig), og træk så – ellers scroller tavlen som normalt. */
 (() => {
   let st = null; let skipClick = false;
-  const binAt = (x, y) => { const b = document.querySelector('.au-bin'); if (!b) return null; const r = b.getBoundingClientRect(); const pad = 40; return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad ? b : null; };
+  // Under træk åbner der sig en stor rund zone om skraldespanden – alt inden for den rammer spanden
+  const BIN_ZONE = 95;
+  const binAt = (x, y) => { const b = document.querySelector('.au-bin'); if (!b) return null; const r = b.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; return Math.hypot(x - cx, y - cy) < r.width / 2 + BIN_ZONE ? b : null; };
   // Mens man trækker, svæver en kopi af sedlen over hele skærmen (så den ikke skæres af tavlens kant); originalen står tom tilbage
   const lift = () => { if (!st || st.on) return; st.on = true; ui.noteDrag = true;
     const r = st.w.getBoundingClientRect(); const g = st.w.cloneNode(true); g.classList.add('au-ghost', 'lift'); g.removeAttribute('style');
     Object.assign(g.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', margin: '0', zIndex: '95', pointerEvents: 'none' });
-    document.body.appendChild(g); st.g = g; st.w.classList.add('ghosted');
+    document.body.appendChild(g); st.g = g; st.w.classList.add('ghosted'); const bn = document.querySelector('.au-bin'); if (bn) bn.classList.add('open');
     try { navigator.vibrate && navigator.vibrate(10); } catch (e) { /* ignorer */ } };
   // Seddel under fingeren (ikke den, man trækker) – den nye plads
   const noteAt = (x, y) => { if (!st) return null; const el = document.elementFromPoint(x, y); const t = el && el.closest && el.closest('.au-nw'); return t && t !== st.w && !t.classList.contains('au-ghost') ? t : null; };
   const mark = (t) => { document.querySelectorAll('.au-nw.drop').forEach((x) => { if (x !== t) x.classList.remove('drop'); }); if (t) t.classList.add('drop'); };
-  const end = (drop) => { if (!st) return; const { w, g, id, on } = st; clearTimeout(st.t); const b = document.querySelector('.au-bin'); if (b) b.classList.remove('hot'); const tgt = st.tgt; mark(null);
+  const end = (drop) => { if (!st) return; const { w, g, id, on } = st; clearTimeout(st.t); const b = document.querySelector('.au-bin'); if (b) { b.classList.remove('hot'); setTimeout(() => b.classList.remove('open'), drop ? 260 : 0); } const tgt = st.tgt; mark(null);
     const done = () => { if (g) g.remove(); w.classList.remove('ghosted'); ui.noteDrag = false; };
     if (on) { skipClick = true; setTimeout(() => { skipClick = false; }, 350); }
     if (on && !drop && tgt) { const before = +((tgt.querySelector('.au-note') || {}).dataset || {}).id; done(); st = null; act.auMove(+id, before); return; }
