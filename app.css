@@ -3908,3 +3908,13 @@ nav button.logo .lbl{}
   .tp.fit .tp-acts .tp-act:nth-child(5){grid-column:1/-1;flex-direction:row;gap:10px}
   .tp.fit .tp-acts .tp-act:nth-child(5) i{margin:0}
 }
+/* Bilen-kortet: større knapper (ca. en tredjedel af kortet) */
+.w .te-w .te-wbs{height:clamp(56px,36cqh,220px)}
+.w .te-w .te-wb{font-size:clamp(16px,min(8.5cqh,6cqw),36px)}
+.w .te-w .te-wb i{font-size:clamp(26px,min(13cqh,10cqw),60px)}
+@container (max-height: 279px) { .w .te-w .te-wbs{height:clamp(52px,30cqh,90px)} }
+@container (min-height: 280px) {
+  .w .te-w .te-wb{flex-direction:column;gap:6px;text-align:center}
+  .w .te-w .te-wbt{align-items:center}
+  .w .te-w .te-wb{font-size:clamp(16px,min(7cqh,5.2cqw),32px)}
+}
