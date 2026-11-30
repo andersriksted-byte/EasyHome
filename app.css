@@ -3898,3 +3898,4 @@ nav button.logo .lbl{}
   .tp.fit .tp-act b,.tp.fit .tp-act small{max-width:100%}
 }
 @media (min-width:821px){.tp.fit .tp-loc .tp-foot{display:none}}
+.tr-pin .tr-logo{background:#fff;display:grid;place-items:center}.tr-pin .tr-logo img{width:18px;height:18px;object-fit:contain}

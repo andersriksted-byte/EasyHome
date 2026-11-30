@@ -76,8 +76,9 @@ export async function sync(el, { home, dest, route, items, flow, dark, radius, c
   const hm = L.divIcon({ className: 'tr-pin home', html: '<span>🏠</span>', iconSize: [30, 30], iconAnchor: [15, 15] });
   L.marker([home.lat, home.lon], { icon: hm, zIndexOffset: 1000 }).addTo(M.layer);
   // Bilen (Tesla): altid på kortet, når dens placering kendes
-  if (car && car.lat && !(dest && dest.icon === '🚗')) L.marker([car.lat, car.lon], { icon: L.divIcon({ className: 'tr-pin home', html: '<span>🚗</span>', iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 1100 }).addTo(M.layer);
-  if (dest) L.marker([dest.lat, dest.lon], { icon: L.divIcon({ className: 'tr-pin home', html: `<span>${dest.icon || '📍'}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 1000 }).addTo(M.layer);
+  const pin = (ic) => (/^https?:/.test(ic || '') ? `<span class="tr-logo"><img src="${ic}" alt=""></span>` : `<span>${ic || '📍'}</span>`);
+  if (car && car.lat && !(dest && dest.car)) L.marker([car.lat, car.lon], { icon: L.divIcon({ className: 'tr-pin home', html: pin(car.icon || '🚗'), iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 1100 }).addTo(M.layer);
+  if (dest) L.marker([dest.lat, dest.lon], { icon: L.divIcon({ className: 'tr-pin home', html: pin(dest.icon), iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 1000 }).addTo(M.layer);
 
   // Udsnittet sættes kun, når mål eller radius skifter – ellers bliver kortet, hvor brugeren har flyttet det hen
   const key = dest ? `d${dest.lat},${dest.lon}${route ? 'r' : ''}` : `r${radius}`;

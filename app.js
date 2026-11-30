@@ -3105,8 +3105,8 @@ function pageTrafik() {
   const counts = {}; all.forEach((x) => { counts[x.kind] = (counts[x.kind] || 0) + 1; });
   const chips = [['alle', 'Alle', all.length]].concat(Object.keys(TR.KINDS).filter((k) => counts[k]).map((k) => [k, TR.KINDS[k].icon + ' ' + TR.KINDS[k].label, counts[k]]));
   const list = f === 'alle' ? all : all.filter((x) => x.kind === f);
-  const carLoc = svcUsed('tesla') && TE.state.car && TE.state.car.loc && TE.state.car.loc.lat ? { lat: TE.state.car.loc.lat, lon: TE.state.car.loc.lon } : null;
-  ui.trMapArgs = { car: carLoc, home: travelHome(), dest: dest.to ? (dest.id === 'tesla' ? { ...dest.to, icon: '🚗' } : dest.to) : null, route: dest.rt && dest.rt.points || null, items: list, flow: TR.state.flow, radius: dest.zoomCar ? 0.4 : TR.cfg().radius };
+  const carLoc = svcUsed('tesla') && TE.state.car && TE.state.car.loc && TE.state.car.loc.lat ? { lat: TE.state.car.loc.lat, lon: TE.state.car.loc.lon, icon: NAV_LOGO.bilen } : null;
+  ui.trMapArgs = { car: carLoc, home: travelHome(), dest: dest.to ? (dest.id === 'tesla' ? { ...dest.to, icon: NAV_LOGO.bilen, car: true } : dest.to) : null, route: dest.rt && dest.rt.points || null, items: list, flow: TR.state.flow, radius: dest.zoomCar ? 0.4 : TR.cfg().radius };
   setTimeout(() => { const el = document.getElementById('trMap'); if (el && ui.trMapArgs) TRM.sync(el, { ...ui.trMapArgs, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
   // Næste tur i dag: hvornår du skal af sted, hvor lang tid det tager, og hvordan vejen ser ud lige nu
   const nt = todayTrip ? tripInfo(1).find((t) => t.e === todayTrip) : null;
@@ -3695,7 +3695,7 @@ function pageBilen() {
   // Placering på kort
   const map = `<section class="card tp-loc"><div class="tp-h"><b>${esc(where)}</b>${loc ? `<a class="linkbtn ext" href="https://maps.apple.com/?ll=${loc.lat},${loc.lon}&q=${encodeURIComponent(car.name || 'Bilen')}" target="_blank" rel="noopener">Åbn i Kort ›</a>` : ''}</div>
     ${loc && hm ? '<div class="tp-map" id="teMap"></div>' : '<div class="empty">Bilen har ikke sendt sin placering endnu.</div>'}${lk.odo ? `<div class="tp-foot">${lk.odo.toLocaleString('da-DK')} km kørt</div>` : ''}</section>`;
-  if (loc && hm) setTimeout(() => { const el = document.getElementById('teMap'); if (el) TRM.sync(el, { home: hm, dest: { lat: loc.lat, lon: loc.lon, icon: '🚗' }, route: null, items: [], flow: false, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
+  if (loc && hm) setTimeout(() => { const el = document.getElementById('teMap'); if (el) TRM.sync(el, { home: hm, dest: { lat: loc.lat, lon: loc.lon, icon: NAV_LOGO.bilen, car: true }, route: null, items: [], flow: false, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
   // Tidligere opladninger med en lille søjle pr. opladning
   const hist = TE.sessions(); const mx = Math.max(1, ...hist.map((x) => x.kwh || 0));
   const histHtml = hist.length ? `<section class="card tp-hist"><div class="tp-h"><b>Tidligere opladninger</b><small>${hist.length}</small></div><div class="tp-hl">${hist.map((x) => { const cc = teslaCost(x); const d = new Date(x.start);
