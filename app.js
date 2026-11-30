@@ -92,7 +92,7 @@ const ICON = {
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7'
 };
 // Menupunkter med tjenestens eget logo (hentet fra deres hjemmeside)
-const NAV_LOGO = { holdsport: 'holdsport.dk', kampklar: 'dbu.dk', traening: 'claussloth.dk' };
+const NAV_LOGO = { holdsport: 'holdsport.dk', kampklar: 'dbu.dk', traening: 'claussloth.dk', aula: 'aula.dk' };
 const NAV_SUB = { kampklar: 'DBU', traening: 'Claus Sloth' };
 // Nogle tjenester vises bare med navnet som "ikon" (fx aula, DBU)
 const TEXT_ICON = { aula: 'aula', kampklar: 'DBU' };

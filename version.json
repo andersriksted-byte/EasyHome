@@ -1,5 +1,5 @@
 {
-  "version": "1.142.9",
+  "version": "1.142.10",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.142.10",
+      "date": "30. november 2026",
+      "title": "Aula-logo i menuen",
+      "items": [
+        "Aula har fået sit eget logo i sidemenuen med \"Aula\" under"
+      ]
+    },
     {
       "version": "1.142.9",
       "date": "30. november 2026",
