@@ -3418,3 +3418,6 @@ details.fam-act summary::-webkit-details-marker{display:none}
 .navord-r.off .navord-eye{background:transparent;border-color:var(--line)}
 .navord-r.off .tab-ic{background:var(--line);color:var(--muted)}
 .navord-r.off>b{color:var(--muted);text-decoration:line-through}
+/* Hold skærmen tændt – i toppen ved klokken */
+.hdr-awake{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 0 var(--line)}
+.hdr-awake.on{color:#F59E0B}

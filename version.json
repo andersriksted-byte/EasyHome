@@ -1,5 +1,5 @@
 {
-  "version": "1.134.0",
+  "version": "1.134.1",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.134.1",
+      "date": "30. november 2026",
+      "title": "Skærm-knappen er flyttet op",
+      "items": [
+        "Knappen, der holder skærmen tændt, sidder nu i toppen ved klokken (gul sol = altid tændt)"
+      ]
+    },
     {
       "version": "1.134.0",
       "date": "30. november 2026",
