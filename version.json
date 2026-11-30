@@ -1,5 +1,5 @@
 {
-  "version": "1.157.0",
+  "version": "1.157.1",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,14 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.157.1",
+      "date": "30. november 2026",
+      "title": "Rettelse",
+      "items": [
+        "easyHome starter igen – en fejl i den forrige opdatering gav en blank skærm"
+      ]
+    },
     {
       "version": "1.157.0",
       "date": "30. november 2026",

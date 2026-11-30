@@ -3552,7 +3552,7 @@ function loadTesla(force = false) {
 // Pris pr. kWh: timeprisen fra Strøm (inkl. afgifter) – eller en fast pris valgt under Indstillinger
 const teslaPrice = (hourTs) => { const f = parseFloat(String((settings.tesla || {}).price || '').replace(',', '.')); if (f > 0) return f; const p = EL.priceAt(new Date(+hourTs)); return p === null || p === undefined ? null : p; };
 function teslaCost(sess) { if (!sess || !sess.hours) return null; let c = 0; for (const [h, kwh] of Object.entries(sess.hours)) { const p = teslaPrice(h); if (p === null) return null; c += p * kwh; } return c; }
-const kr = (n) => (n === null || n === undefined ? '–' : n.toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kr');
+const teKr = (n) => (n === null || n === undefined ? '–' : n.toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kr');
 const kwhTxt = (n) => (+n || 0).toLocaleString('da-DK', { maximumFractionDigits: 1 }) + ' kWh';
 function teslaLine(car) {
   const c = car.charge || {}; if (!car.online && !c.at) return car.state === 'asleep' ? 'Sover' : 'Ikke forbundet';
@@ -3573,7 +3573,7 @@ function wBilen(size, h = 1, wd = 1) {
   return cardHead(car.name || 'Bilen', TE.state.dataAt ? `<span class="small muted">${hhmm(new Date(TE.state.dataAt))}</span>` : '') + `<button class="te-w${tiny ? ' tiny' : ''}${charging ? ' on' : ''}" data-act="nav" data-page="bilen">
     <span class="te-pct"><b>${c.level ?? '–'}</b><small>%</small></span>${teslaBar(c)}
     <span class="te-st">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</span>
-    ${!tiny && sess && sess.kwh ? `<span class="te-sub">${esc(kwhTxt(sess.kwh))} · ${esc(kr(cost))}${c.range ? ' · ' + c.range + ' km' : ''}</span>` : !tiny && c.range ? `<span class="te-sub">${c.range} km rækkevidde</span>` : ''}</button>`;
+    ${!tiny && sess && sess.kwh ? `<span class="te-sub">${esc(kwhTxt(sess.kwh))} · ${esc(teKr(cost))}${c.range ? ' · ' + c.range + ' km' : ''}</span>` : !tiny && c.range ? `<span class="te-sub">${c.range} km rækkevidde</span>` : ''}</button>`;
 }
 function pageBilen() {
   const top = `<div class="ptitle"><h1>Bilen</h1></div>`;
@@ -3591,9 +3591,9 @@ function pageBilen() {
     ${ui.teErr ? `<div class="small err">${esc(ui.teErr === 'signed' ? 'Bilen kræver underskrevne kommandoer – start/stop kommer i næste opdatering.' : ui.teErr)}</div>` : ''}
     ${TE.state.err ? `<div class="small err">${esc(TE.state.err)}</div>` : ''}</section>`;
   const now = sess && sess.kwh ? `<section class="card te-sess"><b>${charging ? 'Denne opladning' : 'Seneste opladning'}</b>
-    <div class="te-kpi"><span><b>${esc(kwhTxt(sess.kwh))}</b><small>ladet</small></span><span><b>${esc(kr(cost))}</b><small>${fixed ? 'fast pris' : 'efter timepris'}</small></span><span><b>${cost !== null && sess.kwh ? esc(kr(cost / sess.kwh)) : '–'}</b><small>pr. kWh</small></span></div>
+    <div class="te-kpi"><span><b>${esc(kwhTxt(sess.kwh))}</b><small>ladet</small></span><span><b>${esc(teKr(cost))}</b><small>${fixed ? 'fast pris' : 'efter timepris'}</small></span><span><b>${cost !== null && sess.kwh ? esc(teKr(cost / sess.kwh)) : '–'}</b><small>pr. kWh</small></span></div>
     <div class="small muted">Startet ${esc(tdDate(new Date(sess.start)))} kl. ${hhmm(new Date(sess.start))}${sess.end ? ' · slut ' + hhmm(new Date(sess.end)) : ''}</div></section>` : '';
-  const hist = TE.sessions(); const histHtml = hist.length ? `<section class="card"><b>Tidligere opladninger</b><div class="te-hist">${hist.map((x) => { const cc = teslaCost(x); return `<div class="te-hr"><span>${esc(tdDate(new Date(x.start)))} kl. ${hhmm(new Date(x.start))}</span><b>${esc(kwhTxt(x.kwh))}</b><b>${esc(kr(cc))}</b></div>`; }).join('')}</div></section>` : '';
+  const hist = TE.sessions(); const histHtml = hist.length ? `<section class="card"><b>Tidligere opladninger</b><div class="te-hist">${hist.map((x) => { const cc = teslaCost(x); return `<div class="te-hr"><span>${esc(tdDate(new Date(x.start)))} kl. ${hhmm(new Date(x.start))}</span><b>${esc(kwhTxt(x.kwh))}</b><b>${esc(teKr(cc))}</b></div>`; }).join('')}</div></section>` : '';
   return top + `<div class="te-page">${main}${now}${histHtml}</div>`;
 }
 function teslaSettings() {
