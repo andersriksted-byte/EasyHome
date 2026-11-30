@@ -3597,3 +3597,21 @@ nav button.logo .lbl{}
 .el3 .c{background:#16A34A}.el3 .m{background:#EAB308}.el3 .d{background:#E5484D}
 .el3-l{display:flex;gap:12px;margin-top:6px;font-size:11px;font-weight:700;color:var(--muted)}
 .el3-l i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+/* Fane: Fordeling */
+.el3-wrap{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.eldist-h{font-size:16px}
+.el3-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;font-weight:700;color:var(--muted)}
+.el3-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.el3-legend .c{background:#16A34A}.el3-legend .m{background:#EAB308}.el3-legend .d{background:#E5484D}
+.el3s{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.el3-bar.big{height:30px;font-size:13px}
+.el3-f{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.el3-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.el3-sub{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px}
+.el3-row{display:grid;grid-template-columns:96px minmax(0,1fr) 70px;align-items:center;gap:8px;margin-bottom:5px}
+.el3-rl{font-size:12px;font-weight:800;white-space:nowrap}
+.el3-rk{font-size:11px;font-weight:700;color:var(--muted);text-align:right}
+.el3-row .el3-bar{height:18px}
+.el3-row .el3-bar i{font-size:10px}
+.el3-scroll{max-height:none}
+.el3 .c,.el3-row .c{background:#16A34A}.el3 .m,.el3-row .m{background:#EAB308}.el3 .d,.el3-row .d{background:#E5484D}

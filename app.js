@@ -1557,12 +1557,12 @@ function elExplorer() {
   const unitKr = ui.elUnit === 'kr'; const ap = EL.avgPrice() || 0; const U = unitKr ? 'kr' : 'kWh';
   const conv = (v) => (v === null || v === undefined ? null : unitKr ? v * ap : v);
   const ys = EL.years(); const ref = ui.elRef ? new Date(ui.elRef) : now;
-  const views = [['time', 'Time'], ['dag', 'Dag'], ['maaned', 'Måned'], ['kvartal', 'Kvartal'], ['aar', 'År'], ['akk', 'Akkumuleret']];
+  const views = [['time', 'Time'], ['dag', 'Dag'], ['maaned', 'Måned'], ['kvartal', 'Kvartal'], ['aar', 'År'], ['akk', 'Akkumuleret'], ['fordeling', 'Fordeling']];
   const seg = `<div class="seg">${views.map(([id, l]) => `<button data-act="elView" data-v="${id}" aria-pressed="${v === id}">${l}</button>`).join('')}</div><div class="seg"><button data-act="elUnit" data-v="kwh" aria-pressed="${!unitKr}">kWh</button><button data-act="elUnit" data-v="kr" aria-pressed="${unitKr}">kr</button></div>`;
   // Vælg selv, hvilke år der sammenlignes med (tryk på årstallene)
   const refY = v === 'time' ? now.getFullYear() : ref.getFullYear(); const picked = ui.elYears || [];
   const cmpYears = ys.filter((y) => y !== refY);
-  const cmpBtn = v === 'time' || v === 'aar' || !cmpYears.length ? '' : `<div class="elyrs"><span class="small muted">Sammenlign med</span>${cmpYears.map((y) => `<button class="pill" data-act="elYear" data-y="${y}" aria-pressed="${(v === 'akk' ? picked.length ? picked.includes(y) : y >= refY - 3 : picked.includes(y))}">${y}</button>`).join('')}</div>`;
+  const cmpBtn = v === 'time' || v === 'aar' || v === 'fordeling' || !cmpYears.length ? '' : `<div class="elyrs"><span class="small muted">Sammenlign med</span>${cmpYears.map((y) => `<button class="pill" data-act="elYear" data-y="${y}" aria-pressed="${(v === 'akk' ? picked.length ? picked.includes(y) : y >= refY - 3 : picked.includes(y))}">${y}</button>`).join('')}</div>`;
   const nav = (label) => `<div class="elnav"><button class="arr" data-act="elNav" data-dir="-1" aria-label="Forrige">‹</button><b>${esc(label)}</b><button class="arr" data-act="elNav" data-dir="1" aria-label="Næste">›</button></div>`;
   const prevYears = (y) => picked.filter((x) => x !== y && ys.includes(x)).sort((a, b) => a - b);
   const legend = (list) => (list.length > 1 ? `<div class="st-legend">${list.map((x) => `<span style="--nc:${x.color}"><i></i>${esc(x.name)}</span>`).join('')}</div>` : '');
@@ -1570,7 +1570,26 @@ function elExplorer() {
   const diff = (a, b, y) => (a !== null && b ? `<div class="eltot"><span>Mod ${y}</span><b class="${a > b ? 'up' : 'down'}">${a > b ? '+' : ''}${Math.round(((a - b) / b) * 100)} %</b></div>` : '');
   let body = '', head = '';
   if (!ys.length && v !== 'time') body = `<div class="empty">${EL.state.histError ? 'Historik: ' + esc(EL.state.histError) + ' – prøver igen om lidt' : 'Henter historik fra Eloverblik …'}</div>`;
-  else if (v === 'time') {
+  else if (v === 'fordeling') {
+    // Hvor stor en del af forbruget lå i døgnets billigste, mellemste og dyreste 8 timer (efter prisen samme dag)
+    const last = EL.state.usage.length ? startOfDay(EL.state.usage[EL.state.usage.length - 1].t) : startOfDay(now);
+    const first = EL.state.usage.length ? startOfDay(EL.state.usage[0].t) : last;
+    const pcs = (t) => { const tot2 = t.cheap + t.mid + t.dear; if (!t.days || tot2 <= 0) return null; const c = Math.round((t.cheap / tot2) * 100), d = Math.round((t.dear / tot2) * 100); return { c, m: 100 - c - d, d, kwh: tot2, days: t.days }; };
+    const verdict = (x) => (x.c >= x.d + 10 ? '👍 Mest i de billige timer' : x.d >= x.c + 10 ? '⚠️ Mest i de dyre timer' : 'Jævnt fordelt');
+    const bar = (x, big) => `<div class="el3-bar${big ? ' big' : ''}"><i class="c" style="width:${x.c}%">${x.c >= 8 ? x.c + ' %' : ''}</i><i class="m" style="width:${x.m}%">${x.m >= 8 ? x.m + ' %' : ''}</i><i class="d" style="width:${x.d}%">${x.d >= 8 ? x.d + ' %' : ''}</i></div>`;
+    const card = (label, from, to) => { const x = pcs(EL.priceThirds(from, to)); if (!x) return '';
+      return `<div class="el3"><div class="el3-h"><b>${esc(label)}</b><span>${verdict(x)}</span></div>${bar(x, true)}<div class="el3-f"><span>${kr(x.kwh, 0)} kWh</span><span>${x.days} ${x.days === 1 ? 'dag' : 'dage'}</span></div></div>`; };
+    const sum = [card(`Seneste dag · ${last.getDate()}/${last.getMonth() + 1}`, last, last), card('Seneste 7 dage', addDays(last, -6), last), card('Seneste 30 dage', addDays(last, -29), last), card('Hele perioden', first, last)].join('');
+    // Uge for uge og dag for dag
+    const weeks = []; for (let w = 0; w < 6; w++) { const to = addDays(last, -7 * w); const from = addDays(to, -6); const x = pcs(EL.priceThirds(from, to)); if (x) weeks.push({ lab: `${from.getDate()}/${from.getMonth() + 1}–${to.getDate()}/${to.getMonth() + 1}`, x }); }
+    const days2 = []; for (let k = 0; k < 31; k++) { const dd = addDays(last, -k); const x = pcs(EL.priceThirds(dd, dd)); if (x) days2.push({ lab: `${cap(DAYS[dd.getDay()]).slice(0, 3)} ${dd.getDate()}/${dd.getMonth() + 1}`, x }); }
+    const rows = (l) => l.map((r) => `<div class="el3-row"><span class="el3-rl">${esc(r.lab)}</span>${bar(r.x)}<span class="el3-rk">${kr(r.x.kwh, 1)} kWh</span></div>`).join('');
+    head = '<b class="eldist-h">Forbrug i billige og dyre timer</b>';
+    body = sum ? `<div class="el3-wrap"><div class="el3-legend"><span><i class="c"></i>Døgnets 8 billigste timer</span><span><i class="m"></i>De 8 mellemste</span><span><i class="d"></i>De 8 dyreste</span></div>
+      <div class="el3s">${sum}</div>
+      <div class="el3-cols"><section><div class="el3-sub">Uge for uge</div>${rows(weeks)}</section><section><div class="el3-sub">Dag for dag</div><div class="el3-scroll">${rows(days2)}</div></section></div></div>`
+      : '<div class="empty">Kræver forbrug time for time og strømpriser for de samme dage.</div>';
+  } else if (v === 'time') {
     // Uden valgt dag: den seneste dag, Eloverblik har timer for (i dag og ofte i går mangler endnu)
     const lastU = EL.state.usage.length ? EL.state.usage[EL.state.usage.length - 1].t : null;
     const d = startOfDay(ui.elRef ? ref : lastU || ref); const hs = EL.hourly(d);
@@ -1588,15 +1607,7 @@ function elExplorer() {
     const wavg = usedPr.length ? usedPr.reduce((a2, x) => a2 + x.p * x.kwh, 0) / Math.max(0.001, usedPr.reduce((a2, x) => a2 + x.kwh, 0)) : null;
     const hi = usedPr.slice().sort((a2, b2) => b2.p - a2.p)[0]; const lo = usedPr.slice().sort((a2, b2) => a2.p - b2.p)[0];
     const prInfo = usedPr.length ? `<div class="elpleg"><span><span class="elsw bar"></span>Forbrug (${U})</span><span><span class="elsw line"></span>Strømpris (kr/kWh)</span><span>Dyreste: kl. ${pad(hi.h)} · ${kr(hi.p, 2)} kr</span><span>Billigste: kl. ${pad(lo.h)} · ${kr(lo.p, 2)} kr</span>${wavg !== null ? `<span><b>Jeres pris i snit: ${kr(wavg, 2)} kr/kWh</b></span>` : ''}</div>` : '<div class="small muted">Strømpriserne for denne dag er ikke hentet endnu.</div>';
-    // Tredeling: hvor stor en del af forbruget lå i døgnets billigste, mellemste og dyreste timer
-    const third = (t, label) => { const tot2 = t.cheap + t.mid + t.dear; if (!t.days || tot2 <= 0) return '';
-      const pc = (v) => Math.round((v / tot2) * 100); const c = pc(t.cheap), d = pc(t.dear), m = 100 - c - d;
-      return `<div class="el3"><div class="el3-h"><b>${esc(label)}</b><span>${c >= d + 10 ? '👍 Mest i de billige timer' : d >= c + 10 ? '⚠️ Mest i de dyre timer' : 'Jævnt fordelt'}</span></div>
-        <div class="el3-bar"><i class="c" style="width:${c}%">${c >= 8 ? c + ' %' : ''}</i><i class="m" style="width:${m}%">${m >= 8 ? m + ' %' : ''}</i><i class="d" style="width:${d}%">${d >= 8 ? d + ' %' : ''}</i></div>
-        <div class="el3-l"><span><i class="c"></i>Billigste 8 timer</span><span><i class="m"></i>Mellem</span><span><i class="d"></i>Dyreste 8 timer</span></div></div>`; };
-    const last = EL.state.usage.length ? EL.state.usage[EL.state.usage.length - 1].t : d;
-    const thirds = `<div class="el3s">${third(EL.priceThirds(d, d), 'Denne dag')}${third(EL.priceThirds(addDays(startOfDay(last), -29), last), 'Seneste 30 dage')}</div>`;
-    body = hs.length ? `<div class="elpwrap">${groupBars(hs.map((x) => pad(x.t.getHours())), [{ name: 'Forbrug', color: YEAR_COL[0], values: hs.map((x) => (unitKr ? EL.hourCost(x) : x.kwh)) }], { showLab: (l, i) => (i % 3 === 0 ? l : '') })}${overlay}</div>` + prInfo + thirds + `<div class="eltots">${tot(acc, 'I alt')}${tot(Math.max(...hs.map((x) => x.kwh)), 'Højeste time')}</div><div class="small muted">Akkumuleret: ${cum.filter((_, i) => i % 6 === 5).map((c, i) => `kl. ${pad(i * 6 + 6)}: ${kr(c, 1)}`).join(' · ')} kWh</div>` : '<div class="empty">Ingen timedata for denne dag (Eloverblik har kun de seneste ca. 30 dage time for time).</div>';
+    body = hs.length ? `<div class="elpwrap">${groupBars(hs.map((x) => pad(x.t.getHours())), [{ name: 'Forbrug', color: YEAR_COL[0], values: hs.map((x) => (unitKr ? EL.hourCost(x) : x.kwh)) }], { showLab: (l, i) => (i % 3 === 0 ? l : '') })}${overlay}</div>` + prInfo + `<div class="eltots">${tot(acc, 'I alt')}${tot(Math.max(...hs.map((x) => x.kwh)), 'Højeste time')}</div><div class="small muted">Akkumuleret: ${cum.filter((_, i) => i % 6 === 5).map((c, i) => `kl. ${pad(i * 6 + 6)}: ${kr(c, 1)}`).join(' · ')} kWh</div>` : '<div class="empty">Ingen timedata for denne dag (Eloverblik har kun de seneste ca. 30 dage time for time).</div>';
   } else if (v === 'dag') {
     const y = ref.getFullYear(), m = ref.getMonth(); const dim = new Date(y, m + 1, 0).getDate();
     head = nav(`${cap(MONTHS[m])} ${y}`);

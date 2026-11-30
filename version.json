@@ -1,5 +1,5 @@
 {
-  "version": "1.144.0",
+  "version": "1.145.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,16 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.145.0",
+      "date": "30. november 2026",
+      "title": "Ny fane: Fordeling",
+      "items": [
+        "Strøm har fået fanen \"Fordeling\": hvor stor en del af forbruget lå i døgnets billigste, mellemste og dyreste timer",
+        "Seneste dag, 7 dage, 30 dage og hele perioden – plus uge for uge og dag for dag",
+        "Time-visningen viser igen kun forbrug og pris"
+      ]
+    },
     {
       "version": "1.144.0",
       "date": "30. november 2026",
