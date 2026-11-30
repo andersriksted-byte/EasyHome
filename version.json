@@ -1,5 +1,5 @@
 {
-  "version": "1.142.11",
+  "version": "1.142.12",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.142.12",
+      "date": "30. november 2026",
+      "title": "Nyt Trafik-ikon",
+      "items": [
+        "Trafik har fået et nyt farvet ikon med sol, sky og vej",
+        "Ingen tekst under logoerne i menuen – navnet står i menuen"
+      ]
+    },
     {
       "version": "1.142.11",
       "date": "30. november 2026",

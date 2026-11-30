@@ -3563,3 +3563,6 @@ nav button.logo .lbl{}
 .nav-logo small{position:absolute;top:25px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:8.5px;pointer-events:none}
 /* Logoer i menuen på en lys plade, så mørke logoer (fx Claus Sloth) kan ses på mørk baggrund */
 .nav-logo img{background:#fff;border-radius:6px;padding:2px;box-sizing:border-box;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+/* Ingen tekst under logoerne (navnet står i menuen) */
+.nav-logo small{display:none}
+.nav-logo.tile svg{display:block;width:24px;height:24px}
