@@ -1,5 +1,5 @@
 {
-  "version": "1.168.0",
+  "version": "1.169.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,15 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.169.0",
+      "date": "30. november 2026",
+      "title": "Nemmere at sætte en ny skærm op",
+      "items": [
+        "Log ind med din mail – og vælg så bare, om skærmen er din, fælles for familien eller skal have samme opsætning som en tidligere skærm. Ingen koder",
+        "Tjenester viser \"Henter …\" i stedet for \"ikke forbundet\", mens en ny skærm henter, så intet ser logget ud"
+      ]
+    },
     {
       "version": "1.168.0",
       "date": "30. november 2026",

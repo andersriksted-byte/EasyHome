@@ -3927,3 +3927,4 @@ nav button.logo .lbl{}
 .pin-box input{font-size:28px;letter-spacing:.4em;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
 .pin-box input.err{border-color:#E5484D}
 .pin-box .row{justify-content:flex-end}
+.lwho{display:flex;flex-direction:column;gap:10px;margin-top:8px}.lwho .btn{width:100%}.lwho-h{margin-top:8px}.lwho small{opacity:.7}

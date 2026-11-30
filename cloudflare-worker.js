@@ -165,7 +165,7 @@ async function auth(req, env, path) {
       if (!bound) { if (role !== 'admin') return json(env, { error: 'Familiens administrator skal logge ind først.' }, 403); await env.DASH_KV.put('auth_fb_fid', fid); }
       else if (bound !== fid) return json(env, { error: 'Din konto hører til en anden familie.' }, 403);
       const name = ((fam.name || {}).stringValue) || '';
-      return json(env, { token: await makeToken(env, body.device, { u: uid, r: role, p: pid }), family: name, fid, role, personId: pid });
+      return json(env, { token: await makeToken(env, body.device, { u: uid, r: role, p: pid }), family: name, fid, role, personId: pid, name: ((mem.fields || {}).name || {}).stringValue || '' });
     } catch (e) { return json(env, { error: e.message }, 401); }
   }
   if (path === '/auth/login' && req.method === 'POST') {

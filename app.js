@@ -613,6 +613,7 @@ document.addEventListener('pointerup', () => { if (ipDrag && ipDrag.moved) { ui.
 document.addEventListener('click', (e) => { if (ui.ipNoClick && Date.now() - ui.ipNoClick < 250 && e.target.closest && e.target.closest('[data-wheel]')) { e.stopImmediatePropagation(); e.preventDefault(); ui.ipNoClick = 0; } }, true);
 const favBadge = (k) => `<em class="mkind k-${k}" aria-label="${FAVK[k][1]}">${FAVK[k][0]}</em>`;
 function wSonos(size, h = 1, wd = 1, x = {}) {
+  if (!S.state.connected && !S.state.checked) return `${cardHead('Musik')}<div class="empty">Henter …</div>`;
   if (!S.state.connected) return `${cardHead('Musik')}<div class="empty">Sonos er ikke forbundet endnu.</div><button class="btn line" data-act="nav" data-page="musik">Gå til Musik</button>`;
   // Hver bruger kan vælge, hvilken afspiller kortet viser (✎ Tilpas forside). Valget slår igennem, når brugeren vælges eller valget ændres –
   // skifter man bagefter rum på Musik-siden, får man lov at beholde det
@@ -2363,6 +2364,7 @@ function sonosRooms() {
 }
 function pageMusik() {
   if (!hasProxy()) return `<div class="ptitle"><h1>Musik</h1></div>${needProxyMsg('Sonos')}`;
+  if (!S.state.connected && !S.state.checked) return `<div class="ptitle"><h1>Musik</h1></div><section class="card"><div class="empty">Henter Sonos …</div></section>`;
   if (!S.state.connected) return `<div class="ptitle"><h1>Musik</h1></div><section class="card"><b style="font-size:18px">Forbind jeres Sonos</b>
     <div><button class="btn primary big" data-act="sConnect">Forbind Sonos</button></div>${S.state.error ? `<div class="err">${esc(S.state.error)}</div>` : ''}</section>`;
   const np = S.nowPlaying();
@@ -3646,7 +3648,8 @@ function teslaLine(car) {
 const teslaBar = (c) => `<div class="te-bar"><i style="width:${Math.max(0, Math.min(100, c.level || 0))}%"></i>${c.limit ? `<b style="left:${c.limit}%" title="Ladegrænse ${c.limit} %"></b>` : ''}</div>`;
 function wBilen(size, h = 1, wd = 1) {
   const st = TE.state.status; const car = TE.state.car;
-  if (!st || !st.connected) return cardHead('Bilen') + `<button class="empty mdmsg" data-act="setTabGo" data-tab="forbindelse">Forbind Tesla under Indstillinger ›</button>`;
+  if (!st) { if (st === null) loadTesla(); return cardHead('Bilen') + '<div class="empty">Henter …</div>'; }
+  if (!st.connected) return cardHead('Bilen') + `<button class="empty mdmsg" data-act="setTabGo" data-tab="forbindelse">Forbind Tesla under Indstillinger ›</button>`;
   if (!car) return cardHead('Bilen') + `<div class="empty">${TE.state.err ? esc(TE.state.err) : 'Henter …'}</div>`;
   const c = car.charge || {}; const sess = TE.session(); const cost = teslaCost(sess); const charging = c.state === 'Charging';
   const lk = car.lock || {}; const cl = car.climate || {}; const tiny = false; const busy = TE.state.cmdBusy ? ' disabled' : ''; // størrelsen styres af kortets faktiske mål i CSS (container queries);
@@ -3675,7 +3678,8 @@ function pageBilen() {
   const st = TE.state.status; const car = TE.state.car;
   const head = (right = '') => `<div class="ptitle"><h1>${esc((car && car.name) || 'Bilen')}</h1>${right}</div>`;
   if (!hasProxy()) return head() + '<div class="empty">Opsæt forbindelsen til jeres server først.</div>';
-  if (!st || !st.connected) return head() + `<section class="card"><div class="empty">Tesla er ikke forbundet. <button class="btn primary" data-act="setTabGo" data-tab="forbindelse">Forbind under Indstillinger</button></div></section>`;
+  if (!st) { if (st === null) loadTesla(); return head() + '<section class="card"><div class="empty">Henter bilen …</div></section>'; }
+  if (!st.connected) return head() + `<section class="card"><div class="empty">Tesla er ikke forbundet. <button class="btn primary" data-act="setTabGo" data-tab="forbindelse">Forbind under Indstillinger</button></div></section>`;
   if (!car) return head() + `<section class="card"><div class="empty">${TE.state.err ? esc(TE.state.err) : 'Henter bilen …'}</div></section>`;
   const c = car.charge || {}; const sess = TE.session(); const cost = teslaCost(sess); const charging = c.state === 'Charging'; const plugged = c.state && c.state !== 'Disconnected';
   const fixed = parseFloat(String((settings.tesla || {}).price || '').replace(',', '.')) > 0;

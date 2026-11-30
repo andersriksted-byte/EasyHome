@@ -1,6 +1,6 @@
 // easyHome – login. Hver person logger ind med sin mail (samme konto som Madro).
 // Fælles skærme (fx iPad'en på væggen) forbindes med en kode/QR fra en, der er logget ind.
-import { esc, settings, saveLogin } from './util.js';
+import { esc, settings, saveLogin, LOCAL_ONLY } from './util.js';
 import * as F from './fbauth.js';
 
 const base = () => (settings.proxy.url || '').replace(/\/+$/, '');
@@ -88,7 +88,7 @@ function choosePassword() {
 // Logget ind hos Firebase: bliv en del af familien (invitation), opret den, eller log ind i easyHome
 async function afterSignIn() {
   let el = box('<h1>Logger ind …</h1><div class="small lmsg" role="status"></div>');
-  try { await F.session(); location.reload(); return; }
+  try { const j = await F.session(); await whoScreen(j); return; }
   catch (err) {
     if (err.code2 !== 'nofamily') { el = box(`<h1>Kunne ikke logge ind</h1><div class="small lmsg err" role="status">${esc(err.message)}</div><button class="btn line" id="lOut">Log ud</button>`); el.querySelector('#lOut').onclick = async () => { await F.signOut(); showLogin(); }; return; }
   }
@@ -96,14 +96,36 @@ async function afterSignIn() {
   if (inv) {
     el = box(`<h1>Velkommen</h1><p><b>${esc(inv.invitedByName || 'En fra familien')}</b> har inviteret dig til <b>${esc(inv.familyName || 'familien')}</b>.</p>
       <label class="f">Dit navn<input id="lName" value="${esc(inv.name || '')}"></label><button class="btn primary big" id="lJoin">Bliv en del af familien</button><div class="small lmsg" role="status"></div>`);
-    el.querySelector('#lJoin').onclick = async () => { const nm = el.querySelector('#lName').value.trim(); if (!nm) { say(el, 'Skriv dit navn.'); return; } say(el, 'Melder dig ind …', true); try { await F.joinFamily(inv, nm); await F.session(); location.reload(); } catch (e) { say(el, F.errText(e)); } };
+    el.querySelector('#lJoin').onclick = async () => { const nm = el.querySelector('#lName').value.trim(); if (!nm) { say(el, 'Skriv dit navn.'); return; } say(el, 'Melder dig ind …', true); try { await F.joinFamily(inv, nm); await whoScreen(await F.session()); } catch (e) { say(el, F.errText(e)); } };
     return;
   }
   el = box(`<h1>Opret jeres familie</h1><p class="small muted">${esc(F.state.user.email)}</p>
     <label class="f">Familiens navn<input id="lFam" placeholder="Fx Familien Riksted"></label><label class="f">Dit navn<input id="lName" placeholder="Fx Anders"></label>
     <button class="btn primary big" id="lCreate">Opret familie</button><div class="small lmsg" role="status"></div><button class="linkbtn" type="button" id="lOut">Log ud</button>`);
-  el.querySelector('#lCreate').onclick = async () => { const fn = el.querySelector('#lFam').value.trim(); const nm = el.querySelector('#lName').value.trim(); if (!fn || !nm) { say(el, 'Skriv både familiens og dit navn.'); return; } say(el, 'Opretter …', true); try { await F.createFamily(fn, nm); await F.session(); location.reload(); } catch (e) { say(el, F.errText(e)); } };
+  el.querySelector('#lCreate').onclick = async () => { const fn = el.querySelector('#lFam').value.trim(); const nm = el.querySelector('#lName').value.trim(); if (!fn || !nm) { say(el, 'Skriv både familiens og dit navn.'); return; } say(el, 'Opretter …', true); try { await F.createFamily(fn, nm); await whoScreen(await F.session()); } catch (e) { say(el, F.errText(e)); } };
   el.querySelector('#lOut').onclick = async () => { await F.signOut(); showLogin(); };
+}
+
+// Ny skærm efter login med mail: hvem er skærmen til – dig, hele familien, eller samme opsætning som en tidligere skærm? (ét valg, ingen koder)
+async function whoScreen(j) {
+  let isNew = true; try { isNew = !localStorage.getItem('easyhome.screenId'); } catch (e) { /* ignorer */ }
+  if (!isNew) { location.reload(); return; }
+  let saved = [];
+  try { const r = await fetch(base() + '/screens', { headers: { 'X-Dash-Key': settings.proxy.key } }); const d = await r.json(); saved = Object.entries((d && d.screens) || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => b.at - a.at).slice(0, 5); } catch (e) { /* ingen gemte skærme */ }
+  const myName = (j && j.name) || (F.state.user && F.state.user.email) || 'dig';
+  const when = (t) => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1} kl. ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const el = box(`<h1>Hvem bruger skærmen?</h1><div class="lwho">
+    <button class="btn primary big" data-w="me">Mig${j && j.name ? ' · ' + esc(j.name) : ''}</button>
+    <button class="btn line big" data-w="all">Fælles skærm · hele familien</button>
+    ${saved.length ? `<div class="small muted lwho-h">Samme opsætning som</div>${saved.map((x) => `<button class="btn line" data-w="s:${esc(x.id)}">${esc(x.name)} <small>· ${esc(when(x.at))}</small></button>`).join('')}` : ''}</div>`);
+  el.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => {
+    const w = b.dataset.w;
+    if (w === 'all') settings.me = '';
+    else if (w.startsWith('s:')) { const x = saved.find((y) => y.id === w.slice(2)); const keys = LOCAL_ONLY.filter((k) => !['proxy', 'personal', 'timers'].includes(k)); if (x && x.data) keys.forEach((k) => { if (x.data[k] !== undefined) settings[k] = x.data[k]; }); }
+    saveLogin(); // gemmer valget (og henter de fælles indstillinger ved genstart)
+    try { localStorage.removeItem('easyhome.screenAsk'); localStorage.setItem('easyhome.screenId', 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); } catch (e) { /* ignorer */ }
+    location.reload(); }; });
+  void myName;
 }
 
 // Ny fælles skærm via QR-kode eller kode: byttes til et login hos workeren
