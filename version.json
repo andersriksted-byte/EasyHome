@@ -1,5 +1,5 @@
 {
-  "version": "1.162.1",
+  "version": "1.163.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,15 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.163.0",
+      "date": "30. november 2026",
+      "title": "Km tilbage på batteriet",
+      "items": [
+        "Bilen viser nu, hvor mange km der er tilbage på batteriet ud fra forbruget de seneste 15, 150 og 300 km – ved siden af Teslas eget bud",
+        "Bilen tjekkes oftere, mens den kører, så tallene bliver mere præcise"
+      ]
+    },
     {
       "version": "1.162.1",
       "date": "30. november 2026",

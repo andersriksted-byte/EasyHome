@@ -3690,8 +3690,14 @@ function pageBilen() {
     const wh = kmPct && capKwh ? Math.round((capKwh * 10) / kmPct) : null;
     const sinceKm = dv.since && dv.last ? Math.round(dv.last.odo - dv.since.odo) : null; const sincePct = dv.since && dv.last ? Math.max(0, dv.since.level - dv.last.level) : null;
     const d14 = last(14).map((d) => ({ d, km: (dv.days[dayKey(d)] || {}).km || 0 })); const mk = Math.max(1, ...d14.map((x) => x.km));
-    use = `<section class="card tp-use"><div class="tp-h"><b>Kørsel og forbrug</b><small>seneste 30 dage</small></div>
-      <div class="tp-kpis">${kpi(full ? `≈ ${full} km` : '–', 'på en fuld opladning')}${kpi(c.limit && kmPct ? `≈ ${Math.round(kmPct * c.limit)} km` : '–', `ved ${c.limit || 80} % ladegrænse`)}${kpi(wh ? `${wh} Wh/km` : '–', 'forbrug')}${kpi(`${Math.round(km30).toLocaleString('da-DK')} km`, 'kørt')}</div>
+    // Rækkevidde nu, regnet ud fra forbruget på de seneste 15, 150 og 300 km (kun fald i batteri, mens bilen har kørt)
+    const rangeFrom = (target) => { const sm = dv.samples || []; let km = 0, pct = 0;
+      for (let k = sm.length - 1; k > 0 && km < target; k--) { const dk = sm[k].o - sm[k - 1].o; const dl = sm[k - 1].l - sm[k].l; if (dk > 0 && dk < 500) { km += dk; if (dl > 0) pct += dl; } }
+      return km >= target * 0.7 && pct >= 1 && c.level != null ? Math.round((km / pct) * c.level) : null; };
+    const rng = [15, 150, 300].map((t) => [t, rangeFrom(t)]);
+    const rngHtml = `<div class="tp-rng"><b>Km tilbage på batteriet</b><div class="tp-kpis">${rng.map(([t, v]) => kpi(v ? `≈ ${v} km` : '–', `ud fra seneste ${t} km`)).join('')}${c.range ? kpi(`${c.range} km`, 'Teslas eget bud') : ''}</div></div>`;
+    use = `<section class="card tp-use"><div class="tp-h"><b>Kørsel og forbrug</b><small>seneste 30 dage</small></div>${rngHtml}
+      <div class="tp-rng"><b>Forbrug</b></div><div class="tp-kpis">${kpi(full ? `≈ ${full} km` : '–', 'på en fuld opladning')}${kpi(c.limit && kmPct ? `≈ ${Math.round(kmPct * c.limit)} km` : '–', `ved ${c.limit || 80} % ladegrænse`)}${kpi(wh ? `${wh} Wh/km` : '–', 'forbrug')}${kpi(`${Math.round(km30).toLocaleString('da-DK')} km`, 'kørt')}</div>
       ${sinceKm !== null ? `<div class="tp-since"><b>Siden sidste opladning</b><span>${sinceKm.toLocaleString('da-DK')} km · ${Math.round(sincePct)} % brugt</span></div>` : ''}
       <div class="tp-days">${d14.map((x) => `<span title="${x.d.getDate()}/${x.d.getMonth() + 1}: ${Math.round(x.km)} km"><i style="height:${Math.round((x.km / mk) * 100)}%"></i><small>${cap(DAYS[x.d.getDay()]).slice(0, 1)}</small></span>`).join('')}</div>
       ${!full ? '<div class="tp-foot">Tallene kommer, efterhånden som bilen kører og lader.</div>' : ''}</section>`;

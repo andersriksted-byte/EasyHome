@@ -3846,3 +3846,6 @@ nav button.logo .lbl{}
 .tp-hd{display:flex;flex-direction:column}.tp-hd small{font-size:12px;color:var(--muted);font-weight:700}
 .tp-hb{height:8px;border-radius:99px;background:var(--track);overflow:hidden}.tp-hb i{display:block;height:100%;background:#22C55E;border-radius:99px}
 .tp-hc{min-width:72px;text-align:right}
+.tp-rng>b{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:-4px}
+.tp-rng .tp-kpis{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+.tp-use .tp-kpis{margin:10px 0 14px}

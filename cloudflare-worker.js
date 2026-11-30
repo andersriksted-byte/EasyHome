@@ -1580,13 +1580,16 @@ async function teslaTrack(env, v) {
 }
 // Kørsel: kilometertæller og batteri ved hver måling → km og brugte % pr. dag (Tesla giver ikke selv et forbrugstal)
 async function teslaDrive(env, car) {
-  const odo = car.lock && car.lock.odo; const lv = car.charge && car.charge.level; if (!odo || lv == null) return null;
+  const odo = car.lock && (car.lock.odoKm || car.lock.odo); const lv = car.charge && car.charge.level; if (!odo || lv == null) return null;
   const d = (await env.DASH_KV.get('tesla_drive', 'json')) || { last: null, days: {}, since: null };
   const day = new Date(Date.now() + 3600000).toISOString().slice(0, 10); // ca. dansk dato
   if (d.last) {
     const km = odo - d.last.odo; const used = d.last.level - lv;
     if (km > 0 && km < 2000) { const x = d.days[day] || { km: 0, pct: 0 }; x.km += km; if (used > 0) x.pct += used; d.days[day] = x; }
   }
+  // Enkelte målinger (til "rækkevidde ud fra de seneste 15/150/300 km"): gemmes, når km-tæller eller batteri har ændret sig
+  d.samples = d.samples || []; const ls = d.samples[d.samples.length - 1];
+  if (!ls || Math.abs(ls.o - odo) >= 0.1 || ls.l !== lv) { d.samples.push({ t: Date.now(), o: +odo.toFixed(1), l: lv }); if (d.samples.length > 600) d.samples = d.samples.slice(-600); }
   // Siden sidste opladning: nulstilles, når batteriet er steget
   if (!d.since || (d.last && lv > d.last.level + 1)) d.since = { at: Date.now(), odo, level: lv };
   d.last = { at: Date.now(), odo, level: lv };
@@ -1596,7 +1599,8 @@ async function teslaDrive(env, car) {
 async function teslaData(env, force) {
   const last = TESLA_MEM.data || await env.DASH_KV.get('tesla_last', 'json');
   const charging = last && last.car && last.car.charge && last.car.charge.state === 'Charging';
-  const ttl = charging ? 5 * 60000 : 30 * 60000;
+  const driving = last && last.car && last.car.loc && (last.car.loc.speed > 0 || /^[DR]$/.test(last.car.loc.shift || ''));
+  const ttl = charging || driving ? 5 * 60000 : 30 * 60000; // oftere, mens bilen lader eller kører
   if (last && !force && Date.now() - last.at < ttl) return last;
   if (last && force && Date.now() - last.at < 60000) return last; // også "Opdatér" højst én gang i minuttet
   const list = await teslaApi(env, '/api/1/vehicles');
@@ -1611,7 +1615,7 @@ async function teslaData(env, force) {
       const v = vd.response || {}; const cs = v.charge_state || {};
       carOut.charge = { level: cs.battery_level, range: cs.est_battery_range ? Math.round(cs.est_battery_range * 1.609) : null, state: cs.charging_state, kw: cs.charger_power, added: cs.charge_energy_added, toFull: cs.minutes_to_full_charge, limit: cs.charge_limit_soc, amps: cs.charge_current_request, ampsMax: cs.charge_current_request_max, port: cs.charge_port_door_open, cable: cs.conn_charge_cable, sched: cs.scheduled_charging_start_time ? cs.scheduled_charging_start_time * 1000 : null, at: Date.now() };
       const vs = v.vehicle_state || {}; const cl = v.climate_state || {}; const ds = v.drive_state || {};
-      carOut.lock = { locked: vs.locked, sentry: vs.sentry_mode, odo: vs.odometer ? Math.round(vs.odometer * 1.609) : null, open: !!(vs.df || vs.dr || vs.pf || vs.pr || vs.ft || vs.rt), windows: !!(vs.fd_window || vs.fp_window || vs.rd_window || vs.rp_window), users: vs.is_user_present };
+      carOut.lock = { locked: vs.locked, sentry: vs.sentry_mode, odo: vs.odometer ? Math.round(vs.odometer * 1.609) : null, odoKm: vs.odometer ? vs.odometer * 1.609344 : null, open: !!(vs.df || vs.dr || vs.pf || vs.pr || vs.ft || vs.rt), windows: !!(vs.fd_window || vs.fp_window || vs.rd_window || vs.rp_window), users: vs.is_user_present };
       carOut.climate = { inside: cl.inside_temp, outside: cl.outside_temp, on: cl.is_climate_on, set: cl.driver_temp_setting };
       if (ds.latitude || ds.longitude) carOut.loc = { lat: ds.latitude, lon: ds.longitude, heading: ds.heading, speed: ds.speed ? Math.round(ds.speed * 1.609) : 0, shift: ds.shift_state || '', at: Date.now() };
       carOut.sess = await teslaTrack(env, v);
