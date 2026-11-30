@@ -1,5 +1,5 @@
 {
-  "version": "1.166.1",
+  "version": "1.166.2",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,15 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.166.2",
+      "date": "30. november 2026",
+      "title": "Trafik: bilen på kortet",
+      "items": [
+        "Bilen står nu altid med 🚗 på trafikkortet",
+        "Vælger du bilen, mens den holder hjemme, zoomer kortet ind på den"
+      ]
+    },
     {
       "version": "1.166.1",
       "date": "30. november 2026",

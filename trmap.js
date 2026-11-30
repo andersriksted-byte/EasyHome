@@ -40,7 +40,7 @@ const flowLayer = () => workerTiles('flow', { opacity: 0.95, minZoom: 5, zIndex:
 const baseLayer = (dark) => workerTiles(dark ? 'night' : 'base', { zIndex: 1, attribution: '© TomTom · © OpenStreetMap · Vejdirektoratet' });
 
 // Tegner kortet i elementet (eller genbruger det, hvis det allerede står der)
-export async function sync(el, { home, dest, route, items, flow, dark, radius }) {
+export async function sync(el, { home, dest, route, items, flow, dark, radius, car }) {
   if (!el) return;
   try { await loadLeaflet(); } catch (e) { el.innerHTML = '<div class="empty">Kortet kunne ikke hentes.</div>'; return; }
   const L = window.L;
@@ -75,6 +75,8 @@ export async function sync(el, { home, dest, route, items, flow, dark, radius })
   });
   const hm = L.divIcon({ className: 'tr-pin home', html: '<span>🏠</span>', iconSize: [30, 30], iconAnchor: [15, 15] });
   L.marker([home.lat, home.lon], { icon: hm, zIndexOffset: 1000 }).addTo(M.layer);
+  // Bilen (Tesla): altid på kortet, når dens placering kendes
+  if (car && car.lat && !(dest && dest.icon === '🚗')) L.marker([car.lat, car.lon], { icon: L.divIcon({ className: 'tr-pin home', html: '<span>🚗</span>', iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 1100 }).addTo(M.layer);
   if (dest) L.marker([dest.lat, dest.lon], { icon: L.divIcon({ className: 'tr-pin home', html: `<span>${dest.icon || '📍'}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 1000 }).addTo(M.layer);
 
   // Udsnittet sættes kun, når mål eller radius skifter – ellers bliver kortet, hvor brugeren har flyttet det hen
