@@ -1,5 +1,5 @@
 {
-  "version": "1.142.10",
+  "version": "1.142.11",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.142.11",
+      "date": "30. november 2026",
+      "title": "Logoer kan ses i mørk tilstand",
+      "items": [
+        "Logoerne i menuen står nu på en lille lys plade, så fx Claus Sloths sorte logo kan ses på mørk baggrund"
+      ]
+    },
     {
       "version": "1.142.10",
       "date": "30. november 2026",
