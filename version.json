@@ -1,5 +1,5 @@
 {
-  "version": "1.135.1",
+  "version": "1.135.2",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.135.2",
+      "date": "30. november 2026",
+      "title": "Trafik finder det rigtige sted",
+      "items": [
+        "Adresser fra kalenderen slås nu op tæt på jeres hjem – så fx Pakhusgården bliver den i Odense og ikke den i Struer"
+      ]
+    },
     {
       "version": "1.135.1",
       "date": "30. november 2026",
