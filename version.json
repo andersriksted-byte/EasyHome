@@ -1,5 +1,5 @@
 {
-  "version": "1.139.0",
+  "version": "1.139.1",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.139.1",
+      "date": "30. november 2026",
+      "title": "Træk sedler i skraldespanden",
+      "items": [
+        "Hold fingeren på en seddel, til den løfter sig, og træk den over i skraldespanden – skraldespanden bliver rød, når du er over den",
+        "Et kort tryk åbner stadig sedlen, og tavlen kan scrolles som før"
+      ]
+    },
     {
       "version": "1.139.0",
       "date": "30. november 2026",

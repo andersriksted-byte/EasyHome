@@ -3357,7 +3357,7 @@ let wasPhone = isPhone();
 window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { const p = isPhone(); if (p !== wasPhone) { wasPhone = p; renderAll(); } else if (ui.page === 'forside') { $('#main')._rest = null; renderMain(); } }, 150); });
 // Opdater kun hvis brugeren ikke er i gang med at skrive eller trække
 function softRender() {
-  if (ui.page === 'indstillinger' || drag) return;
+  if (ui.page === 'indstillinger' || drag || ui.noteDrag) return;
   const ae = document.activeElement; if (ae && ae.closest && ae.closest('#main') && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; // man skriver
 
   renderMain();
@@ -3542,6 +3542,37 @@ const auWhen = (d) => { if (!d) return ''; const k = Math.round((startOfDay(new 
 // Skraldespand til læste Aula-opslag: { [person]: { bin: [id], gone: [id] } }
 const auBin = () => { const all = settings.auBin || {}; const x = all[settings.me || ''] || {}; return { bin: x.bin || [], gone: x.gone || [] }; };
 const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [settings.me || '']: { bin: B.bin.slice(-300), gone: B.gone.slice(-500) } }; save(); };
+/* Træk en seddel fra opslagstavlen over i skraldespanden.
+   Mus: træk med det samme. Finger: hold et øjeblik (sedlen løfter sig), og træk så – ellers scroller tavlen som normalt. */
+(() => {
+  let st = null; let skipClick = false;
+  const binAt = (x, y) => { const b = document.querySelector('.au-bin'); if (!b) return null; const r = b.getBoundingClientRect(); const pad = 40; return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad ? b : null; };
+  const lift = () => { if (!st || st.on) return; st.on = true; ui.noteDrag = true; st.w.classList.add('lift'); try { navigator.vibrate && navigator.vibrate(10); } catch (e) { /* ignorer */ } };
+  const end = (drop) => { if (!st) return; const { w, id, on } = st; clearTimeout(st.t); const b = document.querySelector('.au-bin'); if (b) b.classList.remove('hot');
+    if (on) { skipClick = true; setTimeout(() => { skipClick = false; }, 350); }
+    if (on && drop) { w.style.transition = 'transform .22s ease-in, opacity .22s'; const r = drop.getBoundingClientRect(); const wr = w.getBoundingClientRect();
+      w.style.transform = `translate(${r.left + r.width / 2 - (wr.left - st.dx + wr.width / 2)}px,${r.top + r.height / 2 - (wr.top - st.dy + wr.height / 2)}px) scale(.1)`; w.style.opacity = '0';
+      setTimeout(() => { ui.noteDrag = false; act.auBinPut({ dataset: { id } }); }, 220); }
+    else { w.style.transition = 'transform .2s'; w.style.transform = ''; w.classList.remove('lift'); setTimeout(() => { w.style.transition = ''; }, 220); ui.noteDrag = false; }
+    st = null; };
+  document.addEventListener('pointerdown', (e) => {
+    const w = e.target.closest && e.target.closest('.au-nw'); if (!w || e.target.closest('.au-read') || e.button > 0) return;
+    const n = w.querySelector('.au-note'); const id = n && n.dataset.id; if (!id) return;
+    st = { w, id, x: e.clientX, y: e.clientY, dx: 0, dy: 0, on: false, touch: e.pointerType !== 'mouse', pid: e.pointerId };
+    if (st.touch) st.t = setTimeout(lift, 280);
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!st || e.pointerId !== st.pid) return; const dx = e.clientX - st.x; const dy = e.clientY - st.y;
+    if (!st.on) { if (Math.hypot(dx, dy) < 8) return; if (st.touch) { clearTimeout(st.t); st = null; return; } lift(); } // finger, der bevæger sig før løft = scroll
+    st.dx = dx; st.dy = dy; st.w.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 40}deg) scale(1.04)`;
+    const b = document.querySelector('.au-bin'); if (b) b.classList.toggle('hot', !!binAt(e.clientX, e.clientY));
+  });
+  document.addEventListener('touchmove', (e) => { if (st && st.on) e.preventDefault(); }, { passive: false }); // mens man trækker, må siden ikke scrolle
+  document.addEventListener('pointerup', (e) => { if (!st || e.pointerId !== st.pid) return; end(st.on ? binAt(e.clientX, e.clientY) : null); });
+  document.addEventListener('pointercancel', () => { if (st && !st.on) { clearTimeout(st.t); st = null; } else end(null); });
+  document.addEventListener('click', (e) => { if (skipClick && e.target.closest && e.target.closest('.au-nw')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('contextmenu', (e) => { if (st && st.touch && e.target.closest && e.target.closest('.au-nw')) e.preventDefault(); });
+})();
 /* ---------- Aula: fravær – meldes til skolen i MinUddannelse (samme sted som Aulas egen "Meld fravær") ---------- */
 const ABS_WHY = [[1, '🤒', 'Sygdom', 'inkl. lægebesøg'], [3, '🏖️', 'Ekstraordinær frihed', 'godkendes af skolen']];
 const ABS_CAT = { 1: '🤒', 2: '⚠️', 3: '🏖️', 6: '📝' };
