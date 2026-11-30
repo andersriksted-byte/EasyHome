@@ -1,5 +1,5 @@
 {
-  "version": "1.141.1",
+  "version": "1.142.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,16 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.142.0",
+      "date": "30. november 2026",
+      "title": "Skraldespand til Aula-beskeder",
+      "items": [
+        "\"🗑 Slet\" lægger beskeden i skraldespanden – den forsvinder fra listen, Beskeder og klokken",
+        "Åbn skraldespanden øverst i beskedlisten: gendan beskeder, eller tøm den, så de slettes helt i Aula",
+        "Rettet: sletning af Aula-beskeder virkede ikke"
+      ]
+    },
     {
       "version": "1.141.1",
       "date": "30. november 2026",

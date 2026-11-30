@@ -3524,3 +3524,11 @@ body:has(.au-ghost) .au-nw:not(.ghosted) .au-note:active{transform:none}
 .au-nw.free{position:absolute;width:260px;left:calc(18px + var(--x,0) * (100% - 36px - 260px))}
 /* Nye opslag (ikke placeret endnu) ligger øverst, så de ses */
 .au-nw:not(.free){position:relative;z-index:500}
+/* Skraldespand til Aula-beskeder */
+.au-mbinbtn{flex:none;align-self:flex-end;border:0;background:var(--bg);color:var(--muted);font:inherit;font-weight:800;font-size:13px;border-radius:99px;padding:6px 12px;margin-bottom:8px;cursor:pointer}
+.au-mbinbtn.full{color:var(--text)}
+.au-mbinbtn em{font-style:normal;background:#E5484D;color:#fff;border-radius:99px;padding:0 7px;margin-left:4px;font-size:12px}
+.au-mbin{flex:1;min-height:0;display:flex;flex-direction:column}
+.au-mbin .au-binh .btn:first-of-type{margin-left:auto}
+.au-mbr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.au-mbr>div{flex:1;min-width:0;display:flex;flex-direction:column}.au-mbr b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.au-mbr small{font-size:12px;color:var(--muted)}

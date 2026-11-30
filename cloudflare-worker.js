@@ -873,7 +873,9 @@ async function aula(req, env, ctx, path) {
     try {
       if (!AULA_MEM.ready) await aulaInit(env);
       const b = await req.json().catch(() => ({}));
-      await aulaCall(env, 'messaging.deleteThreads', { body: { threadIds: [+b.id], subscriptionIds: [] } });
+      // Aula sletter ud fra abonnementet (subscriptionId) – tråd-id sendes med som Aulas egen side gør
+      const ids = (b.items || [{ id: b.id, sub: b.sub }]).filter((x) => x && x.id).slice(0, 50);
+      await aulaCall(env, 'messaging.deleteThreads', { body: { threadIds: ids.map((x) => +x.id), subscriptionIds: ids.map((x) => +(x.sub || x.id)) } });
       ctx.waitUntil(caches.default.delete(new Request('https://cache.local/aula-data')));
       return json(env, { ok: true });
     } catch (e) { return json(env, { error: e.message }, 502); }

@@ -63,7 +63,9 @@ export async function setRead(t, read) { const was = t.read; t.read = read; try 
 export async function sendAbsence(recipients, subject, text) { await call('absence', { recipients, subject, text }); state.at = 0; }
 
 // Slet en tråd i Aula
-export async function deleteThread(t) { await call('delete', { id: t.id }); state.threads = state.threads.filter((x) => x.id !== t.id); delete threads[t.id]; }
+export async function deleteThread(t) { await deleteThreads([t]); }
+// Slet flere tråde i Aula på én gang (når skraldespanden i easyHome tømmes)
+export async function deleteThreads(list) { if (!list.length) return; await call('delete', { items: list.map((t) => ({ id: t.id, sub: t.sub || t.id })) }); const ids = list.map((t) => t.id); state.threads = state.threads.filter((x) => !ids.includes(x.id)); ids.forEach((id) => { delete threads[id]; }); }
 
 // Skolens fravær i MinUddannelse (samme sted som Aulas "Meld fravær"): børn, registreret fravær, indmeld og slet
 export const mu = { kids: [], groups: [], at: 0, err: '', busy: false };
