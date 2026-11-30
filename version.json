@@ -1,5 +1,5 @@
 {
-  "version": "1.147.0",
+  "version": "1.147.1",
   "files": [
     "index.html",
     "app.js",
@@ -38,6 +38,15 @@
     "house.js"
   ],
   "notes": [
+    {
+      "version": "1.147.1",
+      "date": "30. november 2026",
+      "title": "Aula-logoet er tilbage",
+      "items": [
+        "Aula viser igen sit eget logo i menuen",
+        "Husets kalender: ugentlige sæsonopgaver (fx græsslåning) venter til næste sæson i stedet for at stå som forsinkede om vinteren"
+      ]
+    },
     {
       "version": "1.147.0",
       "date": "30. november 2026",
