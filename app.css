@@ -3784,3 +3784,12 @@ nav button.logo .lbl{}
 .w .te-w.tiny .te-wb span{display:none}
 .w .te-w.tiny .te-wb i{font-size:clamp(24px,min(10cqh,11cqw),36px)}
 .w .te-w{gap:clamp(4px,2.2cqh,12px)}
+/* Bilen-kortet fylder hele kortet: større tal, og knapperne tager resten af højden */
+.w .te-w{justify-content:flex-start}
+.w .te-w .te-pct b{font-size:clamp(48px,min(34cqh,40cqw),190px);line-height:.9}
+.w .te-w .te-pct small{font-size:clamp(20px,min(11cqh,12cqw),60px)}
+.w .te-w .te-km{font-size:clamp(15px,min(6cqh,6cqw),26px)}
+.w .te-w .te-st{font-size:clamp(14px,min(5cqh,5cqw),22px)}
+.w .te-w .te-wbs{flex:1 1 auto;max-height:none;min-height:clamp(46px,22cqh,140px)}
+.w .te-w .te-wb{font-size:clamp(16px,min(7cqh,7cqw),30px)}
+.w .te-w .te-wb i{font-size:clamp(22px,min(10cqh,10cqw),44px)}

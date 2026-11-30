@@ -1,5 +1,5 @@
 {
-  "version": "1.160.2",
+  "version": "1.160.3",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,14 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.160.3",
+      "date": "30. november 2026",
+      "title": "Bilen-kortet fylder ud",
+      "items": [
+        "Bilen-kortet bruger nu hele pladsen: endnu større procenttal, og knapperne fylder resten af kortet"
+      ]
+    },
     {
       "version": "1.160.2",
       "date": "30. november 2026",
