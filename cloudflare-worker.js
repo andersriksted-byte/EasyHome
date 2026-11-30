@@ -1520,7 +1520,7 @@ async function cloudQueue(req, env, id, op) {
 const TESLA_AUTH = 'https://auth.tesla.com/oauth2/v3/authorize';
 const TESLA_TOKEN = 'https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token';
 const TESLA_API = 'https://fleet-api.prd.eu.vn.cloud.tesla.com';
-const TESLA_SCOPES = 'openid offline_access user_data vehicle_device_data vehicle_charging_cmds';
+const TESLA_SCOPES = 'openid offline_access vehicle_device_data vehicle_charging_cmds';
 let TESLA_MEM = { tok: null, data: null, at: 0, err: '' };
 const teslaHost = (req) => new URL(req.url).host;
 async function teslaKey(env) {
@@ -1557,7 +1557,7 @@ async function teslaApi(env, path, opt = {}) {
 }
 async function teslaRegister(env, req, app) {
   await teslaKey(env);
-  const t = await teslaForm({ grant_type: 'client_credentials', client_id: app.id, client_secret: app.secret, audience: TESLA_API, scope: TESLA_SCOPES.replace('offline_access ', '').replace('user_data ', '') });
+  const t = await teslaForm({ grant_type: 'client_credentials', client_id: app.id, client_secret: app.secret, audience: TESLA_API, scope: TESLA_SCOPES.replace('offline_access ', '') });
   const r = await fetch(TESLA_API + '/api/1/partner_accounts', { method: 'POST', headers: { Authorization: 'Bearer ' + t.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify({ domain: teslaHost(req) }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error((j && (j.error_description || j.error)) || ('Registrering fejlede (' + r.status + ')'));
