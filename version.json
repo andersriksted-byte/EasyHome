@@ -1,5 +1,5 @@
 {
-  "version": "1.148.0",
+  "version": "1.149.0",
   "files": [
     "index.html",
     "app.js",
@@ -38,6 +38,15 @@
     "house.js"
   ],
   "notes": [
+    {
+      "version": "1.149.0",
+      "date": "30. november 2026",
+      "title": "To do: måneder kan foldes sammen",
+      "items": [
+        "Tryk på en måned i To do-listen for at folde den sammen eller ud – kun forsinkede og denne måned er åbne fra start",
+        "Teksten på husets opgaver rettes nu under Indstillinger → To do"
+      ]
+    },
     {
       "version": "1.148.0",
       "date": "30. november 2026",

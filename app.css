@@ -3656,6 +3656,12 @@ nav button.logo .lbl{}
 .td-all .tdadd{margin:8px 0 4px}
 .td-list{display:flex;flex-direction:column;gap:14px;margin-top:10px}
 .td-month{display:flex;flex-direction:column;gap:4px}
+.td-month>summary{cursor:pointer;list-style:none;user-select:none;-webkit-user-select:none}
+.td-month>summary::-webkit-details-marker{display:none}
+.td-month>summary::before{content:'▸';font-size:11px;transition:transform .15s}
+.td-month[open]>summary::before{transform:rotate(90deg)}
+.td-month:not([open])>summary{border-bottom-color:transparent}
+.hk-name{font:inherit;font-size:14px;font-weight:800;padding:5px 8px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text);width:100%;min-width:0}
 .td-mh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 2px 4px;border-bottom:1px solid var(--line)}
 .td-mh span{font-weight:800;letter-spacing:0;background:var(--bg);border-radius:99px;padding:1px 8px}
 .td-month.late .td-mh{color:#E5484D}

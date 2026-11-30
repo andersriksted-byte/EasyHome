@@ -873,6 +873,8 @@ function wTodo(size, h = 1, wd = 1, x = {}) {
   if (wd >= 2 && ch.length && (its.length || hz.length)) return head + `<div class="tdcols${h === 1 ? ' tdlow' : ''}"><div class="tdlist" data-trimcard><div class="tdsub">I dag</div>${chHtml}</div><div class="tdlist" data-trimcard><div class="tdsub">Gøremål</div>${itHtml}</div></div>`;
   return head + `<div class="tdlist${h === 1 ? ' tdlow' : ''}" data-trimcard>${ch.length ? `<div class="tdsub">I dag</div>${chHtml}` : ''}${its.length ? `<div class="tdsub">Gøremål</div>` : ''}${itHtml}</div>`;
 }
+// Måneder i To do-listen kan klappes sammen: forsinkede, uden dato og denne måned er åbne fra start
+const tdMonthOpen = (k, m0) => { const o = (ui.tdMonths || {})[k]; return o !== undefined ? o : k <= m0; };
 function pageTodo() {
   const who = ui.tdWho === undefined ? settings.me || '' : ui.tdWho;
   const today = startOfDay(new Date());
@@ -894,14 +896,14 @@ function pageTodo() {
   const row = (r) => { const ed = ui.tdEdit === r.key;
     const chk = r.act ? tdCheck(false, r.kind === 'item' ? `data-act="todoItem" data-id="${esc(r.id)}"` : `data-act="houseDone" data-id="${esc(r.id)}"`, 'Udført: ' + r.title) : '<span class="tdchk ghost" aria-hidden="true"></span>';
     const tag = r.kind === 'house' ? `<span class="td-tag house">Huset · ${esc(r.freq.toLowerCase())}</span>` : '<span class="td-tag">Gøremål</span>';
-    const editor = !ed ? '' : `<div class="td-ed"><input type="text" value="${esc(r.title)}" data-tdf="title" data-kind="${r.kind}" data-id="${esc(r.id)}" aria-label="Tekst">
+    const editor = !ed ? '' : `<div class="td-ed">${r.kind === 'item' ? `<input type="text" value="${esc(r.title)}" data-tdf="title" data-kind="item" data-id="${esc(r.id)}" aria-label="Tekst">` : ''}
       <input type="date" value="${r.due && !r.planned ? TD.iso(r.due) : ''}" data-tdf="${r.kind === 'item' ? 'due' : 'nextAt'}" data-kind="${r.kind}" data-id="${esc(r.id)}" aria-label="Hvornår">
       <select data-tdf="who" data-kind="${r.kind}" data-id="${esc(r.id)}" aria-label="Hvem"><option value="">Alle</option>${members().map((m) => `<option value="${esc(m.id)}"${r.who === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select>
       ${r.kind === 'item' ? `<button class="btn line" data-act="todoRm" data-id="${esc(r.id)}">Slet</button>` : `<button class="btn line" data-act="houseOn" data-id="${esc(r.id)}">Fjern fra huset</button>`}<button class="btn primary" data-act="tdEdit" data-k="">Færdig</button></div>`;
     return `<div class="td-r${r.late ? ' late' : ''}${r.planned ? ' planned' : ''}${ed ? ' editing' : ''}">${chk}<span class="tdico">${esc(r.icon)}</span>
       <button class="td-main" data-act="tdEdit" data-k="${esc(r.planned ? r.key.replace(/:\d+$/, ':0') : r.key)}"><b>${esc(r.title)}</b><small>${esc(when(r))}${tag}</small></button>${tdAv(r.who)}${editor}</div>`; };
   const order = [...groups.keys()].sort((a, b) => a - b);
-  const list = order.length ? order.map((k) => { const g = groups.get(k); g.rows.sort((a, b) => (a.due ? +a.due : 0) - (b.due ? +b.due : 0)); return `<div class="td-month${k === -2 ? ' late' : ''}"><div class="td-mh">${esc(g.label)}<span>${g.rows.length}</span></div>${g.rows.map(row).join('')}</div>`; }).join('') : '<div class="empty">Ingen opgaver.</div>';
+  const list = order.length ? order.map((k) => { const g = groups.get(k); g.rows.sort((a, b) => (a.due ? +a.due : 0) - (b.due ? +b.due : 0)); const open = tdMonthOpen(k, m0) || g.rows.some((r) => r.key === ui.tdEdit); return `<details class="td-month${k === -2 ? ' late' : ''}"${open ? ' open' : ''}><summary class="td-mh" data-act="tdMonth" data-k="${k}">${esc(g.label)}<span>${g.rows.length}</span></summary>${open ? g.rows.map(row).join('') : ''}</details>`; }).join('') : '<div class="empty">Ingen opgaver.</div>';
   const dn = TD.doneItems(who);
   const undo = ui.houseUndo ? `<button class="linkbtn" data-act="houseUndo" data-id="${esc(ui.houseUndo)}">Fortryd</button>` : '';
   const main = `<section class="card td-all"><div class="sechead2"><b>Opgaver</b>${undo}</div>${add}<div class="td-list">${list}</div>
@@ -920,8 +922,8 @@ function pageTodo() {
 // Husets kalender: vedligehold, der skal gøres nu (forsinkede bliver hængende) – og hvad der kommer
 const hsWhen = (x) => { const d = x.s.end; if (x.s.late) return `⚠️ ${x.s.daysLate < 7 ? x.s.daysLate + ' dage' : Math.round(x.s.daysLate / 7) + ' uger'} over tid`; return `Senest ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
 function houseRow(x) {
-  return `<div class="tdrow house${x.s.late ? ' late carried' : ''}">${tdCheck(false, `data-act="houseDone" data-id="${esc(x.t.id)}"`, 'Udført: ' + x.t.title)}<span class="tdico">${esc(x.t.icon)}</span>
-    <span class="tdtx"><b>${esc(x.t.title)}</b><small>${esc(hsWhen(x))} · ${esc(HS2.freqLabel(x.t.every).toLowerCase())}</small></span>${tdAv(x.t.who)}</div>`;
+  return `<div class="tdrow house${x.s.late ? ' late carried' : ''}">${tdCheck(false, `data-act="houseDone" data-id="${esc(x.t.id)}"`, 'Udført: ' + HS2.nameOf(x.t))}<span class="tdico">${esc(x.t.icon)}</span>
+    <span class="tdtx"><b>${esc(HS2.nameOf(x.t))}</b><small>${esc(hsWhen(x))} · ${esc(HS2.freqLabel(x.t.every).toLowerCase())}</small></span>${tdAv(x.t.who)}</div>`;
 }
 function houseCard(who) {
   const ch = HS2.chosen(); if (!ch.length) return `<section class="card"><b>🏡 Huset</b><div class="empty">Vælg opgaver under Indstillinger → To do.</div></section>`;
@@ -937,7 +939,7 @@ function houseSettings() {
   const row = (t) => { const c = H[t.id] || {}; const on = !!c.on; const ev = c.every || t.every;
     const months = t.win ? ' · ' + t.win.map((m) => MONTHS[m - 1].slice(0, 3)).join(', ') : '';
     return `<div class="hk-set${on ? ' on' : ''}"><button class="tdchk${on ? ' on' : ''}" data-act="houseOn" data-id="${t.id}" aria-pressed="${on}" aria-label="${on ? 'Fravælg' : 'Vælg'} ${esc(t.title)}">${on ? '✓' : ''}</button>
-      <span class="hk-st"><b>${esc(t.icon)} ${esc(t.title)}</b><small>Anbefalet: ${esc(HS2.freqLabel(t.every).toLowerCase())}${esc(months)}</small></span>
+      <span class="hk-st">${on ? `<input type="text" class="hk-name" value="${esc(c.title || t.title)}" placeholder="${esc(t.title)}" data-house="${t.id}" data-k="title" aria-label="Tekst">` : `<b>${esc(t.icon)} ${esc(t.title)}</b>`}<small>Anbefalet: ${esc(HS2.freqLabel(t.every).toLowerCase())}${esc(months)}</small></span>
       ${on ? `<select data-house="${t.id}" data-k="every" aria-label="Hvor ofte">${HS2.FREQ.map(([v, l]) => `<option value="${v}"${ev === v ? ' selected' : ''}>${l}${v === t.every ? ' ★' : ''}</option>`).join('')}</select>
       <select data-house="${t.id}" data-k="who" aria-label="Ansvarlig"><option value="">Alle</option>${ms.map((m) => `<option value="${esc(m.id)}"${c.who === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}</div>`; };
   return `<section class="card wide"><div class="sechead2"><b>🏡 Husets kalender</b><span class="small muted">${HS2.chosen().length} valgt</span></div>${tabs}<div class="hk-list">${HS2.CATALOG.filter((t) => t.cat === f).map(row).join('')}</div></section>`;
@@ -4350,6 +4352,7 @@ const act = {
   todoWho: (b) => { ui.tdWho = b.dataset.id; ui.tdNewWho = undefined; renderMain(); },
   tdEdit: (b) => { ui.tdEdit = ui.tdEdit === b.dataset.k || !b.dataset.k ? null : b.dataset.k; renderMain(false); },
   tdTurnus: () => { ui.tdTurnus = !ui.tdTurnus; },
+  tdMonth: (b, e) => { if (e) e.preventDefault(); const k = +b.dataset.k; const m0 = new Date().getFullYear() * 12 + new Date().getMonth(); ui.tdMonths = { ...(ui.tdMonths || {}), [k]: !tdMonthOpen(k, m0) }; renderMain(false); },
   houseDone: (b) => { HS2.done(b.dataset.id); ui.houseUndo = b.dataset.id; clearTimeout(ui.houseUndoT); ui.houseUndoT = setTimeout(() => { ui.houseUndo = null; if (ui.page === 'todo') renderMain(false); }, 8000); toast('Klaret ✓'); renderMain(false); },
   houseUndo: (b) => { HS2.undo(b.dataset.id); ui.houseUndo = null; renderMain(false); },
   houseOn: (b) => { const c = (settings.house || {})[b.dataset.id] || {}; HS2.set(b.dataset.id, { on: !c.on }); renderMain(false); },
@@ -4474,7 +4477,7 @@ document.addEventListener('change', (e) => {
   else if (t.dataset.aumap !== undefined) { const a = settings.aula || {}; settings.aula = { ...a, map: { ...(a.map || {}), [t.dataset.aumap]: t.value } }; save(); mergeAula(); renderMain(false); }
   else if (t.dataset.tdf !== undefined) { const k = t.dataset.tdf; const v = k === 'title' ? t.value.trim() : t.value; if (k === 'title' && !v) return;
     if (t.dataset.kind === 'item') TD.setItem(t.dataset.id, k, v); else HS2.set(t.dataset.id, { [k]: v }); softRender(); }
-  else if (t.dataset.house !== undefined) { HS2.set(t.dataset.house, { [t.dataset.k]: t.value }); renderMain(false); }
+  else if (t.dataset.house !== undefined) { const v = t.dataset.k === 'title' ? t.value.trim() : t.value; HS2.set(t.dataset.house, { [t.dataset.k]: v }); renderMain(false); }
   else if (t.dataset.dbmap !== undefined) { const ds = settings.dbu || {}; settings.dbu = { ...ds, map: { ...(ds.map || {}), [t.dataset.dbmap]: t.value } }; save(); mergeDbu(); renderMain(false); }
   else if (t.dataset.hsmap !== undefined) { const hs = settings.holdsport || {}; settings.holdsport = { ...hs, map: { ...(hs.map || {}), [t.dataset.hsmap]: t.value } }; save(); mergeHS(); renderMain(false); }
   else if (t.dataset.favname !== undefined) { settings.sonos.favName = { ...(settings.sonos.favName || {}), [t.dataset.favname]: t.checked }; save(); renderMain(); }
