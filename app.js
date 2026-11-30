@@ -3599,7 +3599,7 @@ function pageBilen() {
   const dist = loc && hm ? (() => { const R = 6371, r = Math.PI / 180, a = Math.sin((loc.lat - hm.lat) * r / 2) ** 2 + Math.cos(hm.lat * r) * Math.cos(loc.lat * r) * Math.sin((loc.lon - hm.lon) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(a)); })() : null;
   const where = !loc ? 'Placering ukendt' : loc.speed ? `Kører ${loc.speed} km/t` : dist !== null && dist < 0.15 ? 'Hjemme' : dist !== null ? `${dist < 10 ? dist.toLocaleString('da-DK', { maximumFractionDigits: 1 }) : Math.round(dist)} km fra hjemme` : '';
   const busy = TE.state.cmdBusy ? ' disabled' : '';
-  const ctl = `<section class="card te-car"><div class="sechead2"><b>${esc(where)}</b>${loc ? `<a class="linkbtn" href="https://maps.apple.com/?q=${loc.lat},${loc.lon}" target="_blank" rel="noopener">Åbn kort ›</a>` : ''}</div>
+  const ctl = `<section class="card te-car"><div class="sechead2"><b>${esc(where)}</b>${loc ? `<a class="linkbtn ext" href="https://maps.apple.com/?ll=${loc.lat},${loc.lon}&q=${encodeURIComponent(car.name || 'Bilen')}" target="_blank" rel="noopener">Åbn kort ›</a>` : ''}</div>
     ${loc && hm ? '<div class="te-map" id="teMap"></div>' : ''}
     <div class="te-btns">
       ${lk.locked === false ? (ui.teConfirm === 'lock' ? '' : `<button class="te-b warn" data-act="teCmd" data-v="lock"${busy}><i>🔓</i><b>Ulåst</b><small>Tryk for at låse</small></button>`) : ui.teConfirm === 'unlock' ? `<button class="te-b danger" data-act="teCmd" data-v="unlock"${busy}><i>🔓</i><b>Lås op?</b><small>Tryk igen</small></button>` : `<button class="te-b" data-act="teAsk" data-v="unlock"${busy}><i>🔒</i><b>Låst</b><small>Lås op</small></button>`}
@@ -4589,7 +4589,7 @@ document.addEventListener('click', (e) => {
   const link = e.target.closest('[data-noread]') ? null : e.target.closest('a[data-read]');
   if (link) { e.preventDefault(); R.openReader(link.href, link.dataset.read); return; }
   // Øvrige links ud af appen åbnes i den interne browser (DR TV-kanaler åbnes stadig i DR TV)
-  const ext = e.target.closest('a[target="_blank"]:not(.tvtile)');
+  const ext = e.target.closest('a[target="_blank"]:not(.tvtile):not(.ext)');
   if (ext && /^https?:/.test(ext.href)) { e.preventDefault(); R.openBrowser(ext.href); return; }
   const b = e.target.closest('[data-act]');
   if (b && act[b.dataset.act]) {

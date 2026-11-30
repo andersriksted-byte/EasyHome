@@ -1,5 +1,5 @@
 {
-  "version": "1.159.1",
+  "version": "1.159.2",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,14 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.159.2",
+      "date": "30. november 2026",
+      "title": "Bilen: Åbn kort",
+      "items": [
+        "\"Åbn kort\" åbner nu bilens placering i Kort-appen i stedet for at fejle"
+      ]
+    },
     {
       "version": "1.159.1",
       "date": "30. november 2026",
