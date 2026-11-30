@@ -72,7 +72,21 @@ function periodEnd(due, task, every) {
   const n = +every.slice(1); return new Date(due.getFullYear(), due.getMonth(), due.getDate() + (n <= 1 ? 14 : 30));
 }
 const all = () => settings.house || {};
-export const chosen = () => CATALOG.filter((t) => (all()[t.id] || {}).on).map((t) => ({ ...t, ...all()[t.id], every: (all()[t.id] || {}).every || t.every }));
+// Egne opgaver (oprettet under Indstillinger) ligger i settings.houseCustom og behandles som bruttolistens
+export const custom = () => settings.houseCustom || [];
+export const catalog = () => [...CATALOG, ...custom()];
+const CAT_ICON = { inde: '🏠', ude: '🧱', have: '🌳', teknik: '🔧' };
+export function addCustom(title, cat, every) {
+  const id = 'c' + Date.now().toString(36);
+  settings.houseCustom = [...custom(), { id, cat, icon: CAT_ICON[cat] || '📌', title, every, own: true }];
+  set(id, { on: true });
+  return id;
+}
+export function removeCustom(id) {
+  settings.houseCustom = custom().filter((t) => t.id !== id);
+  const h = { ...all() }; delete h[id]; settings.house = h; save();
+}
+export const chosen = () => catalog().filter((t) => (all()[t.id] || {}).on).map((t) => ({ ...t, ...all()[t.id], every: (all()[t.id] || {}).every || t.every }));
 export function state(t) {
   const today = day0(new Date());
   let due = intoWindow(t.last ? add(fromIso(t.last), t.every) : today, t.win);
@@ -97,4 +111,4 @@ export function occurrences(t, months = 12) {
   for (let i = 0; i < 12; i++) { d = intoWindow(add(d, t.every), t.win); if (d > lim) break; out.push({ due: d, first: false }); }
   return out;
 }
-export const nameOf = (t) => t.title || (CATALOG.find((x) => x.id === t.id) || {}).title || '';
+export const nameOf = (t) => t.title || (catalog().find((x) => x.id === t.id) || {}).title || '';

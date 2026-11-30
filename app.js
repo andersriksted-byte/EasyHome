@@ -935,14 +935,15 @@ function houseCard(who) {
 // Indstillinger: bruttolisten – vælg opgaver, frekvens (anbefalet er markeret) og ansvarlig
 function houseSettings() {
   const H = settings.house || {}; const ms = members(); const f = ui.houseCat || 'inde';
-  const tabs = `<div class="choices">${Object.entries(HS2.CATS).map(([k, [ic, l]]) => { const n = HS2.CATALOG.filter((t) => t.cat === k && (H[t.id] || {}).on).length; return `<button class="pill" data-act="houseCat" data-v="${k}" aria-pressed="${f === k}">${ic} ${esc(l)}${n ? ` · ${n}` : ''}</button>`; }).join('')}</div>`;
+  const tabs = `<div class="choices">${Object.entries(HS2.CATS).map(([k, [ic, l]]) => { const n = HS2.catalog().filter((t) => t.cat === k && (H[t.id] || {}).on).length; return `<button class="pill" data-act="houseCat" data-v="${k}" aria-pressed="${f === k}">${ic} ${esc(l)}${n ? ` · ${n}` : ''}</button>`; }).join('')}</div>`;
   const row = (t) => { const c = H[t.id] || {}; const on = !!c.on; const ev = c.every || t.every;
     const months = t.win ? ' · ' + t.win.map((m) => MONTHS[m - 1].slice(0, 3)).join(', ') : '';
     return `<div class="hk-set${on ? ' on' : ''}"><button class="tdchk${on ? ' on' : ''}" data-act="houseOn" data-id="${t.id}" aria-pressed="${on}" aria-label="${on ? 'Fravælg' : 'Vælg'} ${esc(t.title)}">${on ? '✓' : ''}</button>
-      <span class="hk-st">${on ? `<input type="text" class="hk-name" value="${esc(c.title || t.title)}" placeholder="${esc(t.title)}" data-house="${t.id}" data-k="title" aria-label="Tekst">` : `<b>${esc(t.icon)} ${esc(t.title)}</b>`}<small>Anbefalet: ${esc(HS2.freqLabel(t.every).toLowerCase())}${esc(months)}</small></span>
+      <span class="hk-st">${on ? `<input type="text" class="hk-name" value="${esc(c.title || t.title)}" placeholder="${esc(t.title)}" data-house="${t.id}" data-k="title" aria-label="Tekst">` : `<b>${esc(t.icon)} ${esc(t.title)}</b>`}<small>${t.own ? 'Egen opgave' : `Anbefalet: ${esc(HS2.freqLabel(t.every).toLowerCase())}${esc(months)}`}</small></span>
       ${on ? `<select data-house="${t.id}" data-k="every" aria-label="Hvor ofte">${HS2.FREQ.map(([v, l]) => `<option value="${v}"${ev === v ? ' selected' : ''}>${l}${v === t.every ? ' ★' : ''}</option>`).join('')}</select>
-      <select data-house="${t.id}" data-k="who" aria-label="Ansvarlig"><option value="">Alle</option>${ms.map((m) => `<option value="${esc(m.id)}"${c.who === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}</div>`; };
-  return `<section class="card wide"><div class="sechead2"><b>🏡 Husets kalender</b><span class="small muted">${HS2.chosen().length} valgt</span></div>${tabs}<div class="hk-list">${HS2.CATALOG.filter((t) => t.cat === f).map(row).join('')}</div></section>`;
+      <select data-house="${t.id}" data-k="who" aria-label="Ansvarlig"><option value="">Alle</option>${ms.map((m) => `<option value="${esc(m.id)}"${c.who === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}${t.own ? `<button class="tddel" data-act="houseRm" data-id="${esc(t.id)}" aria-label="Slet ${esc(t.title)}">×</button>` : ''}</div>`; };
+  const addForm = `<form class="hk-add" data-houseadd data-cat="${f}"><input type="text" name="t" placeholder="Ny opgave" aria-label="Ny opgave" autocomplete="off" enterkeyhint="done"><select name="e" aria-label="Hvor ofte">${HS2.FREQ.map(([v, l]) => `<option value="${v}"${v === 'm12' ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="btn primary" aria-label="Tilføj">+</button></form>`;
+  return `<section class="card wide"><div class="sechead2"><b>🏡 Husets kalender</b><span class="small muted">${HS2.chosen().length} valgt</span></div>${tabs}<div class="hk-list">${HS2.catalog().filter((t) => t.cat === f).sort((a, b) => !!b.own - !!a.own).map(row).join('')}</div>${addForm}</section>`;
 }
 // Turnussens rækkefølge: nummereret liste med pile, og hvem der har den nu og næste gang
 function tdNextWho(c) {
@@ -4356,6 +4357,7 @@ const act = {
   houseDone: (b) => { HS2.done(b.dataset.id); ui.houseUndo = b.dataset.id; clearTimeout(ui.houseUndoT); ui.houseUndoT = setTimeout(() => { ui.houseUndo = null; if (ui.page === 'todo') renderMain(false); }, 8000); toast('Klaret ✓'); renderMain(false); },
   houseUndo: (b) => { HS2.undo(b.dataset.id); ui.houseUndo = null; renderMain(false); },
   houseOn: (b) => { const c = (settings.house || {})[b.dataset.id] || {}; HS2.set(b.dataset.id, { on: !c.on }); renderMain(false); },
+  houseRm: (b) => { HS2.removeCustom(b.dataset.id); renderMain(false); },
   houseCat: (b) => { ui.houseCat = b.dataset.v; renderMain(false); },
   todoWeek: (b) => { ui.tdWeek = (ui.tdWeek || 0) + +b.dataset.dir; renderMain(); },
   choreAdd: (b) => { const p = b.dataset.i === '' ? {} : TD.PRESETS[+b.dataset.i]; const c = TD.addChore(p); ui.tdOpen = c.id; renderMain(); },
@@ -4437,6 +4439,8 @@ document.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; if 
 document.addEventListener('submit', (e) => {
   const tf = e.target.closest('[data-todoadd]');
   if (tf) { e.preventDefault(); const v = tf.t.value.trim(); if (!v) return; ui.tdNewWho = tf.w.value; TD.addItem({ title: v, who: tf.w.value, due: tf.d.value }); renderMain(); const n = document.querySelector('.tdadd input[name=t]'); if (n) n.focus(); return; }
+  const hf = e.target.closest('[data-houseadd]');
+  if (hf) { e.preventDefault(); const v = hf.t.value.trim(); if (!v) return; HS2.addCustom(v, hf.dataset.cat, hf.e.value); toast(v + ' er tilføjet'); renderMain(false); return; }
   const f = e.target.closest('[data-shopadd]'); if (!f) return;
   e.preventDefault();
   const inp = f.querySelector('input'); const v = inp.value.trim(); if (!v) return;

@@ -1,5 +1,5 @@
 {
-  "version": "1.149.0",
+  "version": "1.150.0",
   "files": [
     "index.html",
     "app.js",
@@ -38,6 +38,16 @@
     "house.js"
   ],
   "notes": [
+    {
+      "version": "1.150.0",
+      "date": "30. november 2026",
+      "title": "Egne opgaver i husets kalender",
+      "items": [
+        "Opret jeres egne opgaver til husets kalender under Indstillinger → To do – nederst i hver kategori",
+        "Vælg selv, hvor ofte opgaven skal laves; den kommer med i To do-listen med det samme",
+        "Egne opgaver kan slettes igen med ×"
+      ]
+    },
     {
       "version": "1.149.0",
       "date": "30. november 2026",
