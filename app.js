@@ -3522,25 +3522,32 @@ function fitCards() {
   });
 }
 // Lister (nyheder, dage, favoritter) viser kun hele elementer – det sidste, der ikke kan være der, fjernes
-// Mellem/Små kort: forsiden lægges ud som ved Store (4 i bredden) og skaleres derefter ned,
-// så tekst, ikoner og afstande bliver mindre i samme forhold som kortene.
+// Forsiden ser ens ud på computer, iPad og iPhone: kortene lægges altid ud i "designstørrelse" (en kolonne = DESIGN_COL px)
+// og skaleres derefter med zoom, så tekst, ikoner og afstande følger kortenes størrelse. Opstillingen er den samme som på computeren;
+// kun på telefoner står kortene to og to.
+const DESIGN_COL = 270;
 function scaleGrid() {
   const wrap = document.querySelector('.gridwrap'); if (!wrap) return;
-  const cols = gcols();
-  const narrow = window.matchMedia('(max-width:900px)').matches;
-  wrap.style.zoom = ''; wrap.style.width = '';
-  const grid = document.getElementById('grid'); if (grid) grid.style.gridAutoRows = '';
-  if (narrow) return;
-  const k = cols > 4 ? 4 / cols : 1;
-  if (k < 1) { const W = wrap.getBoundingClientRect().width; wrap.style.width = (W / k) + 'px'; wrap.style.zoom = k; }
+  const grid = document.getElementById('grid');
+  wrap.style.zoom = ''; wrap.style.width = ''; if (grid) { grid.style.gridAutoRows = ''; grid.style.removeProperty('--cols'); }
+  const W = wrap.getBoundingClientRect().width; if (!W) return;
+  const phone = isPhone();
+  const cols = phone ? 2 : gcols();
+  if (grid) grid.style.setProperty('--cols', cols);
+  const gap0 = 16; const L = cols * (phone ? 200 : W < 900 ? 220 : DESIGN_COL) + (cols - 1) * gap0; // telefon og iPad på højkant: lidt mindre designkolonner, så teksten ikke bliver for lille
+  const k = Math.min(1, W / L);
+  if (k < 1) { wrap.style.width = (W / k) + 'px'; wrap.style.zoom = k; }
+  if (phone || !grid) return; // telefon: kvadratiske kort, man scroller
   // Rækkehøjden tilpasses skærmen: Store viser 2 rækker, Mellem 3 og Små 4 uden at scrolle
   const m = $('#main'); const cs = getComputedStyle(m);
   let above = 0; [...m.children].forEach((el) => { if (el === wrap || el.classList.contains('editpanel') || el.offsetParent === null) return; if (el.compareDocumentPosition(wrap) & Node.DOCUMENT_POSITION_FOLLOWING) above += el.getBoundingClientRect().height + (parseFloat(getComputedStyle(m).rowGap) || 0); });
   const avail = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - above;
-  const gap = (parseFloat(getComputedStyle(grid).rowGap) || 16) * k;
-  const nrows = { 4: 2, 5: 3, 6: 4 }[cols] || 3;
+  const gap = (parseFloat(getComputedStyle(grid).rowGap) || gap0) * k;
+  // Høj skærm (fx iPad på højkant): flere rækker, så kortene beholder samme form som på en liggende skærm
+  const base = { 4: 2, 5: 3, 6: 4 }[gcols()] || 3; const ratio = avail / W;
+  const nrows = ratio > 0.85 ? Math.max(base, Math.round(base * ratio / 0.7)) : base;
   const row = (avail - (nrows - 1) * gap) / nrows;
-  if (grid && row > 120) grid.style.gridAutoRows = (row / k) + 'px';
+  if (row > 90) grid.style.gridAutoRows = (row / k) + 'px';
 }
 // Logo-gitre (Sonos-favoritter) fylder pladsen: vælg det antal kolonner, der giver de største logoer, så alle kan være der.
 // Er der for mange, bruges mindste størrelse, og resten fjernes af data-trim.

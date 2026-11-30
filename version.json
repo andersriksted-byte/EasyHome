@@ -1,5 +1,5 @@
 {
-  "version": "1.170.2",
+  "version": "1.171.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,16 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.171.0",
+      "date": "1. december 2026",
+      "title": "Forsiden passer til alle skærme",
+      "items": [
+        "Forsiden ser nu ens ud på computer, iPad og iPhone: kortene har samme opstilling, og tekst og ikoner skaleres i takt med kortene",
+        "På en iPad på højkant vises flere rækker, så kortene ikke bliver lange og tomme",
+        "På iPhone står kortene to og to"
+      ]
+    },
     {
       "version": "1.170.2",
       "date": "30. november 2026",
