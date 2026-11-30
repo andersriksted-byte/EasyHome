@@ -1,5 +1,5 @@
 {
-  "version": "1.138.0",
+  "version": "1.139.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,16 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.139.0",
+      "date": "30. november 2026",
+      "title": "Skraldespand til læste opslag",
+      "items": [
+        "Tryk \"✓ Læst\" på en seddel, så lægges den i skraldespanden nederst til højre på opslagstavlen",
+        "I skraldespanden kan du lægge opslag tilbage på tavlen eller tømme den helt",
+        "Hver person har sin egen skraldespand – opslagene slettes ikke i Aula"
+      ]
+    },
     {
       "version": "1.138.0",
       "date": "30. november 2026",
