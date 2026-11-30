@@ -1,5 +1,5 @@
 {
-  "version": "1.142.2",
+  "version": "1.142.3",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.142.3",
+      "date": "30. november 2026",
+      "title": "Opslag i skraldespanden er læst",
+      "items": [
+        "Et opslag, du lægger i skraldespanden, tæller som læst – det forsvinder også fra Beskeder og klokken"
+      ]
+    },
     {
       "version": "1.142.2",
       "date": "30. november 2026",

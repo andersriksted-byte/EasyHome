@@ -2475,7 +2475,7 @@ function allMessages() {
     const seen = AU.seenAt();
     const mk = aulaMeKid(); const mine = (ids) => !mk || (ids || []).includes(mk.id);
     const mb = auMBinIds(); AU.state.threads.filter((t) => !t.read && mine(t.kidIds) && !mb.includes(t.id)).forEach((t) => out.push({ key: 'at:' + t.id + ':' + (t.at ? t.at.getTime() : ''), app: 'aula', color: AULA_C, icon: 'aula', title: t.subject || 'Ny besked i Aula', text: [t.from, t.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: t.at, urgent: false, act: `data-act="msgAulaT" data-id="${t.id}"` }));
-    AU.state.posts.filter((p) => p.at && p.at.getTime() > seen).forEach((p) => out.push({ key: 'ap:' + p.id, app: 'aula', color: AULA_C, icon: 'aula', title: p.title || 'Nyt opslag i Aula', text: [p.from, p.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: p.at, urgent: !!p.important, act: 'data-act="msgAula"' }));
+    const pb = auBin(); AU.state.posts.filter((p) => p.at && p.at.getTime() > seen && !pb.bin.includes(p.id) && !pb.gone.includes(p.id)).forEach((p) => out.push({ key: 'ap:' + p.id, app: 'aula', color: AULA_C, icon: 'aula', title: p.title || 'Nyt opslag i Aula', text: [p.from, p.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: p.at, urgent: !!p.important, act: 'data-act="msgAula"' }));
     AU.state.events.filter((x) => x.response === 'waiting' && x.start && x.start > new Date() && mine(x.kids)).forEach((x) => out.push({ key: 'ae:' + x.id, app: 'aula', color: AULA_C, icon: 'aula', title: 'Svar på: ' + x.title, text: `${tsDayLbl(x.start)}${x.allDay ? '' : ' kl. ' + hhmm(x.start)} · ${aulaKids(x.kids).map((k) => k.name.split(' ')[0]).join(', ')}`, at: x.start, urgent: x.start < addDays(new Date(), 3), act: 'data-act="msgAula"' }));
   }
   return out.filter((m) => !hid[m.key]).sort((a, b) => (b.urgent - a.urgent) || (a.at - b.at));
@@ -4149,7 +4149,7 @@ const act = {
   // Flyt en seddel hen foran en anden (træk og slip)
   auMove: (id, before) => { const ids = [...document.querySelectorAll('.au-nw .au-note')].map((n) => +n.dataset.id).filter((x) => x !== id);
     const i = before ? ids.indexOf(before) : -1; ids.splice(i < 0 ? ids.length : i, 0, id); auOrderSet(ids); renderMain(false); },
-  auBinPut: (b) => { const id = +b.dataset.id; const B = auBin(); if (!B.bin.includes(id)) B.bin.push(id); auBinSet(B); if (ui.auNote === id) ui.auNote = null; toast('Lagt i skraldespanden'); renderMain(false); },
+  auBinPut: (b) => { const id = +b.dataset.id; const B = auBin(); if (!B.bin.includes(id)) B.bin.push(id); auBinSet(B); if (ui.auNote === id) ui.auNote = null; toast('Læst – lagt i skraldespanden'); bellRefresh(); renderMain(false); },
   auBinBack: (b) => { const id = +b.dataset.id; const B = auBin(); B.bin = B.bin.filter((x) => x !== id); auBinSet(B); if (ui.auNote === id) ui.auNote = null; renderMain(false); },
   auBinOpen: (b) => { ui.auBinOpen = !!b.dataset.v; ui.auBinAsk = false; renderMain(false); },
   auBinEmpty: () => { if (!ui.auBinAsk) { ui.auBinAsk = true; renderMain(false); setTimeout(() => { if (ui.auBinAsk) { ui.auBinAsk = false; if (ui.page === 'aula') renderMain(false); } }, 5000); return; }
