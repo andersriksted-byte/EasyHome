@@ -1,5 +1,5 @@
 {
-  "version": "1.156.0",
+  "version": "1.156.1",
   "files": [
     "index.html",
     "app.js",
@@ -38,6 +38,14 @@
     "house.js"
   ],
   "notes": [
+    {
+      "version": "1.156.1",
+      "date": "30. november 2026",
+      "title": "Holdsport-logoet er tilbage",
+      "items": [
+        "Holdsport-logoet i menuen hentes nu direkte fra Holdsport, så det ikke forsvinder"
+      ]
+    },
     {
       "version": "1.156.0",
       "date": "30. november 2026",
