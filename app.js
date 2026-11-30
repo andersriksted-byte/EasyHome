@@ -1576,7 +1576,19 @@ function elExplorer() {
     const d = startOfDay(ui.elRef ? ref : lastU || ref); const hs = EL.hourly(d);
     head = nav(`${cap(DAYS_LONG[d.getDay()])} ${d.getDate()}. ${MONTHS[d.getMonth()]}`);
     let acc = 0; const cum = hs.map((x) => (acc += x.kwh));
-    body = hs.length ? groupBars(hs.map((x) => pad(x.t.getHours())), [{ name: 'Forbrug', color: YEAR_COL[0], values: hs.map((x) => (unitKr ? EL.hourCost(x) : x.kwh)) }], { showLab: (l, i) => (i % 3 === 0 ? l : '') }) + `<div class="eltots">${tot(acc, 'I alt')}${tot(Math.max(...hs.map((x) => x.kwh)), 'Højeste time')}</div><div class="small muted">Akkumuleret: ${cum.filter((_, i) => i % 6 === 5).map((c, i) => `kl. ${pad(i * 6 + 6)}: ${kr(c, 1)}`).join(' · ')} kWh</div>` : '<div class="empty">Ingen timedata for denne dag (Eloverblik har kun de seneste ca. 30 dage time for time).</div>';
+    // Strømprisen i samme time som en linje oven på søjlerne (egen skala til højre)
+    const pr = hs.map((x) => EL.priceAt(x.t)); const havePr = pr.filter((v) => v !== null);
+    const pmax = havePr.length ? Math.max(...havePr) * 1.12 : 1;
+    const PX = (i) => ((i + 0.5) / hs.length) * 1000, PY = (v) => 100 - (v / pmax) * 100;
+    const segs = []; let cur = []; pr.forEach((v, i) => { if (v === null) { if (cur.length) segs.push(cur); cur = []; } else cur.push(`${PX(i).toFixed(1)},${PY(v).toFixed(1)}`); }); if (cur.length) segs.push(cur);
+    const overlay = havePr.length ? `<div class="elpo"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${segs.map((sg) => `<polyline points="${sg.join(' ')}" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
+      ${pr.map((v, i) => (v === null ? '' : `<i class="elpd" style="left:${(PX(i) / 10).toFixed(2)}%;bottom:${(100 - PY(v)).toFixed(2)}%" title="kl. ${pad(i)}: ${kr(v, 2)} kr/kWh"></i>`)).join('')}
+      <span class="elpax t">${kr(pmax, 2)}</span><span class="elpax m">${kr(pmax / 2, 2)}</span><span class="elpax b">0 kr</span></div>` : '';
+    const usedPr = hs.map((x, i) => ({ h: i, p: pr[i], kwh: x.kwh })).filter((x) => x.p !== null);
+    const wavg = usedPr.length ? usedPr.reduce((a2, x) => a2 + x.p * x.kwh, 0) / Math.max(0.001, usedPr.reduce((a2, x) => a2 + x.kwh, 0)) : null;
+    const hi = usedPr.slice().sort((a2, b2) => b2.p - a2.p)[0]; const lo = usedPr.slice().sort((a2, b2) => a2.p - b2.p)[0];
+    const prInfo = usedPr.length ? `<div class="elpleg"><span><span class="elsw bar"></span>Forbrug (${U})</span><span><span class="elsw line"></span>Strømpris (kr/kWh)</span><span>Dyreste: kl. ${pad(hi.h)} · ${kr(hi.p, 2)} kr</span><span>Billigste: kl. ${pad(lo.h)} · ${kr(lo.p, 2)} kr</span>${wavg !== null ? `<span><b>Jeres pris i snit: ${kr(wavg, 2)} kr/kWh</b></span>` : ''}</div>` : '<div class="small muted">Strømpriserne for denne dag er ikke hentet endnu.</div>';
+    body = hs.length ? `<div class="elpwrap">${groupBars(hs.map((x) => pad(x.t.getHours())), [{ name: 'Forbrug', color: YEAR_COL[0], values: hs.map((x) => (unitKr ? EL.hourCost(x) : x.kwh)) }], { showLab: (l, i) => (i % 3 === 0 ? l : '') })}${overlay}</div>` + prInfo + `<div class="eltots">${tot(acc, 'I alt')}${tot(Math.max(...hs.map((x) => x.kwh)), 'Højeste time')}</div><div class="small muted">Akkumuleret: ${cum.filter((_, i) => i % 6 === 5).map((c, i) => `kl. ${pad(i * 6 + 6)}: ${kr(c, 1)}`).join(' · ')} kWh</div>` : '<div class="empty">Ingen timedata for denne dag (Eloverblik har kun de seneste ca. 30 dage time for time).</div>';
   } else if (v === 'dag') {
     const y = ref.getFullYear(), m = ref.getMonth(); const dim = new Date(y, m + 1, 0).getDate();
     head = nav(`${cap(MONTHS[m])} ${y}`);

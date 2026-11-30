@@ -233,6 +233,8 @@ export function avgPrice() {
 }
 // Præcis pris for en dag hvis kendt, ellers et skøn (kWh × gennemsnitspris)
 export function dayCost(t) { const d = days(40).find((x) => +x.t === +day0(t)); return d && d.cost !== null ? { kr: d.cost, est: false } : null; }
+// Strømprisen (alt inkl., kr/kWh) i en given time – til grafen over forbrug og pris
+export const priceAt = (t) => priceAtHour(t);
 export const hourCost = (u) => { const p = priceAtHour(u.t); return p === null ? null : p * u.kwh; };
 
 // Elprisens udvikling: gennemsnitlig spotpris pr. dag op til 3 år tilbage (Energi Data Service via workeren).
