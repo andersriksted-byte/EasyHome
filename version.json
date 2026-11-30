@@ -1,5 +1,5 @@
 {
-  "version": "1.137.1",
+  "version": "1.137.2",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.137.2",
+      "date": "30. november 2026",
+      "title": "Kun logoet ved nyhederne",
+      "items": [
+        "Ved nyhederne står nu kun kildens logo – navnet vises kun, hvis logoet ikke kan hentes"
+      ]
+    },
     {
       "version": "1.137.1",
       "date": "30. november 2026",

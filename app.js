@@ -98,6 +98,8 @@ const textIcon = (t, size) => `<svg aria-hidden="true" width="${size}" height="$
 const svg = (name, size = 24, extra = '') => TEXT_ICON[name] ? textIcon(TEXT_ICON[name], size) : `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}><path d="${ICON[name]}"/></svg>`;
 // Nyhedskildens eget ikon (det logo, kilden selv viser i browserfanen) – hentes fra kildens domæne via Googles favicon-tjeneste
 const favDomain = (u) => { try { return new URL(u).hostname.split('.').slice(-2).join('.'); } catch (e) { return ''; } };
+// Kun logoet (navnet står i title/alt); kan logoet ikke hentes, vises navnet i stedet
+const srcTag = (u, name) => { const d = favDomain(u); return d ? `<img class="srcico solo" src="https://www.google.com/s2/favicons?domain=${esc(d)}&sz=64" alt="${esc(name)}" title="${esc(name)}" loading="lazy" onerror="this.replaceWith(document.createTextNode(this.alt))">` : esc(name); };
 const srcIco = (u, cls = 'srcico') => { const d = favDomain(u); return d ? `<img class="${cls}" src="https://www.google.com/s2/favicons?domain=${esc(d)}&sz=64" alt="" loading="lazy" onerror="this.remove()">` : ''; };
 const fillSvg = (name, size = 20) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><path d="${ICON[name]}"/></svg>`;
 const GRIP = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
@@ -337,7 +339,7 @@ function renderFooter() {
   const showNews = true;
   $('#ftr').hidden = !music && !showNews;
   $('#ftr').innerHTML = `${music}${music && showNews ? '<div class="sep"></div>' : ''}
-    ${!showNews ? '' : top ? `<a class="ticker" href="${esc(top.link)}" data-read="${esc(top.source)}" target="_blank" rel="noopener"><b>${srcIco(top.link)}${esc(top.source)}</b>${top.date ? `<time class="tk-time">${esc(relTime(top.date))}</time>` : ''}<span>${esc(top.title)}</span></a>`
+    ${!showNews ? '' : top ? `<a class="ticker" href="${esc(top.link)}" data-read="${esc(top.source)}" target="_blank" rel="noopener"><b>${srcTag(top.link, top.source)}</b>${top.date ? `<time class="tk-time">${esc(relTime(top.date))}</time>` : ''}<span>${esc(top.title)}</span></a>`
       : `<button class="ticker" style="border:0;background:none;text-align:left" data-act="nav" data-page="nyheder"><b>Nyheder</b><span>${hasProxy() || settings.news.publicProxyForTest ? 'Henter …' : 'Vælg kilder og opsæt forbindelse'}</span></button>`}`;
 }
 
@@ -443,7 +445,7 @@ function newsList(n, big = false) {
   if (!D.news) return '<div class="empty">Henter nyheder …</div>';
   const items = D.news.items.slice(0, n);
   if (!items.length) return `<div class="empty">Ingen nyheder lige nu.${D.news.errors.length ? ' ' + esc(D.news.errors.map((e) => e.source + ': ' + e.msg).join(' · ')) : ''}</div>`;
-  return `<div class="news ${big ? 'big-news' : ''}">${items.map((i) => `<a href="${esc(i.link)}" data-read="${esc(i.source)}" target="_blank" rel="noopener"><span class="meta"><span class="src">${srcIco(i.link)}${esc(i.source)}</span>${i.date ? ' · ' + esc(relTime(i.date)) : ''}</span><b>${esc(i.title)}</b>${big && i.summary ? `<p>${esc(i.summary)}</p>` : ''}</a>`).join('')}</div>`;
+  return `<div class="news ${big ? 'big-news' : ''}">${items.map((i) => `<a href="${esc(i.link)}" data-read="${esc(i.source)}" target="_blank" rel="noopener"><span class="meta"><span class="src">${srcTag(i.link, i.source)}</span>${i.date ? ' · ' + esc(relTime(i.date)) : ''}</span><b>${esc(i.title)}</b>${big && i.summary ? `<p>${esc(i.summary)}</p>` : ''}</a>`).join('')}</div>`;
 }
 const newsSecs = () => (settings.news.rotateSecs === undefined ? 20 : +settings.news.rotateSecs);
 const newsLeft = () => Math.max(0, Math.ceil(newsSecs() - (Date.now() - ui.newsAt) / 1000));
@@ -463,7 +465,7 @@ function wNyhed1(size, h = 1, wd = 1) {
   const n = list.length; const idx = ((ui.n1Idx % n) + n) % n; const it = list[idx];
   const secs = newsSecs() || 20;
   return `<a class="n1 ${it.image ? 'has-img' : ''}" href="${esc(it.link)}" data-read="${esc(it.source)}" target="_blank" rel="noopener" ${it.image ? `style="background-image:url('${esc(it.image)}')"` : ''}>
-    <span class="n1-in"><span class="n1-top"><span class="n1-src">${srcIco(it.link)}${esc(it.source)}</span><span class="parrows" data-noread><button class="arr" data-act="wStep" data-scope="n1" data-dir="-1" aria-label="Forrige nyhed">‹</button><button class="arr" data-act="wStep" data-scope="n1" data-dir="1" aria-label="Næste nyhed">›</button></span></span>
+    <span class="n1-in"><span class="n1-top"><span class="n1-src">${srcTag(it.link, it.source)}</span><span class="parrows" data-noread><button class="arr" data-act="wStep" data-scope="n1" data-dir="-1" aria-label="Forrige nyhed">‹</button><button class="arr" data-act="wStep" data-scope="n1" data-dir="1" aria-label="Næste nyhed">›</button></span></span>
     <i class="n1-bar"><i id="n1Bar" style="width:${Math.max(0, 100 - ((Date.now() - ui.n1At) / (secs * 10)))}%"></i></i>
     <span class="n1-txt">${it.date ? `<span class="meta">${esc(relTime(it.date))}</span>` : ''}<b>${esc(it.title)}</b></span></span></a>`;
 }
@@ -2185,14 +2187,14 @@ function pageNyheder() {
   const sel = items.find((i) => i.link === ui.newsSel);
   const views = `<div class="wseg">${[['read', 'Læs'], ['grid', 'Overblik'], ['list', 'Liste']].map(([v, l]) => `<button data-act="newsView" data-v="${v}" aria-pressed="${view === v}"><span>${l}</span></button>`).join('')}</div>`;
   const chips = `<div class="nfilter">${[{ id: '', name: 'Blandet' }].concat(srcs).map((x) => `<button class="chipbtn" data-act="newsFilter" data-id="${esc(x.id)}" aria-pressed="${(ui.newsFilter || '') === x.id}"><span class="cbt">${esc(x.name)}</span></button>`).join('')}</div>`;
-  const list = items.map((i) => `<button class="nrow ${i.link === ui.newsSel ? 'on' : ''}" data-act="newsPick" data-url="${esc(i.link)}">${i.image ? `<span class="nthumb" style="background-image:url('${esc(i.image)}')"></span>` : ''}<span class="ntx"><span class="meta">${srcIco(i.link)}${esc(i.source)}${i.date ? ' · ' + esc(relTime(i.date)) : ''}</span><b>${esc(i.title)}</b></span></button>`).join('');
+  const list = items.map((i) => `<button class="nrow ${i.link === ui.newsSel ? 'on' : ''}" data-act="newsPick" data-url="${esc(i.link)}">${i.image ? `<span class="nthumb" style="background-image:url('${esc(i.image)}')"></span>` : ''}<span class="ntx"><span class="meta">${srcTag(i.link, i.source)}${i.date ? ' · ' + esc(relTime(i.date)) : ''}</span><b>${esc(i.title)}</b></span></button>`).join('');
   const top = `<div class="ptitle"><h1>Nyheder</h1>${views}${chips}<div class="tools"><button class="btn line" data-act="newsRefresh" aria-label="Opdater nyhederne">${svg('refresh', 18)}</button></div></div>`;
   const none = `<div class="empty">${D.news ? 'Ingen nyheder lige nu.' : 'Henter nyheder …'}</div>`;
   // Overblik: lige store fliser i faste rækker. Med billede: billedet fylder flisen og teksten står ovenpå. Uden: ren tekst
   if (view === 'grid') { let hero = false;
     return top + (items.length ? `<div class="ngrid2">${items.map((i) => { const img = i.image && !BAD_IMG.has(i.image); const big = img && !hero && (hero = true);
-      return `<a class="nt${img ? ' has-img' : ''}${big ? ' hero' : ''}" href="${esc(i.link)}" data-read="${esc(i.source)}" target="_blank" rel="noopener">${img ? `<img src="${esc(i.image)}" alt="" loading="lazy" onerror="window.__badImg(this)">` : ''}<span class="nt-tx"><span class="nt-src">${srcIco(i.link)}${esc(i.source)}</span><b>${esc(i.title)}</b><span class="nt-time">${i.date ? esc(relTime(i.date)) : ''}</span></span></a>`; }).join('')}</div>` : none); }
-  if (view === 'list') return top + (items.length ? `<section class="card nlist2">${items.map((i) => `<a class="nl" href="${esc(i.link)}" data-read="${esc(i.source)}" target="_blank" rel="noopener"><span class="nlsrc">${srcIco(i.link)}${esc(i.source)}</span><b>${esc(i.title)}</b><span class="nltime">${i.date ? esc(relTime(i.date)) : ''}</span></a>`).join('')}</section>` : none);
+      return `<a class="nt${img ? ' has-img' : ''}${big ? ' hero' : ''}" href="${esc(i.link)}" data-read="${esc(i.source)}" target="_blank" rel="noopener">${img ? `<img src="${esc(i.image)}" alt="" loading="lazy" onerror="window.__badImg(this)">` : ''}<span class="nt-tx"><span class="nt-src">${srcTag(i.link, i.source)}</span><b>${esc(i.title)}</b><span class="nt-time">${i.date ? esc(relTime(i.date)) : ''}</span></span></a>`; }).join('')}</div>` : none); }
+  if (view === 'list') return top + (items.length ? `<section class="card nlist2">${items.map((i) => `<a class="nl" href="${esc(i.link)}" data-read="${esc(i.source)}" target="_blank" rel="noopener"><span class="nlsrc">${srcTag(i.link, i.source)}</span><b>${esc(i.title)}</b><span class="nltime">${i.date ? esc(relTime(i.date)) : ''}</span></a>`).join('')}</section>` : none);
   let pane = '<div class="empty">Vælg en nyhed.</div>';
   if (sel) {
     const a = R.cachedArticle(sel.link);
