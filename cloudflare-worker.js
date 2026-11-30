@@ -396,7 +396,7 @@ async function holdsport(req, env, ctx, path) {
     const c = { u: String(b.username || '').trim(), p: String(b.password || ''), v: Date.now() };
     if (!c.u || !c.p) return json(env, { error: 'Skriv brugernavn og adgangskode' }, 400);
     try { const prof = await hsGet(c, c.u, '/v1/profiles', 0, ctx); await env.DASH_KV.put('hs_cred', JSON.stringify(c)); return json(env, { ok: true, profiles: (prof || []).map((x) => ({ id: x.id, name: x.name })) }); }
-    catch (e) { return json(env, { error: e.status === 401 ? 'Forkert brugernavn eller adgangskode' : e.message }, e.status === 401 ? 401 : 502); }
+    catch (e) { return json(env, { error: e.status === 401 ? 'Forkert brugernavn eller adgangskode' : e.message }, e.status === 401 ? 422 : 502); }
   }
   if (path === '/holdsport/disconnect' && req.method === 'POST') { await env.DASH_KV.delete('hs_cred'); return json(env, { ok: true }); }
   if (!cred) return json(env, { connected: false });
@@ -452,7 +452,7 @@ async function holdsport(req, env, ctx, path) {
       return json(env, { ok: true });
     }
     return json(env, { error: 'Ukendt' }, 404);
-  } catch (e) { return json(env, { error: e.status === 401 ? 'Holdsport-login virker ikke længere – forbind igen' : e.message }, e.status === 401 ? 401 : 502); }
+  } catch (e) { return json(env, { error: e.status === 401 ? 'Holdsport-login virker ikke længere – forbind igen' : e.message }, e.status === 401 ? 422 : 502); }
 }
 
 /* ---------- TrainSoft (fx Claus Sloth Fitness): holdbooking via sidens egen Laravel/Inertia-app ----------
@@ -679,7 +679,7 @@ async function dbu(req, env, ctx, path) {
     const b = await req.json().catch(() => ({})); const c = { u: String(b.username || '').trim(), p: String(b.password || '') };
     if (!c.u || !c.p) return json(env, { error: 'Skriv brugernavn og adgangskode' }, 400);
     try { await dbuLogin(c); await env.DASH_KV.put('dbu_cred', JSON.stringify(c)); ctx.waitUntil(caches.default.delete(new Request('https://cache.local/dbu-data'))); return json(env, { ok: true }); }
-    catch (e) { return json(env, { error: e.message }, 401); }
+    catch (e) { return json(env, { error: e.message }, 422); }
   }
   if (path === '/dbu/disconnect' && req.method === 'POST') { await env.DASH_KV.delete('dbu_cred'); DBU_MEM = { jar: null, at: 0 }; ctx.waitUntil(caches.default.delete(DBU_CK)); ctx.waitUntil(caches.default.delete(new Request('https://cache.local/dbu-data'))); return json(env, { ok: true }); }
   const cred = JSON.parse((await env.DASH_KV.get('dbu_cred').catch(() => null)) || 'null');
@@ -1046,7 +1046,7 @@ async function trainsoft(req, env, ctx, path) {
       return json(env, { ok: true, message: f['notify-message'] || '' });
     }
     return json(env, { error: 'Ukendt' }, 404);
-  } catch (e) { return json(env, { error: e.message }, e.status === 401 ? 401 : 502); }
+  } catch (e) { return json(env, { error: e.message }, e.status === 401 ? 422 : 502); }
 }
 
 /* ---------- Somfy (Connexoon/TaHoma via Somfys sky, samme login som TaHoma-appen) ---------- */
@@ -1274,7 +1274,7 @@ async function sonos(req, env, path) {
       if (Date.now() < SONOS_BACKOFF) return json(env, { error: 'Sonos beder os vente lidt (kvote) – prøver igen om ' + Math.ceil((SONOS_BACKOFF - Date.now()) / 1000) + ' sek.' }, 429);
     }
     let token = null; try { token = await getToken(env); } catch (e) { return json(env, { error: 'Sonos-login kunne ikke fornyes: ' + e.message }, 503); }
-    if (!token) return json(env, { error: 'Sonos er ikke forbundet' }, 401);
+    if (!token) return json(env, { error: 'Sonos er ikke forbundet' }, 422);
     const up = await fetch(SONOS_API + sub, {
       method: req.method,
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },

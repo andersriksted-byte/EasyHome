@@ -1,5 +1,5 @@
 {
-  "version": "1.170.1",
+  "version": "1.170.2",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,14 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.170.2",
+      "date": "30. november 2026",
+      "title": "Du bliver ikke længere logget ud",
+      "items": [
+        "Hvis Claus Sloth, Holdsport, KampKlar eller Sonos afviser et login, bliver man ikke længere logget ud af easyHome – der står bare, hvad der gik galt"
+      ]
+    },
     {
       "version": "1.170.1",
       "date": "30. november 2026",

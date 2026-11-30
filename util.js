@@ -124,7 +124,8 @@ export async function workerFetch(path, opts = {}) {
     ...opts,
     headers: { 'X-Dash-Key': settings.proxy.key, ...(opts.body ? { 'Content-Type': 'application/json' } : {}), ...(opts.headers || {}) }
   });
-  if (res.status === 401 && String(settings.proxy.key).startsWith('t1.') && authHook) authHook();
+  // Kun når workeren afviser selve easyHome-login (fejlen "Forkert nøgle") – ikke når fx TrainSoft eller Holdsport afviser et login
+  if (res.status === 401 && String(settings.proxy.key).startsWith('t1.') && authHook) { let j = null; try { j = await res.clone().json(); } catch (e) { /* ignorer */ } if (j && j.error === 'Forkert nøgle') authHook(); }
   if (!res.ok) {
     // Vis workerens egen forklaring (fx "Energi Data Service svarede 403") i stedet for kun et tal
     let msg = `HTTP ${res.status}`; try { const j = await res.clone().json(); if (j && j.error) msg = j.error; else if (j && j.errorCode) msg += ' ' + j.errorCode + (j.reason ? ' (' + j.reason + ')' : ''); } catch (e) { /* ikke JSON */ }
