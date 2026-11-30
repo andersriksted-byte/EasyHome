@@ -684,6 +684,13 @@ function wNaeste(size, h = 1, wd = 1, x = null) {
   // En aftale, der er i gang, bliver stående, til den er slut (vises som "I gang – til kl. …")
   const evs = D.cal.events.filter((e) => !e.allDay && e.end.getTime() > now && mineEvent(e) && !(settings.calHidden || []).includes(e.cal)).sort((a, b) => a.start - b.start);
   if (!evs.length) return cardHead('Næste') + '<div class="empty">Ingen kommende aftaler.</div>';
+  // En lang aftale i gang (over 2 timer, fx en arbejdsdag) må ikke skygge for de næste: så bliver den kommende aftale den store,
+  // og den lange står som en smal "I gang"-linje ovenover
+  const isLong = (y) => y.start.getTime() <= now && y.end - y.start > 2 * 3600000;
+  const upcoming = evs.filter((y) => y.start.getTime() > now);
+  const longs = evs.filter(isLong);
+  if (longs.length && upcoming.length && sameDay(upcoming[0].start, new Date(now))) { evs.splice(0, evs.length, ...upcoming); }
+  const ongoing = longs.length && evs[0] && !isLong(evs[0]) ? `<div class="nx-on">${longs.slice(0, 2).map((y) => `<div class="nx-onr" style="--c:${esc(y.color || 'var(--accent)')}"><b>I gang</b><span>${esc(y.title)}</span><time>til ${hhmm(y.end)}</time></div>`).join('')}</div>` : '';
   const e = evs[0]; const running = e.start.getTime() <= now;
   const mins = Math.round((e.start.getTime() - now) / 60000);
   const kind = shapeKind(wd, h);
@@ -707,7 +714,7 @@ function wNaeste(size, h = 1, wd = 1, x = null) {
     drive = `<div class="nx2-drive ${cls}"><b>${lm <= 0 ? 'Kør nu!' : 'Kør kl. ' + hhmm(leave)}</b><span>${[warn, traf, durTxt(rt.min) + ' i bil'].filter(Boolean).join(' · ')}</span></div>`;
   }
   const until = running ? `I gang – til ${hhmm(e.end)}` : mins < 60 ? `om ${Math.max(1, mins)} min` : sameDay(e.start, new Date()) ? `om ${durTxt(mins)}` : day.toLowerCase();
-  return cardHead('Næste aftale', `<span class="small muted">${day}</span>`) + `<button class="nx2" data-act="nav" data-page="kalender" style="--c:${esc(e.color || 'var(--accent)')}">
+  return cardHead('Næste aftale', `<span class="small muted">${day}</span>`) + ongoing + `<button class="nx2" data-act="nav" data-page="kalender" style="--c:${esc(e.color || 'var(--accent)')}">
     <span class="nx2-time"><b>${hhmm(e.start)}</b><span class="${!running && mins <= 15 ? 'soon' : ''}">${esc(until)}</span></span>
     <span class="nx2-title">${esc(e.title)}</span>
     ${drive || (e.who ? `<span class="nx2-who">${esc(e.who)}</span>` : '')}

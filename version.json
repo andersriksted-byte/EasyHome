@@ -1,5 +1,5 @@
 {
-  "version": "1.142.3",
+  "version": "1.142.4",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.142.4",
+      "date": "30. november 2026",
+      "title": "Lange aftaler skygger ikke",
+      "items": [
+        "\"Næste aftale\" viser nu den kommende aftale stort, selvom en lang aftale (over 2 timer) er i gang",
+        "Den lange aftale står som en smal \"I gang\"-linje øverst i kortet"
+      ]
+    },
     {
       "version": "1.142.3",
       "date": "30. november 2026",
