@@ -501,6 +501,13 @@ async function tsSave(env, sess, force) {
   sess.saved = Date.now();
   try { await env.DASH_KV.put('ts_sess', JSON.stringify(sess)); } catch (e) { /* lageret er fyldt for i dag – sessionen lever videre i hukommelsen */ }
 }
+// Login igen med de gemte oplysninger: helt ny session, og en lille pause før andet forsøg. Det gemte login slettes aldrig af sig selv.
+async function tsRelogin(env, cred, attempt) {
+  TS_MEM = null; try { await env.DASH_KV.delete('ts_sess'); } catch (e) { /* ignorer */ }
+  if (attempt > 0) await new Promise((r) => setTimeout(r, 1500));
+  try { return await tsLogin(env, cred); }
+  catch (e) { if (e.status === 401 && /Forkert/.test(e.message)) throw Object.assign(new Error('TrainSoft afviser adgangskoden – er den blevet ændret?'), { status: 401 }); throw e; }
+}
 // Inertia-side som JSON. Logger ind igen, hvis sessionen er udløbet; henter ny version ved 409.
 async function tsPage(env, cred, path, opt = {}, retry = 0) {
   const base = `https://${cred.site}.trainsoft.dk`;
@@ -510,7 +517,7 @@ async function tsPage(env, cred, path, opt = {}, retry = 0) {
   if (r.status === 409) { sess.version = ''; const loc = r.headers.get('X-Inertia-Location') || base + '/booking/bctrain'; const r2 = await tsRaw(base, sess, loc.replace(base, '')); const h = await r2.text(); const m = /data-page="([^"]+)"/.exec(h); if (m) { try { sess.version = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')).version; } catch (e) { /* ignorer */ } } await tsSave(env, sess, true); if (retry < 2) return tsPage(env, cred, path, opt, retry + 1); }
   if (r.status >= 300 && r.status < 400) {
     const loc = r.headers.get('Location') || '';
-    if (/\/login\b/.test(loc)) { if (retry < 1) { await tsLogin(env, cred); return tsPage(env, cred, path, opt, retry + 1); } throw Object.assign(new Error('TrainSoft-login virker ikke længere – forbind igen'), { status: 401 }); }
+    if (/\/login\b/.test(loc)) { if (retry < 2) { await tsRelogin(env, cred, retry); return tsPage(env, cred, path, opt, retry + 1); } throw Object.assign(new Error('TrainSoft svarer ikke som forventet – prøver igen om lidt'), { status: 503 }); }
     // Efter en booking/afmelding sender siden videre til holdlisten – hent den (med beskeden "flash")
     r = await tsRaw(base, sess, loc.replace(base, '') || '/booking/bctrain', { inertia: true });
   }
@@ -518,7 +525,7 @@ async function tsPage(env, cred, path, opt = {}, retry = 0) {
   if (!r.ok) throw new Error('TrainSoft svarede ' + r.status);
   const j = await r.json().catch(() => null);
   if (!j || !j.props) throw new Error('Uventet svar fra TrainSoft');
-  if (j.component === 'Login') { if (retry < 1) { await tsLogin(env, cred); return tsPage(env, cred, path, opt, retry + 1); } throw Object.assign(new Error('TrainSoft-login virker ikke længere – forbind igen'), { status: 401 }); }
+  if (j.component === 'Login') { if (retry < 2) { await tsRelogin(env, cred, retry); return tsPage(env, cred, path, opt, retry + 1); } throw Object.assign(new Error('TrainSoft svarer ikke som forventet – prøver igen om lidt'), { status: 503 }); }
   return j;
 }
 function tsEvent(e, base) {
@@ -984,6 +991,7 @@ async function trainsoft(req, env, ctx, path) {
     }
     if (path === '/trainsoft/disconnect' && req.method === 'POST') { TS_MEM = null; await env.DASH_KV.delete('ts_cred'); await env.DASH_KV.delete('ts_sess'); return json(env, { ok: true }); }
     if (!cred) return json(env, { connected: false });
+    if (path === '/trainsoft/status') return json(env, { connected: true, site: cred.site, email: cred.email });
     const base = `https://${cred.site}.trainsoft.dk`;
     if (path === '/trainsoft/list') {
       const q = new URL(req.url).searchParams; const p = new URLSearchParams();

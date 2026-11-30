@@ -1,5 +1,5 @@
 {
-  "version": "1.170.0",
+  "version": "1.170.1",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,15 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.170.1",
+      "date": "30. november 2026",
+      "title": "Claus Sloth forbliver logget ind",
+      "items": [
+        "TrainSoft (Claus Sloth) logger nu selv ind igen med det gemte login, når sessionen udløber – også hvis første forsøg fejler",
+        "Skal login alligevel tastes igen, er e-mailen udfyldt på forhånd"
+      ]
+    },
     {
       "version": "1.170.0",
       "date": "30. november 2026",

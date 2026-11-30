@@ -2861,7 +2861,7 @@ function trainsoftSettings() {
   const c = TS.state.connected; const t = settings.trainsoft || {};
   if (c === null && hasProxy()) loadTS();
   if (!c) return `<section class="card"><b>Træning (TrainSoft)</b>
-    <div class="form"><label class="f">Center (adresse-navn)<input type="text" id="tsSite" value="${esc(t.site || 'claussloth')}" autocomplete="off"></label><label class="f">E-mail<input type="email" id="tsUser" autocomplete="username"></label><label class="f">Adgangskode<input type="password" id="tsPass" autocomplete="current-password"></label></div>
+    <div class="form"><label class="f">Center (adresse-navn)<input type="text" id="tsSite" value="${esc(t.site || 'claussloth')}" autocomplete="off"></label><label class="f">E-mail<input type="email" id="tsUser" autocomplete="username" value="${esc(t.email || '')}"></label><label class="f">Adgangskode<input type="password" id="tsPass" autocomplete="current-password"></label></div>
     <div class="row"><button class="btn primary" data-act="tsConnect">Forbind TrainSoft</button></div>
     ${ui.tsSetMsg ? `<div class="small ${ui.tsSetMsg.err ? 'err' : 'muted'}">${esc(ui.tsSetMsg.text)}</div>` : ''}</section>`;
   const centers = ((TS.state.filters && TS.state.filters.centers) || []).filter((x) => x.value !== null);
@@ -4640,7 +4640,7 @@ const act = {
   tsCancel: (b) => tsAct(b, 'cancel'),
   tsConnect: async () => { const u = ($('#tsUser') || {}).value || ''; const pw = ($('#tsPass') || {}).value || ''; const site = ($('#tsSite') || {}).value || 'claussloth'; if (!u || !pw) return;
     ui.tsSetMsg = { err: false, text: 'Forbinder …' }; renderMain(false);
-    try { await TS.connect(u.trim(), pw, site.trim()); settings.trainsoft = { ...(settings.trainsoft || {}), site: site.trim() }; save(); ui.tsSetMsg = { err: false, text: 'Forbundet ✓' }; loadTS(true); } catch (e) { ui.tsSetMsg = { err: true, text: e.message }; }
+    try { await TS.connect(u.trim(), pw, site.trim()); settings.trainsoft = { ...(settings.trainsoft || {}), site: site.trim(), email: u.trim() }; save(); ui.tsSetMsg = { err: false, text: 'Forbundet ✓' }; loadTS(true); } catch (e) { ui.tsSetMsg = { err: true, text: e.message }; }
     renderMain(false); },
   tsDisconnect: async () => { try { await TS.disconnect(); ui.tsSetMsg = null; mergeTS(); } catch (e) { ui.tsSetMsg = { err: true, text: e.message }; } renderMain(false); },
   tsInCal: () => { settings.trainsoft = { ...(settings.trainsoft || {}), inCal: (settings.trainsoft || {}).inCal === false }; save(); mergeTS(); renderMain(false); },
