@@ -1,5 +1,5 @@
 {
-  "version": "1.159.0",
+  "version": "1.159.1",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,14 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.159.1",
+      "date": "30. november 2026",
+      "title": "Bilen: rigtig hjemmeadresse",
+      "items": [
+        "Kortet over bilen bruger nu jeres hjemmeadresse i stedet for byens midte"
+      ]
+    },
     {
       "version": "1.159.0",
       "date": "30. november 2026",

@@ -3595,7 +3595,7 @@ function pageBilen() {
     <div class="te-kpi"><span><b>${esc(kwhTxt(sess.kwh))}</b><small>ladet</small></span><span><b>${esc(teKr(cost))}</b><small>${fixed ? 'fast pris' : 'efter timepris'}</small></span><span><b>${cost !== null && sess.kwh ? esc(teKr(cost / sess.kwh)) : '–'}</b><small>pr. kWh</small></span></div>
     <div class="small muted">Startet ${esc(tdDate(new Date(sess.start)))} kl. ${hhmm(new Date(sess.start))}${sess.end ? ' · slut ' + hhmm(new Date(sess.end)) : ''}</div></section>` : '';
   // Hvor er bilen, låst/ulåst, klima – og styring (oplåsning kræver et ekstra tryk)
-  const lk = car.lock || {}; const cl = car.climate || {}; const loc = car.loc; const hm = home();
+  const lk = car.lock || {}; const cl = car.climate || {}; const loc = car.loc; const hm = travelHome(); // jeres adresse (fra Trafik), ellers vejrets sted
   const dist = loc && hm ? (() => { const R = 6371, r = Math.PI / 180, a = Math.sin((loc.lat - hm.lat) * r / 2) ** 2 + Math.cos(hm.lat * r) * Math.cos(loc.lat * r) * Math.sin((loc.lon - hm.lon) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(a)); })() : null;
   const where = !loc ? 'Placering ukendt' : loc.speed ? `Kører ${loc.speed} km/t` : dist !== null && dist < 0.15 ? 'Hjemme' : dist !== null ? `${dist < 10 ? dist.toLocaleString('da-DK', { maximumFractionDigits: 1 }) : Math.round(dist)} km fra hjemme` : '';
   const busy = TE.state.cmdBusy ? ' disabled' : '';
