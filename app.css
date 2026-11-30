@@ -3728,7 +3728,6 @@ nav button.logo .lbl{}
 .te-bar>b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--text);opacity:.55;border-radius:2px}
 .te-pct{display:flex;align-items:baseline;gap:2px;line-height:1}.te-pct b{font-size:44px;font-weight:900;letter-spacing:-.03em}.te-pct small{font-size:18px;font-weight:800;color:var(--muted)}
 .te-w{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
-.te-w.tiny .te-pct b{font-size:30px}.te-w.tiny{gap:5px}
 .te-st{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.te-w.on .te-st{color:#16A34A}
 .te-sub{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .te-page{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}
@@ -3766,44 +3765,30 @@ nav button.logo .lbl{}
 .te-wb i{font-style:normal;font-size:17px}.te-wb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .te-wb.on{background:color-mix(in srgb,#0EA5E9 22%,var(--bg))}.te-wb.warn{background:color-mix(in srgb,#F59E0B 26%,var(--bg))}.te-wb.danger{background:#E11D48;color:#fff}
 .te-wb:disabled{opacity:.5}
-.te-w.tiny .te-wb{min-height:34px;font-size:12px}.te-w.tiny .te-wb i{font-size:15px}.te-w.tiny{gap:6px}
 .te-sub.err{color:#DC2626}
-/* Bilen-kortet: stort batterital og store knapper, der vokser med kortet */
-.w .te-w .te-pct b{font-size:clamp(48px,min(26cqh,30cqw),130px)}
-.w .te-w .te-pct small{font-size:clamp(20px,min(9cqh,10cqw),44px)}
-.w .te-w.tiny .te-pct b{font-size:clamp(40px,min(30cqh,34cqw),96px)}
-.w .te-w .te-bar{height:clamp(12px,3.5cqh,22px)}
-.w .te-wbs{gap:8px}
-.w .te-wb{min-height:clamp(52px,20cqh,96px);border-radius:16px;font-size:clamp(16px,min(6cqh,6.5cqw),24px);gap:8px}
-.w .te-wb i{font-size:clamp(22px,min(8cqh,9cqw),36px)}
-.w .te-w.tiny .te-wb{min-height:clamp(46px,22cqh,80px);font-size:clamp(13px,min(5cqh,5.5cqw),18px)}
-.w .te-w.tiny .te-wb i{font-size:clamp(20px,min(8cqh,9cqw),30px)}
-.w .te-w>*{flex:none}
-.w .te-w .te-wbs{flex:1 1 auto;min-height:clamp(46px,20cqh,96px);max-height:34cqh;align-items:stretch}
-.w .te-w .te-wb{min-height:0;height:auto}
-.w .te-w.tiny .te-wb span{display:none}
-.w .te-w.tiny .te-wb i{font-size:clamp(24px,min(10cqh,11cqw),36px)}
-.w .te-w{gap:clamp(4px,2.2cqh,12px)}
-/* Bilen-kortet fylder hele kortet: større tal, og knapperne tager resten af højden */
-.w .te-w{justify-content:flex-start}
-.w .te-w .te-pct b{font-size:clamp(48px,min(34cqh,40cqw),190px);line-height:.9}
-.w .te-w .te-pct small{font-size:clamp(20px,min(11cqh,12cqw),60px)}
-.w .te-w .te-km{font-size:clamp(15px,min(6cqh,6cqw),26px)}
-.w .te-w .te-st{font-size:clamp(14px,min(5cqh,5cqw),22px)}
-.w .te-w .te-wbs{flex:1 1 auto;max-height:none;min-height:clamp(46px,22cqh,140px)}
-.w .te-w .te-wb{font-size:clamp(16px,min(7cqh,7cqw),30px)}
-.w .te-w .te-wb i{font-size:clamp(22px,min(10cqh,10cqw),44px)}
+/* Bilen-kortet: styres af kortets faktiske størrelse (container queries), ikke af gitterstørrelsen.
+   Batteritallet tager pladsen, knapperne har en fast, rimelig højde. */
 .te-wbt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;min-width:0}
 .te-wbt>small{font-size:.72em;font-weight:700;opacity:.75;white-space:nowrap}
-.w .te-w.tiny .te-wb .te-wbt{display:flex}.w .te-w.tiny .te-wbt>span{display:none}.w .te-w.tiny .te-wbt>small{font-size:clamp(13px,6cqh,18px);opacity:1;font-weight:800}
-@container (min-height: 280px) {
-  .te-w:not(.tiny) .te-wb{flex-direction:column;gap:4px;text-align:center;padding:6px}
-  .te-w:not(.tiny) .te-wbt{align-items:center}
-  .te-w:not(.tiny) .te-wb{font-size:clamp(15px,min(6cqh,5.2cqw),28px)}
-}
-/* Knapperne i en fast, rimelig højde – resten af pladsen går til batteritallet */
-.w .te-w .te-wbs{flex:none;height:clamp(46px,21cqh,104px);min-height:0;max-height:none}
+.te-wbt>small.sm{display:none}
+.w .te-w{justify-content:flex-start;gap:clamp(4px,2.2cqh,12px)}
+.w .te-w>*{flex:none}
 .w .te-w .te-wtop{flex:1 1 auto;align-items:center;min-height:0}
-.w .te-w .te-pct b{font-size:clamp(48px,min(40cqh,42cqw),220px)}
-@container (min-height: 280px) { .te-w:not(.tiny) .te-wb{flex-direction:row;gap:10px;text-align:left} .te-w:not(.tiny) .te-wbt{align-items:flex-start} }
-@container (max-height: 279px) { .w .te-w .te-pct b{font-size:clamp(40px,min(27cqh,30cqw),90px)} .w .te-w .te-pct small{font-size:clamp(16px,9cqh,30px)} }
+.w .te-w .te-pct b{font-size:clamp(44px,min(36cqh,40cqw),220px);line-height:.9}
+.w .te-w .te-pct small{font-size:clamp(18px,min(12cqh,13cqw),70px)}
+.w .te-w .te-km{font-size:clamp(14px,min(6cqh,6cqw),26px)}
+.w .te-w .te-st{font-size:clamp(13px,min(5cqh,5cqw),22px)}
+.w .te-w .te-bar{height:clamp(10px,3.2cqh,22px)}
+.w .te-w .te-wbs{flex:none;height:clamp(46px,20cqh,110px);gap:8px}
+.w .te-w .te-wb{min-height:0;border-radius:16px;gap:10px;padding:0 10px;font-size:clamp(15px,min(6.5cqh,4.8cqw),28px)}
+.w .te-w .te-wb i{font-size:clamp(22px,min(9cqh,7.5cqw),42px)}
+/* Smalle kort: kun ikoner og temperatur i knapperne, ingen km/status-linje */
+@container (max-width: 300px) {
+  .w .te-w .te-km, .w .te-w .te-st, .w .te-w .te-sub, .w .te-w .lbl, .w .te-wbt>small.lg{display:none}
+  .w .te-wbt>small.sm{display:block;font-size:clamp(14px,7cqh,22px);opacity:1;font-weight:800}
+}
+/* Lave kort: mindre tal, så det ikke rammer bjælken */
+@container (max-height: 279px) {
+  .w .te-w .te-pct b{font-size:clamp(38px,min(27cqh,30cqw),90px)}
+  .w .te-w .te-pct small{font-size:clamp(16px,9cqh,30px)}
+}

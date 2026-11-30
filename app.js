@@ -3570,13 +3570,13 @@ function wBilen(size, h = 1, wd = 1) {
   if (!st || !st.connected) return cardHead('Bilen') + `<button class="empty mdmsg" data-act="setTabGo" data-tab="forbindelse">Forbind Tesla under Indstillinger ›</button>`;
   if (!car) return cardHead('Bilen') + `<div class="empty">${TE.state.err ? esc(TE.state.err) : 'Henter …'}</div>`;
   const c = car.charge || {}; const sess = TE.session(); const cost = teslaCost(sess); const charging = c.state === 'Charging';
-  const lk = car.lock || {}; const cl = car.climate || {}; const tiny = shapeKind(wd, h) === 'tiny'; const busy = TE.state.cmdBusy ? ' disabled' : '';
+  const lk = car.lock || {}; const cl = car.climate || {}; const tiny = false; // størrelsen styres af kortets faktiske mål i CSS (container queries) const busy = TE.state.cmdBusy ? ' disabled' : '';
   // Lås: låst → "Lås op" kræver et ekstra tryk; ulåst → ét tryk låser
-  const lock = lk.locked === false ? `<button class="te-wb warn" data-act="teCmd" data-v="lock"${busy}><i>🔓</i><span>Lås</span></button>`
-    : ui.teConfirm === 'unlock' ? `<button class="te-wb danger" data-act="teCmd" data-v="unlock"${busy}><i>🔓</i><span>Lås op?</span></button>`
-      : `<button class="te-wb" data-act="teAsk" data-v="unlock"${busy}><i>🔒</i><span>Lås op</span></button>`;
+  const lock = lk.locked === false ? `<button class="te-wb warn" data-act="teCmd" data-v="lock"${busy}><i>🔓</i><span class="lbl">Lås</span></button>`
+    : ui.teConfirm === 'unlock' ? `<button class="te-wb danger" data-act="teCmd" data-v="unlock"${busy}><i>🔓</i><span class="lbl">Lås op?</span></button>`
+      : `<button class="te-wb" data-act="teAsk" data-v="unlock"${busy}><i>🔒</i><span class="lbl">Lås op</span></button>`;
   const tIn = cl.inside != null ? Math.round(cl.inside) + '°' : ''; const tSet = cl.set != null ? Math.round(cl.set) + '°' : '';
-  const clim = `<button class="te-wb${cl.on ? ' on' : ''}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>❄️</i><span class="te-wbt"><span>${cl.on ? 'Sluk klima' : 'Start klima'}</span>${tIn ? `<small>${tiny ? tIn : `Inde ${tIn}${tSet ? ' · mål ' + tSet : ''}`}</small>` : ''}</span></button>`;
+  const clim = `<button class="te-wb${cl.on ? ' on' : ''}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>❄️</i><span class="te-wbt"><span class="lbl">${cl.on ? 'Sluk klima' : 'Start klima'}</span>${tIn ? `<small class="lg">Inde ${tIn}${tSet ? ' · mål ' + tSet : ''}</small><small class="sm">${tIn}</small>` : ''}</span></button>`;
   return cardHead(car.name || 'Bilen', TE.state.dataAt ? `<span class="small muted">${hhmm(new Date(TE.state.dataAt))}</span>` : '') + `<div class="te-w${tiny ? ' tiny' : ''}${charging ? ' on' : ''}">
     <button class="te-wtop" data-act="nav" data-page="bilen"><span class="te-pct"><b>${c.level ?? '–'}</b><small>%</small></span>${!tiny && c.range ? `<span class="te-km">${c.range} km</span>` : ''}</button>${teslaBar(c)}
     ${tiny ? '' : `<span class="te-st">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</span>`}

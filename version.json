@@ -1,5 +1,5 @@
 {
-  "version": "1.160.6",
+  "version": "1.160.7",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,14 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.160.7",
+      "date": "30. november 2026",
+      "title": "Bilen-kortet tilpasser sig",
+      "items": [
+        "Bilen-kortet tilpasser nu tal og knapper efter kortets faktiske størrelse på skærmen – stort tal og knapper med tekst, når der er plads"
+      ]
+    },
     {
       "version": "1.160.6",
       "date": "30. november 2026",
