@@ -1,5 +1,5 @@
 {
-  "version": "1.165.0",
+  "version": "1.166.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,14 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.166.0",
+      "date": "30. november 2026",
+      "title": "Trafik: hvor står bilen?",
+      "items": [
+        "På Trafik kan du nu vælge 🚗 Bilen – så vises vejen derhen og trafikken omkring den"
+      ]
+    },
     {
       "version": "1.165.0",
       "date": "30. november 2026",

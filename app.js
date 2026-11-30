@@ -3081,6 +3081,10 @@ function pageTrafik() {
   const f = ui.trFilter || 'alle';
   // Hvor skal du hen? Omkring hjem, et af jeres steder eller næste aftale i kalenderen (view-valg, ikke indstilling)
   const dests = [{ id: 'hjem', label: '🏠 Omkring hjem' }];
+  // Hvor står bilen? (Tesla) – vejen derhen og trafikken omkring den
+  if (svcUsed('tesla')) { if (TE.state.status === null) loadTesla(); const car = TE.state.car; const L = car && car.loc; const Hh = travelHome();
+    if (L && L.lat && Hh) { const near = Math.abs(L.lat - Hh.lat) < 0.002 && Math.abs(L.lon - Hh.lon) < 0.003; const pl = { lat: +L.lat.toFixed(4), lon: +L.lon.toFixed(4) };
+      dests.push(near ? { id: 'tesla', label: `🚗 ${car.name || 'Bilen'} · hjemme` } : { id: 'tesla', label: `🚗 ${car.name || 'Bilen'}`, to: pl, place: pl }); } }
   settings.places.slice(1).forEach((p, i) => { if (p.lat) dests.push({ id: 'p:' + (p.id || i), label: '→ ' + placeLabel(p), to: p, place: p }); });
   calTrips(4).forEach((e, i) => { const r = routeFor(e); if (r && r.found && r.lat) dests.splice(1 + i, 0, { id: i ? 'cal' + i : 'cal', label: `📅 ${e.title} · ${tripWhen(e).toLowerCase()}`, to: { lat: r.lat, lon: r.lon }, rt: r, ev: e }); });
   // Indtastet adresse
@@ -3100,7 +3104,7 @@ function pageTrafik() {
   const counts = {}; all.forEach((x) => { counts[x.kind] = (counts[x.kind] || 0) + 1; });
   const chips = [['alle', 'Alle', all.length]].concat(Object.keys(TR.KINDS).filter((k) => counts[k]).map((k) => [k, TR.KINDS[k].icon + ' ' + TR.KINDS[k].label, counts[k]]));
   const list = f === 'alle' ? all : all.filter((x) => x.kind === f);
-  ui.trMapArgs = { home: travelHome(), dest: dest.to || null, route: dest.rt && dest.rt.points || null, items: list, flow: TR.state.flow, radius: TR.cfg().radius };
+  ui.trMapArgs = { home: travelHome(), dest: dest.to ? (dest.id === 'tesla' ? { ...dest.to, icon: '🚗' } : dest.to) : null, route: dest.rt && dest.rt.points || null, items: list, flow: TR.state.flow, radius: TR.cfg().radius };
   setTimeout(() => { const el = document.getElementById('trMap'); if (el && ui.trMapArgs) TRM.sync(el, { ...ui.trMapArgs, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
   // Næste tur i dag: hvornår du skal af sted, hvor lang tid det tager, og hvordan vejen ser ud lige nu
   const nt = todayTrip ? tripInfo(1).find((t) => t.e === todayTrip) : null;
