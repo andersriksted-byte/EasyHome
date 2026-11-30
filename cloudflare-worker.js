@@ -549,7 +549,12 @@ function tsEvent(e, base) {
   const iso = (hh, mm) => d ? `${d[3]}-${String(TS_MON[d[2].toLowerCase()] || 1).padStart(2, '0')}-${d[1].padStart(2, '0')}T${hh.padStart(2, '0')}:${mm}:00` : '';
   const people = (e.bookings || []);
   const meta = e.meta || {};
-  return { id: e.id, title: String(e.title || '').trim(), start: k ? iso(k[1], k[2]) : '', end: k ? iso(k[3], k[4]) : '', trainer: (e.employee || {}).name || '', img: (e.employee || {}).image ? base + (e.employee || {}).image : '',
+  // Ny form: day (YYYY-MM-DD) + from/to (HH:MM); gammel form: én tekst i time
+  const hm = (x) => { const m = /(\d{1,2})[:.](\d{2})/.exec(String(x || '')); return m ? `${m[1].padStart(2, '0')}:${m[2]}:00` : ''; };
+  const dayIso = /^\d{4}-\d{2}-\d{2}/.test(String(e.day || '')) ? String(e.day).slice(0, 10) : '';
+  const st = dayIso && hm(e.from) ? `${dayIso}T${hm(e.from)}` : k ? iso(k[1], k[2]) : '';
+  const en = dayIso && hm(e.to) ? `${dayIso}T${hm(e.to)}` : k ? iso(k[3], k[4]) : '';
+  return { id: e.id, title: String(e.title || '').trim(), start: st, end: en, trainer: (e.employee || {}).name || '', img: (e.employee || {}).image ? base + (e.employee || {}).image : '',
     center: e.center || '', room: e.resources || '', max: e.max_participants || 0,
     count: people.filter((p) => !p.waiting_list).length, waiting: people.filter((p) => p.waiting_list).length,
     people: people.map((p) => ({ n: p.name, w: !!p.waiting_list, me: !!p.me })),
@@ -1014,9 +1019,9 @@ async function trainsoft(req, env, ctx, path) {
       ['date', 'center', 'type', 'trainer'].forEach((k) => { const v = q.get(k); if (v && /^[\w,-]{1,40}$/.test(v)) p.set(k, v); });
       p.set('page', String(Math.max(1, Math.min(30, +q.get('page') || 1))));
       const j = await tsPage(env, cred, '/booking/bctrain?' + p.toString());
-      const P = j.props; const evs = ((P.events || {}).events || []).map((e) => tsEvent(e, base));
+      const P = j.props; const EV = P.events || {}; const evs = (EV.data || EV.events || []).map((e) => tsEvent(e, base)); // ny form: events.data + next_page_url
       ctx.waitUntil(tsPeopleSave(env, cred, evs).catch(() => {}));
-      return json(env, { connected: true, site: cred.site, events: evs, pagination: (P.events || {}).pagination || {},
+      return json(env, { connected: true, site: cred.site, events: evs, pagination: EV.pagination || { showNextPage: !!EV.next_page_url, total: EV.total || evs.length },
         filters: { centers: (P.filters || {}).centers || [], types: (P.filters || {}).event_types || [], trainers: (P.filters || {}).trainers || [], dates: (P.filters || {}).dates || [] }, filter: P.filter || {},
         cancellations: P.cancellations || 0, cancellationsNext: P.cancellations_next_month || 0, maxCancellations: P.max_cancellations || 0, flash: P.flash || {} });
     }
