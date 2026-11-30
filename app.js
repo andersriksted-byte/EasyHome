@@ -3082,9 +3082,10 @@ function pageTrafik() {
   // Hvor skal du hen? Omkring hjem, et af jeres steder eller næste aftale i kalenderen (view-valg, ikke indstilling)
   const dests = [{ id: 'hjem', label: '🏠 Omkring hjem' }];
   // Hvor står bilen? (Tesla) – vejen derhen og trafikken omkring den
-  if (svcUsed('tesla')) { if (TE.state.status === null) loadTesla(); const car = TE.state.car; const L = car && car.loc; const Hh = travelHome();
+  if (svcUsed('tesla')) { if (TE.state.status === null || !TE.state.car) loadTesla(); const car = TE.state.car; const L = car && car.loc; const Hh = travelHome();
     if (L && L.lat && Hh) { const near = Math.abs(L.lat - Hh.lat) < 0.002 && Math.abs(L.lon - Hh.lon) < 0.003; const pl = { lat: +L.lat.toFixed(4), lon: +L.lon.toFixed(4) };
-      dests.push(near ? { id: 'tesla', label: `🚗 ${car.name || 'Bilen'} · hjemme` } : { id: 'tesla', label: `🚗 ${car.name || 'Bilen'}`, to: pl, place: pl }); } }
+      dests.push(near ? { id: 'tesla', label: `🚗 ${car.name || 'Bilen'} · hjemme` } : { id: 'tesla', label: `🚗 ${car.name || 'Bilen'}`, to: pl, place: pl }); }
+    else if (car) dests.push({ id: 'tesla', label: `🚗 ${car.name || 'Bilen'} · placering ukendt` }); }
   settings.places.slice(1).forEach((p, i) => { if (p.lat) dests.push({ id: 'p:' + (p.id || i), label: '→ ' + placeLabel(p), to: p, place: p }); });
   calTrips(4).forEach((e, i) => { const r = routeFor(e); if (r && r.found && r.lat) dests.splice(1 + i, 0, { id: i ? 'cal' + i : 'cal', label: `📅 ${e.title} · ${tripWhen(e).toLowerCase()}`, to: { lat: r.lat, lon: r.lon }, rt: r, ev: e }); });
   // Indtastet adresse
@@ -3601,7 +3602,7 @@ function loadTesla(force = false) {
   if (!svcUsed('tesla') || !hasProxy()) return;
   if (TE.state.status === null) { TE.state.status = false; TE.status().then(() => { if (TE.state.status && TE.state.status.connected) loadTesla(true); else if (['bilen', 'indstillinger'].includes(ui.page)) softRender(); }).catch(() => { TE.state.status = null; }); return; }
   if (!TE.state.status || !TE.state.status.connected) return;
-  TE.load(force).then((ch) => { if (ch && (['bilen', 'forside'].includes(ui.page))) softRender(); });
+  TE.load(force).then((ch) => { if (ch && (['bilen', 'forside', 'trafik'].includes(ui.page))) softRender(); });
 }
 // Pris pr. kWh: timeprisen fra Strøm (inkl. afgifter) – eller en fast pris valgt under Indstillinger
 const teslaPrice = (hourTs) => { const f = parseFloat(String((settings.tesla || {}).price || '').replace(',', '.')); if (f > 0) return f; const p = EL.priceAt(new Date(+hourTs)); return p === null || p === undefined ? null : p; };
@@ -4952,7 +4953,7 @@ function boot() {
   setInterval(() => { if (!document.hidden) { loadHS(); loadTS(); loadAula(); loadDbu(); } }, 3 * 60000);
   // Bookinger lavet andre steder (i TrainSofts egen app/browser, i Holdsport-appen) kommer med: hvert minut, mens siden er åben,
   // og med det samme, når skærmen vækkes eller siden åbnes
-  setInterval(() => { if (document.hidden) return; if (ui.page === 'traening') tsSync(); if (ui.page === 'holdsport') loadHS(true); if (ui.page === 'kampklar') loadDbu(true); if (ui.page === 'bilen' || curLayout().some((x) => x.id === 'bilen')) loadTesla(); }, 60000);
+  setInterval(() => { if (document.hidden) return; if (ui.page === 'traening') tsSync(); if (ui.page === 'holdsport') loadHS(true); if (ui.page === 'kampklar') loadDbu(true); if (ui.page === 'bilen' || ui.page === 'trafik' || curLayout().some((x) => x.id === 'bilen')) loadTesla(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (ui.page === 'traening') tsSync(); else if (ui.page === 'holdsport') loadHS(true); else { loadTS(); loadHS(); } } });
   setInterval(() => { if (!document.hidden && (ui.page === 'trafik' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'trafik')))) softRender(); }, 2 * 60000); // siden/kortet henter selv igen, når data er over 2 min gamle
   // Nyhedskortet: tæl ned og skift til næste medie efter 20 sekunder
