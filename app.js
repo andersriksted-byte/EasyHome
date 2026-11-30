@@ -69,7 +69,7 @@ const ICON = {
   trafik: 'M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01',
   people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.1a4 4 0 0 1 0 7.8M22 21v-1a6 6 0 0 0-4-5.6', palette: 'M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0 0 22 9.7C22 5.4 17.5 2 12 2zM6.5 12.5h.01M9.5 7.5h.01M14.5 7.5h.01M17.5 11.5h.01', link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
   sunon: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4', sunoff: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
-  stroem: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 18.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM9.5 10.5v1.5M14.5 10.5v1.5M12 14.5v1', stik: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 18.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM9.5 10.5v1.5M14.5 10.5v1.5M12 14.5v1', bolt: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z', // stik: stikkontakt (strøm); bolt bruges ikke til strøm
+  stroem: 'M9 2v5M15 2v5M5.5 7h13v4.5a6.5 6.5 0 0 1-13 0V7zM12 18v4', stik: 'M9 2v5M15 2v5M5.5 7h13v4.5a6.5 6.5 0 0 1-13 0V7zM12 18v4', bolt: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z', // stik: stikkontakt (strøm); bolt bruges ikke til strøm
   todo: 'M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5',
   sport: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4L12 7.5zM12 3v4.5M15.8 10.3l4.3-1.4M14.3 14.7l2.7 3.7M9.7 14.7 7 18.4M8.2 10.3 3.9 8.9',
   ball: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4L12 7.5zM12 3v4.5M15.8 10.3l4.3-1.4M14.3 14.7l2.7 3.7M9.7 14.7 7 18.4M8.2 10.3 3.9 8.9',
@@ -93,7 +93,7 @@ const ICON = {
 };
 // Menupunkter med tjenestens eget logo (hentet fra deres hjemmeside)
 const NAV_LOGO = { holdsport: 'holdsport.dk', kampklar: 'dbu.dk', traening: 'claussloth.dk' };
-const NAV_SUB = { kampklar: 'DBU' };
+const NAV_SUB = { kampklar: 'DBU', traening: 'Claus Sloth' };
 // Nogle tjenester vises bare med navnet som "ikon" (fx aula, DBU)
 const TEXT_ICON = { aula: 'aula', kampklar: 'DBU' };
 // Teksten strækkes til samme bredde som de tegnede ikoner (de går fra ca. 2 til 22 i 24-feltet)
@@ -109,7 +109,7 @@ const GRIP = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"
 
 const PAGES = [
   { id: 'forside', label: 'Forside' }, { id: 'kalender', label: 'Kalender' }, { id: 'todo', label: 'To do' }, { id: 'madro', label: 'Madro' }, { id: 'vejr', label: 'Vejret' },
-  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'stroem', label: 'Strøm' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'holdsport', label: 'Holdsport' }, { id: 'traening', label: 'Træning' }, { id: 'aula', label: 'Aula' }, { id: 'kampklar', label: 'KampKlar' }, { id: 'tv', label: 'DR TV' }
+  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'stroem', label: 'Strøm' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'holdsport', label: 'Holdsport' }, { id: 'traening', label: 'Claus Sloth' }, { id: 'aula', label: 'Aula' }, { id: 'kampklar', label: 'KampKlar' }, { id: 'tv', label: 'DR TV' }
 ];
 // Tjenester ("app store"): hver tjeneste kan slås til og fra under Indstillinger → Tjenester.
 // Slås en tjeneste fra, skjules kun dens side i menuen. Kort og indstillinger er der stadig.

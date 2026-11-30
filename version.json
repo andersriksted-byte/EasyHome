@@ -1,5 +1,5 @@
 {
-  "version": "1.142.8",
+  "version": "1.142.9",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.142.9",
+      "date": "30. november 2026",
+      "title": "Claus Sloth og stik",
+      "items": [
+        "I menuen står der nu \"Claus Sloth\" i stedet for Træning",
+        "Strøm har fået et stik med benene opad som ikon"
+      ]
+    },
     {
       "version": "1.142.8",
       "date": "30. november 2026",
