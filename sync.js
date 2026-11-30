@@ -67,6 +67,7 @@ export function screenId() {
 export const askRestore = () => ls.get(ASK_KEY) === '1';
 export const doneAsking = () => { ls.del(ASK_KEY); pushScreen(); };
 function device() { const u = navigator.userAgent; if (/iPad|Macintosh/.test(u) && navigator.maxTouchPoints > 1) return 'iPad'; if (/iPhone/.test(u)) return 'iPhone'; if (/Android/.test(u)) return /Mobile/.test(u) ? 'Android-telefon' : 'Android-tablet'; if (/Mac/.test(u)) return 'Mac'; if (/Windows/.test(u)) return 'PC'; return 'Skærm'; }
+export const deviceLabel = () => `${device()} ${screen.width}×${screen.height}`;
 export function screenName() { const m = ((settings.family || {}).members || []).find((x) => x.id === settings.me); return `${device()} ${screen.width}×${screen.height}${m ? ' · ' + m.name : ' · fælles'}`; }
 const screenData = () => { const o = {}; SCREEN_KEYS.forEach((k) => { if (settings[k] !== undefined) o[k] = settings[k]; }); return o; };
 let screenTimer = null;

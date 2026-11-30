@@ -1,5 +1,5 @@
 {
-  "version": "1.169.0",
+  "version": "1.170.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,15 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.170.0",
+      "date": "30. november 2026",
+      "title": "Direkte ind på en ny skærm",
+      "items": [
+        "En ny skærm går direkte ind efter login – uden spørgsmål. Har samme skærm været sat op før, kommer dens opsætning automatisk med",
+        "Madro kan logges ind direkte fra Madro-kortet eller under Indstillinger → Forbindelse, hvis skærmen ikke er logget ind"
+      ]
+    },
     {
       "version": "1.169.0",
       "date": "30. november 2026",

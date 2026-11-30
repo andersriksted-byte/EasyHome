@@ -3928,3 +3928,6 @@ nav button.logo .lbl{}
 .pin-box input.err{border-color:#E5484D}
 .pin-box .row{justify-content:flex-end}
 .lwho{display:flex;flex-direction:column;gap:10px;margin-top:8px}.lwho .btn{width:100%}.lwho-h{margin-top:8px}.lwho small{opacity:.7}
+.md-login{display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center;min-height:0}
+.md-login input{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);min-width:0}
+.md-login .btn{min-height:38px}.md-login small.err{color:#DC2626;font-weight:700}

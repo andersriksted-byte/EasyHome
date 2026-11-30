@@ -639,9 +639,18 @@ function wTv(size, h = 1, wd = 1) {
   return `${cardHead('DR TV')}<div class="tvw" style="--c:${cols};--r:${rows}">${ch.slice(0, cols * rows).map((c) => `<a class="tvtile" href="${esc(c.url)}" target="_blank" rel="noopener">${fillSvg('play', 28)}<span class="tvname">${esc(c.name)}</span></a>`).join('')}</div>`;
 }
 /* ---------- Madro: madplan og indkøbsliste ---------- */
+function madroSettings() {
+  const st = MD.state.status; const u = FA.state.user || (window.firebase && window.firebase.apps.length && window.firebase.auth().currentUser);
+  if (st === 'ok') return `<section class="card"><div class="sechead2"><b>Madro ✓</b>${!settings.personal ? '<button class="btn line" data-act="mdLogout">Log ud</button>' : ''}</div><div class="small muted">${esc((u && u.email) || '')}</div></section>`;
+  if (st === 'nologin') return `<section class="card"><b>Madro</b>${madroLoginForm()}</section>`;
+  return `<section class="card"><b>Madro</b><div class="small muted">${st === 'nofamily' ? 'Kontoen er ikke med i en familie i Madro.' : st === 'error' ? esc(MD.state.error || 'Fejl') : 'Henter …'}</div></section>`;
+}
+const madroLoginForm = () => `<form class="md-login" data-mdlogin><input name="mail" type="email" autocomplete="email" inputmode="email" placeholder="Mail (Madro)" aria-label="Mail" required><input name="pw" type="password" autocomplete="current-password" placeholder="Adgangskode" aria-label="Adgangskode" required><button class="btn primary">Log ind i Madro</button>${ui.mdLoginErr ? `<small class="err">${esc(ui.mdLoginErr)}</small>` : ''}</form>`;
 function madroStatus(title) {
   const st = MD.state;
   if (st.status === 'ok') return '';
+  // Ikke logget ind (fx en fælles skærm forbundet med kode): log ind i Madro direkte her – samme mail og kode som i Madro
+  if (st.status === 'nologin') return `${cardHead(title)}${madroLoginForm()}`;
   const msg = st.status === 'nologin' ? 'Log ind i Madro for at se den her.' : st.status === 'nofamily' ? 'Opret eller vælg familie i Madro.' : st.status === 'error' ? 'Kunne ikke hente fra Madro.' : 'Henter fra Madro …';
   return `${cardHead(title)}<button class="empty mdmsg" data-act="mdOpen" data-sub="">${esc(msg)}${['nologin', 'nofamily'].includes(st.status) ? ' <b>Åbn Madro ›</b>' : ''}</button>`;
 }
@@ -3406,7 +3415,7 @@ function pageIndstillinger() {
         ${!fbm || adm ? '<button class="fam-act danger" data-act="logoutAll"><i>⛔</i><b>Log alle skærme ud</b></button>' : ''}
       </div>
     </section>`; },
-    forbindelse: () => (svcOn('aula') ? aulaSettings() : '') + (svcOn('holdsport') ? holdsportSettings() : '') + (svcOn('kampklar') ? dbuSettings() : '') + (svcOn('tesla') ? teslaSettings() : '') + screenSettings() + (svcOn('traening') ? trainsoftSettings() : '') + `
+    forbindelse: () => (svcOn('aula') ? aulaSettings() : '') + (svcOn('holdsport') ? holdsportSettings() : '') + (svcOn('kampklar') ? dbuSettings() : '') + (svcOn('madro') ? madroSettings() : '') + (svcOn('tesla') ? teslaSettings() : '') + screenSettings() + (svcOn('traening') ? trainsoftSettings() : '') + `
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
       <label class="f">Nøgle (DASH_KEY)<input type="password" data-set="proxy.key" value="${esc(s.proxy.key)}" autocomplete="off"></label></div>
@@ -4689,6 +4698,7 @@ const act = {
   pinGo: () => { const i = document.getElementById('pinIn'); const ok = i && i.value === String((settings.access || {}).pin || ''); if (!ok) { if (i) { i.value = ''; i.classList.add('err'); } toast('Forkert kode'); return; }
     const el = document.getElementById('pinAsk'); if (el) el.remove(); const next = ui.pinNext; ui.pinNext = null; ui.pinOk = true; next && next(); },
   pinCancel: () => { const el = document.getElementById('pinAsk'); if (el) el.remove(); ui.pinNext = null; },
+  mdLogout: async () => { await FA.signOut(); renderMain(false); },
   scrRestore: (b) => { const x = (ui.scrList || []).find((y) => y.id === b.dataset.id); if (!x) return; SY.restoreScreen(x); const el = document.getElementById('scrAsk'); if (el) el.remove(); applyTheme(); applyWakeLock(); toast('Opsætningen er hentet ✓'); renderAll(); },
   scrNew: () => { SY.doneAsking(); const el = document.getElementById('scrAsk'); if (el) el.remove(); },
   scrForget: async (b) => { await SY.forgetScreen(b.dataset.id); ui.scrList = (ui.scrList || []).filter((x) => x.id !== b.dataset.id); renderMain(false); },
@@ -4780,6 +4790,9 @@ document.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; if 
 document.addEventListener('submit', (e) => {
   const tf = e.target.closest('[data-todoadd]');
   if (tf) { e.preventDefault(); const v = tf.t.value.trim(); if (!v) return; ui.tdNewWho = tf.w.value; TD.addItem({ title: v, who: tf.w.value, due: tf.d.value }); bellRefresh(); renderMain(); const n = document.querySelector('.tdadd input[name=t]'); if (n) n.focus(); return; }
+  const mf = e.target.closest('[data-mdlogin]');
+  if (mf) { e.preventDefault(); ui.mdLoginErr = ''; const b = mf.querySelector('button'); if (b) { b.disabled = true; b.textContent = 'Logger ind …'; }
+    FA.init().then(() => FA.signIn(mf.mail.value.trim(), mf.pw.value)).then(() => { toast('Madro er logget ind ✓'); }).catch((err) => { ui.mdLoginErr = FA.errText(err); renderMain(false); }); return; }
   const hf = e.target.closest('[data-houseadd]');
   if (hf) { e.preventDefault(); const v = hf.t.value.trim(); if (!v) return; HS2.addCustom(v, hf.dataset.cat, hf.e.value); toast(v + ' er tilføjet'); bellRefresh(); renderMain(false); return; }
   const f = e.target.closest('[data-shopadd]'); if (!f) return;
@@ -4985,7 +4998,7 @@ function boot() {
   TM.onTimerChange(() => { renderHeader(); if (ui.page === 'forside') softRender(); });
   setInterval(timerTick, 1000);
   applyWakeLock(); document.addEventListener('pointerdown', () => { if (settings.keepAwake && !wakeLock) applyWakeLock(); }, { passive: true });
-  MD.onMadroChange(() => { if (ui.page === 'forside' || ui.page === 'kalender') softRender(); });
+  MD.onMadroChange(() => { if (['forside', 'kalender', 'indstillinger'].includes(ui.page)) softRender(); });
   SF.onSomfyChange(() => { if (ui.page === 'somfy' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'screens'))) softRender(); });
   setInterval(() => { if (svcUsed('somfy') && !document.hidden && (ui.page === 'somfy' || curLayout().some((x) => x.id === 'screens'))) SF.refresh(); }, ui.page === 'somfy' ? 20000 : 60000);
   // Madplan og indkøbsliste på forsiden – brugeren bad selv om dem (én gang)

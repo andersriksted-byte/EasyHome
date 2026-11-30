@@ -2,6 +2,7 @@
 // Fælles skærme (fx iPad'en på væggen) forbindes med en kode/QR fra en, der er logget ind.
 import { esc, settings, saveLogin, LOCAL_ONLY } from './util.js';
 import * as F from './fbauth.js';
+import { deviceLabel } from './sync.js';
 
 const base = () => (settings.proxy.url || '').replace(/\/+$/, '');
 
@@ -55,7 +56,7 @@ export async function showLogin(msg = '') {
   el.querySelector('#pairBtn').addEventListener('click', async () => {
     url(); const c = el.querySelector('#pairCode').value.replace(/[\s-]/g, '').toUpperCase(); if (!c) return;
     say(el, 'Forbinder …', true);
-    try { await claimPair(c); location.reload(); } catch (err) { say(el, err.message); }
+    try { await claimPair(c); await whoScreen(); } catch (err) { say(el, err.message); }
   });
   el.querySelector('#lfam').addEventListener('submit', async (e) => {
     e.preventDefault(); url(); const d = Object.fromEntries(new FormData(e.target));
@@ -64,7 +65,7 @@ export async function showLogin(msg = '') {
       const r = await fetch(base() + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ family: d.family, code: d.code, device: navigator.platform || 'skærm' }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.token) throw new Error(j.error || 'Kunne ikke logge ind (' + r.status + ')');
-      settings.proxy.key = j.token; saveLogin(); location.reload();
+      settings.proxy.key = j.token; saveLogin(); await whoScreen();
     } catch (err) { say(el, err.message === 'Failed to fetch' ? 'Kan ikke nå jeres server. Tjek internettet.' : err.message); }
   });
 }
@@ -106,26 +107,19 @@ async function afterSignIn() {
   el.querySelector('#lOut').onclick = async () => { await F.signOut(); showLogin(); };
 }
 
-// Ny skærm efter login med mail: hvem er skærmen til – dig, hele familien, eller samme opsætning som en tidligere skærm? (ét valg, ingen koder)
-async function whoScreen(j) {
+// Ny skærm efter login: ingen spørgsmål. Har samme slags skærm (fx samme iPad) været sat op før, hentes dens opsætning af sig selv.
+async function whoScreen() {
   let isNew = true; try { isNew = !localStorage.getItem('easyhome.screenId'); } catch (e) { /* ignorer */ }
-  if (!isNew) { location.reload(); return; }
-  let saved = [];
-  try { const r = await fetch(base() + '/screens', { headers: { 'X-Dash-Key': settings.proxy.key } }); const d = await r.json(); saved = Object.entries((d && d.screens) || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => b.at - a.at).slice(0, 5); } catch (e) { /* ingen gemte skærme */ }
-  const myName = (j && j.name) || (F.state.user && F.state.user.email) || 'dig';
-  const when = (t) => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1} kl. ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  const el = box(`<h1>Hvem bruger skærmen?</h1><div class="lwho">
-    <button class="btn primary big" data-w="me">Mig${j && j.name ? ' · ' + esc(j.name) : ''}</button>
-    <button class="btn line big" data-w="all">Fælles skærm · hele familien</button>
-    ${saved.length ? `<div class="small muted lwho-h">Samme opsætning som</div>${saved.map((x) => `<button class="btn line" data-w="s:${esc(x.id)}">${esc(x.name)} <small>· ${esc(when(x.at))}</small></button>`).join('')}` : ''}</div>`);
-  el.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => {
-    const w = b.dataset.w;
-    if (w === 'all') settings.me = '';
-    else if (w.startsWith('s:')) { const x = saved.find((y) => y.id === w.slice(2)); const keys = LOCAL_ONLY.filter((k) => !['proxy', 'personal', 'timers'].includes(k)); if (x && x.data) keys.forEach((k) => { if (x.data[k] !== undefined) settings[k] = x.data[k]; }); }
-    saveLogin(); // gemmer valget (og henter de fælles indstillinger ved genstart)
+  if (isNew) {
+    try {
+      const r = await fetch(base() + '/screens', { headers: { 'X-Dash-Key': settings.proxy.key } }); const d = await r.json();
+      const pre = deviceLabel(); const hit = Object.values((d && d.screens) || {}).filter((x) => (x.name || '').startsWith(pre)).sort((a, b) => b.at - a.at)[0];
+      if (hit && hit.data) LOCAL_ONLY.filter((k) => !['proxy', 'personal', 'timers'].includes(k)).forEach((k) => { if (hit.data[k] !== undefined) settings[k] = hit.data[k]; });
+    } catch (e) { /* ingen gemte skærme */ }
     try { localStorage.removeItem('easyhome.screenAsk'); localStorage.setItem('easyhome.screenId', 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); } catch (e) { /* ignorer */ }
-    location.reload(); }; });
-  void myName;
+    saveLogin();
+  }
+  location.reload();
 }
 
 // Ny fælles skærm via QR-kode eller kode: byttes til et login hos workeren
