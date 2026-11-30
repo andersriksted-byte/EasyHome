@@ -1,5 +1,5 @@
 {
-  "version": "1.133.0",
+  "version": "1.133.1",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.133.1",
+      "date": "30. november 2026",
+      "title": "Større aula og DBU i menuen",
+      "items": [
+        "\"aula\" og \"DBU\" i menuen fylder nu hele ikonets bredde"
+      ]
+    },
     {
       "version": "1.133.0",
       "date": "30. november 2026",
