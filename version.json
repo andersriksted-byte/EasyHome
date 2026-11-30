@@ -1,5 +1,5 @@
 {
-  "version": "1.166.5",
+  "version": "1.167.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,16 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.167.0",
+      "date": "30. november 2026",
+      "title": "Lektier i To do",
+      "items": [
+        "Lektier og opgaver fra Aula bliver nu automatisk til gøremål i To do til det barn, de hører til – med lektiedagen som frist",
+        "Børnene kan sætte flueben, når lektien er lavet",
+        "Kan slås fra under Indstillinger → Aula"
+      ]
+    },
     {
       "version": "1.166.5",
       "date": "30. november 2026",

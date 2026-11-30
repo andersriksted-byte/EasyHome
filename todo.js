@@ -98,8 +98,16 @@ export function setChore(id, k, v) {
 
 /* ---------- Gøremål ---------- */
 export function addItem(p) {
-  items().push({ id: uid(), title: p.title, who: p.who || '', due: p.due || '', done: false, created: Date.now() });
+  items().push({ id: p.id || uid(), title: p.title, who: p.who || '', due: p.due || '', done: false, created: Date.now(), ...(p.src ? { src: p.src } : {}) });
   save();
+}
+// Lektier fra Aula: opret gøremål én gang pr. lektie (husker nøglen, så en slettet eller udført lektie ikke kommer igen)
+export function addOnce(key, p) {
+  const t = T(); t.auto = t.auto || {};
+  if (t.auto[key] || items().some((i) => i.id === p.id)) return false;
+  t.auto[key] = Date.now();
+  const cut = Date.now() - 60 * 86400000; Object.keys(t.auto).forEach((k) => { if (t.auto[k] < cut) delete t.auto[k]; });
+  addItem(p); return true;
 }
 export function toggleItem(id, by = '') {
   const x = items().find((i) => i.id === id); if (!x) return;
