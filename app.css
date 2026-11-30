@@ -3519,3 +3519,6 @@ details.fam-act summary::-webkit-details-marker{display:none}
 body:has(.au-ghost) .au-note{transition:none}
 body:has(.au-ghost) .au-nw:not(.ghosted) .au-note:active{transform:none}
 .au-nw.drop::before{transition:none}
+/* Frit placerede sedler (oven på de andre) */
+.au-board>.au-notes{position:relative}
+.au-nw.free{position:absolute;width:260px;left:calc(18px + var(--x,0) * (100% - 36px - 260px))}

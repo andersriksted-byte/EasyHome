@@ -1,5 +1,5 @@
 {
-  "version": "1.140.3",
+  "version": "1.141.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.141.0",
+      "date": "30. november 2026",
+      "title": "Sæt sedler hvor du vil",
+      "items": [
+        "Træk en seddel hen hvor du vil på opslagstavlen – også oven på andre sedler; de andre bliver stående",
+        "\"↻ Opdatér og ryd op\" samler alle sedler igen med den nyeste øverst"
+      ]
+    },
     {
       "version": "1.140.3",
       "date": "30. november 2026",
