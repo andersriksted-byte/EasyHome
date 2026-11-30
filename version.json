@@ -1,5 +1,5 @@
 {
-  "version": "1.135.4",
+  "version": "1.136.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,16 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.136.0",
+      "date": "30. november 2026",
+      "title": "Sådan ser din tur ud lige nu",
+      "items": [
+        "Trafik-kortet viser øverst din næste tur i dag eller i morgen – fx \"❄ glatte veje ved Odense · 1 t 50 min\"",
+        "Er der glat, uheld eller forsinkelse på turen, får du en besked i Beskeder og under klokken – og en ny, hvis forholdene ændrer sig",
+        "Trafikken hentes nu hele vejen til målet"
+      ]
+    },
     {
       "version": "1.135.4",
       "date": "30. november 2026",

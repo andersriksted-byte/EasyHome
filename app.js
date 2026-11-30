@@ -2452,6 +2452,11 @@ function allMessages() {
     (HS.state.messages || []).filter((m) => m.at && m.at.getTime() > seen).forEach((m) => out.push({ key: 'hm:' + m.key, app: 'holdsport', color: m.color || '#0EA5E9', icon: 'holdsport', title: m.title || (m.kind === 'note' ? 'Nyt opslag' : 'Ny kommentar'), text: `${m.team}${m.by ? ' · ' + m.by : ''}: ${m.text.replace(/\s+/g, ' ')}`, at: m.at, urgent: false, act: 'data-act="msgHs"' }));
     hsVisible().filter((x) => hsStatus(x) === 0 && x.actions.length && x.start < addDays(new Date(), 14)).forEach((x) => out.push({ key: 'ha:' + x.key, app: 'holdsport', color: x.color || '#0EA5E9', icon: 'holdsport', title: `Svar på ${x.name || x.type}`, text: `${hsShortDay(x.start)} kl. ${hhmm(x.start)} · ${x.team}`, at: x.start, urgent: x.start < addDays(new Date(), 2), act: `data-act="hsSelGo" data-k="${esc(x.key)}"` }));
   }
+  // Trafik: ture i dag/i morgen med vejr, uheld eller forsinkelse – kommer igen, hvis forholdene ændrer sig
+  if (svcUsed('trafik') && hasProxy()) {
+    if (!TR.state.items) trafikLoad();
+    tripInfo(4).filter((t) => t.st !== 'ok').forEach((t) => out.push({ key: 'tr:' + t.e.title + '|' + t.e.start.getTime() + '|' + t.sig, app: 'trafik', color: '#F43F5E', icon: 'trafik', title: `Turen ${t.when.toLowerCase().startsWith('i ') ? t.when.toLowerCase() : 'kl. ' + t.when} · ${t.name}`, text: t.line, at: t.e.start, urgent: t.st === 'bad' || (t.wx.length && t.e.start - Date.now() < 24 * 3600000), act: 'data-act="nav" data-page="trafik"' }));
+  }
   // KampKlar (DBU): nye beskeder, nye aktiviteter og aktiviteter, der mangler svar
   if (svcUsed('kampklar') && hasProxy() && DB.state.connected) {
     DB.initSeen(); const seen = DB.seenAt(); const sa = DB.seenActs() || []; const DBC = '#16A34A';
@@ -2829,6 +2834,25 @@ function calTrips(max = 4) {
   return D.cal.events.filter((e) => own.has(e.cal) && mineEvent(e) && isPlace(e.routeTo || e.location) && (e.allDay ? (e.end || e.start).getTime() > now : e.start.getTime() > now - 15 * 60000) && e.start.getTime() < end)
     .sort((p, q) => p.start - q.start).filter((e) => { const k = (e.routeTo || e.location).trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, max);
 }
+// Status for turene lige nu: vejr, uheld/kø og forsinkelse på ruten – samme vurdering i kortet, på Trafik og i Beskeder
+function tripInfo(max = 4) {
+  const H = travelHome(); if (!H || !TR.state.items) return [];
+  return calTrips(max).map((e) => { const rt = routeFor(e); if (!rt || !rt.found) return null;
+    if (rt.lat) trafikLoad({ lat: rt.lat, lon: rt.lon }); // hent også trafikken hele vejen derhen
+    const all = rt.points ? TR.along(H, rt, rt).filter((x) => x.kind !== 'vejarbejde') : [];
+    const wx = TR.weatherSummary(all.filter((x) => x.kind === 'vejr')); const ev = all.filter((x) => x.kind !== 'vejr');
+    const rank = { spaerring: 0, uheld: 1, koe: 2 }; ev.sort((p, q) => (rank[p.kind] ?? 3) - (rank[q.kind] ?? 3) || (q.delay || 0) - (p.delay || 0));
+    const extra = rt.traffic ? rt.delayMin || 0 : 0;
+    const st = ev.some((x) => x.kind === 'spaerring' || x.kind === 'uheld') || extra >= 15 ? 'bad' : ev.length || extra >= 5 || wx.length ? 'warn' : 'ok';
+    const bits = [];
+    if (wx.length) bits.push(wx.slice(0, 2).map((w) => `${w.icon} ${w.label.toLowerCase()}${w.where.length ? ' ved ' + w.where[0] : ''}`).join(', '));
+    if (ev.length) bits.push('⚠ ' + trShort(ev[0], H).replace(/^./, (c) => c.toLowerCase()) + (ev.length > 1 ? ` (+${ev.length - 1})` : ''));
+    if (extra >= 3) bits.push(`+${extra} min`);
+    const line = bits.length ? cap(bits.join(' · ')) : 'Fri bane lige nu';
+    const sig = [st, ...wx.map((w) => w.k), ...ev.slice(0, 2).map((x) => x.kind + (x.id || '')), extra >= 15 ? 'd15' : extra >= 5 ? 'd5' : ''].join(',');
+    return { e, rt, when: tripWhen(e), name: e.title, wx, ev, extra, st, line, sig };
+  }).filter(Boolean);
+}
 const tripWhen = (e) => { const t = sameDay(e.start, new Date()) ? '' : 'i morgen '; return e.allDay ? (t ? 'I morgen' : 'I dag') : t + hhmm(e.start); };
 function wTrafik(size, h = 1, wd = 1) {
   const head = cardHead('Trafik');
@@ -2838,7 +2862,7 @@ function wTrafik(size, h = 1, wd = 1) {
   const kind = shapeKind(wd, h); const now = Date.now(); const H = travelHome();
   // Ture: næste aftale med adresse (inden for 12 timer) og jeres steder
   const trips = [];
-  calTrips(4).forEach((e) => { const r = routeFor(e); if (r && r.found) trips.push({ name: e.title, when: tripWhen(e), rt: r }); });
+  const tinfo = tripInfo(4); tinfo.forEach((t) => trips.push({ name: t.name, when: t.when, rt: t.rt, info: t }));
   settings.places.slice(1).forEach((p) => { const r = routeToPlace(p); if (r && r.found) trips.push({ name: placeLabel(p), rt: r }); });
   trips.forEach((t) => { const ev = t.rt.points ? TR.along(H, t.rt, t.rt).filter((x) => x.kind !== 'vejarbejde') : []; t.wx = ev.filter((x) => x.kind === 'vejr'); t.ev = ev.filter((x) => x.kind !== 'vejr'); t.extra = t.rt.traffic ? t.rt.delayMin || 0 : 0; });
   const nearAll = TR.near(H);
@@ -2856,9 +2880,12 @@ function wTrafik(size, h = 1, wd = 1) {
   const tripRow = (t) => { const w = t.wx.length ? TR.weatherSummary(t.wx)[0] : null; const s2 = t.ev.length || t.extra >= 15 ? 'bad' : t.extra >= 5 || w ? 'warn' : 'ok';
     return `<div class="trw-t ${s2}"><span class="trw-n">${t.when ? `<small>${esc(t.when)}</small>` : ''}${esc(t.name)}</span><b>${durTxt(t.rt.min)}</b><i${w ? ` title="${esc(w.label)}"` : ''}>${t.extra >= 3 ? '+' + t.extra + ' min' : t.ev.length ? '⚠' : w ? w.icon : '✓'}</i></div>`; };
   const nTrips = kind === 'tiny' ? 0 : kind === 'wide' ? Math.min(trips.length, h >= 1 ? 2 : 1) : 6;
-  return head + `<button class="trw ${st} k-${kind}" data-act="nav" data-page="trafik">
+  // Den næste tur: hvordan ser den ud lige nu? (opdateres løbende)
+  const nt = tinfo[0];
+  const ntLine = nt && kind !== 'tiny' ? `<div class="trw-next ${nt.st}"><b>${esc(nt.when)} · ${esc(nt.name)}</b><span>${esc(nt.line)} · ${esc(durTxt(nt.rt.min + (nt.extra || 0)))}</span></div>` : '';
+  return head + `<button class="trw ${st} k-${kind}" data-act="nav" data-page="trafik">${ntLine}
     <div class="trw-box"><div class="trw-s"><span class="trw-dot"></span><div><b>${esc(title)}</b>${sub && kind !== 'tiny' ? `<span>${esc(sub)}</span>` : ''}</div></div>${wxs.length ? `<div class="trw-wx">${wxs.slice(0, kind === 'tiny' ? 1 : 2).map((w) => `<span>${w.icon} ${esc(w.label)}${kind !== 'tiny' && w.where.length ? ' · ' + esc(w.where[0]) : ''}</span>`).join('')}</div>` : ''}</div>
-    ${nTrips && trips.length ? `<div class="trw-trips" data-trim>${trips.slice(0, nTrips).map(tripRow).join('')}</div>` : ''}
+    ${nTrips && trips.length > (ntLine ? 1 : 0) ? `<div class="trw-trips" data-trim>${trips.filter((t) => !ntLine || t.info !== nt).slice(0, nTrips).map(tripRow).join('')}</div>` : ''}
   </button>`;
 }
 function pageTrafik() {
