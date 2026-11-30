@@ -107,7 +107,7 @@ const ICON = {
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7'
 };
 // Menupunkter med tjenestens eget logo (hentet fra deres hjemmeside)
-const NAV_LOGO = { holdsport: 'https://www.holdsport.dk/favicon_64x64.png', kampklar: 'dbu.dk', traening: 'claussloth.dk', aula: 'https://www.aula.dk/portal/static/favicons/blue/apple-touch-icon-120x120.png' };
+const NAV_LOGO = { bilen: 'https://www.tesla.com/themes/custom/tesla_frontend/assets/favicons/favicon-196x196.png', holdsport: 'https://www.holdsport.dk/favicon_64x64.png', kampklar: 'dbu.dk', traening: 'claussloth.dk', aula: 'https://www.aula.dk/portal/static/favicons/blue/apple-touch-icon-120x120.png' };
 // Trafik: advarselstrekant med en regnbyge ind over (streg-ikon som de andre)
 const NAV_TILE = { trafik: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="trwm"><rect width="24" height="24" fill="#fff"/><path d="M14.6 9.6h5.9a2.6 2.6 0 0 0 .2-5.2 3.7 3.7 0 0 0-7 1.1 2.1 2.1 0 0 0 .9 4.1z" fill="#000" stroke="#000" stroke-width="3.5"/></mask></defs><g mask="url(#trwm)"><path d="M8.3 4.6 1.5 17a2 2 0 0 0 1.8 3h13.4a2 2 0 0 0 1.8-3L11.7 4.6a2 2 0 0 0-3.4 0z"/><path d="M10 10v3.6M10 16.8h.01"/></g><path d="M14.6 9.6h5.9a2.6 2.6 0 0 0 .2-5.2 3.7 3.7 0 0 0-7 1.1 2.1 2.1 0 0 0 .9 4.1z"/><path d="M16.6 12.4l-.7 1.6M19.6 12.4l-.7 1.6M22.4 12.4l-.7 1.6"/></svg>' };
 const NAV_SUB = { kampklar: 'DBU', traening: 'Claus Sloth' };
