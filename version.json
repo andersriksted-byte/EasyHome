@@ -1,5 +1,5 @@
 {
-  "version": "1.140.2",
+  "version": "1.140.3",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.140.3",
+      "date": "30. november 2026",
+      "title": "Ingen flimren på opslagstavlen",
+      "items": [
+        "Sedlerne flimrer ikke længere, når du trækker en seddel hen over dem"
+      ]
+    },
     {
       "version": "1.140.2",
       "date": "30. november 2026",

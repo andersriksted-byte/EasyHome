@@ -3515,3 +3515,7 @@ details.fam-act summary::-webkit-details-marker{display:none}
 .au-bin.open.hot::before{border-color:#fff;background:rgba(229,72,77,.45)}
 .au-bin.open{transform:scale(1.12)}
 .au-bin.open.hot{transform:scale(1.3)}
+/* Ingen hop/animationer på sedlerne, mens man trækker */
+body:has(.au-ghost) .au-note{transition:none}
+body:has(.au-ghost) .au-nw:not(.ghosted) .au-note:active{transform:none}
+.au-nw.drop::before{transition:none}

@@ -3560,7 +3560,7 @@ const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [setting
     try { navigator.vibrate && navigator.vibrate(10); } catch (e) { /* ignorer */ } };
   // Seddel under fingeren (ikke den, man trækker) – den nye plads
   const noteAt = (x, y) => { if (!st) return null; const el = document.elementFromPoint(x, y); const t = el && el.closest && el.closest('.au-nw'); return t && t !== st.w && !t.classList.contains('au-ghost') ? t : null; };
-  const mark = (t) => { document.querySelectorAll('.au-nw.drop').forEach((x) => { if (x !== t) x.classList.remove('drop'); }); if (t) t.classList.add('drop'); };
+  let marked = null; const mark = (t) => { if (t === marked) return; if (marked) marked.classList.remove('drop'); if (t) t.classList.add('drop'); marked = t; };
   const end = (drop) => { if (!st) return; const { w, g, id, on } = st; clearTimeout(st.t); const b = document.querySelector('.au-bin'); if (b) { b.classList.remove('hot'); setTimeout(() => b.classList.remove('open'), drop ? 260 : 0); } const tgt = st.tgt; mark(null);
     const done = () => { if (g) g.remove(); w.classList.remove('ghosted'); ui.noteDrag = false; };
     if (on) { skipClick = true; setTimeout(() => { skipClick = false; }, 350); }
@@ -3582,7 +3582,8 @@ const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [setting
     if (!st.on) { if (Math.hypot(dx, dy) < 8) return; if (st.touch) { clearTimeout(st.t); st = null; return; } lift(); } // finger, der bevæger sig før løft = scroll
     st.dx = dx; st.dy = dy; if (st.g) st.g.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 40}deg) scale(1.04)`;
     const b = document.querySelector('.au-bin'); const hot = !!binAt(e.clientX, e.clientY); if (b) b.classList.toggle('hot', hot);
-    st.tgt = hot ? null : noteAt(e.clientX, e.clientY); mark(st.tgt);
+    // Målet skifter kun, når man er over en anden seddel (mellemrummene mellem sedlerne beholder det sidste mål – ingen flimren)
+    if (hot) st.tgt = null; else { const t = noteAt(e.clientX, e.clientY); if (t) st.tgt = t; } mark(st.tgt);
     // Træk mod tavlens øverste/nederste kant: den scroller med (men ikke når man er ved skraldespanden)
     const sc = st.w.closest('.au-notes'); if (sc && !hot) { const r = sc.getBoundingClientRect(); if (e.clientY > r.bottom - 40 && e.clientX < r.right - 140) sc.scrollTop += 12; else if (e.clientY < r.top + 40) sc.scrollTop -= 12; }
   });
