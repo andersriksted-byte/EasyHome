@@ -473,16 +473,26 @@ async function tsRaw(base, sess, path, opt = {}) {
   tsCookies(r, sess.jar);
   return r;
 }
+// Sidens data fra TrainSoft-HTML: gammel form data-page="{…}" (HTML-escaped) eller ny form <script data-page="app" type="application/json">{…}</script>
+function tsPageData(html) {
+  const un = (x) => x.replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const sc = /<script[^>]*data-page=["'][^"']*["'][^>]*>([\s\S]*?)<\/script>/i.exec(html);
+  if (sc) { try { return JSON.parse(sc[1]); } catch (e) { try { return JSON.parse(un(sc[1])); } catch (e2) { /* videre */ } } }
+  const m = /data-page="([^"]+)"/.exec(html); if (m && m[1].length > 10) { try { return JSON.parse(un(m[1])); } catch (e) { /* ignorer */ } }
+  const m2 = /data-page='([^']+)'/.exec(html); if (m2) { try { return JSON.parse(un(m2[1])); } catch (e) { /* ignorer */ } }
+  return null;
+}
 async function tsLogin(env, cred) {
   const base = `https://${cred.site}.trainsoft.dk`;
   const sess = { jar: {}, version: '' };
   const r0 = await tsRaw(base, sess, '/login');
   const html = await r0.text();
-  const m = /data-page="([^"]+)"/.exec(html);
-  if (m) { try { sess.version = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')).version || ''; } catch (e) { /* ignorer */ } }
-  const r1 = await tsRaw(base, sess, '/auth/authenticate', { method: 'POST', inertia: true, body: { email: cred.email, password: cred.password } });
+  const pd0 = tsPageData(html); if (pd0) sess.version = pd0.version || '';
+  let r1 = await tsRaw(base, sess, '/auth/authenticate', { method: 'POST', inertia: true, body: { email: cred.email, password: cred.password } });
+  if (r1.status === 409) { // ny version af TrainSoft: hent versionen og prøv én gang til
+    const pd = tsPageData(await (await tsRaw(base, sess, '/login')).text()); if (pd && pd.version) sess.version = pd.version;
+    r1 = await tsRaw(base, sess, '/auth/authenticate', { method: 'POST', inertia: true, body: { email: cred.email, password: cred.password } }); }
   const loc = r1.headers.get('Location') || '';
-  if (r1.status === 409) { const r2 = await tsRaw(base, sess, '/login'); const h2 = await r2.text(); const m2 = /data-page="([^"]+)"/.exec(h2); if (m2) { try { sess.version = JSON.parse(m2[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')).version; } catch (e) { /* ignorer */ } } return tsLogin(env, cred); }
   if (r1.status >= 400 || /\/login\b/.test(loc)) throw Object.assign(new Error('Forkert e-mail eller adgangskode'), { status: 401 });
   // Tjek at vi er logget ind
   const chk = await tsRaw(base, sess, '/booking/bctrain?events=booked&page=1', { inertia: true });
@@ -514,7 +524,12 @@ async function tsPage(env, cred, path, opt = {}, retry = 0) {
   let sess = TS_MEM || JSON.parse((await env.DASH_KV.get('ts_sess').catch(() => null)) || 'null');
   if (!sess || !sess.jar) sess = await tsLogin(env, cred);
   let r = await tsRaw(base, sess, path, { ...opt, inertia: true });
-  if (r.status === 409) { sess.version = ''; const loc = r.headers.get('X-Inertia-Location') || base + '/booking/bctrain'; const r2 = await tsRaw(base, sess, loc.replace(base, '')); const h = await r2.text(); const m = /data-page="([^"]+)"/.exec(h); if (m) { try { sess.version = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&')).version; } catch (e) { /* ignorer */ } } await tsSave(env, sess, true); if (retry < 2) return tsPage(env, cred, path, opt, retry + 1); }
+  if (r.status === 409) { // ny version af TrainSoft: hent siden som almindelig HTML – den indeholder både data og den nye version
+    const loc409 = (r.headers.get('X-Inertia-Location') || base + path).replace(base, '');
+    const r2 = await tsRaw(base, sess, loc409); const pd = tsPageData(await r2.text());
+    if (pd && pd.version) sess.version = pd.version; await tsSave(env, sess, true);
+    if (pd && pd.props && (!opt.method || opt.method === 'GET') && pd.component !== 'Login') return pd;
+    if (retry < 2) return tsPage(env, cred, path, opt, retry + 1); }
   if (r.status >= 300 && r.status < 400) {
     const loc = r.headers.get('Location') || '';
     if (/\/login\b/.test(loc)) { if (retry < 2) { await tsRelogin(env, cred, retry); return tsPage(env, cred, path, opt, retry + 1); } throw Object.assign(new Error('TrainSoft svarer ikke som forventet – prøver igen om lidt'), { status: 503 }); }
