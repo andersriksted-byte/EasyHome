@@ -1,5 +1,5 @@
 {
-  "version": "1.142.5",
+  "version": "1.142.6",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.142.6",
+      "date": "30. november 2026",
+      "title": "Holdsport på linje",
+      "items": [
+        "Holdsport-logoet står nu på linje med de andre ikoner i menuen"
+      ]
+    },
     {
       "version": "1.142.5",
       "date": "30. november 2026",

@@ -3557,3 +3557,7 @@ body:has(.au-ghost) .au-nw:not(.ghosted) .au-note:active{transform:none}
 .nav-logo img{width:24px;height:24px;border-radius:6px;object-fit:contain}
 .nav-logo small{font-size:9px;font-weight:800;line-height:1;color:inherit;opacity:.85;letter-spacing:-.1px}
 nav button.logo .lbl{}
+/* Holdsport-logoet fylder præcis som de andre ikoner (24×24) – navnet ligger under uden at skubbe til ikonet */
+.nav-logo{position:relative;display:block;width:24px;height:24px;gap:0}
+.nav-logo img{display:block;width:24px;height:24px}
+.nav-logo small{position:absolute;top:25px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:8.5px;pointer-events:none}
