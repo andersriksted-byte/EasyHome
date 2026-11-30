@@ -108,6 +108,8 @@ export function toggleItem(id, by = '') {
   const t = T(); const cut = Date.now() - 30 * 86400000; t.items = t.items.filter((i) => !i.done || (i.doneAt || 0) > cut);
   save();
 }
+// Ret et gøremål (titel, frist, hvem)
+export function setItem(id, k, v) { const i = items().find((x) => x.id === id); if (!i) return; i[k] = v; save(); }
 export function removeItem(id) { const t = T(); t.items = t.items.filter((i) => i.id !== id); save(); }
 // Åbne gøremål: overskredne og dem med nærmeste deadline først, uden deadline til sidst
 export function openItems(who) {

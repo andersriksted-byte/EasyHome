@@ -76,6 +76,8 @@ export const chosen = () => CATALOG.filter((t) => (all()[t.id] || {}).on).map((t
 export function state(t) {
   const today = day0(new Date());
   let due = intoWindow(t.last ? add(fromIso(t.last), t.every) : today, t.win);
+  // Selv valgt dato for næste gang (rettet i listen) – gælder, til opgaven er klaret
+  if (t.nextAt) { due = fromIso(t.nextAt); const end0 = new Date(due.getFullYear(), due.getMonth(), due.getDate() + (t.every[0] === 'w' ? 6 : 14)); return { due, end: end0, now: due <= today, late: end0 < today, daysLate: Math.round((today - end0) / 86400000) }; }
   // Ugentlige opgaver i en sæson (græs, ukrudt, blade): er sæsonen slut, venter de til næste sæson i stedet for at hænge som forsinkede
   if (t.every[0] === 'w' && t.win && t.win.length && !t.win.includes(today.getMonth() + 1) && due <= today) due = intoWindow(today, t.win);
   const end = periodEnd(due, t, t.every);
@@ -85,5 +87,14 @@ export function state(t) {
 export const current = (who) => chosen().filter((t) => !who || !t.who || t.who === who).map((t) => ({ t, s: state(t) })).filter((x) => x.s.now).sort((a, b) => (b.s.late - a.s.late) || a.s.end - b.s.end);
 export const upcoming = (days = 60, who) => { const lim = new Date(Date.now() + days * 86400000); return chosen().filter((t) => !who || !t.who || t.who === who).map((t) => ({ t, s: state(t) })).filter((x) => !x.s.now && x.s.due <= lim).sort((a, b) => a.s.due - b.s.due); };
 export function set(id, patch) { settings.house = { ...all(), [id]: { ...(all()[id] || {}), ...patch } }; save(); }
-export const done = (id) => set(id, { last: iso(day0(new Date())), prev: (all()[id] || {}).last || '' });
-export const undo = (id) => set(id, { last: (all()[id] || {}).prev || '' });
+export const done = (id) => set(id, { last: iso(day0(new Date())), prev: (all()[id] || {}).last || '', prevNext: (all()[id] || {}).nextAt || '', nextAt: '' });
+export const undo = (id) => set(id, { last: (all()[id] || {}).prev || '', nextAt: (all()[id] || {}).prevNext || '' });
+// Kommende gange de næste måneder (til listen pr. måned): første er den aktuelle; ugentlige og månedlige vises kun næste gang
+export function occurrences(t, months = 12) {
+  const s = state(t); const out = [{ due: s.due, end: s.end, late: s.late, now: s.now, first: true }];
+  if (t.every[0] === 'w' || t.every === 'm1') return out;
+  const lim = new Date(); lim.setMonth(lim.getMonth() + months); let d = s.due;
+  for (let i = 0; i < 12; i++) { d = intoWindow(add(d, t.every), t.win); if (d > lim) break; out.push({ due: d, first: false }); }
+  return out;
+}
+export const nameOf = (t) => t.title || (CATALOG.find((x) => x.id === t.id) || {}).title || '';

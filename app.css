@@ -3650,3 +3650,42 @@ nav button.logo .lbl{}
 @media (max-width:700px){.hk-set{grid-template-columns:32px minmax(0,1fr)}.hk-set select{grid-column:2}}
 .hk-set{grid-template-columns:40px minmax(0,1fr) auto auto;gap:10px}
 @media (max-width:700px){.hk-set{grid-template-columns:40px minmax(0,1fr)}}
+/* To do: én liste pr. måned */
+.td-page{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:980px}
+.td-today .td-chores{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;margin-top:8px}
+.td-all .tdadd{margin:8px 0 4px}
+.td-list{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.td-month{display:flex;flex-direction:column;gap:4px}
+.td-mh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 2px 4px;border-bottom:1px solid var(--line)}
+.td-mh span{font-weight:800;letter-spacing:0;background:var(--bg);border-radius:99px;padding:1px 8px}
+.td-month.late .td-mh{color:#E5484D}
+.td-r{display:grid;grid-template-columns:40px 28px minmax(0,1fr) auto;align-items:center;gap:6px 8px;padding:6px 8px;border-radius:12px}
+.td-r:hover{background:var(--bg)}
+.td-r.late{background:color-mix(in srgb,#E5484D 9%,transparent)}
+.td-r.planned{opacity:.55}
+.td-r.editing{background:var(--bg)}
+.td-main{min-width:0;display:flex;flex-direction:column;align-items:flex-start;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;padding:2px 0}
+.td-main b{font-size:15px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-main small{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.td-r.late .td-main small{color:#E5484D}
+.td-tag{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--bg);color:var(--muted)}
+.td-tag.house{background:color-mix(in srgb,#16A34A 15%,transparent);color:#16A34A}
+.tdchk.ghost{border-style:dashed;opacity:.35;pointer-events:none}
+.td-ed{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 4px 48px}
+.td-ed input[type=text]{flex:1 1 220px;min-width:0}
+.td-ed input,.td-ed select{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.td-turnus summary{cursor:pointer;list-style:none}.td-turnus summary::-webkit-details-marker{display:none}
+.td-turnus summary b::after{content:' ▾';color:var(--muted)}
+.td-all .tdadd{display:grid;grid-template-columns:minmax(0,1fr) 140px 160px 48px;gap:8px}
+.td-all .tdadd .btn{min-width:48px;font-size:20px;padding:0}
+@media (max-width:700px){.td-all .tdadd{grid-template-columns:minmax(0,1fr) 48px}.td-all .tdadd select,.td-all .tdadd input[type=date]{grid-column:1}}
+.td-all form.tdadd{display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch}
+.td-all form.tdadd>input[type=text]{flex:1 1 auto;min-width:0;width:auto}
+.td-all form.tdadd>select{flex:0 0 140px;width:140px}
+.td-all form.tdadd>input[type=date]{flex:0 0 160px;width:160px}
+.td-all form.tdadd>.btn{flex:0 0 48px;width:48px}
+@media (max-width:700px){.td-all form.tdadd{flex-wrap:wrap}.td-all form.tdadd>input[type=text]{flex-basis:100%}}
+.td-ed{display:grid;grid-template-columns:minmax(0,1fr) 160px 140px auto auto;align-items:center}
+.td-ed>*{width:100%;min-width:0;margin:0}
+.td-ed>.btn{width:auto}
+@media (max-width:700px){.td-ed{grid-template-columns:1fr 1fr}.td-ed>input[type=text]{grid-column:1/-1}}
