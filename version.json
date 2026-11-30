@@ -1,5 +1,5 @@
 {
-  "version": "1.135.2",
+  "version": "1.135.3",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.135.3",
+      "date": "30. november 2026",
+      "title": "Trafik bruger kun jeres kalendere",
+      "items": [
+        "Trafik viser kun ture til aftaler fra jeres egne kalendere – ikke træning, Holdsport, Aula og KampKlar"
+      ]
+    },
     {
       "version": "1.135.2",
       "date": "30. november 2026",

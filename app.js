@@ -2820,11 +2820,13 @@ function trShort(x, from) {
   return `${K.label}${rel ? ' ' + rel : ''}`;
 }
 // Trafik-kortet: én klar status ("Fri bane" / "Uheld på E20 ved Odense S") + køretider med trafik til næste aftale og jeres steder
-// Aftaler med adresse resten af i dag og i morgen (også heldagsaftaler) – én pr. sted, den første
+// Aftaler med adresse resten af i dag og i morgen (også heldagsaftaler) – én pr. sted, den første.
+// Kun fra jeres egne kalenderlinks – ikke det, easyHome selv lægger i kalenderen (træning, Holdsport, Aula, KampKlar osv.)
 function calTrips(max = 4) {
   if (!D.cal) return [];
   const now = Date.now(); const end = addDays(startOfDay(new Date()), 2).getTime(); const seen = new Set();
-  return D.cal.events.filter((e) => mineEvent(e) && isPlace(e.routeTo || e.location) && (e.allDay ? (e.end || e.start).getTime() > now : e.start.getTime() > now - 15 * 60000) && e.start.getTime() < end)
+  const own = new Set(settings.calendars.filter((c) => c.url).map((c) => c.id));
+  return D.cal.events.filter((e) => own.has(e.cal) && mineEvent(e) && isPlace(e.routeTo || e.location) && (e.allDay ? (e.end || e.start).getTime() > now : e.start.getTime() > now - 15 * 60000) && e.start.getTime() < end)
     .sort((p, q) => p.start - q.start).filter((e) => { const k = (e.routeTo || e.location).trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, max);
 }
 const tripWhen = (e) => { const t = sameDay(e.start, new Date()) ? '' : 'i morgen '; return e.allDay ? (t ? 'I morgen' : 'I dag') : t + hhmm(e.start); };
