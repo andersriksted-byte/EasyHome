@@ -3688,7 +3688,16 @@ function pageAula() {
       <section class="card au-col au-reader">${reader}</section></div>`;
   } else if (view === 'opslag') {
     const seen = ui.auSeenShown !== undefined ? ui.auSeenShown : AU.seenAt();
-    body = `<section class="card au-col au-wide"><div class="au-list">${AU.state.posts.map((p) => `<section class="au-it${p.at && p.at.getTime() > seen ? ' new' : ''}${p.important ? ' imp' : ''}"><div class="au-h"><b>${esc(p.title || 'Opslag')}</b><span>${esc(auWhen(p.at))}</span></div><small>${esc(p.from)}</small><p class="full">${esc(p.text)}</p></section>`).join('') || '<div class="empty">Ingen opslag.</div>'}</div></section>`;
+    // Opslagstavle: hvert opslag er en seddel (farve efter afsender, nål, let skæv); tryk for at læse den stort
+    const hue = (t) => { let h = 0; for (const c of String(t || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 5; };
+    const tilt = (id) => ((((+id || 0) * 7919) % 7) - 3) * 0.45;
+    const posts = AU.state.posts;
+    const note = (p) => `<button class="au-note c${hue(p.from)}${p.important ? ' imp' : ''}" style="--r:${tilt(p.id)}deg" data-act="auNote" data-id="${p.id}"><i class="au-pin" aria-hidden="true"></i>${p.important ? '<span class="au-tape">Vigtigt</span>' : ''}${p.at && p.at.getTime() > seen ? '<span class="au-stamp">Ny</span>' : ''}
+      <b class="au-nt">${esc(p.title || 'Opslag')}</b><p>${esc(p.text)}</p><span class="au-nf"><span>${esc(p.from)}</span><span>${esc(auWhen(p.at))}${p.files ? ` · 📎 ${p.files}` : ''}</span></span></button>`;
+    const open = posts.find((p) => p.id === ui.auNote);
+    const big = open ? `<div class="au-noteov" data-act="auNote" data-id=""><article class="au-note big c${hue(open.from)}${open.important ? ' imp' : ''}" data-act="auNoteStay" role="dialog" aria-label="${esc(open.title || 'Opslag')}"><i class="au-pin" aria-hidden="true"></i>${open.important ? '<span class="au-tape">Vigtigt</span>' : ''}<button class="au-nx" data-act="auNote" data-id="" aria-label="Luk">×</button>
+      <b class="au-nt">${esc(open.title || 'Opslag')}</b><span class="au-nf"><span>${esc(open.from)}</span><span>${esc(auWhen(open.at))}${open.files ? ` · 📎 ${open.files} ${open.files === 1 ? 'vedhæftet fil' : 'vedhæftede filer'} i Aula` : ''}</span></span><p>${esc(open.text)}</p></article></div>` : '';
+    body = `<section class="au-board">${posts.length ? `<div class="au-notes">${posts.map(note).join('')}</div>` : '<div class="empty">Ingen opslag.</div>'}</section>${big}`;
   } else if (view === 'skema' || view === 'lektier') {
     const base = startOfDay(now); const wkOff = ui.auWk || 0;
     const mon = addDays(base, -((base.getDay() + 6) % 7) + 7 * wkOff + (now.getDay() === 6 || now.getDay() === 0 ? 7 : 0));
@@ -4015,6 +4024,8 @@ const act = {
   tsMon: (b) => { const d = +b.dataset.dir; ui.tsMonOff = d === 0 ? 0 : Math.min(0, (ui.tsMonOff || 0) + d); if (d === 0) ui.tsDate = ''; renderMain(false); },
   tsTrend: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), trend: +b.dataset.v }; save(); renderMain(false); },
   tsRemind: () => { settings.trainsoft = { ...(settings.trainsoft || {}), remind: (settings.trainsoft || {}).remind === false }; save(); renderMain(false); },
+  auNoteStay: () => {},
+  auNote: (b) => { ui.auNote = b.dataset.id ? +b.dataset.id : null; renderMain(false); },
   auKid: (b) => { ui.auKid = b.dataset.v ? +b.dataset.v : null; ui.auThread = null; renderMain(false); },
   auView: (b) => { ui.auView = b.dataset.v; renderMain(false); },
   auOpen: (b) => { ui.auThread = +b.dataset.id; const t = AU.state.threads.find((x) => x.id === ui.auThread); if (t) AU.openThread(t).then(() => { if (ui.page === 'aula') softRender(); }); renderMain(); },

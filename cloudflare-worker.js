@@ -938,7 +938,7 @@ async function aula(req, env, ctx, path) {
           if (keep.length) { t.kidIds = keep; AULA_MEM.threadKids[t.id] = keep; }
         } catch (e) { /* behold Aulas egen angivelse */ }
       }));
-      let posts = []; try { const p = await aulaCall(env, 'posts.getAllPosts&parent=profile&index=0&limit=10&' + ids.map((i) => 'institutionProfileIds[]=' + i).join('&')); posts = ((p && p.posts) || []).map((x) => ({ id: x.id, title: x.title || '', at: x.publishAt || x.timestamp || '', from: ((x.ownerProfile || {}).fullName) || '', text: aulaText((x.content || {}).html || '').slice(0, 600), important: !!x.isImportant })); } catch (e) { errs.push('opslag: ' + e.message); }
+      let posts = []; try { const p = await aulaCall(env, 'posts.getAllPosts&parent=profile&index=0&limit=10&' + ids.map((i) => 'institutionProfileIds[]=' + i).join('&')); posts = ((p && p.posts) || []).map((x) => ({ id: x.id, title: x.title || '', at: x.publishAt || x.timestamp || '', from: ((x.ownerProfile || {}).fullName) || '', text: aulaText((x.content || {}).html || '').slice(0, 4000), important: !!x.isImportant, files: ((x.attachments || []).length) || 0 })); } catch (e) { errs.push('opslag: ' + e.message); }
       const out = { connected: true, kids: AULA_MEM.kids, events, threads, posts, errors: errs, at: Date.now() };
       ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=300' } })));
       return json(env, out);

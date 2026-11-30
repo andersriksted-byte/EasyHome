@@ -1,5 +1,5 @@
 {
-  "version": "1.137.2",
+  "version": "1.138.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.138.0",
+      "date": "30. november 2026",
+      "title": "Aula-opslag på en opslagstavle",
+      "items": [
+        "Opslag fra Aula hænger nu som sedler på en opslagstavle – vigtige med rød nål og \"Vigtigt\", nye med \"Ny\"",
+        "Tryk på en seddel for at læse hele opslaget i stor skrift"
+      ]
+    },
     {
       "version": "1.137.2",
       "date": "30. november 2026",
