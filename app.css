@@ -3421,6 +3421,8 @@ details.fam-act summary::-webkit-details-marker{display:none}
 /* Hold skærmen tændt – i toppen ved klokken */
 .hdr-awake{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 0 var(--line)}
 .hdr-awake.on{color:#F59E0B}
+.hdr-theme.on{color:var(--accent)}
+.hdr-awake+.hdr-awake{margin-left:-2px}
 /* Trafik-kortet: den næste tur lige nu */
 .trw-next{display:flex;flex-direction:column;gap:1px;padding:7px 10px;border-radius:12px;background:var(--bg);border-left:4px solid #16A34A;text-align:left;flex:none}
 .trw-next.warn{border-left-color:#F59E0B;background:color-mix(in srgb,#F59E0B 12%,var(--bg))}

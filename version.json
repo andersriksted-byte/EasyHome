@@ -1,5 +1,5 @@
 {
-  "version": "1.154.0",
+  "version": "1.155.0",
   "files": [
     "index.html",
     "app.js",
@@ -38,6 +38,15 @@
     "house.js"
   ],
   "notes": [
+    {
+      "version": "1.155.0",
+      "date": "30. november 2026",
+      "title": "Lys/mørk og skærm tændt",
+      "items": [
+        "Ny sol/måne-knap øverst: skift mellem lys og mørk skærm, når I vil – den følger det automatiske skift igen ved næste solop- eller solnedgang",
+        "Øjet øverst holder skærmen tændt (åbent øje) eller lader den slukke (lukket øje)"
+      ]
+    },
     {
       "version": "1.154.0",
       "date": "30. november 2026",
