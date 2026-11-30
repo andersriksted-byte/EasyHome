@@ -92,7 +92,8 @@ const ICON = {
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7'
 };
 // Menupunkter med tjenestens eget logo (hentet fra deres hjemmeside)
-const NAV_LOGO = { holdsport: 'holdsport.dk' };
+const NAV_LOGO = { holdsport: 'holdsport.dk', kampklar: 'dbu.dk' };
+const NAV_SUB = { kampklar: 'DBU' };
 // Nogle tjenester vises bare med navnet som "ikon" (fx aula, DBU)
 const TEXT_ICON = { aula: 'aula', kampklar: 'DBU' };
 // Teksten strækkes til samme bredde som de tegnede ikoner (de går fra ca. 2 til 22 i 24-feltet)
@@ -258,7 +259,7 @@ function renderNav() {
   if (!shade) { shade = document.createElement('div'); shade.id = 'navShade'; shade.className = 'navshade'; shade.dataset.act = 'toggleNav'; document.body.appendChild(shade); }
   shade.classList.toggle('show', settings.navOpen && !settings.navPin);
   // Holdsport vises med sit eget ikon og navnet under, så man kan se, at det er Holdsport
-  const item = (p) => { const img = NAV_LOGO[p.id]; return `<button data-act="nav" data-page="${p.id}" aria-label="${esc(p.label)}" ${ui.page === p.id ? 'aria-current="page"' : ''}${img ? ' class="logo"' : ''}>${img ? `<span class="nav-logo"><img src="https://www.google.com/s2/favicons?domain=${img}&sz=64" alt="" onerror="this.parentNode.outerHTML='${svg(p.id).replace(/"/g, '&quot;').replace(/'/g, '')}'"><small>${esc(p.label)}</small></span>` : svg(p.id)}<span class="lbl">${esc(p.label)}</span></button>`; };
+  const item = (p) => { const img = NAV_LOGO[p.id]; return `<button data-act="nav" data-page="${p.id}" aria-label="${esc(p.label)}" ${ui.page === p.id ? 'aria-current="page"' : ''}${img ? ' class="logo"' : ''}>${img ? `<span class="nav-logo"><img src="https://www.google.com/s2/favicons?domain=${img}&sz=64" alt="" onerror="this.parentNode.outerHTML='${svg(p.id).replace(/"/g, '&quot;').replace(/'/g, '')}'"><small>${esc(NAV_SUB[p.id] || p.label)}</small></span>` : svg(p.id)}<span class="lbl">${esc(p.label)}</span></button>`; };
   nav.innerHTML = `<button class="toggle" data-act="toggleNav" aria-expanded="${settings.navOpen}" aria-label="${settings.navOpen ? 'Luk menu' : 'Åbn menu'}">${svg(settings.navOpen ? 'back' : 'menu', 22)}<span class="lbl">Luk menu</span></button>${settings.navOpen ? `<button class="pin" data-act="pinNav" aria-pressed="${!!settings.navPin}" aria-label="${settings.navPin ? 'Lås menuen op' : 'Lås menuen åben'}">${svg('pin', 20)}</button>` : ''}
     ${navPages().map(item).join('')}<div class="sp"></div>
     ${item({ id: 'indstillinger', label: 'Indstillinger' })}`;

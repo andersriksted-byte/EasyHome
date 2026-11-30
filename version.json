@@ -1,5 +1,5 @@
 {
-  "version": "1.142.6",
+  "version": "1.142.7",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.142.7",
+      "date": "30. november 2026",
+      "title": "DBU-logo i menuen",
+      "items": [
+        "KampKlar har fået DBU's logo i sidemenuen med \"DBU\" under"
+      ]
+    },
     {
       "version": "1.142.6",
       "date": "30. november 2026",
