@@ -3570,11 +3570,17 @@ function wBilen(size, h = 1, wd = 1) {
   if (!st || !st.connected) return cardHead('Bilen') + `<button class="empty mdmsg" data-act="setTabGo" data-tab="forbindelse">Forbind Tesla under Indstillinger ›</button>`;
   if (!car) return cardHead('Bilen') + `<div class="empty">${TE.state.err ? esc(TE.state.err) : 'Henter …'}</div>`;
   const c = car.charge || {}; const sess = TE.session(); const cost = teslaCost(sess); const charging = c.state === 'Charging';
-  const tiny = shapeKind(wd, h) === 'tiny';
-  return cardHead(car.name || 'Bilen', TE.state.dataAt ? `<span class="small muted">${hhmm(new Date(TE.state.dataAt))}</span>` : '') + `<button class="te-w${tiny ? ' tiny' : ''}${charging ? ' on' : ''}" data-act="nav" data-page="bilen">
-    <span class="te-pct"><b>${c.level ?? '–'}</b><small>%</small></span>${teslaBar(c)}
-    <span class="te-st">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</span>
-    ${!tiny && sess && sess.kwh ? `<span class="te-sub">${esc(kwhTxt(sess.kwh))} · ${esc(teKr(cost))}${c.range ? ' · ' + c.range + ' km' : ''}</span>` : !tiny && c.range ? `<span class="te-sub">${c.range} km rækkevidde</span>` : ''}</button>`;
+  const lk = car.lock || {}; const cl = car.climate || {}; const tiny = shapeKind(wd, h) === 'tiny'; const busy = TE.state.cmdBusy ? ' disabled' : '';
+  // Lås: låst → "Lås op" kræver et ekstra tryk; ulåst → ét tryk låser
+  const lock = lk.locked === false ? `<button class="te-wb warn" data-act="teCmd" data-v="lock"${busy}><i>🔓</i><span>Lås</span></button>`
+    : ui.teConfirm === 'unlock' ? `<button class="te-wb danger" data-act="teCmd" data-v="unlock"${busy}><i>🔓</i><span>Lås op?</span></button>`
+      : `<button class="te-wb" data-act="teAsk" data-v="unlock"${busy}><i>🔒</i><span>Lås op</span></button>`;
+  const clim = `<button class="te-wb${cl.on ? ' on' : ''}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>❄️</i><span>${cl.on ? 'Sluk' : cl.inside != null ? Math.round(cl.inside) + '°' : 'Klima'}</span></button>`;
+  return cardHead(car.name || 'Bilen', TE.state.dataAt ? `<span class="small muted">${hhmm(new Date(TE.state.dataAt))}</span>` : '') + `<div class="te-w${tiny ? ' tiny' : ''}${charging ? ' on' : ''}">
+    <button class="te-wtop" data-act="nav" data-page="bilen"><span class="te-pct"><b>${c.level ?? '–'}</b><small>%</small></span>${!tiny && c.range ? `<span class="te-km">${c.range} km</span>` : ''}</button>${teslaBar(c)}
+    ${tiny ? '' : `<span class="te-st">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</span>`}
+    ${!tiny && h > 1 && sess && sess.kwh ? `<span class="te-sub">${esc(kwhTxt(sess.kwh))} · ${esc(teKr(cost))}</span>` : ''}
+    <div class="te-wbs">${lock}${clim}</div>${ui.teErr && !tiny ? `<span class="te-sub err">${esc(ui.teErr)}</span>` : ''}</div>`;
 }
 function pageBilen() {
   const top = `<div class="ptitle"><h1>Bilen</h1></div>`;
@@ -4512,7 +4518,7 @@ const act = {
   teLogin: async () => { try { await TE.startLogin(); } catch (e) { ui.teMsg = { err: true, text: e.message }; renderMain(false); } },
   teLogout: async () => { await TE.logout(false); renderMain(false); },
   teRefresh: () => { TE.load(true).then(() => softRender()); },
-  teAsk: (b) => { ui.teConfirm = b.dataset.v; renderMain(false); clearTimeout(ui.teConfirmT); ui.teConfirmT = setTimeout(() => { ui.teConfirm = ''; if (ui.page === 'bilen') renderMain(false); }, 5000); },
+  teAsk: (b) => { ui.teConfirm = b.dataset.v; renderMain(false); clearTimeout(ui.teConfirmT); ui.teConfirmT = setTimeout(() => { ui.teConfirm = ''; if (['bilen', 'forside'].includes(ui.page)) renderMain(false); }, 5000); },
   teCmd: async (b) => { const v = b.dataset.v; ui.teErr = ''; ui.teConfirm = ''; renderMain(false);
     const MSG = { start: 'Opladningen starter', stop: 'Opladningen stopper', lock: 'Bilen låses', unlock: 'Bilen låses op', climate_on: 'Klimaet tændes', climate_off: 'Klimaet slukkes', flash: 'Bilen blinker', honk: 'Bilen dytter', wake: 'Bilen vækkes …' };
     try { await TE.cmd(v); toast(MSG[v] || 'OK'); if (v === 'wake') setTimeout(() => TE.load(true).then(() => softRender()), 20000); } catch (e) { ui.teErr = e.message; } renderMain(false); },

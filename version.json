@@ -1,5 +1,5 @@
 {
-  "version": "1.159.2",
+  "version": "1.160.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,16 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.160.0",
+      "date": "30. november 2026",
+      "title": "Bilen på forsiden",
+      "items": [
+        "Kortet Bilen viser batteri og rækkevidde – og har knapper til at låse op/i og tænde klimaet",
+        "Lås op kræver et ekstra tryk",
+        "Tilføj kortet under Tilpas forside"
+      ]
+    },
     {
       "version": "1.159.2",
       "date": "30. november 2026",
