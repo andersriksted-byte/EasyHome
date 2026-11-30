@@ -1,5 +1,5 @@
 {
-  "version": "1.142.4",
+  "version": "1.142.5",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.142.5",
+      "date": "30. november 2026",
+      "title": "Holdsport-logo i menuen",
+      "items": [
+        "Holdsport har fået sit eget logo i sidemenuen med \"Holdsport\" skrevet under"
+      ]
+    },
     {
       "version": "1.142.4",
       "date": "30. november 2026",
