@@ -1,5 +1,5 @@
 {
-  "version": "1.133.2",
+  "version": "1.134.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.134.0",
+      "date": "30. november 2026",
+      "title": "Slåede-fra tjenester er helt væk",
+      "items": [
+        "Når en tjeneste er slået fra under Tjenester, forsvinder både ikonet i menuen og dens kort på forsiden",
+        "Slår du den til igen, kommer kortene tilbage, hvor de stod"
+      ]
+    },
     {
       "version": "1.133.2",
       "date": "30. november 2026",

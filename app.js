@@ -126,12 +126,12 @@ const SERVICES = [
 ];
 const svcOn = (id) => !settings.services || settings.services[id] !== false;
 const pageOn = (p) => SERVICES.every((x) => !x.pages.includes(p) || svcOn(x.id));
-// En tjeneste, der er slået fra, skjuler kun sin side i menuen – kort og indstillinger er der stadig
-const widgetOn = () => true;
+// En tjeneste, der er slået fra, er helt væk: hverken side i menuen, kort på forsiden eller beskeder.
+// Kortene bliver liggende i opsætningen og kommer tilbage, når tjenesten slås til igen.
+const widgetOn = (id) => SERVICES.every((x) => !x.widgets.includes(id) || svcOn(x.id));
 const tabOn = () => true;
-// Bruges tjenesten (side i menuen eller et kort på en forside)? Så hentes dens data.
-const svcUsed = (id) => { const x = SERVICES.find((y) => y.id === id); if (!x || svcOn(id)) return true;
-  return [settings.layout || []].concat(Object.values(settings.layouts || {})).some((l) => (l || []).some((w) => x.widgets.includes(w.id))); };
+// Bruges tjenesten? Kun når den er slået til – så hentes dens data.
+const svcUsed = (id) => svcOn(id);
 const WIDGETS = { todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik', holdsport: 'Holdsport', traening: 'Mine hold', beskeder: 'Beskeder', auskema: 'Skoleskema (Aula)', aulektier: 'Ugens lektier (Aula)' };
 // Forsiden er et gitter af ens kvadrater. Et kort fylder w kvadrater i bredden og h i højden.
 const SHAPES = [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [1, 3], [1, 4], [2, 2]];
@@ -819,26 +819,6 @@ function wFodbold(size, h = 1, wd = 1, x = {}) {
   }
   const blocks = keys.map((k) => `<div class="fb-grp"><div class="fb-sub">${esc(k)}</div>${groups.get(k).map(row).join('')}</div>`);
   return head + `<div class="fb-days">${blocks.join('')}</div>`;
-}
-// Når en tjeneste slås fra: tilbyd også at fjerne dens kort fra forsiden (alle profiler)
-function askRemoveWidgets(id) {
-  const x = SERVICES.find((y) => y.id === id); if (!x) return;
-  const all = [settings.layout || []].concat(Object.values(settings.layouts || {}));
-  const n = all.reduce((k, l) => k + (l || []).filter((w) => x.widgets.includes(w.id)).length, 0);
-  if (!n) return;
-  document.getElementById('svcAsk')?.remove();
-  const m = document.createElement('div'); m.className = 'upd-modal'; m.id = 'svcAsk'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-  m.innerHTML = `<div class="upd-box"><h2>${esc(x.name)} er fjernet fra menuen</h2><p>Fjern også ${n === 1 ? 'kortet' : `de ${n} kort`} fra forsiden?</p>
-    <div class="upd-actions"><button class="btn" data-keep>Behold</button><button class="btn primary" data-rm>Fjern fra forsiden</button></div></div>`;
-  document.body.appendChild(m);
-  m.addEventListener('click', (ev) => {
-    if (ev.target.closest('[data-rm]')) {
-      settings.layout = (settings.layout || []).filter((w) => !x.widgets.includes(w.id));
-      Object.keys(settings.layouts || {}).forEach((k) => { settings.layouts[k] = (settings.layouts[k] || []).filter((w) => !x.widgets.includes(w.id)); });
-      save(); renderAll(); toast('Kortene er fjernet');
-    }
-    if (ev.target === m || ev.target.closest('[data-rm],[data-keep]')) m.remove();
-  });
 }
 // ---------- To do: gøremål og faste pligter på skift ----------
 const memberOf = (id) => members().find((m) => m.id === id);
@@ -3760,7 +3740,7 @@ const act = {
   svcToggle: (b) => {
     const id = b.dataset.id; settings.services = { ...(settings.services || {}), [id]: !svcOn(id) }; save();
     if (!pageOn(ui.page)) ui.page = 'forside';
-    renderAll(); if (svcOn(id)) loadAll(); else askRemoveWidgets(id);
+    renderAll(); if (svcOn(id)) loadAll(); else { mergeHS(); mergeTS(); mergeAula(); mergeDbu(); softRender(); bellRefresh(); }
   },
   wStepSet: (b) => { settings.weather.step = +b.dataset.v; save(); renderMain(); },
   awake: () => { settings.keepAwake = !settings.keepAwake; save(); applyWakeLock(); renderNav(); toast(settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke igen'); },
