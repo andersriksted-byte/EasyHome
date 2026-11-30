@@ -3570,7 +3570,7 @@ function wBilen(size, h = 1, wd = 1) {
   if (!st || !st.connected) return cardHead('Bilen') + `<button class="empty mdmsg" data-act="setTabGo" data-tab="forbindelse">Forbind Tesla under Indstillinger ›</button>`;
   if (!car) return cardHead('Bilen') + `<div class="empty">${TE.state.err ? esc(TE.state.err) : 'Henter …'}</div>`;
   const c = car.charge || {}; const sess = TE.session(); const cost = teslaCost(sess); const charging = c.state === 'Charging';
-  const lk = car.lock || {}; const cl = car.climate || {}; const tiny = false; // størrelsen styres af kortets faktiske mål i CSS (container queries) const busy = TE.state.cmdBusy ? ' disabled' : '';
+  const lk = car.lock || {}; const cl = car.climate || {}; const tiny = false; const busy = TE.state.cmdBusy ? ' disabled' : ''; // størrelsen styres af kortets faktiske mål i CSS (container queries);
   // Lås: låst → "Lås op" kræver et ekstra tryk; ulåst → ét tryk låser
   const lock = lk.locked === false ? `<button class="te-wb warn" data-act="teCmd" data-v="lock"${busy}><i>🔓</i><span class="lbl">Lås</span></button>`
     : ui.teConfirm === 'unlock' ? `<button class="te-wb danger" data-act="teCmd" data-v="unlock"${busy}><i>🔓</i><span class="lbl">Lås op?</span></button>`
