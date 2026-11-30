@@ -1,5 +1,5 @@
 {
-  "version": "1.143.1",
+  "version": "1.144.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.144.0",
+      "date": "30. november 2026",
+      "title": "Billige og dyre timer i procent",
+      "items": [
+        "Strøm → Time viser nu, hvor stor en del af forbruget der lå i døgnets billigste, mellemste og dyreste timer",
+        "Både for den valgte dag og samlet for de seneste 30 dage"
+      ]
+    },
     {
       "version": "1.143.1",
       "date": "30. november 2026",

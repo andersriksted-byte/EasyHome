@@ -233,6 +233,15 @@ export function avgPrice() {
 }
 // Præcis pris for en dag hvis kendt, ellers et skøn (kWh × gennemsnitspris)
 export function dayCost(t) { const d = days(40).find((x) => +x.t === +day0(t)); return d && d.cost !== null ? { kr: d.cost, est: false } : null; }
+// Forbruget fordelt på døgnets billigste, mellemste og dyreste tredjedel af timerne (efter prisen den dag).
+// Kun dage med pris for næsten alle timer tæller med. Svar: { cheap, mid, dear (kWh), days }
+export function priceThirds(fromDay, toDay) {
+  const out = { cheap: 0, mid: 0, dear: 0, days: 0 }; const by = new Map();
+  state.usage.forEach((u) => { const k = +day0(u.t); if (k < +day0(fromDay) || k > +day0(toDay)) return; if (!by.has(k)) by.set(k, []); const p = priceAtHour(u.t); if (p !== null) by.get(k).push({ p, kwh: u.kwh }); });
+  by.forEach((hs) => { if (hs.length < 20) return; const s2 = hs.slice().sort((a, b) => a.p - b.p); const n = s2.length; out.days++;
+    s2.forEach((x, i) => { if (i < n / 3) out.cheap += x.kwh; else if (i < (2 * n) / 3) out.mid += x.kwh; else out.dear += x.kwh; }); });
+  return out;
+}
 // Strømprisen (alt inkl., kr/kWh) i en given time – til grafen over forbrug og pris
 export const priceAt = (t) => priceAtHour(t);
 export const hourCost = (u) => { const p = priceAtHour(u.t); return p === null ? null : p * u.kwh; };
