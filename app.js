@@ -140,7 +140,8 @@ const pageOn = (p) => SERVICES.every((x) => !x.pages.includes(p) || svcOn(x.id))
 // En tjeneste, der er slået fra, er helt væk: hverken side i menuen, kort på forsiden eller beskeder.
 // Kortene bliver liggende i opsætningen og kommer tilbage, når tjenesten slås til igen.
 const widgetOn = (id) => SERVICES.every((x) => !x.widgets.includes(id) || svcOn(x.id));
-const tabOn = () => true;
+// En fane i Indstillinger vises kun, når mindst én af de tjenester, den hører til, er slået til (faner uden tjeneste vises altid)
+const tabOn = (id) => { const own = SERVICES.filter((x) => (x.tabs || []).includes(id) || x.id === id || (x.pages || []).includes(id)); return !own.length || own.some((x) => svcOn(x.id)); };
 // Bruges tjenesten? Kun når den er slået til – så hentes dens data.
 const svcUsed = (id) => svcOn(id);
 const WIDGETS = { todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik', holdsport: 'Holdsport', traening: 'Mine hold', beskeder: 'Beskeder', auskema: 'Skoleskema (Aula)', aulektier: 'Ugens lektier (Aula)' };

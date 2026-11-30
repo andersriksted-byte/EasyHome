@@ -1,5 +1,5 @@
 {
-  "version": "1.147.2",
+  "version": "1.147.3",
   "files": [
     "index.html",
     "app.js",
@@ -38,6 +38,14 @@
     "house.js"
   ],
   "notes": [
+    {
+      "version": "1.147.3",
+      "date": "30. november 2026",
+      "title": "Slåede-fra tjenester er væk fra Indstillinger",
+      "items": [
+        "Når en tjeneste er slået fra, forsvinder dens fane også i Indstillinger – den kommer igen, når tjenesten slås til"
+      ]
+    },
     {
       "version": "1.147.2",
       "date": "30. november 2026",
