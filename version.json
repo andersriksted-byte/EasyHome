@@ -1,5 +1,5 @@
 {
-  "version": "1.145.0",
+  "version": "1.146.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,16 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.146.0",
+      "date": "30. november 2026",
+      "title": "Billige og dyre timer",
+      "items": [
+        "Ny fane på Strøm i stedet for \"Elpris over tid\": hvor stor en del af forbruget lå i billige, normale og dyre timer – vælg seneste dag, 7 dage, 30 dage eller alt",
+        "Timerne vurderes nu ud fra dagens snitpris: billig = mindst 10 % under, dyr = mindst 10 % over",
+        "Se et døgn time for time med pris, farve og jeres forbrug – så man kan se, hvordan det er vurderet"
+      ]
+    },
     {
       "version": "1.145.0",
       "date": "30. november 2026",

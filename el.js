@@ -233,6 +233,24 @@ export function avgPrice() {
 }
 // Præcis pris for en dag hvis kendt, ellers et skøn (kWh × gennemsnitspris)
 export function dayCost(t) { const d = days(40).find((x) => +x.t === +day0(t)); return d && d.cost !== null ? { kr: d.cost, est: false } : null; }
+// Billig / normal / dyr ud fra dagens gennemsnitspris: billig = mindst 10 % under snittet, dyr = mindst 10 % over.
+// Er priserne næsten ens hele dagen, bliver alle timer "normal". Svar: { cheap, mid, dear (kWh), days }
+export const BAND = 0.10;
+export function dayBands(day) {
+  const hs = state.usage.filter((u) => +day0(u.t) === +day0(day)).map((u) => ({ h: u.t.getHours(), t: u.t, kwh: u.kwh, p: priceAtHour(u.t) })).filter((x) => x.p !== null);
+  if (hs.length < 20) return null;
+  const avg = hs.reduce((a, x) => a + x.p, 0) / hs.length; const lo = avg * (1 - BAND), hi = avg * (1 + BAND);
+  hs.forEach((x) => { x.cls = x.p <= lo ? 'c' : x.p >= hi ? 'd' : 'm'; });
+  return { hours: hs, avg, lo, hi, min: Math.min(...hs.map((x) => x.p)), max: Math.max(...hs.map((x) => x.p)) };
+}
+export function priceBands(fromDay, toDay) {
+  const out = { cheap: 0, mid: 0, dear: 0, days: 0, hc: 0, hm: 0, hd: 0 };
+  for (let d = day0(fromDay); +d <= +day0(toDay); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+    const b = dayBands(d); if (!b) continue; out.days++;
+    b.hours.forEach((x) => { if (x.cls === 'c') { out.cheap += x.kwh; out.hc++; } else if (x.cls === 'd') { out.dear += x.kwh; out.hd++; } else { out.mid += x.kwh; out.hm++; } });
+  }
+  return out;
+}
 // Forbruget fordelt på døgnets billigste, mellemste og dyreste tredjedel af timerne (efter prisen den dag).
 // Kun dage med pris for næsten alle timer tæller med. Svar: { cheap, mid, dear (kWh), days }
 export function priceThirds(fromDay, toDay) {
