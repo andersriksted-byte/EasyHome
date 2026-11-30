@@ -107,7 +107,7 @@ const ICON = {
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7'
 };
 // Menupunkter med tjenestens eget logo (hentet fra deres hjemmeside)
-const NAV_LOGO = { bilen: 'https://www.tesla.com/themes/custom/tesla_frontend/assets/favicons/favicon-196x196.png', holdsport: 'https://www.holdsport.dk/favicon_64x64.png', kampklar: 'dbu.dk', traening: 'claussloth.dk', aula: 'https://www.aula.dk/portal/static/favicons/blue/apple-touch-icon-120x120.png' };
+const NAV_LOGO = { somfy: 'https://www.somfy.dk/common/img/b2c_v4/favicon.ico', bilen: 'https://www.tesla.com/themes/custom/tesla_frontend/assets/favicons/favicon-196x196.png', holdsport: 'https://www.holdsport.dk/favicon_64x64.png', kampklar: 'dbu.dk', traening: 'claussloth.dk', aula: 'https://www.aula.dk/portal/static/favicons/blue/apple-touch-icon-120x120.png' };
 // Trafik: advarselstrekant med en regnbyge ind over (streg-ikon som de andre)
 const NAV_TILE = { trafik: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="trwm"><rect width="24" height="24" fill="#fff"/><path d="M14.6 9.6h5.9a2.6 2.6 0 0 0 .2-5.2 3.7 3.7 0 0 0-7 1.1 2.1 2.1 0 0 0 .9 4.1z" fill="#000" stroke="#000" stroke-width="3.5"/></mask></defs><g mask="url(#trwm)"><path d="M8.3 4.6 1.5 17a2 2 0 0 0 1.8 3h13.4a2 2 0 0 0 1.8-3L11.7 4.6a2 2 0 0 0-3.4 0z"/><path d="M10 10v3.6M10 16.8h.01"/></g><path d="M14.6 9.6h5.9a2.6 2.6 0 0 0 .2-5.2 3.7 3.7 0 0 0-7 1.1 2.1 2.1 0 0 0 .9 4.1z"/><path d="M16.6 12.4l-.7 1.6M19.6 12.4l-.7 1.6M22.4 12.4l-.7 1.6"/></svg>' };
 const NAV_SUB = { kampklar: 'DBU', traening: 'Claus Sloth' };
@@ -3583,41 +3583,86 @@ function wBilen(size, h = 1, wd = 1) {
     ${!tiny && h > 1 && sess && sess.kwh ? `<span class="te-sub">${esc(kwhTxt(sess.kwh))} · ${esc(teKr(cost))}</span>` : ''}
     <div class="te-wbs">${lock}${clim}</div>${ui.teErr && !tiny ? `<span class="te-sub err">${esc(ui.teErr)}</span>` : ''}</div>`;
 }
+// Batteriring: procent i midten, grøn bue, streg ved ladegrænsen
+function teslaRing(c, charging) {
+  const lv = Math.max(0, Math.min(100, c.level || 0)); const R = 84; const C = 2 * Math.PI * R; const lim = c.limit || 0;
+  const la = (lim / 100) * 2 * Math.PI - Math.PI / 2; const lx = 100 + Math.cos(la) * R; const ly = 100 + Math.sin(la) * R;
+  const col = lv <= 15 ? '#E5484D' : lv <= 30 ? '#F59E0B' : '#22C55E';
+  return `<svg class="tp-ring${charging ? ' on' : ''}" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${R}" class="tp-ring-bg"/>
+    <circle cx="100" cy="100" r="${R}" class="tp-ring-fg" style="stroke:${col};stroke-dasharray:${(lv / 100) * C} ${C}" transform="rotate(-90 100 100)"/>
+    ${lim ? `<line x1="${100 + Math.cos(la) * (R - 14)}" y1="${100 + Math.sin(la) * (R - 14)}" x2="${lx + Math.cos(la) * 6}" y2="${ly + Math.sin(la) * 6}" class="tp-ring-lim"/>` : ''}</svg>`;
+}
 function pageBilen() {
-  const top = `<div class="ptitle"><h1>Bilen</h1></div>`;
-  const st = TE.state.status;
-  if (!hasProxy()) return top + '<div class="empty">Opsæt forbindelsen til jeres server først.</div>';
-  if (!st || !st.connected) return top + `<section class="card"><div class="empty">Tesla er ikke forbundet. <button class="btn primary" data-act="setTabGo" data-tab="forbindelse">Forbind under Indstillinger</button></div></section>`;
-  const car = TE.state.car; if (!car) return top + `<section class="card"><div class="empty">${TE.state.err ? esc(TE.state.err) : 'Henter bilen …'}</div></section>`;
+  const st = TE.state.status; const car = TE.state.car;
+  const head = (right = '') => `<div class="ptitle"><h1>${esc((car && car.name) || 'Bilen')}</h1>${right}</div>`;
+  if (!hasProxy()) return head() + '<div class="empty">Opsæt forbindelsen til jeres server først.</div>';
+  if (!st || !st.connected) return head() + `<section class="card"><div class="empty">Tesla er ikke forbundet. <button class="btn primary" data-act="setTabGo" data-tab="forbindelse">Forbind under Indstillinger</button></div></section>`;
+  if (!car) return head() + `<section class="card"><div class="empty">${TE.state.err ? esc(TE.state.err) : 'Henter bilen …'}</div></section>`;
   const c = car.charge || {}; const sess = TE.session(); const cost = teslaCost(sess); const charging = c.state === 'Charging'; const plugged = c.state && c.state !== 'Disconnected';
   const fixed = parseFloat(String((settings.tesla || {}).price || '').replace(',', '.')) > 0;
-  const lim = [60, 70, 80, 90, 100].map((v) => `<button class="pill" data-act="teLimit" data-v="${v}" aria-pressed="${c.limit === v}"${TE.state.cmdBusy ? ' disabled' : ''}>${v} %</button>`).join('');
-  const startStop = charging ? `<button class="btn line te-go" data-act="teCmd" data-v="stop"${TE.state.cmdBusy ? ' disabled' : ''}>■ Stop opladning</button>` : `<button class="btn primary te-go" data-act="teCmd" data-v="start"${TE.state.cmdBusy || !plugged ? ' disabled' : ''}>⚡ Start opladning</button>`;
-  const main = `<section class="card te-main${charging ? ' on' : ''}"><div class="sechead2"><b>${esc(car.name || 'Bilen')}</b><span class="small muted">${TE.state.dataAt ? 'Opdateret ' + hhmm(new Date(TE.state.dataAt)) : ''} <button class="linkbtn" data-act="teRefresh">↻</button></span></div>
-    <div class="te-big"><span class="te-pct"><b>${c.level ?? '–'}</b><small>%</small></span><span class="te-r">${c.range ? `<b>${c.range} km</b>` : ''}<span>${esc(teslaLine(car))}</span></span></div>${teslaBar(c)}
-    <div class="te-ctl">${startStop}<div class="te-lim"><small>Ladegrænse</small><div class="choices">${lim}</div></div></div>
-    ${ui.teErr ? `<div class="small err">${esc(ui.teErr === 'signed' ? 'Bilen kræver underskrevne kommandoer – styring kommer i næste opdatering.' : ui.teErr)}</div>` : ''}
-    ${TE.state.err ? `<div class="small err">${esc(TE.state.err)}</div>` : ''}</section>`;
-  const now = sess && sess.kwh ? `<section class="card te-sess"><b>${charging ? 'Denne opladning' : 'Seneste opladning'}</b>
-    <div class="te-kpi"><span><b>${esc(kwhTxt(sess.kwh))}</b><small>ladet</small></span><span><b>${esc(teKr(cost))}</b><small>${fixed ? 'fast pris' : 'efter timepris'}</small></span><span><b>${cost !== null && sess.kwh ? esc(teKr(cost / sess.kwh)) : '–'}</b><small>pr. kWh</small></span></div>
-    <div class="small muted">Startet ${esc(tdDate(new Date(sess.start)))} kl. ${hhmm(new Date(sess.start))}${sess.end ? ' · slut ' + hhmm(new Date(sess.end)) : ''}</div></section>` : '';
-  // Hvor er bilen, låst/ulåst, klima – og styring (oplåsning kræver et ekstra tryk)
   const lk = car.lock || {}; const cl = car.climate || {}; const loc = car.loc; const hm = travelHome(); // jeres adresse (fra Trafik), ellers vejrets sted
   const dist = loc && hm ? (() => { const R = 6371, r = Math.PI / 180, a = Math.sin((loc.lat - hm.lat) * r / 2) ** 2 + Math.cos(hm.lat * r) * Math.cos(loc.lat * r) * Math.sin((loc.lon - hm.lon) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(a)); })() : null;
   const where = !loc ? 'Placering ukendt' : loc.speed ? `Kører ${loc.speed} km/t` : dist !== null && dist < 0.15 ? 'Hjemme' : dist !== null ? `${dist < 10 ? dist.toLocaleString('da-DK', { maximumFractionDigits: 1 }) : Math.round(dist)} km fra hjemme` : '';
-  const busy = TE.state.cmdBusy ? ' disabled' : '';
-  const ctl = `<section class="card te-car"><div class="sechead2"><b>${esc(where)}</b>${loc ? `<a class="linkbtn ext" href="https://maps.apple.com/?ll=${loc.lat},${loc.lon}&q=${encodeURIComponent(car.name || 'Bilen')}" target="_blank" rel="noopener">Åbn kort ›</a>` : ''}</div>
-    ${loc && hm ? '<div class="te-map" id="teMap"></div>' : ''}
-    <div class="te-btns">
-      ${lk.locked === false ? (ui.teConfirm === 'lock' ? '' : `<button class="te-b warn" data-act="teCmd" data-v="lock"${busy}><i>🔓</i><b>Ulåst</b><small>Tryk for at låse</small></button>`) : ui.teConfirm === 'unlock' ? `<button class="te-b danger" data-act="teCmd" data-v="unlock"${busy}><i>🔓</i><b>Lås op?</b><small>Tryk igen</small></button>` : `<button class="te-b" data-act="teAsk" data-v="unlock"${busy}><i>🔒</i><b>Låst</b><small>Lås op</small></button>`}
-      <button class="te-b${cl.on ? ' on' : ''}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>❄️</i><b>${cl.inside != null ? Math.round(cl.inside) + '°' : 'Klima'}</b><small>${cl.on ? 'Klima tændt – sluk' : 'Tænd klima'}</small></button>
-      <button class="te-b" data-act="teCmd" data-v="flash"${busy}><i>💡</i><b>Blink</b><small>Find bilen</small></button>
-      <button class="te-b" data-act="teCmd" data-v="honk"${busy}><i>📣</i><b>Dyt</b><small>Find bilen</small></button>
-      ${!car.online ? `<button class="te-b" data-act="teCmd" data-v="wake"${busy}><i>⏰</i><b>Væk bilen</b><small>Sover nu</small></button>` : ''}
-    </div>${lk.open ? '<div class="small err">En dør eller bagklappen står åben</div>' : ''}${lk.windows ? '<div class="small err">Et vindue står åbent</div>' : ''}${lk.odo ? `<div class="small muted">${lk.odo.toLocaleString('da-DK')} km kørt</div>` : ''}</section>`;
+  const busy = TE.state.cmdBusy ? ' disabled' : ''; const B = (v) => (TE.state.cmdBusy === v ? ' busy' : '');
+  const upd = `<span class="tp-upd">${TE.state.dataAt ? 'Opdateret ' + hhmm(new Date(TE.state.dataAt)) : ''}<button class="tp-rf" data-act="teRefresh" aria-label="Opdatér">↻</button></span>`;
+  // Øverst: batteri og status – med de vigtigste knapper lige under
+  const chips = [
+    lk.locked === false ? ['🔓', 'Ulåst', 'warn'] : lk.locked ? ['🔒', 'Låst', ''] : null,
+    ['📍', where, ''],
+    cl.inside != null ? ['🌡️', `${Math.round(cl.inside)}° inde`, cl.on ? 'on' : ''] : null,
+    lk.sentry ? ['👁️', 'Vagttilstand', ''] : null,
+    !car.online ? ['💤', 'Sover', ''] : null
+  ].filter(Boolean).map(([i, t, k]) => `<span class="tp-chip ${k}"><i>${i}</i>${esc(t)}</span>`).join('');
+  const lockBtn = lk.locked === false ? `<button class="tp-act warn${B('lock')}" data-act="teCmd" data-v="lock"${busy}><i>🔓</i><b>Lås bilen</b><small>Bilen er ulåst</small></button>`
+    : ui.teConfirm === 'unlock' ? `<button class="tp-act danger${B('unlock')}" data-act="teCmd" data-v="unlock"${busy}><i>🔓</i><b>Lås op?</b><small>Tryk igen for at låse op</small></button>`
+      : `<button class="tp-act${B('unlock')}" data-act="teAsk" data-v="unlock"${busy}><i>🔒</i><b>Lås op</b><small>Bilen er låst</small></button>`;
+  const climBtn = `<button class="tp-act${cl.on ? ' on' : ''}${B(cl.on ? 'climate_off' : 'climate_on')}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>❄️</i><b>${cl.on ? 'Sluk klima' : 'Start klima'}</b><small>${cl.inside != null ? `Inde ${Math.round(cl.inside)}°${cl.set != null ? ' · mål ' + Math.round(cl.set) + '°' : ''}` : 'Varm eller køl bilen'}</small></button>`;
+  const hero = `<section class="card tp-hero${charging ? ' on' : ''}">
+    <div class="tp-bat">${teslaRing(c, charging)}<div class="tp-bat-in"><b>${c.level ?? '–'}<small>%</small></b>${c.range ? `<span>${c.range} km</span>` : ''}</div></div>
+    <div class="tp-info"><div class="tp-status">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</div><div class="tp-chips">${chips}</div>
+      <div class="tp-acts">${lockBtn}${climBtn}
+        <button class="tp-act${B('flash')}" data-act="teCmd" data-v="flash"${busy}><i>💡</i><b>Blink</b><small>Find bilen</small></button>
+        <button class="tp-act${B('honk')}" data-act="teCmd" data-v="honk"${busy}><i>📣</i><b>Dyt</b><small>Find bilen</small></button>
+        ${!car.online ? `<button class="tp-act${B('wake')}" data-act="teCmd" data-v="wake"${busy}><i>⏰</i><b>Væk bilen</b><small>Så den svarer</small></button>` : ''}</div>
+      ${ui.teErr ? `<div class="tp-err">${esc(ui.teErr === 'signed' ? 'Bilen kræver underskrevne kommandoer.' : ui.teErr)}</div>` : ''}${TE.state.err ? `<div class="tp-err">${esc(TE.state.err)}</div>` : ''}
+      ${lk.open ? '<div class="tp-err">⚠️ En dør eller bagklappen står åben</div>' : ''}${lk.windows ? '<div class="tp-err">⚠️ Et vindue står åbent</div>' : ''}</div></section>`;
+  // Opladning: start/stop, ladegrænse og hvad den nuværende opladning koster
+  const lim = [60, 70, 80, 90, 100].map((v) => `<button class="tp-seg${c.limit === v ? ' on' : ''}" data-act="teLimit" data-v="${v}"${busy}>${v}</button>`).join('');
+  const go = charging ? `<button class="tp-go stop${B('stop')}" data-act="teCmd" data-v="stop"${busy}>■ Stop opladning</button>`
+    : `<button class="tp-go${B('start')}" data-act="teCmd" data-v="start"${busy || !plugged ? ' disabled' : ''}>⚡ ${plugged ? 'Start opladning' : 'Kablet er ikke sat i'}</button>`;
+  const kpi = (v, l) => `<span><b>${v}</b><small>${l}</small></span>`;
+  const done = charging && c.toFull ? new Date(Date.now() + c.toFull * 60000) : null;
+  const charge = `<section class="card tp-charge"><div class="tp-h"><b>Opladning</b>${sess && sess.kwh ? `<small>${charging ? 'Nu' : 'Seneste'} · startet ${hhmm(new Date(sess.start))}</small>` : ''}</div>
+    ${go}
+    <div class="tp-kpis">${charging ? kpi(`${(+c.kw || 0).toLocaleString('da-DK')} kW`, 'effekt') + kpi(done ? hhmm(done) : '–', 'færdig') : ''}${sess && sess.kwh ? kpi(esc(kwhTxt(sess.kwh)), 'ladet') + kpi(esc(teKr(cost)), fixed ? 'fast pris' : 'efter timepris') : !charging ? kpi(`${c.limit || '–'} %`, 'ladegrænse') + kpi(c.range ? c.range + ' km' : '–', 'rækkevidde') : ''}</div>
+    <div class="tp-limw"><small>Ladegrænse · %</small><div class="tp-segs">${lim}</div></div></section>`;
+  // Placering på kort
+  const map = `<section class="card tp-loc"><div class="tp-h"><b>${esc(where)}</b>${loc ? `<a class="linkbtn ext" href="https://maps.apple.com/?ll=${loc.lat},${loc.lon}&q=${encodeURIComponent(car.name || 'Bilen')}" target="_blank" rel="noopener">Åbn i Kort ›</a>` : ''}</div>
+    ${loc && hm ? '<div class="tp-map" id="teMap"></div>' : '<div class="empty">Bilen har ikke sendt sin placering endnu.</div>'}${lk.odo ? `<div class="tp-foot">${lk.odo.toLocaleString('da-DK')} km kørt</div>` : ''}</section>`;
   if (loc && hm) setTimeout(() => { const el = document.getElementById('teMap'); if (el) TRM.sync(el, { home: hm, dest: { lat: loc.lat, lon: loc.lon, icon: '🚗' }, route: null, items: [], flow: false, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
-  const hist = TE.sessions(); const histHtml = hist.length ? `<section class="card"><b>Tidligere opladninger</b><div class="te-hist">${hist.map((x) => { const cc = teslaCost(x); return `<div class="te-hr"><span>${esc(tdDate(new Date(x.start)))} kl. ${hhmm(new Date(x.start))}</span><b>${esc(kwhTxt(x.kwh))}</b><b>${esc(teKr(cc))}</b></div>`; }).join('')}</div></section>` : '';
-  return top + `<div class="te-page">${main}${ctl}${now}${histHtml}</div>`;
+  // Tidligere opladninger med en lille søjle pr. opladning
+  const hist = TE.sessions(); const mx = Math.max(1, ...hist.map((x) => x.kwh || 0));
+  const histHtml = hist.length ? `<section class="card tp-hist"><div class="tp-h"><b>Tidligere opladninger</b><small>${hist.length}</small></div><div class="tp-hl">${hist.map((x) => { const cc = teslaCost(x); const d = new Date(x.start);
+    return `<div class="tp-hr"><span class="tp-hd"><b>${esc(cap(DAYS[d.getDay()]))} ${d.getDate()}. ${esc(MONTHS[d.getMonth()].slice(0, 3))}</b><small>kl. ${hhmm(d)}</small></span><span class="tp-hb"><i style="width:${Math.round(((x.kwh || 0) / mx) * 100)}%"></i></span><b>${esc(kwhTxt(x.kwh))}</b><b class="tp-hc">${esc(teKr(cc))}</b></div>`; }).join('')}</div></section>` : '';
+  // Forbrug: km og brugte % pr. dag (workeren logger kilometertæller og batteri) → km pr. opladning og Wh/km
+  const dv = car.drive; let use = '';
+  if (dv && dv.days) {
+    const today0 = startOfDay(new Date()); const dayKey = (d) => TD.iso(d);
+    const last = (n) => [...Array(n)].map((_, k) => addDays(today0, -(n - 1 - k)));
+    const d30 = last(30).map((d) => dv.days[dayKey(d)] || { km: 0, pct: 0 }); const km30 = d30.reduce((a, x) => a + x.km, 0); const pct30 = d30.reduce((a, x) => a + x.pct, 0);
+    const ses = TE.sessions().filter((x) => x.from != null && x.to != null && x.to > x.from + 5 && x.kwh);
+    const capKwh = ses.length ? ses.reduce((a, x) => a + x.kwh, 0) / ses.reduce((a, x) => a + (x.to - x.from), 0) * 100 : null; // kWh pr. 100 % (inkl. ladetab)
+    const kmPct = pct30 >= 3 ? km30 / pct30 : null; const full = kmPct ? Math.round(kmPct * 100) : null;
+    const wh = kmPct && capKwh ? Math.round((capKwh * 10) / kmPct) : null;
+    const sinceKm = dv.since && dv.last ? Math.round(dv.last.odo - dv.since.odo) : null; const sincePct = dv.since && dv.last ? Math.max(0, dv.since.level - dv.last.level) : null;
+    const d14 = last(14).map((d) => ({ d, km: (dv.days[dayKey(d)] || {}).km || 0 })); const mk = Math.max(1, ...d14.map((x) => x.km));
+    use = `<section class="card tp-use"><div class="tp-h"><b>Kørsel og forbrug</b><small>seneste 30 dage</small></div>
+      <div class="tp-kpis">${kpi(full ? `≈ ${full} km` : '–', 'på en fuld opladning')}${kpi(c.limit && kmPct ? `≈ ${Math.round(kmPct * c.limit)} km` : '–', `ved ${c.limit || 80} % ladegrænse`)}${kpi(wh ? `${wh} Wh/km` : '–', 'forbrug')}${kpi(`${Math.round(km30).toLocaleString('da-DK')} km`, 'kørt')}</div>
+      ${sinceKm !== null ? `<div class="tp-since"><b>Siden sidste opladning</b><span>${sinceKm.toLocaleString('da-DK')} km · ${Math.round(sincePct)} % brugt</span></div>` : ''}
+      <div class="tp-days">${d14.map((x) => `<span title="${x.d.getDate()}/${x.d.getMonth() + 1}: ${Math.round(x.km)} km"><i style="height:${Math.round((x.km / mk) * 100)}%"></i><small>${cap(DAYS[x.d.getDay()]).slice(0, 1)}</small></span>`).join('')}</div>
+      ${!full ? '<div class="tp-foot">Tallene kommer, efterhånden som bilen kører og lader.</div>' : ''}</section>`;
+  }
+  return head(upd) + `<div class="tp">${hero}${charge}${use}${map}${histHtml}</div>`;
 }
 function teslaSettings() {
   const st = TE.state.status; if (st === null && hasProxy()) loadTesla();

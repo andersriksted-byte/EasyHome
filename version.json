@@ -1,5 +1,5 @@
 {
-  "version": "1.160.7",
+  "version": "1.161.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,16 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.161.0",
+      "date": "30. november 2026",
+      "title": "Ny side for bilen",
+      "items": [
+        "Siden Bilen er bygget om: batteriring, status og de vigtigste knapper øverst, opladning, kort og historik nedenunder",
+        "Nyt: Kørsel og forbrug – hvor langt I kører på en opladning, Wh/km og km pr. dag",
+        "Screens har fået Somfys logo i menuen"
+      ]
+    },
     {
       "version": "1.160.7",
       "date": "30. november 2026",

@@ -1571,11 +1571,27 @@ async function teslaTrack(env, v) {
   let cur = log.cur;
   if (cur && (added < cur.last - 0.05)) { log.done.unshift({ ...cur, end: cur.end || now }); cur = null; } // ny opladning
   if (charging || (cur && added > cur.last + 0.05)) {
-    if (!cur) cur = { start: now, last: 0, kwh: 0, hours: {} };
+    if (!cur) cur = { start: now, last: 0, kwh: 0, hours: {}, from: +cs.battery_level || null };
+    cur.to = +cs.battery_level || cur.to || null;
     const d = Math.max(0, added - cur.last); cur.hours[hour] = +((cur.hours[hour] || 0) + d).toFixed(3); cur.last = added; cur.kwh = added; cur.end = charging ? 0 : now;
   } else if (cur && !charging && !cur.end) cur.end = now;
   log.cur = cur; log.done = log.done.slice(0, 30);
   await env.DASH_KV.put('tesla_sess', JSON.stringify(log)); return log;
+}
+// Kørsel: kilometertæller og batteri ved hver måling → km og brugte % pr. dag (Tesla giver ikke selv et forbrugstal)
+async function teslaDrive(env, car) {
+  const odo = car.lock && car.lock.odo; const lv = car.charge && car.charge.level; if (!odo || lv == null) return null;
+  const d = (await env.DASH_KV.get('tesla_drive', 'json')) || { last: null, days: {}, since: null };
+  const day = new Date(Date.now() + 3600000).toISOString().slice(0, 10); // ca. dansk dato
+  if (d.last) {
+    const km = odo - d.last.odo; const used = d.last.level - lv;
+    if (km > 0 && km < 2000) { const x = d.days[day] || { km: 0, pct: 0 }; x.km += km; if (used > 0) x.pct += used; d.days[day] = x; }
+  }
+  // Siden sidste opladning: nulstilles, når batteriet er steget
+  if (!d.since || (d.last && lv > d.last.level + 1)) d.since = { at: Date.now(), odo, level: lv };
+  d.last = { at: Date.now(), odo, level: lv };
+  const keys = Object.keys(d.days).sort(); keys.slice(0, Math.max(0, keys.length - 120)).forEach((k) => delete d.days[k]);
+  await env.DASH_KV.put('tesla_drive', JSON.stringify(d)); return d;
 }
 async function teslaData(env, force) {
   const last = TESLA_MEM.data || await env.DASH_KV.get('tesla_last', 'json');
@@ -1599,6 +1615,7 @@ async function teslaData(env, force) {
       carOut.climate = { inside: cl.inside_temp, outside: cl.outside_temp, on: cl.is_climate_on, set: cl.driver_temp_setting };
       if (ds.latitude || ds.longitude) carOut.loc = { lat: ds.latitude, lon: ds.longitude, heading: ds.heading, speed: ds.speed ? Math.round(ds.speed * 1.609) : 0, shift: ds.shift_state || '', at: Date.now() };
       carOut.sess = await teslaTrack(env, v);
+      carOut.drive = await teslaDrive(env, carOut);
     }
   }
   const out = { at: Date.now(), car: carOut };
