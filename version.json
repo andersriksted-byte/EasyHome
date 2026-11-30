@@ -1,5 +1,5 @@
 {
-  "version": "1.161.1",
+  "version": "1.162.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,16 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.162.0",
+      "date": "30. november 2026",
+      "title": "Besked når en tjeneste svigter",
+      "items": [
+        "Holder en tjeneste op med at virke (fx Aula, Tesla, Sonos eller kalenderen), kommer der en besked i klokken – efter 5 minutter, så enkelte udfald ikke giver støj",
+        "Beskeden forsvinder af sig selv, når tjenesten virker igen",
+        "Madro har fået sit eget logo i menuen"
+      ]
+    },
     {
       "version": "1.161.1",
       "date": "30. november 2026",

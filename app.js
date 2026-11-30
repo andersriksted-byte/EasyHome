@@ -107,7 +107,7 @@ const ICON = {
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7'
 };
 // Menupunkter med tjenestens eget logo (hentet fra deres hjemmeside)
-const NAV_LOGO = { somfy: 'https://www.somfy.dk/common/img/b2c_v4/favicon.ico', bilen: 'https://www.tesla.com/themes/custom/tesla_frontend/assets/favicons/favicon-196x196.png', holdsport: 'https://www.holdsport.dk/favicon_64x64.png', kampklar: 'dbu.dk', traening: 'claussloth.dk', aula: 'https://www.aula.dk/portal/static/favicons/blue/apple-touch-icon-120x120.png' };
+const NAV_LOGO = { madro: new URL('../Madro/img/icon-192.png?v=2', location.href).href, somfy: 'https://www.somfy.dk/common/img/b2c_v4/favicon.ico', bilen: 'https://www.tesla.com/themes/custom/tesla_frontend/assets/favicons/favicon-196x196.png', holdsport: 'https://www.holdsport.dk/favicon_64x64.png', kampklar: 'dbu.dk', traening: 'claussloth.dk', aula: 'https://www.aula.dk/portal/static/favicons/blue/apple-touch-icon-120x120.png' };
 // Trafik: advarselstrekant med en regnbyge ind over (streg-ikon som de andre)
 const NAV_TILE = { trafik: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="trwm"><rect width="24" height="24" fill="#fff"/><path d="M14.6 9.6h5.9a2.6 2.6 0 0 0 .2-5.2 3.7 3.7 0 0 0-7 1.1 2.1 2.1 0 0 0 .9 4.1z" fill="#000" stroke="#000" stroke-width="3.5"/></mask></defs><g mask="url(#trwm)"><path d="M8.3 4.6 1.5 17a2 2 0 0 0 1.8 3h13.4a2 2 0 0 0 1.8-3L11.7 4.6a2 2 0 0 0-3.4 0z"/><path d="M10 10v3.6M10 16.8h.01"/></g><path d="M14.6 9.6h5.9a2.6 2.6 0 0 0 .2-5.2 3.7 3.7 0 0 0-7 1.1 2.1 2.1 0 0 0 .9 4.1z"/><path d="M16.6 12.4l-.7 1.6M19.6 12.4l-.7 1.6M22.4 12.4l-.7 1.6"/></svg>' };
 const NAV_SUB = { kampklar: 'DBU', traening: 'Claus Sloth' };
@@ -279,7 +279,7 @@ function renderNav() {
   shade.classList.toggle('show', settings.navOpen && !settings.navPin);
   // Holdsport vises med sit eget ikon og navnet under, så man kan se, at det er Holdsport
   const item = (p) => { const img = NAV_LOGO[p.id]; const tile = NAV_TILE[p.id]; if (tile) return `<button data-act="nav" data-page="${p.id}" aria-label="${esc(p.label)}" ${ui.page === p.id ? 'aria-current="page"' : ''} class="logo"><span class="nav-logo tile">${tile}</span><span class="lbl">${esc(p.label)}</span></button>`;
-    return `<button data-act="nav" data-page="${p.id}" aria-label="${esc(p.label)}" ${ui.page === p.id ? 'aria-current="page"' : ''}${img ? ' class="logo"' : ''}>${img ? `<span class="nav-logo"><img src="${/^https:/.test(img) ? img : `https://www.google.com/s2/favicons?domain=${img}&sz=64`}" alt=""${/^https:/.test(img) ? ` data-alt="https://www.google.com/s2/favicons?domain=${new URL(img).hostname.replace(/^www\./, '')}&sz=64"` : ''} onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else this.parentNode.outerHTML='${svg(p.id).replace(/"/g, '&quot;').replace(/'/g, '')}'"><small>${esc(NAV_SUB[p.id] || p.label)}</small></span>` : svg(p.id)}<span class="lbl">${esc(p.label)}</span></button>`; };
+    return `<button data-act="nav" data-page="${p.id}" aria-label="${esc(p.label)}" ${ui.page === p.id ? 'aria-current="page"' : ''}${img ? ' class="logo"' : ''}>${img ? `<span class="nav-logo"><img src="${/^https:/.test(img) ? img : `https://www.google.com/s2/favicons?domain=${img}&sz=64`}" alt=""${/^https:/.test(img) && !/github\.io$/.test(new URL(img).hostname) ? ` data-alt="https://www.google.com/s2/favicons?domain=${new URL(img).hostname.replace(/^www\./, '')}&sz=64"` : ''} onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else this.parentNode.outerHTML='${svg(p.id).replace(/"/g, '&quot;').replace(/'/g, '')}'"><small>${esc(NAV_SUB[p.id] || p.label)}</small></span>` : svg(p.id)}<span class="lbl">${esc(p.label)}</span></button>`; };
   nav.innerHTML = `<button class="toggle" data-act="toggleNav" aria-expanded="${settings.navOpen}" aria-label="${settings.navOpen ? 'Luk menu' : 'Åbn menu'}">${svg(settings.navOpen ? 'back' : 'menu', 22)}<span class="lbl">Luk menu</span></button>${settings.navOpen ? `<button class="pin" data-act="pinNav" aria-pressed="${!!settings.navPin}" aria-label="${settings.navPin ? 'Lås menuen op' : 'Lås menuen åben'}">${svg('pin', 20)}</button>` : ''}
     ${navPages().map(item).join('')}<div class="sp"></div>
     ${item({ id: 'indstillinger', label: 'Indstillinger' })}`;
@@ -2569,6 +2569,38 @@ function wAuLektier(size, h = 1, wd = 1, x = {}) {
   return head + (rows ? `<div class="auw-hws" data-trim>${rows}</div>` : '<div class="msw-none"><b>✓</b><span>Ingen lektier resten af ugen</span></div>');
 }
 /* ---------- Beskeder: samler beskeder og påmindelser fra appens tjenester ---------- */
+// Tjenester, der er holdt op med at virke: vises i Beskeder, når problemet har varet i 5 minutter (enkelte fejlede kald giver ingen besked).
+// Kun tjenester, der har virket på denne skærm før – så en tjeneste, der aldrig er sat op, ikke giver besked.
+const SVC_OK_KEY = 'easyhome.svcOk';
+const svcOkSet = () => { try { return new Set(JSON.parse(localStorage.getItem(SVC_OK_KEY) || '[]')); } catch (e) { return new Set(); } };
+const svcDownSince = {};
+function svcProblems() {
+  const C = [
+    { id: 'server', name: 'Forbindelsen til serveren', page: 'indstillinger', on: hasProxy(), bad: () => (syncState.ok === false ? syncState.msg || 'Ingen forbindelse' : ''), good: () => syncState.ok === true },
+    { id: 'aula', name: 'Aula', on: svcUsed('aula') && hasProxy(), bad: () => (AU.state.connected === false ? 'Ikke logget ind længere' : AU.state.err || ''), good: () => AU.state.connected === true && !AU.state.err },
+    { id: 'holdsport', name: 'Holdsport', on: svcUsed('holdsport') && hasProxy(), bad: () => (HS.state.connected === false ? 'Ikke logget ind længere' : HS.state.err || ''), good: () => HS.state.connected === true && !HS.state.err },
+    { id: 'kampklar', name: 'KampKlar (DBU)', on: svcUsed('kampklar') && hasProxy(), bad: () => (DB.state.connected === false ? 'Ikke logget ind længere' : DB.state.err || ''), good: () => DB.state.connected === true && !DB.state.err },
+    { id: 'traening', name: 'Claus Sloth (TrainSoft)', on: svcUsed('traening') && hasProxy(), bad: () => (TS.state.connected === false ? 'Ikke logget ind længere' : TS.state.err || ''), good: () => TS.state.connected === true && !TS.state.err },
+    { id: 'tesla', name: 'Tesla', page: 'bilen', on: svcUsed('tesla') && hasProxy(), bad: () => (TE.state.status && TE.state.status.app && !TE.state.status.connected ? 'Ikke logget ind længere' : TE.state.err || ''), good: () => !!(TE.state.status && TE.state.status.connected && TE.state.car && !TE.state.err) },
+    { id: 'musik', name: 'Sonos', page: 'musik', on: svcUsed('musik') && hasProxy(), bad: () => (S.state.checked && !S.state.connected ? 'Ikke forbundet' : ''), good: () => S.state.connected },
+    { id: 'somfy', name: 'Somfy', page: 'somfy', on: svcUsed('somfy') && hasProxy(), bad: () => SF.state.error || '', good: () => SF.state.checked && !SF.state.error && SF.state.devices.length > 0 },
+    { id: 'madro', name: 'Madro', page: 'madro', on: svcUsed('madro'), bad: () => (MD.state.status === 'nologin' ? 'Ikke logget ind i Madro' : MD.state.status === 'error' ? MD.state.error || 'Fejl' : ''), good: () => MD.state.status === 'ok' },
+    { id: 'kalender', name: 'Kalenderen', page: 'kalender', on: svcUsed('kalender') && hasProxy(), bad: () => (D.cal && D.cal.errors && D.cal.errors.length ? D.cal.errors.map((e) => e.cal).join(', ') + ' kan ikke hentes' : ''), good: () => !!(D.cal && D.cal.errors && !D.cal.errors.length) },
+    { id: 'el', name: 'Strøm', page: 'stroem', on: svcUsed('el'), bad: () => EL.state.error || '', good: () => EL.state.prices.length > 0 && !EL.state.error },
+    { id: 'vejr', name: 'Vejret', page: 'vejr', on: svcUsed('vejr'), bad: () => D.weatherErr || '', good: () => !!D.weather && !D.weatherErr }
+  ];
+  const okSet = svcOkSet(); let changed = false; const now = Date.now(); const out = [];
+  C.forEach((c) => {
+    if (!c.on) { delete svcDownSince[c.id]; return; }
+    let bad = ''; let good = false; try { bad = c.bad(); good = c.good(); } catch (e) { return; }
+    if (good && !bad) { delete svcDownSince[c.id]; if (!okSet.has(c.id)) { okSet.add(c.id); changed = true; } return; }
+    if (!bad || !okSet.has(c.id)) return;
+    if (!svcDownSince[c.id]) svcDownSince[c.id] = now;
+    if (now - svcDownSince[c.id] >= 5 * 60000) out.push({ ...c, text: String(bad).slice(0, 160), since: svcDownSince[c.id] });
+  });
+  if (changed) { try { localStorage.setItem(SVC_OK_KEY, JSON.stringify([...okSet])); } catch (e) { /* ignorer */ } }
+  return out;
+}
 function allMessages() {
   const out = []; const hid = settings.msgHidden || {};
   // Træning: book dine faste hold
@@ -2618,6 +2650,8 @@ function allMessages() {
     const pb = auBin(); AU.state.posts.filter((p) => p.at && p.at.getTime() > seen && !pb.bin.includes(p.id) && !pb.gone.includes(p.id)).forEach((p) => out.push({ key: 'ap:' + p.id, app: 'aula', color: AULA_C, icon: 'aula', title: p.title || 'Nyt opslag i Aula', text: [p.from, p.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: p.at, urgent: !!p.important, act: 'data-act="msgAula"' }));
     AU.state.events.filter((x) => x.response === 'waiting' && x.start && x.start > new Date() && mine(x.kids)).forEach((x) => out.push({ key: 'ae:' + x.id, app: 'aula', color: AULA_C, icon: 'aula', title: 'Svar på: ' + x.title, text: `${tsDayLbl(x.start)}${x.allDay ? '' : ' kl. ' + hhmm(x.start)} · ${aulaKids(x.kids).map((k) => k.name.split(' ')[0]).join(', ')}`, at: x.start, urgent: x.start < addDays(new Date(), 3), act: 'data-act="msgAula"' }));
   }
+  // Tjenester, der ikke virker
+  svcProblems().forEach((p) => out.push({ key: 'sv:' + p.id + ':' + p.text, app: 'system', color: '#64748B', icon: (SERVICES.find((x) => x.id === p.id) || {}).icon || 'indstillinger', title: `${p.name} virker ikke`, text: `${p.text} · siden ${hhmm(new Date(p.since))}`, at: new Date(p.since), urgent: p.id === 'server', act: p.page ? `data-act="nav" data-page="${p.page}"` : 'data-act="setTabGo" data-tab="forbindelse"' }));
   return out.filter((m) => !hid[m.key]).sort((a, b) => (b.urgent - a.urgent) || (a.at - b.at));
 }
 const msgWhen = (d) => { if (!d) return ''; const k = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); return k < 0 ? (Date.now() - d < 86400000 ? hhmm(d) : `${d.getDate()}/${d.getMonth() + 1}`) : k === 0 ? 'I dag' : k === 1 ? 'I morgen' : `${d.getDate()}/${d.getMonth() + 1}`; };
