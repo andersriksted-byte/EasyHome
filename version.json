@@ -1,5 +1,5 @@
 {
-  "version": "1.167.1",
+  "version": "1.168.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,16 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.168.0",
+      "date": "30. november 2026",
+      "title": "Børnenes adgang",
+      "items": [
+        "Under Indstillinger → Familie kan de voksne nu vælge, hvilke sider hvert barn må se",
+        "Sider, et barn ikke har adgang til, forsvinder fra menuen, forsiden og klokken, når barnet er valgt",
+        "Med en forældrekode kan barnet ikke selv skifte til en voksen bruger"
+      ]
+    },
     {
       "version": "1.167.1",
       "date": "30. november 2026",

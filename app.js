@@ -154,7 +154,7 @@ const svcOn = (id) => !settings.services || settings.services[id] !== false;
 const pageOn = (p) => SERVICES.every((x) => !x.pages.includes(p) || svcOn(x.id));
 // En tjeneste, der er slået fra, er helt væk: hverken side i menuen, kort på forsiden eller beskeder.
 // Kortene bliver liggende i opsætningen og kommer tilbage, når tjenesten slås til igen.
-const widgetOn = (id) => SERVICES.every((x) => !x.widgets.includes(id) || svcOn(x.id));
+const widgetOn = (id) => SERVICES.every((x) => !x.widgets.includes(id) || (svcOn(x.id) && svcAllowed(x.id)));
 // En fane i Indstillinger vises kun, når mindst én af de tjenester, den hører til, er slået til (faner uden tjeneste vises altid)
 const tabOn = (id) => { const own = SERVICES.filter((x) => (x.tabs || []).includes(id) || x.id === id || (x.pages || []).includes(id)); return !own.length || own.some((x) => svcOn(x.id)); };
 // Bruges tjenesten? Kun når den er slået til – så hentes dens data.
@@ -259,8 +259,13 @@ const needProxyMsg = (what) => `<div class="empty">${esc(what)} kræver forbinde
 const navPos = (id) => { const o = settings.navOrder || []; const i = o.indexOf(id); return i < 0 ? 1000 + PAGES.findIndex((p) => p.id === id) : i; };
 // Alle sider, der er slået til under Tjenester – og dem den valgte person selv har valgt at vise i sin menu
 const navAll = () => PAGES.filter((p) => pageOn(p.id)).sort((a, b) => navPos(a.id) - navPos(b.id));
+// Børnenes adgang (styres af de voksne under Indstillinger → Familie): hvilke sider et familiemedlem må se, og om det må åbne Indstillinger
+const accessOf = (id) => ((settings.access || {}).kids || {})[id || ''] || null;
+const myAccess = () => accessOf(settings.me);
+const pageAllowed = (id) => { const a = myAccess(); if (!a || id === 'forside') return true; if (id === 'indstillinger') return !!a.settings; return !(a.off || []).includes(id); };
+const svcAllowed = (svcId) => { const a = myAccess(); if (!a) return true; const sv = SERVICES.find((x) => x.id === svcId); return !sv || !sv.pages.length || sv.pages.some((p) => pageAllowed(p)); };
 const navHidden = () => ((settings.navHide || {})[settings.me || ''] || []);
-const navPages = () => { const h = navHidden(); return navAll().filter((p) => p.id === 'forside' || !h.includes(p.id)); };
+const navPages = () => { const h = navHidden(); return navAll().filter((p) => p.id === 'forside' || (!h.includes(p.id) && pageAllowed(p.id))); };
 function renderNav() {
   const nav = $('#nav');
   if (settings.navPin) settings.navOpen = true; // fastlåst menu er altid åben
@@ -2670,7 +2675,7 @@ function allMessages() {
   }
   // Tjenester, der ikke virker
   svcProblems().forEach((p) => out.push({ key: 'sv:' + p.id + ':' + p.text, app: 'system', color: '#64748B', icon: (SERVICES.find((x) => x.id === p.id) || {}).icon || 'indstillinger', title: `${p.name} virker ikke`, text: `${p.text} · siden ${hhmm(new Date(p.since))}`, at: new Date(p.since), urgent: p.id === 'server', act: p.page ? `data-act="nav" data-page="${p.page}"` : 'data-act="setTabGo" data-tab="forbindelse"' }));
-  return out.filter((m) => !hid[m.key]).sort((a, b) => (b.urgent - a.urgent) || (a.at - b.at));
+  return out.filter((m) => !hid[m.key] && svcAllowed(m.app === 'stroem' ? 'el' : m.app)).sort((a, b) => (b.urgent - a.urgent) || (a.at - b.at));
 }
 const msgWhen = (d) => { if (!d) return ''; const k = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); return k < 0 ? (Date.now() - d < 86400000 ? hhmm(d) : `${d.getDate()}/${d.getMonth() + 1}`) : k === 0 ? 'I dag' : k === 1 ? 'I morgen' : `${d.getDate()}/${d.getMonth() + 1}`; };
 function wBeskeder(size, h = 1, wd = 1) {
@@ -3415,7 +3420,7 @@ function pageIndstillinger() {
   return `<div class="ptitle"><h1>Indstillinger</h1></div>
   <div class="set-wrap"><div class="tabs" role="tablist" aria-label="Indstillinger">${tabs.map((t) => `<button role="tab" class="tab" data-act="setTab" data-tab="${t.id}" aria-selected="${t.id === tab}" style="--tc:${t.c}"><i class="tab-ic">${svg(t.ic, 20)}</i><span>${esc(t.label)}</span></button>`).join('')}</div>
   <div class="set-body">${needsConn ? '<div class="empty">Denne del kræver forbindelsen til jeres server. <button class="btn line" data-act="setTab" data-tab="forbindelse">Gå til Forbindelse</button></div>' : ''}
-  <div class="form" role="tabpanel">${T[tab]()}</div></div></div>`;
+  <div class="form" role="tabpanel">${T[tab]()}${tab === 'familie' ? accessSettings() : ''}</div></div></div>`;
 }
 
 const PAGE_RENDER = { bilen: pageBilen, kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
@@ -3435,6 +3440,7 @@ function renderMain(keepScroll = true) {
   if (ui.hdrPage !== ui.page) { ui.hdrPage = ui.page; renderHeader(); }
   showMadroFrame(ui.page === 'madro');
   priceGauge.n = 0; // samme id'er ved hver tegning
+  if (!pageAllowed(ui.page)) { ui.page = 'forside'; try { history.replaceState(null, '', location.pathname + '#forside'); } catch (e) { /* ignorer */ } }
   const html = PAGE_RENDER[ui.page]();
   // Forsiden: tegn kun de kort om, der har ændret sig – ellers blinker billeder og logoer ved hver opdatering
   if (ui.page === 'forside' && patchGrid(m, html)) { seekTick(); ipTick(); if (keepScroll) m.scrollTop = y; return; }
@@ -3763,6 +3769,23 @@ function teslaSettings() {
   const t = settings.tesla || {};
   return `<section class="card"><div class="sechead2"><b>Bilen (Tesla) ✓</b><button class="btn line" data-act="teLogout">Afbryd</button></div>
     <div class="form"><label class="f">Pris pr. kWh<input type="text" inputmode="decimal" data-set="tesla.price" value="${esc(t.price || '')}" placeholder="Timepris fra Strøm"></label></div>${msg}</section>`;
+}
+/* ---------- Børnenes adgang ---------- */
+function accessSettings() {
+  const A = settings.access || {}; const K = A.kids || {}; const ms = members();
+  if (!ms.length) return '';
+  const pages = navAll().filter((p) => p.id !== 'forside');
+  const rows = ms.map((m) => { const a = K[m.id]; const on = !!a;
+    return `<div class="acc-m${on ? ' on' : ''}"><button class="svc2-r${on ? ' on' : ''}" data-act="accToggle" data-id="${esc(m.id)}" role="switch" aria-checked="${on}" style="--tc:${esc(m.color || '#64748B')}"><i class="tab-ic acc-av" style="background:${esc(m.color || '#64748B')}">${esc(initials(m.name))}</i><b>${esc(m.name)}</b><small>${on ? 'Begrænset adgang' : 'Fuld adgang'}</small><span class="tgl" aria-hidden="true"><i></i></span></button>
+      ${on ? `<div class="acc-pages">${pages.map((p) => { const ok = !(a.off || []).includes(p.id); return `<button class="chip${ok ? ' accent' : ''}" data-act="accPage" data-id="${esc(m.id)}" data-p="${esc(p.id)}" aria-pressed="${ok}">${ok ? '✓ ' : ''}${esc(p.label)}</button>`; }).join('')}<button class="chip${a.settings ? ' accent' : ''}" data-act="accPage" data-id="${esc(m.id)}" data-p="indstillinger" aria-pressed="${!!a.settings}">${a.settings ? '✓ ' : ''}Indstillinger</button></div>` : ''}</div>`; }).join('');
+  return `<section class="card wide"><div class="sechead2"><b>Børnenes adgang</b></div>${rows}
+    <div class="form acc-pin"><label class="f">Forældrekode (skift bruger)<input type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" data-accpin value="${esc(A.pin || '')}" placeholder="Ingen"></label></div></section>`;
+}
+// Forældrekode: lille talfelt oven på alt
+function pinAsk(onOk, to) {
+  let el = document.getElementById('pinAsk'); if (!el) { el = document.createElement('div'); el.id = 'pinAsk'; el.className = 'scr-ask'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="scr-box pin-box" role="dialog" aria-label="Forældrekode"><b>Forældrekode</b><input type="password" inputmode="numeric" maxlength="8" autocomplete="off" id="pinIn"><div class="row"><button class="btn line" data-act="pinCancel">Annullér</button><button class="btn primary" data-act="pinGo">OK</button></div></div>`;
+  ui.pinNext = onOk; setTimeout(() => { const i = document.getElementById('pinIn'); if (i) { i.focus(); i.onkeydown = (e) => { if (e.key === 'Enter') act.pinGo(); }; } }, 50);
 }
 /* ---------- Skærm-profiler ---------- */
 const scrWhen = (x) => { const d = new Date(x.at); return `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)} ${hhmm(d)}`; };
@@ -4335,7 +4358,11 @@ const act = {
     S.state.volume.volume = v; renderFooter();
     clearTimeout(volTimer); volTimer = setTimeout(() => sonosDo(() => S.setVolume(v)), 350);
   },
-  pickMe: (b) => { settings.me = settings.me === b.dataset.id ? '' : b.dataset.id; save(); applyTheme(); L.applyLook(); renderHeader(); renderNav(); renderMain(); },
+  pickMe: (b) => { const to = settings.me === b.dataset.id ? '' : b.dataset.id;
+    // Fra et barn med begrænset adgang til en anden bruger: kræver forældrekoden (hvis der er sat en)
+    if (myAccess() && to !== settings.me && (settings.access || {}).pin && !accessOf(to) && !ui.pinOk) { pinAsk(() => act.pickMe({ dataset: { id: b.dataset.id } }), to); return; }
+    if (ui.pinOk) ui.pinOk = false;
+    settings.me = to; save(); applyTheme(); L.applyLook(); renderHeader(); renderNav(); renderMain(); },
   memAdd: () => { const colors = ['#D0563C', '#4C78D0', '#D9A400', '#2E9D5B', '#7A5AC8', '#C2407E']; const m = settings.family.members; m.push({ id: uid(), name: '', color: colors[m.length % colors.length] }); save(); renderMain(); setTimeout(() => { const el = document.querySelectorAll('[data-mem][data-field=name]'); if (el.length) el[el.length - 1].focus(); }, 50); },
   famAsk: (b) => { ui.famAsk = b.dataset.k; renderMain(); },
   famDo: async (b) => { const [k, v] = b.dataset.k.split(':'); ui.famAsk = '';
@@ -4650,6 +4677,14 @@ const act = {
     const MSG = { start: 'Opladningen starter', stop: 'Opladningen stopper', lock: 'Bilen låses', unlock: 'Bilen låses op', climate_on: 'Klimaet tændes', climate_off: 'Klimaet slukkes', flash: 'Bilen blinker', honk: 'Bilen dytter', wake: 'Bilen vækkes …' };
     try { await TE.cmd(v); toast(MSG[v] || 'OK'); if (v === 'wake') setTimeout(() => TE.load(true).then(() => softRender()), 20000); } catch (e) { ui.teErr = e.message; } renderMain(false); },
   teLimit: async (b) => { ui.teErr = ''; try { await TE.cmd('limit', { percent: +b.dataset.v }); toast('Ladegrænse ' + b.dataset.v + ' %'); } catch (e) { ui.teErr = e.message; } renderMain(false); },
+  accToggle: (b) => { const A = settings.access = settings.access || {}; const K = A.kids = A.kids || {}; const id = b.dataset.id;
+    if (K[id]) delete K[id]; else K[id] = { off: [], settings: false }; save(); renderMain(false); },
+  accPage: (b) => { const a = ((settings.access || {}).kids || {})[b.dataset.id]; if (!a) return; const p = b.dataset.p;
+    if (p === 'indstillinger') a.settings = !a.settings; else { const off = new Set(a.off || []); if (off.has(p)) off.delete(p); else off.add(p); a.off = [...off]; }
+    save(); renderNav(); renderMain(false); },
+  pinGo: () => { const i = document.getElementById('pinIn'); const ok = i && i.value === String((settings.access || {}).pin || ''); if (!ok) { if (i) { i.value = ''; i.classList.add('err'); } toast('Forkert kode'); return; }
+    const el = document.getElementById('pinAsk'); if (el) el.remove(); const next = ui.pinNext; ui.pinNext = null; ui.pinOk = true; next && next(); },
+  pinCancel: () => { const el = document.getElementById('pinAsk'); if (el) el.remove(); ui.pinNext = null; },
   scrRestore: (b) => { const x = (ui.scrList || []).find((y) => y.id === b.dataset.id); if (!x) return; SY.restoreScreen(x); const el = document.getElementById('scrAsk'); if (el) el.remove(); applyTheme(); applyWakeLock(); toast('Opsætningen er hentet ✓'); renderAll(); },
   scrNew: () => { SY.doneAsking(); const el = document.getElementById('scrAsk'); if (el) el.remove(); },
   scrForget: async (b) => { await SY.forgetScreen(b.dataset.id); ui.scrList = (ui.scrList || []).filter((x) => x.id !== b.dataset.id); renderMain(false); },
@@ -4783,6 +4818,7 @@ document.addEventListener('change', (e) => {
   else if (t.dataset.aumap !== undefined) { const a = settings.aula || {}; settings.aula = { ...a, map: { ...(a.map || {}), [t.dataset.aumap]: t.value } }; save(); mergeAula(); renderMain(false); }
   else if (t.dataset.tdf !== undefined) { const k = t.dataset.tdf; const v = k === 'title' ? t.value.trim() : t.value; if (k === 'title' && !v) return;
     if (t.dataset.kind === 'item') TD.setItem(t.dataset.id, k, v); else HS2.set(t.dataset.id, { [k]: v }); bellRefresh(); softRender(); }
+  else if (t.dataset.accpin !== undefined) { settings.access = { ...(settings.access || {}), pin: t.value.replace(/\D/g, '') }; save(); }
   else if (t.dataset.house !== undefined) { const v = t.dataset.k === 'title' ? t.value.trim() : t.value; HS2.set(t.dataset.house, { [t.dataset.k]: v }); bellRefresh(); renderMain(false); }
   else if (t.dataset.dbmap !== undefined) { const ds = settings.dbu || {}; settings.dbu = { ...ds, map: { ...(ds.map || {}), [t.dataset.dbmap]: t.value } }; save(); mergeDbu(); renderMain(false); }
   else if (t.dataset.hsmap !== undefined) { const hs = settings.holdsport || {}; settings.holdsport = { ...hs, map: { ...(hs.map || {}), [t.dataset.hsmap]: t.value } }; save(); mergeHS(); renderMain(false); }

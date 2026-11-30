@@ -3918,3 +3918,12 @@ nav button.logo .lbl{}
   .w .te-w .te-wbt{align-items:center}
   .w .te-w .te-wb{font-size:clamp(16px,min(7cqh,5.2cqw),32px)}
 }
+/* Børnenes adgang */
+.acc-m{display:flex;flex-direction:column;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.acc-m:last-of-type{border-bottom:0}
+.acc-m .svc2-r small{margin-left:auto;margin-right:10px;font-size:12px;font-weight:700;color:var(--muted)}
+.acc-av{color:#fff;font-style:normal;font-size:12px;font-weight:800;border-radius:50%}
+.acc-pages{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 6px 44px}
+.acc-pin{margin-top:10px;max-width:280px}
+.pin-box input{font-size:28px;letter-spacing:.4em;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.pin-box input.err{border-color:#E5484D}
+.pin-box .row{justify-content:flex-end}
