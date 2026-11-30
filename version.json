@@ -1,5 +1,5 @@
 {
-  "version": "1.167.0",
+  "version": "1.167.1",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,15 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.167.1",
+      "date": "30. november 2026",
+      "title": "Aula-beskeder kun til de voksne",
+      "items": [
+        "Børnene får ikke længere besked om Aula-beskeder og -opslag – det gør kun de voksne",
+        "Børnenes lektier kommer stadig i deres To do"
+      ]
+    },
     {
       "version": "1.167.0",
       "date": "30. november 2026",

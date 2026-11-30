@@ -2660,8 +2660,8 @@ function allMessages() {
       out.push({ key: 'td:' + i.id + ':' + (i.due || ''), app: 'todo', color: TDC, icon: 'todo', title: i.title, text: [me ? '' : names(i.who), d ? (late ? 'Over tid · ' : 'Senest ') + tdDate(d) : 'Gøremål'].filter(Boolean).join(' · '), at: d || new Date(i.created || Date.now()), urgent: late, act: 'data-act="nav" data-page="todo"' }); });
     HS2.current().filter((x) => forMe(x.t.who)).forEach((x) => out.push({ key: 'th:' + x.t.id + ':' + TD.iso(x.s.due), app: 'todo', color: TDC, icon: 'todo', title: HS2.nameOf(x.t), text: [me ? '' : names(x.t.who), hsWhen(x)].filter(Boolean).join(' · '), at: x.s.end, urgent: x.s.late, act: 'data-act="nav" data-page="todo"' }));
   }
-  // Aula: ulæste beskeder, nye opslag og begivenheder, der venter på svar
-  if (svcUsed('aula') && hasProxy() && AU.state.connected) {
+  // Aula: ulæste beskeder, nye opslag og begivenheder, der venter på svar – kun for de voksne (et barns skærm får ingen Aula-beskeder)
+  if (svcUsed('aula') && hasProxy() && AU.state.connected && !aulaMeKid()) {
     const seen = AU.seenAt();
     const mk = aulaMeKid(); const mine = (ids) => !mk || (ids || []).includes(mk.id);
     const mb = auMBinIds(); AU.state.threads.filter((t) => !t.read && mine(t.kidIds) && !mb.includes(t.id)).forEach((t) => out.push({ key: 'at:' + t.id + ':' + (t.at ? t.at.getTime() : ''), app: 'aula', color: AULA_C, icon: 'aula', title: t.subject || 'Ny besked i Aula', text: [t.from, t.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: t.at, urgent: false, act: `data-act="msgAulaT" data-id="${t.id}"` }));
