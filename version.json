@@ -1,5 +1,5 @@
 {
-  "version": "1.134.1",
+  "version": "1.135.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.135.0",
+      "date": "30. november 2026",
+      "title": "Trafik til dagens og morgendagens aftaler",
+      "items": [
+        "Trafik-kortet viser turen til alle aftaler med adresse i dag og i morgen – med køretid, forsinkelse og vejr på vejen",
+        "På Trafik-siden kan du vælge hver af aftalerne som destination"
+      ]
+    },
     {
       "version": "1.134.1",
       "date": "30. november 2026",
