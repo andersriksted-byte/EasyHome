@@ -66,12 +66,13 @@ function intoWindow(d, win) {
   for (let i = 1; i <= 12; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, 1); if (win.includes(x.getMonth() + 1)) return x; }
   return d;
 }
-// Hvornår perioden slutter (derefter er opgaven forsinket): slutningen af årstidens sammenhængende måneder, ellers ud fra frekvensen
+// Hvornår perioden slutter (derefter er opgaven forsinket): ugentlige har deres uge(r), alle andre er "månedens opgave" og skal klares i den måned, de falder i
 function periodEnd(due, task, every) {
   if (every[0] === 'w') return new Date(due.getFullYear(), due.getMonth(), due.getDate() + 7 * +every.slice(1) - 1);
-  if (task.win && task.win.length) { let m = due.getMonth(); let y = due.getFullYear(); for (let i = 0; i < 12; i++) { const nm = (m + 1) % 12; if (!task.win.includes(nm + 1)) break; if (nm === 0) y++; m = nm; } return new Date(y, m + 1, 0); }
-  const n = +every.slice(1); return new Date(due.getFullYear(), due.getMonth(), due.getDate() + (n <= 1 ? 14 : 30));
+  return new Date(due.getFullYear(), due.getMonth() + 1, 0);
 }
+// Hvornår opgaven dukker op: ugentlige fra deres dag, andre fra den 1. i måneden
+const showFrom = (due, every) => every[0] === 'w' ? due : new Date(due.getFullYear(), due.getMonth(), 1);
 const all = () => settings.house || {};
 // Egne opgaver (oprettet under Indstillinger) ligger i settings.houseCustom og behandles som bruttolistens
 export const custom = () => settings.houseCustom || [];
@@ -90,13 +91,15 @@ export function removeCustom(id) {
 export const chosen = () => catalog().filter((t) => (all()[t.id] || {}).on).map((t) => ({ ...t, ...all()[t.id], every: (all()[t.id] || {}).every || t.every }));
 export function state(t) {
   const today = day0(new Date());
-  let due = intoWindow(t.last ? add(fromIso(t.last), t.every) : today, t.win);
+  // Aldrig lavet: start nu – men i sidste uge af måneden først fra næste måned, så der er tid til den
+  const first = t.every[0] !== 'w' && today.getDate() > 23 ? new Date(today.getFullYear(), today.getMonth() + 1, 1) : today;
+  let due = intoWindow(t.last ? add(fromIso(t.last), t.every) : first, t.win);
   // Selv valgt dato for næste gang (rettet i listen) – gælder, til opgaven er klaret
-  if (t.nextAt) { due = fromIso(t.nextAt); const end0 = new Date(due.getFullYear(), due.getMonth(), due.getDate() + (t.every[0] === 'w' ? 6 : 14)); return { due, end: end0, now: due <= today, late: end0 < today, daysLate: Math.round((today - end0) / 86400000) }; }
+  if (t.nextAt) { due = fromIso(t.nextAt); const end0 = t.every[0] === 'w' ? new Date(due.getFullYear(), due.getMonth(), due.getDate() + 6) : periodEnd(due, t, t.every); return { due, end: end0, now: showFrom(due, t.every) <= today, late: end0 < today, daysLate: Math.round((today - end0) / 86400000) }; }
   // Ugentlige opgaver i en sæson (græs, ukrudt, blade): er sæsonen slut, venter de til næste sæson i stedet for at hænge som forsinkede
   if (t.every[0] === 'w' && t.win && t.win.length && !t.win.includes(today.getMonth() + 1) && due <= today) due = intoWindow(today, t.win);
   const end = periodEnd(due, t, t.every);
-  return { due, end, now: due <= today, late: end < today, daysLate: Math.round((today - end) / 86400000) };
+  return { due, end, now: showFrom(due, t.every) <= today, late: end < today, daysLate: Math.round((today - end) / 86400000) };
 }
 // Synlige nu: perioden er begyndt (forsinkede bliver hængende, til de er klaret)
 export const current = (who) => chosen().filter((t) => forWho(t.who, who)).map((t) => ({ t, s: state(t) })).filter((x) => x.s.now).sort((a, b) => (b.s.late - a.s.late) || a.s.end - b.s.end);

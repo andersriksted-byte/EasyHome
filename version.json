@@ -1,5 +1,5 @@
 {
-  "version": "1.151.0",
+  "version": "1.152.0",
   "files": [
     "index.html",
     "app.js",
@@ -38,6 +38,16 @@
     "house.js"
   ],
   "notes": [
+    {
+      "version": "1.152.0",
+      "date": "30. november 2026",
+      "title": "Husets opgaver dukker op til tiden",
+      "items": [
+        "Husets opgaver er nu månedens opgave: de dukker først op i den måned, de skal laves, og skal klares inden månedens udgang",
+        "Ugentlige opgaver hører til deres uge",
+        "Nyvalgte opgaver starter i næste måned, hvis måneden næsten er gået"
+      ]
+    },
     {
       "version": "1.151.0",
       "date": "30. november 2026",
