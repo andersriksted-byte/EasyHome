@@ -1,5 +1,5 @@
 {
-  "version": "1.164.1",
+  "version": "1.164.2",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,15 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.164.2",
+      "date": "30. november 2026",
+      "title": "Trafik: flere ture",
+      "items": [
+        "Holdsport-aftaler med adresse kommer nu også med som ture på Trafik",
+        "Dagens aftaler, som Trafik ikke kan finde vej til, står øverst med grunden – fx at der mangler en adresse"
+      ]
+    },
     {
       "version": "1.164.1",
       "date": "30. november 2026",

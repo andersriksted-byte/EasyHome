@@ -3010,7 +3010,7 @@ function calTrips(max = 4) {
   if (!D.cal) return [];
   const now = Date.now(); const end = addDays(startOfDay(new Date()), 2).getTime(); const seen = new Set();
   const own = new Set(settings.calendars.filter((c) => c.url).map((c) => c.id));
-  return D.cal.events.filter((e) => (own.has(e.cal) || (e.ts && e.routeTo && !/^⏳/.test(e.title))) && mineEvent(e) && isPlace(e.routeTo || e.location) && (e.allDay ? (e.end || e.start).getTime() > now : e.start.getTime() > now - 15 * 60000) && e.start.getTime() < end)
+  return D.cal.events.filter((e) => (own.has(e.cal) || e.hs || (e.ts && e.routeTo && !/^⏳/.test(e.title))) && mineEvent(e) && isPlace(e.routeTo || e.location) && (e.allDay ? (e.end || e.start).getTime() > now : e.start.getTime() > now - 15 * 60000) && e.start.getTime() < end)
     .sort((p, q) => p.start - q.start).filter((e) => { const k = (e.routeTo || e.location).trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, max);
 }
 // Status for turene lige nu: vejr, uheld/kø og forsinkelse på ruten – samme vurdering i kortet, på Trafik og i Beskeder
@@ -3109,7 +3109,13 @@ function pageTrafik() {
     return `<button class="card tr-next ${nt.st}" data-act="trDest" data-k="cal"><span class="tr-next-dot"></span><div class="tr-next-m"><small>Din næste tur i dag</small><b>${esc(nt.name)}</b><span>${esc(place)}</span></div>
       <div class="tr-next-k"><span><b>${hhmm(nt.e.start)}</b><small>fremme</small></span><span><b>${durTxt(dur)}</b><small>køretid</small></span><span class="${leave < new Date() ? 'late' : ''}"><b>${leave < new Date() ? 'Nu' : hhmm(leave)}</b><small>kør senest</small></span></div>
       <div class="tr-next-l">${esc(nt.line)}</div></button>`; })() : '';
-  return `<div class="tr-page">${ntHtml}
+  // Dagens aftaler, der ikke kan blive til en tur (mangler adresse, eller adressen kan ikke findes) – så man kan se hvorfor
+  const tripSet = new Set(calTrips(6)); const nowT = Date.now(); const own = new Set(settings.calendars.filter((c) => c.url).map((c) => c.id));
+  const missing = D.cal ? D.cal.events.filter((e) => (own.has(e.cal) || e.hs || e.db) && !e.allDay && mineEvent(e) && sameDay(e.start, new Date()) && e.start.getTime() > nowT && !tripSet.has(e)).slice(0, 4) : [];
+  const missHtml = missing.length ? `<div class="tr-miss">${missing.map((e) => { const r = isPlace(e.routeTo || e.location) ? routeFor(e) : null;
+    const why = !isPlace(e.routeTo || e.location) ? 'ingen adresse i aftalen' : r && r.found === false ? `kan ikke finde "${(e.routeTo || e.location).split(/\n/)[0]}"` : 'finder vej …';
+    return `<span>📅 <b>${esc(e.title)}</b> ${hhmm(e.start)} · ${esc(why)}</span>`; }).join('')}</div>` : '';
+  return `<div class="tr-page">${ntHtml}${missHtml}
     <div class="tr-chips tr-dests">${dests.map((d) => `<button class="chip${d.id === dest.id ? ' accent' : ''}" data-act="trDest" data-k="${esc(d.id)}">${esc(d.label)}</button>`).join('')}<span class="tr-addr"><input id="trAddr" type="search" placeholder="Kør til adresse …" value="${esc(ui.trAddr || '')}" autocomplete="street-address" aria-label="Kør til adresse"><button class="chip accent" data-act="trAddrGo">Vis</button></span></div>
     ${adrMsg ? `<div class="small muted">${esc(adrMsg)}</div>` : ''}
     ${sum}${wxLine}
