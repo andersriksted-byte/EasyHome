@@ -1,5 +1,5 @@
 {
-  "version": "1.141.0",
+  "version": "1.141.1",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.141.1",
+      "date": "30. november 2026",
+      "title": "Sedlerne bliver hvor de er",
+      "items": [
+        "Når du flytter en seddel, bliver alle de andre stående præcis hvor de var"
+      ]
+    },
     {
       "version": "1.141.0",
       "date": "30. november 2026",

@@ -4104,7 +4104,12 @@ const act = {
     if (it && it.type === 'link') { window.open(it.url, '_blank', 'noopener'); return; } ui.auFile = it ? { p, i: +b.dataset.i } : null; renderMain(false); },
   auTidy: () => { auOrderSet([]); auPosSet({}); loadAula(true); toast('Tavlen er ryddet op – senest øverst'); renderMain(false); },
   // Sæt en seddel præcis hvor man slap den (øverst, oven på de andre)
-  auPlace: (id, x, y) => { const P = { ...auPos() }; const z = Math.max(1, ...Object.values(P).map((q) => q.z || 1)) + 1; P[id] = { x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.round(y)), z }; auPosSet(P); renderMain(false); },
+  auPlace: (id, x, y) => { const P = { ...auPos() };
+    // Første gang: alle sedler låses der, hvor de står nu – så de andre ikke rykker sig, når én flyttes
+    const sc = document.querySelector('.au-board .au-notes');
+    if (sc) { const cr = sc.getBoundingClientRect(); const cs = getComputedStyle(sc); const pl = parseFloat(cs.paddingLeft); const span = sc.clientWidth - pl - parseFloat(cs.paddingRight) - AU_NW;
+      sc.querySelectorAll('.au-nw:not(.free)').forEach((w) => { const n = w.querySelector('.au-note'); const nid = n && +n.dataset.id; if (!nid || nid === id || P[nid]) return; const r = w.getBoundingClientRect();
+        P[nid] = { x: span > 0 ? Math.max(0, Math.min(1, (r.left - cr.left - pl + sc.scrollLeft) / span)) : 0, y: Math.round(r.top - cr.top + sc.scrollTop), z: 1 }; }); } const z = Math.max(1, ...Object.values(P).map((q) => q.z || 1)) + 1; P[id] = { x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.round(y)), z }; auPosSet(P); renderMain(false); },
   // Flyt en seddel hen foran en anden (træk og slip)
   auMove: (id, before) => { const ids = [...document.querySelectorAll('.au-nw .au-note')].map((n) => +n.dataset.id).filter((x) => x !== id);
     const i = before ? ids.indexOf(before) : -1; ids.splice(i < 0 ? ids.length : i, 0, id); auOrderSet(ids); renderMain(false); },

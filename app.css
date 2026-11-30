@@ -3522,3 +3522,5 @@ body:has(.au-ghost) .au-nw:not(.ghosted) .au-note:active{transform:none}
 /* Frit placerede sedler (oven på de andre) */
 .au-board>.au-notes{position:relative}
 .au-nw.free{position:absolute;width:260px;left:calc(18px + var(--x,0) * (100% - 36px - 260px))}
+/* Nye opslag (ikke placeret endnu) ligger øverst, så de ses */
+.au-nw:not(.free){position:relative;z-index:500}
