@@ -1,5 +1,5 @@
 {
-  "version": "1.152.0",
+  "version": "1.153.0",
   "files": [
     "index.html",
     "app.js",
@@ -38,6 +38,16 @@
     "house.js"
   ],
   "notes": [
+    {
+      "version": "1.153.0",
+      "date": "30. november 2026",
+      "title": "Arkivet viser, hvem der gjorde det",
+      "items": [
+        "I Arkiv på To do står navnet på den, der klarede opgaven",
+        "Mangler navnet, kan du trykke på den rigtige – tryk på en opgave i arkivet for at rette det",
+        "Bruger skærmen ingen bestemt person, gemmes den, opgaven står på"
+      ]
+    },
     {
       "version": "1.152.0",
       "date": "30. november 2026",

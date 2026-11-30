@@ -121,8 +121,14 @@ export const nameOf = (t) => t.title || (catalog().find((x) => x.id === t.id) ||
 export function history() {
   const out = [];
   catalog().forEach((t) => { const c = all()[t.id]; if (!c) return; const log = c.log || [];
-    log.forEach((e) => out.push({ t: { ...t, ...c }, d: fromIso(e.d), by: e.by || '', at: e.at || 0 }));
-    if (c.last && !log.some((e) => e.d === c.last)) out.push({ t: { ...t, ...c }, d: fromIso(c.last), by: '', at: 0 }); });
+    log.forEach((e, n) => out.push({ t: { ...t, ...c }, d: fromIso(e.d), by: e.by || '', at: e.at || 0, n }));
+    if (c.last && !log.some((e) => e.d === c.last)) out.push({ t: { ...t, ...c }, d: fromIso(c.last), by: '', at: 0, n: -1 }); });
   return out;
+}
+// Ret hvem der gjorde det (n = -1: en ældre markering uden log – den skrives ind i loggen)
+export function setDoneBy(id, n, by) {
+  const c = all()[id] || {}; const log = [...(c.log || [])];
+  if (n < 0) { if (!c.last) return; log.unshift({ d: c.last, by, at: 0 }); } else if (log[n]) log[n] = { ...log[n], by }; else return;
+  set(id, { log });
 }
 export const lastDone = (t) => t.last ? fromIso(t.last) : null;

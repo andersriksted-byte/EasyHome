@@ -3715,3 +3715,7 @@ nav button.logo .lbl{}
 .td-ar{display:grid;grid-template-columns:40px 28px minmax(0,1fr);align-items:center;gap:8px;padding:5px 8px}
 .td-ar .tdchk.ghost{opacity:.5;pointer-events:none}
 .td-at{display:flex;flex-direction:column;min-width:0}.td-at b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}.td-at small{font-size:12px;color:var(--muted);font-weight:700}
+
+.td-ar{grid-template-columns:40px 28px minmax(0,1fr) auto}
+.td-ar .td-at{border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.td-ar.ed{background:var(--bg);border-radius:12px}

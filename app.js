@@ -873,6 +873,8 @@ function wTodo(size, h = 1, wd = 1, x = {}) {
   if (wd >= 2 && ch.length && (its.length || hz.length)) return head + `<div class="tdcols${h === 1 ? ' tdlow' : ''}"><div class="tdlist" data-trimcard><div class="tdsub">I dag</div>${chHtml}</div><div class="tdlist" data-trimcard><div class="tdsub">Gøremål</div>${itHtml}</div></div>`;
   return head + `<div class="tdlist${h === 1 ? ' tdlow' : ''}" data-trimcard>${ch.length ? `<div class="tdsub">I dag</div>${chHtml}` : ''}${its.length ? `<div class="tdsub">Gøremål</div>` : ''}${itHtml}</div>`;
 }
+// Hvem krydsede af: den valgte bruger på skærmen – ellers den eneste, opgaven står på
+const doneByDefault = (w) => settings.me ? [settings.me] : (TD.whoList(w).length === 1 ? TD.whoList(w) : []);
 const tdDate = (d) => `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}`;
 // Vælg en eller flere til en opgave (tryk for at slå til/fra; ingen valgt = alle)
 const tdWhoPick = (kind, id, w) => { const l = TD.whoList(w); return `<span class="tdwho" role="group" aria-label="Hvem">${members().map((m) => `<button class="tdav pick${l.includes(m.id) ? ' on' : ''}" style="--c:${esc(m.color)}" data-act="tdWho" data-kind="${kind}" data-id="${esc(id)}" data-m="${esc(m.id)}" aria-pressed="${l.includes(m.id)}" title="${esc(m.name)}">${esc(initials(m.name))}</button>`).join('')}</span>`; };
@@ -913,10 +915,13 @@ function pageTodo() {
   const main = `<section class="card td-all"><div class="sechead2"><b>Opgaver</b>${undo}</div>${add}<div class="td-list">${list}</div>
 </section>`;
   // Arkiv: alt der er klaret (gøremål og husets opgaver), nyeste først, pr. måned – så man kan se, hvornår noget sidst blev gjort
-  const arch = [...HS2.history().filter((x) => TD.forWho(x.t.who, who)).map((x) => ({ icon: x.t.icon, title: HS2.nameOf(x.t), d: x.d, by: x.by, sort: +x.d + (x.at % 86400000) })),
-    ...dn.map((i) => ({ icon: '📝', title: i.title, d: new Date(i.doneAt), by: i.doneBy, sort: i.doneAt, id: i.id }))].sort((a, b) => b.sort - a.sort);
-  let am = ''; const archRows = arch.slice(0, 200).map((x) => { const m = `${cap(MONTHS[x.d.getMonth()])} ${x.d.getFullYear()}`; const h = m !== am ? `<div class="td-ah">${esc(m)}</div>` : ''; am = m; const by = memberOf(x.by);
-    return h + `<div class="td-ar">${x.id ? tdCheck(true, `data-act="todoItem" data-id="${esc(x.id)}"`, 'Fortryd: ' + x.title) : '<span class="tdchk on ghost" aria-hidden="true">✓</span>'}<span class="tdico">${esc(x.icon)}</span><span class="td-at"><b>${esc(x.title)}</b><small>${esc(tdDate(x.d))}${by ? ' · ' + esc(by.name) : ''}</small></span></div>`; }).join('');
+  const arch = [...HS2.history().filter((x) => TD.forWho(x.t.who, who)).map((x) => ({ key: `h:${x.t.id}:${x.n}`, icon: x.t.icon, title: HS2.nameOf(x.t), d: x.d, by: x.by, sort: +x.d + (x.at % 86400000) })),
+    ...dn.map((i) => ({ key: 'i:' + i.id, icon: '📝', title: i.title, d: new Date(i.doneAt), by: i.doneBy, sort: i.doneAt, id: i.id }))].sort((a, b) => b.sort - a.sort);
+  // Hvem gjorde det: vises med navn; mangler det (eller trykker man på rækken), kan man vælge en eller flere
+  const byPick = (x) => { const l = TD.whoList(x.by); return `<span class="tdwho" role="group" aria-label="Hvem gjorde det">${members().map((m) => `<button class="tdav pick${l.includes(m.id) ? ' on' : ''}" style="--c:${esc(m.color)}" data-act="tdBy" data-k="${esc(x.key)}" data-m="${esc(m.id)}" aria-pressed="${l.includes(m.id)}" title="${esc(m.name)}">${esc(initials(m.name))}</button>`).join('')}</span>`; };
+  let am = ''; const archRows = arch.slice(0, 200).map((x) => { const m = `${cap(MONTHS[x.d.getMonth()])} ${x.d.getFullYear()}`; const h = m !== am ? `<div class="td-ah">${esc(m)}</div>` : ''; am = m;
+    const names = TD.whoList(x.by).map((id) => (memberOf(id) || {}).name).filter(Boolean); const ed = ui.tdArchEdit === x.key || (!names.length && members().length);
+    return h + `<div class="td-ar${ed ? ' ed' : ''}">${x.id ? tdCheck(true, `data-act="todoItem" data-id="${esc(x.id)}"`, 'Fortryd: ' + x.title) : '<span class="tdchk on ghost" aria-hidden="true">✓</span>'}<span class="tdico">${esc(x.icon)}</span><button class="td-at" data-act="tdArchEdit" data-k="${esc(x.key)}"><b>${esc(x.title)}</b><small>${esc(tdDate(x.d))}${names.length ? ' · ' + esc(names.join(' og ')) : ''}</small></button>${ed ? byPick(x) : tdAv(TD.whoList(x.by))}</div>`; }).join('');
   const archive = arch.length ? `<details class="card td-arch"${ui.tdArch ? ' open' : ''}><summary data-act="tdArch"><b>Arkiv</b><span class="small muted">${arch.length} udført</span></summary>${ui.tdArch ? `<div class="td-alist">${archRows}</div>` : ''}</details>` : '';
   // Turnus for de faste pligter – foldet sammen nederst
   const ws = addDays(TD.monday(today), (ui.tdWeek || 0) * 7); const days = [...Array(7)].map((_, i) => addDays(ws, i));
@@ -4358,18 +4363,23 @@ const act = {
   calEdit: (b) => { ui.calEdit = ui.calEdit === b.dataset.id ? null : b.dataset.id; renderMain(); },
   calEv: (b) => { const e = calRefs[+b.dataset.i]; if (e && e.todo) { act.nav({ dataset: { page: 'todo' } }); return; } if (e) showEvent(e); },
   todoChore: (b) => { const was = !!b.classList.contains('on'); TD.toggleChore(b.dataset.id, b.dataset.key, settings.me || ''); if (!was) toast('Godt klaret ✓'); renderMain(); },
-  todoItem: (b) => { const was = b.classList.contains('on'); TD.toggleItem(b.dataset.id, settings.me || ''); if (!was) toast('Godt klaret ✓'); renderMain(); },
+  todoItem: (b) => { const was = b.classList.contains('on'); const it = TD.items().find((i) => i.id === b.dataset.id) || {}; TD.toggleItem(b.dataset.id, doneByDefault(it.who)); if (!was) toast('Godt klaret ✓'); renderMain(); },
   todoRm: (b) => { TD.removeItem(b.dataset.id); renderMain(); },
   todoWho: (b) => { ui.tdWho = b.dataset.id; ui.tdNewWho = undefined; renderMain(); },
   tdEdit: (b) => { ui.tdEdit = ui.tdEdit === b.dataset.k || !b.dataset.k ? null : b.dataset.k; renderMain(false); },
   tdTurnus: () => { ui.tdTurnus = !ui.tdTurnus; },
   tdMonth: (b, e) => { if (e) e.preventDefault(); const k = +b.dataset.k; const m0 = new Date().getFullYear() * 12 + new Date().getMonth(); ui.tdMonths = { ...(ui.tdMonths || {}), [k]: !tdMonthOpen(k, m0) }; renderMain(false); },
-  houseDone: (b) => { HS2.done(b.dataset.id, settings.me || ''); ui.houseUndo = b.dataset.id; clearTimeout(ui.houseUndoT); ui.houseUndoT = setTimeout(() => { ui.houseUndo = null; if (ui.page === 'todo') renderMain(false); }, 8000); toast('Klaret ✓'); renderMain(false); },
+  houseDone: (b) => { HS2.done(b.dataset.id, doneByDefault(((settings.house || {})[b.dataset.id] || {}).who)); ui.houseUndo = b.dataset.id; clearTimeout(ui.houseUndoT); ui.houseUndoT = setTimeout(() => { ui.houseUndo = null; if (ui.page === 'todo') renderMain(false); }, 8000); toast('Klaret ✓'); renderMain(false); },
   houseUndo: (b) => { HS2.undo(b.dataset.id); ui.houseUndo = null; renderMain(false); },
   houseOn: (b) => { const c = (settings.house || {})[b.dataset.id] || {}; HS2.set(b.dataset.id, { on: !c.on }); renderMain(false); },
   tdWho: (b) => { const { kind, id, m } = b.dataset; const cur = kind === 'item' ? (TD.items().find((i) => i.id === id) || {}).who : ((settings.house || {})[id] || {}).who;
     const l = TD.whoList(cur); const nx = l.includes(m) ? l.filter((x) => x !== m) : [...l, m];
     if (kind === 'item') TD.setItem(id, 'who', nx); else HS2.set(id, { who: nx }); renderMain(false); },
+  tdArchEdit: (b) => { ui.tdArchEdit = ui.tdArchEdit === b.dataset.k ? null : b.dataset.k; renderMain(false); },
+  tdBy: (b) => { const [kind, id, n] = b.dataset.k.split(':'); const m = b.dataset.m;
+    const cur = kind === 'i' ? (TD.items().find((i) => i.id === id) || {}).doneBy : (((settings.house || {})[id] || {}).log || [])[+n]?.by;
+    const l = TD.whoList(cur); const nx = l.includes(m) ? l.filter((x) => x !== m) : [...l, m];
+    if (kind === 'i') TD.setItem(id, 'doneBy', nx); else { HS2.setDoneBy(id, +n, nx); if (+n < 0) ui.tdArchEdit = `h:${id}:0`; } renderMain(false); },
   tdArch: () => { ui.tdArch = !ui.tdArch; renderMain(false); },
   houseRm: (b) => { HS2.removeCustom(b.dataset.id); renderMain(false); },
   houseCat: (b) => { ui.houseCat = b.dataset.v; renderMain(false); },
