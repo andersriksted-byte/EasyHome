@@ -907,7 +907,7 @@ function houseCard(who) {
   const cur = HS2.current(who); const up = HS2.upcoming(60, who);
   const undo = ui.houseUndo ? `<button class="linkbtn" data-act="houseUndo" data-id="${esc(ui.houseUndo)}">Fortryd</button>` : '';
   return `<section class="card"><div class="sechead2"><b>🏡 Huset</b>${undo}</div>${cur.length ? `<div class="tdlist">${cur.map(houseRow).join('')}</div>` : '<div class="empty">Intet at gøre lige nu ✓</div>'}
-    ${up.length ? `<details class="mx-fold"><summary>Kommende (${up.length})</summary><div class="hs-up">${up.map((x) => `<div class="hs-upr"><span>${esc(x.t.icon)} ${esc(x.t.title)}</span><small>${x.s.due.getDate()}. ${MONTHS[x.s.due.getMonth()].slice(0, 3)}</small>${tdAv(x.t.who)}</div>`).join('')}</div></details>` : ''}</section>`;
+    ${up.length ? `<details class="mx-fold"><summary>Kommende (${up.length})</summary><div class="hk-up">${up.map((x) => `<div class="hk-upr"><span>${esc(x.t.icon)} ${esc(x.t.title)}</span><small>${x.s.due.getDate()}. ${MONTHS[x.s.due.getMonth()].slice(0, 3)}</small>${tdAv(x.t.who)}</div>`).join('')}</div></details>` : ''}</section>`;
 }
 // Indstillinger: bruttolisten – vælg opgaver, frekvens (anbefalet er markeret) og ansvarlig
 function houseSettings() {
@@ -915,11 +915,11 @@ function houseSettings() {
   const tabs = `<div class="choices">${Object.entries(HS2.CATS).map(([k, [ic, l]]) => { const n = HS2.CATALOG.filter((t) => t.cat === k && (H[t.id] || {}).on).length; return `<button class="pill" data-act="houseCat" data-v="${k}" aria-pressed="${f === k}">${ic} ${esc(l)}${n ? ` · ${n}` : ''}</button>`; }).join('')}</div>`;
   const row = (t) => { const c = H[t.id] || {}; const on = !!c.on; const ev = c.every || t.every;
     const months = t.win ? ' · ' + t.win.map((m) => MONTHS[m - 1].slice(0, 3)).join(', ') : '';
-    return `<div class="hs-set${on ? ' on' : ''}"><button class="tdchk${on ? ' on' : ''}" data-act="houseOn" data-id="${t.id}" aria-pressed="${on}" aria-label="${on ? 'Fravælg' : 'Vælg'} ${esc(t.title)}">${on ? '✓' : ''}</button>
-      <span class="hs-st"><b>${esc(t.icon)} ${esc(t.title)}</b><small>Anbefalet: ${esc(HS2.freqLabel(t.every).toLowerCase())}${esc(months)}</small></span>
+    return `<div class="hk-set${on ? ' on' : ''}"><button class="tdchk${on ? ' on' : ''}" data-act="houseOn" data-id="${t.id}" aria-pressed="${on}" aria-label="${on ? 'Fravælg' : 'Vælg'} ${esc(t.title)}">${on ? '✓' : ''}</button>
+      <span class="hk-st"><b>${esc(t.icon)} ${esc(t.title)}</b><small>Anbefalet: ${esc(HS2.freqLabel(t.every).toLowerCase())}${esc(months)}</small></span>
       ${on ? `<select data-house="${t.id}" data-k="every" aria-label="Hvor ofte">${HS2.FREQ.map(([v, l]) => `<option value="${v}"${ev === v ? ' selected' : ''}>${l}${v === t.every ? ' ★' : ''}</option>`).join('')}</select>
       <select data-house="${t.id}" data-k="who" aria-label="Ansvarlig"><option value="">Alle</option>${ms.map((m) => `<option value="${esc(m.id)}"${c.who === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}</div>`; };
-  return `<section class="card wide"><div class="sechead2"><b>🏡 Husets kalender</b><span class="small muted">${HS2.chosen().length} valgt</span></div>${tabs}<div class="hs-list">${HS2.CATALOG.filter((t) => t.cat === f).map(row).join('')}</div></section>`;
+  return `<section class="card wide"><div class="sechead2"><b>🏡 Husets kalender</b><span class="small muted">${HS2.chosen().length} valgt</span></div>${tabs}<div class="hk-list">${HS2.CATALOG.filter((t) => t.cat === f).map(row).join('')}</div></section>`;
 }
 // Turnussens rækkefølge: nummereret liste med pile, og hvem der har den nu og næste gang
 function tdNextWho(c) {

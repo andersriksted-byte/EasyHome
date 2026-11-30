@@ -1,5 +1,5 @@
 {
-  "version": "1.147.1",
+  "version": "1.147.2",
   "files": [
     "index.html",
     "app.js",
@@ -38,6 +38,14 @@
     "house.js"
   ],
   "notes": [
+    {
+      "version": "1.147.2",
+      "date": "30. november 2026",
+      "title": "Husets kalender ser rigtig ud",
+      "items": [
+        "Rettet: listen over husets opgaver under Indstillinger → To do viste ikke opgavernes navne"
+      ]
+    },
     {
       "version": "1.147.1",
       "date": "30. november 2026",
