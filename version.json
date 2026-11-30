@@ -1,5 +1,5 @@
 {
-  "version": "1.136.0",
+  "version": "1.136.1",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.136.1",
+      "date": "30. november 2026",
+      "title": "Trafik til dine hold",
+      "items": [
+        "Dine bookede hold hos Claus Sloth kommer med i Trafik igen – med centrets adresse i Odense",
+        "Trafik-kortet viser øverst, hvordan turen ser ud lige nu"
+      ]
+    },
     {
       "version": "1.136.0",
       "date": "30. november 2026",

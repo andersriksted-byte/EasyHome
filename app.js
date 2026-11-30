@@ -644,7 +644,7 @@ function routeFor(e) {
   const r = ROUTES[key];
   if (!r || Date.now() - r.at > 10 * 60000) {
     ROUTES[key] = { at: Date.now(), data: r && r.data };
-    workerFetch(`/route?from=${home.lat},${home.lon}&to=${encodeURIComponent(to)}&at=${encodeURIComponent(e.start.toISOString())}&strict=1`).then((x) => x.json()).then((d) => { ROUTES[key] = { at: Date.now(), data: d }; if (ui.page === 'forside') softRender(); }).catch(() => {});
+    workerFetch(`/route?from=${home.lat},${home.lon}&to=${encodeURIComponent(to)}&at=${encodeURIComponent(e.start.toISOString())}${e.routeTo ? '' : '&strict=1'}`).then((x) => x.json()).then((d) => { ROUTES[key] = { at: Date.now(), data: d }; if (ui.page === 'forside') softRender(); }).catch(() => {});
   }
   return ROUTES[key].data || null;
 }
@@ -2826,12 +2826,12 @@ function trShort(x, from) {
 }
 // Trafik-kortet: én klar status ("Fri bane" / "Uheld på E20 ved Odense S") + køretider med trafik til næste aftale og jeres steder
 // Aftaler med adresse resten af i dag og i morgen (også heldagsaftaler) – én pr. sted, den første.
-// Kun fra jeres egne kalenderlinks – ikke det, easyHome selv lægger i kalenderen (træning, Holdsport, Aula, KampKlar osv.)
+// Fra jeres egne kalenderlinks + dine bookede hold i træningscentret (kendt adresse). Ikke Holdsport, Aula, KampKlar osv.
 function calTrips(max = 4) {
   if (!D.cal) return [];
   const now = Date.now(); const end = addDays(startOfDay(new Date()), 2).getTime(); const seen = new Set();
   const own = new Set(settings.calendars.filter((c) => c.url).map((c) => c.id));
-  return D.cal.events.filter((e) => own.has(e.cal) && mineEvent(e) && isPlace(e.routeTo || e.location) && (e.allDay ? (e.end || e.start).getTime() > now : e.start.getTime() > now - 15 * 60000) && e.start.getTime() < end)
+  return D.cal.events.filter((e) => (own.has(e.cal) || (e.ts && e.routeTo && !/^⏳/.test(e.title))) && mineEvent(e) && isPlace(e.routeTo || e.location) && (e.allDay ? (e.end || e.start).getTime() > now : e.start.getTime() > now - 15 * 60000) && e.start.getTime() < end)
     .sort((p, q) => p.start - q.start).filter((e) => { const k = (e.routeTo || e.location).trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, max);
 }
 // Status for turene lige nu: vejr, uheld/kø og forsinkelse på ruten – samme vurdering i kortet, på Trafik og i Beskeder
@@ -2850,7 +2850,7 @@ function tripInfo(max = 4) {
     if (extra >= 3) bits.push(`+${extra} min`);
     const line = bits.length ? cap(bits.join(' · ')) : 'Fri bane lige nu';
     const sig = [st, ...wx.map((w) => w.k), ...ev.slice(0, 2).map((x) => x.kind + (x.id || '')), extra >= 15 ? 'd15' : extra >= 5 ? 'd5' : ''].join(',');
-    return { e, rt, when: tripWhen(e), name: e.title, wx, ev, extra, st, line, sig };
+    return { e, rt, when: tripWhen(e), name: e.title.replace(/^[🏋️⏳✓ \uFE0F]+/u, ''), wx, ev, extra, st, line, sig };
   }).filter(Boolean);
 }
 const tripWhen = (e) => { const t = sameDay(e.start, new Date()) ? '' : 'i morgen '; return e.allDay ? (t ? 'I morgen' : 'I dag') : t + hhmm(e.start); };
@@ -2862,7 +2862,7 @@ function wTrafik(size, h = 1, wd = 1) {
   const kind = shapeKind(wd, h); const now = Date.now(); const H = travelHome();
   // Ture: næste aftale med adresse (inden for 12 timer) og jeres steder
   const trips = [];
-  const tinfo = tripInfo(4); tinfo.forEach((t) => trips.push({ name: t.name, when: t.when, rt: t.rt, info: t }));
+  const tinfo = tripInfo(4); tinfo.forEach((t) => trips.push({ name: t.name.replace(/^[🏋️⏳✓ \uFE0F]+/u, ''), when: t.when, rt: t.rt, info: t }));
   settings.places.slice(1).forEach((p) => { const r = routeToPlace(p); if (r && r.found) trips.push({ name: placeLabel(p), rt: r }); });
   trips.forEach((t) => { const ev = t.rt.points ? TR.along(H, t.rt, t.rt).filter((x) => x.kind !== 'vejarbejde') : []; t.wx = ev.filter((x) => x.kind === 'vejr'); t.ev = ev.filter((x) => x.kind !== 'vejr'); t.extra = t.rt.traffic ? t.rt.delayMin || 0 : 0; });
   const nearAll = TR.near(H);
