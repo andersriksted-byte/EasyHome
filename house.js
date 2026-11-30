@@ -2,6 +2,7 @@
 // Valg gemmes i settings.house = { [id]: { on, every, who, last } } (delt mellem skærmene).
 // every: 'w1','w2' (uger) eller 'm1','m3','m6','m12','m24','m36' (måneder). win: måneder (1–12), hvor opgaven hører hjemme.
 import { settings, save } from './util.js';
+import { forWho } from './todo.js';
 
 export const CATS = { inde: ['🏠', 'Indendørs'], ude: ['🧱', 'Udendørs'], have: ['🌳', 'Have'], teknik: ['🔧', 'Teknik og sikkerhed'] };
 export const CATALOG = [
@@ -98,11 +99,12 @@ export function state(t) {
   return { due, end, now: due <= today, late: end < today, daysLate: Math.round((today - end) / 86400000) };
 }
 // Synlige nu: perioden er begyndt (forsinkede bliver hængende, til de er klaret)
-export const current = (who) => chosen().filter((t) => !who || !t.who || t.who === who).map((t) => ({ t, s: state(t) })).filter((x) => x.s.now).sort((a, b) => (b.s.late - a.s.late) || a.s.end - b.s.end);
-export const upcoming = (days = 60, who) => { const lim = new Date(Date.now() + days * 86400000); return chosen().filter((t) => !who || !t.who || t.who === who).map((t) => ({ t, s: state(t) })).filter((x) => !x.s.now && x.s.due <= lim).sort((a, b) => a.s.due - b.s.due); };
+export const current = (who) => chosen().filter((t) => forWho(t.who, who)).map((t) => ({ t, s: state(t) })).filter((x) => x.s.now).sort((a, b) => (b.s.late - a.s.late) || a.s.end - b.s.end);
+export const upcoming = (days = 60, who) => { const lim = new Date(Date.now() + days * 86400000); return chosen().filter((t) => forWho(t.who, who)).map((t) => ({ t, s: state(t) })).filter((x) => !x.s.now && x.s.due <= lim).sort((a, b) => a.s.due - b.s.due); };
 export function set(id, patch) { settings.house = { ...all(), [id]: { ...(all()[id] || {}), ...patch } }; save(); }
-export const done = (id) => set(id, { last: iso(day0(new Date())), prev: (all()[id] || {}).last || '', prevNext: (all()[id] || {}).nextAt || '', nextAt: '' });
-export const undo = (id) => set(id, { last: (all()[id] || {}).prev || '', nextAt: (all()[id] || {}).prevNext || '' });
+// Klaret: gemmes også i loggen (arkivet), med hvem der gjorde det
+export const done = (id, by = '') => { const c = all()[id] || {}; const d = iso(day0(new Date())); set(id, { last: d, prev: c.last || '', prevNext: c.nextAt || '', nextAt: '', log: [...(c.log || []), { d, by, at: Date.now() }].slice(-50) }); };
+export const undo = (id) => { const c = all()[id] || {}; set(id, { last: c.prev || '', nextAt: c.prevNext || '', log: (c.log || []).slice(0, -1) }); };
 // Kommende gange de næste måneder (til listen pr. måned): første er den aktuelle; ugentlige og månedlige vises kun næste gang
 export function occurrences(t, months = 12) {
   const s = state(t); const out = [{ due: s.due, end: s.end, late: s.late, now: s.now, first: true }];
@@ -112,3 +114,12 @@ export function occurrences(t, months = 12) {
   return out;
 }
 export const nameOf = (t) => t.title || (catalog().find((x) => x.id === t.id) || {}).title || '';
+// Arkiv: alle gange en opgave er klaret (ældre markeringer uden log tæller med via "last")
+export function history() {
+  const out = [];
+  catalog().forEach((t) => { const c = all()[t.id]; if (!c) return; const log = c.log || [];
+    log.forEach((e) => out.push({ t: { ...t, ...c }, d: fromIso(e.d), by: e.by || '', at: e.at || 0 }));
+    if (c.last && !log.some((e) => e.d === c.last)) out.push({ t: { ...t, ...c }, d: fromIso(c.last), by: '', at: 0 }); });
+  return out;
+}
+export const lastDone = (t) => t.last ? fromIso(t.last) : null;

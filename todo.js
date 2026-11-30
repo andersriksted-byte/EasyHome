@@ -104,8 +104,8 @@ export function addItem(p) {
 export function toggleItem(id, by = '') {
   const x = items().find((i) => i.id === id); if (!x) return;
   x.done = !x.done; x.doneAt = x.done ? Date.now() : 0; x.doneBy = x.done ? by : '';
-  // Udførte gøremål ryddes væk efter 30 dage
-  const t = T(); const cut = Date.now() - 30 * 86400000; t.items = t.items.filter((i) => !i.done || (i.doneAt || 0) > cut);
+  // Udførte gøremål gemmes i arkivet i et år
+  const t = T(); const cut = Date.now() - 365 * 86400000; t.items = t.items.filter((i) => !i.done || (i.doneAt || 0) > cut);
   save();
 }
 // Ret et gøremål (titel, frist, hvem)
@@ -113,8 +113,11 @@ export function setItem(id, k, v) { const i = items().find((x) => x.id === id); 
 export function removeItem(id) { const t = T(); t.items = t.items.filter((i) => i.id !== id); save(); }
 // Åbne gøremål: overskredne og dem med nærmeste deadline først, uden deadline til sidst
 export function openItems(who) {
-  return items().filter((i) => !i.done && (!who || !i.who || i.who === who))
+  return items().filter((i) => !i.done && forWho(i.who, who))
     .sort((a, b) => (a.due ? 0 : 1) - (b.due ? 0 : 1) || String(a.due).localeCompare(String(b.due)) || a.created - b.created);
 }
-export const doneItems = (who) => items().filter((i) => i.done && (!who || !i.who || i.who === who)).sort((a, b) => b.doneAt - a.doneAt);
+export const doneItems = (who) => items().filter((i) => i.done && forWho(i.who, who)).sort((a, b) => b.doneAt - a.doneAt);
+// Flere kan stå på samme opgave: who er en liste (ældre opgaver har én streng)
+export const whoList = (w) => Array.isArray(w) ? w.filter(Boolean) : (w ? [w] : []);
+export const forWho = (w, who) => !who || !whoList(w).length || whoList(w).includes(who);
 export const overdue = (i) => !!i.due && fromIso(i.due) < startOfDay(new Date());

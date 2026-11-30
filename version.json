@@ -1,5 +1,5 @@
 {
-  "version": "1.150.0",
+  "version": "1.151.0",
   "files": [
     "index.html",
     "app.js",
@@ -38,6 +38,16 @@
     "house.js"
   ],
   "notes": [
+    {
+      "version": "1.151.0",
+      "date": "30. november 2026",
+      "title": "To do: arkiv og flere på samme opgave",
+      "items": [
+        "Nyt Arkiv nederst på To do – se alt der er klaret, hvornår og af hvem",
+        "Husets opgaver viser, hvornår de sidst blev lavet",
+        "Sæt flere personer på samme opgave – tryk på navnene, når du retter en opgave"
+      ]
+    },
     {
       "version": "1.150.0",
       "date": "30. november 2026",

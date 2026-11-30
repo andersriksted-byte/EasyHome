@@ -3700,3 +3700,18 @@ nav button.logo .lbl{}
 .hk-add{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:10px}
 .hk-add input,.hk-add select{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);min-width:0}
 .hk-set .tddel{margin-left:-4px}
+
+/* To do: flere på samme opgave og arkiv */
+.tdavs{display:inline-flex;flex:none}.tdavs .tdav{box-shadow:0 0 0 2px var(--card)}.tdavs .tdav+.tdav{margin-left:-9px}
+.tdwho{display:inline-flex;gap:5px;flex-wrap:wrap}
+.tdav.pick{border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:800;width:32px;height:32px;padding:0}
+.tdav.pick:not(.on){background:var(--bg);color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+.hk-set .tdwho .tdav.pick:not(.on){background:var(--card)}
+.td-arch>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}
+.td-arch>summary::-webkit-details-marker{display:none}
+.td-arch>summary b::before{content:'▸ ';font-size:12px}.td-arch[open]>summary b::before{content:'▾ '}
+.td-alist{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.td-ah{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:8px 2px 4px;border-bottom:1px solid var(--line)}
+.td-ar{display:grid;grid-template-columns:40px 28px minmax(0,1fr);align-items:center;gap:8px;padding:5px 8px}
+.td-ar .tdchk.ghost{opacity:.5;pointer-events:none}
+.td-at{display:flex;flex-direction:column;min-width:0}.td-at b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}.td-at small{font-size:12px;color:var(--muted);font-weight:700}
