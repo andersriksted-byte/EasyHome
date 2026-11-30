@@ -3086,7 +3086,9 @@ function pageTrafik() {
   // Indtastet adresse
   let adrMsg = '';
   if (ui.trAddr) { const ar = routeToAddr(ui.trAddr); if (ar && ar.found && ar.lat) dests.push({ id: 'adr', label: '📍 ' + ui.trAddr, to: { lat: ar.lat, lon: ar.lon }, rt: ar }); else if (ui.trDest === 'adr') adrMsg = ar && ar.busy ? 'Finder vej til ' + ui.trAddr + ' …' : 'Kunne ikke finde ' + ui.trAddr; }
-  const dest = dests.find((d) => d.id === ui.trDest) || dests[0];
+  // Har du en tur i dag, vises den som udgangspunkt (indtil du selv vælger noget andet)
+  const today1 = calTrips(1)[0]; const todayTrip = today1 && sameDay(today1.start, new Date()) && !today1.allDay ? today1 : null;
+  const dest = dests.find((d) => d.id === ui.trDest) || (todayTrip && dests.find((d) => d.id === 'cal')) || dests[0];
   if (dest.place) { const r = routeToPlace(dest.place); if (r && r.found) dest.rt = r; }
   trafikLoad(dest.to); // området omkring hele turen (Vejdirektoratets meldinger og vejrforhold på vejen)
   if (!TR.state.items) return `<div class="empty">${TR.state.err ? 'Kunne ikke hente trafikken fra Vejdirektoratet.' : 'Henter trafikken …'}</div>`;
@@ -3100,7 +3102,14 @@ function pageTrafik() {
   const list = f === 'alle' ? all : all.filter((x) => x.kind === f);
   ui.trMapArgs = { home: travelHome(), dest: dest.to || null, route: dest.rt && dest.rt.points || null, items: list, flow: TR.state.flow, radius: TR.cfg().radius };
   setTimeout(() => { const el = document.getElementById('trMap'); if (el && ui.trMapArgs) TRM.sync(el, { ...ui.trMapArgs, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
-  return `<div class="tr-page">
+  // Næste tur i dag: hvornår du skal af sted, hvor lang tid det tager, og hvordan vejen ser ud lige nu
+  const nt = todayTrip ? tripInfo(1).find((t) => t.e === todayTrip) : null;
+  const ntHtml = nt ? (() => { const dur = (nt.rt.min || 0) + (nt.extra || 0); const leave = new Date(nt.e.start.getTime() - (dur + 5) * 60000);
+    const place = (nt.e.routeTo || nt.e.location || '').split(/\n/)[0];
+    return `<button class="card tr-next ${nt.st}" data-act="trDest" data-k="cal"><span class="tr-next-dot"></span><div class="tr-next-m"><small>Din næste tur i dag</small><b>${esc(nt.name)}</b><span>${esc(place)}</span></div>
+      <div class="tr-next-k"><span><b>${hhmm(nt.e.start)}</b><small>fremme</small></span><span><b>${durTxt(dur)}</b><small>køretid</small></span><span class="${leave < new Date() ? 'late' : ''}"><b>${leave < new Date() ? 'Nu' : hhmm(leave)}</b><small>kør senest</small></span></div>
+      <div class="tr-next-l">${esc(nt.line)}</div></button>`; })() : '';
+  return `<div class="tr-page">${ntHtml}
     <div class="tr-chips tr-dests">${dests.map((d) => `<button class="chip${d.id === dest.id ? ' accent' : ''}" data-act="trDest" data-k="${esc(d.id)}">${esc(d.label)}</button>`).join('')}<span class="tr-addr"><input id="trAddr" type="search" placeholder="Kør til adresse …" value="${esc(ui.trAddr || '')}" autocomplete="street-address" aria-label="Kør til adresse"><button class="chip accent" data-act="trAddrGo">Vis</button></span></div>
     ${adrMsg ? `<div class="small muted">${esc(adrMsg)}</div>` : ''}
     ${sum}${wxLine}

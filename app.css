@@ -3849,3 +3849,13 @@ nav button.logo .lbl{}
 .tp-rng>b{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:-4px}
 .tp-rng .tp-kpis{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
 .tp-use .tp-kpis{margin:10px 0 14px}
+/* Trafik: næste tur i dag */
+.tr-next{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"d m k" "d l l";gap:6px 16px;align-items:center;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:16px 18px;border-left:6px solid #22C55E}
+.tr-next.warn{border-left-color:#F59E0B}.tr-next.bad{border-left-color:#E5484D}
+.tr-next-dot{grid-area:d;width:14px;height:14px;border-radius:50%;background:#22C55E}.tr-next.warn .tr-next-dot{background:#F59E0B}.tr-next.bad .tr-next-dot{background:#E5484D}
+.tr-next-m{grid-area:m;display:flex;flex-direction:column;min-width:0}.tr-next-m small{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tr-next-m b{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tr-next-m span{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-next-k{grid-area:k;display:flex;gap:8px}.tr-next-k span{display:flex;flex-direction:column;align-items:center;background:var(--bg);border-radius:12px;padding:8px 12px;min-width:70px}
+.tr-next-k b{font-size:18px;font-weight:900}.tr-next-k small{font-size:11px;font-weight:700;color:var(--muted)}.tr-next-k .late b{color:#E5484D}
+.tr-next-l{grid-area:l;font-size:14px;font-weight:800}
+@media (max-width:700px){.tr-next{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"d m" "k k" "l l"}}

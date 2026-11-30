@@ -1,5 +1,5 @@
 {
-  "version": "1.163.0",
+  "version": "1.164.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,15 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.164.0",
+      "date": "30. november 2026",
+      "title": "Trafik: din næste tur i dag",
+      "items": [
+        "Har du en tur i kalenderen i dag, står den øverst på Trafik: hvornår du skal være fremme, køretid og hvornår du senest skal køre",
+        "Kortet og meldingerne viser automatisk vejen til den tur"
+      ]
+    },
     {
       "version": "1.163.0",
       "date": "30. november 2026",
