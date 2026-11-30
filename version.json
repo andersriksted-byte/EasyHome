@@ -1,5 +1,5 @@
 {
-  "version": "1.142.0",
+  "version": "1.142.1",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.142.1",
+      "date": "30. november 2026",
+      "title": "Swipe for at slette",
+      "items": [
+        "Stryg en Aula-besked til venstre, så kommer et rødt felt med en skraldespand frem – tryk på det for at smide beskeden i skraldespanden"
+      ]
+    },
     {
       "version": "1.142.0",
       "date": "30. november 2026",

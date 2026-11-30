@@ -3553,6 +3553,24 @@ const auMBinIds = () => auMBin().map((x) => x.id);
 const auOrder = () => (((settings.auOrder || {})[settings.me || '']) || []);
 const auOrderSet = (o) => { settings.auOrder = { ...(settings.auOrder || {}), [settings.me || '']: o.slice(0, 300) }; save(); };
 const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [settings.me || '']: { bin: B.bin.slice(-300), gone: B.gone.slice(-500) } }; save(); };
+/* Swipe til venstre på en besked: et rødt felt med skraldespand kommer frem – tryk på det for at smide beskeden ud */
+(() => {
+  const OPEN = 84; let sw = null; let skip = false;
+  const closeAll = (except) => document.querySelectorAll('.au-sw.open').forEach((r) => { if (r !== except) { r.classList.remove('open'); const c = r.querySelector('.au-swc'); if (c) c.style.transform = ''; } });
+  document.addEventListener('pointerdown', (e) => { const c = e.target.closest && e.target.closest('.au-sw .au-swc'); if (!c || e.button > 0) return;
+    const r = c.parentElement; sw = { r, c, x: e.clientX, y: e.clientY, base: r.classList.contains('open') ? -OPEN : 0, on: false, pid: e.pointerId }; });
+  document.addEventListener('pointermove', (e) => { if (!sw || e.pointerId !== sw.pid) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (!sw.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } if (Math.abs(dx) < 10) return; sw.on = true; closeAll(sw.r); sw.c.style.transition = 'none'; }
+    const x = Math.max(-OPEN - 40, Math.min(0, sw.base + dx)); sw.c.style.transform = `translateX(${x}px)`; sw.r.classList.toggle('reveal', x < -4); });
+  const up = (e) => { if (!sw || (e && e.pointerId !== sw.pid)) return; const { r, c, on } = sw;
+    if (on) { skip = true; setTimeout(() => { skip = false; }, 300); const m = /-?\d+(\.\d+)?/.exec(c.style.transform || ''); const x = m ? +m[0] : 0; c.style.transition = '';
+      if (x < -OPEN / 2) { r.classList.add('open'); c.style.transform = `translateX(${-OPEN}px)`; } else { r.classList.remove('open', 'reveal'); c.style.transform = ''; } }
+    else if (r.classList.contains('open')) { skip = true; setTimeout(() => { skip = false; }, 300); r.classList.remove('open', 'reveal'); c.style.transform = ''; } // tryk på en åben række lukker den
+    sw = null; };
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', () => { if (sw) { sw.c.style.transition = ''; sw.c.style.transform = sw.base ? `translateX(${-OPEN}px)` : ''; sw = null; } });
+  document.addEventListener('click', (e) => { if (skip && e.target.closest && e.target.closest('.au-sw .au-swc')) { e.stopPropagation(); e.preventDefault(); return; }
+    if (!(e.target.closest && e.target.closest('.au-sw'))) closeAll(); }, true);
+})();
 /* Træk en seddel fra opslagstavlen over i skraldespanden.
    Mus: træk med det samme. Finger: hold et øjeblik (sedlen løfter sig), og træk så – ellers scroller tavlen som normalt. */
 (() => {
@@ -3752,7 +3770,7 @@ function pageAula() {
     const reader = !sel ? '<div class="empty">Vælg en besked</div>' : !st || (!st.msgs && !st.err) ? '<div class="empty">Henter beskeden …</div>' : st.err ? `<div class="empty">${esc(st.err)}</div>`
       : `<div class="au-rd-h"><div><b>${esc(sel.subject || '(uden emne)')}</b>${sel.kidIds && sel.kidIds.length ? `<small>${esc(sel.kidIds.map((id) => auFirst(kids.find((k) => k.id === id))).join(', '))}</small>` : ''}</div><span class="au-rdbs"><button class="chip au-rdb" data-act="auRead" data-id="${sel.id}" data-v="${sel.read ? '0' : '1'}">${sel.read ? '● Ulæst' : '✓ Læst'}</button><button class="chip au-rdb" data-act="auMBinPut" data-id="${sel.id}">🗑 Slet</button></span></div>
         <div class="au-msgs">${st.msgs.slice().reverse().map((m) => `<section class="au-m"><div class="au-h"><b>${esc(m.from)}</b><span>${esc(auWhen(m.at))}</span></div><p>${esc(m.text)}</p>${m.files.length ? `<small class="au-files">📎 ${esc(m.files.join(', '))}</small>` : ''}</section>`).join('')}</div>`;
-    body = `<div class="au-two"><section class="card au-col"><button class="au-mbinbtn${mbin.length ? ' full' : ''}" data-act="auMBinOpen" data-v="1">🗑 Skraldespand${mbin.length ? ` <em>${mbin.length}</em>` : ''}</button><div class="au-list">${list.map((t) => `<div class="au-tlw"><button class="au-rdot${t.read ? '' : ' on'}" data-act="auRead" data-id="${t.id}" data-v="${t.read ? '0' : '1'}" aria-label="${t.read ? 'Markér som ulæst' : 'Markér som læst'}" title="${t.read ? 'Markér som ulæst' : 'Markér som læst'}"></button><button class="au-tl${t.read ? '' : ' new'}${sel && sel.id === t.id ? ' on' : ''}" data-act="auOpen" data-id="${t.id}"><div class="au-h"><b>${esc(t.subject || '(uden emne)')}</b><span>${esc(auWhen(t.at))}</span></div><small>${esc([t.from, (t.kidIds || []).map((id) => auFirst(kids.find((k) => k.id === id))).join(', ')].filter(Boolean).join(' · '))}</small><p>${esc(t.text)}</p></button></div>`).join('') || '<div class="empty">Ingen beskeder.</div>'}</div></section>
+    body = `<div class="au-two"><section class="card au-col"><button class="au-mbinbtn${mbin.length ? ' full' : ''}" data-act="auMBinOpen" data-v="1">🗑 Skraldespand${mbin.length ? ` <em>${mbin.length}</em>` : ''}</button><div class="au-list">${list.map((t) => `<div class="au-tlw au-sw"><button class="au-swdel" data-act="auMBinPut" data-id="${t.id}" aria-label="Læg i skraldespanden" tabindex="-1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14M10 11v6M14 11v6"/></svg></button><div class="au-swc"><button class="au-rdot${t.read ? '' : ' on'}" data-act="auRead" data-id="${t.id}" data-v="${t.read ? '0' : '1'}" aria-label="${t.read ? 'Markér som ulæst' : 'Markér som læst'}" title="${t.read ? 'Markér som ulæst' : 'Markér som læst'}"></button><button class="au-tl${t.read ? '' : ' new'}${sel && sel.id === t.id ? ' on' : ''}" data-act="auOpen" data-id="${t.id}"><div class="au-h"><b>${esc(t.subject || '(uden emne)')}</b><span>${esc(auWhen(t.at))}</span></div><small>${esc([t.from, (t.kidIds || []).map((id) => auFirst(kids.find((k) => k.id === id))).join(', ')].filter(Boolean).join(' · '))}</small><p>${esc(t.text)}</p></button></div></div>`).join('') || '<div class="empty">Ingen beskeder.</div>'}</div></section>
       <section class="card au-col au-reader">${reader}</section></div>`;
     }
   } else if (view === 'opslag') {
