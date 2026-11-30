@@ -3601,7 +3601,7 @@ function teslaSettings() {
   const st = TE.state.status; if (st === null && hasProxy()) loadTesla();
   const base = (settings.proxy.url || '').replace(/\/+$/, ''); const msg = ui.teMsg ? `<div class="small ${ui.teMsg.err ? 'err' : 'muted'}">${esc(ui.teMsg.text)}</div>` : '';
   const guide = `<details class="howto"><summary>Sådan opretter du Tesla-appen</summary><ol class="note">
-    <li>Log ind på <b>developer.tesla.com</b> med jeres Tesla-konto, og vælg <b>Create New Application</b>.</li>
+    <li>Gå til <b>developer.tesla.com/request</b> (eller <b>developer.tesla.com/dashboard</b> → <b>Create new application</b>), og log ind med jeres Tesla-konto.</li>
     <li>Navn og beskrivelse: fx <i>easyHome</i> – til egen brug. Vælg adgang til <b>Vehicle Information</b> og <b>Vehicle Charging Management</b>.</li>
     <li><b>Allowed Origin(s)</b>: <code style="user-select:all">${esc(base)}</code></li>
     <li><b>Allowed Redirect URI(s)</b>: <code style="user-select:all">${esc(base + '/tesla/callback')}</code></li>
