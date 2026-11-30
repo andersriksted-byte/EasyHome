@@ -69,7 +69,7 @@ const ICON = {
   trafik: 'M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01',
   people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.1a4 4 0 0 1 0 7.8M22 21v-1a6 6 0 0 0-4-5.6', palette: 'M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0 0 22 9.7C22 5.4 17.5 2 12 2zM6.5 12.5h.01M9.5 7.5h.01M14.5 7.5h.01M17.5 11.5h.01', link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
   sunon: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4', sunoff: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
-  stroem: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z', bolt: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z',
+  stroem: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 18.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM9.5 10.5v1.5M14.5 10.5v1.5M12 14.5v1', stik: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 18.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM9.5 10.5v1.5M14.5 10.5v1.5M12 14.5v1', bolt: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z', // stik: stikkontakt (strøm); bolt bruges ikke til strøm
   todo: 'M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5',
   sport: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4L12 7.5zM12 3v4.5M15.8 10.3l4.3-1.4M14.3 14.7l2.7 3.7M9.7 14.7 7 18.4M8.2 10.3 3.9 8.9',
   ball: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4L12 7.5zM12 3v4.5M15.8 10.3l4.3-1.4M14.3 14.7l2.7 3.7M9.7 14.7 7 18.4M8.2 10.3 3.9 8.9',
@@ -92,7 +92,7 @@ const ICON = {
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7'
 };
 // Menupunkter med tjenestens eget logo (hentet fra deres hjemmeside)
-const NAV_LOGO = { holdsport: 'holdsport.dk', kampklar: 'dbu.dk' };
+const NAV_LOGO = { holdsport: 'holdsport.dk', kampklar: 'dbu.dk', traening: 'claussloth.dk' };
 const NAV_SUB = { kampklar: 'DBU' };
 // Nogle tjenester vises bare med navnet som "ikon" (fx aula, DBU)
 const TEXT_ICON = { aula: 'aula', kampklar: 'DBU' };
@@ -122,7 +122,7 @@ const SERVICES = [
   { id: 'musik', name: 'Musik (Sonos)', icon: 'musik', desc: 'Styr Sonos: afspil, rum og lydstyrke.', pages: ['musik'], widgets: ['sonos'], tabs: [] },
   { id: 'tv', name: 'DR TV', icon: 'tv', desc: 'Genveje til DR\'s kanaler.', pages: ['tv'], widgets: ['tv'], tabs: ['tv'] },
   { id: 'timer', name: 'Timer nedtælling', icon: 'timer', desc: 'Køkkentimer med alarm – fx til madlavning.', pages: [], widgets: ['timer'], tabs: [] },
-  { id: 'el', name: 'Strøm', icon: 'bolt', desc: 'Elpriser time for time og jeres elforbrug.', pages: ['stroem'], widgets: ['elpris', 'elforbrug', 'vasketid'], tabs: ['el'] },
+  { id: 'el', name: 'Strøm', icon: 'stik', desc: 'Elpriser time for time og jeres elforbrug.', pages: ['stroem'], widgets: ['elpris', 'elforbrug', 'vasketid'], tabs: ['el'] },
   { id: 'fodbold', name: 'Sport', icon: 'ball', desc: 'Fodbold, Formel 1, tennis m.m. – kampe, resultater og stillinger.', pages: ['sport'], widgets: ['fodbold', 'stilling'], tabs: ['fodbold'] },
   { id: 'traening', name: 'Træning (TrainSoft)', icon: 'traening', desc: 'Holdbooking i fitnesscentret via TrainSoft.', pages: ['traening'], widgets: ['traening'] },
   { id: 'holdsport', name: 'Holdsport', icon: 'holdsport', desc: 'Træning og kampe fra Holdsport – meld til og fra.', pages: ['holdsport'], widgets: ['holdsport'] },
@@ -1378,7 +1378,7 @@ function wElpris(size, h = 1, wd = 1) {
   const p = EL.now(); const nx = EL.nextHour(); const today = EL.hours(new Date()); const tom = EL.hours(addDays(new Date(), 1));
   const lvl = p !== null ? priceLevel(p, today) : 'mid';
   const lo = today.length ? today.reduce((a, b) => (b.price < a.price ? b : a)) : null; const hi = today.length ? today.reduce((a, b) => (b.price > a.price ? b : a)) : null;
-  const head = cardHead('⚡ Elpris', `<span class="small muted">${EL.hasTariffs() ? 'inkl. alt' : 'spot + moms'} · ${EL.area()}</span>`);
+  const head = cardHead('Elpris', `<span class="small muted">${EL.hasTariffs() ? 'inkl. alt' : 'spot + moms'} · ${EL.area()}</span>`);
   const trend = nx !== null && p !== null ? (nx > p + 0.05 ? '↗' : nx < p - 0.05 ? '↘' : '→') : '';
   const adv = priceAdvice(p, lvl);
   // Måleren øverst, prisen og mærket nedenunder
@@ -1607,7 +1607,7 @@ function elSettings() {
   const num = (attr, val, unit, label) => `<label class="el-num"><span>${label}</span><span class="el-in"><input type="text" inputmode="decimal" ${attr} value="${esc(String(val ?? '').replace('.', ','))}" placeholder="0" aria-label="${esc(label)}"><em>${unit}</em></span></label>`;
   const area = e.area || 'auto';
   const conn = !hasProxy() ? ['off', 'Kræver serveren'] : !st ? ['wait', 'Tjekker …'] : st.configured ? (EL.state.usageError ? ['err', 'Fejl'] : ['ok', 'Forbundet']) : ['off', 'Ikke forbundet'];
-  const price = `<section class="card el-card"><div class="el-h"><i class="el-ic" style="--c:#EAB308">${svg('bolt', 20)}</i><b>Elpris</b></div>
+  const price = `<section class="card el-card"><div class="el-h"><i class="el-ic" style="--c:#EAB308">${svg('stik', 20)}</i><b>Elpris</b></div>
       <div class="el-lab">Prisområde</div>
       <div class="seg el-seg">${[['auto', `Automatisk (${EL.area() === 'DK1' ? 'Vest' : 'Øst'})`], ['DK1', 'Vest'], ['DK2', 'Øst']].map(([v, l]) => `<label class="${area === v ? 'on' : ''}"><input type="radio" name="elarea" data-set="el.area" value="${v}"${area === v ? ' checked' : ''}>${l}</label>`).join('')}</div>
       <div class="el-lab">Dit elselskab${e.supplier ? ` · ${esc(e.supplier)}` : ''}</div>
@@ -1620,7 +1620,7 @@ function elSettings() {
       ${EL.state.usageError ? `<div class="small err">${esc(EL.state.usageError)}</div>` : ''}
       <details class="el-fold"><summary>Sådan forbinder du</summary><ol class="el-steps"><li>eloverblik.dk → Min profil → Datadeling → Opret token.</li><li>Cloudflare → Workers &amp; Pages → easyhome → Settings → Variables and Secrets → Add: <b>Secret</b> med navnet <b>ELOVERBLIK_TOKEN</b>.</li><li>Deploy og vent et minut.</li></ol></details>
     </section>`;
-  const apps = `<section class="card wide el-card"><div class="el-h"><i class="el-ic" style="--c:#2E9D5B">${svg('bolt', 20)}</i><b>Billig strøm</b></div>
+  const apps = `<section class="card wide el-card"><div class="el-h"><i class="el-ic" style="--c:#2E9D5B">${svg('stik', 20)}</i><b>Billig strøm</b></div>
     <div class="el-apps">${elApps().map((a, i, all) => `<div class="el-app${a.on ? '' : ' off'}">
       <div class="el-app-h"><span class="vt-ico">${a.ico}</span><b>${esc(a.name)}</b>
         <span class="el-mv"><button class="fobtn" data-act="elAppMove" data-id="${a.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Flyt ${esc(a.name)} op">${svg('up', 16)}</button><button class="fobtn" data-act="elAppMove" data-id="${a.id}" data-d="1" ${i === all.length - 1 ? 'disabled' : ''} aria-label="Flyt ${esc(a.name)} ned">${svg('down', 16)}</button></span>
@@ -3106,7 +3106,7 @@ const SET_TABS = [
   { id: 'familie', label: 'Familie', ic: 'people', c: '#E5484D' },
   { id: 'tjenester', label: 'Tjenester', ic: 'store', c: '#6E56CF' },
   { id: 'vejr', label: 'Vejret', ic: 'vejr', c: '#0EA5E9' }, { id: 'nyheder', label: 'Nyheder', ic: 'nyheder', c: '#F97316' }, { id: 'kalender', label: 'Kalender', ic: 'kalender', c: '#EF4444' }, { id: 'nedtaelling', label: 'Nedtælling', ic: 'timer', c: '#D946EF' }, { id: 'todo', label: 'To do', ic: 'todo', c: '#22A35A' },
-  { id: 'musik', label: 'Musik', ic: 'musik', c: '#EC4899' }, { id: 'tv', label: 'DR TV', ic: 'tv', c: '#3B82F6' }, { id: 'somfy', label: 'Somfy', ic: 'blinds', c: '#14B8A6' }, { id: 'fodbold', label: 'Sport', ic: 'sport', c: '#16A34A' }, { id: 'trafik', label: 'Trafik', ic: 'trafik', c: '#F43F5E' }, { id: 'el', label: 'Strøm', ic: 'bolt', c: '#EAB308' }, { id: 'udseende', label: 'Udseende', ic: 'palette', c: '#8B5CF6' }, { id: 'forbindelse', label: 'Forbindelse', ic: 'link', c: '#64748B' }
+  { id: 'musik', label: 'Musik', ic: 'musik', c: '#EC4899' }, { id: 'tv', label: 'DR TV', ic: 'tv', c: '#3B82F6' }, { id: 'somfy', label: 'Somfy', ic: 'blinds', c: '#14B8A6' }, { id: 'fodbold', label: 'Sport', ic: 'sport', c: '#16A34A' }, { id: 'trafik', label: 'Trafik', ic: 'trafik', c: '#F43F5E' }, { id: 'el', label: 'Strøm', ic: 'stik', c: '#EAB308' }, { id: 'udseende', label: 'Udseende', ic: 'palette', c: '#8B5CF6' }, { id: 'forbindelse', label: 'Forbindelse', ic: 'link', c: '#64748B' }
 ];
 function pageIndstillinger() {
   const s = settings;
