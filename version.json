@@ -1,5 +1,5 @@
 {
-  "version": "1.153.0",
+  "version": "1.154.0",
   "files": [
     "index.html",
     "app.js",
@@ -38,6 +38,16 @@
     "house.js"
   ],
   "notes": [
+    {
+      "version": "1.154.0",
+      "date": "30. november 2026",
+      "title": "Opgaver i klokken",
+      "items": [
+        "Opgaver, der står på en person, vises nu i klokken og i Beskeder – på skærmen med den valgte bruger kun ens egne",
+        "Husets opgaver kommer i deres måned, gøremål en uge før fristen (eller med det samme uden frist)",
+        "Når opgaven er klaret, forsvinder den af sig selv"
+      ]
+    },
     {
       "version": "1.153.0",
       "date": "30. november 2026",

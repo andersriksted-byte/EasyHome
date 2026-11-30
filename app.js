@@ -2585,6 +2585,15 @@ function allMessages() {
       if (!isNew && !need) return;
       out.push({ key: 'da:' + a.id + (need ? ':n' : ''), app: 'kampklar', color: DBC, icon: 'kampklar', title: `${need ? 'Svar på' : 'Ny aktivitet:'} ${a.name || a.type}`, text: `${tsDayLbl(a.start)}${a.allDay ? '' : ' kl. ' + hhmm(a.start)} · ${a.type}${a.team ? ' · ' + a.team : ''}`, at: a.start, urgent: need && a.start < addDays(new Date(), 3), act: `data-act="dbGo" data-a="${a.id}"` }); });
   }
+  // To do: opgaver, der står på en eller flere personer (husets opgaver i deres måned, gøremål med frist inden for en uge eller uden frist) – for den valgte bruger, ellers for alle navngivne
+  if (svcUsed('todo')) {
+    const me = settings.me || ''; const TDC = '#22A35A'; const today = startOfDay(new Date()); const lim = addDays(today, 7);
+    const forMe = (w) => { const l = TD.whoList(w); return me ? l.includes(me) : l.length > 0; };
+    const names = (w) => TD.whoList(w).map((id) => (memberOf(id) || {}).name).filter(Boolean).join(' og ');
+    TD.openItems().filter((i) => forMe(i.who) && (!i.due || TD.fromIso(i.due) <= lim)).forEach((i) => { const d = i.due ? TD.fromIso(i.due) : null; const late = TD.overdue(i);
+      out.push({ key: 'td:' + i.id + ':' + (i.due || ''), app: 'todo', color: TDC, icon: 'todo', title: i.title, text: [me ? '' : names(i.who), d ? (late ? 'Over tid · ' : 'Senest ') + tdDate(d) : 'Gøremål'].filter(Boolean).join(' · '), at: d || new Date(i.created || Date.now()), urgent: late, act: 'data-act="nav" data-page="todo"' }); });
+    HS2.current().filter((x) => forMe(x.t.who)).forEach((x) => out.push({ key: 'th:' + x.t.id + ':' + TD.iso(x.s.due), app: 'todo', color: TDC, icon: 'todo', title: HS2.nameOf(x.t), text: [me ? '' : names(x.t.who), hsWhen(x)].filter(Boolean).join(' · '), at: x.s.end, urgent: x.s.late, act: 'data-act="nav" data-page="todo"' }));
+  }
   // Aula: ulæste beskeder, nye opslag og begivenheder, der venter på svar
   if (svcUsed('aula') && hasProxy() && AU.state.connected) {
     const seen = AU.seenAt();
@@ -4363,25 +4372,25 @@ const act = {
   calEdit: (b) => { ui.calEdit = ui.calEdit === b.dataset.id ? null : b.dataset.id; renderMain(); },
   calEv: (b) => { const e = calRefs[+b.dataset.i]; if (e && e.todo) { act.nav({ dataset: { page: 'todo' } }); return; } if (e) showEvent(e); },
   todoChore: (b) => { const was = !!b.classList.contains('on'); TD.toggleChore(b.dataset.id, b.dataset.key, settings.me || ''); if (!was) toast('Godt klaret ✓'); renderMain(); },
-  todoItem: (b) => { const was = b.classList.contains('on'); const it = TD.items().find((i) => i.id === b.dataset.id) || {}; TD.toggleItem(b.dataset.id, doneByDefault(it.who)); if (!was) toast('Godt klaret ✓'); renderMain(); },
-  todoRm: (b) => { TD.removeItem(b.dataset.id); renderMain(); },
+  todoItem: (b) => { const was = b.classList.contains('on'); const it = TD.items().find((i) => i.id === b.dataset.id) || {}; TD.toggleItem(b.dataset.id, doneByDefault(it.who)); if (!was) toast('Godt klaret ✓'); bellRefresh(); renderMain(); },
+  todoRm: (b) => { TD.removeItem(b.dataset.id); bellRefresh(); renderMain(); },
   todoWho: (b) => { ui.tdWho = b.dataset.id; ui.tdNewWho = undefined; renderMain(); },
   tdEdit: (b) => { ui.tdEdit = ui.tdEdit === b.dataset.k || !b.dataset.k ? null : b.dataset.k; renderMain(false); },
   tdTurnus: () => { ui.tdTurnus = !ui.tdTurnus; },
   tdMonth: (b, e) => { if (e) e.preventDefault(); const k = +b.dataset.k; const m0 = new Date().getFullYear() * 12 + new Date().getMonth(); ui.tdMonths = { ...(ui.tdMonths || {}), [k]: !tdMonthOpen(k, m0) }; renderMain(false); },
-  houseDone: (b) => { HS2.done(b.dataset.id, doneByDefault(((settings.house || {})[b.dataset.id] || {}).who)); ui.houseUndo = b.dataset.id; clearTimeout(ui.houseUndoT); ui.houseUndoT = setTimeout(() => { ui.houseUndo = null; if (ui.page === 'todo') renderMain(false); }, 8000); toast('Klaret ✓'); renderMain(false); },
-  houseUndo: (b) => { HS2.undo(b.dataset.id); ui.houseUndo = null; renderMain(false); },
-  houseOn: (b) => { const c = (settings.house || {})[b.dataset.id] || {}; HS2.set(b.dataset.id, { on: !c.on }); renderMain(false); },
+  houseDone: (b) => { HS2.done(b.dataset.id, doneByDefault(((settings.house || {})[b.dataset.id] || {}).who)); ui.houseUndo = b.dataset.id; clearTimeout(ui.houseUndoT); ui.houseUndoT = setTimeout(() => { ui.houseUndo = null; if (ui.page === 'todo') renderMain(false); }, 8000); toast('Klaret ✓'); bellRefresh(); renderMain(false); },
+  houseUndo: (b) => { HS2.undo(b.dataset.id); ui.houseUndo = null; bellRefresh(); renderMain(false); },
+  houseOn: (b) => { const c = (settings.house || {})[b.dataset.id] || {}; HS2.set(b.dataset.id, { on: !c.on }); bellRefresh(); renderMain(false); },
   tdWho: (b) => { const { kind, id, m } = b.dataset; const cur = kind === 'item' ? (TD.items().find((i) => i.id === id) || {}).who : ((settings.house || {})[id] || {}).who;
     const l = TD.whoList(cur); const nx = l.includes(m) ? l.filter((x) => x !== m) : [...l, m];
-    if (kind === 'item') TD.setItem(id, 'who', nx); else HS2.set(id, { who: nx }); renderMain(false); },
+    if (kind === 'item') TD.setItem(id, 'who', nx); else HS2.set(id, { who: nx }); bellRefresh(); renderMain(false); },
   tdArchEdit: (b) => { ui.tdArchEdit = ui.tdArchEdit === b.dataset.k ? null : b.dataset.k; renderMain(false); },
   tdBy: (b) => { const [kind, id, n] = b.dataset.k.split(':'); const m = b.dataset.m;
     const cur = kind === 'i' ? (TD.items().find((i) => i.id === id) || {}).doneBy : (((settings.house || {})[id] || {}).log || [])[+n]?.by;
     const l = TD.whoList(cur); const nx = l.includes(m) ? l.filter((x) => x !== m) : [...l, m];
     if (kind === 'i') TD.setItem(id, 'doneBy', nx); else { HS2.setDoneBy(id, +n, nx); if (+n < 0) ui.tdArchEdit = `h:${id}:0`; } renderMain(false); },
   tdArch: () => { ui.tdArch = !ui.tdArch; renderMain(false); },
-  houseRm: (b) => { HS2.removeCustom(b.dataset.id); renderMain(false); },
+  houseRm: (b) => { HS2.removeCustom(b.dataset.id); bellRefresh(); renderMain(false); },
   houseCat: (b) => { ui.houseCat = b.dataset.v; renderMain(false); },
   todoWeek: (b) => { ui.tdWeek = (ui.tdWeek || 0) + +b.dataset.dir; renderMain(); },
   choreAdd: (b) => { const p = b.dataset.i === '' ? {} : TD.PRESETS[+b.dataset.i]; const c = TD.addChore(p); ui.tdOpen = c.id; renderMain(); },
@@ -4462,9 +4471,9 @@ document.addEventListener('input', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; if (e.target.id === 'geoQ') act.geoSearch(); else if (e.target.id === 'haQ') act.haSave(); else if (e.target.id === 'trAddr') { e.target.blur(); act.trAddrGo(); } else if (e.target.dataset && e.target.dataset.place !== undefined) e.target.blur(); });
 document.addEventListener('submit', (e) => {
   const tf = e.target.closest('[data-todoadd]');
-  if (tf) { e.preventDefault(); const v = tf.t.value.trim(); if (!v) return; ui.tdNewWho = tf.w.value; TD.addItem({ title: v, who: tf.w.value, due: tf.d.value }); renderMain(); const n = document.querySelector('.tdadd input[name=t]'); if (n) n.focus(); return; }
+  if (tf) { e.preventDefault(); const v = tf.t.value.trim(); if (!v) return; ui.tdNewWho = tf.w.value; TD.addItem({ title: v, who: tf.w.value, due: tf.d.value }); bellRefresh(); renderMain(); const n = document.querySelector('.tdadd input[name=t]'); if (n) n.focus(); return; }
   const hf = e.target.closest('[data-houseadd]');
-  if (hf) { e.preventDefault(); const v = hf.t.value.trim(); if (!v) return; HS2.addCustom(v, hf.dataset.cat, hf.e.value); toast(v + ' er tilføjet'); renderMain(false); return; }
+  if (hf) { e.preventDefault(); const v = hf.t.value.trim(); if (!v) return; HS2.addCustom(v, hf.dataset.cat, hf.e.value); toast(v + ' er tilføjet'); bellRefresh(); renderMain(false); return; }
   const f = e.target.closest('[data-shopadd]'); if (!f) return;
   e.preventDefault();
   const inp = f.querySelector('input'); const v = inp.value.trim(); if (!v) return;
@@ -4504,8 +4513,8 @@ document.addEventListener('change', (e) => {
     else { A[k] = t.value; if (k === 'note') A.noteEdited = true; A.confirm = false; } }
   else if (t.dataset.aumap !== undefined) { const a = settings.aula || {}; settings.aula = { ...a, map: { ...(a.map || {}), [t.dataset.aumap]: t.value } }; save(); mergeAula(); renderMain(false); }
   else if (t.dataset.tdf !== undefined) { const k = t.dataset.tdf; const v = k === 'title' ? t.value.trim() : t.value; if (k === 'title' && !v) return;
-    if (t.dataset.kind === 'item') TD.setItem(t.dataset.id, k, v); else HS2.set(t.dataset.id, { [k]: v }); softRender(); }
-  else if (t.dataset.house !== undefined) { const v = t.dataset.k === 'title' ? t.value.trim() : t.value; HS2.set(t.dataset.house, { [t.dataset.k]: v }); renderMain(false); }
+    if (t.dataset.kind === 'item') TD.setItem(t.dataset.id, k, v); else HS2.set(t.dataset.id, { [k]: v }); bellRefresh(); softRender(); }
+  else if (t.dataset.house !== undefined) { const v = t.dataset.k === 'title' ? t.value.trim() : t.value; HS2.set(t.dataset.house, { [t.dataset.k]: v }); bellRefresh(); renderMain(false); }
   else if (t.dataset.dbmap !== undefined) { const ds = settings.dbu || {}; settings.dbu = { ...ds, map: { ...(ds.map || {}), [t.dataset.dbmap]: t.value } }; save(); mergeDbu(); renderMain(false); }
   else if (t.dataset.hsmap !== undefined) { const hs = settings.holdsport || {}; settings.holdsport = { ...hs, map: { ...(hs.map || {}), [t.dataset.hsmap]: t.value } }; save(); mergeHS(); renderMain(false); }
   else if (t.dataset.favname !== undefined) { settings.sonos.favName = { ...(settings.sonos.favName || {}), [t.dataset.favname]: t.checked }; save(); renderMain(); }
