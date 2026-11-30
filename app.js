@@ -24,6 +24,7 @@ import * as HS from './holdsport.js';
 import * as TS from './trainsoft.js';
 import * as AU from './aula.js';
 import * as DB from './dbu.js';
+import * as HS2 from './house.js';
 import * as FA from './fbauth.js';
 import { onAuthLost } from './util.js';
 
@@ -862,14 +863,14 @@ function wTodo(size, h = 1, wd = 1, x = {}) {
   // Hele familien som udgangspunkt; på kortet kan man vælge én person eller den, der er valgt på skærmen
   const who = (x && x.who) || ''; const me = who === 'me' ? settings.me || '' : who; const today = startOfDay(new Date());
   const ch = TD.choresOn(today).filter((x) => tdMine(me)(x.who)).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
-  const its = TD.openItems(me);
-  const open = ch.filter((x) => !x.done).length + its.length;
+  const its = TD.openItems(me); const hz = HS2.current(me);
+  const open = ch.filter((x) => !x.done).length + its.length + hz.length;
   const mm = members().find((m) => m.id === me);
   const head = cardHead(mm ? `${gen(mm.name)} to do` : 'To do', open ? `<span class="small muted">${open}</span>` : '');
-  if (!ch.length && !its.length) return head + `<div class="empty">${TD.chores().length || TD.items().length ? 'Alt er klaret ✓' : 'Ingen gøremål.'}</div>`;
-  const chHtml = ch.map(tdChoreRow).join(''); const itHtml = its.map((i) => tdItemRow(i)).join('');
-  if (wd >= 2 && ch.length && its.length) return head + `<div class="tdcols${h === 1 ? ' tdlow' : ''}"><div class="tdlist" data-trimcard><div class="tdsub">I dag</div>${chHtml}</div><div class="tdlist" data-trimcard><div class="tdsub">Gøremål</div>${itHtml}</div></div>`;
-  return head + `<div class="tdlist${h === 1 ? ' tdlow' : ''}" data-trimcard>${ch.length ? `<div class="tdsub">I dag</div>${chHtml}` : ''}${its.length ? `<div class="tdsub">Gøremål</div>${itHtml}` : ''}</div>`;
+  if (!ch.length && !its.length && !hz.length) return head + `<div class="empty">${TD.chores().length || TD.items().length ? 'Alt er klaret ✓' : 'Ingen gøremål.'}</div>`;
+  const chHtml = ch.map(tdChoreRow).join(''); const itHtml = its.map((i) => tdItemRow(i)).join('') + (hz.length ? `<div class="tdsub">Huset</div>${hz.map(houseRow).join('')}` : '');
+  if (wd >= 2 && ch.length && (its.length || hz.length)) return head + `<div class="tdcols${h === 1 ? ' tdlow' : ''}"><div class="tdlist" data-trimcard><div class="tdsub">I dag</div>${chHtml}</div><div class="tdlist" data-trimcard><div class="tdsub">Gøremål</div>${itHtml}</div></div>`;
+  return head + `<div class="tdlist${h === 1 ? ' tdlow' : ''}" data-trimcard>${ch.length ? `<div class="tdsub">I dag</div>${chHtml}` : ''}${its.length ? `<div class="tdsub">Gøremål</div>` : ''}${itHtml}</div>`;
 }
 function pageTodo() {
   const who = ui.tdWho === undefined ? settings.me || '' : ui.tdWho;
@@ -893,7 +894,32 @@ function pageTodo() {
   };
   const weekCard = TD.chores().length ? `<section class="card"><div class="sechead2"><b>Turnus · uge ${isoWeek(ws)}</b><span class="parrows"><button class="arr" data-act="todoWeek" data-dir="-1" aria-label="Ugen før">‹</button><button class="arr" data-act="todoWeek" data-dir="1" aria-label="Ugen efter">›</button></span></div>
     <div class="tdl-legend">${TD.chores().map((c) => `<span>${esc(c.icon || '✅')} ${esc(c.title)}</span>`).join('')}</div><div class="tdl">${days.map(dayRow).join('')}</div></section>` : '';
-  return top + `<div class="tdgrid">${todayCard}${itemsCard}${weekCard}</div>`;
+  return top + `<div class="tdgrid">${todayCard}${houseCard(who)}${itemsCard}${weekCard}</div>`;
+}
+// Husets kalender: vedligehold, der skal gøres nu (forsinkede bliver hængende) – og hvad der kommer
+const hsWhen = (x) => { const d = x.s.end; if (x.s.late) return `⚠️ ${x.s.daysLate < 7 ? x.s.daysLate + ' dage' : Math.round(x.s.daysLate / 7) + ' uger'} over tid`; return `Senest ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
+function houseRow(x) {
+  return `<div class="tdrow house${x.s.late ? ' late carried' : ''}">${tdCheck(false, `data-act="houseDone" data-id="${esc(x.t.id)}"`, 'Udført: ' + x.t.title)}<span class="tdico">${esc(x.t.icon)}</span>
+    <span class="tdtx"><b>${esc(x.t.title)}</b><small>${esc(hsWhen(x))} · ${esc(HS2.freqLabel(x.t.every).toLowerCase())}</small></span>${tdAv(x.t.who)}</div>`;
+}
+function houseCard(who) {
+  const ch = HS2.chosen(); if (!ch.length) return `<section class="card"><b>🏡 Huset</b><div class="empty">Vælg opgaver under Indstillinger → To do.</div></section>`;
+  const cur = HS2.current(who); const up = HS2.upcoming(60, who);
+  const undo = ui.houseUndo ? `<button class="linkbtn" data-act="houseUndo" data-id="${esc(ui.houseUndo)}">Fortryd</button>` : '';
+  return `<section class="card"><div class="sechead2"><b>🏡 Huset</b>${undo}</div>${cur.length ? `<div class="tdlist">${cur.map(houseRow).join('')}</div>` : '<div class="empty">Intet at gøre lige nu ✓</div>'}
+    ${up.length ? `<details class="mx-fold"><summary>Kommende (${up.length})</summary><div class="hs-up">${up.map((x) => `<div class="hs-upr"><span>${esc(x.t.icon)} ${esc(x.t.title)}</span><small>${x.s.due.getDate()}. ${MONTHS[x.s.due.getMonth()].slice(0, 3)}</small>${tdAv(x.t.who)}</div>`).join('')}</div></details>` : ''}</section>`;
+}
+// Indstillinger: bruttolisten – vælg opgaver, frekvens (anbefalet er markeret) og ansvarlig
+function houseSettings() {
+  const H = settings.house || {}; const ms = members(); const f = ui.houseCat || 'inde';
+  const tabs = `<div class="choices">${Object.entries(HS2.CATS).map(([k, [ic, l]]) => { const n = HS2.CATALOG.filter((t) => t.cat === k && (H[t.id] || {}).on).length; return `<button class="pill" data-act="houseCat" data-v="${k}" aria-pressed="${f === k}">${ic} ${esc(l)}${n ? ` · ${n}` : ''}</button>`; }).join('')}</div>`;
+  const row = (t) => { const c = H[t.id] || {}; const on = !!c.on; const ev = c.every || t.every;
+    const months = t.win ? ' · ' + t.win.map((m) => MONTHS[m - 1].slice(0, 3)).join(', ') : '';
+    return `<div class="hs-set${on ? ' on' : ''}"><button class="tdchk${on ? ' on' : ''}" data-act="houseOn" data-id="${t.id}" aria-pressed="${on}" aria-label="${on ? 'Fravælg' : 'Vælg'} ${esc(t.title)}">${on ? '✓' : ''}</button>
+      <span class="hs-st"><b>${esc(t.icon)} ${esc(t.title)}</b><small>Anbefalet: ${esc(HS2.freqLabel(t.every).toLowerCase())}${esc(months)}</small></span>
+      ${on ? `<select data-house="${t.id}" data-k="every" aria-label="Hvor ofte">${HS2.FREQ.map(([v, l]) => `<option value="${v}"${ev === v ? ' selected' : ''}>${l}${v === t.every ? ' ★' : ''}</option>`).join('')}</select>
+      <select data-house="${t.id}" data-k="who" aria-label="Ansvarlig"><option value="">Alle</option>${ms.map((m) => `<option value="${esc(m.id)}"${c.who === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}</div>`; };
+  return `<section class="card wide"><div class="sechead2"><b>🏡 Husets kalender</b><span class="small muted">${HS2.chosen().length} valgt</span></div>${tabs}<div class="hs-list">${HS2.CATALOG.filter((t) => t.cat === f).map(row).join('')}</div></section>`;
 }
 // Turnussens rækkefølge: nummereret liste med pile, og hvem der har den nu og næste gang
 function tdNextWho(c) {
@@ -3163,7 +3189,7 @@ function pageIndstillinger() {
     vejr: () => vejrSettings(),
     trafik: () => trafikSettings(),
     fodbold: () => fodboldSettings(),
-    todo: () => todoSettings(),
+    todo: () => todoSettings() + houseSettings(),
     el: () => elSettings(),
     nyheder: () => `
     <section class="card wide"><div class="sechead2"><b>Nyhedskilder</b><label class="inl">Skift kilde i kortet<select data-set="news.rotateSecs" aria-label="Skift kilde i nyhedskortet">${[10, 15, 20, 30, 45, 60, 0].map((v) => `<option value="${v}" ${newsSecs() === v ? 'selected' : ''}>${v ? 'hvert ' + v + '. sek' : 'aldrig'}</option>`).join('')}</select></label></div>
@@ -4301,6 +4327,10 @@ const act = {
   todoItem: (b) => { const was = b.classList.contains('on'); TD.toggleItem(b.dataset.id, settings.me || ''); if (!was) toast('Godt klaret ✓'); renderMain(); },
   todoRm: (b) => { TD.removeItem(b.dataset.id); renderMain(); },
   todoWho: (b) => { ui.tdWho = b.dataset.id; ui.tdNewWho = undefined; renderMain(); },
+  houseDone: (b) => { HS2.done(b.dataset.id); ui.houseUndo = b.dataset.id; clearTimeout(ui.houseUndoT); ui.houseUndoT = setTimeout(() => { ui.houseUndo = null; if (ui.page === 'todo') renderMain(false); }, 8000); toast('Klaret ✓'); renderMain(false); },
+  houseUndo: (b) => { HS2.undo(b.dataset.id); ui.houseUndo = null; renderMain(false); },
+  houseOn: (b) => { const c = (settings.house || {})[b.dataset.id] || {}; HS2.set(b.dataset.id, { on: !c.on }); renderMain(false); },
+  houseCat: (b) => { ui.houseCat = b.dataset.v; renderMain(false); },
   todoWeek: (b) => { ui.tdWeek = (ui.tdWeek || 0) + +b.dataset.dir; renderMain(); },
   choreAdd: (b) => { const p = b.dataset.i === '' ? {} : TD.PRESETS[+b.dataset.i]; const c = TD.addChore(p); ui.tdOpen = c.id; renderMain(); },
   choreRm: (b) => { TD.removeChore(b.dataset.id); renderMain(); },
@@ -4419,6 +4449,7 @@ document.addEventListener('change', (e) => {
     if (k === 'pick') { if (t.value) { A.from = t.value; A.to = ''; A.lessons = []; renderMain(false); } }
     else { A[k] = t.value; if (k === 'note') A.noteEdited = true; A.confirm = false; } }
   else if (t.dataset.aumap !== undefined) { const a = settings.aula || {}; settings.aula = { ...a, map: { ...(a.map || {}), [t.dataset.aumap]: t.value } }; save(); mergeAula(); renderMain(false); }
+  else if (t.dataset.house !== undefined) { HS2.set(t.dataset.house, { [t.dataset.k]: t.value }); renderMain(false); }
   else if (t.dataset.dbmap !== undefined) { const ds = settings.dbu || {}; settings.dbu = { ...ds, map: { ...(ds.map || {}), [t.dataset.dbmap]: t.value } }; save(); mergeDbu(); renderMain(false); }
   else if (t.dataset.hsmap !== undefined) { const hs = settings.holdsport || {}; settings.holdsport = { ...hs, map: { ...(hs.map || {}), [t.dataset.hsmap]: t.value } }; save(); mergeHS(); renderMain(false); }
   else if (t.dataset.favname !== undefined) { settings.sonos.favName = { ...(settings.sonos.favName || {}), [t.dataset.favname]: t.checked }; save(); renderMain(); }

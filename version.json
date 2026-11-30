@@ -1,5 +1,5 @@
 {
-  "version": "1.146.0",
+  "version": "1.147.0",
   "files": [
     "index.html",
     "app.js",
@@ -34,9 +34,20 @@
     "trainsoft.js",
     "aula.js",
     "fbauth.js",
-    "dbu.js"
+    "dbu.js",
+    "house.js"
   ],
   "notes": [
+    {
+      "version": "1.147.0",
+      "date": "30. november 2026",
+      "title": "Husets kalender",
+      "items": [
+        "Vælg vedligehold af hus og have fra en liste med over 40 opgaver – med anbefalet frekvens og årstid (Indstillinger → To do)",
+        "Sæt hvor ofte og hvem der har ansvaret",
+        "Opgaverne dukker op i To do, når det er tid – og bliver hængende med rødt, til de er klaret"
+      ]
+    },
     {
       "version": "1.146.0",
       "date": "30. november 2026",
