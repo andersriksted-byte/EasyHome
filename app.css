@@ -3801,3 +3801,9 @@ nav button.logo .lbl{}
   .te-w:not(.tiny) .te-wbt{align-items:center}
   .te-w:not(.tiny) .te-wb{font-size:clamp(15px,min(6cqh,5.2cqw),28px)}
 }
+/* Knapperne i en fast, rimelig højde – resten af pladsen går til batteritallet */
+.w .te-w .te-wbs{flex:none;height:clamp(46px,21cqh,104px);min-height:0;max-height:none}
+.w .te-w .te-wtop{flex:1 1 auto;align-items:center;min-height:0}
+.w .te-w .te-pct b{font-size:clamp(48px,min(40cqh,42cqw),220px)}
+@container (min-height: 280px) { .te-w:not(.tiny) .te-wb{flex-direction:row;gap:10px;text-align:left} .te-w:not(.tiny) .te-wbt{align-items:flex-start} }
+@container (max-height: 279px) { .w .te-w .te-pct b{font-size:clamp(40px,min(27cqh,30cqw),90px)} .w .te-w .te-pct small{font-size:clamp(16px,9cqh,30px)} }
