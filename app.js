@@ -3550,17 +3550,24 @@ const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [setting
 (() => {
   let st = null; let skipClick = false;
   const binAt = (x, y) => { const b = document.querySelector('.au-bin'); if (!b) return null; const r = b.getBoundingClientRect(); const pad = 40; return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad ? b : null; };
-  const lift = () => { if (!st || st.on) return; st.on = true; ui.noteDrag = true; st.w.classList.add('lift'); try { navigator.vibrate && navigator.vibrate(10); } catch (e) { /* ignorer */ } };
+  // Mens man trækker, svæver en kopi af sedlen over hele skærmen (så den ikke skæres af tavlens kant); originalen står tom tilbage
+  const lift = () => { if (!st || st.on) return; st.on = true; ui.noteDrag = true;
+    const r = st.w.getBoundingClientRect(); const g = st.w.cloneNode(true); g.classList.add('au-ghost', 'lift'); g.removeAttribute('style');
+    Object.assign(g.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', margin: '0', zIndex: '95', pointerEvents: 'none' });
+    document.body.appendChild(g); st.g = g; st.w.classList.add('ghosted');
+    try { navigator.vibrate && navigator.vibrate(10); } catch (e) { /* ignorer */ } };
   // Seddel under fingeren (ikke den, man trækker) – den nye plads
-  const noteAt = (x, y) => { if (!st) return null; st.w.style.pointerEvents = 'none'; const el = document.elementFromPoint(x, y); st.w.style.pointerEvents = ''; const t = el && el.closest && el.closest('.au-nw'); return t && t !== st.w ? t : null; };
+  const noteAt = (x, y) => { if (!st) return null; const el = document.elementFromPoint(x, y); const t = el && el.closest && el.closest('.au-nw'); return t && t !== st.w && !t.classList.contains('au-ghost') ? t : null; };
   const mark = (t) => { document.querySelectorAll('.au-nw.drop').forEach((x) => { if (x !== t) x.classList.remove('drop'); }); if (t) t.classList.add('drop'); };
-  const end = (drop) => { if (!st) return; const { w, id, on } = st; clearTimeout(st.t); const b = document.querySelector('.au-bin'); if (b) b.classList.remove('hot'); const tgt = st.tgt; mark(null);
-    if (on && !drop && tgt) { const before = +((tgt.querySelector('.au-note') || {}).dataset || {}).id; w.style.transform = ''; w.classList.remove('lift'); ui.noteDrag = false; skipClick = true; setTimeout(() => { skipClick = false; }, 350); st = null; act.auMove(+id, before); return; }
+  const end = (drop) => { if (!st) return; const { w, g, id, on } = st; clearTimeout(st.t); const b = document.querySelector('.au-bin'); if (b) b.classList.remove('hot'); const tgt = st.tgt; mark(null);
+    const done = () => { if (g) g.remove(); w.classList.remove('ghosted'); ui.noteDrag = false; };
     if (on) { skipClick = true; setTimeout(() => { skipClick = false; }, 350); }
-    if (on && drop) { w.style.transition = 'transform .22s ease-in, opacity .22s'; const r = drop.getBoundingClientRect(); const wr = w.getBoundingClientRect();
-      w.style.transform = `translate(${r.left + r.width / 2 - (wr.left - st.dx + wr.width / 2)}px,${r.top + r.height / 2 - (wr.top - st.dy + wr.height / 2)}px) scale(.1)`; w.style.opacity = '0';
-      setTimeout(() => { ui.noteDrag = false; act.auBinPut({ dataset: { id } }); }, 220); }
-    else { w.style.transition = 'transform .2s'; w.style.transform = ''; w.classList.remove('lift'); setTimeout(() => { w.style.transition = ''; }, 220); ui.noteDrag = false; }
+    if (on && !drop && tgt) { const before = +((tgt.querySelector('.au-note') || {}).dataset || {}).id; done(); st = null; act.auMove(+id, before); return; }
+    if (on && drop && g) { g.style.transition = 'transform .22s ease-in, opacity .22s'; const r = drop.getBoundingClientRect(); const gr = g.getBoundingClientRect();
+      g.style.transform = `translate(${st.dx + r.left + r.width / 2 - (gr.left + gr.width / 2)}px,${st.dy + r.top + r.height / 2 - (gr.top + gr.height / 2)}px) scale(.08)`; g.style.opacity = '0';
+      setTimeout(() => { done(); w.style.display = 'none'; act.auBinPut({ dataset: { id } }); }, 220); }
+    else if (on && g) { g.style.transition = 'transform .2s'; g.style.transform = ''; setTimeout(done, 200); }
+    else done();
     st = null; };
   document.addEventListener('pointerdown', (e) => {
     const w = e.target.closest && e.target.closest('.au-nw'); if (!w || e.target.closest('.au-read') || e.button > 0) return;
@@ -3571,11 +3578,11 @@ const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [setting
   document.addEventListener('pointermove', (e) => {
     if (!st || e.pointerId !== st.pid) return; const dx = e.clientX - st.x; const dy = e.clientY - st.y;
     if (!st.on) { if (Math.hypot(dx, dy) < 8) return; if (st.touch) { clearTimeout(st.t); st = null; return; } lift(); } // finger, der bevæger sig før løft = scroll
-    st.dx = dx; st.dy = dy; st.w.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 40}deg) scale(1.04)`;
+    st.dx = dx; st.dy = dy; if (st.g) st.g.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 40}deg) scale(1.04)`;
     const b = document.querySelector('.au-bin'); const hot = !!binAt(e.clientX, e.clientY); if (b) b.classList.toggle('hot', hot);
     st.tgt = hot ? null : noteAt(e.clientX, e.clientY); mark(st.tgt);
-    // Træk mod kanten af tavlen: den scroller med
-    const sc = st.w.closest('.au-notes'); if (sc) { const r = sc.getBoundingClientRect(); if (e.clientY > r.bottom - 50) sc.scrollTop += 12; else if (e.clientY < r.top + 50) sc.scrollTop -= 12; }
+    // Træk mod tavlens øverste/nederste kant: den scroller med (men ikke når man er ved skraldespanden)
+    const sc = st.w.closest('.au-notes'); if (sc && !hot) { const r = sc.getBoundingClientRect(); if (e.clientY > r.bottom - 40 && e.clientX < r.right - 140) sc.scrollTop += 12; else if (e.clientY < r.top + 40) sc.scrollTop -= 12; }
   });
   document.addEventListener('touchmove', (e) => { if (st && st.on) e.preventDefault(); }, { passive: false }); // mens man trækker, må siden ikke scrolle
   document.addEventListener('pointerup', (e) => { if (!st || e.pointerId !== st.pid) return; end(st.on ? binAt(e.clientX, e.clientY) : null); });

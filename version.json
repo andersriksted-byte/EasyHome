@@ -1,5 +1,5 @@
 {
-  "version": "1.140.0",
+  "version": "1.140.1",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,14 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.140.1",
+      "date": "30. november 2026",
+      "title": "Pænere træk af sedler",
+      "items": [
+        "Sedlen skæres ikke længere af, når du trækker den – den svæver over hele skærmen, til du slipper"
+      ]
+    },
     {
       "version": "1.140.0",
       "date": "30. november 2026",
