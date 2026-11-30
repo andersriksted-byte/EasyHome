@@ -3540,3 +3540,9 @@ body:has(.au-ghost) .au-nw:not(.ghosted) .au-note:active{transform:none}
 .au-sw.reveal .au-swdel,.au-sw.open .au-swdel{opacity:1}
 .au-tlw.au-sw{display:block}
 .au-sw .au-swc{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px}
+/* Altid øverst: åbnet opslag, fil-visning, skraldespand og de korte beskeder nederst */
+.au-noteov{z-index:20000}
+.au-fileov{z-index:20001}
+#toast,.toast{z-index:2147483000 !important}
+/* Sedlerne holder deres lag inden for tavlen (kan ikke komme op over vinduer og beskeder) */
+.au-board>.au-notes{isolation:isolate}

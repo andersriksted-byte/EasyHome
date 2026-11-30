@@ -1,5 +1,5 @@
 {
-  "version": "1.142.1",
+  "version": "1.142.2",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.142.2",
+      "date": "30. november 2026",
+      "title": "Åbnede opslag ligger øverst",
+      "items": [
+        "Et åbnet opslag ligger nu altid øverst – også over sedler, du har flyttet",
+        "De korte beskeder nederst på skærmen (fx \"Lagt i skraldespanden\") ligger også altid øverst"
+      ]
+    },
     {
       "version": "1.142.1",
       "date": "30. november 2026",
