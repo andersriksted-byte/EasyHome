@@ -93,8 +93,8 @@ const ICON = {
 };
 // Nogle tjenester vises bare med navnet som "ikon" (fx aula, DBU)
 const TEXT_ICON = { aula: 'aula', kampklar: 'DBU' };
-// Teksten strækkes, så den går helt ud til kanten af ikonet
-const textIcon = (t, size) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24"><text x="0.5" y="12.5" dominant-baseline="central" fill="currentColor" font-family="system-ui,-apple-system,sans-serif" font-weight="800" font-size="${t.length > 3 ? 11 : 12}" textLength="23" lengthAdjust="spacingAndGlyphs">${t}</text></svg>`;
+// Teksten strækkes til samme bredde som de tegnede ikoner (de går fra ca. 2 til 22 i 24-feltet)
+const textIcon = (t, size) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24"><text x="2.1" y="12.5" dominant-baseline="central" fill="currentColor" font-family="system-ui,-apple-system,sans-serif" font-weight="800" font-size="${t.length > 3 ? 10 : 11}" textLength="19.8" lengthAdjust="spacingAndGlyphs">${t}</text></svg>`;
 const svg = (name, size = 24, extra = '') => TEXT_ICON[name] ? textIcon(TEXT_ICON[name], size) : `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}><path d="${ICON[name]}"/></svg>`;
 const fillSvg = (name, size = 20) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><path d="${ICON[name]}"/></svg>`;
 const GRIP = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
