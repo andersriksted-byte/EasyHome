@@ -1,5 +1,5 @@
 {
-  "version": "1.137.0",
+  "version": "1.137.1",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,15 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.137.1",
+      "date": "30. november 2026",
+      "title": "Trafik-kortet handler om din tur",
+      "items": [
+        "Har du en tur i dag eller i morgen, viser Trafik-kortet den først – fx \"I morgen 08:00 → Odense C · ❄ Glatte veje ved Odense\" – også i den mindste størrelse",
+        "Det vigtigste omkring jeres hjem står nedenunder, når der er plads"
+      ]
+    },
     {
       "version": "1.137.0",
       "date": "30. november 2026",

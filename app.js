@@ -2848,7 +2848,7 @@ function tripInfo(max = 4) {
     const extra = rt.traffic ? rt.delayMin || 0 : 0;
     const st = ev.some((x) => x.kind === 'spaerring' || x.kind === 'uheld') || extra >= 15 ? 'bad' : ev.length || extra >= 5 || wx.length ? 'warn' : 'ok';
     const bits = [];
-    if (wx.length) bits.push(wx.slice(0, 2).map((w) => `${w.icon} ${w.label.toLowerCase()}${w.where.length ? ' ved ' + w.where[0] : ''}`).join(', '));
+    if (wx.length) bits.push(wx.slice(0, 2).map((w) => `${w.icon} ${w.label}${w.where.length ? ' ved ' + w.where[0] : ''}`).join(', '));
     if (ev.length) bits.push('⚠ ' + trShort(ev[0], H).replace(/^./, (c) => c.toLowerCase()) + (ev.length > 1 ? ` (+${ev.length - 1})` : ''));
     if (extra >= 3) bits.push(`+${extra} min`);
     const line = bits.length ? cap(bits.join(' · ')) : 'Fri bane lige nu';
@@ -2884,11 +2884,20 @@ function wTrafik(size, h = 1, wd = 1) {
     return `<div class="trw-t ${s2}"><span class="trw-n">${t.when ? `<small>${esc(t.when)}</small>` : ''}${esc(t.name)}</span><b>${durTxt(t.rt.min)}</b><i${w ? ` title="${esc(w.label)}"` : ''}>${t.extra >= 3 ? '+' + t.extra + ' min' : t.ev.length ? '⚠' : w ? w.icon : '✓'}</i></div>`; };
   const nTrips = kind === 'tiny' ? 0 : kind === 'wide' ? Math.min(trips.length, h >= 1 ? 2 : 1) : 6;
   // Den næste tur: hvordan ser den ud lige nu? (opdateres løbende)
+  // Har du en tur i dag eller i morgen, handler kortet om den: hvordan ser vejen dertil ud lige nu?
+  // Ellers vises det vigtigste omkring jeres hjem. Vejret står altid under teksten (aldrig klemt ind ved siden af).
   const nt = tinfo[0];
-  const ntLine = nt && kind !== 'tiny' ? `<div class="trw-next ${nt.st}"><b>${esc(nt.when)} · ${esc(nt.name)}</b><span>${esc(nt.line)} · ${esc(durTxt(nt.rt.min + (nt.extra || 0)))}</span></div>` : '';
-  return head + `<button class="trw ${st} k-${kind}" data-act="nav" data-page="trafik">${ntLine}
-    <div class="trw-box"><div class="trw-s"><span class="trw-dot"></span><div><b>${esc(title)}</b>${sub && kind !== 'tiny' ? `<span>${esc(sub)}</span>` : ''}</div></div>${wxs.length ? `<div class="trw-wx">${wxs.slice(0, kind === 'tiny' ? 1 : 2).map((w) => `<span>${w.icon} ${esc(w.label)}${kind !== 'tiny' && w.where.length ? ' · ' + esc(w.where[0]) : ''}</span>`).join('')}</div>` : ''}</div>
-    ${nTrips && trips.length > (ntLine ? 1 : 0) ? `<div class="trw-trips" data-trim>${trips.filter((t) => !ntLine || t.info !== nt).slice(0, nTrips).map(tripRow).join('')}</div>` : ''}
+  const dst = (t) => { const raw = (t.e.routeTo || t.e.location || '').split(/\n|,/).map((x) => x.trim()).filter(Boolean); return raw.length > 1 ? raw[raw.length - 1] : (raw[0] || t.name); };
+  let mainCls = st, mainT = title, mainS = sub, mainWx = wxs, others = trips;
+  if (nt) {
+    mainCls = nt.st; mainT = `${nt.when.replace(/^i /, 'I ')} → ${dst(nt)}`;
+    mainS = `${nt.line} · ${durTxt(nt.rt.min + (nt.extra || 0))}`; mainWx = [];
+    others = trips.filter((t) => t.info !== nt);
+  }
+  const homeNote = nt && top && kind !== 'tiny' ? `<div class="trw-home">Omkring jer: ${esc(trShort(top, H))}</div>` : '';
+  return head + `<button class="trw ${mainCls} k-${kind}" data-act="nav" data-page="trafik">
+    <div class="trw-box"><div class="trw-s"><span class="trw-dot"></span><div><b>${esc(mainT)}</b>${mainS ? `<span>${esc(mainS)}</span>` : ''}${mainWx.length ? `<span class="trw-wx2">${mainWx.slice(0, kind === 'tiny' ? 1 : 2).map((w) => `${w.icon} ${esc(w.label)}${w.where.length ? ' ved ' + esc(w.where[0]) : ''}`).join(' · ')}</span>` : ''}</div></div></div>
+    ${homeNote}${nTrips && others.length ? `<div class="trw-trips" data-trim>${others.slice(0, nTrips).map(tripRow).join('')}</div>` : ''}
   </button>`;
 }
 function pageTrafik() {
