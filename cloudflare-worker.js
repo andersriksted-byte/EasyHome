@@ -1511,11 +1511,167 @@ async function cloudQueue(req, env, id, op) {
       ...(e.dur ? { durationMillis: e.dur * 1000 } : {}), artist: { name: p.meta.name }, album: { name: p.meta.name }, canSkip: true, canSeek: true } })) });
 }
 
+
+/* ---------- Tesla (Fleet API): bilens opladning ----------
+   Udvikler-appens Client ID og Client Secret indtastes i easyHome (Indstillinger → Forbindelse) og gemmes kun her i KV ('tesla_app').
+   Workeren laver selv nøgleparret (KV 'tesla_key'); den offentlige del ligger på /.well-known/appspecific/com.tesla.3p.public-key.pem.
+   Login-tokens gemmes i KV ('tesla_tok'). Bilens data hentes sparsomt, fordi Tesla tager betaling pr. kald:
+   højst hvert 30. minut, når bilen holder stille – hvert 5. minut, mens den lader – og aldrig, mens den sover (vi vækker den ikke). */
+const TESLA_AUTH = 'https://auth.tesla.com/oauth2/v3/authorize';
+const TESLA_TOKEN = 'https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token';
+const TESLA_API = 'https://fleet-api.prd.eu.vn.cloud.tesla.com';
+const TESLA_SCOPES = 'openid offline_access user_data vehicle_device_data vehicle_charging_cmds';
+let TESLA_MEM = { tok: null, data: null, at: 0, err: '' };
+const teslaHost = (req) => new URL(req.url).host;
+async function teslaKey(env) {
+  const k = await env.DASH_KV.get('tesla_key', 'json'); if (k) return k;
+  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const jwk = await crypto.subtle.exportKey('jwk', pair.privateKey);
+  const spki = new Uint8Array(await crypto.subtle.exportKey('spki', pair.publicKey));
+  const b64 = btoa(String.fromCharCode(...spki)).replace(/(.{64})/g, '$1\n').replace(/\n$/, '');
+  const out = { jwk, pem: '-----BEGIN PUBLIC KEY-----\n' + b64 + '\n-----END PUBLIC KEY-----\n' };
+  await env.DASH_KV.put('tesla_key', JSON.stringify(out)); return out;
+}
+async function teslaForm(body) {
+  const r = await fetch(TESLA_TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error(j.error_description || j.error || ('Tesla-login fejlede (' + r.status + ')'));
+  return j;
+}
+async function teslaStore(env, t) {
+  const tok = { access: t.access_token, refresh: t.refresh_token, exp: Date.now() + ((t.expires_in || 28800) - 300) * 1000 };
+  TESLA_MEM.tok = tok; await env.DASH_KV.put('tesla_tok', JSON.stringify(tok)); return tok;
+}
+async function teslaAccess(env) {
+  const app = await env.DASH_KV.get('tesla_app', 'json'); if (!app) throw new Error('Tesla er ikke sat op');
+  let tok = TESLA_MEM.tok || await env.DASH_KV.get('tesla_tok', 'json'); if (!tok) throw new Error('Ikke logget ind hos Tesla');
+  if (Date.now() > tok.exp) tok = await teslaStore(env, await teslaForm({ grant_type: 'refresh_token', client_id: app.id, refresh_token: tok.refresh }));
+  TESLA_MEM.tok = tok; return tok.access;
+}
+async function teslaApi(env, path, opt = {}) {
+  const r = await fetch(TESLA_API + path, { ...opt, headers: { Authorization: 'Bearer ' + await teslaAccess(env), 'Content-Type': 'application/json' } });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 408) return { asleep: true };
+  if (!r.ok) throw new Error((j && (j.error_description || j.error)) || ('Tesla svarede ' + r.status));
+  return j;
+}
+async function teslaRegister(env, req, app) {
+  await teslaKey(env);
+  const t = await teslaForm({ grant_type: 'client_credentials', client_id: app.id, client_secret: app.secret, audience: TESLA_API, scope: TESLA_SCOPES.replace('offline_access ', '').replace('user_data ', '') });
+  const r = await fetch(TESLA_API + '/api/1/partner_accounts', { method: 'POST', headers: { Authorization: 'Bearer ' + t.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify({ domain: teslaHost(req) }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j && (j.error_description || j.error)) || ('Registrering fejlede (' + r.status + ')'));
+  await env.DASH_KV.put('tesla_app', JSON.stringify({ ...app, registered: teslaHost(req) }));
+}
+// Opladningen: kWh pr. time i den igangværende opladning (så prisen kan regnes ud med timeprisen) + de seneste afsluttede
+async function teslaTrack(env, v) {
+  const cs = v.charge_state || {}; const now = Date.now(); const hour = Math.floor(now / 3600000) * 3600000;
+  const log = (await env.DASH_KV.get('tesla_sess', 'json')) || { cur: null, done: [] };
+  const added = +cs.charge_energy_added || 0; const charging = cs.charging_state === 'Charging';
+  let cur = log.cur;
+  if (cur && (added < cur.last - 0.05)) { log.done.unshift({ ...cur, end: cur.end || now }); cur = null; } // ny opladning
+  if (charging || (cur && added > cur.last + 0.05)) {
+    if (!cur) cur = { start: now, last: 0, kwh: 0, hours: {} };
+    const d = Math.max(0, added - cur.last); cur.hours[hour] = +((cur.hours[hour] || 0) + d).toFixed(3); cur.last = added; cur.kwh = added; cur.end = charging ? 0 : now;
+  } else if (cur && !charging && !cur.end) cur.end = now;
+  log.cur = cur; log.done = log.done.slice(0, 30);
+  await env.DASH_KV.put('tesla_sess', JSON.stringify(log)); return log;
+}
+async function teslaData(env, force) {
+  const last = TESLA_MEM.data || await env.DASH_KV.get('tesla_last', 'json');
+  const charging = last && last.car && last.car.charge && last.car.charge.state === 'Charging';
+  const ttl = charging ? 5 * 60000 : 30 * 60000;
+  if (last && !force && Date.now() - last.at < ttl) return last;
+  if (last && force && Date.now() - last.at < 60000) return last; // også "Opdatér" højst én gang i minuttet
+  const list = await teslaApi(env, '/api/1/vehicles');
+  const car = (list.response || [])[0];
+  if (!car) { const out = { at: Date.now(), car: null }; TESLA_MEM.data = out; await env.DASH_KV.put('tesla_last', JSON.stringify(out)); return out; }
+  const base = { id: car.id, vin: car.vin, name: car.display_name || 'Bilen', online: car.state === 'online', state: car.state };
+  let prev = (last && last.car && last.car.vin === car.vin) ? last.car : null;
+  let carOut = { ...(prev || {}), ...base };
+  if (car.state === 'online') {
+    const vd = await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(car.vin) + '/vehicle_data?endpoints=' + encodeURIComponent('charge_state;vehicle_state'));
+    if (!vd.asleep) {
+      const v = vd.response || {}; const cs = v.charge_state || {};
+      carOut.charge = { level: cs.battery_level, range: cs.est_battery_range ? Math.round(cs.est_battery_range * 1.609) : null, state: cs.charging_state, kw: cs.charger_power, added: cs.charge_energy_added, toFull: cs.minutes_to_full_charge, limit: cs.charge_limit_soc, amps: cs.charge_current_request, ampsMax: cs.charge_current_request_max, port: cs.charge_port_door_open, cable: cs.conn_charge_cable, sched: cs.scheduled_charging_start_time ? cs.scheduled_charging_start_time * 1000 : null, at: Date.now() };
+      carOut.sess = await teslaTrack(env, v);
+    }
+  }
+  const out = { at: Date.now(), car: carOut };
+  TESLA_MEM.data = out; await env.DASH_KV.put('tesla_last', JSON.stringify(out)); return out;
+}
+async function tesla(req, env, path, ctx) {
+  if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
+  if (path === '/.well-known/appspecific/com.tesla.3p.public-key.pem') return new Response((await teslaKey(env)).pem, { headers: { 'Content-Type': 'application/x-pem-file', 'Cache-Control': 'max-age=3600' } });
+  if (path === '/tesla/callback') {
+    const p = new URL(req.url).searchParams; const state = p.get('state') || '';
+    const saved = await env.DASH_KV.get('tesla_state_' + state);
+    if (!saved) return new Response('Login udløbet – start forfra fra easyHome.', { status: 400 });
+    await env.DASH_KV.delete('tesla_state_' + state);
+    const back = JSON.parse(saved).returnTo;
+    try {
+      const app = await env.DASH_KV.get('tesla_app', 'json');
+      await teslaStore(env, await teslaForm({ grant_type: 'authorization_code', client_id: app.id, client_secret: app.secret, code: p.get('code') || '', audience: TESLA_API, redirect_uri: new URL(req.url).origin + '/tesla/callback' }));
+      TESLA_MEM.err = ''; TESLA_MEM.data = null; await env.DASH_KV.delete('tesla_last');
+      return Response.redirect(back + '?tesla=ok', 302);
+    } catch (e) { return Response.redirect(back + '?tesla=fejl', 302); }
+  }
+  if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401);
+  const app = await env.DASH_KV.get('tesla_app', 'json');
+  if (path === '/tesla/status') {
+    const tok = await env.DASH_KV.get('tesla_tok');
+    return json(env, { app: !!app, registered: !!(app && app.registered === teslaHost(req)), connected: !!tok, domain: teslaHost(req), origin: new URL(req.url).origin, err: TESLA_MEM.err || undefined });
+  }
+  if (path === '/tesla/app' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({})); const id = String(b.id || '').trim(); const secret = String(b.secret || '').trim();
+    if (!id || !secret) return json(env, { error: 'Skriv både Client ID og Client Secret' }, 400);
+    const a = { id, secret }; await env.DASH_KV.put('tesla_app', JSON.stringify(a));
+    try { await teslaRegister(env, req, a); return json(env, { ok: true }); } catch (e) { return json(env, { error: e.message }, 502); }
+  }
+  if (path === '/tesla/register' && req.method === 'POST') {
+    if (!app) return json(env, { error: 'Tesla er ikke sat op' }, 400);
+    try { await teslaRegister(env, req, app); return json(env, { ok: true }); } catch (e) { return json(env, { error: e.message }, 502); }
+  }
+  if (path === '/tesla/login-url' && req.method === 'POST') {
+    if (!app) return json(env, { error: 'Tesla er ikke sat op' }, 400);
+    const b = await req.json().catch(() => ({}));
+    let returnTo = String(b.returnTo || env.APP_ORIGIN || ''); if (env.APP_ORIGIN && !returnTo.startsWith(env.APP_ORIGIN)) returnTo = env.APP_ORIGIN; returnTo = returnTo.split('?')[0];
+    const state = crypto.randomUUID(); await env.DASH_KV.put('tesla_state_' + state, JSON.stringify({ returnTo }), { expirationTtl: 600 });
+    const q = new URLSearchParams({ response_type: 'code', client_id: app.id, redirect_uri: new URL(req.url).origin + '/tesla/callback', scope: TESLA_SCOPES, state, locale: 'da-DK', prompt_missing_scopes: 'true' });
+    return json(env, { url: TESLA_AUTH + '?' + q });
+  }
+  if (path === '/tesla/logout' && req.method === 'POST') {
+    TESLA_MEM = { tok: null, data: null, at: 0, err: '' };
+    await Promise.all(['tesla_tok', 'tesla_last', 'tesla_sess'].map((k) => env.DASH_KV.delete(k)));
+    if (new URL(req.url).searchParams.get('all')) await env.DASH_KV.delete('tesla_app');
+    return json(env, { ok: true });
+  }
+  if (path === '/tesla/data') {
+    try { const d = await teslaData(env, !!new URL(req.url).searchParams.get('force')); TESLA_MEM.err = ''; return json(env, d); }
+    catch (e) { TESLA_MEM.err = e.message; const last = TESLA_MEM.data || await env.DASH_KV.get('tesla_last', 'json'); return json(env, { ...(last || {}), error: e.message }); }
+  }
+  // Start/stop opladning og ladegrænse. Nyere biler kræver underskrevne kommandoer – så kommer der en fejl, som vises i appen.
+  if (path === '/tesla/cmd' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({})); const d = TESLA_MEM.data || await env.DASH_KV.get('tesla_last', 'json');
+    const vin = d && d.car && d.car.vin; if (!vin) return json(env, { error: 'Ingen bil fundet' }, 400);
+    const cmd = { start: ['charge_start', {}], stop: ['charge_stop', {}], limit: ['set_charge_limit', { percent: Math.max(50, Math.min(100, +b.percent || 80)) }] }[b.cmd];
+    if (!cmd) return json(env, { error: 'Ukendt kommando' }, 400);
+    try {
+      const r = await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(vin) + '/command/' + cmd[0], { method: 'POST', body: JSON.stringify(cmd[1]) });
+      if (r.asleep) return json(env, { error: 'Bilen sover – åbn Tesla-appen for at vække den' }, 409);
+      const res = r.response || {}; if (res.result === false) return json(env, { error: res.reason || 'Bilen afviste kommandoen' }, 409);
+      TESLA_MEM.data = null; await env.DASH_KV.delete('tesla_last'); return json(env, { ok: true });
+    } catch (e) { return json(env, { error: /command protocol|signed/i.test(e.message) ? 'signed' : e.message }, 502); }
+  }
+  return json(env, { error: 'Ukendt' }, 404);
+}
+
 export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(env) });
     const path = new URL(req.url).pathname;
     try {
+      if (path.startsWith('/tesla/') || path === '/.well-known/appspecific/com.tesla.3p.public-key.pem') return await tesla(req, env, path, ctx);
       if (path.startsWith('/sonos/')) return await sonos(req, env, path);
       if (path.startsWith('/auth/')) return await auth(req, env, path);
       { const cq = /^\/cq\/([0-9a-f]{16})\/v2\.\d+\/+(context|version|itemWindow|timePlayed)$/.exec(path); if (cq) return await cloudQueue(req, env, cq[1], cq[2]); }

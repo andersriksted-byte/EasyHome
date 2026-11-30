@@ -3721,3 +3721,22 @@ nav button.logo .lbl{}
 .td-ar{grid-template-columns:40px 28px minmax(0,1fr) auto}
 .td-ar .td-at{border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .td-ar.ed{background:var(--bg);border-radius:12px}
+
+/* Bilen (Tesla) */
+.te-bar{position:relative;height:12px;border-radius:99px;background:var(--track);overflow:visible}
+.te-bar>i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,#16A34A,#22C55E)}
+.te-bar>b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--text);opacity:.55;border-radius:2px}
+.te-pct{display:flex;align-items:baseline;gap:2px;line-height:1}.te-pct b{font-size:44px;font-weight:900;letter-spacing:-.03em}.te-pct small{font-size:18px;font-weight:800;color:var(--muted)}
+.te-w{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0}
+.te-w.tiny .te-pct b{font-size:30px}.te-w.tiny{gap:5px}
+.te-st{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.te-w.on .te-st{color:#16A34A}
+.te-sub{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.te-page{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}
+.te-main{display:flex;flex-direction:column;gap:14px}
+.te-big{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.te-big .te-pct b{font-size:72px}
+.te-r{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;font-weight:800;color:var(--muted)}.te-r b{font-size:22px;color:var(--text)}
+.te-main.on .te-r span{color:#16A34A}
+.te-ctl{display:flex;flex-direction:column;gap:12px}.te-go{min-height:52px;font-size:17px}
+.te-lim small{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.te-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.te-kpi span{display:flex;flex-direction:column;background:var(--bg);border-radius:12px;padding:10px}.te-kpi b{font-size:20px;font-weight:900}.te-kpi small{font-size:12px;color:var(--muted);font-weight:700}
+.te-hist{display:flex;flex-direction:column;margin-top:8px}.te-hr{display:grid;grid-template-columns:1fr auto auto;gap:14px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}.te-hr b{text-align:right}

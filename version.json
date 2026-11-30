@@ -1,5 +1,5 @@
 {
-  "version": "1.156.1",
+  "version": "1.157.0",
   "files": [
     "index.html",
     "app.js",
@@ -35,9 +35,21 @@
     "aula.js",
     "fbauth.js",
     "dbu.js",
-    "house.js"
+    "house.js",
+    "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.157.0",
+      "date": "30. november 2026",
+      "title": "Bilen (Tesla)",
+      "items": [
+        "Ny side Bilen: batteri, rækkevidde og opladning fra jeres Tesla",
+        "Se hvor meget der er ladet, og hvad det koster efter timeprisen (eller en fast pris)",
+        "Start og stop opladning og vælg ladegrænse",
+        "Forbindes under Indstillinger → Forbindelse"
+      ]
+    },
     {
       "version": "1.156.1",
       "date": "30. november 2026",

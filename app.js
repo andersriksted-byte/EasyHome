@@ -24,6 +24,7 @@ import * as HS from './holdsport.js';
 import * as TS from './trainsoft.js';
 import * as AU from './aula.js';
 import * as DB from './dbu.js';
+import * as TE from './tesla.js';
 import * as HS2 from './house.js';
 import * as FA from './fbauth.js';
 import { onAuthLost } from './util.js';
@@ -75,6 +76,8 @@ const ICON = {
   holdsport: 'M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z',
   skole: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6',
   aula: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6',
+  bilen: 'M5 17h14M6 17v2M18 17v2M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5.5v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01M12 2.5l-1.5 2.5h3L12 7.5',
+  bil: 'M5 17h14M6 17v2M18 17v2M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5.5v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01M12 2.5l-1.5 2.5h3L12 7.5',
   kampklar: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4L12 7.5zM12 3v4.5M15.8 10.3l4.3-1.4M14.3 14.7l2.7 3.7M9.7 14.7 7 18.4M8.2 10.3 3.9 8.9',
   trafik: 'M5 17h14M6 17v2M18 17v2M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01',
   people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.1a4 4 0 0 1 0 7.8M22 21v-1a6 6 0 0 0-4-5.6', palette: 'M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0 0 22 9.7C22 5.4 17.5 2 12 2zM6.5 12.5h.01M9.5 7.5h.01M14.5 7.5h.01M17.5 11.5h.01', link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
@@ -122,7 +125,7 @@ const GRIP = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"
 
 const PAGES = [
   { id: 'forside', label: 'Forside' }, { id: 'kalender', label: 'Kalender' }, { id: 'todo', label: 'To do' }, { id: 'madro', label: 'Madro' }, { id: 'vejr', label: 'Vejret' },
-  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'stroem', label: 'Strøm' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'holdsport', label: 'Holdsport' }, { id: 'traening', label: 'Claus Sloth' }, { id: 'aula', label: 'Aula' }, { id: 'kampklar', label: 'KampKlar' }, { id: 'tv', label: 'DR TV' }
+  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'stroem', label: 'Strøm' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'holdsport', label: 'Holdsport' }, { id: 'traening', label: 'Claus Sloth' }, { id: 'aula', label: 'Aula' }, { id: 'kampklar', label: 'KampKlar' }, { id: 'bilen', label: 'Bilen' }, { id: 'tv', label: 'DR TV' }
 ];
 // Tjenester ("app store"): hver tjeneste kan slås til og fra under Indstillinger → Tjenester.
 // Slås en tjeneste fra, skjules kun dens side i menuen. Kort og indstillinger er der stadig.
@@ -141,6 +144,7 @@ const SERVICES = [
   { id: 'holdsport', name: 'Holdsport', icon: 'holdsport', desc: 'Træning og kampe fra Holdsport – meld til og fra.', pages: ['holdsport'], widgets: ['holdsport'] },
   { id: 'aula', name: 'Aula', icon: 'aula', desc: 'Skolens kalender, beskeder og opslag.', pages: ['aula'], widgets: ['auskema', 'aulektier'] },
   { id: 'kampklar', name: 'KampKlar (DBU)', icon: 'kampklar', desc: 'Fodbold fra DBU: holdets kampe og træning – tilmeld og frameld.', pages: ['kampklar'], widgets: [] },
+  { id: 'tesla', name: 'Bilen (Tesla)', icon: 'bil', desc: 'Batteri og opladning fra jeres Tesla – start og stop.', pages: ['bilen'], widgets: ['bilen'] },
   { id: 'trafik', name: 'Trafik', icon: 'trafik', desc: 'Uheld, kø og vejarbejde nær jer fra Vejdirektoratet.', pages: ['trafik'], widgets: ['trafik'], tabs: ['trafik'] },
   { id: 'todo', name: 'To do', icon: 'todo', desc: 'Gøremål og faste pligter på skift.', pages: ['todo'], widgets: ['todo'], tabs: ['todo'] },
   { id: 'nedtaelling', name: 'Nedtællinger', icon: 'cd', desc: 'Dage til juleaften, ferie og fødselsdage.', pages: [], widgets: ['nedtaelling'], tabs: [] }
@@ -154,7 +158,7 @@ const widgetOn = (id) => SERVICES.every((x) => !x.widgets.includes(id) || svcOn(
 const tabOn = (id) => { const own = SERVICES.filter((x) => (x.tabs || []).includes(id) || x.id === id || (x.pages || []).includes(id)); return !own.length || own.some((x) => svcOn(x.id)); };
 // Bruges tjenesten? Kun når den er slået til – så hentes dens data.
 const svcUsed = (id) => svcOn(id);
-const WIDGETS = { todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik', holdsport: 'Holdsport', traening: 'Mine hold', beskeder: 'Beskeder', auskema: 'Skoleskema (Aula)', aulektier: 'Ugens lektier (Aula)' };
+const WIDGETS = { todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik', holdsport: 'Holdsport', traening: 'Mine hold', beskeder: 'Beskeder', auskema: 'Skoleskema (Aula)', aulektier: 'Ugens lektier (Aula)', bilen: 'Bilen (Tesla)' };
 // Forsiden er et gitter af ens kvadrater. Et kort fylder w kvadrater i bredden og h i højden.
 const SHAPES = [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [1, 3], [1, 4], [2, 2]];
 // Telefon: egne størrelser (x.pw × x.ph), højst 2 i bredden – ændrer ikke vægskærmens forside
@@ -1942,7 +1946,7 @@ function wNed(size, h = 1, wd = 1) {
     <div class="cdw"><div class="cdn">${c.days < 0 ? '✓' : c.days}</div><div class="cdl">${label}</div><div class="cdd">${cap(DAYS_LONG[d.getDay()])} ${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}</div></div></div></div>`;
 }
 
-const WRENDER = { auskema: wAuSkema, aulektier: wAuLektier, beskeder: wBeskeder, traening: wTraening, holdsport: wHoldsport, trafik: wTrafik, todo: wTodo, vasketid: wVasketid, elpris: wElpris, elforbrug: wElforbrug, stilling: wStilling, fodbold: wFodbold, naeste: wNaeste, dagensret: wDagensRet, nyhed1: wNyhed1, timer: wTimer, screens: wScreens, madplan: wMadplan, indkob: wIndkob, inspiration: wInspiration, uge: wUge, vejr: wVejr, steder: wSteder, nyheder: wNyheder, sonos: wSonos, tv: wTv, nedtaelling: wNed };
+const WRENDER = { bilen: wBilen, auskema: wAuSkema, aulektier: wAuLektier, beskeder: wBeskeder, traening: wTraening, holdsport: wHoldsport, trafik: wTrafik, todo: wTodo, vasketid: wVasketid, elpris: wElpris, elforbrug: wElforbrug, stilling: wStilling, fodbold: wFodbold, naeste: wNaeste, dagensret: wDagensRet, nyhed1: wNyhed1, timer: wTimer, screens: wScreens, madplan: wMadplan, indkob: wIndkob, inspiration: wInspiration, uge: wUge, vejr: wVejr, steder: wSteder, nyheder: wNyheder, sonos: wSonos, tv: wTv, nedtaelling: wNed };
 
 function pageForside() {
   const inLayout = (id) => curLayout().some((x) => x.id === id);
@@ -3241,7 +3245,7 @@ function pageIndstillinger() {
   const needsConn = ['nyheder', 'kalender', 'musik'].includes(tab) && !hasProxy();
   const T = {
     tjenester: () => { const col = (id) => (SET_TABS.find((t) => t.id === id || (id === 'madro' && t.id === 'todo')) || {}).c || '#64748B';
-      const SC = { madro: '#F59E0B', kalender: '#EF4444', vejr: '#0EA5E9', nyheder: '#F97316', musik: '#EC4899', tv: '#3B82F6', somfy: '#14B8A6', el: '#EAB308', fodbold: '#16A34A', trafik: '#F43F5E', holdsport: '#0EA5E9', traening: '#EF4444', aula: '#6366F1', kampklar: '#16A34A', todo: '#22A35A', stroem: '#EAB308', sport: '#16A34A', forside: '#6E56CF', indstillinger: '#64748B' };
+      const SC = { madro: '#F59E0B', kalender: '#EF4444', vejr: '#0EA5E9', nyheder: '#F97316', musik: '#EC4899', tv: '#3B82F6', somfy: '#14B8A6', el: '#EAB308', fodbold: '#16A34A', trafik: '#F43F5E', holdsport: '#0EA5E9', traening: '#EF4444', aula: '#6366F1', kampklar: '#16A34A', tesla: '#E11D48', bilen: '#E11D48', todo: '#22A35A', stroem: '#EAB308', sport: '#16A34A', forside: '#6E56CF', indstillinger: '#64748B' };
       const svcs = SERVICES.filter((x) => x.pages.length); const nav = navAll(); const rows = Math.ceil(nav.length / (innerWidth > 900 ? 4 : 2));
       return `<section class="card wide"><div class="sechead2"><b>Tjenester</b></div><div class="svc2">${svcs.map((x) => { const on = svcOn(x.id); return `<button class="svc2-r${on ? ' on' : ''}" data-act="svcToggle" data-id="${x.id}" role="switch" aria-checked="${on}" style="--tc:${SC[x.id] || col(x.id)}"><i class="tab-ic">${svg(x.icon, 20)}</i><b>${esc(x.name.replace(/ \(.*\)$/, ''))}</b><span class="tgl" aria-hidden="true"><i></i></span></button>`; }).join('')}</div></section>
     <section class="card wide"><div class="sechead2"><b>Sidemenuen · ${esc(meMember() ? meMember().name : 'Familien')}</b></div><div class="navord2" style="grid-template-rows:repeat(${rows},auto)">${nav.map((p, i, all) => { const off = p.id !== 'forside' && navHidden().includes(p.id); return `<div class="navord-r${off ? ' off' : ''}" style="--tc:${SC[p.id] || '#64748B'}">${p.id === 'forside' ? '<span class="navord-n">✓</span>' : `<button class="navord-eye" data-act="navHide" data-id="${p.id}" role="switch" aria-checked="${!off}" aria-label="${off ? 'Vis' : 'Skjul'} ${esc(p.label)} i menuen">${off ? '' : '✓'}</button>`}<i class="tab-ic sm">${svg(p.id, 16)}</i><b>${esc(p.label)}</b><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} op">${svg('up', 16)}</button><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="1" ${i === all.length - 1 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} ned">${svg('down', 16)}</button></div>`; }).join('')}</div></section>`; },
@@ -3321,7 +3325,7 @@ function pageIndstillinger() {
         ${!fbm || adm ? '<button class="fam-act danger" data-act="logoutAll"><i>⛔</i><b>Log alle skærme ud</b></button>' : ''}
       </div>
     </section>`; },
-    forbindelse: () => (svcOn('aula') ? aulaSettings() : '') + (svcOn('holdsport') ? holdsportSettings() : '') + (svcOn('kampklar') ? dbuSettings() : '') + (svcOn('traening') ? trainsoftSettings() : '') + `
+    forbindelse: () => (svcOn('aula') ? aulaSettings() : '') + (svcOn('holdsport') ? holdsportSettings() : '') + (svcOn('kampklar') ? dbuSettings() : '') + (svcOn('tesla') ? teslaSettings() : '') + (svcOn('traening') ? trainsoftSettings() : '') + `
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
       <label class="f">Nøgle (DASH_KEY)<input type="password" data-set="proxy.key" value="${esc(s.proxy.key)}" autocomplete="off"></label></div>
@@ -3340,7 +3344,7 @@ function pageIndstillinger() {
   <div class="form" role="tabpanel">${T[tab]()}</div></div></div>`;
 }
 
-const PAGE_RENDER = { kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
+const PAGE_RENDER = { bilen: pageBilen, kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
 
 // Madro vises som hele appen i en ramme, der bliver liggende (så den ikke genindlæses ved hver opdatering)
 let madroSub = '';
@@ -3537,6 +3541,81 @@ function mergeHS() {
   D.cal = { ...D.cal, events: other.concat(hs).sort((a, b) => a.start - b.start) };
 }
 /* ---------- KampKlar (DBU) ---------- */
+/* ---------- Bilen (Tesla) ---------- */
+const TEC = '#E11D48';
+function loadTesla(force = false) {
+  if (!svcUsed('tesla') || !hasProxy()) return;
+  if (TE.state.status === null) { TE.state.status = false; TE.status().then(() => { if (TE.state.status && TE.state.status.connected) loadTesla(true); else if (['bilen', 'indstillinger'].includes(ui.page)) softRender(); }).catch(() => { TE.state.status = null; }); return; }
+  if (!TE.state.status || !TE.state.status.connected) return;
+  TE.load(force).then((ch) => { if (ch && (['bilen', 'forside'].includes(ui.page))) softRender(); });
+}
+// Pris pr. kWh: timeprisen fra Strøm (inkl. afgifter) – eller en fast pris valgt under Indstillinger
+const teslaPrice = (hourTs) => { const f = parseFloat(String((settings.tesla || {}).price || '').replace(',', '.')); if (f > 0) return f; const p = EL.priceAt(new Date(+hourTs)); return p === null || p === undefined ? null : p; };
+function teslaCost(sess) { if (!sess || !sess.hours) return null; let c = 0; for (const [h, kwh] of Object.entries(sess.hours)) { const p = teslaPrice(h); if (p === null) return null; c += p * kwh; } return c; }
+const kr = (n) => (n === null || n === undefined ? '–' : n.toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kr');
+const kwhTxt = (n) => (+n || 0).toLocaleString('da-DK', { maximumFractionDigits: 1 }) + ' kWh';
+function teslaLine(car) {
+  const c = car.charge || {}; if (!car.online && !c.at) return car.state === 'asleep' ? 'Sover' : 'Ikke forbundet';
+  if (c.state === 'Charging') { const done = c.toFull ? new Date(Date.now() + c.toFull * 60000) : null; return `Lader ${(+c.kw || 0).toLocaleString('da-DK')} kW${done ? ' · færdig ca. ' + hhmm(done) : ''}`; }
+  if (c.state === 'Complete') return `Færdig · ${c.limit} %`;
+  if (c.state === 'Stopped') return 'Tilsluttet – lader ikke';
+  if (c.state === 'NoPower') return 'Tilsluttet – ingen strøm fra boksen';
+  if (c.state === 'Starting') return 'Starter opladning …';
+  return car.online ? 'Ikke tilsluttet' : 'Sover · ' + (c.state === 'Disconnected' ? 'ikke tilsluttet' : 'sidst set ' + hhmm(new Date(c.at)));
+}
+const teslaBar = (c) => `<div class="te-bar"><i style="width:${Math.max(0, Math.min(100, c.level || 0))}%"></i>${c.limit ? `<b style="left:${c.limit}%" title="Ladegrænse ${c.limit} %"></b>` : ''}</div>`;
+function wBilen(size, h = 1, wd = 1) {
+  const st = TE.state.status; const car = TE.state.car;
+  if (!st || !st.connected) return cardHead('Bilen') + `<button class="empty mdmsg" data-act="setTabGo" data-tab="forbindelse">Forbind Tesla under Indstillinger ›</button>`;
+  if (!car) return cardHead('Bilen') + `<div class="empty">${TE.state.err ? esc(TE.state.err) : 'Henter …'}</div>`;
+  const c = car.charge || {}; const sess = TE.session(); const cost = teslaCost(sess); const charging = c.state === 'Charging';
+  const tiny = shapeKind(wd, h) === 'tiny';
+  return cardHead(car.name || 'Bilen', TE.state.dataAt ? `<span class="small muted">${hhmm(new Date(TE.state.dataAt))}</span>` : '') + `<button class="te-w${tiny ? ' tiny' : ''}${charging ? ' on' : ''}" data-act="nav" data-page="bilen">
+    <span class="te-pct"><b>${c.level ?? '–'}</b><small>%</small></span>${teslaBar(c)}
+    <span class="te-st">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</span>
+    ${!tiny && sess && sess.kwh ? `<span class="te-sub">${esc(kwhTxt(sess.kwh))} · ${esc(kr(cost))}${c.range ? ' · ' + c.range + ' km' : ''}</span>` : !tiny && c.range ? `<span class="te-sub">${c.range} km rækkevidde</span>` : ''}</button>`;
+}
+function pageBilen() {
+  const top = `<div class="ptitle"><h1>Bilen</h1></div>`;
+  const st = TE.state.status;
+  if (!hasProxy()) return top + '<div class="empty">Opsæt forbindelsen til jeres server først.</div>';
+  if (!st || !st.connected) return top + `<section class="card"><div class="empty">Tesla er ikke forbundet. <button class="btn primary" data-act="setTabGo" data-tab="forbindelse">Forbind under Indstillinger</button></div></section>`;
+  const car = TE.state.car; if (!car) return top + `<section class="card"><div class="empty">${TE.state.err ? esc(TE.state.err) : 'Henter bilen …'}</div></section>`;
+  const c = car.charge || {}; const sess = TE.session(); const cost = teslaCost(sess); const charging = c.state === 'Charging'; const plugged = c.state && c.state !== 'Disconnected';
+  const fixed = parseFloat(String((settings.tesla || {}).price || '').replace(',', '.')) > 0;
+  const lim = [60, 70, 80, 90, 100].map((v) => `<button class="pill" data-act="teLimit" data-v="${v}" aria-pressed="${c.limit === v}"${TE.state.cmdBusy ? ' disabled' : ''}>${v} %</button>`).join('');
+  const startStop = charging ? `<button class="btn line te-go" data-act="teCmd" data-v="stop"${TE.state.cmdBusy ? ' disabled' : ''}>■ Stop opladning</button>` : `<button class="btn primary te-go" data-act="teCmd" data-v="start"${TE.state.cmdBusy || !plugged ? ' disabled' : ''}>⚡ Start opladning</button>`;
+  const main = `<section class="card te-main${charging ? ' on' : ''}"><div class="sechead2"><b>${esc(car.name || 'Bilen')}</b><span class="small muted">${TE.state.dataAt ? 'Opdateret ' + hhmm(new Date(TE.state.dataAt)) : ''} <button class="linkbtn" data-act="teRefresh">↻</button></span></div>
+    <div class="te-big"><span class="te-pct"><b>${c.level ?? '–'}</b><small>%</small></span><span class="te-r">${c.range ? `<b>${c.range} km</b>` : ''}<span>${esc(teslaLine(car))}</span></span></div>${teslaBar(c)}
+    <div class="te-ctl">${startStop}<div class="te-lim"><small>Ladegrænse</small><div class="choices">${lim}</div></div></div>
+    ${ui.teErr ? `<div class="small err">${esc(ui.teErr === 'signed' ? 'Bilen kræver underskrevne kommandoer – start/stop kommer i næste opdatering.' : ui.teErr)}</div>` : ''}
+    ${TE.state.err ? `<div class="small err">${esc(TE.state.err)}</div>` : ''}</section>`;
+  const now = sess && sess.kwh ? `<section class="card te-sess"><b>${charging ? 'Denne opladning' : 'Seneste opladning'}</b>
+    <div class="te-kpi"><span><b>${esc(kwhTxt(sess.kwh))}</b><small>ladet</small></span><span><b>${esc(kr(cost))}</b><small>${fixed ? 'fast pris' : 'efter timepris'}</small></span><span><b>${cost !== null && sess.kwh ? esc(kr(cost / sess.kwh)) : '–'}</b><small>pr. kWh</small></span></div>
+    <div class="small muted">Startet ${esc(tdDate(new Date(sess.start)))} kl. ${hhmm(new Date(sess.start))}${sess.end ? ' · slut ' + hhmm(new Date(sess.end)) : ''}</div></section>` : '';
+  const hist = TE.sessions(); const histHtml = hist.length ? `<section class="card"><b>Tidligere opladninger</b><div class="te-hist">${hist.map((x) => { const cc = teslaCost(x); return `<div class="te-hr"><span>${esc(tdDate(new Date(x.start)))} kl. ${hhmm(new Date(x.start))}</span><b>${esc(kwhTxt(x.kwh))}</b><b>${esc(kr(cc))}</b></div>`; }).join('')}</div></section>` : '';
+  return top + `<div class="te-page">${main}${now}${histHtml}</div>`;
+}
+function teslaSettings() {
+  const st = TE.state.status; if (st === null && hasProxy()) loadTesla();
+  const base = (settings.proxy.url || '').replace(/\/+$/, ''); const msg = ui.teMsg ? `<div class="small ${ui.teMsg.err ? 'err' : 'muted'}">${esc(ui.teMsg.text)}</div>` : '';
+  const guide = `<details class="howto"><summary>Sådan opretter du Tesla-appen</summary><ol class="note">
+    <li>Log ind på <b>developer.tesla.com</b> med jeres Tesla-konto, og vælg <b>Create New Application</b>.</li>
+    <li>Navn og beskrivelse: fx <i>easyHome</i> – til egen brug. Vælg adgang til <b>Vehicle Information</b> og <b>Vehicle Charging Management</b>.</li>
+    <li><b>Allowed Origin(s)</b>: <code style="user-select:all">${esc(base)}</code></li>
+    <li><b>Allowed Redirect URI(s)</b>: <code style="user-select:all">${esc(base + '/tesla/callback')}</code></li>
+    <li>Kopiér <b>Client ID</b> og <b>Client Secret</b> herind, og tryk Gem.</li></ol></details>`;
+  if (!st || !st.app) return `<section class="card"><b>Bilen (Tesla)</b>
+    <div class="form"><label class="f">Client ID<input type="text" id="teId" autocomplete="off"></label><label class="f">Client Secret<input type="password" id="teSecret" autocomplete="new-password"></label></div>
+    <div class="row"><button class="btn primary" data-act="teSave">Gem</button></div>${msg}${guide}</section>`;
+  if (!st.registered) return `<section class="card"><b>Bilen (Tesla)</b><div class="small err">Ikke registreret hos Tesla endnu.</div>
+    <div class="row"><button class="btn primary" data-act="teRegister">Registrér igen</button><button class="btn line" data-act="teReset">Ny Client ID</button></div>${msg}${guide}</section>`;
+  if (!st.connected) return `<section class="card"><b>Bilen (Tesla)</b>
+    <div class="row"><button class="btn primary" data-act="teLogin">Log ind med Tesla</button><button class="btn line" data-act="teReset">Ny Client ID</button></div>${msg}</section>`;
+  const t = settings.tesla || {};
+  return `<section class="card"><div class="sechead2"><b>Bilen (Tesla) ✓</b><button class="btn line" data-act="teLogout">Afbryd</button></div>
+    <div class="form"><label class="f">Pris pr. kWh<input type="text" inputmode="decimal" data-set="tesla.price" value="${esc(t.price || '')}" placeholder="Timepris fra Strøm"></label></div>${msg}</section>`;
+}
 function loadDbu(force = false) {
   if (!svcUsed('kampklar') || !hasProxy()) return;
   DB.load(force).then((ch) => { if (!ch) return; mergeDbu(); bellRefresh(); if (['kampklar', 'forside', 'kalender', 'indstillinger'].includes(ui.page)) softRender(); });
@@ -4010,7 +4089,7 @@ function loadEl(force = false) {
   EL.loadPrices(force).then(show).catch((e) => { EL.state.error = e.message; show(); clearTimeout(loadEl.retry); loadEl.retry = setTimeout(() => loadEl(), 75000); });
   EL.loadEloverblik(force).then(() => { show(); if (ui.page === 'stroem') return EL.loadHistory(force).then(show); });
 }
-function loadAll() { loadTS(); loadHS(); loadAula(); loadDbu(); loadEl(); loadFootball(); loadWeather(); loadNews(); loadCal(); loadSonos(true); if (svcUsed('madro')) MD.start(); if (svcUsed('somfy')) SF.refresh(); }
+function loadAll() { loadTesla(); loadTS(); loadHS(); loadAula(); loadDbu(); loadEl(); loadFootball(); loadWeather(); loadNews(); loadCal(); loadSonos(true); if (svcUsed('madro')) MD.start(); if (svcUsed('somfy')) SF.refresh(); }
 
 /* ---------- Handlinger ---------- */
 const act = {
@@ -4214,6 +4293,7 @@ const act = {
   addPlace: () => { ui.setTab = 'vejr'; ui.page = 'indstillinger'; history.replaceState(null, '', '#indstillinger'); renderNav(); renderMain(false); setTimeout(() => { const q = $('#geoQ'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus(); } }, 50); },
   openSet: (b) => { ui.setTab = b.dataset.tab; act.nav({ dataset: { page: 'indstillinger' } }); },
   setTab: (b) => { ui.setTab = b.dataset.tab; ui.geo = null; renderMain(false); },
+  setTabGo: (b) => { ui.setTab = b.dataset.tab; act.nav({ dataset: { page: 'indstillinger' } }); },
   wStep: (b) => {
     const n = settings.places.length; const dir = +b.dataset.dir;
     if (b.dataset.scope === 'n1') { const m = Math.max(1, mixedNews().length); ui.n1Idx = (((ui.n1Idx + dir) % m) + m) % m; ui.n1At = Date.now(); renderMain(); return; }
@@ -4396,6 +4476,15 @@ const act = {
   tdWho: (b) => { const { kind, id, m } = b.dataset; const cur = kind === 'item' ? (TD.items().find((i) => i.id === id) || {}).who : ((settings.house || {})[id] || {}).who;
     const l = TD.whoList(cur); const nx = l.includes(m) ? l.filter((x) => x !== m) : [...l, m];
     if (kind === 'item') TD.setItem(id, 'who', nx); else HS2.set(id, { who: nx }); bellRefresh(); renderMain(false); },
+  teSave: async () => { const id = ($('#teId') || {}).value || ''; const sec = ($('#teSecret') || {}).value || ''; ui.teMsg = { text: 'Gemmer og registrerer hos Tesla …' }; renderMain(false);
+    try { await TE.saveApp(id.trim(), sec.trim()); ui.teMsg = TE.state.status.registered ? null : { err: true, text: 'Registreringen lykkedes ikke' }; } catch (e) { ui.teMsg = { err: true, text: e.message }; try { await TE.status(); } catch (x) { /* ignorer */ } } renderMain(false); },
+  teRegister: async () => { ui.teMsg = { text: 'Registrerer …' }; renderMain(false); try { await TE.register(); ui.teMsg = null; } catch (e) { ui.teMsg = { err: true, text: e.message }; } renderMain(false); },
+  teReset: async () => { await TE.logout(true); ui.teMsg = null; renderMain(false); },
+  teLogin: async () => { try { await TE.startLogin(); } catch (e) { ui.teMsg = { err: true, text: e.message }; renderMain(false); } },
+  teLogout: async () => { await TE.logout(false); renderMain(false); },
+  teRefresh: () => { TE.load(true).then(() => softRender()); },
+  teCmd: async (b) => { ui.teErr = ''; renderMain(false); try { await TE.cmd(b.dataset.v); toast(b.dataset.v === 'start' ? 'Opladningen starter' : 'Opladningen stopper'); } catch (e) { ui.teErr = e.message; } renderMain(false); },
+  teLimit: async (b) => { ui.teErr = ''; try { await TE.cmd('limit', { percent: +b.dataset.v }); toast('Ladegrænse ' + b.dataset.v + ' %'); } catch (e) { ui.teErr = e.message; } renderMain(false); },
   tdArchEdit: (b) => { ui.tdArchEdit = ui.tdArchEdit === b.dataset.k ? null : b.dataset.k; renderMain(false); },
   tdBy: (b) => { const [kind, id, n] = b.dataset.k.split(':'); const m = b.dataset.m;
     const cur = kind === 'i' ? (TD.items().find((i) => i.id === id) || {}).doneBy : (((settings.house || {})[id] || {}).log || [])[+n]?.by;
@@ -4700,6 +4789,8 @@ function boot() {
   if ((settings.layoutRev || 1) < 2) { settings.layout = settings.layout.filter((x) => x.id !== 'steder'); settings.layoutRev = 2; save(); }
   if (!settings.places.length) { const l = settings.location; settings.places = [{ id: 'hjem', label: 'Hjem', name: l.name, lat: l.lat, lon: l.lon }]; save(); }
   const q = new URLSearchParams(location.search);
+  if (q.get('tesla') === 'ok') { toast('Tesla er forbundet ✓'); history.replaceState(null, '', location.pathname + '#bilen'); ui.page = 'bilen'; }
+  if (q.get('tesla') === 'fejl') { toast('Tesla-login mislykkedes – prøv igen'); history.replaceState(null, '', location.pathname + '#indstillinger'); ui.page = 'indstillinger'; ui.setTab = 'forbindelse'; }
   if (q.get('sonos') === 'ok') { toast('Sonos er forbundet ✓'); history.replaceState(null, '', location.pathname + '#musik'); ui.page = 'musik'; }
   if (q.get('sonos') === 'fejl') { toast('Sonos-login mislykkedes – prøv igen'); history.replaceState(null, '', location.pathname + '#musik'); ui.page = 'musik'; }
   renderAll();
@@ -4712,7 +4803,7 @@ function boot() {
   setInterval(() => { if (!document.hidden) { loadHS(); loadTS(); loadAula(); loadDbu(); } }, 3 * 60000);
   // Bookinger lavet andre steder (i TrainSofts egen app/browser, i Holdsport-appen) kommer med: hvert minut, mens siden er åben,
   // og med det samme, når skærmen vækkes eller siden åbnes
-  setInterval(() => { if (document.hidden) return; if (ui.page === 'traening') tsSync(); if (ui.page === 'holdsport') loadHS(true); if (ui.page === 'kampklar') loadDbu(true); }, 60000);
+  setInterval(() => { if (document.hidden) return; if (ui.page === 'traening') tsSync(); if (ui.page === 'holdsport') loadHS(true); if (ui.page === 'kampklar') loadDbu(true); if (ui.page === 'bilen' || curLayout().some((x) => x.id === 'bilen')) loadTesla(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (ui.page === 'traening') tsSync(); else if (ui.page === 'holdsport') loadHS(true); else { loadTS(); loadHS(); } } });
   setInterval(() => { if (!document.hidden && (ui.page === 'trafik' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'trafik')))) softRender(); }, 2 * 60000); // siden/kortet henter selv igen, når data er over 2 min gamle
   // Nyhedskortet: tæl ned og skift til næste medie efter 20 sekunder
