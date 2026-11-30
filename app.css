@@ -3779,9 +3779,9 @@ nav button.logo .lbl{}
 .w .te-w .te-km{font-size:clamp(14px,min(6cqh,6cqw),26px)}
 .w .te-w .te-st{font-size:clamp(13px,min(5cqh,5cqw),22px)}
 .w .te-w .te-bar{height:clamp(10px,3.2cqh,22px)}
-.w .te-w .te-wbs{flex:none;height:clamp(46px,20cqh,110px);gap:8px}
-.w .te-w .te-wb{min-height:0;border-radius:16px;gap:10px;padding:0 10px;font-size:clamp(15px,min(6.5cqh,4.8cqw),28px)}
-.w .te-w .te-wb i{font-size:clamp(22px,min(9cqh,7.5cqw),42px)}
+.w .te-w .te-wbs{flex:none;height:clamp(52px,27cqh,150px);gap:8px}
+.w .te-w .te-wb{min-height:0;border-radius:16px;gap:10px;padding:0 10px;font-size:clamp(16px,min(7.5cqh,5.4cqw),32px)}
+.w .te-w .te-wb i{font-size:clamp(24px,min(11cqh,8.5cqw),50px)}
 /* Smalle kort: kun ikoner og temperatur i knapperne, ingen km/status-linje */
 @container (max-width: 300px) {
   .w .te-w .te-km, .w .te-w .te-st, .w .te-w .te-sub, .w .te-w .lbl, .w .te-wbt>small.lg{display:none}

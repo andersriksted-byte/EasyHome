@@ -1,5 +1,5 @@
 {
-  "version": "1.162.0",
+  "version": "1.162.1",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,14 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.162.1",
+      "date": "30. november 2026",
+      "title": "Større knapper på Bilen-kortet",
+      "items": [
+        "Knapperne til lås og klima på Bilen-kortet er blevet større"
+      ]
+    },
     {
       "version": "1.162.0",
       "date": "30. november 2026",
