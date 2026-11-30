@@ -3768,3 +3768,13 @@ nav button.logo .lbl{}
 .te-wb:disabled{opacity:.5}
 .te-w.tiny .te-wb{min-height:34px;font-size:12px}.te-w.tiny .te-wb i{font-size:15px}.te-w.tiny{gap:6px}
 .te-sub.err{color:#DC2626}
+/* Bilen-kortet: stort batterital og store knapper, der vokser med kortet */
+.w .te-w .te-pct b{font-size:clamp(48px,min(26cqh,30cqw),130px)}
+.w .te-w .te-pct small{font-size:clamp(20px,min(9cqh,10cqw),44px)}
+.w .te-w.tiny .te-pct b{font-size:clamp(40px,min(30cqh,34cqw),96px)}
+.w .te-w .te-bar{height:clamp(12px,3.5cqh,22px)}
+.w .te-wbs{gap:8px}
+.w .te-wb{min-height:clamp(52px,20cqh,96px);border-radius:16px;font-size:clamp(16px,min(6cqh,6.5cqw),24px);gap:8px}
+.w .te-wb i{font-size:clamp(22px,min(8cqh,9cqw),36px)}
+.w .te-w.tiny .te-wb{min-height:clamp(46px,22cqh,80px);font-size:clamp(13px,min(5cqh,5.5cqw),18px)}
+.w .te-w.tiny .te-wb i{font-size:clamp(20px,min(8cqh,9cqw),30px)}
