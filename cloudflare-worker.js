@@ -938,7 +938,11 @@ async function aula(req, env, ctx, path) {
           if (keep.length) { t.kidIds = keep; AULA_MEM.threadKids[t.id] = keep; }
         } catch (e) { /* behold Aulas egen angivelse */ }
       }));
-      let posts = []; try { const p = await aulaCall(env, 'posts.getAllPosts&parent=profile&index=0&limit=10&' + ids.map((i) => 'institutionProfileIds[]=' + i).join('&')); posts = ((p && p.posts) || []).map((x) => ({ id: x.id, title: x.title || '', at: x.publishAt || x.timestamp || '', from: ((x.ownerProfile || {}).fullName) || '', text: aulaText((x.content || {}).html || '').slice(0, 4000), important: !!x.isImportant, files: ((x.attachments || []).length) || 0 })); } catch (e) { errs.push('opslag: ' + e.message); }
+      let posts = []; try { const p = await aulaCall(env, 'posts.getAllPosts&parent=profile&index=0&limit=10&' + ids.map((i) => 'institutionProfileIds[]=' + i).join('&')); posts = ((p && p.posts) || []).map((x) => ({ id: x.id, title: x.title || '', at: x.publishAt || x.timestamp || '', from: ((x.ownerProfile || {}).fullName) || '', text: aulaText((x.content || {}).html || '').slice(0, 4000), important: !!x.isImportant, files: ((x.attachments || []).length) || 0,
+        // Vedhæftede filer: Aula giver tidsbegrænsede links (et par timer) – de vises i easyHome
+        atts: (x.attachments || []).slice(0, 12).map((a) => { const f = a.file || (a.media && a.media.file) || a.document || null; const url = (f && f.url) || (a.link && a.link.url) || '';
+          const name = a.name || (f && f.name) || (a.link && a.link.url) || 'Fil'; const type = a.link ? 'link' : /\.(jpe?g|png|gif|webp|heic)$/i.test(name) || a.media ? 'img' : /\.pdf$/i.test(name) ? 'pdf' : 'file';
+          return url && /^https:\/\//.test(url) ? { name, url, type } : null; }).filter(Boolean) })); } catch (e) { errs.push('opslag: ' + e.message); }
       const out = { connected: true, kids: AULA_MEM.kids, events, threads, posts, errors: errs, at: Date.now() };
       ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=300' } })));
       return json(env, out);

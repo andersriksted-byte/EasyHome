@@ -1,5 +1,5 @@
 {
-  "version": "1.139.1",
+  "version": "1.140.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,6 +37,16 @@
     "dbu.js"
   ],
   "notes": [
+    {
+      "version": "1.140.0",
+      "date": "30. november 2026",
+      "title": "Opslagstavlen kan scrolles og ryddes op",
+      "items": [
+        "Alle opslag kan ses – tavlen scroller nedad, og de nyeste står øverst",
+        "Træk en seddel hen på en anden for at flytte den; \"↻ Opdatér og ryd op\" henter nye opslag og samler tavlen igen efter dato",
+        "Vedhæftede filer (PDF og billeder) åbnes direkte i easyHome fra sedlen"
+      ]
+    },
     {
       "version": "1.139.1",
       "date": "30. november 2026",

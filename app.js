@@ -3541,6 +3541,9 @@ function aulaSettings() {
 const auWhen = (d) => { if (!d) return ''; const k = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000); return k === 0 ? 'I dag ' + hhmm(d) : k === 1 ? 'I går ' + hhmm(d) : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
 // Skraldespand til læste Aula-opslag: { [person]: { bin: [id], gone: [id] } }
 const auBin = () => { const all = settings.auBin || {}; const x = all[settings.me || ''] || {}; return { bin: x.bin || [], gone: x.gone || [] }; };
+// Egen rækkefølge på opslagstavlen (pr. person): liste af opslags-id'er
+const auOrder = () => (((settings.auOrder || {})[settings.me || '']) || []);
+const auOrderSet = (o) => { settings.auOrder = { ...(settings.auOrder || {}), [settings.me || '']: o.slice(0, 300) }; save(); };
 const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [settings.me || '']: { bin: B.bin.slice(-300), gone: B.gone.slice(-500) } }; save(); };
 /* Træk en seddel fra opslagstavlen over i skraldespanden.
    Mus: træk med det samme. Finger: hold et øjeblik (sedlen løfter sig), og træk så – ellers scroller tavlen som normalt. */
@@ -3548,7 +3551,11 @@ const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [setting
   let st = null; let skipClick = false;
   const binAt = (x, y) => { const b = document.querySelector('.au-bin'); if (!b) return null; const r = b.getBoundingClientRect(); const pad = 40; return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad ? b : null; };
   const lift = () => { if (!st || st.on) return; st.on = true; ui.noteDrag = true; st.w.classList.add('lift'); try { navigator.vibrate && navigator.vibrate(10); } catch (e) { /* ignorer */ } };
-  const end = (drop) => { if (!st) return; const { w, id, on } = st; clearTimeout(st.t); const b = document.querySelector('.au-bin'); if (b) b.classList.remove('hot');
+  // Seddel under fingeren (ikke den, man trækker) – den nye plads
+  const noteAt = (x, y) => { if (!st) return null; st.w.style.pointerEvents = 'none'; const el = document.elementFromPoint(x, y); st.w.style.pointerEvents = ''; const t = el && el.closest && el.closest('.au-nw'); return t && t !== st.w ? t : null; };
+  const mark = (t) => { document.querySelectorAll('.au-nw.drop').forEach((x) => { if (x !== t) x.classList.remove('drop'); }); if (t) t.classList.add('drop'); };
+  const end = (drop) => { if (!st) return; const { w, id, on } = st; clearTimeout(st.t); const b = document.querySelector('.au-bin'); if (b) b.classList.remove('hot'); const tgt = st.tgt; mark(null);
+    if (on && !drop && tgt) { const before = +((tgt.querySelector('.au-note') || {}).dataset || {}).id; w.style.transform = ''; w.classList.remove('lift'); ui.noteDrag = false; skipClick = true; setTimeout(() => { skipClick = false; }, 350); st = null; act.auMove(+id, before); return; }
     if (on) { skipClick = true; setTimeout(() => { skipClick = false; }, 350); }
     if (on && drop) { w.style.transition = 'transform .22s ease-in, opacity .22s'; const r = drop.getBoundingClientRect(); const wr = w.getBoundingClientRect();
       w.style.transform = `translate(${r.left + r.width / 2 - (wr.left - st.dx + wr.width / 2)}px,${r.top + r.height / 2 - (wr.top - st.dy + wr.height / 2)}px) scale(.1)`; w.style.opacity = '0';
@@ -3565,7 +3572,10 @@ const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [setting
     if (!st || e.pointerId !== st.pid) return; const dx = e.clientX - st.x; const dy = e.clientY - st.y;
     if (!st.on) { if (Math.hypot(dx, dy) < 8) return; if (st.touch) { clearTimeout(st.t); st = null; return; } lift(); } // finger, der bevæger sig før løft = scroll
     st.dx = dx; st.dy = dy; st.w.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 40}deg) scale(1.04)`;
-    const b = document.querySelector('.au-bin'); if (b) b.classList.toggle('hot', !!binAt(e.clientX, e.clientY));
+    const b = document.querySelector('.au-bin'); const hot = !!binAt(e.clientX, e.clientY); if (b) b.classList.toggle('hot', hot);
+    st.tgt = hot ? null : noteAt(e.clientX, e.clientY); mark(st.tgt);
+    // Træk mod kanten af tavlen: den scroller med
+    const sc = st.w.closest('.au-notes'); if (sc) { const r = sc.getBoundingClientRect(); if (e.clientY > r.bottom - 50) sc.scrollTop += 12; else if (e.clientY < r.top + 50) sc.scrollTop -= 12; }
   });
   document.addEventListener('touchmove', (e) => { if (st && st.on) e.preventDefault(); }, { passive: false }); // mens man trækker, må siden ikke scrolle
   document.addEventListener('pointerup', (e) => { if (!st || e.pointerId !== st.pid) return; end(st.on ? binAt(e.clientX, e.clientY) : null); });
@@ -3726,18 +3736,27 @@ function pageAula() {
     const hue = (t) => { let h = 0; for (const c of String(t || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 5; };
     const tilt = (id) => ((((+id || 0) * 7919) % 7) - 3) * 0.45;
     // Læste opslag ligger i skraldespanden (pr. person, delt mellem skærmene); tømte er helt væk fra easyHome
-    const B = auBin(); const posts = AU.state.posts.filter((p) => !B.bin.includes(p.id) && !B.gone.includes(p.id));
+    const B = auBin(); const ord = auOrder();
+    const byDate = (p, q) => (q.at ? q.at.getTime() : 0) - (p.at ? p.at.getTime() : 0);
+    // Senest øverst. Har man selv flyttet sedler, gælder den rækkefølge – nye opslag kommer stadig øverst
+    const live = AU.state.posts.filter((p) => !B.bin.includes(p.id) && !B.gone.includes(p.id));
+    const posts = live.filter((p) => !ord.includes(p.id)).sort(byDate).concat(live.filter((p) => ord.includes(p.id)).sort((p, q) => ord.indexOf(p.id) - ord.indexOf(q.id)));
     const binned = AU.state.posts.filter((p) => B.bin.includes(p.id) && !B.gone.includes(p.id));
     const note = (p) => `<div class="au-nw" style="--r:${tilt(p.id)}deg"><button class="au-note c${hue(p.from)}${p.important ? ' imp' : ''}" data-act="auNote" data-id="${p.id}"><i class="au-pin" aria-hidden="true"></i>${p.important ? '<span class="au-tape">Vigtigt</span>' : ''}${p.at && p.at.getTime() > seen ? '<span class="au-stamp">Ny</span>' : ''}
       <b class="au-nt">${esc(p.title || 'Opslag')}</b><p>${esc(p.text)}</p><span class="au-nf"><span>${esc(p.from)}</span><span>${esc(auWhen(p.at))}${p.files ? ` · 📎 ${p.files}` : ''}</span></span></button><button class="au-read" data-act="auBinPut" data-id="${p.id}" aria-label="Læst – læg i skraldespanden">✓ Læst</button></div>`;
     const open = posts.find((p) => p.id === ui.auNote);
     const big = open ? `<div class="au-noteov" data-act="auNote" data-id=""><article class="au-note big c${hue(open.from)}${open.important ? ' imp' : ''}" data-act="auNoteStay" role="dialog" aria-label="${esc(open.title || 'Opslag')}"><i class="au-pin" aria-hidden="true"></i>${open.important ? '<span class="au-tape">Vigtigt</span>' : ''}<button class="au-nx" data-act="auNote" data-id="" aria-label="Luk">×</button>
-      <b class="au-nt">${esc(open.title || 'Opslag')}</b><span class="au-nf"><span>${esc(open.from)}</span><span>${esc(auWhen(open.at))}${open.files ? ` · 📎 ${open.files} ${open.files === 1 ? 'vedhæftet fil' : 'vedhæftede filer'} i Aula` : ''}</span></span><p>${esc(open.text)}</p>
+      <b class="au-nt">${esc(open.title || 'Opslag')}</b><span class="au-nf"><span>${esc(open.from)}</span><span>${esc(auWhen(open.at))}${open.files ? ` · 📎 ${open.files}` : ''}</span></span><p>${esc(open.text)}</p>
+      ${(open.atts || []).length ? `<div class="au-atts">${open.atts.map((f, i) => `<button class="au-att" data-act="auFile" data-p="${open.id}" data-i="${i}"><i>${f.type === 'pdf' ? '📄' : f.type === 'img' ? '🖼️' : f.type === 'link' ? '🔗' : '📎'}</i><span>${esc(f.name)}</span></button>`).join('')}</div>` : ''}
       <div class="au-nbig">${B.bin.includes(open.id) ? `<button class="btn line" data-act="auBinBack" data-id="${open.id}">↩ Læg tilbage på tavlen</button>` : `<button class="btn primary" data-act="auBinPut" data-id="${open.id}">✓ Læst – læg i skraldespanden</button>`}</div></article></div>` : '';
     const bin = ui.auBinOpen ? `<div class="au-noteov" data-act="auBinOpen" data-v=""><section class="au-binbox" data-act="auNoteStay" role="dialog" aria-label="Skraldespand"><div class="au-binh"><b>🗑 Skraldespand</b><span class="muted">${binned.length}</span>${binned.length ? `<button class="btn ${ui.auBinAsk ? 'danger' : 'line'}" data-act="auBinEmpty">${ui.auBinAsk ? 'Tryk igen for at tømme' : 'Tøm skraldespanden'}</button>` : ''}<button class="au-nx" data-act="auBinOpen" data-v="" aria-label="Luk">×</button></div>
       <div class="au-binl">${binned.map((p) => `<div class="au-bi c${hue(p.from)}"><button class="au-bit" data-act="auNote" data-id="${p.id}"><b>${esc(p.title || 'Opslag')}</b><small>${esc(p.from)} · ${esc(auWhen(p.at))}</small></button><button class="btn line" data-act="auBinBack" data-id="${p.id}">↩ Tilbage</button></div>`).join('') || '<div class="empty">Skraldespanden er tom</div>'}</div></section></div>` : '';
-    body = `<section class="au-board">${posts.length ? `<div class="au-notes">${posts.map(note).join('')}</div>` : `<div class="au-clean">${AU.state.posts.length ? '✓ Alle opslag er læst' : 'Ingen opslag'}</div>`}
-      <button class="au-bin${binned.length ? ' full' : ''}" data-act="auBinOpen" data-v="1" aria-label="Skraldespand: ${binned.length} opslag"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14M10 11v6M14 11v6"/></svg>${binned.length ? `<em>${binned.length}</em>` : ''}</button></section>${ui.auBinOpen && !open ? bin : ''}${big}`;
+    const fp = ui.auFile && AU.state.posts.find((p) => p.id === ui.auFile.p); const ff = fp && (fp.atts || [])[ui.auFile.i];
+    const viewer = ff ? `<div class="au-fileov"><div class="au-fileh"><b>${esc(ff.name)}</b><a class="chip" href="${esc(ff.url)}" target="_blank" rel="noopener">Åbn i ny fane</a><button class="au-nx" data-act="auFile" data-p="" aria-label="Luk">×</button></div>
+      <div class="au-filebody">${ff.type === 'img' ? `<img src="${esc(ff.url)}" alt="${esc(ff.name)}">` : ff.type === 'pdf' ? `<iframe src="${esc(ff.url)}#view=FitH" title="${esc(ff.name)}"></iframe>` : `<div class="empty">Filen kan ikke vises her. <a href="${esc(ff.url)}" target="_blank" rel="noopener">Åbn den i ny fane</a></div>`}</div></div>` : '';
+    const tools = `<div class="au-btools"><button class="chip" data-act="auTidy" title="Hent nye opslag og saml tavlen">↻ Opdatér og ryd op</button></div>`;
+    body = `<section class="au-board">${tools}${posts.length ? `<div class="au-notes">${posts.map(note).join('')}</div>` : `<div class="au-clean">${AU.state.posts.length ? '✓ Alle opslag er læst' : 'Ingen opslag'}</div>`}
+      <button class="au-bin${binned.length ? ' full' : ''}" data-act="auBinOpen" data-v="1" aria-label="Skraldespand: ${binned.length} opslag"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14M10 11v6M14 11v6"/></svg>${binned.length ? `<em>${binned.length}</em>` : ''}</button></section>${ui.auBinOpen && !open ? bin : ''}${big}${viewer}`;
   } else if (view === 'skema' || view === 'lektier') {
     const base = startOfDay(now); const wkOff = ui.auWk || 0;
     const mon = addDays(base, -((base.getDay() + 6) % 7) + 7 * wkOff + (now.getDay() === 6 || now.getDay() === 0 ? 7 : 0));
@@ -4065,6 +4084,12 @@ const act = {
   tsTrend: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), trend: +b.dataset.v }; save(); renderMain(false); },
   tsRemind: () => { settings.trainsoft = { ...(settings.trainsoft || {}), remind: (settings.trainsoft || {}).remind === false }; save(); renderMain(false); },
   auNoteStay: () => {},
+  auFile: (b) => { const p = +b.dataset.p; const f = p && (AU.state.posts.find((x) => x.id === p) || {}).atts; const it = f && f[+b.dataset.i];
+    if (it && it.type === 'link') { window.open(it.url, '_blank', 'noopener'); return; } ui.auFile = it ? { p, i: +b.dataset.i } : null; renderMain(false); },
+  auTidy: () => { auOrderSet([]); loadAula(true); toast('Tavlen er ryddet op – senest øverst'); renderMain(false); },
+  // Flyt en seddel hen foran en anden (træk og slip)
+  auMove: (id, before) => { const ids = [...document.querySelectorAll('.au-nw .au-note')].map((n) => +n.dataset.id).filter((x) => x !== id);
+    const i = before ? ids.indexOf(before) : -1; ids.splice(i < 0 ? ids.length : i, 0, id); auOrderSet(ids); renderMain(false); },
   auBinPut: (b) => { const id = +b.dataset.id; const B = auBin(); if (!B.bin.includes(id)) B.bin.push(id); auBinSet(B); if (ui.auNote === id) ui.auNote = null; toast('Lagt i skraldespanden'); renderMain(false); },
   auBinBack: (b) => { const id = +b.dataset.id; const B = auBin(); B.bin = B.bin.filter((x) => x !== id); auBinSet(B); if (ui.auNote === id) ui.auNote = null; renderMain(false); },
   auBinOpen: (b) => { ui.auBinOpen = !!b.dataset.v; ui.auBinAsk = false; renderMain(false); },
