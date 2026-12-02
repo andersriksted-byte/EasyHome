@@ -1,5 +1,5 @@
 {
-  "version": "1.172.0",
+  "version": "1.172.1",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,15 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.172.1",
+      "date": "2. december 2026",
+      "title": "Claus Sloth har sin egen fane",
+      "items": [
+        "Indstillinger for Claus Sloth – ønsketider, abonnement, center m.m. – ligger nu i sin egen fane under Indstillinger",
+        "Under Forbindelse er der kun selve opkoblingen"
+      ]
+    },
     {
       "version": "1.172.0",
       "date": "2. december 2026",
