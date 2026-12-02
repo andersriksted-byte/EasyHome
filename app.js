@@ -4268,6 +4268,14 @@ function aulaOverview(kid, kids, forKid) {
 // ISO-uge som "2026-W49" (Meebook)
 const isoWeekKey = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); return t.getUTCFullYear() + '-W' + String(isoWeek(d)).padStart(2, '0'); };
 const auFirst = (k) => String((k && (k.name || k.short)) || '').split(' ')[0]; // fornavn – ikke Aulas initialer (fx OTR)
+// Vedhæftede filer (opslag og beskeder): billeder og PDF vises i easyHome, andet åbnes i en ny fane
+const auFileIc = (f) => (f.type === 'pdf' ? '📄' : f.type === 'img' ? '🖼️' : f.type === 'link' ? '🔗' : '📎');
+function auOpenFile(it) { if (it && it.type === 'link') { window.open(it.url, '_blank', 'noopener'); return; } ui.auFile = it || null; renderMain(false); }
+function auViewer() {
+  const ff = ui.auFile && ui.auFile.url ? ui.auFile : null; if (!ff) return '';
+  return `<div class="au-fileov"><div class="au-fileh"><b>${esc(ff.name)}</b><a class="chip ext" href="${esc(ff.url)}" target="_blank" rel="noopener">Åbn i ny fane</a><button class="au-nx" data-act="auFile" data-p="" aria-label="Luk">×</button></div>
+    <div class="au-filebody">${ff.type === 'img' ? `<img src="${esc(ff.url)}" alt="${esc(ff.name)}">` : ff.type === 'pdf' ? `<iframe src="${esc(ff.url)}#view=FitH" title="${esc(ff.name)}"></iframe>` : `<div class="empty">Filen kan ikke vises her. <a class="ext" href="${esc(ff.url)}" target="_blank" rel="noopener">Åbn den i ny fane</a></div>`}</div></div>`;
+}
 function pageAula() {
   if (!hasProxy()) return '<div class="empty">Kræver forbindelsen til jeres server.</div>';
   if (AU.state.connected === false) return `<div class="empty">Aula er ikke forbundet${AU.state.expired ? ' længere' : ''}. Forbind under Indstillinger → Forbindelse.</div>`;
@@ -4293,9 +4301,9 @@ function pageAula() {
     const st = sel && AU.threads[sel.id];
     const reader = !sel ? '<div class="empty">Vælg en besked</div>' : !st || (!st.msgs && !st.err) ? '<div class="empty">Henter beskeden …</div>' : st.err ? `<div class="empty">${esc(st.err)}</div>`
       : `<div class="au-rd-h"><div><b>${esc(sel.subject || '(uden emne)')}</b>${sel.kidIds && sel.kidIds.length ? `<small>${esc(sel.kidIds.map((id) => auFirst(kids.find((k) => k.id === id))).join(', '))}</small>` : ''}</div><span class="au-rdbs"><button class="chip au-rdb" data-act="auRead" data-id="${sel.id}" data-v="${sel.read ? '0' : '1'}">${sel.read ? '● Ulæst' : '✓ Læst'}</button><button class="chip au-rdb" data-act="auMBinPut" data-id="${sel.id}">🗑 Slet</button></span></div>
-        <div class="au-msgs">${st.msgs.slice().sort((a, b) => (new Date(b.at) - new Date(a.at)) || 0).map((m) => `<section class="au-m"><div class="au-h"><b>${esc(m.from)}</b><span>${esc(auWhen(m.at))}</span></div><p>${esc(m.text)}</p>${m.files.length ? `<small class="au-files">📎 ${esc(m.files.join(', '))}</small>` : ''}</section>`).join('')}</div>`;
+        <div class="au-msgs">${st.msgs.slice().sort((a, b) => (new Date(b.at) - new Date(a.at)) || 0).map((m) => `<section class="au-m"><div class="au-h"><b>${esc(m.from)}</b><span>${esc(auWhen(m.at))}</span></div><p>${esc(m.text)}</p>${(m.atts || []).length ? `<div class="au-atts">${m.atts.map((f, i) => `<button class="au-att" data-act="auMFile" data-t="${sel.id}" data-m="${esc(m.id)}" data-i="${i}"><i>${auFileIc(f)}</i><span>${esc(f.name)}</span></button>`).join('')}</div>` : m.files.length ? `<small class="au-files">📎 ${esc(m.files.join(', '))}</small>` : ''}</section>`).join('')}</div>`;
     body = `<div class="au-two"><section class="card au-col"><button class="au-mbinbtn${mbin.length ? ' full' : ''}" data-act="auMBinOpen" data-v="1">🗑 Skraldespand${mbin.length ? ` <em>${mbin.length}</em>` : ''}</button><div class="au-list">${list.map((t) => `<div class="au-tlw au-sw"><button class="au-swdel" data-act="auMBinPut" data-id="${t.id}" aria-label="Læg i skraldespanden" tabindex="-1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14M10 11v6M14 11v6"/></svg></button><div class="au-swc"><button class="au-rdot${t.read ? '' : ' on'}" data-act="auRead" data-id="${t.id}" data-v="${t.read ? '0' : '1'}" aria-label="${t.read ? 'Markér som ulæst' : 'Markér som læst'}" title="${t.read ? 'Markér som ulæst' : 'Markér som læst'}"></button><button class="au-tl${t.read ? '' : ' new'}${sel && sel.id === t.id ? ' on' : ''}" data-act="auOpen" data-id="${t.id}"><div class="au-h"><b>${esc(t.subject || '(uden emne)')}</b><span>${esc(auWhen(t.at))}</span></div><small>${esc([t.from, (t.kidIds || []).map((id) => auFirst(kids.find((k) => k.id === id))).join(', ')].filter(Boolean).join(' · '))}</small><p>${esc(t.text)}</p></button></div></div>`).join('') || '<div class="empty">Ingen beskeder.</div>'}</div></section>
-      <section class="card au-col au-reader">${reader}</section></div>`;
+      <section class="card au-col au-reader">${reader}</section></div>${auViewer()}`;
     }
   } else if (view === 'opslag') {
     const seen = ui.auSeenShown !== undefined ? ui.auSeenShown : AU.seenAt();
@@ -4319,9 +4327,7 @@ function pageAula() {
       <div class="au-nbig">${B.bin.includes(open.id) ? `<button class="btn line" data-act="auBinBack" data-id="${open.id}">↩ Læg tilbage på tavlen</button>` : `<button class="btn primary" data-act="auBinPut" data-id="${open.id}">✓ Læst – læg i skraldespanden</button>`}</div></article></div>` : '';
     const bin = ui.auBinOpen ? `<div class="au-noteov" data-act="auBinOpen" data-v=""><section class="au-binbox" data-act="auNoteStay" role="dialog" aria-label="Skraldespand"><div class="au-binh"><b>🗑 Skraldespand</b><span class="muted">${binned.length}</span>${binned.length ? `<button class="btn ${ui.auBinAsk ? 'danger' : 'line'}" data-act="auBinEmpty">${ui.auBinAsk ? 'Tryk igen for at tømme' : 'Tøm skraldespanden'}</button>` : ''}<button class="au-nx" data-act="auBinOpen" data-v="" aria-label="Luk">×</button></div>
       <div class="au-binl">${binned.map((p) => `<div class="au-bi c${hue(p.from)}"><button class="au-bit" data-act="auNote" data-id="${p.id}"><b>${esc(p.title || 'Opslag')}</b><small>${esc(p.from)} · ${esc(auWhen(p.at))}</small></button><button class="btn line" data-act="auBinBack" data-id="${p.id}">↩ Tilbage</button></div>`).join('') || '<div class="empty">Skraldespanden er tom</div>'}</div></section></div>` : '';
-    const fp = ui.auFile && AU.state.posts.find((p) => p.id === ui.auFile.p); const ff = fp && (fp.atts || [])[ui.auFile.i];
-    const viewer = ff ? `<div class="au-fileov"><div class="au-fileh"><b>${esc(ff.name)}</b><a class="chip" href="${esc(ff.url)}" target="_blank" rel="noopener">Åbn i ny fane</a><button class="au-nx" data-act="auFile" data-p="" aria-label="Luk">×</button></div>
-      <div class="au-filebody">${ff.type === 'img' ? `<img src="${esc(ff.url)}" alt="${esc(ff.name)}">` : ff.type === 'pdf' ? `<iframe src="${esc(ff.url)}#view=FitH" title="${esc(ff.name)}"></iframe>` : `<div class="empty">Filen kan ikke vises her. <a href="${esc(ff.url)}" target="_blank" rel="noopener">Åbn den i ny fane</a></div>`}</div></div>` : '';
+    const viewer = auViewer();
     const tools = `<div class="au-btools"><button class="chip" data-act="auTidy" title="Hent nye opslag og saml tavlen">↻ Opdatér og ryd op</button></div>`;
     body = `<section class="au-board">${tools}${posts.length ? `<div class="au-notes">${posts.map(note).join('')}</div>` : `<div class="au-clean">${AU.state.posts.length ? '✓ Alle opslag er læst' : 'Ingen opslag'}</div>`}
       <button class="au-bin${binned.length ? ' full' : ''}" data-act="auBinOpen" data-v="1" aria-label="Skraldespand: ${binned.length} opslag"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14M10 11v6M14 11v6"/></svg>${binned.length ? `<em>${binned.length}</em>` : ''}</button></section>${ui.auBinOpen && !open ? bin : ''}${big}${viewer}`;
@@ -4666,8 +4672,8 @@ const act = {
     try { await AU.deleteThreads(l); auMBinSet([]); toast(`${l.length} ${l.length === 1 ? 'besked' : 'beskeder'} slettet i Aula`); } catch (e) { toast('Kunne ikke slette: ' + e.message); }
     ui.auMBusy = false; renderMain(false); },
   auNoteStay: () => {},
-  auFile: (b) => { const p = +b.dataset.p; const f = p && (AU.state.posts.find((x) => x.id === p) || {}).atts; const it = f && f[+b.dataset.i];
-    if (it && it.type === 'link') { window.open(it.url, '_blank', 'noopener'); return; } ui.auFile = it ? { p, i: +b.dataset.i } : null; renderMain(false); },
+  auFile: (b) => { const p = +b.dataset.p; const f = p && (AU.state.posts.find((x) => x.id === p) || {}).atts; auOpenFile(f && f[+b.dataset.i]); },
+  auMFile: (b) => { const st = AU.threads[+b.dataset.t] || AU.threads[b.dataset.t]; const m = st && (st.msgs || []).find((x) => String(x.id) === b.dataset.m); auOpenFile(m && (m.atts || [])[+b.dataset.i]); },
   auTidy: () => { auOrderSet([]); auPosSet({}); loadAula(true); toast('Tavlen er ryddet op – senest øverst'); renderMain(false); },
   // Sæt en seddel præcis hvor man slap den (øverst, oven på de andre)
   auPlace: (id, x, y) => { const P = { ...auPos() };

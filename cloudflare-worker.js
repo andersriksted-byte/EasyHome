@@ -865,7 +865,7 @@ async function aula(req, env, ctx, path) {
       if (!AULA_MEM.ready) await aulaInit(env);
       const id = String(new URL(req.url).searchParams.get('id') || '').replace(/\D/g, '');
       const d = await aulaCall(env, 'messaging.getMessagesForThread&threadId=' + id + '&page=0');
-      const msgs = (d.messages || []).filter((m) => m.messageType === 'Message' || m.messageType === 'MessageEdited' || m.messageType === 'AutoReply').map((m) => ({ id: m.id, at: m.sendDateTime, from: ((m.sender || {}).fullName) || '', text: aulaText((m.text || {}).html || ''), files: (m.attachments || []).map((a) => (a.name || (a.file || {}).name || '')).filter(Boolean) }));
+      const msgs = (d.messages || []).filter((m) => m.messageType === 'Message' || m.messageType === 'MessageEdited' || m.messageType === 'AutoReply').map((m) => ({ id: m.id, at: m.sendDateTime, from: ((m.sender || {}).fullName) || '', text: aulaText((m.text || {}).html || ''), files: (m.attachments || []).map((a) => (a.name || (a.file || {}).name || '')).filter(Boolean), atts: aulaAtts(m.attachments) }));
       return json(env, { id: d.id, subject: d.subject || '', sensitive: !!d.sensitive, messages: msgs, more: !!d.moreMessagesExist });
     } catch (e) { return json(env, { error: /\(10\//.test(e.message) ? 'Beskeden er følsom og kan kun læses i Aula med MitID' : e.message }, 502); }
   }
@@ -969,9 +969,7 @@ async function aula(req, env, ctx, path) {
       }));
       let posts = []; try { const p = await aulaCall(env, 'posts.getAllPosts&parent=profile&index=0&limit=10&' + ids.map((i) => 'institutionProfileIds[]=' + i).join('&')); posts = ((p && p.posts) || []).map((x) => ({ id: x.id, title: x.title || '', at: x.publishAt || x.timestamp || '', from: ((x.ownerProfile || {}).fullName) || '', text: aulaText((x.content || {}).html || '').slice(0, 4000), important: !!x.isImportant, files: ((x.attachments || []).length) || 0,
         // Vedhæftede filer: Aula giver tidsbegrænsede links (et par timer) – de vises i easyHome
-        atts: (x.attachments || []).slice(0, 12).map((a) => { const f = a.file || (a.media && a.media.file) || a.document || null; const url = (f && f.url) || (a.link && a.link.url) || '';
-          const name = a.name || (f && f.name) || (a.link && a.link.url) || 'Fil'; const type = a.link ? 'link' : /\.(jpe?g|png|gif|webp|heic)$/i.test(name) || a.media ? 'img' : /\.pdf$/i.test(name) ? 'pdf' : 'file';
-          return url && /^https:\/\//.test(url) ? { name, url, type } : null; }).filter(Boolean) })); } catch (e) { errs.push('opslag: ' + e.message); }
+        atts: aulaAtts(x.attachments) })); } catch (e) { errs.push('opslag: ' + e.message); }
       const out = { connected: true, kids: AULA_MEM.kids, events, threads, posts, errors: errs, at: Date.now() };
       ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=300' } })));
       return json(env, out);
@@ -1785,6 +1783,12 @@ async function water(req, env, path) {
   return json(env, { error: 'Ukendt' }, 404);
 }
 
+// Vedhæftede filer i Aula (opslag og beskeder): Aula giver tidsbegrænsede links (et par timer)
+function aulaAtts(list) {
+  return (list || []).slice(0, 12).map((a) => { const f = a.file || (a.media && a.media.file) || a.document || null; const url = (f && f.url) || (a.link && a.link.url) || '';
+    const name = a.name || (f && f.name) || (a.link && a.link.url) || 'Fil'; const type = a.link ? 'link' : /\.(jpe?g|png|gif|webp|heic)$/i.test(name) || a.media ? 'img' : /\.pdf$/i.test(name) ? 'pdf' : 'file';
+    return url && /^https:\/\//.test(url) ? { name, url, type } : null; }).filter(Boolean);
+}
 async function tesla(req, env, path, ctx) {
   if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
   if (path === '/.well-known/appspecific/com.tesla.3p.public-key.pem') return new Response((await teslaKey(env)).pem, { headers: { 'Content-Type': 'application/x-pem-file', 'Cache-Control': 'max-age=3600' } });
