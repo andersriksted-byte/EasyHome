@@ -6,6 +6,7 @@ export const CATS = {
   hist: ['🏛️', 'Historie', '#B45309'], sprog: ['💬', 'Sprog', '#0EA5E9'], dk: ['🇩🇰', 'Danmark', '#DC2626'], mad: ['🍽️', 'Mad', '#F59E0B'],
   tek: ['⚙️', 'Teknik', '#64748B'], hverdag: ['☕', 'Hverdag', '#14B8A6'], bog: ['📖', 'Fra bogen', '#6366F1'],
   helst: ['🤔', 'Hvad ville du helst?', '#EC4899'], dilemma: ['⚖️', 'Dilemma', '#F97316'], tanke: ['💭', 'Til eftertanke', '#0EA5E9'], sjov: ['😄', 'Bare for sjov', '#EAB308'], vokse: ['🌱', 'Til at vokse af', '#22A35A'],
+  quiz: ['❓', 'Quiz', '#7C3AED'], gaade: ['🧩', 'Gåde', '#0D9488'],
 };
 export const LIST = [
   { c: 'natur', t: 'Tre hjerter og blåt blod', x: 'Blæksprutter har tre hjerter: to pumper blod gennem gællerne, ét gennem resten af kroppen. Blodet er blåt, fordi ilten bindes til kobber i stedet for jern.', q: 'Hvilket dyr ville du helst være i én dag – og hvorfor?' },
@@ -154,8 +155,55 @@ export const QS = [
   { c: 'sjov', t: 'Hvad er den bedste gave, du nogensinde har givet?' },
   { c: 'helst', t: 'Bo i en storby – eller på en lille ø med 50 indbyggere?' },
 ];
-// Viden og spørgsmål på skift
-export const ALL = (() => { const out = []; const n = Math.max(LIST.length, QS.length); for (let i = 0; i < n; i++) { if (LIST[i]) out.push(LIST[i]); if (QS[i]) out.push({ ...QS[i], ask: true }); } return out; })();
+// Quiz og gåder at gruble over (a = svaret, vises først når man trykker)
+export const PZ = [
+  { c: 'gaade', t: 'Jo mere du tager fra mig, jo større bliver jeg. Hvad er jeg?', a: 'Et hul.' },
+  { c: 'quiz', t: 'Hvilket land i verden har flest øer?', a: 'Sverige – med over 200.000 øer, holme og skær.' },
+  { c: 'gaade', t: 'Hvad har tangenter, men kan ikke åbne en eneste dør?', a: 'Et klaver.' },
+  { c: 'quiz', t: 'Hvad hedder Danmarks længste å?', a: 'Gudenåen – ca. 160 km.' },
+  { c: 'gaade', t: 'Hvad bliver vådere, jo mere det tørrer?', a: 'Et håndklæde.' },
+  { c: 'quiz', t: 'Hvilket grundstof har det kemiske tegn Au?', a: 'Guld (af latin "aurum").' },
+  { c: 'gaade', t: 'En mand bor på 10. sal. Hver morgen tager han elevatoren ned. Når han kommer hjem, kører han kun til 7. sal og går resten – undtagen når det regner. Hvorfor?', a: 'Han er lav og kan kun nå knappen til 7. sal. Når det regner, har han en paraply med, som han kan trykke med.' },
+  { c: 'quiz', t: 'Hvad er hovedstaden i Australien?', a: 'Canberra – ikke Sydney eller Melbourne.' },
+  { c: 'gaade', t: 'Hvad går op, men kommer aldrig ned igen?', a: 'Din alder.' },
+  { c: 'quiz', t: 'Hvor mange lande grænser Danmark op til på land?', a: 'Ét – Tyskland.' },
+  { c: 'gaade', t: 'Hvad kan du fange, men aldrig kaste?', a: 'En forkølelse.' },
+  { c: 'quiz', t: 'Hvilken planet i solsystemet er den største?', a: 'Jupiter – over 1.300 jordkloder kunne være inden i den.' },
+  { c: 'gaade', t: 'Han er min fars søn, men ikke min bror. Hvem er han?', a: 'Mig selv.' },
+  { c: 'quiz', t: 'Hvilket år kom Danmark med i EF (i dag EU)?', a: '1973.' },
+  { c: 'gaade', t: 'Hvor mange gange kan man trække 5 fra 25?', a: 'Én gang – bagefter trækker man 5 fra 20.' },
+  { c: 'quiz', t: 'Hvad er verdens største ø, når man ikke tæller kontinenterne med?', a: 'Grønland.' },
+  { c: 'gaade', t: 'Hvad har et hoved og en hale, men ingen krop?', a: 'En mønt.' },
+  { c: 'quiz', t: 'Hvor mange minutter er der i et døgn?', a: '1.440 (24 × 60).' },
+  { c: 'gaade', t: 'Hvilke måneder har 28 dage?', a: 'Alle sammen.' },
+  { c: 'quiz', t: 'Hvilken fugl er Danmarks nationalfugl?', a: 'Knopsvanen – kåret i 1984.' },
+  { c: 'gaade', t: 'Hvad tilhører dig, men bliver mest brugt af andre?', a: 'Dit navn.' },
+  { c: 'quiz', t: 'Hvad er det hårdeste materiale, der findes i naturen?', a: 'Diamant.' },
+  { c: 'gaade', t: 'En bonde har 17 får. Alle undtagen 9 dør. Hvor mange får har han tilbage?', a: '9.' },
+  { c: 'quiz', t: 'Hvor mange tænder har et voksent menneske normalt – med visdomstænder?', a: '32.' },
+  { c: 'gaade', t: 'Hvad er fuldt af huller, men kan stadig holde på vand?', a: 'En svamp.' },
+  { c: 'quiz', t: 'Hvad måler man med et barometer?', a: 'Lufttrykket – det bruges til at forudsige vejret.' },
+  { c: 'gaade', t: 'Hvilket ord er stavet forkert i alle ordbøger?', a: '"Forkert".' },
+  { c: 'quiz', t: 'Hvem malede Mona Lisa?', a: 'Leonardo da Vinci.' },
+  { c: 'gaade', t: 'To fædre og to sønner fisker. De fanger tre fisk, og alle får én hver. Hvordan kan det lade sig gøre?', a: 'De er kun tre: en bedstefar, en far og en søn.' },
+  { c: 'quiz', t: 'Hvilket husdyr kan sove stående?', a: 'Hesten – den kan låse benene, så den ikke falder.' },
+  { c: 'gaade', t: 'Hvad har mange tænder, men kan ikke bide?', a: 'En kam.' },
+  { c: 'quiz', t: 'Hvilken gas optager planterne fra luften, når de laver fotosyntese?', a: 'Kuldioxid (CO₂) – og de afgiver ilt.' },
+  { c: 'gaade', t: 'Jo flere af dem du tager, jo flere efterlader du. Hvad er det?', a: 'Fodspor.' },
+  { c: 'quiz', t: 'Hvilket farvand ligger mellem Danmark og Norge?', a: 'Skagerrak.' },
+  { c: 'gaade', t: 'Hvad kan rejse hele jorden rundt og alligevel blive i sit hjørne?', a: 'Et frimærke.' },
+  { c: 'quiz', t: 'Hvilken flod regnes for verdens længste?', a: 'Nilen – men nogle målinger giver Amazonas førstepladsen. Forskerne er ikke enige.' },
+  { c: 'gaade', t: 'En hane lægger et æg på toppen af et spidst tag. Hvilken vej triller ægget?', a: 'Ingen vej – haner lægger ikke æg.' },
+  { c: 'quiz', t: 'Hvor står Den Lille Havfrue?', a: 'Ved Langelinie i København.' },
+  { c: 'gaade', t: 'Hvad bliver kortere, jo længere det lever?', a: 'Et stearinlys.' },
+  { c: 'quiz', t: 'Hvor mange strenge har en almindelig guitar?', a: 'Seks.' },
+  { c: 'gaade', t: 'Hvad kan man holde i venstre hånd, men aldrig i højre?', a: 'Sin højre albue.' },
+  { c: 'quiz', t: 'Hvem skrev "Den grimme ælling"?', a: 'H.C. Andersen.' },
+  { c: 'gaade', t: 'Hvad løber, men har ingen ben?', a: 'Vand – eller en næse.' },
+  { c: 'quiz', t: 'Hvor mange ben har en edderkop?', a: 'Otte – insekter har seks.' },
+];
+// Viden, spørgsmål og quiz/gåder på skift
+export const ALL = (() => { const out = []; const n = Math.max(LIST.length, QS.length, PZ.length); for (let i = 0; i < n; i++) { if (LIST[i]) out.push(LIST[i]); if (QS[i]) out.push({ ...QS[i], ask: true }); if (PZ[i]) out.push({ ...PZ[i], ask: true }); } return out; })();
 // Dagens nummer: samme på alle skærme, skifter ved midnat
 export function todayIndex(d = new Date()) {
   const start = new Date(2026, 0, 1); const days = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - start) / 86400000);
