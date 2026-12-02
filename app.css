@@ -3991,3 +3991,4 @@ nav button.logo .lbl{}
 .msw-g .msw-m{grid-template-columns:minmax(0,1fr) auto;padding-left:10px}
 .msw-more{align-self:flex-start;border:0;background:none;color:var(--mc);font:inherit;font-size:12.5px;font-weight:800;padding:2px 8px;cursor:pointer}
 .va-bars em{font-style:normal;font-size:12px;font-weight:800;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}.va-bars.w em{font-size:10.5px}
+.msw-g{flex:none}.msw-list{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
