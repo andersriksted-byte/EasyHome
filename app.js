@@ -4301,7 +4301,7 @@ function pipOpen(f) {
   el.addEventListener('click', (e) => { const b = e.target.closest('[data-pip]'); if (!b) return; if (b.dataset.pip === 'close') pipClose(); else el.classList.toggle('big'); });
   // Flyt vinduet ved at trække i toppen
   const h = el.querySelector('.pip-h');
-  h.addEventListener('pointerdown', (e) => { if (e.target.closest('button,a')) return; const r = el.getBoundingClientRect(); const dx = e.clientX - r.left; const dy = e.clientY - r.top; h.setPointerCapture(e.pointerId);
+  h.addEventListener('pointerdown', (e) => { if (e.target.closest('button,a')) return; const r = el.getBoundingClientRect(); el.style.transform = 'none'; el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; const dx = e.clientX - r.left; const dy = e.clientY - r.top; h.setPointerCapture(e.pointerId);
     const mv = (ev) => { el.style.left = Math.max(0, Math.min(innerWidth - 120, ev.clientX - dx)) + 'px'; el.style.top = Math.max(0, Math.min(innerHeight - 50, ev.clientY - dy)) + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; };
     const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); });

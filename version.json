@@ -1,5 +1,5 @@
 {
-  "version": "1.176.0",
+  "version": "1.176.1",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,14 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.176.1",
+      "date": "2. december 2026",
+      "title": "Filvinduet midt på skærmen",
+      "items": [
+        "Vedhæftede filer åbner nu i et vindue midt på skærmen – det kan stadig flyttes ved at trække i toppen"
+      ]
+    },
     {
       "version": "1.176.0",
       "date": "2. december 2026",
