@@ -1,5 +1,5 @@
 {
-  "version": "1.172.2",
+  "version": "1.172.3",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,14 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.172.3",
+      "date": "2. december 2026",
+      "title": "Ønsketider erstatter de gamle påmindelser",
+      "items": [
+        "De gamle påmindelser om at booke dine faste dage og deres indstilling er fjernet – nu får du kun besked om hold inden for dine ønsketider"
+      ]
+    },
     {
       "version": "1.172.2",
       "date": "2. december 2026",
