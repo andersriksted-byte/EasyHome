@@ -1,5 +1,5 @@
 {
-  "version": "1.173.1",
+  "version": "1.173.2",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,14 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.173.2",
+      "date": "2. december 2026",
+      "title": "Aula-beskeder: nyeste øverst",
+      "items": [
+        "I en Aula-beskedtråd står den nyeste besked nu øverst"
+      ]
+    },
     {
       "version": "1.173.1",
       "date": "2. december 2026",
