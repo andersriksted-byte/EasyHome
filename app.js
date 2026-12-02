@@ -684,8 +684,11 @@ function wMadplan(size, h = 1, wd = 1, x = {}) {
 // Køretid hjemmefra til aftalens sted (hentes via workeren, gemmes 10 min)
 const ROUTES = {};
 const isPlace = (loc) => loc && !/^https?:|teams|zoom|meet\.google|online|virtuel/i.test(loc) && loc.trim().length > 2;
+// Hvor skal man hen? Adressen i aftalen – eller, hvis den mangler, et bynavn i titlen ("Kursus i Ballerup")
+const titlePlace = (t) => { const m = /\b(?:i|til)\s+([A-ZÆØÅ][a-zæøåé.-]+(?:[ -][A-ZÆØÅ][a-zæøåé.-]+)?)/.exec(t || ''); return m && isPlace(m[1]) ? m[1] : ''; };
+const tripTo = (e) => (isPlace(e.routeTo || e.location) ? e.routeTo || e.location : titlePlace(e.title));
 function routeFor(e) {
-  const to = e.routeTo || e.location;
+  const to = tripTo(e);
   if (!hasProxy() || !isPlace(to)) return null;
   const home = travelHome(); if (!home) return null;
   const key = 's|' + to + '|' + e.start.toISOString() + '|' + home.lat;
@@ -3093,8 +3096,8 @@ function calTrips(max = 4) {
   if (!D.cal) return [];
   const now = Date.now(); const end = addDays(startOfDay(new Date()), 2).getTime(); const seen = new Set();
   const own = new Set(settings.calendars.filter((c) => c.url).map((c) => c.id));
-  return D.cal.events.filter((e) => (own.has(e.cal) || e.hs || (e.ts && e.routeTo && !/^⏳/.test(e.title))) && mineEvent(e) && isPlace(e.routeTo || e.location) && (e.allDay ? (e.end || e.start).getTime() > now : e.start.getTime() > now - 15 * 60000) && e.start.getTime() < end)
-    .sort((p, q) => p.start - q.start).filter((e) => { const k = (e.routeTo || e.location).trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, max);
+  return D.cal.events.filter((e) => (own.has(e.cal) || e.hs || (e.ts && e.routeTo && !/^⏳/.test(e.title))) && mineEvent(e) && tripTo(e) && (e.allDay ? (e.end || e.start).getTime() > now : e.start.getTime() > now - 15 * 60000) && e.start.getTime() < end)
+    .sort((p, q) => p.start - q.start).filter((e) => { const k = tripTo(e).trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, max);
 }
 // Status for turene lige nu: vejr, uheld/kø og forsinkelse på ruten – samme vurdering i kortet, på Trafik og i Beskeder
 function tripInfo(max = 4) {
@@ -3146,7 +3149,7 @@ function wTrafik(size, h = 1, wd = 1) {
   // Har du en tur i dag eller i morgen, handler kortet om den: hvordan ser vejen dertil ud lige nu?
   // Ellers vises det vigtigste omkring jeres hjem. Vejret står altid under teksten (aldrig klemt ind ved siden af).
   const nt = tinfo[0];
-  const dst = (t) => { const raw = (t.e.routeTo || t.e.location || '').split(/\n|,/).map((x) => x.trim()).filter(Boolean); return raw.length > 1 ? raw[raw.length - 1] : (raw[0] || t.name); };
+  const dst = (t) => { const raw = tripTo(t.e).split(/\n|,/).map((x) => x.trim()).filter(Boolean); return raw.length > 1 ? raw[raw.length - 1] : (raw[0] || t.name); };
   let mainCls = st, mainT = title, mainS = sub, mainWx = wxs, others = trips;
   if (nt) {
     mainCls = nt.st; mainT = `${nt.when.replace(/^i /, 'I ')} → ${dst(nt)}`;
@@ -3192,18 +3195,18 @@ function pageTrafik() {
   ui.trMapArgs = { car: carLoc, home: travelHome(), dest: dest.to ? (dest.id === 'tesla' ? { ...dest.to, icon: NAV_LOGO.bilen, car: true } : dest.to) : null, route: dest.rt && dest.rt.points || null, items: list, flow: TR.state.flow, radius: dest.zoomCar ? 0.4 : TR.cfg().radius };
   setTimeout(() => { const el = document.getElementById('trMap'); if (el && ui.trMapArgs) TRM.sync(el, { ...ui.trMapArgs, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
   // Næste tur i dag: hvornår du skal af sted, hvor lang tid det tager, og hvordan vejen ser ud lige nu
-  const nt = todayTrip ? tripInfo(1).find((t) => t.e === todayTrip) : null;
+  const nt = tripInfo(1)[0] || null; const ntToday = nt && sameDay(nt.e.start, new Date());
   const ntHtml = nt ? (() => { const dur = (nt.rt.min || 0) + (nt.extra || 0); const leave = new Date(nt.e.start.getTime() - (dur + 5) * 60000);
-    const place = (nt.e.routeTo || nt.e.location || '').split(/\n/)[0];
-    return `<button class="card tr-next ${nt.st}" data-act="trDest" data-k="cal"><span class="tr-next-dot"></span><div class="tr-next-m"><small>Din næste tur i dag</small><b>${esc(nt.name)}</b><span>${esc(place)}</span></div>
-      <div class="tr-next-k"><span><b>${hhmm(nt.e.start)}</b><small>fremme</small></span><span><b>${durTxt(dur)}</b><small>køretid</small></span><span class="${leave < new Date() ? 'late' : ''}"><b>${leave < new Date() ? 'Nu' : hhmm(leave)}</b><small>kør senest</small></span></div>
+    const place = tripTo(nt.e).split(/\n/)[0];
+    return `<button class="card tr-next ${nt.st}" data-act="trDest" data-k="cal"><span class="tr-next-dot"></span><div class="tr-next-m"><small>Din næste tur ${ntToday ? 'i dag' : nt.e.allDay ? 'i morgen' : 'i morgen kl. ' + hhmm(nt.e.start)}</small><b>${esc(nt.name)}</b><span>${esc(place)}</span></div>
+      <div class="tr-next-k"><span><b>${nt.e.allDay ? 'Hele dagen' : hhmm(nt.e.start)}</b><small>fremme</small></span><span><b>${durTxt(dur)}</b><small>køretid</small></span>${nt.e.allDay ? '' : `<span class="${leave < new Date() ? 'late' : ''}"><b>${leave < new Date() ? 'Nu' : hhmm(leave)}</b><small>kør senest</small></span>`}</div>
       <div class="tr-next-l">${esc(nt.line)}</div></button>`; })() : '';
   // Dagens aftaler, der ikke kan blive til en tur (mangler adresse, eller adressen kan ikke findes) – så man kan se hvorfor
   const tripSet = new Set(calTrips(6)); const nowT = Date.now(); const own = new Set(settings.calendars.filter((c) => c.url).map((c) => c.id));
-  const missing = D.cal ? D.cal.events.filter((e) => (own.has(e.cal) || e.hs || e.db) && !e.allDay && mineEvent(e) && sameDay(e.start, new Date()) && e.start.getTime() > nowT && !tripSet.has(e)).slice(0, 4) : [];
-  const missHtml = missing.length ? `<div class="tr-miss">${missing.map((e) => { const r = isPlace(e.routeTo || e.location) ? routeFor(e) : null;
-    const why = !isPlace(e.routeTo || e.location) ? 'ingen adresse i aftalen' : r && r.found === false ? `kan ikke finde "${(e.routeTo || e.location).split(/\n/)[0]}"` : 'finder vej …';
-    return `<span>📅 <b>${esc(e.title)}</b> ${hhmm(e.start)} · ${esc(why)}</span>`; }).join('')}</div>` : '';
+  const missing = D.cal ? D.cal.events.filter((e) => (own.has(e.cal) || e.hs || e.db) && mineEvent(e) && (e.allDay ? (e.end || e.start).getTime() > nowT : e.start.getTime() > nowT) && e.start.getTime() < addDays(startOfDay(new Date()), 2).getTime() && !tripSet.has(e)).sort((p, q) => p.start - q.start).slice(0, 4) : [];
+  const missHtml = missing.length ? `<div class="tr-miss">${missing.map((e) => { const r = tripTo(e) ? routeFor(e) : null;
+    const why = !tripTo(e) ? 'ingen adresse – tryk og skriv den' : r && r.found === false ? `kan ikke finde "${tripTo(e).split(/\n/)[0]}"` : 'finder vej …';
+    return `<button data-act="trMissAddr" data-v="${esc(tripTo(e).split(/\n/)[0])}" data-t="${esc(e.title)}">📅 <b>${esc(e.title)}</b> ${esc(tripWhen(e).toLowerCase())} · ${esc(why)}</button>`; }).join('')}</div>` : '';
   return `<div class="tr-page">${ntHtml}${missHtml}
     <div class="tr-chips tr-dests">${dests.map((d) => `<button class="chip${d.id === dest.id ? ' accent' : ''}" data-act="trDest" data-k="${esc(d.id)}">${esc(d.label)}</button>`).join('')}<span class="tr-addr"><input id="trAddr" type="search" placeholder="Kør til adresse …" value="${esc(ui.trAddr || '')}" autocomplete="street-address" aria-label="Kør til adresse"><button class="chip accent" data-act="trAddrGo">Vis</button></span></div>
     ${adrMsg ? `<div class="small muted">${esc(adrMsg)}</div>` : ''}
@@ -4767,6 +4770,7 @@ const act = {
   hsDisconnect: async () => { try { await HS.disconnect(); ui.hsMsg = null; mergeHS(); } catch (e) { ui.hsMsg = { err: true, text: e.message }; } renderMain(false); },
   hsInCal: () => { settings.holdsport = { ...(settings.holdsport || {}), inCal: (settings.holdsport || {}).inCal === false }; save(); mergeHS(); renderMain(false); },
   trDest: (b) => { ui.trDest = b.dataset.k; ui.trFilter = 'alle'; renderMain(false); },
+  trMissAddr: (b) => { const i = $('#trAddr'); if (!i) return; i.value = b.dataset.v || b.dataset.t || ''; i.focus(); i.select(); if (b.dataset.v) act.trAddrGo(); },
   trAddrGo: () => { const v = (($('#trAddr') || {}).value || '').trim(); ui.trAddr = v; ui.trDest = v ? 'adr' : 'hjem'; ui.trFilter = 'alle'; renderMain(false); },
   trFilter: (b) => { ui.trFilter = b.dataset.k; renderMain(false); },
   trRadius: (b) => { settings.trafik = { ...TR.cfg(), radius: +b.dataset.v }; save(); renderMain(false); },

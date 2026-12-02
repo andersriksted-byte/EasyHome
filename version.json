@@ -1,5 +1,5 @@
 {
-  "version": "1.174.0",
+  "version": "1.174.1",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,16 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.174.1",
+      "date": "2. december 2026",
+      "title": "Trafik: morgendagens tur",
+      "items": [
+        "Har du ingen tur tilbage i dag, viser Trafik din næste tur i morgen – med køretid og hvornår du skal af sted",
+        "Aftaler uden adresse finder vejen, hvis byen står i titlen (fx \"Møde i Ballerup\")",
+        "Aftaler i dag og i morgen, der ikke kan blive til en tur, kan trykkes på, så du kan skrive adressen"
+      ]
+    },
     {
       "version": "1.174.0",
       "date": "2. december 2026",

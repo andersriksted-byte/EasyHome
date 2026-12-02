@@ -3859,7 +3859,7 @@ nav button.logo .lbl{}
 .tr-next-k b{font-size:18px;font-weight:900}.tr-next-k small{font-size:11px;font-weight:700;color:var(--muted)}.tr-next-k .late b{color:#E5484D}
 .tr-next-l{grid-area:l;font-size:14px;font-weight:800}
 @media (max-width:700px){.tr-next{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"d m" "k k" "l l"}}
-.tr-miss{display:flex;flex-wrap:wrap;gap:6px}.tr-miss span{font-size:13px;font-weight:700;color:var(--muted);background:var(--card);border-radius:10px;padding:6px 10px}.tr-miss b{color:var(--text)}
+.tr-miss{display:flex;flex-wrap:wrap;gap:6px}.tr-miss span,.tr-miss button{border:0;font-family:inherit;cursor:pointer;text-align:left;font-size:13px;font-weight:700;color:var(--muted);background:var(--card);border-radius:10px;padding:6px 10px}.tr-miss b{color:var(--text)}
 /* Bilen på én skærm uden scroll (tablet/computer): tre kolonner, alt tilpasser sig højden */
 @media (min-width:821px){
   .main:has(.tp.fit){overflow:hidden}
