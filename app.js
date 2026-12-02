@@ -3738,14 +3738,15 @@ function mergeHS() {
   D.cal = { ...D.cal, events: other.concat(hs).sort((a, b) => a.start - b.start) };
 }
 /* ---------- KampKlar (DBU) ---------- */
-/* ---------- Dagens viden: en lille bid viden om dagen + et spørgsmål til en snak (swipe for flere) ---------- */
+/* ---------- Dagens viden: en lille bid viden eller et godt spørgsmål at snakke om – én om dagen (swipe for flere) ---------- */
 function wViden(size, h = 1, wd = 1) {
   if (ui.vidOff && Date.now() - (ui.vidAt || 0) > 10 * 60000) ui.vidOff = 0; // tilbage til dagens efter 10 min
-  const n = VD.LIST.length; const i = (((VD.todayIndex() + (ui.vidOff || 0)) % n) + n) % n; const v = VD.LIST[i]; const C = VD.CATS[v.c] || ['💡', 'Viden', '#6366F1'];
+  const n = VD.ALL.length; const i = (((VD.todayIndex() + (ui.vidOff || 0)) % n) + n) % n; const v = VD.ALL[i]; const C = VD.CATS[v.c] || ['💡', 'Viden', '#6366F1'];
   const kind = shapeKind(wd, h);
   const nav = `<span class="vd-nav"><button data-act="wStep" data-scope="vid" data-dir="-1" aria-label="Forrige">‹</button><button data-act="wStep" data-scope="vid" data-dir="1" aria-label="Næste">›</button></span>`;
   const head = cardHead(ui.vidOff ? 'Viden' : 'Dagens viden', nav);
-  return head + `<div class="vd k-${kind}" style="--vc:${C[2]}"><span class="vd-cat">${C[0]} ${esc(C[1])}</span><b class="vd-t">${esc(v.t)}</b>${kind === 'tiny' ? '' : `<p class="vd-x">${esc(v.x)}</p>`}<div class="vd-q"><i>💬</i><span>${esc(v.q)}</span></div></div>`;
+  if (v.ask) return head + `<div class="vd ask k-${kind}" style="--vc:${C[2]}"><span class="vd-cat">${C[0]} ${esc(C[1])}</span><b class="vd-ask">${esc(v.t)}</b></div>`;
+  return head + `<div class="vd k-${kind}" style="--vc:${C[2]}"><span class="vd-cat">${C[0]} ${esc(C[1])}</span><b class="vd-t">${esc(v.t)}</b>${kind === 'tiny' ? '' : `<p class="vd-x">${esc(v.x)}</p>`}</div>`;
 }
 /* ---------- Vand ---------- */
 const VAC = '#0EA5E9';

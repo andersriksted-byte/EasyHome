@@ -1,10 +1,11 @@
-// Dagens viden: små bidder af viden, der er sjove eller nyttige – og et spørgsmål, der kan sætte en snak i gang.
-// Én ny om dagen (samme på alle skærme); swipe eller pilene for at se flere. Skrevet til easyHome.
-// c = kategori, t = overskrift, x = selve viden (2–3 sætninger), q = samtalestarter
+// Dagens viden: små bidder af viden, der er sjove eller nyttige – blandet med gode spørgsmål at snakke om
+// (hvad ville du helst, dilemmaer, sjove og eftertænksomme). Én ny om dagen (samme på alle skærme); swipe for flere.
+// c = kategori, t = overskrift, x = selve viden (2–3 sætninger). (q bruges ikke længere)
 export const CATS = {
   natur: ['🌿', 'Natur', '#16A34A'], krop: ['🫀', 'Kroppen', '#EF4444'], psyk: ['🧠', 'Psykologi', '#8B5CF6'], rum: ['🪐', 'Rummet', '#3B82F6'],
   hist: ['🏛️', 'Historie', '#B45309'], sprog: ['💬', 'Sprog', '#0EA5E9'], dk: ['🇩🇰', 'Danmark', '#DC2626'], mad: ['🍽️', 'Mad', '#F59E0B'],
   tek: ['⚙️', 'Teknik', '#64748B'], hverdag: ['☕', 'Hverdag', '#14B8A6'], bog: ['📖', 'Fra bogen', '#6366F1'],
+  helst: ['🤔', 'Hvad ville du helst?', '#EC4899'], dilemma: ['⚖️', 'Dilemma', '#F97316'], tanke: ['💭', 'Til eftertanke', '#0EA5E9'], sjov: ['😄', 'Bare for sjov', '#EAB308'], vokse: ['🌱', 'Til at vokse af', '#22A35A'],
 };
 export const LIST = [
   { c: 'natur', t: 'Tre hjerter og blåt blod', x: 'Blæksprutter har tre hjerter: to pumper blod gennem gællerne, ét gennem resten af kroppen. Blodet er blåt, fordi ilten bindes til kobber i stedet for jern.', q: 'Hvilket dyr ville du helst være i én dag – og hvorfor?' },
@@ -90,8 +91,73 @@ export const LIST = [
   { c: 'sprog', t: 'Ombudsmand på engelsk', x: '"Ombudsman" er et af de få nordiske ord, der er blevet internationalt. Det kommer fra svensk og betyder en repræsentant, der varetager andres interesser.', q: 'Hvis du kunne indføre én ny regel i familien, hvad skulle det være?' },
   { c: 'rum', t: 'Flere stjerner end sandkorn', x: 'Astronomer anslår, at der er flere stjerner i universet end sandkorn på alle Jordens strande tilsammen.', q: 'Tror du, vi er alene i universet?' },
 ];
+// Spørgsmål at snakke om (k = kategori, t = spørgsmålet)
+export const QS = [
+  { c: 'helst', t: 'Kunne tale alle verdens sprog – eller kunne tale med dyr?' },
+  { c: 'dilemma', t: 'Du finder en pung med 5.000 kr. og et sygesikringskort. Ingen ser dig. Hvad gør du – og ville du gøre det samme, hvis der kun lå 50 kr. i?' },
+  { c: 'tanke', t: 'Hvad er det bedste råd, du nogensinde har fået?' },
+  { c: 'sjov', t: 'Hvis familien var et band – hvad skulle bandet hedde, og hvem spiller hvad?' },
+  { c: 'vokse', t: 'Hvad vil du gerne have nået inden næste sommer?' },
+  { c: 'helst', t: 'Rejse 100 år frem i tiden – eller 100 år tilbage?' },
+  { c: 'dilemma', t: 'Din ven har lavet mad, der smager forfærdeligt, og spørger, hvordan det smager. Siger du sandheden?' },
+  { c: 'tanke', t: 'Hvad ville du gøre, hvis du vidste, at du ikke kunne fejle?' },
+  { c: 'sjov', t: 'Hvilken film burde handle om dit liv – og hvem skulle spille dig?' },
+  { c: 'vokse', t: 'Hvad har du lært i denne uge – stort eller småt?' },
+  { c: 'helst', t: 'Have en ekstra time hver dag – eller en ekstra fridag hver uge?' },
+  { c: 'dilemma', t: 'Du kan få dit drømmejob, men det ligger på den anden side af jorden. Siger du ja?' },
+  { c: 'tanke', t: 'Hvornår har du sidst ændret mening om noget vigtigt?' },
+  { c: 'sjov', t: 'Hvis du kunne opfinde en ny helligdag – hvad skulle den fejre, og hvordan?' },
+  { c: 'vokse', t: 'Hvilken vane ville du stoppe med, hvis det var nemt?' },
+  { c: 'helst', t: 'Kunne flyve – eller kunne gøre dig usynlig?' },
+  { c: 'dilemma', t: 'Er det i orden at lyve for at skåne nogens følelser? Hvor går grænsen?' },
+  { c: 'tanke', t: 'Hvad ville dit 10-årige jeg synes om dig i dag?' },
+  { c: 'sjov', t: 'Hvis kæledyret (eller nabokatten) kunne tale – hvad ville det så klage over?' },
+  { c: 'vokse', t: 'Hvem kunne du tænke dig at lære bedre at kende?' },
+  { c: 'helst', t: 'Bo ved havet – eller i bjergene – resten af livet?' },
+  { c: 'dilemma', t: 'Ville du læse en vens dagbog, hvis du var helt sikker på aldrig at blive opdaget?' },
+  { c: 'tanke', t: 'Hvad er du taknemmelig for, som du sjældent tænker over?' },
+  { c: 'sjov', t: 'Hvis du var en is, hvilken smag ville du så være – og hvorfor?' },
+  { c: 'vokse', t: 'Hvad siger du ja til, som du egentlig burde sige nej til?' },
+  { c: 'helst', t: 'Kende din fremtid – eller kunne ændre én ting i din fortid?' },
+  { c: 'dilemma', t: 'Hvis du kunne få at vide, hvor gammel du bliver – ville du så vide det?' },
+  { c: 'tanke', t: 'Hvilken egenskab beundrer du mest hos en anden her ved bordet?' },
+  { c: 'sjov', t: 'Hvad er det mærkeligste, du nogensinde har spist?' },
+  { c: 'vokse', t: 'Hvis du skulle holde et foredrag i morgen – hvad skulle det handle om?' },
+  { c: 'helst', t: 'Være 10 år igen i en uge – eller 80 år i en uge?' },
+  { c: 'dilemma', t: 'Ville du hellere have en ven, der altid er ærlig – eller en, der altid er loyal?' },
+  { c: 'tanke', t: 'Hvad betyder "et godt liv" for dig?' },
+  { c: 'sjov', t: 'Hvilken superkraft skulle familien have – og hvem ville misbruge den først?' },
+  { c: 'vokse', t: 'Hvad er noget, du gerne ville være bedre til – og hvad holder dig tilbage?' },
+  { c: 'helst', t: 'Aldrig skulle sove igen – eller aldrig skulle spise igen?' },
+  { c: 'dilemma', t: 'Er det vigtigst at være klog eller at være venlig?' },
+  { c: 'tanke', t: 'Hvilken fejl har lært dig mest?' },
+  { c: 'sjov', t: 'En hel dag uden telefon og skærme – hvad laver du?' },
+  { c: 'vokse', t: 'Hvis du skulle starte en forening, hvad skulle den så gå ud på?' },
+  { c: 'helst', t: 'Være berømt – eller være rig? (Du kan ikke få begge dele.)' },
+  { c: 'dilemma', t: 'Skal børn have lommepenge for at hjælpe til derhjemme – eller skal man bare hjælpe til?' },
+  { c: 'tanke', t: 'Hvad ville du lave, hvis penge var ligegyldige?' },
+  { c: 'sjov', t: 'Hvis du kunne lære hvad som helst på én dag – hvad skulle det være?' },
+  { c: 'vokse', t: 'Hvad er en regel i samfundet, du synes burde ændres?' },
+  { c: 'helst', t: 'Kunne spole frem – eller sætte på pause – i dit eget liv?' },
+  { c: 'dilemma', t: 'Du kan redde ét minde fra din fortid – resten forsvinder. Hvilket?' },
+  { c: 'tanke', t: 'Hvornår følte du dig sidst rigtig modig?' },
+  { c: 'sjov', t: 'Hvilken ting i huset ville du redde først – ud over mennesker og dyr?' },
+  { c: 'vokse', t: 'Hvad er det modigste, man kan gøre i en helt almindelig hverdag?' },
+  { c: 'helst', t: 'Have en robot, der laver mad – eller en, der rydder op?' },
+  { c: 'dilemma', t: 'Hvis alle i Danmark fik præcis samme løn – ville det så blive et bedre land?' },
+  { c: 'tanke', t: 'Hvad vil du gerne huskes for?' },
+  { c: 'sjov', t: 'Hvis du kunne bytte liv med en her ved bordet i én dag – hvem, og hvad ville du gøre?' },
+  { c: 'vokse', t: 'Hvad er en lille ting, der gør dig uforholdsmæssigt glad – og hvordan får du mere af den?' },
+  { c: 'helst', t: 'Sommer hele året – eller vinter hele året?' },
+  { c: 'dilemma', t: 'En pille gør, at du aldrig bliver træt igen. Tager du den?' },
+  { c: 'tanke', t: 'Hvad er det bedste, der er sket for dig i år?' },
+  { c: 'sjov', t: 'Hvad er den bedste gave, du nogensinde har givet?' },
+  { c: 'helst', t: 'Bo i en storby – eller på en lille ø med 50 indbyggere?' },
+];
+// Viden og spørgsmål på skift
+export const ALL = (() => { const out = []; const n = Math.max(LIST.length, QS.length); for (let i = 0; i < n; i++) { if (LIST[i]) out.push(LIST[i]); if (QS[i]) out.push({ ...QS[i], ask: true }); } return out; })();
 // Dagens nummer: samme på alle skærme, skifter ved midnat
 export function todayIndex(d = new Date()) {
   const start = new Date(2026, 0, 1); const days = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - start) / 86400000);
-  return ((days % LIST.length) + LIST.length) % LIST.length;
+  return ((days % ALL.length) + ALL.length) % ALL.length;
 }

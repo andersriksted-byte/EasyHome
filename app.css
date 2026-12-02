@@ -4003,3 +4003,6 @@ nav button.logo .lbl{}
 .vd-q span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.vd-q i{font-style:normal;flex:none}
 .vd.k-tiny .vd-q span{-webkit-line-clamp:3}
 .vd-nav{display:flex;gap:2px;margin-left:auto}.vd-nav button{width:30px;height:28px;border:0;border-radius:8px;background:var(--bg);color:var(--text);font-size:18px;font-weight:800;line-height:1;cursor:pointer}
+.vd.k-wide .vd-x{-webkit-line-clamp:3}.vd.k-tiny .vd-t{-webkit-line-clamp:4}
+.vd-ask{flex:1;min-height:0;display:flex;align-items:center;font-size:clamp(16px,11cqh,30px);line-height:1.25;overflow:hidden}
+.vd.ask .vd-ask{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;align-content:center}
