@@ -1,5 +1,5 @@
 {
-  "version": "1.175.1",
+  "version": "1.175.2",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,14 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.175.2",
+      "date": "2. december 2026",
+      "title": "Vand: tydeligere besked ved login",
+      "items": [
+        "Hvis login til vandværket fejler, står der nu hvorfor (fx ukendt brugernavn eller forkert adgangskode)"
+      ]
+    },
     {
       "version": "1.175.1",
       "date": "2. december 2026",
