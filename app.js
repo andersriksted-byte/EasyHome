@@ -2528,7 +2528,8 @@ function tsWishMatches() {
   const bookedDays = new Set((TS.state.mine || []).filter((x) => x.start && (x.booked || x.onWait)).map((x) => isoDay(x.start)));
   const calIds = new Set(tsWishCals());
   const out = []; const need = [];
-  for (let i = 0; i <= lead; i++) {
+  // Kun den dag, der netop er åbnet for booking (i dag + "Kan booke dage frem") – så man når at komme på holdet, før det bliver fyldt
+  for (let i = lead; i <= lead; i++) {
     const d = addDays(today, i); const wl = W.filter((w) => !(w.days || []).length || w.days.includes(d.getDay())); if (!wl.length) continue;
     const date = isoDay(d); if (bookedDays.has(date)) continue; // der er allerede booket et hold den dag
     need.push(date);
@@ -2958,7 +2959,7 @@ function tsWishSettings() {
     ${twPick(i, w, 'trainers', 'trænere')}${twPick(i, w, 'types', 'holdtyper')}<button class="tddel" data-act="twDel" data-i="${i}" aria-label="Slet">×</button></div>`).join('');
   return `<section class="card wide"><div class="sechead2"><b>Ønsketider for træning</b><button class="btn line" data-act="twAdd">+ Tidsrum</button></div>
     ${rows || '<div class="small muted">Ingen ønsketider endnu.</div>'}
-    ${W.length ? `<div class="tw-opts"><button class="svc2-r${t.wishNotify !== false ? ' on' : ''}" data-act="twNotify" role="switch" aria-checked="${t.wishNotify !== false}" style="--tc:#EF4444"><i class="tab-ic">🔔</i><b>Giv besked om hold, der passer – ${esc(+t.days || 30)} dage frem</b><span class="tgl" aria-hidden="true"><i></i></span></button>
+    ${W.length ? `<div class="tw-opts"><button class="svc2-r${t.wishNotify !== false ? ' on' : ''}" data-act="twNotify" role="switch" aria-checked="${t.wishNotify !== false}" style="--tc:#EF4444"><i class="tab-ic">🔔</i><b>Giv besked, når et hold, der passer, åbner for booking (${esc(+t.days || 30)} dage før)</b><span class="tgl" aria-hidden="true"><i></i></span></button>
       <div class="tw-calw"><small>Tjek om jeg er ledig i</small><div class="tw-cals">${tsWishCalAll().map((c) => { const on = tsWishCals().includes(c.id); return `<button class="chip${on ? ' accent' : ''}" data-act="twCalPick" data-id="${esc(c.id)}" aria-pressed="${on}">${on ? '✓ ' : ''}${esc(c.name)}</button>`; }).join('') || '<span class="small muted">Ingen kalendere</span>'}</div></div></div>` : ''}</section>`;
 }
 

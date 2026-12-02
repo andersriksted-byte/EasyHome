@@ -1,5 +1,5 @@
 {
-  "version": "1.181.1",
+  "version": "1.181.2",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,14 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.181.2",
+      "date": "3. december 2026",
+      "title": "Claus Sloth: besked når holdet åbner",
+      "items": [
+        "Du får kun besked om hold på den dag, der netop er åbnet for booking (fx om 30 dage) – så du når med, før holdet er fyldt"
+      ]
+    },
     {
       "version": "1.181.1",
       "date": "3. december 2026",
