@@ -4008,3 +4008,11 @@ nav button.logo .lbl{}
 .vd.ask .vd-ask{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;align-content:center}
 .vd-a{flex:none;align-self:flex-start;border:0;border-radius:10px;background:color-mix(in srgb,var(--vc) 14%,var(--bg));color:var(--vc);font:inherit;font-size:13px;font-weight:800;padding:6px 12px;cursor:pointer;text-align:left}
 .vd-a.open{align-self:stretch;color:var(--text);font-size:clamp(13px,6.5cqh,18px);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Dagens vits */
+.vt{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden;container-type:size}
+.vt .vd-cat{flex:none}
+.vt-x{flex:1;min-height:0;overflow:auto;scrollbar-width:none;font-size:clamp(14px,8cqh,22px);line-height:1.35;font-weight:700}.vt-x::-webkit-scrollbar{display:none}
+.vt-x p{margin:0 0 4px}.vt-x .vt-p{color:var(--vc)}
+.vt .vd-a{flex:none}
+.vt-src{flex:none;align-self:flex-end;font-size:10.5px;color:var(--muted);text-decoration:none}

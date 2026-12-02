@@ -78,6 +78,7 @@ const ICON = {
   traening: 'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12',
   holdsport: 'M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z',
   skole: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6',
+  smil: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01',
   aula: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6',
   vand: 'M12 3s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11zM9 14.5a3 3 0 0 0 3 3',
   bilen: 'M5 17h14M6 17v2M18 17v2M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5.5v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01M12 2.5l-1.5 2.5h3L12 7.5',
@@ -163,13 +164,13 @@ const widgetOn = (id) => SERVICES.every((x) => !x.widgets.includes(id) || (svcOn
 const tabOn = (id) => { const own = SERVICES.filter((x) => (x.tabs || []).includes(id) || x.id === id || (x.pages || []).includes(id)); return !own.length || own.some((x) => svcOn(x.id)); };
 // Bruges tjenesten? Kun når den er slået til – så hentes dens data.
 const svcUsed = (id) => svcOn(id);
-const WIDGETS = { viden: 'Dagens viden', todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik', holdsport: 'Holdsport', traening: 'Mine hold', beskeder: 'Beskeder', auskema: 'Skoleskema (Aula)', aulektier: 'Ugens lektier (Aula)', bilen: 'Bilen (Tesla)', vand: 'Vandforbrug' };
+const WIDGETS = { vits: 'Dagens vits', viden: 'Dagens viden', todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik', holdsport: 'Holdsport', traening: 'Mine hold', beskeder: 'Beskeder', auskema: 'Skoleskema (Aula)', aulektier: 'Ugens lektier (Aula)', bilen: 'Bilen (Tesla)', vand: 'Vandforbrug' };
 // Forsiden er et gitter af ens kvadrater. Et kort fylder w kvadrater i bredden og h i højden.
 const SHAPES = [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [1, 3], [1, 4], [2, 2]];
 // Telefon: egne størrelser (x.pw × x.ph), højst 2 i bredden – ændrer ikke vægskærmens forside
 const PHONE_SHAPES = [[1, 1], [2, 1], [1, 2], [2, 2], [2, 3]];
 const phoneShape = (x) => (x.pw && x.ph ? [x.pw, x.ph] : [2, 2]); // standard på telefonen: 2×2
-const DEFAULT_SHAPE = { viden: [2, 1], todo: [1, 2], vasketid: [2, 1], elpris: [2, 1], elforbrug: [2, 1], stilling: [1, 2], fodbold: [2, 1], naeste: [1, 1], dagensret: [2, 1], nyhed1: [2, 1], timer: [1, 1], screens: [2, 1], madplan: [4, 1], indkob: [2, 1], inspiration: [2, 1], uge: [4, 1], vejr: [2, 1], steder: [2, 1], nyheder: [2, 1], sonos: [1, 1], tv: [1, 1], nedtaelling: [1, 1], trafik: [2, 1], holdsport: [2, 2], traening: [2, 1], beskeder: [2, 2], auskema: [2, 2], aulektier: [2, 2] };
+const DEFAULT_SHAPE = { vits: [2, 1], viden: [2, 1], todo: [1, 2], vasketid: [2, 1], elpris: [2, 1], elforbrug: [2, 1], stilling: [1, 2], fodbold: [2, 1], naeste: [1, 1], dagensret: [2, 1], nyhed1: [2, 1], timer: [1, 1], screens: [2, 1], madplan: [4, 1], indkob: [2, 1], inspiration: [2, 1], uge: [4, 1], vejr: [2, 1], steder: [2, 1], nyheder: [2, 1], sonos: [1, 1], tv: [1, 1], nedtaelling: [1, 1], trafik: [2, 1], holdsport: [2, 2], traening: [2, 1], beskeder: [2, 2], auskema: [2, 2], aulektier: [2, 2] };
 const LEGACY = { S: [1, 1], M: [2, 1], L: [4, 1] };
 // Smartphone (smal skærm): forsiden har 2 kolonner, og kortene højst 2 i bredden; man scroller på langs
 const isPhone = () => window.matchMedia('(max-width:640px)').matches;
@@ -1974,7 +1975,7 @@ function wNed(size, h = 1, wd = 1) {
     <div class="cdw"><div class="cdn">${c.days < 0 ? '✓' : c.days}</div><div class="cdl">${label}</div><div class="cdd">${cap(DAYS_LONG[d.getDay()])} ${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}</div></div></div></div>`;
 }
 
-const WRENDER = { viden: wViden, vand: wVand, bilen: wBilen, auskema: wAuSkema, aulektier: wAuLektier, beskeder: wBeskeder, traening: wTraening, holdsport: wHoldsport, trafik: wTrafik, todo: wTodo, vasketid: wVasketid, elpris: wElpris, elforbrug: wElforbrug, stilling: wStilling, fodbold: wFodbold, naeste: wNaeste, dagensret: wDagensRet, nyhed1: wNyhed1, timer: wTimer, screens: wScreens, madplan: wMadplan, indkob: wIndkob, inspiration: wInspiration, uge: wUge, vejr: wVejr, steder: wSteder, nyheder: wNyheder, sonos: wSonos, tv: wTv, nedtaelling: wNed };
+const WRENDER = { vits: wVits, viden: wViden, vand: wVand, bilen: wBilen, auskema: wAuSkema, aulektier: wAuLektier, beskeder: wBeskeder, traening: wTraening, holdsport: wHoldsport, trafik: wTrafik, todo: wTodo, vasketid: wVasketid, elpris: wElpris, elforbrug: wElforbrug, stilling: wStilling, fodbold: wFodbold, naeste: wNaeste, dagensret: wDagensRet, nyhed1: wNyhed1, timer: wTimer, screens: wScreens, madplan: wMadplan, indkob: wIndkob, inspiration: wInspiration, uge: wUge, vejr: wVejr, steder: wSteder, nyheder: wNyheder, sonos: wSonos, tv: wTv, nedtaelling: wNed };
 
 function pageForside() {
   const inLayout = (id) => curLayout().some((x) => x.id === id);
@@ -3421,7 +3422,7 @@ function lookSettings() {
 const SET_TABS = [
   { id: 'familie', label: 'Familie', ic: 'people', c: '#E5484D' },
   { id: 'tjenester', label: 'Tjenester', ic: 'store', c: '#6E56CF' },
-  { id: 'vejr', label: 'Vejret', ic: 'vejr', c: '#0EA5E9' }, { id: 'nyheder', label: 'Nyheder', ic: 'nyheder', c: '#F97316' }, { id: 'kalender', label: 'Kalender', ic: 'kalender', c: '#EF4444' }, { id: 'nedtaelling', label: 'Nedtælling', ic: 'timer', c: '#D946EF' }, { id: 'todo', label: 'To do', ic: 'todo', c: '#22A35A' },
+  { id: 'vejr', label: 'Vejret', ic: 'vejr', c: '#0EA5E9' }, { id: 'nyheder', label: 'Nyheder', ic: 'nyheder', c: '#F97316' }, { id: 'kalender', label: 'Kalender', ic: 'kalender', c: '#EF4444' }, { id: 'nedtaelling', label: 'Nedtælling', ic: 'timer', c: '#D946EF' }, { id: 'vits', label: 'Dagens vits', ic: 'smil', c: '#EAB308' }, { id: 'todo', label: 'To do', ic: 'todo', c: '#22A35A' },
   { id: 'musik', label: 'Musik', ic: 'musik', c: '#EC4899' }, { id: 'tv', label: 'DR TV', ic: 'tv', c: '#3B82F6' }, { id: 'somfy', label: 'Somfy', ic: 'blinds', c: '#14B8A6' }, { id: 'fodbold', label: 'Sport', ic: 'sport', c: '#16A34A' }, { id: 'trafik', label: 'Trafik', ic: 'trafik', c: '#F43F5E' }, { id: 'el', label: 'Strøm', ic: 'stik', c: '#EAB308' }, { id: 'traening', label: 'Claus Sloth', ic: 'traening', c: '#EF4444' }, { id: 'udseende', label: 'Udseende', ic: 'palette', c: '#8B5CF6' }, { id: 'forbindelse', label: 'Forbindelse', ic: 'link', c: '#64748B' }
 ];
 function pageIndstillinger() {
@@ -3450,6 +3451,7 @@ function pageIndstillinger() {
       ${D.news && D.news.errors.length ? `<div class="err small">Virker ikke lige nu: ${esc(D.news.errors.map((e) => e.source + ' (' + e.msg + ')').join(' · '))}</div>` : ''}</section>`,
     kalender: () => `
     ${calSection(s)}`,
+    vits: () => vitsSettings(),
     nedtaelling: () => `
     ${cdSection(s)}`,
     tv: () => `
@@ -3738,6 +3740,32 @@ function mergeHS() {
   D.cal = { ...D.cal, events: other.concat(hs).sort((a, b) => a.start - b.start) };
 }
 /* ---------- KampKlar (DBU) ---------- */
+/* ---------- Dagens vits: fra vitser-jokes.dk via workeren – én om dagen, kategorien skifter dag for dag ---------- */
+const VITS_C = { sjov: ['😂', 'Sjove', '#F59E0B'], sod: ['🥰', 'Søde', '#EC4899'], far: ['🙄', 'Far-jokes', '#0EA5E9'], sort: ['🖤', 'Sorte', '#475569'], fraek: ['😏', 'Frække', '#E11D48'], klam: ['🤢', 'Klamme', '#65A30D'] };
+const VITS_ADULT = ['sort', 'fraek', 'klam']; // vises aldrig for børnene
+const VITS = {};
+function vitsCats() { const off = (settings.vits || {}).off || []; const kid = !!myAccess(); return Object.keys(VITS_C).filter((k) => !off.includes(k) && !(kid && VITS_ADULT.includes(k))); }
+function wVits(size, h = 1, wd = 1) {
+  if (ui.vitsOff && Date.now() - (ui.vitsAt || 0) > 10 * 60000) { ui.vitsOff = 0; ui.vitsShow = null; }
+  const cats = vitsCats(); const nav = `<span class="vd-nav"><button data-act="wStep" data-scope="vits" data-dir="-1" aria-label="Forrige">‹</button><button data-act="wStep" data-scope="vits" data-dir="1" aria-label="Næste">›</button></span>`;
+  const head = cardHead(ui.vitsOff ? 'Vits' : 'Dagens vits', cats.length ? nav : '');
+  if (!cats.length) return head + '<div class="empty">Vælg kategorier under Indstillinger → Dagens vits.</div>';
+  if (!hasProxy()) return head + '<div class="empty">Kræver forbindelsen.</div>';
+  const t = new Date(); const day = isoDay(t); const dn = Math.floor((startOfDay(t) - new Date(2026, 0, 1)) / 86400000); const pos = dn + (ui.vitsOff || 0);
+  const cat = cats[((pos % cats.length) + cats.length) % cats.length]; const n = Math.abs(ui.vitsOff || 0); const key = `${cat}|${day}|${n}`; const st = VITS[key];
+  if (!st) { VITS[key] = { busy: true }; workerFetch(`/vits?cat=${cat}&day=${day}&n=${n}`).then((r) => r.json()).then((j) => { VITS[key] = j.error ? { err: j.error } : { data: j }; }).catch((e) => { VITS[key] = { err: 'Kunne ikke hente vitsen' }; }).finally(() => { if (ui.page === 'forside') softRender(); }); }
+  const C = VITS_C[cat]; const D = st && st.data;
+  const chip = `<span class="vd-cat" style="--vc:${C[2]}">${C[0]} ${esc(C[1])}</span>`;
+  if (!D) return head + `<div class="vt" style="--vc:${C[2]}">${chip}<div class="empty">${esc((st && st.err) || 'Henter …')}</div></div>`;
+  const L = D.lines || []; const hide = L.length >= 2 && ui.vitsShow !== key; const body = hide ? L.slice(0, -1) : L;
+  return head + `<div class="vt k-${shapeKind(wd, h)}" style="--vc:${C[2]}">${chip}<div class="vt-x">${body.map((l, i) => `<p${!hide && i === L.length - 1 && L.length >= 2 ? ' class="vt-p"' : ''}>${esc(l)}</p>`).join('')}</div>
+    ${hide ? `<button class="vd-a" data-act="vitsShow" data-k="${esc(key)}">Vis pointen</button>` : ''}<a class="vt-src ext" href="${esc(D.link)}" target="_blank" rel="noopener">${esc(D.source || 'vitser-jokes.dk')}</a></div>`;
+}
+function vitsSettings() {
+  const off = (settings.vits || {}).off || [];
+  return `<section class="card"><div class="sechead2"><b>Dagens vits</b><span class="small muted">vitser-jokes.dk</span></div>
+    ${Object.entries(VITS_C).map(([k, [ic, l, c]]) => { const on = !off.includes(k); return `<button class="svc2-r${on ? ' on' : ''}" data-act="vitsCat" data-k="${k}" role="switch" aria-checked="${on}" style="--tc:${c}"><i class="tab-ic">${ic}</i><b>${esc(l)}${VITS_ADULT.includes(k) ? ' <small class="muted">(ikke for børn)</small>' : ''}</b><span class="tgl" aria-hidden="true"><i></i></span></button>`; }).join('')}</section>`;
+}
 /* ---------- Dagens viden: en lille bid viden eller et godt spørgsmål at snakke om – én om dagen (swipe for flere) ---------- */
 function wViden(size, h = 1, wd = 1) {
   if (ui.vidOff && Date.now() - (ui.vidAt || 0) > 10 * 60000) ui.vidOff = 0; // tilbage til dagens efter 10 min
@@ -4720,6 +4748,7 @@ const act = {
     if (b.dataset.scope === 'insp') { const m = Math.max(1, MD.state.all.length); /* indekset tages modulo den filtrerede liste */ ui.inspIdx = (((ui.inspIdx + dir) % m) + m) % m; ui.inspAt = Date.now(); renderMain(); return; }
     if (b.dataset.scope === 'st') { const m = Math.max(1, stLeagues().length); ui.stIdx = ((((ui.stIdx || 0) + dir) % m) + m) % m; ui.stTouched = Date.now(); renderMain(); return; }
     if (b.dataset.scope === 'fb') { const { days, today } = fbDays(); let i = days.findIndex((d) => dkey(d) === ui.fbDay); if (i < 0) i = days.findIndex((d) => +d === +today); const n = days[Math.max(0, Math.min(days.length - 1, i + dir))]; ui.fbDay = n ? dkey(n) : null; ui.fbTouched = Date.now(); renderMain(); return; }
+    if (b.dataset.scope === 'vits') { ui.vitsOff = (ui.vitsOff || 0) + dir; ui.vitsAt = Date.now(); ui.vitsShow = null; renderMain(); return; }
     if (b.dataset.scope === 'vid') { ui.vidOff = (ui.vidOff || 0) + dir; ui.vidAt = Date.now(); renderMain(); return; }
     if (b.dataset.scope === 'cd') { const m = Math.max(1, countdowns().length); ui.cdIdx = (((ui.cdIdx + dir) % m) + m) % m; ui.cdAt = Date.now(); renderMain(); return; }
     if (b.dataset.scope === 'cal') { ui.calWeek += dir; calWkSync(dir); renderMain(); return; }
@@ -4850,6 +4879,8 @@ const act = {
   msgMore: (b) => { ui.msgMore = { ...(ui.msgMore || {}), [b.dataset.k]: !(ui.msgMore || {})[b.dataset.k] }; if (!ui.bellOpen) softRender(); },
   twNotify: () => { settings.trainsoft = { ...(settings.trainsoft || {}), wishNotify: (settings.trainsoft || {}).wishNotify === false }; save(); bellRefresh(); renderMain(false); },
   vidAns: (b) => { ui.vidAns = ui.vidAns === b.dataset.i ? null : b.dataset.i; ui.vidAt = Date.now(); renderMain(false); },
+  vitsShow: (b) => { ui.vitsShow = b.dataset.k; ui.vitsAt = Date.now(); renderMain(false); },
+  vitsCat: (b) => { const off = new Set((settings.vits || {}).off || []); off.has(b.dataset.k) ? off.delete(b.dataset.k) : off.add(b.dataset.k); settings.vits = { ...(settings.vits || {}), off: [...off] }; save(); renderMain(false); },
   vaConnect: async () => { const g = (id) => ($('#' + id) || {}).value || ''; const user = g('vaUser').trim(); const pass = g('vaPass'); // læs felterne, før siden tegnes igen
     if (!user || !pass) { ui.vaMsg = { err: true, text: 'Skriv brugernavn og adgangskode' }; renderMain(false); return; }
     ui.vaMsg = { text: 'Forbinder …' }; renderMain(false);
@@ -5113,7 +5144,7 @@ document.addEventListener('change', (e) => {
 window.addEventListener('hashchange', () => { const p = pageFromHash(); if (p !== ui.page) { ui.page = p; renderNav(); renderMain(false); } });
 
 /* ---------- Swipe i kort med flere sider (vejr, nyheder) ---------- */
-const SWIPE_SCOPE = { viden: 'vid', stilling: 'st', fodbold: 'fb', nyhed1: 'n1', vejr: 'fp', nyheder: 'news', nedtaelling: 'cd', inspiration: 'insp' };
+const SWIPE_SCOPE = { vits: 'vits', viden: 'vid', stilling: 'st', fodbold: 'fb', nyhed1: 'n1', vejr: 'fp', nyheder: 'news', nedtaelling: 'cd', inspiration: 'insp' };
 let swipe = null; let swipedAt = 0;
 document.addEventListener('pointerdown', (e) => {
   if (ui.editing || e.target.closest('.hours, input, .handle')) return; // timeoversigten scroller selv vandret

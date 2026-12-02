@@ -4,13 +4,13 @@
 export const CATS = {
   natur: ['🌿', 'Natur', '#16A34A'], krop: ['🫀', 'Kroppen', '#EF4444'], psyk: ['🧠', 'Psykologi', '#8B5CF6'], rum: ['🪐', 'Rummet', '#3B82F6'],
   hist: ['🏛️', 'Historie', '#B45309'], sprog: ['💬', 'Sprog', '#0EA5E9'], dk: ['🇩🇰', 'Danmark', '#DC2626'], mad: ['🍽️', 'Mad', '#F59E0B'],
-  tek: ['⚙️', 'Teknik', '#64748B'], hverdag: ['☕', 'Hverdag', '#14B8A6'], bog: ['📖', 'Fra bogen', '#6366F1'],
+  tek: ['⚙️', 'Teknik', '#64748B'], hverdag: ['☕', 'Hverdag', '#14B8A6'], bog: ['📖', 'Fra bogen', '#6366F1'], myte: ['🧐', 'Myte – passer ikke', '#DB2777'], konsp: ['🛸', 'Konspirationsteori – ikke sand', '#7C2D12'], skrone: ['🎭', 'Skrøne', '#A16207'],
   helst: ['🤔', 'Hvad ville du helst?', '#EC4899'], dilemma: ['⚖️', 'Dilemma', '#F97316'], tanke: ['💭', 'Til eftertanke', '#0EA5E9'], sjov: ['😄', 'Bare for sjov', '#EAB308'], vokse: ['🌱', 'Til at vokse af', '#22A35A'],
   quiz: ['❓', 'Quiz', '#7C3AED'], gaade: ['🧩', 'Gåde', '#0D9488'],
 };
 export const LIST = [
   { c: 'natur', t: 'Tre hjerter og blåt blod', x: 'Blæksprutter har tre hjerter: to pumper blod gennem gællerne, ét gennem resten af kroppen. Blodet er blåt, fordi ilten bindes til kobber i stedet for jern.', q: 'Hvilket dyr ville du helst være i én dag – og hvorfor?' },
-  { c: 'psyk', t: 'Det uafsluttede hænger ved', x: 'Zeigarnik-effekten: vi husker afbrudte og ufærdige opgaver bedre end dem, vi har gjort færdige. Hjernen holder dem "åbne", til de er lukket.', q: 'Hvad går du og tænker på, som du gerne ville have gjort færdigt?' },
+  { c: 'psyk', t: 'Det uafsluttede hænger ved', x: 'Zeigarnik-effekten: vi husker ofte afbrudte og ufærdige opgaver bedre end dem, vi har gjort færdige. Nyere forsøg viser dog, at effekten er svagere og mere omdiskuteret, end man først troede.', q: 'Hvad går du og tænker på, som du gerne ville have gjort færdigt?' },
   { c: 'rum', t: 'Et døgn længere end et år', x: 'Venus drejer så langsomt om sig selv, at ét døgn (243 jorddøgn) er længere end planetens år (225 jorddøgn). Og den drejer den modsatte vej af de fleste planeter.', q: 'Hvis I kunne rejse til én planet eller måne, hvor skulle det så være?' },
   { c: 'bog', t: '1 % bedre hver dag', x: 'I "Atomic Habits" er pointen, at små forbedringer vokser som renters rente. Fokusér på systemet (det, du gør hver dag) frem for målet – og gør den gode vane let og den dårlige besværlig.', q: 'Hvilken lille vane ville gøre den største forskel for dig?' },
   { c: 'krop', t: 'Højere om morgenen', x: 'Du er ca. 1 cm højere, når du står op, end når du går i seng. I løbet af dagen bliver bruskskiverne i ryggen trykket lidt sammen.', q: 'Hvad er det første, du gør, når du står op?' },
@@ -62,7 +62,7 @@ export const LIST = [
   { c: 'bog', t: 'Opmærksomhed på nuet', x: 'Mindfulness handler ifølge Jon Kabat-Zinn om at lægge mærke til nuet med vilje og uden at dømme. Selv et par bevidste vejrtrækninger om dagen tæller.', q: 'Hvornår føler du dig mest til stede?' },
   { c: 'dk', t: 'Hundredvis af øer', x: 'Danmark har over 400 navngivne øer, men kun omkring 70 af dem er beboede. Den mindste beboede har kun en håndfuld indbyggere.', q: 'Hvilken dansk ø vil I gerne besøge?' },
   { c: 'psyk', t: 'Smil smitter', x: 'Vi spejler automatisk andres ansigtsudtryk – smiler nogen til os, smiler vi ofte tilbage uden at tænke over det. Gaben smitter på samme måde, også mellem hunde og mennesker.', q: 'Hvem kan altid få dig til at grine?' },
-  { c: 'rum', t: 'Polarlys', x: 'Nordlys opstår, når ladede partikler fra Solen rammer atmosfæren og får luften til at lyse – grønt fra ilt, rødt og lilla fra kvælstof. Ved stærk solaktivitet kan det ses i Danmark.', q: 'Hvad er det smukkeste, du har set på himlen?' },
+  { c: 'rum', t: 'Polarlys', x: 'Nordlys opstår, når ladede partikler fra Solen rammer atmosfæren og får luften til at lyse – grønt og rødt fra ilt, blåt og lilla fra kvælstof. Ved stærk solaktivitet kan det ses i Danmark.', q: 'Hvad er det smukkeste, du har set på himlen?' },
   { c: 'hist', t: 'De første moderne OL', x: 'De første moderne olympiske lege blev holdt i Athen i 1896 med omkring 240 deltagere – kun mænd. Danmark var med og vandt en guldmedalje i vægtløftning.', q: 'Hvilken sport ville du vælge, hvis du kunne komme til OL?' },
   { c: 'mad', t: 'Vanilje er en orkidé', x: 'Vanilje kommer fra kapslerne på en orkidé. Blomsterne skal ofte bestøves i hånden, og derfor er ægte vanilje så dyr.', q: 'Hvad er din yndlingsis?' },
   { c: 'hverdag', t: 'Tre gode ting', x: 'Skriv tre gode ting ned hver aften, og hvorfor de skete. I forsøg gjorde den lille øvelse folk gladere i flere måneder bagefter.', q: 'Hvad var tre gode ting i dag?' },
@@ -71,9 +71,9 @@ export const LIST = [
   { c: 'tek', t: 'Den første hjemmeside', x: 'Tim Berners-Lee lagde verdens første hjemmeside online i 1991 fra forskningscentret CERN. Den forklarede, hvad World Wide Web var.', q: 'Hvordan tror I, internettet ser ud om 20 år?' },
   { c: 'psyk', t: 'Ny start-effekten', x: 'Vi er mere motiverede til at starte på noget nyt ved "nye begyndelser" – en mandag, en ny måned, en fødselsdag. Det kan man udnytte bevidst.', q: 'Hvad vil du gerne starte på næste mandag?' },
   { c: 'dk', t: 'Danmarks tag', x: 'Danmarks højeste naturlige punkt er Møllehøj nær Skanderborg – 170,86 meter over havet. Kun få centimeter højere end nabobakken Yding Skovhøj.', q: 'Bjerge eller strand på ferien?' },
-  { c: 'bog', t: 'Grit slår talent', x: 'Angela Duckworth viser i "Grit", at vedholdenhed og passion over lang tid ofte betyder mere for succes end medfødt talent.', q: 'Hvad har du holdt fast i, selvom det var svært?' },
+  { c: 'bog', t: 'Grit slår talent', x: 'Angela Duckworth viser i "Grit", at vedholdenhed og passion over lang tid ofte betyder meget for succes. Senere forskning tyder dog på, at effekten er mindre, end bogen giver indtryk af.', q: 'Hvad har du holdt fast i, selvom det var svært?' },
   { c: 'hist', t: 'Bohr og atomet', x: 'Niels Bohr fik nobelprisen i fysik i 1922 for sin model af atomet. Hans institut i København blev et samlingssted for verdens førende fysikere.', q: 'Hvilken dansker synes I, verden burde kende bedre?' },
-  { c: 'natur', t: 'Den største nogensinde', x: 'Blåhvalen er det største dyr, der nogensinde har levet – større end alle dinosaurer. Dens hjerte er på størrelse med en lille bil.', q: 'Hvis du kunne se ét vildt dyr i virkeligheden, hvilket skulle det være?' },
+  { c: 'natur', t: 'Den største nogensinde', x: 'Blåhvalen er det største dyr, der nogensinde har levet – større end alle dinosaurer. Dens hjerte kan veje omkring 180 kg.', q: 'Hvis du kunne se ét vildt dyr i virkeligheden, hvilket skulle det være?' },
   { c: 'hverdag', t: 'Gåture giver idéer', x: 'I et studie fra Stanford fik folk markant flere kreative idéer, mens de gik, end når de sad stille. Det gælder også på et løbebånd.', q: 'Hvor får du dine bedste idéer?' },
   { c: 'mad', t: 'Kartoffeltyskerne', x: 'Kartoflen blev for alvor dyrket i Danmark fra 1700-tallet. Tyske indvandrere på de jyske heder blev kaldt "kartoffeltyskere", fordi de dyrkede den.', q: 'Hvad er jeres bedste kartoffelret?' },
   { c: 'sprog', t: 'Mange vokaler', x: 'Dansk har usædvanligt mange vokallyde i forhold til de fem-ni vokalbogstaver. Derfor er "rødgrød med fløde" så svær for udlændinge.', q: 'Hvilket fremmedsprog vil du helst kunne tale flydende?' },
@@ -91,6 +91,16 @@ export const LIST = [
   { c: 'krop', t: 'Kroppen fornyer sig', x: 'Hudens yderste lag skiftes ud på nogle uger, og tarmens slimhinde på få dage. Men nerveceller i hjernen holder i det meste af livet.', q: 'Hvad har ændret sig mest ved dig de seneste fem år?' },
   { c: 'sprog', t: 'Ombudsmand på engelsk', x: '"Ombudsman" er et af de få nordiske ord, der er blevet internationalt. Det kommer fra svensk og betyder en repræsentant, der varetager andres interesser.', q: 'Hvis du kunne indføre én ny regel i familien, hvad skulle det være?' },
   { c: 'rum', t: 'Flere stjerner end sandkorn', x: 'Astronomer anslår, at der er flere stjerner i universet end sandkorn på alle Jordens strande tilsammen.', q: 'Tror du, vi er alene i universet?' },
+  { c: 'myte', t: 'Vi bruger kun 10 % af hjernen', x: 'Det passer ikke. Hjerneskanninger viser, at stort set alle dele af hjernen er aktive i løbet af et døgn – selv når vi sover. Myten har bl.a. bredt sig via selvhjælpsbøger og film.' },
+  { c: 'konsp', t: '"Månelandingen var fup"', x: 'Teorien siger, at NASA filmede månelandingerne i et studie. Det holder ikke: astronauterne hentede 382 kg månesten, efterlod spejle, som forskere stadig sender laserstråler til, og andre lande – også Sovjetunionen – fulgte rejserne.' },
+  { c: 'myte', t: 'Guldfisk husker kun 3 sekunder', x: 'Det passer ikke. Forsøg viser, at guldfisk kan huske ting i måneder – fx lære at trykke på en knap for mad eller at svømme til et bestemt sted, når de hører en lyd.' },
+  { c: 'skrone', t: 'Baronen trak sig op ved håret', x: 'Skrøne: Baron von Münchhausen påstod, at han reddede sig selv og hesten ud af en sump ved at trække sig op i sit eget hår. Historierne bygger på en rigtig tysk baron, men blev pustet op af forfattere i 1700-tallet.' },
+  { c: 'myte', t: 'Vikingerne havde horn på hjelmen', x: 'Det passer ikke. Man har aldrig fundet en vikingehjelm med horn. Billedet stammer fra 1800-tallet – bl.a. kostumerne til Wagners opera "Nibelungens ring" i 1876.' },
+  { c: 'konsp', t: '"Jorden er flad"', x: 'Nogle mener stadig, at Jorden er en flad skive. Men skibe forsvinder bund-først over horisonten, Jordens skygge på Månen er altid rund, og man kan flyve hele vejen rundt. Allerede de gamle grækere regnede ud, at Jorden er rund.' },
+  { c: 'myte', t: 'Lynet slår aldrig ned samme sted to gange', x: 'Det passer ikke. Høje bygninger rammes igen og igen – Empire State Building i New York bliver ramt omkring 20–25 gange om året.' },
+  { c: 'myte', t: 'Den Kinesiske Mur kan ses fra rummet', x: 'Det passer ikke – i hvert fald ikke med det blotte øje fra Månen eller fra rumstationen uden hjælp. Muren er lang, men kun få meter bred og har næsten samme farve som landskabet omkring den.' },
+  { c: 'konsp', t: '"Paul McCartney døde i 1966"', x: 'En kendt rygte-teori fra 1969 påstod, at Beatles-medlemmet Paul var død og erstattet af en dobbeltgænger – med "skjulte spor" på pladecovers. Paul lever og har grinet af historien i over 50 år.' },
+  { c: 'myte', t: 'Napoleon var lille', x: 'Det passer ikke. Napoleon var ca. 1,69 m – helt almindelig for en fransk mand på den tid. Myten skyldes bl.a. forskellen på franske og engelske tommer og britisk propaganda.' },
 ];
 // Spørgsmål at snakke om (k = kategori, t = spørgsmålet)
 export const QS = [

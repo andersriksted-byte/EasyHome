@@ -1,5 +1,5 @@
 {
-  "version": "1.185.1",
+  "version": "1.186.0",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,17 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.186.0",
+      "date": "3. december 2026",
+      "title": "Nyt kort: Dagens vits",
+      "items": [
+        "Hver dag en vits fra vitser-jokes.dk – kategorien skifter: sjove, søde, far-jokes, sorte, frække og klamme",
+        "Pointen er skjult – tryk \"Vis pointen\". Vælg kategorier under Indstillinger → Dagens vits",
+        "Børnene får aldrig de sorte, frække eller klamme",
+        "Dagens viden: faktatjekket igen – og nu også myter, skrøner og konspirationsteorier, tydeligt mærket"
+      ]
+    },
     {
       "version": "1.185.1",
       "date": "3. december 2026",
