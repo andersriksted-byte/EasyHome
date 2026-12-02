@@ -2691,7 +2691,7 @@ function allMessages() {
   // Trafik: ture i dag/i morgen med vejr, uheld eller forsinkelse – kommer igen, hvis forholdene ændrer sig
   if (svcUsed('trafik') && hasProxy()) {
     if (!TR.state.items) trafikLoad();
-    tripInfo(4).filter((t) => t.st !== 'ok').forEach((t) => out.push({ key: 'tr:' + t.e.title + '|' + t.e.start.getTime() + '|' + t.sig, app: 'trafik', color: '#F43F5E', icon: 'trafik', title: `Turen ${t.when.toLowerCase().startsWith('i ') ? t.when.toLowerCase() : 'kl. ' + t.when} · ${t.name}`, text: t.line, at: t.e.start, urgent: t.st === 'bad' || (t.wx.length && t.e.start - Date.now() < 24 * 3600000), act: 'data-act="nav" data-page="trafik"' }));
+    tripInfo(4).filter((t) => t.st !== 'ok').forEach((t) => out.push({ key: 'tr:' + t.e.title + '|' + t.e.start.getTime() + '|' + t.sig, app: 'trafik', color: '#F43F5E', icon: 'trafik', title: `Turen ${t.when.toLowerCase().startsWith('i ') ? t.when.toLowerCase() : 'kl. ' + t.when} · ${t.name}`, text: t.line + (t.e.allDay ? '' : ` · kør senest ${hhmm(new Date(t.e.start - ((t.rt.min || 0) + (t.extra || 0) + 5) * 60000))}`), at: t.e.start, urgent: t.st === 'bad' || (t.wx.length && t.e.start - Date.now() < 24 * 3600000), act: 'data-act="nav" data-page="trafik"' }));
   }
   // KampKlar (DBU): nye beskeder, nye aktiviteter og aktiviteter, der mangler svar
   if (svcUsed('kampklar') && hasProxy() && DB.state.connected) {
@@ -3147,9 +3147,11 @@ function tripInfo(max = 4) {
   const H = travelHome(); if (!H || !TR.state.items) return [];
   return calTrips(max).map((e) => { const rt = routeFor(e); if (!rt || !rt.found) return null;
     if (rt.lat) trafikLoad({ lat: rt.lat, lon: rt.lon }); // hent også trafikken hele vejen derhen
-    const all = rt.points ? TR.along(H, rt, rt).filter((x) => x.kind !== 'vejarbejde') : [];
+    const extra0 = rt.traffic ? rt.delayMin || 0 : 0;
+    // Vejarbejde tæller kun med, når det forsinker turen (kendt forsinkelse, eller turen er mindst 5 min langsommere end normalt)
+    const all = rt.points ? TR.along(H, rt, rt, { roadworks: true }).filter((x) => x.kind !== 'vejarbejde' || (x.delay || 0) >= 2 || extra0 >= 5) : [];
     const wx = TR.weatherSummary(all.filter((x) => x.kind === 'vejr')); const ev = all.filter((x) => x.kind !== 'vejr');
-    const rank = { spaerring: 0, uheld: 1, koe: 2 }; ev.sort((p, q) => (rank[p.kind] ?? 3) - (rank[q.kind] ?? 3) || (q.delay || 0) - (p.delay || 0));
+    const rank = { spaerring: 0, uheld: 1, koe: 2, vejarbejde: 3 }; ev.sort((p, q) => (rank[p.kind] ?? 3) - (rank[q.kind] ?? 3) || (q.delay || 0) - (p.delay || 0));
     const extra = rt.traffic ? rt.delayMin || 0 : 0;
     const st = ev.some((x) => x.kind === 'spaerring' || x.kind === 'uheld') || extra >= 15 ? 'bad' : ev.length || extra >= 5 || wx.length ? 'warn' : 'ok';
     const bits = [];

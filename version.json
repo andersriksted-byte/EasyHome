@@ -1,5 +1,5 @@
 {
-  "version": "1.182.0",
+  "version": "1.182.1",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,15 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.182.1",
+      "date": "3. december 2026",
+      "title": "Besked om forsinkelser på dine ture",
+      "items": [
+        "Har du en aftale med adresse i dag eller i morgen, får du besked, hvis kø, uheld eller vejarbejde forsinker turen",
+        "Beskeden viser også, hvornår du senest skal køre"
+      ]
+    },
     {
       "version": "1.182.0",
       "date": "3. december 2026",

@@ -90,9 +90,9 @@ function segKm(p, a, b) {
 }
 // Meldinger langs turen. Med en rigtig rute (punkter langs vejen) tæller kun meldinger, der ligger på selve vejen (inden for ~300 m),
 // og TomTom's trafik på ruten (kø, uheld, vejarbejde med forsinkelse) kommer med. Uden rute: en korridor om den lige linje.
-export function along(a, b, rt) {
+export function along(a, b, rt, opt = {}) {
   if (!a || !b) return [];
-  const now = Date.now(); const c = cfg();
+  const now = Date.now(); const c = { ...cfg(), ...(opt.roadworks ? { roadworks: true } : {}) };
   const live = (state.items || []).filter((x) => !x.future && (!x.from || x.from.getTime() <= now + 3600000) && (!x.to || x.to.getTime() > now)).filter((x) => c.roadworks || x.kind !== 'vejarbejde');
   const pts = rt && rt.points && rt.points.length > 1 ? rt.points.map((p) => ({ lat: p[0], lon: p[1] })) : null;
   let out;
