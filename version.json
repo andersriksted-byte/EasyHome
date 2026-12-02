@@ -1,5 +1,5 @@
 {
-  "version": "1.177.1",
+  "version": "1.178.0",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,15 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.178.0",
+      "date": "3. december 2026",
+      "title": "Beskeder i grupper",
+      "items": [
+        "Beskederne er samlet pr. tjeneste med logo og antal – fx Aula, To do og Holdsport for sig",
+        "Det, der haster, står øverst – derefter det, der snart sker, og de nyeste beskeder"
+      ]
+    },
     {
       "version": "1.177.1",
       "date": "3. december 2026",

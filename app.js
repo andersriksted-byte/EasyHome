@@ -344,7 +344,7 @@ function renderHeader() {
 function bellHtml() {
   let ms = []; try { ms = allMessages(); } catch (e) { ms = []; }
   const n = ms.length;
-  const pop = ui.bellOpen ? `<div class="bell-pop" role="dialog" aria-label="Beskeder"><div class="bell-h"><b>Beskeder</b>${n ? `<span class="msw-n">${n}</span>` : ''}</div>${n ? `<div class="msw-list bell-list">${ms.map((m) => `<div class="msw-r${m.urgent ? ' urgent' : ''}" style="--mc:${esc(m.color)}"><button class="msw-m" ${m.act}><i class="msw-ic${msgLogo(m) ? ' logo' : ''}">${msgLogo(m) || svg(m.icon, 16)}</i><span class="msw-t"><b>${esc(m.title)}</b><small>${esc(m.text)}</small></span>${msgWhenHtml(m)}</button><button class="msw-x" data-act="msgHide" data-k="${esc(m.key)}" aria-label="Skjul">×</button></div>`).join('')}</div>` : '<div class="msw-none"><b>✓</b><span>Ingen nye beskeder</span></div>'}</div>` : '';
+  const pop = ui.bellOpen ? `<div class="bell-pop" role="dialog" aria-label="Beskeder"><div class="bell-h"><b>Beskeder</b>${n ? `<span class="msw-n">${n}</span>` : ''}</div>${n ? `<div class="msw-list bell-list">${msgGroups(ms)}</div>` : '<div class="msw-none"><b>✓</b><span>Ingen nye beskeder</span></div>'}</div>` : '';
   const ring = n > (ui.bellN ?? n); ui.bellN = n;
   return `<button class="bell${n ? ' has' : ''}${ring ? ' ring' : ''}${ui.bellOpen ? ' on' : ''}" data-act="bell" aria-label="Beskeder${n ? ': ' + n + ' nye' : ''}" aria-expanded="${!!ui.bellOpen}">${BELL_SVG}${n ? `<em>${n > 99 ? '99+' : n}</em>` : ''}</button>${pop}`;
 }
@@ -2726,6 +2726,20 @@ const msgGotTxt = (d) => { if (!d) return ''; const k = Math.round((startOfDay(n
 const msgAboutTxt = (d) => { if (!d) return ''; const k = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); const t = d.getHours() || d.getMinutes() ? ' ' + hhmm(d) : '';
   return (k === 0 ? 'I dag' : k === 1 ? 'I morgen' : k === -1 ? 'I går' : `${cap(DAYS[d.getDay()])} ${d.getDate()}/${d.getMonth() + 1}`) + t; };
 const msgWhenHtml = (m) => `<span class="msw-w">${m.about ? `<b>${esc(msgAboutTxt(m.about))}</b>` : ''}<small>${esc(msgGotTxt(m.got))}</small></span>`;
+// Beskeder samlet pr. tjeneste (samme logo som i menuen): det, der haster, øverst – i hver gruppe det vigtigste først,
+// derefter det, der snart sker, og nyeste beskeder
+function msgGroups(ms) {
+  const gid = (m) => m.page || MSG_PAGE[m.app] || m.app;
+  const groups = new Map(); ms.forEach((m) => { const k = gid(m); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); });
+  const now = Date.now();
+  const rank = (m) => (m.about ? Math.abs(m.about - now) : now - (m.got || m.at || 0)); // jo tættere på nu, jo højere
+  const G = [...groups.entries()].map(([k, l]) => { l.sort((a, b) => (b.urgent - a.urgent) || (!!a.about - !!b.about ? (a.about ? -1 : 1) : 0) || (a.about && b.about ? a.about - b.about : (b.got || 0) - (a.got || 0)));
+    return { k, l, urgent: l.some((m) => m.urgent), near: Math.min(...l.map(rank)) }; }).sort((a, b) => (b.urgent - a.urgent) || (a.near - b.near));
+  const label = (k, m) => (k === 'system' ? 'easyHome' : (PAGES.find((p) => p.id === k) || {}).label || (SERVICES.find((x) => x.id === k) || {}).name || cap(k));
+  return G.map((g) => { const m0 = g.l[0]; const logo = msgLogo(m0);
+    return `<div class="msw-g" style="--mc:${esc(m0.color)}"><div class="msw-gh"><i class="msw-ic${logo ? ' logo' : ''}">${logo || svg(m0.icon, 14)}</i><b>${esc(label(g.k, m0))}</b><span>${g.l.length}</span></div>
+      ${g.l.map((m) => `<div class="msw-r${m.urgent ? ' urgent' : ''}" style="--mc:${esc(m.color)}"><button class="msw-m" ${m.act}><span class="msw-t"><b>${esc(m.title)}</b><small>${esc(m.text)}</small></span>${msgWhenHtml(m)}</button><button class="msw-x" data-act="msgHide" data-k="${esc(m.key)}" aria-label="Skjul">×</button></div>`).join('')}</div>`; }).join('');
+}
 // Samme ikon som i menuen til venstre (logo eller tegning)
 const MSG_PAGE = { stroem: 'stroem', el: 'stroem', tesla: 'bilen' };
 function msgLogo(m) { const pid = m.page || MSG_PAGE[m.app] || m.app; const tile = NAV_TILE[pid]; if (tile) return tile;
@@ -2737,7 +2751,7 @@ function wBeskeder(size, h = 1, wd = 1) {
   const head = cardHead('Beskeder', n ? `<span class="msw-n">${n}</span>` : '');
   if (!n) return head + '<div class="msw-none"><b>✓</b><span>Ingen nye beskeder</span></div>';
   if (shapeKind(wd, h) === 'tiny') { const m = ms[0]; return head + `<button class="msw-tiny" ${m.act} style="--mc:${esc(m.color)}"><i class="${msgLogo(m) ? 'logo' : ''}">${msgLogo(m) || svg(m.icon, 18)}</i><b>${esc(m.title)}</b><small>${esc(m.text)}</small></button>`; }
-  return head + `<div class="msw-list">${ms.map((m) => `<div class="msw-r${m.urgent ? ' urgent' : ''}" style="--mc:${esc(m.color)}"><button class="msw-m" ${m.act}><i class="msw-ic${msgLogo(m) ? ' logo' : ''}">${msgLogo(m) || svg(m.icon, 16)}</i><span class="msw-t"><b>${esc(m.title)}</b><small>${esc(m.text)}</small></span>${msgWhenHtml(m)}</button><button class="msw-x" data-act="msgHide" data-k="${esc(m.key)}" aria-label="Skjul">×</button></div>`).join('')}</div>`;
+  return head + `<div class="msw-list">${msgGroups(ms)}</div>`;
 }
 // Vaner-visningen på Træning
 function pageTsVaner(seg) {
