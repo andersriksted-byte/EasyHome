@@ -1710,7 +1710,14 @@ const foNum = (v) => { if (typeof v === 'number' && isFinite(v)) return v; if (t
   const n = /,\d{1,3}$/.test(t) ? +t.replace(/\./g, '').replace(',', '.') : +t.replace(/,/g, ''); return isFinite(n) ? n : null; };
 const foDate = (v) => { if (typeof v === 'number' && v > 9e11 && v < 3e12) return new Date(v); if (typeof v !== 'string') return null; let m;
   if ((m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(v))) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], m[4] ? +m[4] : 0, m[5] ? +m[5] : 0) - (m[4] ? 0 : 0));
-  if ((m = /^(\d{1,2})[-./](\d{1,2})[-./](\d{4})(?:\s+(?:kl\.?\s*)?(\d{1,2})[:.](\d{2}))?$/.exec(v.trim()))) return new Date(+m[3], +m[2] - 1, +m[1], m[4] ? +m[4] : 0, m[5] ? +m[5] : 0);
+  const w = v.trim();
+  if ((m = /^(\d{1,2})[-./](\d{1,2})[-./](\d{4})(?:\s+(?:kl\.?\s*)?(\d{1,2})[:.](\d{2}))?$/.exec(w))) return new Date(+m[3], +m[2] - 1, +m[1], m[4] ? +m[4] : 0, m[5] ? +m[5] : 0);
+  // Perioder ("01-01-2024 - 31-12-2024"): slutdatoen
+  if ((m = /(\d{1,2})[-./](\d{1,2})[-./](\d{4})\s*(?:-|–|til)\s*(\d{1,2})[-./](\d{1,2})[-./](\d{4})/.exec(w))) return new Date(+m[6], +m[5] - 1, +m[4]);
+  // År ("2024", "År 2024") og måned ("januar 2025", "jan. 25")
+  if ((m = /^(?:år\s*)?((?:19|20)\d{2})(?:\s*\/\s*\d{2,4})?$/i.exec(w))) return new Date(+m[1], 0, 1);
+  const MON = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  if ((m = /^([a-zæøå]{3})[a-zæøå.]*\s+'?(\d{2}|\d{4})$/i.exec(w)) && MON.includes(m[1].toLowerCase())) return new Date(m[2].length === 2 ? 2000 + +m[2] : +m[2], MON.indexOf(m[1].toLowerCase()), 1);
   return null; };
 // Find tidsserier: chart-data (labels + datasets) eller rækker med en dato og et tal
 function foSeries(x, path = '', out = [], depth = 0) {

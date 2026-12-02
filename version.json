@@ -1,5 +1,5 @@
 {
-  "version": "1.178.0",
+  "version": "1.178.1",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,16 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.178.1",
+      "date": "3. december 2026",
+      "title": "Beskeder: læsbare igen",
+      "items": [
+        "Rettet: teksten i beskederne var klemt sammen",
+        "Hver gruppe viser de 4 vigtigste – tryk \"Vis alle\" for resten",
+        "Vand: forstår også årstal og perioder fra vandværket"
+      ]
+    },
     {
       "version": "1.178.0",
       "date": "3. december 2026",

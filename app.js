@@ -354,7 +354,7 @@ function bellRefresh() { if (!ui.bellOpen) renderBell(); } // er listen åben, o
 // Luk listen ved tryk udenfor – eller når man har trykket på en besked
 document.addEventListener('click', (e) => {
   if (ui.twOpen && !e.target.closest('.tw-pick')) { ui.twOpen = ''; setTimeout(() => renderMain(false), 0); } if (!ui.bellOpen) return; const w = e.target.closest && e.target.closest('#bellWrap');
-  if (!w || (e.target.closest('.bell-pop [data-act]') && !e.target.closest('[data-act="msgHide"]'))) { ui.bellOpen = false; setTimeout(renderBell, 0); } else if (e.target.closest('[data-act="msgHide"]')) setTimeout(renderBell, 0); });
+  if (!w || (e.target.closest('.bell-pop [data-act]') && !e.target.closest('[data-act="msgHide"],[data-act="msgMore"]'))) { ui.bellOpen = false; setTimeout(renderBell, 0); } else if (e.target.closest('[data-act="msgHide"],[data-act="msgMore"]')) setTimeout(renderBell, 0); });
 
 /* ---------- Footer ---------- */
 function renderFooter() {
@@ -2738,7 +2738,7 @@ function msgGroups(ms) {
   const label = (k, m) => (k === 'system' ? 'easyHome' : (PAGES.find((p) => p.id === k) || {}).label || (SERVICES.find((x) => x.id === k) || {}).name || cap(k));
   return G.map((g) => { const m0 = g.l[0]; const logo = msgLogo(m0);
     return `<div class="msw-g" style="--mc:${esc(m0.color)}"><div class="msw-gh"><i class="msw-ic${logo ? ' logo' : ''}">${logo || svg(m0.icon, 14)}</i><b>${esc(label(g.k, m0))}</b><span>${g.l.length}</span></div>
-      ${g.l.map((m) => `<div class="msw-r${m.urgent ? ' urgent' : ''}" style="--mc:${esc(m.color)}"><button class="msw-m" ${m.act}><span class="msw-t"><b>${esc(m.title)}</b><small>${esc(m.text)}</small></span>${msgWhenHtml(m)}</button><button class="msw-x" data-act="msgHide" data-k="${esc(m.key)}" aria-label="Skjul">×</button></div>`).join('')}</div>`; }).join('');
+      ${(ui.msgMore && ui.msgMore[g.k] ? g.l : g.l.slice(0, 4)).map((m) => `<div class="msw-r${m.urgent ? ' urgent' : ''}" style="--mc:${esc(m.color)}"><button class="msw-m" ${m.act}><span class="msw-t"><b>${esc(m.title)}</b><small>${esc(m.text)}</small></span>${msgWhenHtml(m)}</button><button class="msw-x" data-act="msgHide" data-k="${esc(m.key)}" aria-label="Skjul">×</button></div>`).join('')}${g.l.length > 4 ? `<button class="msw-more" data-act="msgMore" data-k="${esc(g.k)}">${ui.msgMore && ui.msgMore[g.k] ? 'Vis færre' : `Vis alle ${g.l.length}`}</button>` : ''}</div>`; }).join('');
 }
 // Samme ikon som i menuen til venstre (logo eller tegning)
 const MSG_PAGE = { stroem: 'stroem', el: 'stroem', tesla: 'bilen' };
@@ -4810,6 +4810,7 @@ const act = {
   bell: () => { ui.bellOpen = !ui.bellOpen; renderBell(); },
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
   vaOpen: () => { ui.elPage = 'vand'; act.nav({ dataset: { page: 'stroem' } }); },
+  msgMore: (b) => { ui.msgMore = { ...(ui.msgMore || {}), [b.dataset.k]: !(ui.msgMore || {})[b.dataset.k] }; if (!ui.bellOpen) softRender(); },
   vaConnect: async () => { const g = (id) => ($('#' + id) || {}).value || ''; const user = g('vaUser').trim(); const pass = g('vaPass'); // læs felterne, før siden tegnes igen
     if (!user || !pass) { ui.vaMsg = { err: true, text: 'Skriv brugernavn og adgangskode' }; renderMain(false); return; }
     ui.vaMsg = { text: 'Forbinder …' }; renderMain(false);
