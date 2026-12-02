@@ -1,5 +1,5 @@
 {
-  "version": "1.179.0",
+  "version": "1.180.0",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,15 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.180.0",
+      "date": "3. december 2026",
+      "title": "Claus Sloth: hold hele bookingperioden frem",
+      "items": [
+        "Hold, der passer til dine ønsketider, findes nu i hele perioden, du kan booke (\"Kan booke dage frem\", fx 30 dage)",
+        "Slå beskederne til og fra under Indstillinger → Claus Sloth → Ønsketider"
+      ]
+    },
     {
       "version": "1.179.0",
       "date": "3. december 2026",
