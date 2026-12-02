@@ -26,6 +26,7 @@ import * as TS from './trainsoft.js';
 import * as AU from './aula.js';
 import * as DB from './dbu.js';
 import * as TE from './tesla.js';
+import * as VA from './vand.js';
 import * as HS2 from './house.js';
 import * as FA from './fbauth.js';
 import { onAuthLost } from './util.js';
@@ -77,6 +78,7 @@ const ICON = {
   holdsport: 'M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z',
   skole: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6',
   aula: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6',
+  vand: 'M12 3s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11zM9 14.5a3 3 0 0 0 3 3',
   bilen: 'M5 17h14M6 17v2M18 17v2M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5.5v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01M12 2.5l-1.5 2.5h3L12 7.5',
   bil: 'M5 17h14M6 17v2M18 17v2M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5.5v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01M12 2.5l-1.5 2.5h3L12 7.5',
   kampklar: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4L12 7.5zM12 3v4.5M15.8 10.3l4.3-1.4M14.3 14.7l2.7 3.7M9.7 14.7 7 18.4M8.2 10.3 3.9 8.9',
@@ -84,7 +86,7 @@ const ICON = {
   people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.1a4 4 0 0 1 0 7.8M22 21v-1a6 6 0 0 0-4-5.6', palette: 'M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0 0 22 9.7C22 5.4 17.5 2 12 2zM6.5 12.5h.01M9.5 7.5h.01M14.5 7.5h.01M17.5 11.5h.01', link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
   awakeon: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', awakeoff: 'M3 10c2 3.2 5 5 9 5s7-1.8 9-5M5.6 13.4 4 16M9.5 14.8 9 17.6M14.5 14.8l.5 2.8M18.4 13.4 20 16',
   sunon: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4', sunoff: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
-  stroem: 'M9 2v5M15 2v5M5.5 7h13v4.5a6.5 6.5 0 0 1-13 0V7zM12 18v4', stik: 'M9 2v5M15 2v5M5.5 7h13v4.5a6.5 6.5 0 0 1-13 0V7zM12 18v4', bolt: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z', // stik: stikkontakt (strøm); bolt bruges ikke til strøm
+  stroem: 'M5 2.5v3.5M9 2.5v3.5M3 6h8v3a4 4 0 0 1-8 0V6zM7 13v8.5M17.5 9s-4 4.6-4 7.5a4 4 0 0 0 8 0c0-2.9-4-7.5-4-7.5z', // forbrug: stik + vanddråbe stik: 'M9 2v5M15 2v5M5.5 7h13v4.5a6.5 6.5 0 0 1-13 0V7zM12 18v4', bolt: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z', // stik: stikkontakt (strøm); bolt bruges ikke til strøm
   todo: 'M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5',
   sport: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4L12 7.5zM12 3v4.5M15.8 10.3l4.3-1.4M14.3 14.7l2.7 3.7M9.7 14.7 7 18.4M8.2 10.3 3.9 8.9',
   ball: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4L12 7.5zM12 3v4.5M15.8 10.3l4.3-1.4M14.3 14.7l2.7 3.7M9.7 14.7 7 18.4M8.2 10.3 3.9 8.9',
@@ -126,7 +128,7 @@ const GRIP = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"
 
 const PAGES = [
   { id: 'forside', label: 'Forside' }, { id: 'kalender', label: 'Kalender' }, { id: 'todo', label: 'To do' }, { id: 'madro', label: 'Madro' }, { id: 'vejr', label: 'Vejret' },
-  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'stroem', label: 'Strøm' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'holdsport', label: 'Holdsport' }, { id: 'traening', label: 'Claus Sloth' }, { id: 'aula', label: 'Aula' }, { id: 'kampklar', label: 'KampKlar' }, { id: 'bilen', label: 'Bilen' }, { id: 'tv', label: 'DR TV' }
+  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'stroem', label: 'Forbrug' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'holdsport', label: 'Holdsport' }, { id: 'traening', label: 'Claus Sloth' }, { id: 'aula', label: 'Aula' }, { id: 'kampklar', label: 'KampKlar' }, { id: 'bilen', label: 'Bilen' }, { id: 'tv', label: 'DR TV' }
 ];
 // Tjenester ("app store"): hver tjeneste kan slås til og fra under Indstillinger → Tjenester.
 // Slås en tjeneste fra, skjules kun dens side i menuen. Kort og indstillinger er der stadig.
@@ -145,6 +147,7 @@ const SERVICES = [
   { id: 'holdsport', name: 'Holdsport', icon: 'holdsport', desc: 'Træning og kampe fra Holdsport – meld til og fra.', pages: ['holdsport'], widgets: ['holdsport'] },
   { id: 'aula', name: 'Aula', icon: 'aula', desc: 'Skolens kalender, beskeder og opslag.', pages: ['aula'], widgets: ['auskema', 'aulektier'] },
   { id: 'kampklar', name: 'KampKlar (DBU)', icon: 'kampklar', desc: 'Fodbold fra DBU: holdets kampe og træning – tilmeld og frameld.', pages: ['kampklar'], widgets: [] },
+  { id: 'vand', name: 'Vand', icon: 'vand', desc: 'Husets vandforbrug fra vandselskabets fjernaflæste måler – som fane under Forbrug.', pages: [], widgets: ['vand'] },
   { id: 'tesla', name: 'Bilen (Tesla)', icon: 'bil', desc: 'Batteri og opladning fra jeres Tesla – start og stop.', pages: ['bilen'], widgets: ['bilen'] },
   { id: 'trafik', name: 'Trafik', icon: 'trafik', desc: 'Uheld, kø og vejarbejde nær jer fra Vejdirektoratet.', pages: ['trafik'], widgets: ['trafik'], tabs: ['trafik'] },
   { id: 'todo', name: 'To do', icon: 'todo', desc: 'Gøremål og faste pligter på skift.', pages: ['todo'], widgets: ['todo'], tabs: ['todo'] },
@@ -159,7 +162,7 @@ const widgetOn = (id) => SERVICES.every((x) => !x.widgets.includes(id) || (svcOn
 const tabOn = (id) => { const own = SERVICES.filter((x) => (x.tabs || []).includes(id) || x.id === id || (x.pages || []).includes(id)); return !own.length || own.some((x) => svcOn(x.id)); };
 // Bruges tjenesten? Kun når den er slået til – så hentes dens data.
 const svcUsed = (id) => svcOn(id);
-const WIDGETS = { todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik', holdsport: 'Holdsport', traening: 'Mine hold', beskeder: 'Beskeder', auskema: 'Skoleskema (Aula)', aulektier: 'Ugens lektier (Aula)', bilen: 'Bilen (Tesla)' };
+const WIDGETS = { todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik', holdsport: 'Holdsport', traening: 'Mine hold', beskeder: 'Beskeder', auskema: 'Skoleskema (Aula)', aulektier: 'Ugens lektier (Aula)', bilen: 'Bilen (Tesla)', vand: 'Vandforbrug' };
 // Forsiden er et gitter af ens kvadrater. Et kort fylder w kvadrater i bredden og h i højden.
 const SHAPES = [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [1, 3], [1, 4], [2, 2]];
 // Telefon: egne størrelser (x.pw × x.ph), højst 2 i bredden – ændrer ikke vægskærmens forside
@@ -1556,8 +1559,12 @@ function wElforbrug(size, h = 1, wd = 1) {
   const prog = h >= 2 && m.cost !== null && m.days ? `<div class="elprog"><i>${vs !== null && vs > 5 ? '📈' : vs !== null && vs < -5 ? '📉' : '📊'}</i><span>Prognose ${esc(MONTHS[new Date().getMonth()])}: <b>ca. ${kr((m.cost / m.days) * dim, 0)} kr</b></span></div>` : '';
   return head + `<div class="${wd === 1 ? 'elv' : 'elw'}"><div class="elcol">${stats}${prog}</div>${bars}</div>`;
 }
+// Forbrug: faner for strøm (forbrug og pris, billige og dyre timer) og vand
+const forbrugSeg = () => `<div class="seg el-pseg"><button class="${!ui.elPage ? 'on' : ''}" data-act="elPage" data-v="">Strøm</button><button class="${ui.elPage === 'dist' ? 'on' : ''}" data-act="elPage" data-v="dist">Billige og dyre timer</button>${svcUsed('vand') ? `<button class="${ui.elPage === 'vand' ? 'on' : ''}" data-act="elPage" data-v="vand">Vand</button>` : ''}</div>`;
 function pageStroem() {
-  const w = elWait('Strøm'); if (w) return `<div class="ptitle"><h1>Strøm</h1></div><section class="card">${w}</section>`;
+  if (ui.elPage === 'vand' && svcUsed('vand')) return `<div class="elpage">${forbrugSeg()}${vandBody()}</div>`;
+  if (ui.elPage === 'vand') ui.elPage = '';
+  const w = elWait('Strøm'); if (w) return `${forbrugSeg()}<section class="card">${w}</section>`;
   const today = EL.hours(new Date()); const tom = EL.hours(addDays(new Date(), 1)); const p = EL.now(); const cw = EL.cheapest(3);
   const avg = (l) => (l.length ? l.reduce((s, x) => s + x.price, 0) / l.length : null);
   // Lille, kompakt prisstrimmel: prisen nu, billigste 3 timer og dagens/morgendagens søjler
@@ -1595,7 +1602,7 @@ function pageStroem() {
     }
   }
   // Hele siden skal kunne ses uden at scrolle: forbruget fylder resten af højden, priserne en smal stribe
-  const elSeg = `<div class="seg el-pseg"><button class="${ui.elPage === 'dist' ? '' : 'on'}" data-act="elPage" data-v="">Forbrug og pris</button><button class="${ui.elPage === 'dist' ? 'on' : ''}" data-act="elPage" data-v="dist">Billige og dyre timer</button></div>`;
+  const elSeg = forbrugSeg();
   if (ui.elPage === 'dist') return `<div class="elpage fit">${elSeg}${elDistribution()}</div>`;
   return `<div class="elpage fit">${elSeg}${usage}${prices}</div>`;
 }
@@ -1963,7 +1970,7 @@ function wNed(size, h = 1, wd = 1) {
     <div class="cdw"><div class="cdn">${c.days < 0 ? '✓' : c.days}</div><div class="cdl">${label}</div><div class="cdd">${cap(DAYS_LONG[d.getDay()])} ${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}</div></div></div></div>`;
 }
 
-const WRENDER = { bilen: wBilen, auskema: wAuSkema, aulektier: wAuLektier, beskeder: wBeskeder, traening: wTraening, holdsport: wHoldsport, trafik: wTrafik, todo: wTodo, vasketid: wVasketid, elpris: wElpris, elforbrug: wElforbrug, stilling: wStilling, fodbold: wFodbold, naeste: wNaeste, dagensret: wDagensRet, nyhed1: wNyhed1, timer: wTimer, screens: wScreens, madplan: wMadplan, indkob: wIndkob, inspiration: wInspiration, uge: wUge, vejr: wVejr, steder: wSteder, nyheder: wNyheder, sonos: wSonos, tv: wTv, nedtaelling: wNed };
+const WRENDER = { vand: wVand, bilen: wBilen, auskema: wAuSkema, aulektier: wAuLektier, beskeder: wBeskeder, traening: wTraening, holdsport: wHoldsport, trafik: wTrafik, todo: wTodo, vasketid: wVasketid, elpris: wElpris, elforbrug: wElforbrug, stilling: wStilling, fodbold: wFodbold, naeste: wNaeste, dagensret: wDagensRet, nyhed1: wNyhed1, timer: wTimer, screens: wScreens, madplan: wMadplan, indkob: wIndkob, inspiration: wInspiration, uge: wUge, vejr: wVejr, steder: wSteder, nyheder: wNyheder, sonos: wSonos, tv: wTv, nedtaelling: wNed };
 
 function pageForside() {
   const inLayout = (id) => curLayout().some((x) => x.id === id);
@@ -3377,8 +3384,8 @@ function pageIndstillinger() {
   const needsConn = ['nyheder', 'kalender', 'musik'].includes(tab) && !hasProxy();
   const T = {
     tjenester: () => { const col = (id) => (SET_TABS.find((t) => t.id === id || (id === 'madro' && t.id === 'todo')) || {}).c || '#64748B';
-      const SC = { madro: '#F59E0B', kalender: '#EF4444', vejr: '#0EA5E9', nyheder: '#F97316', musik: '#EC4899', tv: '#3B82F6', somfy: '#14B8A6', el: '#EAB308', fodbold: '#16A34A', trafik: '#F43F5E', holdsport: '#0EA5E9', traening: '#EF4444', aula: '#6366F1', kampklar: '#16A34A', tesla: '#E11D48', bilen: '#E11D48', todo: '#22A35A', stroem: '#EAB308', sport: '#16A34A', forside: '#6E56CF', indstillinger: '#64748B' };
-      const svcs = SERVICES.filter((x) => x.pages.length); const nav = navAll(); const rows = Math.ceil(nav.length / (innerWidth > 900 ? 4 : 2));
+      const SC = { madro: '#F59E0B', kalender: '#EF4444', vejr: '#0EA5E9', nyheder: '#F97316', musik: '#EC4899', tv: '#3B82F6', somfy: '#14B8A6', el: '#EAB308', fodbold: '#16A34A', trafik: '#F43F5E', holdsport: '#0EA5E9', traening: '#EF4444', aula: '#6366F1', kampklar: '#16A34A', tesla: '#E11D48', bilen: '#E11D48', vand: '#0EA5E9', todo: '#22A35A', stroem: '#EAB308', sport: '#16A34A', forside: '#6E56CF', indstillinger: '#64748B' };
+      const svcs = SERVICES.filter((x) => x.pages.length || x.id === 'vand'); // vand er en fane under Forbrug, men kan slås til og fra const nav = navAll(); const rows = Math.ceil(nav.length / (innerWidth > 900 ? 4 : 2));
       return `<section class="card wide"><div class="sechead2"><b>Tjenester</b></div><div class="svc2">${svcs.map((x) => { const on = svcOn(x.id); return `<button class="svc2-r${on ? ' on' : ''}" data-act="svcToggle" data-id="${x.id}" role="switch" aria-checked="${on}" style="--tc:${SC[x.id] || col(x.id)}"><i class="tab-ic">${svg(x.icon, 20)}</i><b>${esc(x.name.replace(/ \(.*\)$/, ''))}</b><span class="tgl" aria-hidden="true"><i></i></span></button>`; }).join('')}</div></section>
     <section class="card wide"><div class="sechead2"><b>Sidemenuen · ${esc(meMember() ? meMember().name : 'Familien')}</b></div><div class="navord2" style="grid-template-rows:repeat(${rows},auto)">${nav.map((p, i, all) => { const off = p.id !== 'forside' && navHidden().includes(p.id); return `<div class="navord-r${off ? ' off' : ''}" style="--tc:${SC[p.id] || '#64748B'}">${p.id === 'forside' ? '<span class="navord-n">✓</span>' : `<button class="navord-eye" data-act="navHide" data-id="${p.id}" role="switch" aria-checked="${!off}" aria-label="${off ? 'Vis' : 'Skjul'} ${esc(p.label)} i menuen">${off ? '' : '✓'}</button>`}<i class="tab-ic sm">${svg(p.id, 16)}</i><b>${esc(p.label)}</b><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} op">${svg('up', 16)}</button><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="1" ${i === all.length - 1 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} ned">${svg('down', 16)}</button></div>`; }).join('')}</div></section>`; },
     vejr: () => vejrSettings(),
@@ -3458,7 +3465,7 @@ function pageIndstillinger() {
       </div>
     </section>`; },
     traening: () => trainsoftPrefs(),
-    forbindelse: () => (svcOn('aula') ? aulaSettings() : '') + (svcOn('holdsport') ? holdsportSettings() : '') + (svcOn('kampklar') ? dbuSettings() : '') + (svcOn('madro') ? madroSettings() : '') + (svcOn('tesla') ? teslaSettings() : '') + screenSettings() + (svcOn('traening') ? trainsoftSettings() : '') + `
+    forbindelse: () => (svcOn('aula') ? aulaSettings() : '') + (svcOn('holdsport') ? holdsportSettings() : '') + (svcOn('kampklar') ? dbuSettings() : '') + (svcOn('vand') ? vandSettings() : '') + (svcOn('madro') ? madroSettings() : '') + (svcOn('tesla') ? teslaSettings() : '') + screenSettings() + (svcOn('traening') ? trainsoftSettings() : '') + `
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
       <label class="f">Nøgle (DASH_KEY)<input type="password" data-set="proxy.key" value="${esc(s.proxy.key)}" autocomplete="off"></label></div>
@@ -3682,6 +3689,47 @@ function mergeHS() {
   D.cal = { ...D.cal, events: other.concat(hs).sort((a, b) => a.start - b.start) };
 }
 /* ---------- KampKlar (DBU) ---------- */
+/* ---------- Vand ---------- */
+const VAC = '#0EA5E9';
+function loadVand(force = false) { if (!svcUsed('vand') || !hasProxy()) return; VA.load(force).then((ch) => { if (ch) { bellRefresh(); if (['stroem', 'forside', 'indstillinger'].includes(ui.page)) softRender(); } }); }
+const lTxt = (l) => (l == null ? '–' : l >= 1000 ? (l / 1000).toLocaleString('da-DK', { maximumFractionDigits: 2 }) + ' m³' : Math.round(l).toLocaleString('da-DK') + ' L');
+function vandBars(rows, lab, cls) { const mx = Math.max(1, ...rows.map((r) => r.l)); return `<div class="va-bars ${cls || ''}">${rows.map((r, i) => `<span title="${esc(lab(r, i))}: ${esc(lTxt(r.l))}"><i style="height:${Math.max(1, Math.round((r.l / mx) * 100))}%"></i>${lab(r, i, true) ? `<small>${esc(lab(r, i, true))}</small>` : ''}</span>`).join('')}</div>`; }
+function wVand() {
+  if (VA.state.connected === null) { loadVand(); return cardHead('Vand') + '<div class="empty">Henter …</div>'; }
+  if (!VA.state.connected) return cardHead('Vand') + `<button class="empty mdmsg" data-act="setTabGo" data-tab="forbindelse">Forbind vandmåleren under Indstillinger ›</button>`;
+  const t = new Date(); const y = addDays(t, -1); const D = VA.state.data;
+  const leak = VA.nightLeak();
+  const last24 = D ? D.hourly.filter((r) => r.t > new Date(Date.now() - 24 * 3600000)) : [];
+  return cardHead('Vand', `<span class="small muted">${D && D.at ? hhmm(new Date(D.at)) : ''}</span>`) + `<button class="va-w" data-act="vaOpen">
+    <span class="va-k"><span><b>${esc(lTxt(VA.dayLiters(t)))}</b><small>i dag</small></span><span><b>${esc(lTxt(VA.dayLiters(y)))}</b><small>i går</small></span></span>
+    ${last24.length ? vandBars(last24, (r, i, short) => (short ? (r.t.getHours() % 6 === 0 ? String(r.t.getHours()).padStart(2, '0') : '') : `kl. ${hhmm(r.t)}`), 'w') : ''}
+    ${leak ? '<span class="va-leak">⚠️ Vandet har løbet hele natten</span>' : ''}${VA.state.err ? `<span class="va-leak">${esc(VA.state.err)}</span>` : ''}</button>`;
+}
+function vandBody() {
+  const top = '';
+  if (VA.state.connected === null) { loadVand(); return top + '<section class="card"><div class="empty">Henter …</div></section>'; }
+  if (!VA.state.connected) return top + `<section class="card"><div class="empty">Vandmåleren er ikke forbundet. <button class="btn primary" data-act="setTabGo" data-tab="forbindelse">Forbind under Indstillinger</button></div></section>`;
+  const D = VA.state.data; if (!D) return top + `<section class="card"><div class="empty">${esc(VA.state.err || 'Henter …')}</div></section>`;
+  const t = new Date(); const leak = VA.nightLeak();
+  const d30 = D.daily.filter((r) => r.t > addDays(t, -31)); const avg = d30.length ? d30.reduce((a, r) => a + r.l, 0) / d30.length : null;
+  const wk = (off) => D.daily.filter((r) => r.t > addDays(t, -7 * (off + 1)) && r.t <= addDays(t, -7 * off)).reduce((a, r) => a + r.l, 0);
+  const kpi = (v, l) => `<span><b>${esc(v)}</b><small>${esc(l)}</small></span>`;
+  const h48 = D.hourly.filter((r) => r.t > new Date(Date.now() - 36 * 3600000));
+  return top + `<div class="va-page">
+    <section class="card"><div class="tp-kpis">${kpi(lTxt(VA.dayLiters(t)), 'i dag')}${kpi(lTxt(VA.dayLiters(addDays(t, -1))), 'i går')}${kpi(lTxt(avg), 'snit pr. dag (30 dage)')}${kpi(lTxt(wk(0)), 'seneste 7 dage')}${kpi(lTxt(wk(1)), 'ugen før')}</div>
+      ${leak ? `<div class="va-alert">⚠️ Vandet har løbet hver time i nat (mindst ${Math.round(leak)} L i timen). Tjek toiletter og haner for løbende vand.</div>` : ''}${VA.state.err ? `<div class="small err">${esc(VA.state.err)}</div>` : ''}</section>
+    <section class="card"><div class="tp-h"><b>Time for time</b><small>seneste døgn</small></div>${vandBars(h48, (r, i, short) => (short ? (r.t.getHours() % 3 === 0 ? String(r.t.getHours()).padStart(2, '0') : '') : `${r.t.getDate()}/${r.t.getMonth() + 1} kl. ${hhmm(r.t)}`), 'h')}</section>
+    <section class="card"><div class="tp-h"><b>Dag for dag</b><small>seneste 30 dage</small></div>${vandBars(d30, (r, i, short) => (short ? (r.t.getDay() === 1 ? `${r.t.getDate()}/${r.t.getMonth() + 1}` : '') : `${cap(DAYS[r.t.getDay()])} ${r.t.getDate()}/${r.t.getMonth() + 1}`), 'd')}</section></div>`;
+}
+function vandSettings() {
+  const c = VA.state.connected; if (c === null && hasProxy()) loadVand();
+  const D = VA.state.data || {};
+  if (c) return `<section class="card"><div class="sechead2"><b>Vand ✓</b><button class="btn line" data-act="vaDisconnect">Afbryd</button></div><div class="small muted">${esc(D.email || '')}${D.address ? ' · ' + esc(D.address) : ''}</div></section>`;
+  return `<section class="card"><b>Vand (Smart Forbrug)</b>
+    <div class="form"><label class="f">Portal-adresse<input type="text" id="vaHost" value="vandcenter.bdforsyning.dk" autocomplete="off"></label>
+    <label class="f">E-mail<input type="email" id="vaUser" autocomplete="username"></label><label class="f">Adgangskode<input type="password" id="vaPass" autocomplete="current-password"></label></div>
+    <div class="row"><button class="btn primary" data-act="vaConnect">Forbind</button></div>${ui.vaMsg ? `<div class="small ${ui.vaMsg.err ? 'err' : 'muted'}">${esc(ui.vaMsg.text)}</div>` : ''}</section>`;
+}
 /* ---------- Bilen (Tesla) ---------- */
 const TEC = '#E11D48';
 function loadTesla(force = false) {
@@ -4337,7 +4385,7 @@ function loadEl(force = false) {
   EL.loadPrices(force).then(show).catch((e) => { EL.state.error = e.message; show(); clearTimeout(loadEl.retry); loadEl.retry = setTimeout(() => loadEl(), 75000); });
   EL.loadEloverblik(force).then(() => { show(); if (ui.page === 'stroem') return EL.loadHistory(force).then(show); });
 }
-function loadAll() {
+function loadAll() { loadVand();
   /* den gamle indstilling findes ikke længere */ if (settings.trainsoft && 'remind' in settings.trainsoft) { delete settings.trainsoft.remind; save(); } loadTesla(); loadTS(); loadHS(); loadAula(); loadDbu(); loadEl(); loadFootball(); loadWeather(); loadNews(); loadCal(); loadSonos(true); if (svcUsed('madro')) MD.start(); if (svcUsed('somfy')) SF.refresh(); }
 
 /* ---------- Handlinger ---------- */
@@ -4677,6 +4725,10 @@ const act = {
   msgAulaT: (b) => { const id = +b.dataset.id; act.nav({ dataset: { page: 'aula' } }); ui.auView = 'besk'; ui.auThread = id; const t = AU.state.threads.find((x) => x.id === id); if (t) AU.openThread(t).then(() => { if (ui.page === 'aula') softRender(); bellRefresh(); }); renderMain(); bellRefresh(); },
   bell: () => { ui.bellOpen = !ui.bellOpen; renderBell(); },
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
+  vaOpen: () => { ui.elPage = 'vand'; act.nav({ dataset: { page: 'stroem' } }); },
+  vaConnect: async () => { const g = (id) => ($('#' + id) || {}).value || ''; ui.vaMsg = { text: 'Forbinder …' }; renderMain(false);
+    try { await VA.connect(g('vaUser').trim(), g('vaPass'), g('vaHost').trim()); ui.vaMsg = null; toast('Vandmåleren er forbundet ✓'); } catch (e) { ui.vaMsg = { err: true, text: e.message }; } renderMain(false); },
+  vaDisconnect: async () => { await VA.disconnect(); renderMain(false); },
   twOpen: (b) => { ui.twOpen = ui.twOpen === b.dataset.v ? '' : b.dataset.v; renderMain(false); },
   twAll: (b) => { const w = ((settings.trainsoft || {}).wishes || [])[+b.dataset.i]; if (!w) return; w[b.dataset.k] = []; delete w[b.dataset.k === 'trainers' ? 'trainer' : 'type']; save(); bellRefresh(); renderMain(false); },
   twPickOne: (b) => { const w = ((settings.trainsoft || {}).wishes || [])[+b.dataset.i]; if (!w) return; const k = b.dataset.k; const set = new Set(twList(w, k)); const v = b.dataset.v; if (set.has(v)) set.delete(v); else set.add(v); w[k] = [...set]; delete w[k === 'trainers' ? 'trainer' : 'type']; save(); bellRefresh(); renderMain(false); },
@@ -5085,7 +5137,7 @@ function boot() {
   setInterval(() => { if (!document.hidden) { loadHS(); loadTS(); loadAula(); loadDbu(); } }, 3 * 60000);
   // Bookinger lavet andre steder (i TrainSofts egen app/browser, i Holdsport-appen) kommer med: hvert minut, mens siden er åben,
   // og med det samme, når skærmen vækkes eller siden åbnes
-  setInterval(() => { if (document.hidden) return; if (ui.page === 'traening') tsSync(); if (ui.page === 'holdsport') loadHS(true); if (ui.page === 'kampklar') loadDbu(true); if (ui.page === 'bilen' || ui.page === 'trafik' || curLayout().some((x) => x.id === 'bilen')) loadTesla(); }, 60000);
+  setInterval(() => { if (document.hidden) return; if (ui.page === 'traening') tsSync(); if (ui.page === 'holdsport') loadHS(true); if (ui.page === 'kampklar') loadDbu(true); if (ui.page === 'bilen' || ui.page === 'trafik' || curLayout().some((x) => x.id === 'bilen')) loadTesla(); if ((ui.page === 'stroem' && ui.elPage === 'vand') || curLayout().some((x) => x.id === 'vand')) loadVand(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (ui.page === 'traening') tsSync(); else if (ui.page === 'holdsport') loadHS(true); else { loadTS(); loadHS(); } } });
   setInterval(() => { if (!document.hidden && (ui.page === 'trafik' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'trafik')))) softRender(); }, 2 * 60000); // siden/kortet henter selv igen, når data er over 2 min gamle
   // Nyhedskortet: tæl ned og skift til næste medie efter 20 sekunder

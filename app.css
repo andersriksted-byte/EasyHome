@@ -3954,3 +3954,14 @@ nav button.logo .lbl{}
 .tw-box{width:20px;height:20px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:900;color:#fff;flex:none}
 .tw-opt.on .tw-box{background:#EF4444;border-color:#EF4444}
 .card:has(.tw-pick.open){overflow:visible;z-index:5;position:relative}
+/* Vand */
+.va-w{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.va-k{display:flex;gap:18px}.va-k span{display:flex;flex-direction:column}.va-k b{font-size:clamp(22px,min(12cqh,11cqw),46px);font-weight:900;line-height:1.05}.va-k small{font-size:12px;font-weight:700;color:var(--muted)}
+.va-bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;align-items:end;flex:1;min-height:60px}
+.va-bars span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px;min-width:0}
+.va-bars i{display:block;width:100%;min-height:1px;border-radius:4px 4px 1px 1px;background:#0EA5E9}
+.va-bars small{font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap}
+.va-bars.h,.va-bars.d{height:200px}
+.va-leak{font-size:13px;font-weight:800;color:#DC2626}
+.va-alert{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#F59E0B 22%,var(--bg));font-weight:700;font-size:14px}
+.va-page{display:grid;gap:14px}

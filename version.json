@@ -1,5 +1,5 @@
 {
-  "version": "1.173.3",
+  "version": "1.174.0",
   "files": [
     "index.html",
     "app.js",
@@ -36,9 +36,21 @@
     "fbauth.js",
     "dbu.js",
     "house.js",
-    "tesla.js"
+    "tesla.js",
+    "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.174.0",
+      "date": "2. december 2026",
+      "title": "Forbrug: strøm og vand",
+      "items": [
+        "Strøm hedder nu Forbrug i menuen og har fået en ny fane: Vand",
+        "Se vandforbruget i dag, i går, time for time og dag for dag – og få advarsel, hvis vandet har løbet hele natten",
+        "Forbind vandmåleren (VandCenter Syd – Smart Forbrug) under Indstillinger → Forbindelse",
+        "Nyt kort til forsiden: Vandforbrug"
+      ]
+    },
     {
       "version": "1.173.3",
       "date": "2. december 2026",

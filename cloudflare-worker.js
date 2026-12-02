@@ -1653,6 +1653,67 @@ async function teslaData(env, force) {
   const out = { at: Date.now(), car: carOut };
   TESLA_MEM.data = out; await env.DASH_KV.put('tesla_last', JSON.stringify(out)); return out;
 }
+
+/* ---------- Vand (Smart Forbrug / bdforsyning, fx VandCenter Syd) ----------
+   Login (mail + adgangskode) gemmes kun her i KV ('water_cred'). Forbruget hentes fra portalens eget API
+   (/api/Customer/login, /api/Customer/details, /api/Customer/devices, /api/Stats/usage/{lokation}/devices). */
+let WATER_MEM = { tok: null, data: null, at: 0 };
+async function waterVersion(host) {
+  try { const h = await (await fetch(`https://${host}/`)).text(); const js = /assets\/index-[A-Za-z0-9_-]+\.js/.exec(h); if (!js) return null;
+    const ix = await (await fetch(`https://${host}/${js[0]}`)).text(); const vi = /VersionInfo-[A-Za-z0-9_-]+\.js/.exec(ix); if (!vi) return null;
+    const t = await (await fetch(`https://${host}/assets/${vi[0]}`)).text(); const v = /version:`([^`]+)`,build:`([^`]+)`,buildDate:`([^`]+)`/.exec(t);
+    return v ? { Version: v[1], Build: v[2], BuildDate: v[3], AppType: 'CustomerPortal', ResolvedAppType: 'CustomerPortal' } : null; } catch (e) { return null; }
+}
+async function waterLogin(env, cred) {
+  const r = await fetch(`https://${cred.host}/api/Customer/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' }, body: JSON.stringify({ Email: cred.email.trim().toLowerCase(), Password: cred.password, VersionInfo: await waterVersion(cred.host) }) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) throw Object.assign(new Error('Forkert e-mail eller adgangskode'), { status: 401 });
+  if (!r.ok || !j.AuthToken) throw Object.assign(new Error('Vandportalen svarede ' + r.status), { status: r.status });
+  WATER_MEM.tok = j.AuthToken; await env.DASH_KV.put('water_tok', j.AuthToken); return j.AuthToken;
+}
+async function waterCall(env, cred, path, opt = {}, retry = 0) {
+  let tok = WATER_MEM.tok || await env.DASH_KV.get('water_tok'); if (!tok) tok = await waterLogin(env, cred);
+  const r = await fetch(`https://${cred.host}${path}`, { ...opt, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok } });
+  if (r.status === 401 && retry < 1) { WATER_MEM.tok = null; await env.DASH_KV.delete('water_tok'); await waterLogin(env, cred); return waterCall(env, cred, path, opt, retry + 1); }
+  if (!r.ok) throw Object.assign(new Error('Vandportalen svarede ' + r.status), { status: r.status === 401 ? 401 : 502 });
+  return r.json();
+}
+const waterIso = (d) => new Date(d).toISOString();
+async function waterData(env, cred, force) {
+  if (!force && WATER_MEM.data && Date.now() - WATER_MEM.at < 15 * 60000) return WATER_MEM.data;
+  const det = await waterCall(env, cred, '/api/Customer/details');
+  const locs = det.Locations || []; const loc = locs.find((l) => l.IsPrimary) || locs[0]; if (!loc) return { locations: 0 };
+  const dv = await waterCall(env, cred, `/api/Customer/devices?LocationId=${encodeURIComponent(loc.LocationId)}&IncludeDisabledDevices=false`);
+  const list = Array.isArray(dv) ? dv : dv.Devices || dv.devices || [];
+  const water = list.filter((d) => (d.ReceivedQuantityTypes || []).includes('WaterVolume') || /water|vand/i.test(String(d.DeviceType || '')));
+  const ids = (water.length ? water : list).map((d) => d.Id).filter(Boolean);
+  if (!ids.length) return { address: loc.Address || loc.Name || '', devices: 0 };
+  const now = new Date(); const day0 = new Date(now); day0.setUTCHours(0, 0, 0, 0);
+  const usage = (interval, from, to) => waterCall(env, cred, `/api/Stats/usage/${encodeURIComponent(loc.LocationId)}/devices`, { method: 'POST', body: JSON.stringify({ DeviceIds: ids, QuantityType: 'WaterVolume', Interval: interval, Unit: 'KubicMeter', From: waterIso(from), To: waterIso(to) }) });
+  const [hourly, daily] = await Promise.all([usage('Hourly', new Date(+day0 - 2 * 86400000), now), usage('Daily', new Date(+day0 - 60 * 86400000), now)]);
+  const b = (x) => (x.Buckets || []).map((k) => ({ t: k.Timestamp, v: +k.Value || 0 }));
+  const out = { at: Date.now(), address: loc.Address || loc.Name || '', devices: ids.length, hourly: b(hourly), daily: b(daily), avgDay: +daily.AverageDailyUsage || null };
+  WATER_MEM = { ...WATER_MEM, data: out, at: Date.now() }; return out;
+}
+async function water(req, env, path) {
+  if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
+  const cred = await env.DASH_KV.get('water_cred', 'json');
+  if (path === '/vand/connect' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({})); const c = { email: String(b.email || '').trim(), password: String(b.password || ''), host: String(b.host || 'vandcenter.bdforsyning.dk').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '') };
+    if (!c.email || !c.password) return json(env, { error: 'Skriv e-mail og adgangskode' }, 400);
+    if (!/^[a-z0-9.-]+\.bdforsyning\.dk$/i.test(c.host)) return json(env, { error: 'Portal-adressen skal ende på bdforsyning.dk' }, 400);
+    try { WATER_MEM = { tok: null, data: null, at: 0 }; await waterLogin(env, c); await env.DASH_KV.put('water_cred', JSON.stringify(c)); return json(env, { connected: true, ...(await waterData(env, c, true)) }); }
+    catch (e) { return json(env, { error: e.message }, e.status === 401 ? 422 : 502); }
+  }
+  if (path === '/vand/disconnect' && req.method === 'POST') { WATER_MEM = { tok: null, data: null, at: 0 }; await Promise.all(['water_cred', 'water_tok'].map((k) => env.DASH_KV.delete(k))); return json(env, { connected: false }); }
+  if (!cred) return json(env, { connected: false });
+  if (path === '/vand/data') {
+    try { return json(env, { connected: true, email: cred.email, host: cred.host, ...(await waterData(env, cred, !!new URL(req.url).searchParams.get('force'))) }); }
+    catch (e) { return json(env, { connected: true, email: cred.email, error: e.message, ...(WATER_MEM.data || {}) }, 200); }
+  }
+  return json(env, { error: 'Ukendt' }, 404);
+}
+
 async function tesla(req, env, path, ctx) {
   if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
   if (path === '/.well-known/appspecific/com.tesla.3p.public-key.pem') return new Response((await teslaKey(env)).pem, { headers: { 'Content-Type': 'application/x-pem-file', 'Cache-Control': 'max-age=3600' } });
@@ -1726,6 +1787,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(env) });
     const path = new URL(req.url).pathname;
     try {
+      if (path.startsWith('/vand/')) { if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401); return await water(req, env, path); }
       if (path.startsWith('/tesla/') || path === '/.well-known/appspecific/com.tesla.3p.public-key.pem') return await tesla(req, env, path, ctx);
       if (path.startsWith('/sonos/')) return await sonos(req, env, path);
       if (path.startsWith('/auth/')) return await auth(req, env, path);
