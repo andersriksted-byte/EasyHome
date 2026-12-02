@@ -2746,7 +2746,8 @@ function msgGroups(ms) {
 const MSG_PAGE = { stroem: 'stroem', el: 'stroem', tesla: 'bilen' };
 function msgLogo(m) { const pid = m.page || MSG_PAGE[m.app] || m.app; const tile = NAV_TILE[pid]; if (tile) return tile;
   const img = NAV_LOGO[pid]; if (!img) return ''; const src = /^https:/.test(img) ? img : `https://www.google.com/s2/favicons?domain=${img}&sz=64`;
-  return `<img src="${esc(src)}" alt="" onerror="this.remove()">`; }
+  const alt = /^https:/.test(img) && !/github\.io$/.test(new URL(img).hostname) ? `https://www.google.com/s2/favicons?domain=${new URL(img).hostname.replace(/^www\./, '')}&sz=64` : '';
+  return `<img src="${esc(src)}" alt=""${alt ? ` data-alt="${esc(alt)}"` : ''} onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else this.remove()">`; }
 const msgWhen = (d) => { if (!d) return ''; const k = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); return k < 0 ? (Date.now() - d < 86400000 ? hhmm(d) : `${d.getDate()}/${d.getMonth() + 1}`) : k === 0 ? 'I dag' : k === 1 ? 'I morgen' : `${d.getDate()}/${d.getMonth() + 1}`; };
 function wBeskeder(size, h = 1, wd = 1) {
   const ms = allMessages(); const n = ms.length;
