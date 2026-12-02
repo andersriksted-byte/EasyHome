@@ -3965,3 +3965,5 @@ nav button.logo .lbl{}
 .va-leak{font-size:13px;font-weight:800;color:#DC2626}
 .va-alert{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#F59E0B 22%,var(--bg));font-weight:700;font-size:14px}
 .va-page{display:grid;gap:14px}
+
+.va-probe{max-height:260px;overflow:auto;font-size:11px;background:var(--bg);border-radius:8px;padding:8px;white-space:pre-wrap;word-break:break-all}

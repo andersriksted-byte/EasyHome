@@ -1,5 +1,5 @@
 {
-  "version": "1.174.1",
+  "version": "1.175.0",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,16 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.175.0",
+      "date": "2. december 2026",
+      "title": "Vand fra Forsyning Online",
+      "items": [
+        "Vandforbruget hentes nu fra Forsyning Online (fx Morud Vandværk)",
+        "Forbind under Indstillinger → Forbindelse → Vand med brugernavn og adgangskode fra vandregningen",
+        "Viser time-, dags-, måneds- eller aflæsningstal – alt efter hvad vandværket lægger ind"
+      ]
+    },
     {
       "version": "1.174.1",
       "date": "2. december 2026",

@@ -1654,62 +1654,133 @@ async function teslaData(env, force) {
   TESLA_MEM.data = out; await env.DASH_KV.put('tesla_last', JSON.stringify(out)); return out;
 }
 
-/* ---------- Vand (Smart Forbrug / bdforsyning, fx VandCenter Syd) ----------
-   Login (mail + adgangskode) gemmes kun her i KV ('water_cred'). Forbruget hentes fra portalens eget API
-   (/api/Customer/login, /api/Customer/details, /api/Customer/devices, /api/Stats/usage/{lokation}/devices). */
-let WATER_MEM = { tok: null, data: null, at: 0 };
-async function waterVersion(host) {
-  try { const h = await (await fetch(`https://${host}/`)).text(); const js = /assets\/index-[A-Za-z0-9_-]+\.js/.exec(h); if (!js) return null;
-    const ix = await (await fetch(`https://${host}/${js[0]}`)).text(); const vi = /VersionInfo-[A-Za-z0-9_-]+\.js/.exec(ix); if (!vi) return null;
-    const t = await (await fetch(`https://${host}/assets/${vi[0]}`)).text(); const v = /version:`([^`]+)`,build:`([^`]+)`,buildDate:`([^`]+)`/.exec(t);
-    return v ? { Version: v[1], Build: v[2], BuildDate: v[3], AppType: 'CustomerPortal', ResolvedAppType: 'CustomerPortal' } : null; } catch (e) { return null; }
+/* ---------- Vand (Forsyning Online – fx Morud Vandværk) ----------
+   Login (brugernavn + adgangskode fra regningen) gemmes kun her i KV ('water_cred').
+   Portalen er "server-styret": efter login vælges forbrugsstedet, og siderne (menu, forbrug, aflæsninger) hentes
+   som JSON via /relay/page. Forbruget findes ved at lede efter dato + tal i siderne. */
+const FO_API = 'https://api-forsyningonline.azurewebsites.net/api';
+const FO_MENU = '11111111-4ad4-431b-b678-d25c7124fe37'; const FO_HOME = '00000000-4ad4-431b-b678-d25c7124fe37';
+let WATER_MEM = { data: null, at: 0 };
+function foClient() {
+  const jar = {}; let tok = '';
+  const call = async (path, body, method) => {
+    const h = { 'Content-Type': 'application/json', Accept: 'application/json, text/plain, */*', Origin: 'https://forsyningonline.dk', Referer: 'https://forsyningonline.dk/' };
+    if (tok) h.Authorization = 'Bearer ' + tok; const ck = Object.entries(jar).map(([k, v]) => k + '=' + v).join('; '); if (ck) h.Cookie = ck;
+    const r = await fetch(FO_API + path, { method: method || (body === undefined ? 'GET' : 'POST'), headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+    const sc = r.headers.getSetCookie ? r.headers.getSetCookie() : (r.headers.get('set-cookie') ? [r.headers.get('set-cookie')] : []);
+    sc.forEach((c) => { const m = /^([^=;]+)=([^;]*)/.exec(c); if (m) jar[m[1].trim()] = m[2]; });
+    const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = t; }
+    return { status: r.status, ok: r.ok, j };
+  };
+  return { call, setTok: (t) => { tok = t; } };
 }
-async function waterLogin(env, cred) {
-  const r = await fetch(`https://${cred.host}/api/Customer/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' }, body: JSON.stringify({ Email: cred.email.trim().toLowerCase(), Password: cred.password, VersionInfo: await waterVersion(cred.host) }) });
-  const j = await r.json().catch(() => ({}));
-  if (r.status === 401) throw Object.assign(new Error('Forkert e-mail eller adgangskode'), { status: 401 });
-  if (!r.ok || !j.AuthToken) throw Object.assign(new Error('Vandportalen svarede ' + r.status), { status: r.status });
-  WATER_MEM.tok = j.AuthToken; await env.DASH_KV.put('water_tok', j.AuthToken); return j.AuthToken;
+const foTokenOf = (j) => (j && (j.token || j.accessToken || j.access_token || j.jwt)) || (typeof j === 'string' && j.split('.').length === 3 ? j : '');
+async function foLogin(cred) {
+  const c = foClient();
+  const r = await c.call('/auth/token', { username: cred.username, password: cred.password });
+  const tok = foTokenOf(r.j);
+  if (!r.ok || !tok) throw Object.assign(new Error(r.status === 401 || r.status === 400 || r.ok ? 'Forkert brugernavn eller adgangskode' : 'Forsyning Online svarede ' + r.status), { status: r.status === 401 || r.status === 400 || r.ok ? 401 : 502 });
+  c.setTok(tok); return c;
 }
-async function waterCall(env, cred, path, opt = {}, retry = 0) {
-  let tok = WATER_MEM.tok || await env.DASH_KV.get('water_tok'); if (!tok) tok = await waterLogin(env, cred);
-  const r = await fetch(`https://${cred.host}${path}`, { ...opt, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok } });
-  if (r.status === 401 && retry < 1) { WATER_MEM.tok = null; await env.DASH_KV.delete('water_tok'); await waterLogin(env, cred); return waterCall(env, cred, path, opt, retry + 1); }
-  if (!r.ok) throw Object.assign(new Error('Vandportalen svarede ' + r.status), { status: r.status === 401 ? 401 : 502 });
-  return r.json();
+// Gå igennem JSON og find sider (pageId + titel) – menuen
+function foPages(x, out = [], depth = 0) {
+  if (!x || depth > 12) return out;
+  if (Array.isArray(x)) { x.forEach((y) => foPages(y, out, depth + 1)); return out; }
+  if (typeof x === 'object') {
+    const id = x.pageId || x.PageId || (x.pageRequest && x.pageRequest.pageId) || (x.request && x.request.pageId);
+    const title = x.title || x.text || x.name || x.label || x.caption || x.header || '';
+    if (id && typeof id === 'string') out.push({ pageId: id, title: String(title || ''), req: x.pageRequest || x.request || null });
+    Object.values(x).forEach((y) => { if (y && typeof y === 'object') foPages(y, out, depth + 1); });
+  }
+  return out;
 }
-const waterIso = (d) => new Date(d).toISOString();
+const foNum = (v) => { if (typeof v === 'number' && isFinite(v)) return v; if (typeof v !== 'string') return null; const t = v.replace(/\s|m³|m3|liter|l\b/gi, ''); if (!/^-?[\d.,]+$/.test(t)) return null;
+  const n = /,\d{1,3}$/.test(t) ? +t.replace(/\./g, '').replace(',', '.') : +t.replace(/,/g, ''); return isFinite(n) ? n : null; };
+const foDate = (v) => { if (typeof v === 'number' && v > 9e11 && v < 3e12) return new Date(v); if (typeof v !== 'string') return null; let m;
+  if ((m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(v))) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], m[4] ? +m[4] : 0, m[5] ? +m[5] : 0) - (m[4] ? 0 : 0));
+  if ((m = /^(\d{1,2})[-./](\d{1,2})[-./](\d{4})(?:\s+(?:kl\.?\s*)?(\d{1,2})[:.](\d{2}))?$/.exec(v.trim()))) return new Date(+m[3], +m[2] - 1, +m[1], m[4] ? +m[4] : 0, m[5] ? +m[5] : 0);
+  return null; };
+// Find tidsserier: chart-data (labels + datasets) eller rækker med en dato og et tal
+function foSeries(x, path = '', out = [], depth = 0) {
+  if (!x || depth > 14) return out;
+  if (Array.isArray(x)) {
+    const rows = x.map((r) => { const vals = Array.isArray(r) ? r : r && typeof r === 'object' ? Object.values(r).map((v) => (v && typeof v === 'object' && !Array.isArray(v) ? v.value ?? v.text ?? v.y ?? v.x ?? null : v)) : null; if (!vals) return null;
+      const d = vals.map(foDate).find(Boolean); const nums = vals.map((v) => (foDate(v) ? null : foNum(v))); return d ? { t: d, nums } : null; }).filter(Boolean);
+    if (rows.length >= 2 && rows.length >= x.length * 0.6) {
+      const cols = Math.max(...rows.map((r) => r.nums.length));
+      for (let k = 0; k < cols; k++) { const pts = rows.map((r) => ({ t: r.t, v: r.nums[k] })).filter((p) => p.v != null); if (pts.length >= 2) out.push({ path: path + '[' + k + ']', pts, unit: '' }); }
+    }
+    x.forEach((y, i) => { if (y && typeof y === 'object') foSeries(y, path + '.' + i, out, depth + 1); });
+    return out;
+  }
+  if (typeof x === 'object') {
+    const labels = x.labels || x.categories || (x.xAxis && x.xAxis.categories);
+    const ds = x.datasets || x.series; const before = out.length;
+    if (Array.isArray(labels) && Array.isArray(ds)) ds.forEach((d, i) => { const data = d.data || d.values || []; const pts = labels.map((l, k) => ({ t: foDate(l) || foDate(String(l)), v: foNum(data[k] && typeof data[k] === 'object' ? data[k].y : data[k]), l })).filter((p) => p.v != null);
+      if (pts.length >= 2) out.push({ path: path + '.ds' + i, pts, labels: true, name: d.label || d.name || '', unit: '' }); });
+    const unit = Object.values(x).find((v) => typeof v === 'string' && /^(m³|m3|liter|l)$/i.test(v.trim()));
+    Object.entries(x).forEach(([k, y]) => { if (y && typeof y === 'object') foSeries(y, path + '.' + k, out, depth + 1); });
+    if (unit) out.slice(before).forEach((s) => { s.unit = s.unit || unit; });
+  }
+  return out;
+}
+// Overblik over en side uden personlige tekster (kun struktur, datoer og tal) – til fejlfinding i Indstillinger
+function foProbe(x, depth = 0) {
+  if (x == null) return null; if (depth > 6) return '…';
+  if (Array.isArray(x)) return x.length ? [x.length + ' stk', foProbe(x[0], depth + 1)] : [];
+  if (typeof x === 'object') { const o = {}; Object.entries(x).slice(0, 25).forEach(([k, v]) => { o[k] = foProbe(v, depth + 1); }); return o; }
+  if (typeof x === 'string') return foDate(x) || foNum(x) != null ? x.slice(0, 25) : /^(m³|m3|liter|l)$/i.test(x.trim()) ? x : `tekst(${x.length})`;
+  return x;
+}
 async function waterData(env, cred, force) {
   if (!force && WATER_MEM.data && Date.now() - WATER_MEM.at < 15 * 60000) return WATER_MEM.data;
-  const det = await waterCall(env, cred, '/api/Customer/details');
-  const locs = det.Locations || []; const loc = locs.find((l) => l.IsPrimary) || locs[0]; if (!loc) return { locations: 0 };
-  const dv = await waterCall(env, cred, `/api/Customer/devices?LocationId=${encodeURIComponent(loc.LocationId)}&IncludeDisabledDevices=false`);
-  const list = Array.isArray(dv) ? dv : dv.Devices || dv.devices || [];
-  const water = list.filter((d) => (d.ReceivedQuantityTypes || []).includes('WaterVolume') || /water|vand/i.test(String(d.DeviceType || '')));
-  const ids = (water.length ? water : list).map((d) => d.Id).filter(Boolean);
-  if (!ids.length) return { address: loc.Address || loc.Name || '', devices: 0 };
-  const now = new Date(); const day0 = new Date(now); day0.setUTCHours(0, 0, 0, 0);
-  const usage = (interval, from, to) => waterCall(env, cred, `/api/Stats/usage/${encodeURIComponent(loc.LocationId)}/devices`, { method: 'POST', body: JSON.stringify({ DeviceIds: ids, QuantityType: 'WaterVolume', Interval: interval, Unit: 'KubicMeter', From: waterIso(from), To: waterIso(to) }) });
-  const [hourly, daily] = await Promise.all([usage('Hourly', new Date(+day0 - 2 * 86400000), now), usage('Daily', new Date(+day0 - 60 * 86400000), now)]);
-  const b = (x) => (x.Buckets || []).map((k) => ({ t: k.Timestamp, v: +k.Value || 0 }));
-  const out = { at: Date.now(), address: loc.Address || loc.Name || '', devices: ids.length, hourly: b(hourly), daily: b(daily), avgDay: +daily.AverageDailyUsage || null };
-  WATER_MEM = { ...WATER_MEM, data: out, at: Date.now() }; return out;
+  const c = await foLogin(cred);
+  const L = await c.call('/Location/all'); const locs = Array.isArray(L.j) ? L.j : (L.j && (L.j.locations || L.j.items)) || [];
+  const loc = locs.find((l) => cred.loc && l.locationGuid === cred.loc) || locs[0];
+  if (loc) await c.call('/relay/Location/set', { locationGuid: loc.locationGuid, relationId: loc.relationId });
+  const menu = await c.call('/relay/page', { pageId: FO_MENU });
+  const home = await c.call('/relay/page', { pageId: FO_HOME });
+  const all = foPages(menu.j).filter((p) => p.pageId !== FO_MENU); const seen = new Set();
+  const uniq = all.filter((p) => !seen.has(p.pageId) && seen.add(p.pageId));
+  const want = uniq.filter((p) => /forbrug|aflæs|måler|maaler|vand|graf|historik|oversigt/i.test(p.title)).slice(0, 6);
+  const pages = [{ title: 'Forside', pageId: FO_HOME, j: home.j }];
+  for (const p of want) { const r = await c.call('/relay/page', p.req && typeof p.req === 'object' ? { ...p.req, pageId: p.pageId } : { pageId: p.pageId }); pages.push({ title: p.title, pageId: p.pageId, j: r.j, status: r.status }); }
+  // Bedste serie: flest punkter med rigtige datoer
+  let best = null;
+  pages.forEach((pg) => foSeries(pg.j).forEach((s) => { const dated = s.pts.filter((p) => p.t && !isNaN(p.t)); if (dated.length >= 2 && (!best || dated.length > best.pts.length)) best = { ...s, pts: dated, page: pg.title }; }));
+  const out = { at: Date.now(), utility: loc ? loc.utilityName || '' : '', address: loc ? loc.description || '' : '', locations: locs.length, menu: uniq.map((p) => p.title).filter(Boolean).slice(0, 30), pages: pages.map((p) => p.title) };
+  if (best) {
+    let pts = best.pts.sort((a, b) => a.t - b.t);
+    // Målerstand (stiger hele tiden) → forbrug mellem aflæsningerne
+    const inc = pts.every((p, i) => !i || p.v >= pts[i - 1].v); const span = pts[pts.length - 1].v - pts[0].v;
+    const reading = inc && pts.length > 2 && pts[0].v > span * 0.5;
+    if (reading) pts = pts.slice(1).map((p, i) => ({ t: p.t, v: p.v - pts[i].v, from: pts[i].t }));
+    const gaps = pts.slice(1).map((p, i) => (p.t - pts[i].t) / 3600000).sort((a, b) => a - b); const g = gaps[Math.floor(gaps.length / 2)] || 0;
+    const step = g && g <= 1.5 ? 'hour' : g && g <= 30 ? 'day' : g && g <= 24 * 40 ? 'month' : 'period';
+    const liters = /liter|^l$/i.test(best.unit || '');
+    const m3 = pts.map((p) => ({ t: p.t.toISOString(), v: liters ? p.v / 1000 : p.v }));
+    out.step = step; out.source = best.page; out.reading = reading;
+    if (step === 'hour') { out.hourly = m3.filter((p) => Date.parse(p.t) > Date.now() - 3 * 86400000); const byDay = {}; m3.forEach((p) => { const d = new Date(p.t); d.setHours(0, 0, 0, 0); const k = d.toISOString(); byDay[k] = (byDay[k] || 0) + p.v; }); out.daily = Object.entries(byDay).map(([t, v]) => ({ t, v })).slice(-62); }
+    else if (step === 'day') { out.hourly = []; out.daily = m3.slice(-62); }
+    else { out.hourly = []; out.daily = []; out.periods = m3.slice(-24); }
+  } else out.probe = pages.map((p) => ({ title: p.title, status: p.status, data: foProbe(p.j) }));
+  WATER_MEM = { data: out, at: Date.now() }; return out;
 }
 async function water(req, env, path) {
   if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
-  const cred = await env.DASH_KV.get('water_cred', 'json');
+  let cred = await env.DASH_KV.get('water_cred', 'json'); if (cred && !cred.username) cred = null; // gammel Smart Forbrug-opsætning
   if (path === '/vand/connect' && req.method === 'POST') {
-    const b = await req.json().catch(() => ({})); const c = { email: String(b.email || '').trim(), password: String(b.password || ''), host: String(b.host || 'vandcenter.bdforsyning.dk').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '') };
-    if (!c.email || !c.password) return json(env, { error: 'Skriv e-mail og adgangskode' }, 400);
-    if (!/^[a-z0-9.-]+\.bdforsyning\.dk$/i.test(c.host)) return json(env, { error: 'Portal-adressen skal ende på bdforsyning.dk' }, 400);
-    try { WATER_MEM = { tok: null, data: null, at: 0 }; await waterLogin(env, c); await env.DASH_KV.put('water_cred', JSON.stringify(c)); return json(env, { connected: true, ...(await waterData(env, c, true)) }); }
+    const b = await req.json().catch(() => ({})); const c = { username: String(b.username || '').trim(), password: String(b.password || '') };
+    if (!c.username || !c.password) return json(env, { error: 'Skriv brugernavn og adgangskode' }, 400);
+    try { WATER_MEM = { data: null, at: 0 }; await foLogin(c); await env.DASH_KV.put('water_cred', JSON.stringify(c)); }
     catch (e) { return json(env, { error: e.message }, e.status === 401 ? 422 : 502); }
+    try { return json(env, { connected: true, username: c.username, ...(await waterData(env, c, true)) }); } catch (e) { return json(env, { connected: true, username: c.username, error: e.message }); }
   }
-  if (path === '/vand/disconnect' && req.method === 'POST') { WATER_MEM = { tok: null, data: null, at: 0 }; await Promise.all(['water_cred', 'water_tok'].map((k) => env.DASH_KV.delete(k))); return json(env, { connected: false }); }
+  if (path === '/vand/disconnect' && req.method === 'POST') { WATER_MEM = { data: null, at: 0 }; await Promise.all(['water_cred', 'water_tok'].map((k) => env.DASH_KV.delete(k))); return json(env, { connected: false }); }
   if (!cred) return json(env, { connected: false });
   if (path === '/vand/data') {
-    try { return json(env, { connected: true, email: cred.email, host: cred.host, ...(await waterData(env, cred, !!new URL(req.url).searchParams.get('force'))) }); }
-    catch (e) { return json(env, { connected: true, email: cred.email, error: e.message, ...(WATER_MEM.data || {}) }, 200); }
+    try { return json(env, { connected: true, username: cred.username, ...(await waterData(env, cred, !!new URL(req.url).searchParams.get('force'))) }); }
+    catch (e) { return json(env, { connected: true, username: cred.username, error: e.message, ...(WATER_MEM.data || {}) }, 200); }
   }
   return json(env, { error: 'Ukendt' }, 404);
 }

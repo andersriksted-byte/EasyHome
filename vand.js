@@ -1,4 +1,4 @@
-// Vand (Smart Forbrug / bdforsyning, fx VandCenter Syd) via workeren. Login ligger kun i workeren.
+// Vand (Forsyning Online, fx Morud Vandværk) via workeren. Login ligger kun i workeren.
 import { workerFetch, hasProxy } from './util.js';
 
 export const state = { connected: null, data: null, at: 0, err: '', busy: false };
@@ -11,9 +11,9 @@ async function call(path, body) {
 }
 const take = (j) => {
   state.connected = j.connected !== false; state.err = j.error || '';
-  if (j.hourly || j.daily) state.data = { ...j, hourly: (j.hourly || []).map((x) => ({ t: new Date(x.t), l: x.v * 1000 })), daily: (j.daily || []).map((x) => ({ t: new Date(x.t), l: x.v * 1000 })) };
+  if (j.at || j.hourly || j.daily || j.periods || j.probe) { const m = (a) => (a || []).map((x) => ({ t: new Date(x.t), l: x.v * 1000 })); state.data = { ...j, hourly: m(j.hourly), daily: m(j.daily), periods: m(j.periods) }; }
 };
-export async function connect(email, password, host) { const j = await call('connect', { email, password, host }); take(j); state.at = Date.now(); return j; }
+export async function connect(username, password) { const j = await call('connect', { username, password }); take(j); state.at = Date.now(); return j; }
 export async function disconnect() { await call('disconnect', {}); state.connected = false; state.data = null; }
 // Skærmen spørger højst hvert 10. minut (workeren gemmer selv svaret i 15 minutter)
 export async function load(force = false) {

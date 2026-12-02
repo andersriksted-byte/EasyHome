@@ -147,7 +147,7 @@ const SERVICES = [
   { id: 'holdsport', name: 'Holdsport', icon: 'holdsport', desc: 'Træning og kampe fra Holdsport – meld til og fra.', pages: ['holdsport'], widgets: ['holdsport'] },
   { id: 'aula', name: 'Aula', icon: 'aula', desc: 'Skolens kalender, beskeder og opslag.', pages: ['aula'], widgets: ['auskema', 'aulektier'] },
   { id: 'kampklar', name: 'KampKlar (DBU)', icon: 'kampklar', desc: 'Fodbold fra DBU: holdets kampe og træning – tilmeld og frameld.', pages: ['kampklar'], widgets: [] },
-  { id: 'vand', name: 'Vand', icon: 'vand', desc: 'Husets vandforbrug fra vandselskabets fjernaflæste måler – som fane under Forbrug.', pages: [], widgets: ['vand'] },
+  { id: 'vand', name: 'Vand', icon: 'vand', desc: 'Husets vandforbrug fra vandværkets portal (Forsyning Online) – som fane under Forbrug.', pages: [], widgets: ['vand'] },
   { id: 'tesla', name: 'Bilen (Tesla)', icon: 'bil', desc: 'Batteri og opladning fra jeres Tesla – start og stop.', pages: ['bilen'], widgets: ['bilen'] },
   { id: 'trafik', name: 'Trafik', icon: 'trafik', desc: 'Uheld, kø og vejarbejde nær jer fra Vejdirektoratet.', pages: ['trafik'], widgets: ['trafik'], tabs: ['trafik'] },
   { id: 'todo', name: 'To do', icon: 'todo', desc: 'Gøremål og faste pligter på skift.', pages: ['todo'], widgets: ['todo'], tabs: ['todo'] },
@@ -3703,6 +3703,8 @@ function wVand() {
   const t = new Date(); const y = addDays(t, -1); const D = VA.state.data;
   const leak = VA.nightLeak();
   const last24 = D ? D.hourly.filter((r) => r.t > new Date(Date.now() - 24 * 3600000)) : [];
+  if (D && !D.daily.length && D.periods.length) { const P = D.periods; const last = P[P.length - 1];
+    return cardHead('Vand') + `<button class="va-w" data-act="vaOpen"><span class="va-k"><span><b>${esc(lTxt(last.l))}</b><small>seneste ${D.step === 'month' ? 'måned' : 'periode'}</small></span></span>${vandBars(P.slice(-12), (r, i, short) => (short ? '' : r.t.toLocaleDateString('da-DK')), 'w')}</button>`; }
   return cardHead('Vand', `<span class="small muted">${D && D.at ? hhmm(new Date(D.at)) : ''}</span>`) + `<button class="va-w" data-act="vaOpen">
     <span class="va-k"><span><b>${esc(lTxt(VA.dayLiters(t)))}</b><small>i dag</small></span><span><b>${esc(lTxt(VA.dayLiters(y)))}</b><small>i går</small></span></span>
     ${last24.length ? vandBars(last24, (r, i, short) => (short ? (r.t.getHours() % 6 === 0 ? String(r.t.getHours()).padStart(2, '0') : '') : `kl. ${hhmm(r.t)}`), 'w') : ''}
@@ -3714,6 +3716,11 @@ function vandBody() {
   if (!VA.state.connected) return top + `<section class="card"><div class="empty">Vandmåleren er ikke forbundet. <button class="btn primary" data-act="setTabGo" data-tab="forbindelse">Forbind under Indstillinger</button></div></section>`;
   const D = VA.state.data; if (!D) return top + `<section class="card"><div class="empty">${esc(VA.state.err || 'Henter …')}</div></section>`;
   const t = new Date(); const leak = VA.nightLeak();
+  if (!D.daily.length && D.periods.length) { const P = D.periods; const last = P[P.length - 1]; const yr = P.filter((r) => r.t.getFullYear() === t.getFullYear()).reduce((a, r) => a + r.l, 0);
+    const lab = (r) => (D.step === 'month' ? `${MONTHS[r.t.getMonth()].slice(0, 3)} ${String(r.t.getFullYear()).slice(2)}` : `${r.t.getDate()}/${r.t.getMonth() + 1}-${String(r.t.getFullYear()).slice(2)}`);
+    return `<div class="va-page"><section class="card"><div class="tp-kpis"><span><b>${esc(lTxt(last.l))}</b><small>seneste ${D.step === 'month' ? 'måned' : 'periode'} (${esc(lab(last))})</small></span><span><b>${esc(lTxt(yr))}</b><small>i år</small></span></div>${VA.state.err ? `<div class="small err">${esc(VA.state.err)}</div>` : ''}</section>
+      <section class="card"><div class="tp-h"><b>${D.step === 'month' ? 'Måned for måned' : 'Pr. aflæsning'}</b><small>${esc(D.utility || '')}</small></div>${vandBars(P, (r, i, short) => lab(r), 'd')}</section></div>`; }
+  if (!D.daily.length) return top + `<section class="card"><div class="empty">${esc(VA.state.err || 'Portalen viser ikke noget forbrug, easyHome kan læse.')}</div></section>`;
   const d30 = D.daily.filter((r) => r.t > addDays(t, -31)); const avg = d30.length ? d30.reduce((a, r) => a + r.l, 0) / d30.length : null;
   const wk = (off) => D.daily.filter((r) => r.t > addDays(t, -7 * (off + 1)) && r.t <= addDays(t, -7 * off)).reduce((a, r) => a + r.l, 0);
   const kpi = (v, l) => `<span><b>${esc(v)}</b><small>${esc(l)}</small></span>`;
@@ -3727,10 +3734,14 @@ function vandBody() {
 function vandSettings() {
   const c = VA.state.connected; if (c === null && hasProxy()) loadVand();
   const D = VA.state.data || {};
-  if (c) return `<section class="card"><div class="sechead2"><b>Vand ✓</b><button class="btn line" data-act="vaDisconnect">Afbryd</button></div><div class="small muted">${esc(D.email || '')}${D.address ? ' · ' + esc(D.address) : ''}</div></section>`;
-  return `<section class="card"><b>Vand (Smart Forbrug)</b>
-    <div class="form"><label class="f">Portal-adresse<input type="text" id="vaHost" value="vandcenter.bdforsyning.dk" autocomplete="off"></label>
-    <label class="f">E-mail<input type="email" id="vaUser" autocomplete="username"></label><label class="f">Adgangskode<input type="password" id="vaPass" autocomplete="current-password"></label></div>
+  const STEP = { hour: 'time for time', day: 'dag for dag', month: 'måned for måned', period: 'pr. aflæsning' };
+  if (c) return `<section class="card"><div class="sechead2"><b>Vand ✓</b><button class="btn line" data-act="vaDisconnect">Afbryd</button></div>
+    <div class="small muted">${esc([D.utility, D.address].filter(Boolean).join(' · ') || D.username || '')}</div>
+    <div class="small">${D.step ? `Forbrug ${STEP[D.step] || ''}${D.source ? ' · fra ' + esc(D.source) : ''}` : VA.state.err ? `<span class="err">${esc(VA.state.err)}</span>` : D.at ? 'Fandt intet forbrug i portalen' : 'Henter …'}</div>
+    ${D.probe || D.menu ? `<details class="fold"><summary>Det viser portalen</summary><div class="small muted">${D.menu && D.menu.length ? 'Menu: ' + esc(D.menu.join(' · ')) : ''}</div>${D.probe ? `<pre class="va-probe">${esc(JSON.stringify(D.probe, null, 1)).slice(0, 6000)}</pre>` : ''}</details>` : ''}
+    <div class="row"><button class="btn line" data-act="vaRefresh">Hent igen</button></div></section>`;
+  return `<section class="card"><b>Vand (Forsyning Online)</b>
+    <div class="form"><label class="f">Brugernavn<input type="text" id="vaUser" autocomplete="username" autocapitalize="off" spellcheck="false"></label><label class="f">Adgangskode<input type="password" id="vaPass" autocomplete="current-password"></label></div>
     <div class="row"><button class="btn primary" data-act="vaConnect">Forbind</button></div>${ui.vaMsg ? `<div class="small ${ui.vaMsg.err ? 'err' : 'muted'}">${esc(ui.vaMsg.text)}</div>` : ''}</section>`;
 }
 /* ---------- Bilen (Tesla) ---------- */
@@ -4730,7 +4741,8 @@ const act = {
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
   vaOpen: () => { ui.elPage = 'vand'; act.nav({ dataset: { page: 'stroem' } }); },
   vaConnect: async () => { const g = (id) => ($('#' + id) || {}).value || ''; ui.vaMsg = { text: 'Forbinder …' }; renderMain(false);
-    try { await VA.connect(g('vaUser').trim(), g('vaPass'), g('vaHost').trim()); ui.vaMsg = null; toast('Vandmåleren er forbundet ✓'); } catch (e) { ui.vaMsg = { err: true, text: e.message }; } renderMain(false); },
+    try { await VA.connect(g('vaUser').trim(), g('vaPass')); ui.vaMsg = null; toast('Vandmåleren er forbundet ✓'); } catch (e) { ui.vaMsg = { err: true, text: e.message }; } renderMain(false); },
+  vaRefresh: () => { VA.state.at = 0; VA.load(true).then(() => renderMain(false)); toast('Henter vandforbruget …'); },
   vaDisconnect: async () => { await VA.disconnect(); renderMain(false); },
   twOpen: (b) => { ui.twOpen = ui.twOpen === b.dataset.v ? '' : b.dataset.v; renderMain(false); },
   twAll: (b) => { const w = ((settings.trainsoft || {}).wishes || [])[+b.dataset.i]; if (!w) return; w[b.dataset.k] = []; delete w[b.dataset.k === 'trainers' ? 'trainer' : 'type']; save(); bellRefresh(); renderMain(false); },
