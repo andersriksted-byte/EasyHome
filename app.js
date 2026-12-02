@@ -983,7 +983,7 @@ function houseCard(who) {
   const cur = HS2.current(who); const up = HS2.upcoming(60, who);
   const undo = ui.houseUndo ? `<button class="linkbtn" data-act="houseUndo" data-id="${esc(ui.houseUndo)}">Fortryd</button>` : '';
   return `<section class="card"><div class="sechead2"><b>🏡 Huset</b>${undo}</div>${cur.length ? `<div class="tdlist">${cur.map(houseRow).join('')}</div>` : '<div class="empty">Intet at gøre lige nu ✓</div>'}
-    ${up.length ? `<details class="mx-fold"><summary>Kommende (${up.length})</summary><div class="hk-up">${up.map((x) => `<div class="hk-upr"><span>${esc(x.t.icon)} ${esc(x.t.title)}</span><small>${x.s.due.getDate()}. ${MONTHS[x.s.due.getMonth()].slice(0, 3)}</small>${tdAv(x.t.who)}</div>`).join('')}</div></details>` : ''}</section>`;
+    ${up.length ? `<details class="mx-fold"><summary>Kommende (${up.length})</summary><div class="hk-up">${up.map((x) => `<div class="hk-upr"><span>${esc(x.t.icon)} ${esc(x.t.title)}</span><small>${(x.s.show || x.s.due).getDate()}. ${MONTHS[(x.s.show || x.s.due).getMonth()].slice(0, 3)}</small>${tdAv(x.t.who)}</div>`).join('')}</div></details>` : ''}</section>`;
 }
 // Indstillinger: bruttolisten – vælg opgaver, frekvens (anbefalet er markeret) og ansvarlig
 function houseSettings() {
@@ -2708,7 +2708,7 @@ function allMessages() {
     const names = (w) => TD.whoList(w).map((id) => (memberOf(id) || {}).name).filter(Boolean).join(' og ');
     TD.openItems().filter((i) => forMe(i.who) && (!i.due || TD.fromIso(i.due) <= lim)).forEach((i) => { const d = i.due ? TD.fromIso(i.due) : null; const late = TD.overdue(i);
       out.push({ key: 'td:' + i.id + ':' + (i.due || ''), ...(i.src === 'aula' ? { app: 'aula', svc: 'todo', color: AULA_C, icon: 'aula' } : { app: 'todo', color: TDC, icon: 'todo' }), title: i.title, text: [me ? '' : names(i.who), d ? (late ? 'Over tid · ' : 'Senest ') + tdDate(d) : 'Gøremål'].filter(Boolean).join(' · '), at: d || new Date(i.created || Date.now()), got: i.created ? new Date(i.created) : null, urgent: late, act: 'data-act="nav" data-page="todo"' }); });
-    HS2.current().filter((x) => forMe(x.t.who)).forEach((x) => out.push({ key: 'th:' + x.t.id + ':' + TD.iso(x.s.due), app: 'todo', color: TDC, icon: 'todo', title: HS2.nameOf(x.t), text: [me ? '' : names(x.t.who), hsWhen(x)].filter(Boolean).join(' · '), at: x.s.end, got: x.t.every && x.t.every[0] === 'w' ? x.s.due : new Date(x.s.due.getFullYear(), x.s.due.getMonth(), 1), urgent: x.s.late, act: 'data-act="nav" data-page="todo"' }));
+    HS2.current().filter((x) => forMe(x.t.who)).forEach((x) => out.push({ key: 'th:' + x.t.id + ':' + TD.iso(x.s.due), app: 'todo', color: TDC, icon: 'todo', title: HS2.nameOf(x.t), text: [me ? '' : names(x.t.who), hsWhen(x)].filter(Boolean).join(' · '), at: x.s.end, got: x.s.show || x.s.due, urgent: x.s.late, act: 'data-act="nav" data-page="todo"' }));
   }
   // Aula: ulæste beskeder, nye opslag og begivenheder, der venter på svar – kun for de voksne (et barns skærm får ingen Aula-beskeder)
   if (svcUsed('aula') && hasProxy() && AU.state.connected && !aulaMeKid()) {

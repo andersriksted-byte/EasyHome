@@ -1,5 +1,5 @@
 {
-  "version": "1.182.2",
+  "version": "1.183.0",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,16 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.183.0",
+      "date": "3. december 2026",
+      "title": "Husets opgaver spredt over måneden",
+      "items": [
+        "Månedens opgaver i hus og have dukker nu op én ad gangen fordelt over måneden – ikke alle den 1.",
+        "Hver opgave har stadig mindst en uge, før den skal være klaret",
+        "Under \"Kommende\" kan du se, hvornår de næste dukker op"
+      ]
+    },
     {
       "version": "1.182.2",
       "date": "3. december 2026",

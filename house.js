@@ -89,7 +89,7 @@ export function removeCustom(id) {
   const h = { ...all() }; delete h[id]; settings.house = h; save();
 }
 export const chosen = () => catalog().filter((t) => (all()[t.id] || {}).on).map((t) => ({ ...t, ...all()[t.id], every: (all()[t.id] || {}).every || t.every }));
-export function state(t) {
+function baseState(t) {
   const today = day0(new Date());
   // Aldrig lavet: start nu – men i sidste uge af måneden først fra næste måned, så der er tid til den
   const first = t.every[0] !== 'w' && today.getDate() > 23 ? new Date(today.getFullYear(), today.getMonth() + 1, 1) : today;
@@ -102,8 +102,22 @@ export function state(t) {
   return { due, end, now: showFrom(due, t.every) <= today, late: end < today, daysLate: Math.round((today - end) / 86400000) };
 }
 // Synlige nu: perioden er begyndt (forsinkede bliver hængende, til de er klaret)
+// Månedens opgaver spredes ud over måneden (ikke alle den 1.): opgave nr. k af n i samme måned dukker op på sin egen dag
+// mellem den 1. og en uge før månedens slutning – så der stadig er mindst en uge til hver. Ugentlige og selvvalgte datoer røres ikke.
+const spreadable = (t) => t.every[0] !== 'w' && !t.nextAt;
+export function state(t) {
+  const s = baseState(t); if (!spreadable(t)) return { ...s, show: showFrom(s.due, t.every) };
+  const y = s.due.getFullYear(); const m = s.due.getMonth();
+  const same = chosen().filter(spreadable).map((x) => ({ id: x.id, d: baseState(x).due })).filter((x) => x.d.getFullYear() === y && x.d.getMonth() === m)
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  const n = same.length; const k = Math.max(0, same.findIndex((x) => x.id === t.id));
+  const dim = new Date(y, m + 1, 0).getDate(); const span = Math.max(0, dim - 8);
+  const show = new Date(y, m, 1 + (n > 1 ? Math.round((k * span) / (n - 1)) : 0));
+  const today = day0(new Date());
+  return { ...s, show, now: s.late || show <= today };
+}
 export const current = (who) => chosen().filter((t) => forWho(t.who, who)).map((t) => ({ t, s: state(t) })).filter((x) => x.s.now).sort((a, b) => (b.s.late - a.s.late) || a.s.end - b.s.end);
-export const upcoming = (days = 60, who) => { const lim = new Date(Date.now() + days * 86400000); return chosen().filter((t) => forWho(t.who, who)).map((t) => ({ t, s: state(t) })).filter((x) => !x.s.now && x.s.due <= lim).sort((a, b) => a.s.due - b.s.due); };
+export const upcoming = (days = 60, who) => { const lim = new Date(Date.now() + days * 86400000); return chosen().filter((t) => forWho(t.who, who)).map((t) => ({ t, s: state(t) })).filter((x) => !x.s.now && (x.s.show || x.s.due) <= lim).sort((a, b) => (a.s.show || a.s.due) - (b.s.show || b.s.due)); };
 export function set(id, patch) { settings.house = { ...all(), [id]: { ...(all()[id] || {}), ...patch } }; save(); }
 // Klaret: gemmes også i loggen (arkivet), med hvem der gjorde det
 export const done = (id, by = '') => { const c = all()[id] || {}; const d = iso(day0(new Date())); set(id, { last: d, prev: c.last || '', prevNext: c.nextAt || '', nextAt: '', log: [...(c.log || []), { d, by, at: Date.now() }].slice(-50) }); };
