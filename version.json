@@ -1,5 +1,5 @@
 {
-  "version": "1.181.0",
+  "version": "1.181.1",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,14 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.181.1",
+      "date": "3. december 2026",
+      "title": "Tal på søjlerne",
+      "items": [
+        "Vandforbrugets søjler viser nu tallet over hver søjle"
+      ]
+    },
     {
       "version": "1.181.0",
       "date": "3. december 2026",

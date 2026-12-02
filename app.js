@@ -3731,7 +3731,10 @@ function mergeHS() {
 const VAC = '#0EA5E9';
 function loadVand(force = false) { if (!svcUsed('vand') || !hasProxy()) return; VA.load(force).then((ch) => { if (ch) { bellRefresh(); if (['stroem', 'forside', 'indstillinger'].includes(ui.page)) softRender(); } }); }
 const lTxt = (l) => (l == null ? '–' : l >= 1000 ? (l / 1000).toLocaleString('da-DK', { maximumFractionDigits: 2 }) + ' m³' : Math.round(l).toLocaleString('da-DK') + ' L');
-function vandBars(rows, lab, cls) { const mx = Math.max(1, ...rows.map((r) => r.l)); return `<div class="va-bars ${cls || ''}">${rows.map((r, i) => `<span title="${esc(lab(r, i))}: ${esc(lTxt(r.l))}"><i style="height:${Math.max(1, Math.round((r.l / mx) * 100))}%"></i>${lab(r, i, true) ? `<small>${esc(lab(r, i, true))}</small>` : ''}</span>`).join('')}</div>`; }
+// Søjler med tal over (når der er plads: højst 16 søjler) – m³ fra 1.000 L, ellers liter
+const lShort = (l) => (l >= 1000 ? (l / 1000).toLocaleString('da-DK', { maximumFractionDigits: l >= 10000 ? 0 : 1 }) + ' m³' : Math.round(l) + ' L');
+function vandBars(rows, lab, cls) { const mx = Math.max(1, ...rows.map((r) => r.l)); const vals = rows.length <= 16;
+  return `<div class="va-bars ${cls || ''}${vals ? ' vals' : ''}">${rows.map((r, i) => `<span title="${esc(lab(r, i))}: ${esc(lTxt(r.l))}">${vals ? `<em>${esc(lShort(r.l))}</em>` : ''}<i style="height:${Math.max(1, Math.round((r.l / mx) * (vals ? 82 : 100)))}%"></i>${lab(r, i, true) ? `<small>${esc(lab(r, i, true))}</small>` : ''}</span>`).join('')}</div>`; }
 function wVand() {
   if (VA.state.connected === null) { loadVand(); return cardHead('Vand') + '<div class="empty">Henter …</div>'; }
   if (!VA.state.connected) return cardHead('Vand') + `<button class="empty mdmsg" data-act="setTabGo" data-tab="forbindelse">Forbind vandmåleren under Indstillinger ›</button>`;
