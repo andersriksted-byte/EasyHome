@@ -2832,7 +2832,7 @@ body.navpinned .nav.open{box-shadow:none}
 .msw-t{display:flex;flex-direction:column;min-width:0}
 .msw-t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msw-t small{font-size:12px;color:var(--text2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.msw-w{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
+.msw-w{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}.msw-w b{color:var(--text);font-size:12px}.msw-w small{font-size:10.5px;font-weight:700;opacity:.85}
 .msw-r.urgent .msw-w{color:var(--mc)}
 .msw-x{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;height:100%;border-radius:0 12px 12px 0}
 .msw-none{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-weight:700;font-size:14px}.msw-none b{font-size:26px;color:#16A34A}
@@ -3979,3 +3979,6 @@ nav button.logo .lbl{}
 .pip-body iframe{flex:1;width:100%;border:0}.pip-body img{max-width:100%;max-height:100%;margin:auto;object-fit:contain}
 .pip-body .empty{margin:auto;text-align:center;color:#555}
 .pip-doc{flex:1}.pip-doc .docx-wrapper{background:#e5e7eb;padding:12px}.pip-doc .docx-wrapper>section.docx{margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);max-width:100%;width:auto!important;min-height:auto!important;padding:28px!important}
+
+/* Beskeder: samme logo som i menuen */
+.msw-ic.logo,.msw-tiny i.logo{background:#fff;box-shadow:0 0 0 1.5px var(--mc);color:var(--mc);overflow:hidden}.msw-ic.logo img,.msw-tiny i.logo img{width:20px;height:20px;object-fit:contain}.msw-ic.logo svg,.msw-tiny i.logo svg{width:18px;height:18px;stroke:var(--mc)}

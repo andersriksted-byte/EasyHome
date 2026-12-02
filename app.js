@@ -344,7 +344,7 @@ function renderHeader() {
 function bellHtml() {
   let ms = []; try { ms = allMessages(); } catch (e) { ms = []; }
   const n = ms.length;
-  const pop = ui.bellOpen ? `<div class="bell-pop" role="dialog" aria-label="Beskeder"><div class="bell-h"><b>Beskeder</b>${n ? `<span class="msw-n">${n}</span>` : ''}</div>${n ? `<div class="msw-list bell-list">${ms.map((m) => `<div class="msw-r${m.urgent ? ' urgent' : ''}" style="--mc:${esc(m.color)}"><button class="msw-m" ${m.act}><i class="msw-ic">${svg(m.icon, 16)}</i><span class="msw-t"><b>${esc(m.title)}</b><small>${esc(m.text)}</small></span><span class="msw-w">${esc(msgWhen(m.at))}</span></button><button class="msw-x" data-act="msgHide" data-k="${esc(m.key)}" aria-label="Skjul">×</button></div>`).join('')}</div>` : '<div class="msw-none"><b>✓</b><span>Ingen nye beskeder</span></div>'}</div>` : '';
+  const pop = ui.bellOpen ? `<div class="bell-pop" role="dialog" aria-label="Beskeder"><div class="bell-h"><b>Beskeder</b>${n ? `<span class="msw-n">${n}</span>` : ''}</div>${n ? `<div class="msw-list bell-list">${ms.map((m) => `<div class="msw-r${m.urgent ? ' urgent' : ''}" style="--mc:${esc(m.color)}"><button class="msw-m" ${m.act}><i class="msw-ic${msgLogo(m) ? ' logo' : ''}">${msgLogo(m) || svg(m.icon, 16)}</i><span class="msw-t"><b>${esc(m.title)}</b><small>${esc(m.text)}</small></span>${msgWhenHtml(m)}</button><button class="msw-x" data-act="msgHide" data-k="${esc(m.key)}" aria-label="Skjul">×</button></div>`).join('')}</div>` : '<div class="msw-none"><b>✓</b><span>Ingen nye beskeder</span></div>'}</div>` : '';
   const ring = n > (ui.bellN ?? n); ui.bellN = n;
   return `<button class="bell${n ? ' has' : ''}${ring ? ' ring' : ''}${ui.bellOpen ? ' on' : ''}" data-act="bell" aria-label="Beskeder${n ? ': ' + n + ' nye' : ''}" aria-expanded="${!!ui.bellOpen}">${BELL_SVG}${n ? `<em>${n > 99 ? '99+' : n}</em>` : ''}</button>${pop}`;
 }
@@ -2708,16 +2708,36 @@ function allMessages() {
     AU.state.events.filter((x) => x.response === 'waiting' && x.start && x.start > new Date() && mine(x.kids)).forEach((x) => out.push({ key: 'ae:' + x.id, app: 'aula', color: AULA_C, icon: 'aula', title: 'Svar på: ' + x.title, text: `${tsDayLbl(x.start)}${x.allDay ? '' : ' kl. ' + hhmm(x.start)} · ${aulaKids(x.kids).map((k) => k.name.split(' ')[0]).join(', ')}`, at: x.start, urgent: x.start < addDays(new Date(), 3), act: 'data-act="msgAula"' }));
   }
   // Tjenester, der ikke virker
-  svcProblems().forEach((p) => out.push({ key: 'sv:' + p.id + ':' + p.text, app: 'system', color: '#64748B', icon: (SERVICES.find((x) => x.id === p.id) || {}).icon || 'indstillinger', title: `${p.name} virker ikke`, text: `${p.text} · siden ${hhmm(new Date(p.since))}`, at: new Date(p.since), urgent: p.id === 'server', act: p.page ? `data-act="nav" data-page="${p.page}"` : 'data-act="setTabGo" data-tab="forbindelse"' }));
-  return out.filter((m) => !hid[m.key] && svcAllowed(m.app === 'stroem' ? 'el' : m.app)).sort((a, b) => (b.urgent - a.urgent) || (a.at - b.at));
+  svcProblems().forEach((p) => out.push({ key: 'sv:' + p.id + ':' + p.text, app: 'system', page: ((SERVICES.find((x) => x.id === p.id) || {}).pages || [])[0] || '', color: '#64748B', icon: (SERVICES.find((x) => x.id === p.id) || {}).icon || 'indstillinger', title: `${p.name} virker ikke`, text: `${p.text} · siden ${hhmm(new Date(p.since))}`, at: new Date(p.since), urgent: p.id === 'server', act: p.page ? `data-act="nav" data-page="${p.page}"` : 'data-act="setTabGo" data-tab="forbindelse"' }));
+  // Hvornår kom beskeden? Beskeder og opslag har selv et tidspunkt – ellers det øjeblik, skærmen første gang så den
+  const ARRIVE = /^(hm|dm|at|ap|sv):/;
+  const res = out.filter((m) => !hid[m.key] && svcAllowed(m.app === 'stroem' ? 'el' : m.app));
+  res.forEach((m) => { if (ARRIVE.test(m.key)) { m.got = m.at; m.about = null; } else { m.got = msgGot(m.key); m.about = m.at; } });
+  msgGotPrune(res);
+  return res.sort((a, b) => (b.urgent - a.urgent) || (a.at - b.at));
 }
+let MSG_GOT = null;
+function msgGot(k) { if (!MSG_GOT) { try { MSG_GOT = JSON.parse(localStorage.getItem('easyhome.msgGot') || '{}'); } catch (e) { MSG_GOT = {}; } }
+  if (!MSG_GOT[k]) { MSG_GOT[k] = Date.now(); try { localStorage.setItem('easyhome.msgGot', JSON.stringify(MSG_GOT)); } catch (e) { /* fuld */ } } return new Date(MSG_GOT[k]); }
+function msgGotPrune(list) { if (!MSG_GOT) return; const keep = new Set(list.map((m) => m.key)); const lim = Date.now() - 60 * 86400000; let ch = false;
+  Object.keys(MSG_GOT).forEach((k) => { if (!keep.has(k) && MSG_GOT[k] < lim) { delete MSG_GOT[k]; ch = true; } }); if (ch) try { localStorage.setItem('easyhome.msgGot', JSON.stringify(MSG_GOT)); } catch (e) { /* */ } }
+// Hvornår kom den (lille, grå) – og hvilken dag handler den om (fed)
+const msgGotTxt = (d) => { if (!d) return ''; const k = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000); return 'kom ' + (k <= 0 ? 'kl. ' + hhmm(d) : k === 1 ? 'i går ' + hhmm(d) : `${d.getDate()}/${d.getMonth() + 1}`); };
+const msgAboutTxt = (d) => { if (!d) return ''; const k = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); const t = d.getHours() || d.getMinutes() ? ' ' + hhmm(d) : '';
+  return (k === 0 ? 'I dag' : k === 1 ? 'I morgen' : k === -1 ? 'I går' : `${cap(DAYS[d.getDay()])} ${d.getDate()}/${d.getMonth() + 1}`) + t; };
+const msgWhenHtml = (m) => `<span class="msw-w">${m.about ? `<b>${esc(msgAboutTxt(m.about))}</b>` : ''}<small>${esc(msgGotTxt(m.got))}</small></span>`;
+// Samme ikon som i menuen til venstre (logo eller tegning)
+const MSG_PAGE = { stroem: 'stroem', el: 'stroem', tesla: 'bilen' };
+function msgLogo(m) { const pid = m.page || MSG_PAGE[m.app] || m.app; const tile = NAV_TILE[pid]; if (tile) return tile;
+  const img = NAV_LOGO[pid]; if (!img) return ''; const src = /^https:/.test(img) ? img : `https://www.google.com/s2/favicons?domain=${img}&sz=64`;
+  return `<img src="${esc(src)}" alt="" onerror="this.remove()">`; }
 const msgWhen = (d) => { if (!d) return ''; const k = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); return k < 0 ? (Date.now() - d < 86400000 ? hhmm(d) : `${d.getDate()}/${d.getMonth() + 1}`) : k === 0 ? 'I dag' : k === 1 ? 'I morgen' : `${d.getDate()}/${d.getMonth() + 1}`; };
 function wBeskeder(size, h = 1, wd = 1) {
   const ms = allMessages(); const n = ms.length;
   const head = cardHead('Beskeder', n ? `<span class="msw-n">${n}</span>` : '');
   if (!n) return head + '<div class="msw-none"><b>✓</b><span>Ingen nye beskeder</span></div>';
-  if (shapeKind(wd, h) === 'tiny') { const m = ms[0]; return head + `<button class="msw-tiny" ${m.act} style="--mc:${esc(m.color)}"><i>${svg(m.icon, 18)}</i><b>${esc(m.title)}</b><small>${esc(m.text)}</small></button>`; }
-  return head + `<div class="msw-list">${ms.map((m) => `<div class="msw-r${m.urgent ? ' urgent' : ''}" style="--mc:${esc(m.color)}"><button class="msw-m" ${m.act}><i class="msw-ic">${svg(m.icon, 16)}</i><span class="msw-t"><b>${esc(m.title)}</b><small>${esc(m.text)}</small></span><span class="msw-w">${esc(msgWhen(m.at))}</span></button><button class="msw-x" data-act="msgHide" data-k="${esc(m.key)}" aria-label="Skjul">×</button></div>`).join('')}</div>`;
+  if (shapeKind(wd, h) === 'tiny') { const m = ms[0]; return head + `<button class="msw-tiny" ${m.act} style="--mc:${esc(m.color)}"><i class="${msgLogo(m) ? 'logo' : ''}">${msgLogo(m) || svg(m.icon, 18)}</i><b>${esc(m.title)}</b><small>${esc(m.text)}</small></button>`; }
+  return head + `<div class="msw-list">${ms.map((m) => `<div class="msw-r${m.urgent ? ' urgent' : ''}" style="--mc:${esc(m.color)}"><button class="msw-m" ${m.act}><i class="msw-ic${msgLogo(m) ? ' logo' : ''}">${msgLogo(m) || svg(m.icon, 16)}</i><span class="msw-t"><b>${esc(m.title)}</b><small>${esc(m.text)}</small></span>${msgWhenHtml(m)}</button><button class="msw-x" data-act="msgHide" data-k="${esc(m.key)}" aria-label="Skjul">×</button></div>`).join('')}</div>`;
 }
 // Vaner-visningen på Træning
 function pageTsVaner(seg) {
