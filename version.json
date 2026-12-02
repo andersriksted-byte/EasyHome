@@ -1,5 +1,5 @@
 {
-  "version": "1.183.1",
+  "version": "1.183.2",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,14 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.183.2",
+      "date": "3. december 2026",
+      "title": "Lektier åbner i Aula",
+      "items": [
+        "Tryk på en besked om lektier, så åbner Aula på Lektier"
+      ]
+    },
     {
       "version": "1.183.1",
       "date": "3. december 2026",

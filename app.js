@@ -2707,7 +2707,7 @@ function allMessages() {
     const forMe = (w) => { const l = TD.whoList(w); return me ? l.includes(me) : l.length > 0; };
     const names = (w) => TD.whoList(w).map((id) => (memberOf(id) || {}).name).filter(Boolean).join(' og ');
     TD.openItems().filter((i) => forMe(i.who) && (!i.due || TD.fromIso(i.due) <= lim)).forEach((i) => { const d = i.due ? TD.fromIso(i.due) : null; const late = TD.overdue(i);
-      out.push({ key: 'td:' + i.id + ':' + (i.due || ''), ...(i.src === 'aula' ? { app: 'aula', svc: 'todo', color: AULA_C, icon: 'aula' } : { app: 'todo', color: TDC, icon: 'todo' }), title: i.title, text: [me ? '' : names(i.who), d ? (late ? 'Over tid · ' : 'Senest ') + tdDate(d) : 'Gøremål'].filter(Boolean).join(' · '), at: d || new Date(i.created || Date.now()), got: i.created ? new Date(i.created) : null, urgent: late, act: 'data-act="nav" data-page="todo"' }); });
+      out.push({ key: 'td:' + i.id + ':' + (i.due || ''), ...(i.src === 'aula' ? { app: 'aula', svc: 'todo', color: AULA_C, icon: 'aula' } : { app: 'todo', color: TDC, icon: 'todo' }), title: i.title, text: [me ? '' : names(i.who), d ? (late ? 'Over tid · ' : 'Senest ') + tdDate(d) : 'Gøremål'].filter(Boolean).join(' · '), at: d || new Date(i.created || Date.now()), got: i.created ? new Date(i.created) : null, urgent: late, act: i.src === 'aula' && svcAllowed('aula') ? 'data-act="auLektier"' : 'data-act="nav" data-page="todo"' }); });
     HS2.current().filter((x) => forMe(x.t.who)).forEach((x) => out.push({ key: 'th:' + x.t.id + ':' + TD.iso(x.s.due), app: 'todo', color: TDC, icon: 'todo', title: HS2.nameOf(x.t), text: [me ? '' : names(x.t.who), hsWhen(x)].filter(Boolean).join(' · '), at: x.s.end, got: x.s.show || x.s.due, urgent: x.s.late, act: 'data-act="nav" data-page="todo"' }));
   }
   // Aula: ulæste beskeder, nye opslag og begivenheder, der venter på svar – kun for de voksne (et barns skærm får ingen Aula-beskeder)
@@ -4779,6 +4779,7 @@ const act = {
     const B = auBin(); B.gone = B.gone.concat(B.bin); B.bin = []; auBinSet(B); ui.auBinAsk = false; ui.auBinOpen = false; toast('Skraldespanden er tømt'); renderMain(false); },
   auNote: (b) => { ui.auNote = b.dataset.id ? +b.dataset.id : null; renderMain(false); },
   auKid: (b) => { ui.auKid = b.dataset.v ? +b.dataset.v : null; ui.auThread = null; renderMain(false); },
+  auLektier: () => { ui.auView = 'lektier'; act.nav({ dataset: { page: 'aula' } }); },
   auView: (b) => { ui.auView = b.dataset.v; renderMain(false); },
   auOpen: (b) => { ui.auThread = +b.dataset.id; const t = AU.state.threads.find((x) => x.id === ui.auThread); if (t) AU.openThread(t).then(() => { if (ui.page === 'aula') softRender(); }); renderMain(); },
   auRead: async (b) => { const t = AU.state.threads.find((x) => x.id === +b.dataset.id); if (!t) return; const p = AU.setRead(t, b.dataset.v === '1'); renderMain(); try { await p; } catch (e) { toast('Kunne ikke ændre i Aula: ' + e.message); } renderMain(); },
