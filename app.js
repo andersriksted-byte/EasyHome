@@ -2527,11 +2527,11 @@ function tsWishMatches() {
   const mine = new Set((TS.state.mine || []).filter((x) => x.booked || x.onWait).map((x) => String(x.id)));
   const bookedDays = new Set((TS.state.mine || []).filter((x) => x.start && (x.booked || x.onWait)).map((x) => isoDay(x.start)));
   const calIds = new Set(tsWishCals());
-  const out = [];
+  const out = []; const need = [];
   for (let i = 0; i <= lead; i++) {
     const d = addDays(today, i); const wl = W.filter((w) => !(w.days || []).length || w.days.includes(d.getDay())); if (!wl.length) continue;
     const date = isoDay(d); if (bookedDays.has(date)) continue; // der er allerede booket et hold den dag
-    TS.loadDay(date, { center }).then((ch) => { if (ch) { bellRefresh(); if (['forside', 'traening'].includes(ui.page)) softRender(); } });
+    need.push(date);
     const Dd = TS.state.days[TS.dayKey(date, { center })]; if (!Dd) continue;
     Dd.events.filter((x) => x.start && x.end && x.start > now && !mine.has(String(x.id)) && x.inSpan !== false && x.access !== false).forEach((x) => {
       const a = x.start.getHours() * 60 + x.start.getMinutes(); const b = x.end.getHours() * 60 + x.end.getMinutes();
@@ -2546,7 +2546,17 @@ function tsWishMatches() {
       out.push({ ev: x, date, free, cal });
     });
   }
+  tsWishScan(need, center);
   return out.sort((p, q) => p.ev.start - q.ev.start).slice(0, 12);
+}
+// Hent dagene i bookingvinduet én ad gangen i baggrunden (højst hvert 15. minut) – ikke 30 kald på én gang ved hver opdatering
+let TW_SCAN = { busy: false, at: 0 };
+function tsWishScan(dates, center) {
+  if (TW_SCAN.busy || Date.now() - TW_SCAN.at < 15 * 60000 || !dates.length) return;
+  TW_SCAN.busy = true;
+  (async () => { let ch = false; for (const d of dates) { const k = TS.dayKey(d, { center }); const old = TS.state.days[k]; if (old && Date.now() - old.at < 15 * 60000) continue;
+      try { ch = (await TS.loadDay(d, { center })) || ch; } catch (e) { /* prøv igen næste gang */ } }
+    TW_SCAN = { busy: false, at: Date.now() }; if (ch) { bellRefresh(); if (['forside', 'traening'].includes(ui.page)) softRender(); } })();
 }
 const D_cal = () => (D && D.cal && D.cal.events ? D.cal : null);
 // Kalendere, der tjekkes for ledig tid: dem du har valgt (tom liste = intet tjek). Ældre opsætning: "tjek" slået til = dine egne kalendere.
