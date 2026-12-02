@@ -11,7 +11,7 @@ async function call(path, body) {
 }
 const take = (j) => {
   state.connected = j.connected !== false; state.err = j.error || '';
-  if (j.at || j.hourly || j.daily || j.periods || j.probe) { const m = (a) => (a || []).map((x) => ({ t: new Date(x.t), l: x.v * 1000 })); state.data = { ...j, hourly: m(j.hourly), daily: m(j.daily), periods: m(j.periods) }; }
+  if (j.at || j.hourly || j.daily || j.periods || j.probe) { const m = (a) => (a || []).map((x) => ({ t: new Date(x.t), l: x.v * 1000 })); state.data = { ...j, hourly: m(j.hourly), daily: m(j.daily), periods: m(j.periods), years: (j.years || []).map((x) => ({ y: x.y, l: x.v * 1000 })) }; }
 };
 export async function connect(username, password) { const j = await call('connect', { username, password }); take(j); state.at = Date.now(); return j; }
 export async function disconnect() { await call('disconnect', {}); state.connected = false; state.data = null; }

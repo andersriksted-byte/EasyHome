@@ -3738,6 +3738,8 @@ function wVand() {
   const t = new Date(); const y = addDays(t, -1); const D = VA.state.data;
   const leak = VA.nightLeak();
   const last24 = D ? D.hourly.filter((r) => r.t > new Date(Date.now() - 24 * 3600000)) : [];
+  if (D && !D.daily.length && D.years.length) { const Yn = t.getFullYear(); const done = D.years.filter((r) => r.y < Yn || r.l > 0); const last = done[done.length - 1];
+    return cardHead('Vand') + `<button class="va-w" data-act="vaOpen"><span class="va-k"><span><b>${esc(lTxt(last ? last.l : null))}</b><small>i ${last ? last.y : ''}</small></span>${last ? `<span><b>${Math.round(last.l / 365)} L</b><small>pr. dag</small></span>` : ''}</span>${vandBars(done.slice(-8), (r, i, short) => String(r.y), 'w')}</button>`; }
   if (D && !D.daily.length && D.periods.length) { const P = D.periods; const last = P[P.length - 1];
     return cardHead('Vand') + `<button class="va-w" data-act="vaOpen"><span class="va-k"><span><b>${esc(lTxt(last.l))}</b><small>seneste ${D.step === 'month' ? 'måned' : 'periode'}</small></span></span>${vandBars(P.slice(-12), (r, i, short) => (short ? '' : r.t.toLocaleDateString('da-DK')), 'w')}</button>`; }
   return cardHead('Vand', `<span class="small muted">${D && D.at ? hhmm(new Date(D.at)) : ''}</span>`) + `<button class="va-w" data-act="vaOpen">
@@ -3751,6 +3753,13 @@ function vandBody() {
   if (!VA.state.connected) return top + `<section class="card"><div class="empty">Vandmåleren er ikke forbundet. <button class="btn primary" data-act="setTabGo" data-tab="forbindelse">Forbind under Indstillinger</button></div></section>`;
   const D = VA.state.data; if (!D) return top + `<section class="card"><div class="empty">${esc(VA.state.err || 'Henter …')}</div></section>`;
   const t = new Date(); const leak = VA.nightLeak();
+  if (!D.daily.length && D.years.length) { const Yn = t.getFullYear(); const done = D.years.filter((r) => r.y < Yn || r.l > 0); const last = done[done.length - 1]; const prev = done[done.length - 2];
+    const avg = done.length ? done.reduce((a, r) => a + r.l, 0) / done.length : null; const cur = D.years.find((r) => r.y === Yn);
+    const kpi = (v, l) => `<span><b>${esc(v)}</b><small>${esc(l)}</small></span>`;
+    const pct = last && prev && prev.l ? Math.round(((last.l - prev.l) / prev.l) * 100) : null;
+    return `<div class="va-page"><section class="card"><div class="tp-kpis">${last ? kpi(lTxt(last.l), 'i ' + last.y) : ''}${prev ? kpi(lTxt(prev.l), 'i ' + prev.y) : ''}${pct !== null ? kpi((pct > 0 ? '+' : '') + pct + ' %', 'i forhold til året før') : ''}${avg ? kpi(lTxt(avg), `snit pr. år (${done.length} år)`) : ''}${last ? kpi(Math.round(last.l / 365) + ' L', 'pr. dag i ' + last.y) : ''}</div>
+      ${cur && !cur.l ? `<div class="small muted">${Yn} aflæses af vandværket ved årsskiftet.</div>` : ''}${VA.state.err ? `<div class="small err">${esc(VA.state.err)}</div>` : ''}</section>
+      <section class="card"><div class="tp-h"><b>År for år</b><small>${esc(D.utility || '')}</small></div>${vandBars(done, (r, i, short) => String(r.y), 'd')}</section></div>`; }
   if (!D.daily.length && D.periods.length) { const P = D.periods; const last = P[P.length - 1]; const yr = P.filter((r) => r.t.getFullYear() === t.getFullYear()).reduce((a, r) => a + r.l, 0);
     const lab = (r) => (D.step === 'month' ? `${MONTHS[r.t.getMonth()].slice(0, 3)} ${String(r.t.getFullYear()).slice(2)}` : `${r.t.getDate()}/${r.t.getMonth() + 1}-${String(r.t.getFullYear()).slice(2)}`);
     return `<div class="va-page"><section class="card"><div class="tp-kpis"><span><b>${esc(lTxt(last.l))}</b><small>seneste ${D.step === 'month' ? 'måned' : 'periode'} (${esc(lab(last))})</small></span><span><b>${esc(lTxt(yr))}</b><small>i år</small></span></div>${VA.state.err ? `<div class="small err">${esc(VA.state.err)}</div>` : ''}</section>
@@ -3769,7 +3778,7 @@ function vandBody() {
 function vandSettings() {
   const c = VA.state.connected; if (c === null && hasProxy()) loadVand();
   const D = VA.state.data || {};
-  const STEP = { hour: 'time for time', day: 'dag for dag', month: 'måned for måned', period: 'pr. aflæsning' };
+  const STEP = { hour: 'time for time', day: 'dag for dag', month: 'måned for måned', period: 'pr. aflæsning', year: 'år for år (vandværket aflæser én gang om året)' };
   if (c) return `<section class="card"><div class="sechead2"><b>Vand ✓</b><button class="btn line" data-act="vaDisconnect">Afbryd</button></div>
     <div class="small muted">${esc([D.utility, D.address].filter(Boolean).join(' · ') || D.username || '')}</div>
     <div class="small">${D.step ? `Forbrug ${STEP[D.step] || ''}${D.source ? ' · fra ' + esc(D.source) : ''}` : VA.state.err ? `<span class="err">${esc(VA.state.err)}</span>` : D.at ? 'Fandt intet forbrug i portalen' : 'Henter …'}</div>

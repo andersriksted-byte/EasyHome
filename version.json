@@ -1,5 +1,5 @@
 {
-  "version": "1.180.1",
+  "version": "1.181.0",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,16 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.181.0",
+      "date": "3. december 2026",
+      "title": "Vandforbrug år for år",
+      "items": [
+        "Vandforbruget hentes nu fra Morud Vandværk – år for år, så langt tilbage som vandværket har tal",
+        "Se forbruget sidste år, året før, ændringen i procent og liter pr. dag under Forbrug → Vand",
+        "Lægger vandværket en dag tilbage dags- eller timetal ind, vises de automatisk"
+      ]
+    },
     {
       "version": "1.180.1",
       "date": "3. december 2026",

@@ -1751,38 +1751,42 @@ function foProbe(x, depth = 0) {
   if (typeof x === 'string') return foDate(x) || foNum(x) != null ? x.slice(0, 25) : /^(m³|m3|liter|l)$/i.test(x.trim()) ? x : `tekst(${x.length})`;
   return x;
 }
+// Forbrugssiden svarer med et diagram: data = [{ name, value }] for den valgte periode (år: 5 år ad gangen,
+// måned: 12 måneder, dag: dagene i måneden, time: døgnets timer). Morud Vandværk lægger kun én aflæsning ind om året.
+function foChart(j) { let found = null; (function walk(x, d) { if (found || !x || d > 14) return; if (Array.isArray(x)) { x.forEach((y) => walk(y, d + 1)); return; }
+  if (typeof x === 'object') { if (Array.isArray(x.data) && x.data.length && x.data.every((p) => p && typeof p === 'object' && 'name' in p && 'value' in p)) { found = x.data; return; } Object.values(x).forEach((y) => walk(y, d + 1)); } })(j, 0);
+  return (found || []).map((p) => ({ name: String(p.name), v: foNum(p.value) || 0 })); }
+const foD = (d) => `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
 async function waterData(env, cred, force) {
-  if (!force && WATER_MEM.data && Date.now() - WATER_MEM.at < 15 * 60000) return WATER_MEM.data;
+  if (!force && WATER_MEM.data && Date.now() - WATER_MEM.at < 30 * 60000) return WATER_MEM.data;
   const c = await foLogin(cred);
   const L = await c.call('/Location/all'); const locs = Array.isArray(L.j) ? L.j : (L.j && (L.j.locations || L.j.items)) || [];
   const loc = locs.find((l) => cred.loc && l.locationGuid === cred.loc) || locs[0];
   if (loc) await c.call('/relay/Location/set', { locationGuid: loc.locationGuid, relationId: loc.relationId });
   const menu = await c.call('/relay/page', { pageId: FO_MENU });
-  const home = await c.call('/relay/page', { pageId: FO_HOME });
-  const all = foPages(menu.j).filter((p) => p.pageId !== FO_MENU); const seen = new Set();
-  const uniq = all.filter((p) => !seen.has(p.pageId) && seen.add(p.pageId));
-  const want = uniq.filter((p) => /forbrug|aflæs|måler|maaler|vand|graf|historik|oversigt/i.test(p.title)).slice(0, 6);
-  const pages = [{ title: 'Forside', pageId: FO_HOME, j: home.j }];
-  for (const p of want) { const r = await c.call('/relay/page', p.req && typeof p.req === 'object' ? { ...p.req, pageId: p.pageId } : { pageId: p.pageId }); pages.push({ title: p.title, pageId: p.pageId, j: r.j, status: r.status }); }
-  // Bedste serie: flest punkter med rigtige datoer
-  let best = null;
-  pages.forEach((pg) => foSeries(pg.j).forEach((s) => { const dated = s.pts.filter((p) => p.t && !isNaN(p.t)); if (dated.length >= 2 && (!best || dated.length > best.pts.length)) best = { ...s, pts: dated, page: pg.title }; }));
-  const out = { at: Date.now(), utility: loc ? loc.utilityName || '' : '', address: loc ? loc.description || '' : '', locations: locs.length, menu: uniq.map((p) => p.title).filter(Boolean).slice(0, 30), pages: pages.map((p) => p.title) };
-  if (best) {
-    let pts = best.pts.sort((a, b) => a.t - b.t);
-    // Målerstand (stiger hele tiden) → forbrug mellem aflæsningerne
-    const inc = pts.every((p, i) => !i || p.v >= pts[i - 1].v); const span = pts[pts.length - 1].v - pts[0].v;
-    const reading = inc && pts.length > 2 && pts[0].v > span * 0.5;
-    if (reading) pts = pts.slice(1).map((p, i) => ({ t: p.t, v: p.v - pts[i].v, from: pts[i].t }));
-    const gaps = pts.slice(1).map((p, i) => (p.t - pts[i].t) / 3600000).sort((a, b) => a - b); const g = gaps[Math.floor(gaps.length / 2)] || 0;
-    const step = g && g <= 1.5 ? 'hour' : g && g <= 30 ? 'day' : g && g <= 24 * 40 ? 'month' : 'period';
-    const liters = /liter|^l$/i.test(best.unit || '');
-    const m3 = pts.map((p) => ({ t: p.t.toISOString(), v: liters ? p.v / 1000 : p.v }));
-    out.step = step; out.source = best.page; out.reading = reading;
-    if (step === 'hour') { out.hourly = m3.filter((p) => Date.parse(p.t) > Date.now() - 3 * 86400000); const byDay = {}; m3.forEach((p) => { const d = new Date(p.t); d.setHours(0, 0, 0, 0); const k = d.toISOString(); byDay[k] = (byDay[k] || 0) + p.v; }); out.daily = Object.entries(byDay).map(([t, v]) => ({ t, v })).slice(-62); }
-    else if (step === 'day') { out.hourly = []; out.daily = m3.slice(-62); }
-    else { out.hourly = []; out.daily = []; out.periods = m3.slice(-24); }
-  } else out.probe = pages.map((p) => ({ title: p.title, status: p.status, data: foProbe(p.j) }));
+  // Menuen: sektioner med links { title, pageRequests: [{ pageId }] } – forbrugssiden ligger under "Forbrug"
+  const links = []; ((menu.j && menu.j.menuSections) || []).forEach((sec) => (sec.links || []).forEach((l) => { const pr = (l.pageRequests || [])[0]; if (pr && pr.pageId) links.push({ title: l.title || '', section: sec.title || '', pageId: pr.pageId, option: pr.option }); }));
+  const page = links.find((l) => /forbrug/i.test(l.section) && /vand/i.test(l.title)) || links.find((l) => /forbrug/i.test(l.section)) || links.find((l) => /vand|forbrug/i.test(l.title));
+  const out = { at: Date.now(), utility: loc ? loc.utilityName || '' : '', address: loc ? loc.description || '' : '', locations: locs.length, menu: links.map((l) => (l.section ? l.section + ' › ' : '') + l.title) };
+  if (!page) { out.probe = [{ title: 'Menu', data: foProbe(menu.j) }]; WATER_MEM = { data: out, at: Date.now() }; return out; }
+  out.source = page.title;
+  const ask = async (date, scope) => foChart((await c.call('/relay/page', { pageId: page.pageId, option: { ...(page.option || {}), getAnswer: 'YES', form: { selectedMeter: 'total', selectedDate: foD(date), selectedViewscope: scope } } })).j);
+  const now = new Date(); const Y = now.getFullYear();
+  // År: 5 ad gangen bagud, til der ikke er mere
+  const years = {};
+  for (let k = 0; k < 4; k++) { const from = Y - 4 - 5 * k; const rows = await ask(new Date(from, 0, 1), 'year'); rows.forEach((r) => { const y = +r.name; if (y >= 1990 && y <= Y) years[y] = r.v; }); if (!rows.some((r) => r.v > 0)) break; }
+  out.years = Object.entries(years).map(([y, v]) => ({ y: +y, v })).sort((a, b) => a.y - b.y);
+  while (out.years.length && out.years[0].v === 0) out.years.shift();
+  // Dag og time: kun hvis vandværket faktisk lægger dem ind (ellers er alt 0)
+  const m0 = new Date(Y, now.getMonth(), 1); const mPrev = new Date(Y, now.getMonth() - 1, 1);
+  const days = []; for (const m of [mPrev, m0]) (await ask(m, 'day')).forEach((r) => { const d = +r.name; if (d >= 1 && d <= 31) days.push({ t: new Date(m.getFullYear(), m.getMonth(), d).toISOString(), v: r.v }); });
+  if (days.some((d) => d.v > 0)) {
+    out.step = 'day'; out.daily = days.filter((d) => Date.parse(d.t) <= Date.now());
+    const hourly = []; for (const off of [-1, 0]) { const d = new Date(Y, now.getMonth(), now.getDate() + off); (await ask(d, 'hour')).forEach((r) => { const h = parseInt(r.name, 10); if (h >= 0 && h <= 23) hourly.push({ t: new Date(d.getFullYear(), d.getMonth(), d.getDate(), h).toISOString(), v: r.v }); }); }
+    out.hourly = hourly.some((h) => h.v > 0) ? hourly.filter((h) => Date.parse(h.t) <= Date.now()) : [];
+    if (out.hourly.length) out.step = 'hour';
+  } else { out.step = out.years.length ? 'year' : ''; out.daily = []; out.hourly = []; }
+  if (!out.step) out.probe = [{ title: page.title, data: foProbe((await c.call('/relay/page', { pageId: page.pageId })).j) }];
   WATER_MEM = { data: out, at: Date.now() }; return out;
 }
 async function water(req, env, path) {
