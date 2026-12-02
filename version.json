@@ -1,5 +1,5 @@
 {
-  "version": "1.173.0",
+  "version": "1.173.1",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,14 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.173.1",
+      "date": "2. december 2026",
+      "title": "Flere trænere og holdtyper",
+      "items": [
+        "I ønsketider for træning kan du nu vælge én, flere eller alle trænere – og det samme for holdtyper"
+      ]
+    },
     {
       "version": "1.173.0",
       "date": "2. december 2026",

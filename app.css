@@ -3941,3 +3941,8 @@ nav button.logo .lbl{}
 .tw-cals{display:flex;flex-wrap:wrap;gap:6px}
 .tw-calw small{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}
 .tw-row select{font:inherit;font-size:14px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);max-width:200px}
+.tw-pick{position:relative}
+.tw-sum{font:inherit;font-size:14px;font-weight:700;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tw-pick.on .tw-sum{border-color:#EF4444;color:#EF4444}
+.tw-opts2{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-width:640px}
+.tw-row .tw-pick:has(.tw-opts2){flex-basis:100%}

@@ -2505,10 +2505,12 @@ const tsWeekKey = (d) => { const t = startOfDay(d); const k = (t.getDay() + 6) %
 // Ønsketider (Indstillinger → Træning): find konkrete hold hos TrainSoft, der ligger inden for et ønsket tidsrum,
 // når der er det valgte antal dage (eller færre) til holdet – og tjek evt. udvalgte kalendere for, om tiden er ledig.
 // Ingen hold = ingen besked.
+// Trænere/holdtyper pr. ønsketid: liste (tom = alle). Ældre opsætning havde ét valg (trainer/type).
+const twList = (w, k) => (Array.isArray(w[k]) ? w[k] : (w[k === 'trainers' ? 'trainer' : 'type'] ? [w[k === 'trainers' ? 'trainer' : 'type']] : []));
 const tsHm = (x) => { const m = /(\d{1,2})[:.](\d{2})/.exec(String(x || '')); return m ? +m[1] * 60 + +m[2] : null; };
 function tsWishMatches() {
   // En ønsketid er dage og/eller tidsrum og/eller en bestemt træner eller holdtype ("søg efter"). Tomt felt = alle.
-  const set = settings.trainsoft || {}; const W = (set.wishes || []).filter((w) => (w.days || []).length || w.trainer || w.type);
+  const set = settings.trainsoft || {}; const W = (set.wishes || []).filter((w) => (w.days || []).length || twList(w, 'trainers').length || twList(w, 'types').length);
   if (!W.length || !TS.state.connected) return [];
   const lead = Math.max(0, Math.min(14, set.lead === undefined || set.lead === '' ? 2 : +set.lead)); const now = new Date(); const today = startOfDay(now); const center = set.center || '';
   const mine = new Set((TS.state.mine || []).filter((x) => x.booked || x.onWait).map((x) => String(x.id)));
@@ -2523,8 +2525,8 @@ function tsWishMatches() {
     Dd.events.filter((x) => x.start && x.end && x.start > now && !mine.has(String(x.id)) && x.inSpan !== false && x.access !== false).forEach((x) => {
       const a = x.start.getHours() * 60 + x.start.getMinutes(); const b = x.end.getHours() * 60 + x.end.getMinutes();
       const fits = (w) => (tsHm(w.from) === null || a >= tsHm(w.from)) && (tsHm(w.to) === null || b <= tsHm(w.to))
-        && (!w.trainer || String(x.trainer || '').toLowerCase() === String(w.trainer).toLowerCase())
-        && (!w.type || String(x.title || '').toLowerCase().includes(String(w.type).toLowerCase()));
+        && (!twList(w, 'trainers').length || twList(w, 'trainers').some((n) => String(x.trainer || '').toLowerCase() === n.toLowerCase()))
+        && (!twList(w, 'types').length || twList(w, 'types').some((n) => String(x.title || '').toLowerCase().includes(n.toLowerCase())));
       if (!wl.some(fits)) return;
       const free = x.max ? x.max - x.count : 0; if (free <= 0 && !x.waitList) return; // fyldt og ingen venteliste
       let cal = null;
@@ -2892,17 +2894,20 @@ function trainsoftPrefs() {
     <button class="svc2-r${t.inCal !== false ? ' on' : ''}" data-act="tsInCal" role="switch" aria-checked="${t.inCal !== false}" style="--tc:#EF4444"><i class="tab-ic">${svg('kalender', 18)}</i><b>Vis mine hold i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>
     </section>${tsWishSettings()}`;
 }
-const tsOpts = (k, cur) => { const L = ((TS.state.filters && TS.state.filters[k]) || []).filter((x) => x.value !== null && x.value !== '' && x.label).map((x) => String(x.label).trim());
-  const all = [...new Set([...L, ...(cur ? [cur] : [])])].sort((a, b) => a.localeCompare(b, 'da'));
-  return all.map((l) => `<option value="${esc(l)}"${l === cur ? ' selected' : ''}>${esc(l)}</option>`).join(''); };
+// Vælg en, flere eller alle (ingen valgt = alle): fold-ud med knapper
+const tsLabels = (k) => [...new Set(((TS.state.filters && TS.state.filters[k]) || []).filter((x) => x.value !== null && x.value !== '' && x.label).map((x) => String(x.label).trim()))].sort((a, b) => a.localeCompare(b, 'da'));
+function twPick(i, w, k, noun) {
+  const cur = twList(w, k); const all = [...new Set([...tsLabels(k), ...cur])].sort((a, b) => a.localeCompare(b, 'da'));
+  const sum = !cur.length ? `Alle ${noun}` : cur.length === 1 ? cur[0] : `${cur.length} ${noun}`; const open = ui.twOpen === i + k;
+  return `<div class="tw-pick${cur.length ? ' on' : ''}"><button class="tw-sum" data-act="twOpen" data-v="${i + k}" aria-expanded="${open}">${esc(sum)} ▾</button>${open ? `<div class="tw-opts2"><button class="chip${!cur.length ? ' accent' : ''}" data-act="twAll" data-i="${i}" data-k="${k}">Alle</button>${all.map((l) => `<button class="chip${cur.includes(l) ? ' accent' : ''}" data-act="twPickOne" data-i="${i}" data-k="${k}" data-v="${esc(l)}" aria-pressed="${cur.includes(l)}">${cur.includes(l) ? '✓ ' : ''}${esc(l)}</button>`).join('') || '<span class="small muted">Henter …</span>'}</div>` : ''}</div>`;
+}
 // Ønsketider: dage + tidsrum (flere rækker), hvor mange dage før man vil have besked, og evt. tjek af udvalgte kalendere
 function tsWishSettings() {
   if (!TS.state.filters && TS.state.connected) TS.loadDay(isoDay(new Date()), {}).then((ch) => { if (ch && ui.page === 'indstillinger') softRender(); }); // trænere og holdtyper til valgene
   const t = settings.trainsoft || {}; const W = t.wishes || []; const DL = ['M', 'T', 'O', 'T', 'F', 'L', 'S']; const DV = [1, 2, 3, 4, 5, 6, 0];
   const rows = W.map((w, i) => `<div class="tw-row"><div class="tw-days">${DV.map((v, k) => `<button class="tw-d${(w.days || []).includes(v) ? ' on' : ''}" data-act="twDay" data-i="${i}" data-v="${v}" aria-pressed="${(w.days || []).includes(v)}">${DL[k]}</button>`).join('')}</div>
     <input type="time" value="${esc(w.from || '')}" data-tw="${i}" data-k="from" aria-label="Fra"><span>–</span><input type="time" value="${esc(w.to || '')}" data-tw="${i}" data-k="to" aria-label="Til">
-    <select data-tw="${i}" data-k="trainer" aria-label="Træner"><option value="">Alle trænere</option>${tsOpts('trainers', w.trainer)}</select>
-    <select data-tw="${i}" data-k="type" aria-label="Holdtype"><option value="">Alle holdtyper</option>${tsOpts('types', w.type)}</select><button class="tddel" data-act="twDel" data-i="${i}" aria-label="Slet">×</button></div>`).join('');
+    ${twPick(i, w, 'trainers', 'trænere')}${twPick(i, w, 'types', 'holdtyper')}<button class="tddel" data-act="twDel" data-i="${i}" aria-label="Slet">×</button></div>`).join('');
   return `<section class="card wide"><div class="sechead2"><b>Ønsketider for træning</b><button class="btn line" data-act="twAdd">+ Tidsrum</button></div>
     ${rows || '<div class="small muted">Ingen ønsketider endnu.</div>'}
     ${W.length ? `<div class="tw-opts"><label class="f">Giv besked dage før<input type="number" min="0" max="14" data-tsset="lead" value="${esc(t.lead ?? 2)}"></label>
@@ -4669,7 +4674,10 @@ const act = {
   msgAulaT: (b) => { const id = +b.dataset.id; act.nav({ dataset: { page: 'aula' } }); ui.auView = 'besk'; ui.auThread = id; const t = AU.state.threads.find((x) => x.id === id); if (t) AU.openThread(t).then(() => { if (ui.page === 'aula') softRender(); bellRefresh(); }); renderMain(); bellRefresh(); },
   bell: () => { ui.bellOpen = !ui.bellOpen; renderBell(); },
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
-  twAdd: () => { const t = settings.trainsoft = settings.trainsoft || {}; t.wishes = [...(t.wishes || []), { days: [1, 3], from: '06:00', to: '09:00', trainer: '', type: '' }]; save(); renderMain(false); },
+  twOpen: (b) => { ui.twOpen = ui.twOpen === b.dataset.v ? '' : b.dataset.v; renderMain(false); },
+  twAll: (b) => { const w = ((settings.trainsoft || {}).wishes || [])[+b.dataset.i]; if (!w) return; w[b.dataset.k] = []; delete w[b.dataset.k === 'trainers' ? 'trainer' : 'type']; save(); bellRefresh(); renderMain(false); },
+  twPickOne: (b) => { const w = ((settings.trainsoft || {}).wishes || [])[+b.dataset.i]; if (!w) return; const k = b.dataset.k; const set = new Set(twList(w, k)); const v = b.dataset.v; if (set.has(v)) set.delete(v); else set.add(v); w[k] = [...set]; delete w[k === 'trainers' ? 'trainer' : 'type']; save(); bellRefresh(); renderMain(false); },
+  twAdd: () => { const t = settings.trainsoft = settings.trainsoft || {}; t.wishes = [...(t.wishes || []), { days: [1, 3], from: '06:00', to: '09:00', trainers: [], types: [] }]; save(); renderMain(false); },
   twDel: (b) => { const t = settings.trainsoft || {}; t.wishes = (t.wishes || []).filter((_, i) => i !== +b.dataset.i); save(); bellRefresh(); renderMain(false); },
   twDay: (b) => { const w = ((settings.trainsoft || {}).wishes || [])[+b.dataset.i]; if (!w) return; const v = +b.dataset.v; const set = new Set(w.days || []); if (set.has(v)) set.delete(v); else set.add(v); w.days = [...set]; save(); bellRefresh(); renderMain(false); },
   twCal: () => { const t = settings.trainsoft = settings.trainsoft || {}; t.calCheck = !t.calCheck; save(); bellRefresh(); renderMain(false); },
