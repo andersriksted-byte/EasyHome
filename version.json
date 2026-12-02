@@ -1,5 +1,5 @@
 {
-  "version": "1.171.0",
+  "version": "1.172.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,17 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.172.0",
+      "date": "2. december 2026",
+      "title": "Ønsketider for træning",
+      "items": [
+        "Under Indstillinger → Forbindelse → Ønsketider for træning kan du sætte de dage og tidsrum, du helst vil træne – gerne flere",
+        "Når der er et hold hos Claus Sloth inden for et tidsrum, får du besked det antal dage før, du vælger",
+        "Slå kalendertjek til, så står der også, om holdet passer i dine valgte kalendere",
+        "Er der intet hold, kommer der ingen besked"
+      ]
+    },
     {
       "version": "1.171.0",
       "date": "1. december 2026",

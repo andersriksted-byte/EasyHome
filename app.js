@@ -2531,6 +2531,36 @@ function tsReminders() {
   });
   return out;
 }
+// Ønsketider (Indstillinger → Træning): find konkrete hold hos TrainSoft, der ligger inden for et ønsket tidsrum,
+// når der er det valgte antal dage (eller færre) til holdet – og tjek evt. udvalgte kalendere for, om tiden er ledig.
+// Ingen hold = ingen besked.
+const tsHm = (x) => { const m = /(\d{1,2})[:.](\d{2})/.exec(String(x || '')); return m ? +m[1] * 60 + +m[2] : null; };
+function tsWishMatches() {
+  const set = settings.trainsoft || {}; const W = (set.wishes || []).filter((w) => (w.days || []).length && tsHm(w.from) !== null && tsHm(w.to) !== null);
+  if (!W.length || !TS.state.connected) return [];
+  const lead = Math.max(0, Math.min(30, +set.lead || 2)); const now = new Date(); const today = startOfDay(now); const center = set.center || '';
+  const mine = new Set((TS.state.mine || []).filter((x) => x.booked || x.onWait).map((x) => String(x.id)));
+  const bookedDays = new Set((TS.state.mine || []).filter((x) => x.start && (x.booked || x.onWait)).map((x) => isoDay(x.start)));
+  const calIds = set.calIds && set.calIds.length ? new Set(set.calIds) : new Set(settings.calendars.filter((c) => c.url).map((c) => c.id));
+  const out = [];
+  for (let i = 0; i <= lead; i++) {
+    const d = addDays(today, i); const wl = W.filter((w) => w.days.includes(d.getDay())); if (!wl.length) continue;
+    const date = isoDay(d); if (bookedDays.has(date)) continue; // der er allerede booket et hold den dag
+    TS.loadDay(date, { center }).then((ch) => { if (ch) { bellRefresh(); if (['forside', 'traening'].includes(ui.page)) softRender(); } });
+    const Dd = TS.state.days[TS.dayKey(date, { center })]; if (!Dd) continue;
+    Dd.events.filter((x) => x.start && x.end && x.start > now && !mine.has(String(x.id)) && x.inSpan !== false && x.access !== false).forEach((x) => {
+      const a = x.start.getHours() * 60 + x.start.getMinutes(); const b = x.end.getHours() * 60 + x.end.getMinutes();
+      if (!wl.some((w) => a >= tsHm(w.from) && b <= tsHm(w.to))) return;
+      const free = x.max ? x.max - x.count : 0; if (free <= 0 && !x.waitList) return; // fyldt og ingen venteliste
+      let cal = null;
+      if (set.calCheck && D_cal()) { const pad = 15 * 60000; const clash = D_cal().events.filter((e) => calIds.has(e.cal) && !e.ts && !e.allDay && e.start < new Date(+x.end + pad) && e.end > new Date(+x.start - pad));
+        cal = clash.length ? { ok: false, what: clash[0].title } : { ok: true }; }
+      out.push({ ev: x, date, free, cal });
+    });
+  }
+  return out.sort((p, q) => p.ev.start - q.ev.start).slice(0, 8);
+}
+const D_cal = () => (D && D.cal && D.cal.events ? D.cal : null);
 /* ---------- Aula på forsiden: dagens skoleskema og ugens lektier (filtreres pr. barn med knapperne i hovedet) ---------- */
 function auWKids(x) {
   const lock = aulaMeKid(); if (lock) return { who: [lock], chips: '' };
@@ -2641,7 +2671,13 @@ function allMessages() {
   if (svcUsed('traening') && hasProxy() && TS.state.connected !== false) {
     if (!TS.state.mine) loadTS();
     if (!TS.state.history) TS.loadHistory().then((ch) => { if (ch && ui.page === 'forside') softRender(); });
-    tsReminders().forEach((r) => {
+    // Ønsketider: konkrete hold, der passer
+    const mineTs = !settings.me || !(settings.trainsoft || {}).member || settings.me === (settings.trainsoft || {}).member;
+    if (mineTs) tsWishMatches().forEach((m) => { const x = m.ev; const day = tsDayLbl(x.start);
+      out.push({ key: 'tsw:' + x.id, app: 'traening', color: '#EF4444', icon: 'traening', title: `Hold der passer: ${tsShort(x.title)} ${day.toLowerCase().startsWith('i ') ? day.toLowerCase() : day} kl. ${hhmm(x.start)}`,
+        text: [m.free > 0 ? `${m.free} ledige pladser` : 'Venteliste', m.cal ? (m.cal.ok ? '✓ Passer i kalenderen' : `✗ Kolliderer med ${m.cal.what}`) : ''].filter(Boolean).join(' · '),
+        at: x.start, urgent: !!(m.cal && m.cal.ok && m.free > 0 && m.free <= 2), act: `data-act="msgTs" data-v="${m.date}" data-h="${x.start.getHours()}"` }); });
+    if (!((settings.trainsoft || {}).wishes || []).length) tsReminders().filter((r) => r.classes !== 0).forEach((r) => {
       const day = tsDayLbl(r.d); const urgent = r.classes !== undefined && (r.free <= 0 || (r.best && r.best.max - r.best.count <= 2));
       const sub = r.classes === undefined ? 'Henter ledige pladser …' : !r.classes ? 'Ingen hold på det tidspunkt' : r.free <= 0 ? 'Alle hold er fyldt – venteliste' : r.best ? `${tsShort(r.best.title)} kl. ${hhmm(r.best.start)} · ${r.best.max - r.best.count} ${r.best.max - r.best.count === 1 ? 'plads' : 'pladser'} tilbage` : '';
       out.push({ key: 'ts:' + r.date, app: 'traening', color: '#EF4444', icon: 'traening', title: r.fresh ? `Nu kan du booke ${day.toLowerCase().startsWith('i ') ? day.toLowerCase() : day} kl. ${r.hour}` : `Book ${day.toLowerCase().startsWith('i ') ? day.toLowerCase() : day} kl. ${r.hour}`, text: sub, at: r.d, urgent: urgent || r.fresh, act: `data-act="msgTs" data-v="${r.date}" data-h="${r.hour}"` });
@@ -2872,7 +2908,19 @@ function trainsoftSettings() {
     ${centers.length ? `<label class="f">Foretrukket center<select data-tsset="center"><option value="">Alle centre</option>${centers.map((x) => `<option value="${x.value}"${String(t.center) === String(x.value) ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}</div>
     <button class="svc2-r${t.inCal !== false ? ' on' : ''}" data-act="tsInCal" role="switch" aria-checked="${t.inCal !== false}" style="--tc:#EF4444"><i class="tab-ic">${svg('kalender', 18)}</i><b>Vis mine hold i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>
     <button class="svc2-r${t.remind !== false ? ' on' : ''}" data-act="tsRemind" role="switch" aria-checked="${t.remind !== false}" style="--tc:#EF4444"><i class="tab-ic">${svg('traening', 18)}</i><b>Påmind mig om at booke mine faste dage</b><span class="tgl" aria-hidden="true"><i></i></span></button>
-    ${ui.tsSetMsg ? `<div class="small ${ui.tsSetMsg.err ? 'err' : 'muted'}">${esc(ui.tsSetMsg.text)}</div>` : ''}</section>`;
+    ${ui.tsSetMsg ? `<div class="small ${ui.tsSetMsg.err ? 'err' : 'muted'}">${esc(ui.tsSetMsg.text)}</div>` : ''}</section>${tsWishSettings()}`;
+}
+// Ønsketider: dage + tidsrum (flere rækker), hvor mange dage før man vil have besked, og evt. tjek af udvalgte kalendere
+function tsWishSettings() {
+  const t = settings.trainsoft || {}; const W = t.wishes || []; const DL = ['M', 'T', 'O', 'T', 'F', 'L', 'S']; const DV = [1, 2, 3, 4, 5, 6, 0];
+  const cals = settings.calendars.filter((c) => c.url); const sel = new Set(t.calIds && t.calIds.length ? t.calIds : cals.map((c) => c.id));
+  const rows = W.map((w, i) => `<div class="tw-row"><div class="tw-days">${DV.map((v, k) => `<button class="tw-d${(w.days || []).includes(v) ? ' on' : ''}" data-act="twDay" data-i="${i}" data-v="${v}" aria-pressed="${(w.days || []).includes(v)}">${DL[k]}</button>`).join('')}</div>
+    <input type="time" value="${esc(w.from || '')}" data-tw="${i}" data-k="from" aria-label="Fra"><span>–</span><input type="time" value="${esc(w.to || '')}" data-tw="${i}" data-k="to" aria-label="Til"><button class="tddel" data-act="twDel" data-i="${i}" aria-label="Slet">×</button></div>`).join('');
+  return `<section class="card wide"><div class="sechead2"><b>Ønsketider for træning</b><button class="btn line" data-act="twAdd">+ Tidsrum</button></div>
+    ${rows || '<div class="small muted">Ingen ønsketider endnu.</div>'}
+    ${W.length ? `<div class="tw-opts"><label class="f">Giv besked dage før<input type="number" min="0" max="30" data-tsset="lead" value="${esc(t.lead ?? 2)}"></label>
+      <button class="svc2-r${t.calCheck ? ' on' : ''}" data-act="twCal" role="switch" aria-checked="${!!t.calCheck}" style="--tc:#EF4444"><i class="tab-ic">${svg('kalender', 18)}</i><b>Tjek om jeg er ledig i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>
+      ${t.calCheck && cals.length ? `<div class="tw-cals">${cals.map((c) => `<button class="chip${sel.has(c.id) ? ' accent' : ''}" data-act="twCalPick" data-id="${esc(c.id)}" aria-pressed="${sel.has(c.id)}">${sel.has(c.id) ? '✓ ' : ''}${esc(c.name || 'Kalender')}</button>`).join('')}</div>` : ''}</div>` : ''}</section>`;
 }
 
 /* ---------- Holdsport ---------- */
@@ -4634,6 +4682,11 @@ const act = {
   msgAulaT: (b) => { const id = +b.dataset.id; act.nav({ dataset: { page: 'aula' } }); ui.auView = 'besk'; ui.auThread = id; const t = AU.state.threads.find((x) => x.id === id); if (t) AU.openThread(t).then(() => { if (ui.page === 'aula') softRender(); bellRefresh(); }); renderMain(); bellRefresh(); },
   bell: () => { ui.bellOpen = !ui.bellOpen; renderBell(); },
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
+  twAdd: () => { const t = settings.trainsoft = settings.trainsoft || {}; t.wishes = [...(t.wishes || []), { days: [1, 3], from: '06:00', to: '09:00' }]; save(); renderMain(false); },
+  twDel: (b) => { const t = settings.trainsoft || {}; t.wishes = (t.wishes || []).filter((_, i) => i !== +b.dataset.i); save(); bellRefresh(); renderMain(false); },
+  twDay: (b) => { const w = ((settings.trainsoft || {}).wishes || [])[+b.dataset.i]; if (!w) return; const v = +b.dataset.v; const set = new Set(w.days || []); if (set.has(v)) set.delete(v); else set.add(v); w.days = [...set]; save(); bellRefresh(); renderMain(false); },
+  twCal: () => { const t = settings.trainsoft = settings.trainsoft || {}; t.calCheck = !t.calCheck; save(); bellRefresh(); renderMain(false); },
+  twCalPick: (b) => { const t = settings.trainsoft; const all = settings.calendars.filter((c) => c.url).map((c) => c.id); const set = new Set(t.calIds && t.calIds.length ? t.calIds : all); if (set.has(b.dataset.id)) set.delete(b.dataset.id); else set.add(b.dataset.id); t.calIds = [...set]; save(); bellRefresh(); renderMain(false); },
   tsDate: (b) => { ui.tsDate = b.dataset.v; if (ui.tsType || ui.tsTrainer) ui.tsSpan = 'day'; renderMain(false); },
   tsCenter: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), center: b.dataset.v }; save(); renderMain(false); },
   tsPart: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), part: b.dataset.v }; save(); renderMain(false); },
@@ -4842,6 +4895,7 @@ document.addEventListener('change', (e) => {
   else if (t.dataset.aumap !== undefined) { const a = settings.aula || {}; settings.aula = { ...a, map: { ...(a.map || {}), [t.dataset.aumap]: t.value } }; save(); mergeAula(); renderMain(false); }
   else if (t.dataset.tdf !== undefined) { const k = t.dataset.tdf; const v = k === 'title' ? t.value.trim() : t.value; if (k === 'title' && !v) return;
     if (t.dataset.kind === 'item') TD.setItem(t.dataset.id, k, v); else HS2.set(t.dataset.id, { [k]: v }); bellRefresh(); softRender(); }
+  else if (t.dataset.tw !== undefined) { const w = ((settings.trainsoft || {}).wishes || [])[+t.dataset.tw]; if (w) { w[t.dataset.k] = t.value; save(); bellRefresh(); } }
   else if (t.dataset.accpin !== undefined) { settings.access = { ...(settings.access || {}), pin: t.value.replace(/\D/g, '') }; save(); }
   else if (t.dataset.house !== undefined) { const v = t.dataset.k === 'title' ? t.value.trim() : t.value; HS2.set(t.dataset.house, { [t.dataset.k]: v }); bellRefresh(); renderMain(false); }
   else if (t.dataset.dbmap !== undefined) { const ds = settings.dbu || {}; settings.dbu = { ...ds, map: { ...(ds.map || {}), [t.dataset.dbmap]: t.value } }; save(); mergeDbu(); renderMain(false); }

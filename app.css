@@ -3931,3 +3931,11 @@ nav button.logo .lbl{}
 .md-login{display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center;min-height:0}
 .md-login input{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);min-width:0}
 .md-login .btn{min-height:38px}.md-login small.err{color:#DC2626;font-weight:700}
+/* Ønsketider for træning */
+.tw-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tw-days{display:flex;gap:4px}
+.tw-d{width:34px;height:34px;border-radius:50%;border:0;background:var(--bg);color:var(--muted);font:inherit;font-weight:800;cursor:pointer}
+.tw-d.on{background:#EF4444;color:#fff}
+.tw-row input[type=time]{font:inherit;font-size:15px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.tw-opts{display:flex;flex-direction:column;gap:10px;margin-top:12px}.tw-opts .f{max-width:220px}
+.tw-cals{display:flex;flex-wrap:wrap;gap:6px}
