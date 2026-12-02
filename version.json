@@ -1,5 +1,5 @@
 {
-  "version": "1.183.2",
+  "version": "1.184.0",
   "files": [
     "index.html",
     "app.js",
@@ -37,9 +37,20 @@
     "dbu.js",
     "house.js",
     "tesla.js",
-    "vand.js"
+    "vand.js",
+    "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.184.0",
+      "date": "3. december 2026",
+      "title": "Nyt kort: Dagens viden",
+      "items": [
+        "Hver dag en lille bid viden – om natur, kroppen, rummet, historie, sprog, Danmark og idéer fra kendte bøger",
+        "Med et spørgsmål, der kan sætte en snak i gang ved middagsbordet",
+        "Swipe eller brug pilene for at se flere – tilføj kortet under ✎ Tilpas forside"
+      ]
+    },
     {
       "version": "1.183.2",
       "date": "3. december 2026",
