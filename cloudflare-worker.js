@@ -1876,6 +1876,8 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(env) });
     const path = new URL(req.url).pathname;
     try {
+      // Fejlsøgning uden nøgle: kan workeren nå Forsyning Online? (prøver et login med en bruger, der ikke findes)
+      if (path === '/vand/ping') { try { const c = foClient(); const r = await c.call('/auth/token', { username: 'easyhome-test-' + Date.now(), password: 'x' }); return json(env, { status: r.status, svar: typeof r.j === 'string' ? r.j.slice(0, 80) : r.j }); } catch (e) { return json(env, { fejl: e.message }, 502); } }
       if (path.startsWith('/vand/')) { if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401); return await water(req, env, path); }
       if (path.startsWith('/tesla/') || path === '/.well-known/appspecific/com.tesla.3p.public-key.pem') return await tesla(req, env, path, ctx);
       if (path.startsWith('/sonos/')) return await sonos(req, env, path);
