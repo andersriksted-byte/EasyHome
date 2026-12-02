@@ -1,5 +1,5 @@
 {
-  "version": "1.175.2",
+  "version": "1.176.0",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,16 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.176.0",
+      "date": "2. december 2026",
+      "title": "Filer i et lille vindue",
+      "items": [
+        "Word-dokumenter fra Aula kan nu læses direkte i easyHome",
+        "Vedhæftede filer åbnes i et lille vindue, så easyHome stadig kan ses og bruges bagved",
+        "Træk i toppen for at flytte vinduet – ⤢ gør det stort, × lukker"
+      ]
+    },
     {
       "version": "1.175.2",
       "date": "2. december 2026",

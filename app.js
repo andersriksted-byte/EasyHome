@@ -4268,13 +4268,43 @@ function aulaOverview(kid, kids, forKid) {
 // ISO-uge som "2026-W49" (Meebook)
 const isoWeekKey = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); return t.getUTCFullYear() + '-W' + String(isoWeek(d)).padStart(2, '0'); };
 const auFirst = (k) => String((k && (k.name || k.short)) || '').split(' ')[0]; // fornavn – ikke Aulas initialer (fx OTR)
-// Vedhæftede filer (opslag og beskeder): billeder og PDF vises i easyHome, andet åbnes i en ny fane
-const auFileIc = (f) => (f.type === 'pdf' ? '📄' : f.type === 'img' ? '🖼️' : f.type === 'link' ? '🔗' : '📎');
-function auOpenFile(it) { if (it && it.type === 'link') { window.open(it.url, '_blank', 'noopener'); return; } ui.auFile = it || null; renderMain(false); }
-function auViewer() {
-  const ff = ui.auFile && ui.auFile.url ? ui.auFile : null; if (!ff) return '';
-  return `<div class="au-fileov"><div class="au-fileh"><b>${esc(ff.name)}</b><a class="chip ext" href="${esc(ff.url)}" target="_blank" rel="noopener">Åbn i ny fane</a><button class="au-nx" data-act="auFile" data-p="" aria-label="Luk">×</button></div>
-    <div class="au-filebody">${ff.type === 'img' ? `<img src="${esc(ff.url)}" alt="${esc(ff.name)}">` : ff.type === 'pdf' ? `<iframe src="${esc(ff.url)}#view=FitH" title="${esc(ff.name)}"></iframe>` : `<div class="empty">Filen kan ikke vises her. <a class="ext" href="${esc(ff.url)}" target="_blank" rel="noopener">Åbn den i ny fane</a></div>`}</div></div>`;
+// Vedhæftede filer (opslag og beskeder) åbnes i et lille vindue oven på easyHome (billede i billede),
+// som bliver liggende, mens man bruger resten af easyHome. Word-filer hentes gennem workeren og vises her.
+const auFileIc = (f) => (f.type === 'pdf' ? '📄' : f.type === 'img' ? '🖼️' : f.type === 'link' ? '🔗' : f.type === 'docx' ? '📝' : '📎');
+function auOpenFile(it) { if (!it) { pipClose(); return; } if (it.type === 'file' && /\.docx$/i.test(it.name)) it = { ...it, type: 'docx' }; if (it.type === 'link') { window.open(it.url, '_blank', 'noopener'); return; } pipOpen(it); }
+function auViewer() { return ''; }
+let PIP = null;
+function pipClose() { if (PIP) { PIP.el.remove(); PIP = null; } }
+const loadJs = (src) => new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) { const t = setInterval(() => { if (window.docx && window.JSZip) { clearInterval(t); res(); } }, 50); setTimeout(() => clearInterval(t), 15000); return; }
+  const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error('Kunne ikke hente fremviseren')); document.head.appendChild(sc); });
+async function pipDocx(body, f) {
+  body.innerHTML = '<div class="empty">Henter dokumentet …</div>';
+  try {
+    if (!window.JSZip) await loadJs('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+    if (!window.docx) await loadJs('https://cdn.jsdelivr.net/npm/docx-preview@0.3.5/dist/docx-preview.min.js');
+    const r = await workerFetch('/aula/file?u=' + encodeURIComponent(f.url));
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Aula svarede ' + r.status); }
+    const blob = await r.blob(); body.innerHTML = '<div class="pip-doc"></div>';
+    await window.docx.renderAsync(blob, body.firstChild, null, { inWrapper: true, ignoreWidth: false, breakPages: true, className: 'docx' });
+  } catch (e) { body.innerHTML = `<div class="empty">${esc(e.message)}<br><a class="ext" href="${esc(f.url)}" target="_blank" rel="noopener">Åbn i ny fane</a></div>`; }
+}
+function pipOpen(f) {
+  pipClose();
+  const el = document.createElement('div'); el.className = 'pip'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', f.name);
+  el.innerHTML = `<div class="pip-h"><span class="pip-grip" aria-hidden="true">⋮⋮</span><b>${esc(f.name)}</b><button class="pip-b" data-pip="max" aria-label="Større/mindre">⤢</button><a class="pip-b ext" href="${esc(f.url)}" target="_blank" rel="noopener" aria-label="Åbn i ny fane">↗</a><button class="pip-b" data-pip="close" aria-label="Luk">×</button></div><div class="pip-body"></div>`;
+  document.body.appendChild(el); PIP = { el, f };
+  const body = el.querySelector('.pip-body');
+  if (f.type === 'img') body.innerHTML = `<img src="${esc(f.url)}" alt="${esc(f.name)}">`;
+  else if (f.type === 'pdf') body.innerHTML = `<iframe src="${esc(f.url)}#view=FitH" title="${esc(f.name)}"></iframe>`;
+  else if (f.type === 'docx') pipDocx(body, f);
+  else body.innerHTML = `<div class="empty">Filen kan ikke vises her.<br><a class="ext" href="${esc(f.url)}" target="_blank" rel="noopener">Åbn den i ny fane</a></div>`;
+  el.addEventListener('click', (e) => { const b = e.target.closest('[data-pip]'); if (!b) return; if (b.dataset.pip === 'close') pipClose(); else el.classList.toggle('big'); });
+  // Flyt vinduet ved at trække i toppen
+  const h = el.querySelector('.pip-h');
+  h.addEventListener('pointerdown', (e) => { if (e.target.closest('button,a')) return; const r = el.getBoundingClientRect(); const dx = e.clientX - r.left; const dy = e.clientY - r.top; h.setPointerCapture(e.pointerId);
+    const mv = (ev) => { el.style.left = Math.max(0, Math.min(innerWidth - 120, ev.clientX - dx)) + 'px'; el.style.top = Math.max(0, Math.min(innerHeight - 50, ev.clientY - dy)) + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; };
+    const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); });
 }
 function pageAula() {
   if (!hasProxy()) return '<div class="empty">Kræver forbindelsen til jeres server.</div>';

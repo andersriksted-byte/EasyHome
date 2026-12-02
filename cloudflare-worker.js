@@ -869,6 +869,15 @@ async function aula(req, env, ctx, path) {
       return json(env, { id: d.id, subject: d.subject || '', sensitive: !!d.sensitive, messages: msgs, more: !!d.moreMessagesExist });
     } catch (e) { return json(env, { error: /\(10\//.test(e.message) ? 'Beskeden er følsom og kan kun læses i Aula med MitID' : e.message }, 502); }
   }
+  // En vedhæftet fil hentes gennem workeren (så Word-filer kan vises i easyHome). Kun Aulas egne fillagre.
+  if (path === '/aula/file') {
+    let u; try { u = new URL(new URL(req.url).searchParams.get('u') || ''); } catch (e) { return json(env, { error: 'Ugyldig adresse' }, 400); }
+    if (u.protocol !== 'https:' || !/(^|\.)(aula\.dk|amazonaws\.com|cloudfront\.net)$/i.test(u.hostname)) return json(env, { error: 'Ikke en Aula-fil' }, 400);
+    const up = await fetch(u.toString(), { redirect: 'follow' });
+    if (!up.ok) return json(env, { error: up.status === 403 ? 'Linket er udløbet – hent beskeden igen' : 'Aula svarede ' + up.status }, 502);
+    const len = +up.headers.get('Content-Length') || 0; if (len > 25e6) return json(env, { error: 'Filen er for stor' }, 413);
+    return new Response(up.body, { headers: { 'Content-Type': up.headers.get('Content-Type') || 'application/octet-stream', 'Cache-Control': 'private, max-age=600', ...cors(env) } });
+  }
   // Markér som læst i Aula (samme kald som Aulas egen side)
   if (path === '/aula/read' && req.method === 'POST') {
     try {
@@ -1791,7 +1800,7 @@ async function water(req, env, path) {
 // Vedhæftede filer i Aula (opslag og beskeder): Aula giver tidsbegrænsede links (et par timer)
 function aulaAtts(list) {
   return (list || []).slice(0, 12).map((a) => { const f = a.file || (a.media && a.media.file) || a.document || null; const url = (f && f.url) || (a.link && a.link.url) || '';
-    const name = a.name || (f && f.name) || (a.link && a.link.url) || 'Fil'; const type = a.link ? 'link' : /\.(jpe?g|png|gif|webp|heic)$/i.test(name) || a.media ? 'img' : /\.pdf$/i.test(name) ? 'pdf' : 'file';
+    const name = a.name || (f && f.name) || (a.link && a.link.url) || 'Fil'; const type = a.link ? 'link' : /\.(jpe?g|png|gif|webp|heic)$/i.test(name) || a.media ? 'img' : /\.pdf$/i.test(name) ? 'pdf' : /\.docx$/i.test(name) ? 'docx' : 'file';
     return url && /^https:\/\//.test(url) ? { name, url, type } : null; }).filter(Boolean);
 }
 async function tesla(req, env, path, ctx) {
