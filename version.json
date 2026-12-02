@@ -1,5 +1,5 @@
 {
-  "version": "1.172.3",
+  "version": "1.173.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,15 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.173.0",
+      "date": "2. december 2026",
+      "title": "Søg efter træner og holdtype",
+      "items": [
+        "Ønsketider for træning kan nu også søge efter en bestemt træner eller holdtype – fx \"giv besked, når Anna har hold\"",
+        "Dage og tidsrum kan lades tomme, så gælder alle dage og hele dagen"
+      ]
+    },
     {
       "version": "1.172.3",
       "date": "2. december 2026",
