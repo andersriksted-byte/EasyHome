@@ -1,5 +1,5 @@
 {
-  "version": "1.173.2",
+  "version": "1.173.3",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,14 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.173.3",
+      "date": "2. december 2026",
+      "title": "Dropdown til trænere og holdtyper",
+      "items": [
+        "Trænere og holdtyper i ønsketider vælges nu i en dropdown med afkrydsning – vælg til og fra, eller \"Alle\""
+      ]
+    },
     {
       "version": "1.173.2",
       "date": "2. december 2026",

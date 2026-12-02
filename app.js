@@ -349,7 +349,8 @@ const BELL_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" st
 function renderBell() { const el = document.getElementById('bellWrap'); if (!el) return; const h = bellHtml(); if (el._h !== h.replace(' ring', '')) { el.innerHTML = h; el._h = h.replace(' ring', ''); } }
 function bellRefresh() { if (!ui.bellOpen) renderBell(); } // er listen åben, opdateres den ikke under fingeren
 // Luk listen ved tryk udenfor – eller når man har trykket på en besked
-document.addEventListener('click', (e) => { if (!ui.bellOpen) return; const w = e.target.closest && e.target.closest('#bellWrap');
+document.addEventListener('click', (e) => {
+  if (ui.twOpen && !e.target.closest('.tw-pick')) { ui.twOpen = ''; setTimeout(() => renderMain(false), 0); } if (!ui.bellOpen) return; const w = e.target.closest && e.target.closest('#bellWrap');
   if (!w || (e.target.closest('.bell-pop [data-act]') && !e.target.closest('[data-act="msgHide"]'))) { ui.bellOpen = false; setTimeout(renderBell, 0); } else if (e.target.closest('[data-act="msgHide"]')) setTimeout(renderBell, 0); });
 
 /* ---------- Footer ---------- */
@@ -2899,7 +2900,9 @@ const tsLabels = (k) => [...new Set(((TS.state.filters && TS.state.filters[k]) |
 function twPick(i, w, k, noun) {
   const cur = twList(w, k); const all = [...new Set([...tsLabels(k), ...cur])].sort((a, b) => a.localeCompare(b, 'da'));
   const sum = !cur.length ? `Alle ${noun}` : cur.length === 1 ? cur[0] : `${cur.length} ${noun}`; const open = ui.twOpen === i + k;
-  return `<div class="tw-pick${cur.length ? ' on' : ''}"><button class="tw-sum" data-act="twOpen" data-v="${i + k}" aria-expanded="${open}">${esc(sum)} ▾</button>${open ? `<div class="tw-opts2"><button class="chip${!cur.length ? ' accent' : ''}" data-act="twAll" data-i="${i}" data-k="${k}">Alle</button>${all.map((l) => `<button class="chip${cur.includes(l) ? ' accent' : ''}" data-act="twPickOne" data-i="${i}" data-k="${k}" data-v="${esc(l)}" aria-pressed="${cur.includes(l)}">${cur.includes(l) ? '✓ ' : ''}${esc(l)}</button>`).join('') || '<span class="small muted">Henter …</span>'}</div>` : ''}</div>`;
+  const row = (on, act, v, label) => `<button class="tw-opt${on ? ' on' : ''}" role="menuitemcheckbox" aria-checked="${on}" data-act="${act}" data-i="${i}" data-k="${k}"${v !== null ? ` data-v="${esc(v)}"` : ''}><i class="tw-box">${on ? '✓' : ''}</i>${esc(label)}</button>`;
+  return `<div class="tw-pick${cur.length ? ' on' : ''}${open ? ' open' : ''}"><button class="tw-sum" data-act="twOpen" data-v="${i + k}" aria-haspopup="true" aria-expanded="${open}"><span>${esc(sum)}</span><b>▾</b></button>
+    ${open ? `<div class="tw-menu" role="menu">${row(!cur.length, 'twAll', null, `Alle ${noun}`)}<hr>${all.map((l) => row(cur.includes(l), 'twPickOne', l, l)).join('') || '<div class="small muted" style="padding:8px 12px">Henter …</div>'}</div>` : ''}</div>`;
 }
 // Ønsketider: dage + tidsrum (flere rækker), hvor mange dage før man vil have besked, og evt. tjek af udvalgte kalendere
 function tsWishSettings() {
