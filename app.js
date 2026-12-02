@@ -2541,7 +2541,7 @@ function tsWishMatches() {
   const lead = Math.max(0, Math.min(30, +set.lead || 2)); const now = new Date(); const today = startOfDay(now); const center = set.center || '';
   const mine = new Set((TS.state.mine || []).filter((x) => x.booked || x.onWait).map((x) => String(x.id)));
   const bookedDays = new Set((TS.state.mine || []).filter((x) => x.start && (x.booked || x.onWait)).map((x) => isoDay(x.start)));
-  const calIds = set.calIds && set.calIds.length ? new Set(set.calIds) : new Set(settings.calendars.filter((c) => c.url).map((c) => c.id));
+  const calIds = new Set(tsWishCals());
   const out = [];
   for (let i = 0; i <= lead; i++) {
     const d = addDays(today, i); const wl = W.filter((w) => w.days.includes(d.getDay())); if (!wl.length) continue;
@@ -2553,7 +2553,7 @@ function tsWishMatches() {
       if (!wl.some((w) => a >= tsHm(w.from) && b <= tsHm(w.to))) return;
       const free = x.max ? x.max - x.count : 0; if (free <= 0 && !x.waitList) return; // fyldt og ingen venteliste
       let cal = null;
-      if (set.calCheck && D_cal()) { const pad = 15 * 60000; const clash = D_cal().events.filter((e) => calIds.has(e.cal) && !e.ts && !e.allDay && e.start < new Date(+x.end + pad) && e.end > new Date(+x.start - pad));
+      if (calIds.size && D_cal()) { const pad = 15 * 60000; const clash = D_cal().events.filter((e) => calIds.has(e.cal) && !e.ts && !e.allDay && e.start < new Date(+x.end + pad) && e.end > new Date(+x.start - pad));
         cal = clash.length ? { ok: false, what: clash[0].title } : { ok: true }; }
       out.push({ ev: x, date, free, cal });
     });
@@ -2561,6 +2561,10 @@ function tsWishMatches() {
   return out.sort((p, q) => p.ev.start - q.ev.start).slice(0, 8);
 }
 const D_cal = () => (D && D.cal && D.cal.events ? D.cal : null);
+// Kalendere, der tjekkes for ledig tid: dem du har valgt (tom liste = intet tjek). Ældre opsætning: "tjek" slået til = dine egne kalendere.
+const tsWishCalAll = () => [...settings.calendars.map((c) => ({ id: c.id, name: c.name || 'Kalender' })),
+  ...(svcUsed('holdsport') ? [{ id: 'hs', name: 'Holdsport' }] : []), ...(svcUsed('kampklar') ? [{ id: 'db', name: 'KampKlar' }] : []), ...(svcUsed('aula') ? [{ id: 'aula', name: 'Aula' }] : [])];
+const tsWishCals = () => { const t = settings.trainsoft || {}; if (Array.isArray(t.calIds)) return t.calIds; return t.calCheck ? settings.calendars.filter((c) => c.url).map((c) => c.id) : []; };
 /* ---------- Aula på forsiden: dagens skoleskema og ugens lektier (filtreres pr. barn med knapperne i hovedet) ---------- */
 function auWKids(x) {
   const lock = aulaMeKid(); if (lock) return { who: [lock], chips: '' };
@@ -2922,14 +2926,12 @@ function trainsoftPrefs() {
 // Ønsketider: dage + tidsrum (flere rækker), hvor mange dage før man vil have besked, og evt. tjek af udvalgte kalendere
 function tsWishSettings() {
   const t = settings.trainsoft || {}; const W = t.wishes || []; const DL = ['M', 'T', 'O', 'T', 'F', 'L', 'S']; const DV = [1, 2, 3, 4, 5, 6, 0];
-  const cals = settings.calendars.filter((c) => c.url); const sel = new Set(t.calIds && t.calIds.length ? t.calIds : cals.map((c) => c.id));
   const rows = W.map((w, i) => `<div class="tw-row"><div class="tw-days">${DV.map((v, k) => `<button class="tw-d${(w.days || []).includes(v) ? ' on' : ''}" data-act="twDay" data-i="${i}" data-v="${v}" aria-pressed="${(w.days || []).includes(v)}">${DL[k]}</button>`).join('')}</div>
     <input type="time" value="${esc(w.from || '')}" data-tw="${i}" data-k="from" aria-label="Fra"><span>–</span><input type="time" value="${esc(w.to || '')}" data-tw="${i}" data-k="to" aria-label="Til"><button class="tddel" data-act="twDel" data-i="${i}" aria-label="Slet">×</button></div>`).join('');
   return `<section class="card wide"><div class="sechead2"><b>Ønsketider for træning</b><button class="btn line" data-act="twAdd">+ Tidsrum</button></div>
     ${rows || '<div class="small muted">Ingen ønsketider endnu.</div>'}
     ${W.length ? `<div class="tw-opts"><label class="f">Giv besked dage før<input type="number" min="0" max="30" data-tsset="lead" value="${esc(t.lead ?? 2)}"></label>
-      <button class="svc2-r${t.calCheck ? ' on' : ''}" data-act="twCal" role="switch" aria-checked="${!!t.calCheck}" style="--tc:#EF4444"><i class="tab-ic">${svg('kalender', 18)}</i><b>Tjek om jeg er ledig i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>
-      ${t.calCheck && cals.length ? `<div class="tw-cals">${cals.map((c) => `<button class="chip${sel.has(c.id) ? ' accent' : ''}" data-act="twCalPick" data-id="${esc(c.id)}" aria-pressed="${sel.has(c.id)}">${sel.has(c.id) ? '✓ ' : ''}${esc(c.name || 'Kalender')}</button>`).join('')}</div>` : ''}</div>` : ''}</section>`;
+      <div class="tw-calw"><small>Tjek om jeg er ledig i</small><div class="tw-cals">${tsWishCalAll().map((c) => { const on = tsWishCals().includes(c.id); return `<button class="chip${on ? ' accent' : ''}" data-act="twCalPick" data-id="${esc(c.id)}" aria-pressed="${on}">${on ? '✓ ' : ''}${esc(c.name)}</button>`; }).join('') || '<span class="small muted">Ingen kalendere</span>'}</div></div></div>` : ''}</section>`;
 }
 
 /* ---------- Holdsport ---------- */
@@ -4696,7 +4698,7 @@ const act = {
   twDel: (b) => { const t = settings.trainsoft || {}; t.wishes = (t.wishes || []).filter((_, i) => i !== +b.dataset.i); save(); bellRefresh(); renderMain(false); },
   twDay: (b) => { const w = ((settings.trainsoft || {}).wishes || [])[+b.dataset.i]; if (!w) return; const v = +b.dataset.v; const set = new Set(w.days || []); if (set.has(v)) set.delete(v); else set.add(v); w.days = [...set]; save(); bellRefresh(); renderMain(false); },
   twCal: () => { const t = settings.trainsoft = settings.trainsoft || {}; t.calCheck = !t.calCheck; save(); bellRefresh(); renderMain(false); },
-  twCalPick: (b) => { const t = settings.trainsoft; const all = settings.calendars.filter((c) => c.url).map((c) => c.id); const set = new Set(t.calIds && t.calIds.length ? t.calIds : all); if (set.has(b.dataset.id)) set.delete(b.dataset.id); else set.add(b.dataset.id); t.calIds = [...set]; save(); bellRefresh(); renderMain(false); },
+  twCalPick: (b) => { const t = settings.trainsoft = settings.trainsoft || {}; const set = new Set(tsWishCals()); if (set.has(b.dataset.id)) set.delete(b.dataset.id); else set.add(b.dataset.id); t.calIds = [...set]; delete t.calCheck; save(); bellRefresh(); renderMain(false); },
   tsDate: (b) => { ui.tsDate = b.dataset.v; if (ui.tsType || ui.tsTrainer) ui.tsSpan = 'day'; renderMain(false); },
   tsCenter: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), center: b.dataset.v }; save(); renderMain(false); },
   tsPart: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), part: b.dataset.v }; save(); renderMain(false); },

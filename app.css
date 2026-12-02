@@ -3939,3 +3939,4 @@ nav button.logo .lbl{}
 .tw-row input[type=time]{font:inherit;font-size:15px;padding:7px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
 .tw-opts{display:flex;flex-direction:column;gap:10px;margin-top:12px}.tw-opts .f{max-width:220px}
 .tw-cals{display:flex;flex-wrap:wrap;gap:6px}
+.tw-calw small{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}

@@ -1,5 +1,5 @@
 {
-  "version": "1.172.1",
+  "version": "1.172.2",
   "files": [
     "index.html",
     "app.js",
@@ -39,6 +39,15 @@
     "tesla.js"
   ],
   "notes": [
+    {
+      "version": "1.172.2",
+      "date": "2. december 2026",
+      "title": "Vælg kalendere til træning",
+      "items": [
+        "Under Indstillinger → Claus Sloth → Ønsketider vælger du nu direkte, hvilke kalendere der tjekkes for ledig tid – også Holdsport, KampKlar og Aula",
+        "Vælger du ingen, tjekkes kalenderen ikke"
+      ]
+    },
     {
       "version": "1.172.1",
       "date": "2. december 2026",
