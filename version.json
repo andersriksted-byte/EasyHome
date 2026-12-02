@@ -1,5 +1,5 @@
 {
-  "version": "1.177.0",
+  "version": "1.177.1",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,14 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.177.1",
+      "date": "3. december 2026",
+      "title": "Vand: login virker",
+      "items": [
+        "Rettet: brugernavn og adgangskode til vandværket blev tømt, før de blev sendt"
+      ]
+    },
     {
       "version": "1.177.0",
       "date": "2. december 2026",

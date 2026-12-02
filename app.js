@@ -4796,8 +4796,10 @@ const act = {
   bell: () => { ui.bellOpen = !ui.bellOpen; renderBell(); },
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },
   vaOpen: () => { ui.elPage = 'vand'; act.nav({ dataset: { page: 'stroem' } }); },
-  vaConnect: async () => { const g = (id) => ($('#' + id) || {}).value || ''; ui.vaMsg = { text: 'Forbinder …' }; renderMain(false);
-    try { await VA.connect(g('vaUser').trim(), g('vaPass')); ui.vaMsg = null; toast('Vandmåleren er forbundet ✓'); } catch (e) { ui.vaMsg = { err: true, text: e.message }; } renderMain(false); },
+  vaConnect: async () => { const g = (id) => ($('#' + id) || {}).value || ''; const user = g('vaUser').trim(); const pass = g('vaPass'); // læs felterne, før siden tegnes igen
+    if (!user || !pass) { ui.vaMsg = { err: true, text: 'Skriv brugernavn og adgangskode' }; renderMain(false); return; }
+    ui.vaMsg = { text: 'Forbinder …' }; renderMain(false);
+    try { await VA.connect(user, pass); ui.vaMsg = null; toast('Vandmåleren er forbundet ✓'); } catch (e) { ui.vaMsg = { err: true, text: e.message }; } renderMain(false); },
   vaRefresh: () => { VA.state.at = 0; VA.load(true).then(() => renderMain(false)); toast('Henter vandforbruget …'); },
   vaDisconnect: async () => { await VA.disconnect(); renderMain(false); },
   twOpen: (b) => { ui.twOpen = ui.twOpen === b.dataset.v ? '' : b.dataset.v; renderMain(false); },
