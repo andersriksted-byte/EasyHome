@@ -2502,35 +2502,6 @@ function tsTrends(days = 91) {
 }
 const tsWeekKey = (d) => { const t = startOfDay(d); const k = (t.getDay() + 6) % 7; return isoDay(addDays(t, -k)); };
 // Påmindelser: faste træningsdage uden booking (i de næste 14 dage og på dage, der lige er åbnet for booking)
-function tsReminders() {
-  const T = tsTrends(); const set = settings.trainsoft || {};
-  if (!T || !T.habits.length || set.remind === false || !TS.state.mine) return [];
-  const today = startOfDay(new Date()); const days = +set.days || 30; const target = Math.max(1, Math.round(T.perWeek));
-  const mine = (TS.state.mine || []).filter((x) => x.start && (x.booked || x.onWait));
-  const bookedDays = new Set(mine.map((x) => isoDay(x.start)));
-  const perWeek = new Map(); mine.forEach((x) => { const k = tsWeekKey(x.start); perWeek.set(k, (perWeek.get(k) || 0) + 1); });
-  const out = [];
-  for (let i = 0; i <= days; i++) {
-    const d = addDays(today, i); const h = T.habits.find((y) => y.wd === d.getDay()); if (!h) continue;
-    const at = new Date(d); at.setHours(h.hour, 0, 0, 0); if (at < new Date()) continue;
-    const k = isoDay(d); if (bookedDays.has(k)) continue;
-    if ((perWeek.get(tsWeekKey(d)) || 0) >= target) continue; // ugens sædvanlige antal er allerede booket
-    const fresh = i >= days - 2; if (i > 14 && !fresh) continue;
-    out.push({ date: k, d, hour: h.hour, fresh });
-  }
-  // Ledige pladser omkring det sædvanlige tidspunkt (hentes for de første 6 dage)
-  const center = set.center || '';
-  out.slice(0, 6).forEach((r) => {
-    TS.loadDay(r.date, { center }).then((ch) => { if (ch && ['forside', 'traening'].includes(ui.page)) softRender(); });
-    const D = TS.state.days[TS.dayKey(r.date, { center })]; if (!D) return;
-    const cand = D.events.filter((x) => x.start && Math.abs(x.start.getHours() - r.hour) <= 1);
-    r.classes = cand.length; const free = cand.map((x) => (x.max ? x.max - x.count : 0));
-    r.free = free.length ? Math.max(...free) : 0;
-    const best = cand.filter((x) => x.max && x.count < x.max).sort((a, b) => Math.abs(a.start.getHours() - r.hour) - Math.abs(b.start.getHours() - r.hour) || (b.max - b.count) - (a.max - a.count))[0];
-    if (best) r.best = best;
-  });
-  return out;
-}
 // Ønsketider (Indstillinger → Træning): find konkrete hold hos TrainSoft, der ligger inden for et ønsket tidsrum,
 // når der er det valgte antal dage (eller færre) til holdet – og tjek evt. udvalgte kalendere for, om tiden er ledig.
 // Ingen hold = ingen besked.
@@ -2671,7 +2642,7 @@ function svcProblems() {
 }
 function allMessages() {
   const out = []; const hid = settings.msgHidden || {};
-  // Træning: book dine faste hold
+  // Træning: hold inden for dine ønsketider (erstatter de gamle påmindelser om faste dage)
   if (svcUsed('traening') && hasProxy() && TS.state.connected !== false) {
     if (!TS.state.mine) loadTS();
     if (!TS.state.history) TS.loadHistory().then((ch) => { if (ch && ui.page === 'forside') softRender(); });
@@ -2681,11 +2652,6 @@ function allMessages() {
       out.push({ key: 'tsw:' + x.id, app: 'traening', color: '#EF4444', icon: 'traening', title: `Hold der passer: ${tsShort(x.title)} ${day.toLowerCase().startsWith('i ') ? day.toLowerCase() : day} kl. ${hhmm(x.start)}`,
         text: [m.free > 0 ? `${m.free} ledige pladser` : 'Venteliste', m.cal ? (m.cal.ok ? '✓ Passer i kalenderen' : `✗ Kolliderer med ${m.cal.what}`) : ''].filter(Boolean).join(' · '),
         at: x.start, urgent: !!(m.cal && m.cal.ok && m.free > 0 && m.free <= 2), act: `data-act="msgTs" data-v="${m.date}" data-h="${x.start.getHours()}"` }); });
-    if (!((settings.trainsoft || {}).wishes || []).length) tsReminders().filter((r) => r.classes !== 0).forEach((r) => {
-      const day = tsDayLbl(r.d); const urgent = r.classes !== undefined && (r.free <= 0 || (r.best && r.best.max - r.best.count <= 2));
-      const sub = r.classes === undefined ? 'Henter ledige pladser …' : !r.classes ? 'Ingen hold på det tidspunkt' : r.free <= 0 ? 'Alle hold er fyldt – venteliste' : r.best ? `${tsShort(r.best.title)} kl. ${hhmm(r.best.start)} · ${r.best.max - r.best.count} ${r.best.max - r.best.count === 1 ? 'plads' : 'pladser'} tilbage` : '';
-      out.push({ key: 'ts:' + r.date, app: 'traening', color: '#EF4444', icon: 'traening', title: r.fresh ? `Nu kan du booke ${day.toLowerCase().startsWith('i ') ? day.toLowerCase() : day} kl. ${r.hour}` : `Book ${day.toLowerCase().startsWith('i ') ? day.toLowerCase() : day} kl. ${r.hour}`, text: sub, at: r.d, urgent: urgent || r.fresh, act: `data-act="msgTs" data-v="${r.date}" data-h="${r.hour}"` });
-    });
   }
   // Holdsport: nye beskeder og aktiviteter, der mangler svar
   if (svcUsed('holdsport') && hasProxy() && HS.state.connected !== false) {
@@ -2920,7 +2886,6 @@ function trainsoftPrefs() {
     <label class="f">Kan booke dage frem<input type="number" min="1" max="90" data-tsset="days" value="${esc(t.days || 30)}"></label>
     ${centers.length ? `<label class="f">Foretrukket center<select data-tsset="center"><option value="">Alle centre</option>${centers.map((x) => `<option value="${x.value}"${String(t.center) === String(x.value) ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}</div>
     <button class="svc2-r${t.inCal !== false ? ' on' : ''}" data-act="tsInCal" role="switch" aria-checked="${t.inCal !== false}" style="--tc:#EF4444"><i class="tab-ic">${svg('kalender', 18)}</i><b>Vis mine hold i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>
-    <button class="svc2-r${t.remind !== false ? ' on' : ''}" data-act="tsRemind" role="switch" aria-checked="${t.remind !== false}" style="--tc:#EF4444"><i class="tab-ic">${svg('traening', 18)}</i><b>Påmind mig om at booke mine faste dage</b><span class="tgl" aria-hidden="true"><i></i></span></button>
     </section>${tsWishSettings()}`;
 }
 // Ønsketider: dage + tidsrum (flere rækker), hvor mange dage før man vil have besked, og evt. tjek af udvalgte kalendere
@@ -4354,7 +4319,8 @@ function loadEl(force = false) {
   EL.loadPrices(force).then(show).catch((e) => { EL.state.error = e.message; show(); clearTimeout(loadEl.retry); loadEl.retry = setTimeout(() => loadEl(), 75000); });
   EL.loadEloverblik(force).then(() => { show(); if (ui.page === 'stroem') return EL.loadHistory(force).then(show); });
 }
-function loadAll() { loadTesla(); loadTS(); loadHS(); loadAula(); loadDbu(); loadEl(); loadFootball(); loadWeather(); loadNews(); loadCal(); loadSonos(true); if (svcUsed('madro')) MD.start(); if (svcUsed('somfy')) SF.refresh(); }
+function loadAll() {
+  if (settings.trainsoft && 'remind' in settings.trainsoft) { delete settings.trainsoft.remind; save(); } // den gamle indstilling findes ikke længere loadTesla(); loadTS(); loadHS(); loadAula(); loadDbu(); loadEl(); loadFootball(); loadWeather(); loadNews(); loadCal(); loadSonos(true); if (svcUsed('madro')) MD.start(); if (svcUsed('somfy')) SF.refresh(); }
 
 /* ---------- Handlinger ---------- */
 const act = {
@@ -4611,7 +4577,6 @@ const act = {
   msgTs: (b) => { const hr = +b.dataset.h; ui.tsView = ''; ui.tsDate = b.dataset.v; ui.tsSpan = 'day'; ui.tsType = ''; ui.tsTrainer = ''; settings.trainsoft = { ...(settings.trainsoft || {}), part: (TS_PARTS.find(([, a, z]) => hr >= a && hr < z) || [''])[0].replace(/^./, (c) => c.toUpperCase()) }; save(); if (ui.page === 'traening') renderMain(false); else act.nav({ dataset: { page: 'traening' } }); },
   tsMon: (b) => { const d = +b.dataset.dir; ui.tsMonOff = d === 0 ? 0 : Math.min(0, (ui.tsMonOff || 0) + d); if (d === 0) ui.tsDate = ''; renderMain(false); },
   tsTrend: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), trend: +b.dataset.v }; save(); renderMain(false); },
-  tsRemind: () => { settings.trainsoft = { ...(settings.trainsoft || {}), remind: (settings.trainsoft || {}).remind === false }; save(); renderMain(false); },
   auMBinPut: (b) => { const t = AU.state.threads.find((x) => x.id === +b.dataset.id); if (!t) return; const l = auMBin().filter((x) => x.id !== t.id);
     l.push({ id: t.id, sub: t.sub || t.id, subject: t.subject, from: t.from, at: t.at ? t.at.toISOString() : '' }); auMBinSet(l); if (ui.auThread === t.id) ui.auThread = null; toast('Lagt i skraldespanden'); bellRefresh(); renderMain(false); },
   auMBack: (b) => { auMBinSet(auMBin().filter((x) => x.id !== +b.dataset.id)); toast('Beskeden er gendannet'); bellRefresh(); renderMain(false); },
