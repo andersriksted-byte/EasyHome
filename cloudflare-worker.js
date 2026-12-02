@@ -1677,7 +1677,12 @@ async function foLogin(cred) {
   const c = foClient();
   const r = await c.call('/auth/token', { username: cred.username, password: cred.password });
   const tok = foTokenOf(r.j);
-  if (!r.ok || !tok) throw Object.assign(new Error(r.status === 401 || r.status === 400 || r.ok ? 'Forkert brugernavn eller adgangskode' : 'Forsyning Online svarede ' + r.status), { status: r.status === 401 || r.status === 400 || r.ok ? 401 : 502 });
+  if (!r.ok || !tok) {
+    const said = typeof r.j === 'string' ? r.j.slice(0, 120) : r.j && (r.j.message || r.j.error || r.j.title) || '';
+    const da = /unknown user/i.test(said) ? 'Ukendt brugernavn' : /password|adgangskode/i.test(said) ? 'Forkert adgangskode' : /locked|spærret/i.test(said) ? 'Brugeren er spærret' : '';
+    const bad = r.status === 400 || r.status === 401 || r.status === 403;
+    throw Object.assign(new Error(`${da || (bad ? 'Login afvist' : 'Forsyning Online svarede ' + r.status)}${said && !da ? ` (${said})` : ''}${r.ok && !tok ? ' – intet login i svaret' : ''}`), { status: bad ? 401 : 502 });
+  }
   c.setTok(tok); return c;
 }
 // Gå igennem JSON og find sider (pageId + titel) – menuen
