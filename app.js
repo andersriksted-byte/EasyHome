@@ -2707,8 +2707,8 @@ function allMessages() {
     const forMe = (w) => { const l = TD.whoList(w); return me ? l.includes(me) : l.length > 0; };
     const names = (w) => TD.whoList(w).map((id) => (memberOf(id) || {}).name).filter(Boolean).join(' og ');
     TD.openItems().filter((i) => forMe(i.who) && (!i.due || TD.fromIso(i.due) <= lim)).forEach((i) => { const d = i.due ? TD.fromIso(i.due) : null; const late = TD.overdue(i);
-      out.push({ key: 'td:' + i.id + ':' + (i.due || ''), app: 'todo', color: TDC, icon: 'todo', title: i.title, text: [me ? '' : names(i.who), d ? (late ? 'Over tid · ' : 'Senest ') + tdDate(d) : 'Gøremål'].filter(Boolean).join(' · '), at: d || new Date(i.created || Date.now()), urgent: late, act: 'data-act="nav" data-page="todo"' }); });
-    HS2.current().filter((x) => forMe(x.t.who)).forEach((x) => out.push({ key: 'th:' + x.t.id + ':' + TD.iso(x.s.due), app: 'todo', color: TDC, icon: 'todo', title: HS2.nameOf(x.t), text: [me ? '' : names(x.t.who), hsWhen(x)].filter(Boolean).join(' · '), at: x.s.end, urgent: x.s.late, act: 'data-act="nav" data-page="todo"' }));
+      out.push({ key: 'td:' + i.id + ':' + (i.due || ''), app: 'todo', color: TDC, icon: 'todo', title: i.title, text: [me ? '' : names(i.who), d ? (late ? 'Over tid · ' : 'Senest ') + tdDate(d) : 'Gøremål'].filter(Boolean).join(' · '), at: d || new Date(i.created || Date.now()), got: i.created ? new Date(i.created) : null, urgent: late, act: 'data-act="nav" data-page="todo"' }); });
+    HS2.current().filter((x) => forMe(x.t.who)).forEach((x) => out.push({ key: 'th:' + x.t.id + ':' + TD.iso(x.s.due), app: 'todo', color: TDC, icon: 'todo', title: HS2.nameOf(x.t), text: [me ? '' : names(x.t.who), hsWhen(x)].filter(Boolean).join(' · '), at: x.s.end, got: x.t.every && x.t.every[0] === 'w' ? x.s.due : new Date(x.s.due.getFullYear(), x.s.due.getMonth(), 1), urgent: x.s.late, act: 'data-act="nav" data-page="todo"' }));
   }
   // Aula: ulæste beskeder, nye opslag og begivenheder, der venter på svar – kun for de voksne (et barns skærm får ingen Aula-beskeder)
   if (svcUsed('aula') && hasProxy() && AU.state.connected && !aulaMeKid()) {
@@ -2723,7 +2723,7 @@ function allMessages() {
   // Hvornår kom beskeden? Beskeder og opslag har selv et tidspunkt – ellers det øjeblik, skærmen første gang så den
   const ARRIVE = /^(hm|dm|at|ap|sv):/;
   const res = out.filter((m) => !hid[m.key] && svcAllowed(m.app === 'stroem' ? 'el' : m.app));
-  res.forEach((m) => { if (ARRIVE.test(m.key)) { m.got = m.at; m.about = null; } else { m.got = msgGot(m.key); m.about = m.at; } });
+  res.forEach((m) => { if (ARRIVE.test(m.key)) { m.got = m.at; m.about = null; } else { const g = m.got && !isNaN(m.got) && m.got <= new Date() ? m.got : null; m.got = g || msgGot(m.key); m.about = m.at; } });
   msgGotPrune(res);
   return res.sort((a, b) => (b.urgent - a.urgent) || (a.at - b.at));
 }

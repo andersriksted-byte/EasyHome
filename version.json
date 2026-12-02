@@ -1,5 +1,5 @@
 {
-  "version": "1.181.2",
+  "version": "1.181.3",
   "files": [
     "index.html",
     "app.js",
@@ -40,6 +40,15 @@
     "vand.js"
   ],
   "notes": [
+    {
+      "version": "1.181.3",
+      "date": "3. december 2026",
+      "title": "Beskeder: rigtige tidspunkter",
+      "items": [
+        "Gøremål og husets opgaver står nu efter, hvornår de blev oprettet eller startede – ikke alle sammen øverst",
+        "Beskeder fra Aula og Holdsport står derfor de rigtige steder i listen"
+      ]
+    },
     {
       "version": "1.181.2",
       "date": "3. december 2026",
