@@ -204,6 +204,17 @@ export const PZ = [
 ];
 // Viden, spørgsmål og quiz/gåder på skift
 export const ALL = (() => { const out = []; const n = Math.max(LIST.length, QS.length, PZ.length); for (let i = 0; i < n; i++) { if (LIST[i]) out.push(LIST[i]); if (QS[i]) out.push({ ...QS[i], ask: true }); if (PZ[i]) out.push({ ...PZ[i], ask: true }); } return out; })();
+// Nye bidder hver 14. dag (skrives af en planlagt opgave): de vises først – én om dagen fra "from" – og flyttes
+// derefter ind i de faste lister ovenfor, når næste hold kommer. Samme form som ovenfor; spørgsmål/quiz/gåder har ask: true.
+export const NEW = { from: '', items: [] };
+const dayNo = (d) => Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(2026, 0, 1)) / 86400000);
+// Kortets indhold: dagens bid (nyt hold først, ellers rotation) og "off" skridt frem/tilbage med pilene
+export function pick(off = 0, d = new Date()) {
+  let seq = ALL; let start = todayIndex(d);
+  if (NEW.from && NEW.items.length) { const [y, m, dd] = NEW.from.split('-').map(Number); const k = dayNo(d) - dayNo(new Date(y, m - 1, dd));
+    if (k >= 0 && k < NEW.items.length) { seq = [...NEW.items.slice(k), ...ALL]; start = 0; } }
+  const n = seq.length; const i = (((start + off) % n) + n) % n; return { item: seq[i], key: (seq === ALL ? 'a' : 'n') + i + ':' + dayNo(d) };
+}
 // Dagens nummer: samme på alle skærme, skifter ved midnat
 export function todayIndex(d = new Date()) {
   const start = new Date(2026, 0, 1); const days = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - start) / 86400000);

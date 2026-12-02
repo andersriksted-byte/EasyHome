@@ -1,5 +1,5 @@
 {
-  "version": "1.185.0",
+  "version": "1.185.1",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,14 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.185.1",
+      "date": "3. december 2026",
+      "title": "Dagens viden: nyt hver 14. dag",
+      "items": [
+        "Hver 14. dag kommer der et nyt hold viden, spørgsmål, quiz og gåder – de nye vises først, én om dagen"
+      ]
+    },
     {
       "version": "1.185.0",
       "date": "3. december 2026",

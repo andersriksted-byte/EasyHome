@@ -3741,12 +3741,12 @@ function mergeHS() {
 /* ---------- Dagens viden: en lille bid viden eller et godt spørgsmål at snakke om – én om dagen (swipe for flere) ---------- */
 function wViden(size, h = 1, wd = 1) {
   if (ui.vidOff && Date.now() - (ui.vidAt || 0) > 10 * 60000) ui.vidOff = 0; // tilbage til dagens efter 10 min
-  const n = VD.ALL.length; const i = (((VD.todayIndex() + (ui.vidOff || 0)) % n) + n) % n; const v = VD.ALL[i]; const C = VD.CATS[v.c] || ['💡', 'Viden', '#6366F1'];
+  const P = VD.pick(ui.vidOff || 0); const v = P.item; const i = P.key; const C = VD.CATS[v.c] || ['💡', 'Viden', '#6366F1'];
   const kind = shapeKind(wd, h);
   const nav = `<span class="vd-nav"><button data-act="wStep" data-scope="vid" data-dir="-1" aria-label="Forrige">‹</button><button data-act="wStep" data-scope="vid" data-dir="1" aria-label="Næste">›</button></span>`;
   const head = cardHead(ui.vidOff ? 'Viden' : 'Dagens viden', nav);
   if (v.ask) { const open = v.a && ui.vidAns === i;
-    return head + `<div class="vd ask k-${kind}" style="--vc:${C[2]}"><span class="vd-cat">${C[0]} ${esc(C[1])}</span><b class="vd-ask">${esc(v.t)}</b>${v.a ? `<button class="vd-a${open ? ' open' : ''}" data-act="vidAns" data-i="${i}">${open ? esc(v.a) : 'Vis svar'}</button>` : ''}</div>`; }
+    return head + `<div class="vd ask k-${kind}" style="--vc:${C[2]}"><span class="vd-cat">${C[0]} ${esc(C[1])}</span><b class="vd-ask">${esc(v.t)}</b>${v.a ? `<button class="vd-a${open ? ' open' : ''}" data-act="vidAns" data-i="${esc(i)}">${open ? esc(v.a) : 'Vis svar'}</button>` : ''}</div>`; }
   return head + `<div class="vd k-${kind}" style="--vc:${C[2]}"><span class="vd-cat">${C[0]} ${esc(C[1])}</span><b class="vd-t">${esc(v.t)}</b>${kind === 'tiny' ? '' : `<p class="vd-x">${esc(v.x)}</p>`}</div>`;
 }
 /* ---------- Vand ---------- */
@@ -4849,7 +4849,7 @@ const act = {
   vaOpen: () => { ui.elPage = 'vand'; act.nav({ dataset: { page: 'stroem' } }); },
   msgMore: (b) => { ui.msgMore = { ...(ui.msgMore || {}), [b.dataset.k]: !(ui.msgMore || {})[b.dataset.k] }; if (!ui.bellOpen) softRender(); },
   twNotify: () => { settings.trainsoft = { ...(settings.trainsoft || {}), wishNotify: (settings.trainsoft || {}).wishNotify === false }; save(); bellRefresh(); renderMain(false); },
-  vidAns: (b) => { ui.vidAns = ui.vidAns === +b.dataset.i ? null : +b.dataset.i; ui.vidAt = Date.now(); renderMain(false); },
+  vidAns: (b) => { ui.vidAns = ui.vidAns === b.dataset.i ? null : b.dataset.i; ui.vidAt = Date.now(); renderMain(false); },
   vaConnect: async () => { const g = (id) => ($('#' + id) || {}).value || ''; const user = g('vaUser').trim(); const pass = g('vaPass'); // læs felterne, før siden tegnes igen
     if (!user || !pass) { ui.vaMsg = { err: true, text: 'Skriv brugernavn og adgangskode' }; renderMain(false); return; }
     ui.vaMsg = { text: 'Forbinder …' }; renderMain(false);
