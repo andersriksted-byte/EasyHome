@@ -4016,3 +4016,14 @@ nav button.logo .lbl{}
 .vt-x p{margin:0 0 4px}.vt-x .vt-p{color:var(--vc)}
 .vt .vd-a{flex:none}
 .vt-src{flex:none;align-self:flex-end;font-size:10.5px;color:var(--muted);text-decoration:none}
+
+/* Tekstkort fylder kortet: skriften sættes af fitText (data-fit) – alt i em, ingen afskæring */
+.vd[data-fit],.vt[data-fit]{font-size:16px;overflow:hidden;gap:.4em}
+.vd[data-fit] .vd-cat,.vt[data-fit] .vd-cat{font-size:max(10.5px,.62em)}
+.vd[data-fit] .vd-t{font-size:1.2em;-webkit-line-clamp:unset;display:block;overflow:visible}
+.vd[data-fit] .vd-x{font-size:.95em;flex:none;-webkit-line-clamp:unset;display:block;overflow:visible;min-height:auto}
+.vd[data-fit] .vd-ask{font-size:1.3em;flex:none;-webkit-line-clamp:unset;display:block;overflow:visible}
+.vd[data-fit] .vd-a,.vt[data-fit] .vd-a{font-size:max(12px,.8em)}.vd[data-fit] .vd-a.open{font-size:1em;-webkit-line-clamp:unset;display:block}
+.vt[data-fit] .vt-x{font-size:1.1em;flex:none;overflow:visible}
+.vd[data-fit] .vt-src,.vt[data-fit] .vt-src{font-size:10.5px}
+.vd[data-fit] *,.vt[data-fit] *{overflow-wrap:anywhere}

@@ -3671,8 +3671,16 @@ function fitLogos() {
     g.style.gridTemplateColumns = `repeat(${best.c}, ${Math.floor(best.sz)}px)`; g.style.gap = gap + 'px'; g.style.justifyContent = 'center';
   });
 }
+// Tekstkort (Dagens viden, Dagens vits): find den største skrift, hvor hele teksten kan være i kortet – også i 1×1
+function fitText() {
+  document.querySelectorAll('#grid .w [data-fit]').forEach((box) => {
+    let lo = 9; let hi = 44; const fits = () => box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1;
+    for (let k = 0; k < 9; k++) { const mid = (lo + hi) / 2; box.style.fontSize = mid + 'px'; if (fits()) lo = mid; else hi = mid; }
+    box.style.fontSize = Math.floor(lo * 2) / 2 + 'px';
+  });
+}
 function trimCards() {
-  fitLogos();
+  fitLogos(); fitText();
   document.querySelectorAll('#grid .w [data-trim]').forEach((list) => {
     let guard = 60;
     while (guard-- > 0 && list.children.length > 1 && list.scrollHeight > list.clientHeight + 1) list.lastElementChild.remove();
@@ -3760,7 +3768,7 @@ function wVits(size, h = 1, wd = 1) {
   const chip = `<span class="vd-cat" style="--vc:${C[2]}">${C[0]} ${esc(C[1])}</span>`;
   if (!D) return head + `<div class="vt" style="--vc:${C[2]}">${chip}<div class="empty">${esc((st && st.err) || 'Henter …')}</div></div>`;
   const L = D.lines || []; const hide = L.length >= 2 && ui.vitsShow !== key; const body = hide ? L.slice(0, -1) : L;
-  return head + `<div class="vt k-${shapeKind(wd, h)}" style="--vc:${C[2]}">${chip}<div class="vt-x">${body.map((l, i) => `<p${!hide && i === L.length - 1 && L.length >= 2 ? ' class="vt-p"' : ''}>${esc(l)}</p>`).join('')}</div>
+  return head + `<div class="vt k-${shapeKind(wd, h)}" data-fit style="--vc:${C[2]}">${chip}<div class="vt-x">${body.map((l, i) => `<p${!hide && i === L.length - 1 && L.length >= 2 ? ' class="vt-p"' : ''}>${esc(l)}</p>`).join('')}</div>
     ${hide ? `<button class="vd-a" data-act="vitsShow" data-k="${esc(key)}">Vis pointen</button>` : ''}<a class="vt-src ext" href="${esc(D.link)}" target="_blank" rel="noopener">${esc(D.source || 'vitser-jokes.dk')}</a></div>`;
 }
 function vitsSettings() {
@@ -3778,14 +3786,14 @@ function wViden(size, h = 1, wd = 1) {
   const histDay = dn % 2 === 0 && VIDHIST.data;
   if (histDay && !(ui.vidOff || 0)) { const H = VIDHIST.data; const C = VD.CATS.hist;
     return cardHead('Dagens viden', `<span class="vd-nav"><button data-act="wStep" data-scope="vid" data-dir="-1" aria-label="Forrige">‹</button><button data-act="wStep" data-scope="vid" data-dir="1" aria-label="Næste">›</button></span>`)
-      + `<div class="vd k-${shapeKind(wd, h)}" style="--vc:${C[2]}"><span class="vd-cat">📜 Denne dag i historien</span><b class="vd-t">${esc(`${H.day}. ${H.month} ${H.year}`)}</b><p class="vd-x">${esc(H.text)}</p><a class="vt-src ext" href="${esc(H.link)}" target="_blank" rel="noopener">Wikipedia</a></div>`; }
+      + `<div class="vd k-${shapeKind(wd, h)}" data-fit style="--vc:${C[2]}"><span class="vd-cat">📜 Denne dag i historien</span><b class="vd-t">${esc(`${H.day}. ${H.month} ${H.year}`)}</b><p class="vd-x">${esc(H.text)}</p><a class="vt-src ext" href="${esc(H.link)}" target="_blank" rel="noopener">Wikipedia</a></div>`; }
   const P = VD.pick((ui.vidOff || 0) - (histDay ? 1 : 0)); const v = P.item; const i = P.key; const C = VD.CATS[v.c] || ['💡', 'Viden', '#6366F1'];
   const kind = shapeKind(wd, h);
   const nav = `<span class="vd-nav"><button data-act="wStep" data-scope="vid" data-dir="-1" aria-label="Forrige">‹</button><button data-act="wStep" data-scope="vid" data-dir="1" aria-label="Næste">›</button></span>`;
   const head = cardHead(ui.vidOff ? 'Viden' : 'Dagens viden', nav);
   if (v.ask) { const open = v.a && ui.vidAns === i;
-    return head + `<div class="vd ask k-${kind}" style="--vc:${C[2]}"><span class="vd-cat">${C[0]} ${esc(C[1])}</span><b class="vd-ask">${esc(v.t)}</b>${v.a ? `<button class="vd-a${open ? ' open' : ''}" data-act="vidAns" data-i="${esc(i)}">${open ? esc(v.a) : 'Vis svar'}</button>` : ''}</div>`; }
-  return head + `<div class="vd k-${kind}" style="--vc:${C[2]}"><span class="vd-cat">${C[0]} ${esc(C[1])}</span><b class="vd-t">${esc(v.t)}</b>${kind === 'tiny' ? '' : `<p class="vd-x">${esc(v.x)}</p>`}</div>`;
+    return head + `<div class="vd ask k-${kind}" data-fit style="--vc:${C[2]}"><span class="vd-cat">${C[0]} ${esc(C[1])}</span><b class="vd-ask">${esc(v.t)}</b>${v.a ? `<button class="vd-a${open ? ' open' : ''}" data-act="vidAns" data-i="${esc(i)}">${open ? esc(v.a) : 'Vis svar'}</button>` : ''}</div>`; }
+  return head + `<div class="vd k-${kind}" data-fit style="--vc:${C[2]}"><span class="vd-cat">${C[0]} ${esc(C[1])}</span><b class="vd-t">${esc(v.t)}</b><p class="vd-x">${esc(v.x)}</p></div>`;
 }
 /* ---------- Vand ---------- */
 const VAC = '#0EA5E9';

@@ -1,5 +1,5 @@
 {
-  "version": "1.187.0",
+  "version": "1.187.1",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,14 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.187.1",
+      "date": "3. december 2026",
+      "title": "Viden og vits fylder kortet",
+      "items": [
+        "Teksten i Dagens viden og Dagens vits tilpasser sig kortets størrelse – hele teksten kan nu læses, også på et lille 1×1-kort"
+      ]
+    },
     {
       "version": "1.187.0",
       "date": "3. december 2026",
