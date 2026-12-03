@@ -1,5 +1,5 @@
 {
-  "version": "1.188.6",
+  "version": "1.188.7",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,15 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.188.7",
+      "date": "3. december 2026",
+      "title": "Lektier ud af To do",
+      "items": [
+        "Lektier fra Aula oprettes ikke længere som gøremål i To do – de gamle er fjernet",
+        "Lektierne ses stadig under Aula → Lektier og på kortet Ugens lektier"
+      ]
+    },
     {
       "version": "1.188.6",
       "date": "3. december 2026",

@@ -2631,21 +2631,11 @@ function wAuLektier(size, h = 1, wd = 1, x = {}) {
 }
 // Lektier → To do: hver lektie/opgave fra Aula bliver et gøremål til barnet med lektiedagen som frist (kan slås fra under Indstillinger → Aula)
 const hwHash = (str) => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+// Lektier oprettes ikke længere som gøremål i To do (de ses under Aula → Lektier). Gamle lektie-gøremål ryddes væk.
 function syncHomeworkTodos() {
-  if (!svcUsed('aula') || !svcUsed('todo') || (settings.aula || {}).hwTodo === false || !AU.state.kids.length) return;
-  const today0 = startOfDay(new Date()); const base = today0.getDay() === 6 ? addDays(today0, 2) : today0.getDay() === 0 ? addDays(today0, 1) : today0;
-  const mon = addDays(base, -((base.getDay() + 6) % 7)); let added = 0;
-  [mon, addDays(mon, 7)].forEach((m) => { const wk = isoWeekKey(m); const H = AU.homework[wk];
-    if (!H || (!H.busy && Date.now() - H.at > 30 * 60000)) { AU.loadHomework(wk).then((ch) => { if (ch) syncHomeworkTodos(); }); return; }
-    if (!H.persons) return;
-    AU.state.kids.forEach((k) => { const mem = aulaMember(k); if (!mem) return;
-      const P = H.persons.find((p) => p.kid === k.id || auFirst({ name: p.name }).toLowerCase() === auFirst(k).toLowerCase()); if (!P) return;
-      [0, 1, 2, 3, 4].forEach((i) => { const d = addDays(m, i); if (d < today0) return; const D = P.days[i]; if (!D) return;
-        D.tasks.filter((t) => t.type === 'task' || t.type === 'assignment').forEach((t) => {
-          const txt = String(t.text || '').replace(/\s+/g, ' ').trim(); if (!txt && !t.subject) return;
-          const key = `au:${k.id}:${TD.iso(d)}:${hwHash((t.subject || '') + '|' + txt)}`;
-          if (TD.addOnce(key, { id: 'au-' + hwHash(key), title: `📚 ${t.subject ? t.subject + ': ' : ''}${txt}`.slice(0, 200), who: mem.id, due: TD.iso(d), src: 'aula' })) added++; }); }); }); });
-  if (added) { bellRefresh(); if (['todo', 'forside'].includes(ui.page)) softRender(); }
+  if (!svcUsed('todo')) return;
+  const old = TD.items().filter((i) => i.src === 'aula'); if (!old.length) return;
+  old.forEach((i) => TD.removeItem(i.id)); bellRefresh(); if (['todo', 'forside'].includes(ui.page)) softRender();
 }
 /* ---------- Beskeder: samler beskeder og påmindelser fra appens tjenester ---------- */
 // Tjenester, der er holdt op med at virke: vises i Beskeder, når problemet har varet i 5 minutter (enkelte fejlede kald giver ingen besked).
@@ -4186,7 +4176,7 @@ function aulaSettings() {
     <div class="au-map">${AU.state.kids.map((k) => { const m = aulaMember(k); return `<label class="f">${esc(k.name)}${k.inst ? `<small class="muted"> · ${esc(k.inst)}</small>` : ''}<select data-aumap="${k.id}"><option value="">Ingen profil</option>${members().map((x) => `<option value="${x.id}"${m && m.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`; }).join('') || '<div class="small muted">Henter …</div>'}</div>
     <button class="svc2-r${a.inCal !== false ? ' on' : ''}" data-act="auToggle" data-k="inCal" role="switch" aria-checked="${a.inCal !== false}" style="--tc:${AULA_C}"><i class="tab-ic">${svg('kalender', 18)}</i><b>Vis i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>
     <button class="svc2-r${a.skema ? ' on' : ''}" data-act="auToggle" data-k="skema" role="switch" aria-checked="${!!a.skema}" style="--tc:${AULA_C}"><i class="tab-ic">${svg('skole', 18)}</i><b>Vis skemaet (timer)</b><span class="tgl" aria-hidden="true"><i></i></span></button>
-    <button class="svc2-r${a.hwTodo !== false ? ' on' : ''}" data-act="auToggle" data-k="hwTodo" role="switch" aria-checked="${a.hwTodo !== false}" style="--tc:${AULA_C}"><i class="tab-ic">${svg('todo', 18)}</i><b>Lektier som gøremål i To do</b><span class="tgl" aria-hidden="true"><i></i></span></button>
+    
     ${AU.state.errors && AU.state.errors.length ? `<div class="small err">${esc(AU.state.errors.join(' · '))}</div>` : ''}
     ${ui.auMsg ? `<div class="small ${ui.auMsg.err ? 'err' : 'muted'}">${esc(ui.auMsg.text)}</div>` : ''}</section>`;
 }
