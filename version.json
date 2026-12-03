@@ -1,5 +1,5 @@
 {
-  "version": "1.186.0",
+  "version": "1.186.1",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,15 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.186.1",
+      "date": "3. december 2026",
+      "title": "Bedre vitser",
+      "items": [
+        "Rettet: mærkelige tegn (fx &#8211;) i vitserne",
+        "Vitserne hentes nu kun fra de bedste samlinger – de platte er sorteret fra"
+      ]
+    },
     {
       "version": "1.186.0",
       "date": "3. december 2026",

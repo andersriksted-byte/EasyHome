@@ -1817,17 +1817,20 @@ function aulaAtts(list) {
 /* ---------- Dagens vits: fra vitser-jokes.dk (WordPress) ----------
    Én vits pr. kategori og dag (samme på alle skærme); "n" = antal skridt frem. Racistiske kategorier springes altid over. */
 const VITS_SITE = 'https://vitser-jokes.dk/wp-json/wp/v2/posts';
-const VITS_CATS = { sjov: [89, 94, 109, 45, 75, 66, 110], sod: [88, 5, 78, 77, 60, 84, 73], far: [46, 18, 38], sort: [43, 12, 9], fraek: [14, 96, 44, 91], klam: [95, 35] };
+// Kun de bedste kategorier ("Verdens bedste", one-liners, voksne m.fl.) – de platte samlinger ("Platte", "Dårlige", "Hvad kalder man") er droppet
+const VITS_CATS = { sjov: [89, 93, 109, 45, 94], sod: [88, 78, 5], far: [46], sort: [43, 12], fraek: [91, 14, 96], klam: [95, 35] };
 const VITS_BAN = [86, 87];
 // Springes altid over: racisme, skældsord, voldtægt – og alt der blander børn og sex. I de grove kategorier: ingen børn overhovedet.
 const VITS_WORDS = /\bneger|\bnigger|\bjøde|\bperker|\bzigøjner|\bmuslim|\bhitler|\bholocaust|\bnazi|\bvoldt|\bspasser|\bmongol|\bretard|\bbøsserøv|\bpædo|\bmindreårig/i;
 const VITS_KID = /\b(barn|børn|baby|babyer|pige|piger|dreng|drenge|teenager|skolepige|skoleelev|\d+\s*-?\s*årig\w*|\d+\s*år\b|alle børnene)/i;
 const VITS_SEX = /\b(sex|luder|ludder|knep\w*|pik\w*|kusse|fisse|porno\w*|patter|bryster|nøgen|bolle\w*|onan\w*|sperm\w*|orgasme|liderlig|kondom|dildo|blowjob|anal)\b/i;
+// HTML → tekst, også talkoder som &#8211; (–) og &#8217; (’)
+const vitsText = (h) => aulaText(h).replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&hellip;/g, '…').replace(/&quot;/g, '"');
 const vitsHash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 async function vits(req, env, ctx) {
   const u = new URL(req.url); const cat = u.searchParams.get('cat') || 'sjov'; const ids = VITS_CATS[cat]; if (!ids) return json(env, { error: 'Ukendt kategori' }, 400);
   const day = (u.searchParams.get('day') || '').replace(/[^0-9-]/g, '') || new Date().toISOString().slice(0, 10); const n = Math.max(0, Math.min(200, +u.searchParams.get('n') || 0));
-  const ck = new Request(`https://cache.local/vits/${cat}/${day}/${n}`); const hit = await caches.default.match(ck); if (hit) return new Response(hit.body, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(env) } });
+  const ck = new Request(`https://cache.local/vits2/${cat}/${day}/${n}`); const hit = await caches.default.match(ck); if (hit) return new Response(hit.body, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(env) } });
   const q = `categories=${ids.join(',')}&categories_exclude=${VITS_BAN.join(',')}&_fields=id,title,content,link,categories`;
   const head = await fetch(`${VITS_SITE}?${q}&per_page=1`, { headers: { 'User-Agent': 'easyHome/1.0 (privat familie-dashboard)' } });
   if (!head.ok) return json(env, { error: 'Vitserne svarede ' + head.status }, 502);
@@ -1836,9 +1839,9 @@ async function vits(req, env, ctx) {
   for (let tries = 0; tries < 10 && !out; tries++, k = (k + 1) % total) {
     const r = await fetch(`${VITS_SITE}?${q}&per_page=1&page=${k + 1}`, { headers: { 'User-Agent': 'easyHome/1.0 (privat familie-dashboard)' } }); if (!r.ok) continue;
     const p = ((await r.json()) || [])[0]; if (!p || (p.categories || []).some((c) => VITS_BAN.includes(c))) continue;
-    const lines = aulaText((p.content && p.content.rendered) || '').split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const lines = vitsText((p.content && p.content.rendered) || '').split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
     const text = lines.join('\n'); if (!text || text.length > 700 || VITS_WORDS.test(text) || (VITS_KID.test(text) && (VITS_SEX.test(text) || ['fraek', 'klam'].includes(cat))) || /<img|\.jpg|\.png/i.test(p.content.rendered)) continue;
-    out = { cat, lines, link: p.link || '', title: aulaText((p.title && p.title.rendered) || '').trim(), source: 'vitser-jokes.dk' };
+    out = { cat, lines: lines.map((l) => l.replace(/^[–—-]\s*/, '')), link: p.link || '', title: vitsText((p.title && p.title.rendered) || '').trim(), source: 'vitser-jokes.dk' };
   }
   if (!out) return json(env, { error: 'Fandt ingen vits i dag' }, 404);
   const body = JSON.stringify(out); ctx.waitUntil(caches.default.put(ck, new Response(body, { headers: { 'Cache-Control': 'max-age=86400' } })));
