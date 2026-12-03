@@ -28,7 +28,6 @@ import * as DB from './dbu.js';
 import * as TE from './tesla.js';
 import * as VA from './vand.js';
 import * as VD from './viden.js';
-import * as LY from './lys.js';
 import * as HS2 from './house.js';
 import * as FA from './fbauth.js';
 import { onAuthLost } from './util.js';
@@ -151,7 +150,7 @@ const SERVICES = [
   { id: 'holdsport', name: 'Holdsport', icon: 'holdsport', desc: 'Træning og kampe fra Holdsport – meld til og fra.', pages: ['holdsport'], widgets: ['holdsport'] },
   { id: 'aula', name: 'Aula', icon: 'aula', desc: 'Skolens kalender, beskeder og opslag.', pages: ['aula'], widgets: ['auskema', 'aulektier'] },
   { id: 'kampklar', name: 'KampKlar (DBU)', icon: 'kampklar', desc: 'Fodbold fra DBU: holdets kampe og træning – tilmeld og frameld.', pages: ['kampklar'], widgets: [] },
-  { id: 'lys', name: 'Lys', icon: 'lys', desc: 'Tænd, sluk og dæmp WiZ-lamperne (via SmartThings).', pages: ['lys'], widgets: ['lys'] },
+  { id: 'lys', name: 'Lys', icon: 'lys', desc: 'Knapper til WiZ-lyset via Genveje på iPad/iPhone.', pages: ['lys'], widgets: ['lys'] },
   { id: 'vand', name: 'Vand', icon: 'vand', desc: 'Husets vandforbrug fra vandværkets portal (Forsyning Online) – som fane under Forbrug.', pages: [], widgets: ['vand'] },
   { id: 'tesla', name: 'Bilen (Tesla)', icon: 'bil', desc: 'Batteri og opladning fra jeres Tesla – start og stop.', pages: ['bilen'], widgets: ['bilen'] },
   { id: 'trafik', name: 'Trafik', icon: 'trafik', desc: 'Uheld, kø og vejarbejde nær jer fra Vejdirektoratet.', pages: ['trafik'], widgets: ['trafik'], tabs: ['trafik'] },
@@ -3865,53 +3864,31 @@ function vandSettings() {
     <div class="form"><label class="f">Brugernavn<input type="text" id="vaUser" autocomplete="username" autocapitalize="off" spellcheck="false"></label><label class="f">Adgangskode<input type="password" id="vaPass" autocomplete="current-password"></label></div>
     <div class="row"><button class="btn primary" data-act="vaConnect">Forbind</button></div>${ui.vaMsg ? `<div class="small ${ui.vaMsg.err ? 'err' : 'muted'}">${esc(ui.vaMsg.text)}</div>` : ''}</section>`;
 }
-/* ---------- Lys (WiZ via SmartThings) ---------- */
-function loadLys(force = false) {
-  if (!svcUsed('lys') || !hasProxy()) return;
-  if (LY.state.status === null) { LY.state.status = false; LY.status().then((st) => { if (st && st.connected) loadLys(true); else if (['lys', 'indstillinger', 'forside'].includes(ui.page)) softRender(); }).catch(() => {}); return; }
-  if (!LY.state.status || !LY.state.status.connected) return;
-  LY.load(force).then((ch) => { if (ch && ['lys', 'forside'].includes(ui.page)) softRender(); });
-}
-const lysIc = (on) => `<i class="ly-ic${on ? ' on' : ''}">${svg('lys', 22)}</i>`;
-function lysGate(title) {
-  const st = LY.state.status; if (!hasProxy()) return cardHead(title) + '<div class="empty">Kræver forbindelsen.</div>';
-  if (!st) { if (st === null) loadLys(); return cardHead(title) + '<div class="empty">Henter …</div>'; }
-  if (!st.connected) return cardHead(title) + '<div class="empty">Forbind under Indstillinger → Forbindelse → Lys.</div>';
-  if (!LY.state.at) { loadLys(); return cardHead(title) + '<div class="empty">Henter lamperne …</div>'; }
-  return '';
-}
-// Kortet: ét felt pr. rum – tryk for at tænde/slukke hele rummet
+/* ---------- Lys: WiZ via Apple Genveje på iPad/iPhone (gratis, ingen ekstra boks) ----------
+   Hver knap kører en genvej (fx "Stue tænd"), som bruger WiZ-appens egne Genveje-handlinger. easyHome åbner Genveje-appen
+   med genvejens navn og kommer tilbage bagefter (x-success). Knapperne sættes op under Indstillinger → Forbindelse → Lys. */
+const lysList = () => ((settings.lys || {}).list || []).filter((x) => x.sc);
+function lysRooms() { const m = new Map(); lysList().forEach((x) => { const r = (x.room || '').trim() || 'Lys'; if (!m.has(r)) m.set(r, []); m.get(r).push(x); }); return [...m.entries()].map(([name, list]) => ({ name, list })); }
+const lysBtn = (x) => `<button class="ly-b" data-act="lysRun" data-id="${esc(x.id)}">${svg('lys', 20)}<b>${esc(x.name || x.sc)}</b></button>`;
 function wLys(size, h = 1, wd = 1) {
-  const g = lysGate('Lys'); if (g) return g;
-  const R = LY.rooms(); const onN = LY.lights().filter((d) => d.on).length;
-  if (!R.length) return cardHead('Lys') + `<div class="empty">${esc(LY.state.err || 'Ingen lamper fundet i SmartThings')}</div>`;
-  return cardHead('Lys', `<small class="muted">${onN ? onN + ' tændt' : 'Alt slukket'}</small>`) + `<div class="ly-w" style="--n:${R.length}">${R.map((r) => { const on = r.list.filter((d) => d.on).length;
-    return `<button class="ly-room${on ? ' on' : ''}" data-act="lysRoom" data-r="${esc(r.name)}" aria-pressed="${!!on}">${lysIc(on)}<b>${esc(r.name)}</b><small>${on ? `${on} af ${r.list.length} tændt` : 'Slukket'}</small></button>`; }).join('')}</div>`;
+  const L = lysList(); if (!L.length) return cardHead('Lys') + '<div class="empty">Opsæt knapperne under Indstillinger → Forbindelse → Lys.</div>';
+  return cardHead('Lys') + `<div class="ly-w">${L.map(lysBtn).join('')}</div>`;
 }
 function pageLys() {
-  const head = (x = '') => `<div class="ptitle"><h1>Lys</h1>${x}</div>`;
-  const g = lysGate(''); if (g) return head() + `<section class="card">${g}</section>`;
-  const R = LY.rooms(); const any = LY.lights().some((d) => d.on);
-  const top = head(`<button class="btn line" data-act="lysAll" data-v="${any ? 'off' : 'on'}">${any ? 'Sluk alt' : 'Tænd alt'}</button>`);
-  if (!R.length) return top + `<section class="card"><div class="empty">${esc(LY.state.err || 'Ingen lamper fundet. Tjek at WiZ er koblet til SmartThings-appen.')}</div></section>`;
-  const lamp = (d) => `<div class="ly-l${d.on ? ' on' : ''}${d.online ? '' : ' off'}"><button class="ly-tg" data-act="lysOne" data-id="${esc(d.id)}" aria-pressed="${d.on}" aria-label="${esc(d.name)}">${lysIc(d.on)}</button>
-    <div class="ly-lb"><b>${esc(d.name)}</b>${d.online ? (d.dim ? `<input type="range" min="1" max="100" value="${esc(d.level || 100)}" data-lylevel="${esc(d.id)}" aria-label="Lysstyrke ${esc(d.name)}">` : `<small>${d.on ? 'Tændt' : 'Slukket'}</small>`) : '<small>Offline</small>'}</div>
-    ${d.temp && d.online ? `<div class="ly-ct">${[[2700, 'Varm'], [4000, 'Neutral'], [6000, 'Kold']].map(([k, l]) => `<button data-act="lysTemp" data-id="${esc(d.id)}" data-v="${k}" aria-pressed="${Math.abs((d.ct || 0) - k) < 600}">${l}</button>`).join('')}</div>` : ''}</div>`;
-  return top + (LY.state.err ? `<div class="small err">${esc(LY.state.err)}</div>` : '') + `<div class="ly-rooms">${R.map((r) => { const on = r.list.some((d) => d.on);
-    return `<section class="card ly-r"><div class="ly-rh"><b>${esc(r.name)}</b><button class="btn line" data-act="lysRoom" data-r="${esc(r.name)}">${on ? 'Sluk' : 'Tænd'} alle</button></div>${r.list.map(lamp).join('')}</section>`; }).join('')}</div>`;
+  const R = lysRooms(); const top = '<div class="ptitle"><h1>Lys</h1></div>';
+  if (!R.length) return top + '<section class="card"><div class="empty">Ingen knapper endnu. Opsæt dem under Indstillinger → Forbindelse → Lys.</div></section>';
+  return top + `<div class="ly-rooms">${R.map((r) => `<section class="card ly-r"><div class="ly-rh"><b>${esc(r.name)}</b></div><div class="ly-bs">${r.list.map(lysBtn).join('')}</div></section>`).join('')}</div>`;
 }
 function lysSettings() {
-  const st = LY.state.status; if (st === null && hasProxy()) loadLys();
-  if (!hasProxy()) return '';
-  if (st && st.connected) return `<section class="card"><div class="sechead2"><b>Lys ✓</b><button class="btn line" data-act="lysLogout">Afbryd</button></div><div class="small muted">${LY.lights().length} lamper fra SmartThings</div></section>`;
-  if (st && st.app) return `<section class="card"><b>Lys (WiZ via SmartThings)</b><div class="row"><button class="btn primary" data-act="lysLogin">Log ind hos SmartThings</button><button class="btn line" data-act="lysReset">Start forfra</button></div></section>`;
-  return `<section class="card"><b>Lys (WiZ via SmartThings)</b>
+  const L = (settings.lys || {}).list || [];
+  return `<section class="card wide"><b>Lys (WiZ via Genveje)</b>
     <details class="fold"><summary>Sådan gør du</summary><ol class="small">
-      <li>Åbn SmartThings-appen → + → Tilføj enhed → Partnerenheder → WiZ, og log ind med din WiZ-konto.</li>
-      <li>Gå til account.smartthings.com/tokens → Generate new token. Sæt flueben ved alt under <b>Apps</b> og <b>Devices</b> og <b>Locations</b>.</li>
-      <li>Kopiér nøglen og sæt den ind herunder. Den bruges kun én gang til at oprette easyHome hos SmartThings og gemmes ikke.</li></ol></details>
-    <div class="form"><label class="f">Nøgle (Personal Access Token)<input type="password" id="lyPat" autocomplete="off" spellcheck="false"></label></div>
-    <div class="row"><button class="btn primary" data-act="lysApp">Opret og log ind</button></div>${ui.lyMsg ? `<div class="small ${ui.lyMsg.err ? 'err' : 'muted'}">${esc(ui.lyMsg.text)}</div>` : ''}</section>`;
+      <li>På iPad'en (og evt. iPhone): installér WiZ-appen og log ind.</li>
+      <li>Åbn appen Genveje → + → Tilføj handling → søg på <b>WiZ</b> → vælg fx "Tænd/sluk" eller "Scene" og det rum eller den lampe, det gælder.</li>
+      <li>Giv genvejen et navn, fx "Stue tænd", og skriv præcis samme navn herunder.</li>
+      <li>Første gang easyHome kører en genvej, spørger iPad'en om lov – tryk "Tillad altid".</li></ol></details>
+    <div class="ly-set">${L.map((x, i) => `<div class="ly-row"><input type="text" data-lyrow="${i}" data-f="room" value="${esc(x.room || '')}" placeholder="Rum" aria-label="Rum"><input type="text" data-lyrow="${i}" data-f="name" value="${esc(x.name || '')}" placeholder="Knap" aria-label="Knappens tekst"><input type="text" data-lyrow="${i}" data-f="sc" value="${esc(x.sc || '')}" placeholder="Genvejens navn" aria-label="Genvejens navn" autocapitalize="off"><button class="btn line" data-act="lysDel" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}</div>
+    <div class="row"><button class="btn line" data-act="lysAdd">+ Tilføj knap</button></div></section>`;
 }
 /* ---------- Bilen (Tesla) ---------- */
 const TEC = '#E11D48';
@@ -4604,7 +4581,7 @@ function loadEl(force = false) {
   EL.loadPrices(force).then(show).catch((e) => { EL.state.error = e.message; show(); clearTimeout(loadEl.retry); loadEl.retry = setTimeout(() => loadEl(), 75000); });
   EL.loadEloverblik(force).then(() => { show(); if (ui.page === 'stroem') return EL.loadHistory(force).then(show); });
 }
-function loadAll() { loadVand(); loadLys();
+function loadAll() { loadVand();
   /* den gamle indstilling findes ikke længere */ if (settings.trainsoft && 'remind' in settings.trainsoft) { delete settings.trainsoft.remind; save(); } loadTesla(); loadTS(); loadHS(); loadAula(); loadDbu(); loadEl(); loadFootball(); loadWeather(); loadNews(); loadCal(); loadSonos(true); if (svcUsed('madro')) MD.start(); if (svcUsed('somfy')) SF.refresh(); }
 
 /* ---------- Handlinger ---------- */
@@ -4956,16 +4933,11 @@ const act = {
     renderMain(false); },
   vitsShow: (b) => { ui.vitsShow = b.dataset.k; ui.vitsAt = Date.now(); renderMain(false); },
   vitsCat: (b) => { const off = new Set((settings.vits || {}).off || []); off.has(b.dataset.k) ? off.delete(b.dataset.k) : off.add(b.dataset.k); settings.vits = { ...(settings.vits || {}), off: [...off] }; save(); renderMain(false); },
-  lysApp: async () => { const pat = (($('#lyPat') || {}).value || '').trim(); if (!pat) { ui.lyMsg = { err: true, text: 'Indsæt nøglen' }; renderMain(false); return; }
-    ui.lyMsg = { text: 'Opretter easyHome hos SmartThings …' }; renderMain(false);
-    try { await LY.saveApp(pat); ui.lyMsg = null; await LY.startLogin(); } catch (e) { ui.lyMsg = { err: true, text: e.message }; renderMain(false); } },
-  lysLogin: async () => { try { await LY.startLogin(); } catch (e) { toast(e.message); } },
-  lysReset: async () => { await LY.logout(true); renderMain(false); },
-  lysLogout: async () => { await LY.logout(false); renderMain(false); },
-  lysOne: (b) => { const d = LY.state.list.find((x) => x.id === b.dataset.id); if (!d) return; LY.cmd(d.id, d.on ? 'off' : 'on'); softRender(); setTimeout(softRender, 1800); },
-  lysRoom: (b) => { const r = LY.rooms().find((x) => x.name === b.dataset.r); if (!r) return; const on = r.list.some((d) => d.on); LY.cmd(r.list.filter((d) => d.online).map((d) => d.id), on ? 'off' : 'on'); softRender(); setTimeout(softRender, 1800); },
-  lysAll: (b) => { LY.cmd(LY.lights().filter((d) => d.online).map((d) => d.id), b.dataset.v); softRender(); setTimeout(softRender, 1800); },
-  lysTemp: (b) => { LY.cmd(b.dataset.id, 'temp', +b.dataset.v); softRender(); },
+  lysRun: (b) => { const x = lysList().find((y) => y.id === b.dataset.id); if (!x) return; toast('Kører “' + x.sc + '” …');
+    const back = location.href.split('#')[0] + '#' + (ui.page || 'forside');
+    location.href = 'shortcuts://x-callback-url/run-shortcut?name=' + encodeURIComponent(x.sc) + '&x-success=' + encodeURIComponent(back) + '&x-error=' + encodeURIComponent(back); },
+  lysAdd: () => { const L = [...((settings.lys || {}).list || [])]; L.push({ id: uid(), room: '', name: '', sc: '' }); settings.lys = { ...(settings.lys || {}), list: L }; save(); renderMain(false); },
+  lysDel: (b) => { const L = [...((settings.lys || {}).list || [])]; L.splice(+b.dataset.i, 1); settings.lys = { ...(settings.lys || {}), list: L }; save(); renderMain(false); },
   vaConnect: async () => { const g = (id) => ($('#' + id) || {}).value || ''; const user = g('vaUser').trim(); const pass = g('vaPass'); // læs felterne, før siden tegnes igen
     if (!user || !pass) { ui.vaMsg = { err: true, text: 'Skriv brugernavn og adgangskode' }; renderMain(false); return; }
     ui.vaMsg = { text: 'Forbinder …' }; renderMain(false);
@@ -5182,7 +5154,7 @@ document.addEventListener('change', (e) => {
       .catch((e) => { ui.bgMsg = { err: true, text: e.message }; renderMain(); });
   }
   else if (t.dataset.tsf !== undefined) { if (t.dataset.tsf === 'type') ui.tsType = t.value; else ui.tsTrainer = t.value; ui.tsSpan = ''; renderMain(false); }
-  else if (t.dataset.lylevel) { LY.cmd(t.dataset.lylevel, 'level', +t.value); }
+  else if (t.dataset.lyrow !== undefined) { const L = [...((settings.lys || {}).list || [])]; const i = +t.dataset.lyrow; if (L[i]) { L[i] = { ...L[i], [t.dataset.f]: t.value.trim() }; settings.lys = { ...(settings.lys || {}), list: L }; save(); } }
   else if (t.dataset.tsset !== undefined) { settings.trainsoft = { ...(settings.trainsoft || {}), [t.dataset.tsset]: t.value }; save(); mergeTS(); renderMain(false); }
   else if (t.dataset.abs !== undefined && ui.abs) { const A = ui.abs; const k = t.dataset.abs;
     if (k === 'pick') { if (t.value) { A.from = t.value; A.to = ''; A.lessons = []; renderMain(false); } }
@@ -5366,8 +5338,6 @@ function boot() {
   if ((settings.layoutRev || 1) < 2) { settings.layout = settings.layout.filter((x) => x.id !== 'steder'); settings.layoutRev = 2; save(); }
   if (!settings.places.length) { const l = settings.location; settings.places = [{ id: 'hjem', label: 'Hjem', name: l.name, lat: l.lat, lon: l.lon }]; save(); }
   const q = new URLSearchParams(location.search);
-  if (q.get('lys') === 'ok') { toast('Lyset er forbundet ✓'); history.replaceState(null, '', location.pathname + '#lys'); ui.page = 'lys'; }
-  if (q.get('lys') === 'fejl') { toast('Login hos SmartThings mislykkedes – prøv igen'); history.replaceState(null, '', location.pathname + '#indstillinger'); ui.page = 'indstillinger'; ui.setTab = 'forbindelse'; }
   if (q.get('tesla') === 'ok') { toast('Tesla er forbundet ✓'); history.replaceState(null, '', location.pathname + '#bilen'); ui.page = 'bilen'; }
   if (q.get('tesla') === 'fejl') { toast('Tesla-login mislykkedes – prøv igen'); history.replaceState(null, '', location.pathname + '#indstillinger'); ui.page = 'indstillinger'; ui.setTab = 'forbindelse'; }
   if (q.get('sonos') === 'ok') { toast('Sonos er forbundet ✓'); history.replaceState(null, '', location.pathname + '#musik'); ui.page = 'musik'; }
@@ -5384,7 +5354,7 @@ function boot() {
   setInterval(() => { if (!document.hidden) { loadHS(); loadTS(); loadAula(); loadDbu(); } }, 3 * 60000);
   // Bookinger lavet andre steder (i TrainSofts egen app/browser, i Holdsport-appen) kommer med: hvert minut, mens siden er åben,
   // og med det samme, når skærmen vækkes eller siden åbnes
-  setInterval(() => { if (document.hidden) return; if (ui.page === 'lys' || curLayout().some((x) => x.id === 'lys')) loadLys(); if (ui.page === 'traening') tsSync(); if (ui.page === 'holdsport') loadHS(true); if (ui.page === 'kampklar') loadDbu(true); if (ui.page === 'bilen' || ui.page === 'trafik' || curLayout().some((x) => x.id === 'bilen')) loadTesla(); if ((ui.page === 'stroem' && ui.elPage === 'vand') || curLayout().some((x) => x.id === 'vand')) loadVand(); }, 60000);
+  setInterval(() => { if (document.hidden) return; if (ui.page === 'traening') tsSync(); if (ui.page === 'holdsport') loadHS(true); if (ui.page === 'kampklar') loadDbu(true); if (ui.page === 'bilen' || ui.page === 'trafik' || curLayout().some((x) => x.id === 'bilen')) loadTesla(); if ((ui.page === 'stroem' && ui.elPage === 'vand') || curLayout().some((x) => x.id === 'vand')) loadVand(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (ui.page === 'traening') tsSync(); else if (ui.page === 'holdsport') loadHS(true); else { loadTS(); loadHS(); } } });
   setInterval(() => { if (!document.hidden && (ui.page === 'trafik' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'trafik')))) softRender(); }, 2 * 60000); // siden/kortet henter selv igen, når data er over 2 min gamle
   // Nyhedskortet: tæl ned og skift til næste medie efter 20 sekunder

@@ -1,5 +1,5 @@
 {
-  "version": "1.189.0",
+  "version": "1.190.0",
   "files": [
     "index.html",
     "app.js",
@@ -38,10 +38,18 @@
     "house.js",
     "tesla.js",
     "vand.js",
-    "viden.js",
-    "lys.js"
+    "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.190.0",
+      "date": "3. december 2026",
+      "title": "Lys med Genveje",
+      "items": [
+        "Lys styres nu gratis via Genveje på iPad'en: lav en genvej med WiZ-appen (fx \"Stue tænd\") og læg den på en knap",
+        "Opsæt knapperne under Indstillinger → Forbindelse → Lys – de vises på siden Lys og på kortet Lys"
+      ]
+    },
     {
       "version": "1.189.0",
       "date": "3. december 2026",

@@ -1878,87 +1878,6 @@ async function vits(req, env, ctx) {
   const body = JSON.stringify(out); ctx.waitUntil(caches.default.put(ck, new Response(body, { headers: { 'Cache-Control': 'max-age=86400' } })));
   return new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(env) } });
 }
-/* ---------- Lys: WiZ (og andet lys) via SmartThings' officielle API ----------
-   WiZ-lamperne kobles til SmartThings i SmartThings-appen. easyHome opretter selv en "OAuth-In"-app hos SmartThings med en
-   personlig nøgle (PAT, gælder kun 24 timer – bruges kun én gang og gemmes ikke), og logger derefter ind med OAuth.
-   KV: st_app { id, secret }, st_tok { access, refresh, exp } – sendes aldrig til skærmene. */
-const ST_API = 'https://api.smartthings.com/v1';
-const ST_SCOPES = 'r:devices:* x:devices:* r:locations:*';
-let ST_MEM = { tok: null, list: null, at: 0, err: '' };
-async function stTokenCall(env, app, params) {
-  const r = await fetch('https://api.smartthings.com/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: 'Basic ' + btoa(app.id + ':' + app.secret) }, body: new URLSearchParams({ client_id: app.id, ...params }) });
-  const j = await r.json().catch(() => ({})); if (!r.ok || !j.access_token) throw new Error('SmartThings-login: ' + (j.error_description || j.error || r.status));
-  const tok = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + ((j.expires_in || 86000) - 300) * 1000 };
-  await env.DASH_KV.put('st_tok', JSON.stringify(tok)); ST_MEM.tok = tok; return tok;
-}
-async function stAccess(env) {
-  let tok = ST_MEM.tok || (await env.DASH_KV.get('st_tok', 'json')); if (!tok) throw Object.assign(new Error('Ikke forbundet'), { status: 409 });
-  if (Date.now() > tok.exp) { const app = await env.DASH_KV.get('st_app', 'json'); tok = await stTokenCall(env, app, { grant_type: 'refresh_token', refresh_token: tok.refresh }); }
-  ST_MEM.tok = tok; return tok.access;
-}
-async function stApi(env, path, opt = {}) {
-  const t = await stAccess(env);
-  const r = await fetch(ST_API + path, { ...opt, headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', Accept: 'application/vnd.smartthings+json;v=1', ...(opt.headers || {}) } });
-  if (r.status === 401) { ST_MEM.tok = null; const tk = await env.DASH_KV.get('st_tok', 'json'); if (tk) { tk.exp = 0; await env.DASH_KV.put('st_tok', JSON.stringify(tk)); } }
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('SmartThings svarede ' + r.status + (j.error && j.error.message ? ': ' + j.error.message : '')); return j;
-}
-const stVal = (st, cap, attr) => { const c = st && st[cap]; return c && c[attr] ? c[attr].value : null; };
-async function stLights(env, force) {
-  if (!force && ST_MEM.list && Date.now() - ST_MEM.at < 20000) return ST_MEM.list;
-  const d = await stApi(env, '/devices?capability=switch&includeStatus=true');
-  const roomNames = {}; const locs = [...new Set((d.items || []).map((x) => x.locationId).filter(Boolean))];
-  for (const l of locs) { try { const rr = await stApi(env, `/locations/${l}/rooms`); (rr.items || []).forEach((r) => { roomNames[r.roomId] = r.name; }); } catch (e) { /* uden rum */ } }
-  const list = (d.items || []).map((x) => { const main = (x.components || []).find((c) => c.id === 'main') || (x.components || [])[0] || {}; const caps = (main.capabilities || []).map((c) => c.id); const st = main.status || {};
-    return { id: x.deviceId, name: x.label || x.name || 'Lys', room: roomNames[x.roomId] || '', brand: (x.manufacturerName || (x.ocf && x.ocf.manufacturerName) || ''), light: caps.includes('switchLevel') || caps.includes('colorTemperature') || caps.includes('colorControl') || /light|lamp|bulb|wiz/i.test((x.deviceTypeName || '') + ' ' + (x.label || '') + ' ' + (x.ocf && x.ocf.manufacturerName || '')),
-      on: stVal(st, 'switch', 'switch') === 'on', level: stVal(st, 'switchLevel', 'level'), ct: stVal(st, 'colorTemperature', 'colorTemperature'), dim: caps.includes('switchLevel'), temp: caps.includes('colorTemperature'), online: x.healthState ? x.healthState.state !== 'OFFLINE' : true }; });
-  ST_MEM.list = list; ST_MEM.at = Date.now(); ST_MEM.err = ''; return list;
-}
-async function lys(req, env, path, ctx) {
-  if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
-  const cb = new URL(req.url).origin + '/lys/callback';
-  if (path === '/lys/callback') {
-    const p = new URL(req.url).searchParams; const saved = await env.DASH_KV.get('st_state_' + (p.get('state') || ''));
-    if (!saved) return new Response('Login udløbet – start forfra fra easyHome.', { status: 400 });
-    await env.DASH_KV.delete('st_state_' + p.get('state')); const back = JSON.parse(saved).returnTo;
-    try { const app = await env.DASH_KV.get('st_app', 'json'); await stTokenCall(env, app, { grant_type: 'authorization_code', code: p.get('code') || '', redirect_uri: cb }); ST_MEM.list = null; return Response.redirect(back + '?lys=ok', 302); }
-    catch (e) { return Response.redirect(back + '?lys=fejl', 302); }
-  }
-  if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401);
-  const app = await env.DASH_KV.get('st_app', 'json');
-  if (path === '/lys/status') { const tok = await env.DASH_KV.get('st_tok'); return json(env, { app: !!app, connected: !!tok, callback: cb }); }
-  // Opret easyHome-appen hos SmartThings med en personlig nøgle (bruges kun her og gemmes ikke)
-  if (path === '/lys/app' && req.method === 'POST') {
-    const b = await req.json().catch(() => ({})); const pat = String(b.pat || '').trim(); if (!pat) return json(env, { error: 'Indsæt nøglen' }, 400);
-    const body = { appName: 'easyhome-' + crypto.randomUUID().slice(0, 8), displayName: 'easyHome', description: 'easyHome familie-dashboard', singleInstance: true, appType: 'API_ONLY', classifications: ['CONNECTED_SERVICE'], apiOnly: { targetUrl: cb }, oauth: { clientName: 'easyHome', scope: ST_SCOPES.split(' '), redirectUris: [cb] } };
-    const r = await fetch(ST_API + '/apps?signatureType=ST_PADLOCK&requireConfirmation=false', { method: 'POST', headers: { Authorization: 'Bearer ' + pat, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.oauthClientId) return json(env, { error: 'SmartThings svarede ' + r.status + (j.error && j.error.message ? ': ' + j.error.message : '') + (r.status === 401 || r.status === 403 ? ' – tjek at nøglen har adgang til Apps (alle felter under Apps)' : '') }, 422);
-    await env.DASH_KV.put('st_app', JSON.stringify({ id: j.oauthClientId, secret: j.oauthClientSecret, appId: j.app && j.app.appId }));
-    return json(env, { ok: true });
-  }
-  if (path === '/lys/login-url' && req.method === 'POST') {
-    if (!app) return json(env, { error: 'Lys er ikke sat op' }, 400);
-    const b = await req.json().catch(() => ({})); let returnTo = String(b.returnTo || env.APP_ORIGIN || ''); if (env.APP_ORIGIN && !returnTo.startsWith(env.APP_ORIGIN)) returnTo = env.APP_ORIGIN; returnTo = returnTo.split('?')[0];
-    const state = crypto.randomUUID(); await env.DASH_KV.put('st_state_' + state, JSON.stringify({ returnTo }), { expirationTtl: 600 });
-    return json(env, { url: 'https://api.smartthings.com/oauth/authorize?' + new URLSearchParams({ client_id: app.id, response_type: 'code', redirect_uri: cb, scope: ST_SCOPES, state }) });
-  }
-  if (path === '/lys/logout' && req.method === 'POST') { ST_MEM = { tok: null, list: null, at: 0, err: '' }; await env.DASH_KV.delete('st_tok'); if (new URL(req.url).searchParams.get('all')) await env.DASH_KV.delete('st_app'); return json(env, { ok: true }); }
-  if (path === '/lys/devices') {
-    try { return json(env, { connected: true, list: await stLights(env, !!new URL(req.url).searchParams.get('force')) }); }
-    catch (e) { return json(env, { connected: e.status !== 409, error: e.message, list: ST_MEM.list || [] }, 200); }
-  }
-  if (path === '/lys/cmd' && req.method === 'POST') {
-    const b = await req.json().catch(() => ({})); const ids = [].concat(b.id || []).filter((x) => /^[0-9a-f-]{20,}$/i.test(x)).slice(0, 40); if (!ids.length) return json(env, { error: 'Ingen lamper' }, 400);
-    let cmds;
-    if (b.cmd === 'on' || b.cmd === 'off') cmds = [{ component: 'main', capability: 'switch', command: b.cmd }];
-    else if (b.cmd === 'level') cmds = [{ component: 'main', capability: 'switchLevel', command: 'setLevel', arguments: [Math.max(1, Math.min(100, Math.round(+b.v || 0)))] }];
-    else if (b.cmd === 'temp') cmds = [{ component: 'main', capability: 'colorTemperature', command: 'setColorTemperature', arguments: [Math.max(2200, Math.min(6500, Math.round(+b.v || 2700)))] }];
-    else return json(env, { error: 'Ukendt kommando' }, 400);
-    try { await Promise.all(ids.map((id) => stApi(env, `/devices/${id}/commands`, { method: 'POST', body: JSON.stringify({ commands: cmds }) }))); ST_MEM.at = 0; return json(env, { ok: true }); }
-    catch (e) { return json(env, { error: e.message }, 502); }
-  }
-  return json(env, { error: 'Ukendt' }, 404);
-}
 async function tesla(req, env, path, ctx) {
   if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
   if (path === '/.well-known/appspecific/com.tesla.3p.public-key.pem') return new Response((await teslaKey(env)).pem, { headers: { 'Content-Type': 'application/x-pem-file', 'Cache-Control': 'max-age=3600' } });
@@ -2035,7 +1954,6 @@ export default {
       // Fejlsøgning uden nøgle: kan workeren nå Forsyning Online? (prøver et login med en bruger, der ikke findes)
       if (path === '/vand/ping') { try { const c = foClient(); const r = await c.call('/auth/token', { username: 'easyhome-test-' + Date.now(), password: 'x' }); return json(env, { status: r.status, svar: typeof r.j === 'string' ? r.j.slice(0, 80) : r.j }); } catch (e) { return json(env, { fejl: e.message }, 502); } }
       if (path.startsWith('/vand/')) { if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401); return await water(req, env, path); }
-      if (path.startsWith('/lys/')) return await lys(req, env, path, ctx);
       if (path.startsWith('/tesla/') || path === '/.well-known/appspecific/com.tesla.3p.public-key.pem') return await tesla(req, env, path, ctx);
       if (path.startsWith('/sonos/')) return await sonos(req, env, path);
       if (path.startsWith('/auth/')) return await auth(req, env, path);
