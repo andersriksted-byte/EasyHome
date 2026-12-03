@@ -1,5 +1,5 @@
 {
-  "version": "1.188.3",
+  "version": "1.188.4",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,14 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.188.4",
+      "date": "3. december 2026",
+      "title": "Hele skoleskemaet",
+      "items": [
+        "Skoleskemaet på de aflange kort viser nu hele dagen – overståede timer er nedtonede, og skriften tilpasses, så alle timer kan være der"
+      ]
+    },
     {
       "version": "1.188.3",
       "date": "3. december 2026",

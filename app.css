@@ -4036,3 +4036,12 @@ nav button.logo .lbl{}
 .auw-col.cmp .auw-l b{font-size:13px}.auw-col.cmp .auw-t{font-size:11.5px}
 .auw-col.cmp .auw-l{grid-template-columns:38px minmax(0,1fr)}.auw-col.cmp .auw-l small{display:none}.auw-col.cmp .auw-l.canc small,.auw-col.cmp .auw-l.sub small{display:block;grid-column:2;font-size:10.5px}
 .auw-ls.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+
+/* Kompakt skema viser hele dagen: skriften skaleres af fitText (data-fit), alt i em */
+.auw-cols[data-fit]{font-size:14px;gap:.5em}
+.auw-cols[data-fit] .auw-col.cmp{flex:none}
+.auw-cols[data-fit] .auw-n{font-size:.85em;margin-bottom:.2em}
+.auw-cols[data-fit] .auw-ls{overflow:visible;flex:none;gap:.15em}
+.auw-cols[data-fit] .auw-l{grid-template-columns:3em minmax(0,1fr);padding:.12em .5em;gap:.4em}
+.auw-cols[data-fit] .auw-l b{font-size:.95em}.auw-cols[data-fit] .auw-t{font-size:.82em}
+.auw-cols[data-fit] .auw-ls.g2{grid-auto-flow:column;grid-template-rows:repeat(var(--rows,4),auto)}
