@@ -1890,7 +1890,9 @@ async function lysIfttt(req, env, path) {
     const k = m ? m[1] : toks.length ? toks[toks.length - 1] : ''; if (!k) return json(env, { error: 'Kunne ikke finde nøglen i det indsatte – kopiér den lange kode efter "Your key is:"' }, 400);
     // Prøv nøglen hos IFTTT med en testhændelse (en forkert nøgle giver 401)
     const r = await fetch(`https://maker.ifttt.com/trigger/easyhome_test/with/key/${k}`, { method: 'POST' });
-    if (r.status === 401 || r.status === 403) return json(env, { error: 'IFTTT kender ikke nøglen – tjek at Webhooks er forbundet, og kopiér nøglen igen' }, 422);
+    if (!r.ok) { let said = ''; try { const t = await r.text(); try { const j = JSON.parse(t); said = (j.errors || []).map((e) => e.message).join(' ') || t; } catch (e) { said = t; } } catch (e) { /* */ }
+      said = said.replace(k, '…').replace(/\s+/g, ' ').trim().slice(0, 160);
+      return json(env, { error: `IFTTT svarede ${r.status}${said ? ': ' + said : ''} (nøglen var ${k.length} tegn)` }, 422); }
     await env.DASH_KV.put('ifttt_key', k); return json(env, { connected: true });
   }
   if (path === '/lys/logout' && req.method === 'POST') { await env.DASH_KV.delete('ifttt_key'); return json(env, { connected: false }); }
