@@ -1,5 +1,5 @@
 {
-  "version": "1.190.4",
+  "version": "1.190.5",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,14 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.190.5",
+      "date": "3. december 2026",
+      "title": "Lys: virker med alle IFTTT-applets",
+      "items": [
+        "Knapperne virker nu også med IFTTT-applets, der er lavet via IFTTT's chat"
+      ]
+    },
     {
       "version": "1.190.4",
       "date": "3. december 2026",

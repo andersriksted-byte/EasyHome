@@ -1899,8 +1899,10 @@ async function lysIfttt(req, env, path) {
   if (path === '/lys/fire' && req.method === 'POST') {
     const key = await env.DASH_KV.get('ifttt_key'); if (!key) return json(env, { error: 'IFTTT er ikke forbundet' }, 409);
     const b = await req.json().catch(() => ({})); const ev = String(b.event || '').trim(); if (!/^[A-Za-z0-9_-]{1,60}$/.test(ev)) return json(env, { error: 'Ugyldigt navn på hændelsen' }, 400);
-    const r = await fetch(`https://maker.ifttt.com/trigger/${ev}/with/key/${key}`, { method: 'POST' }); const t = await r.text();
-    return r.ok ? json(env, { ok: true }) : json(env, { error: 'IFTTT svarede ' + r.status + (r.status === 401 ? ' – tjek nøglen' : '') + (t ? ': ' + t.slice(0, 120) : '') }, 502);
+    // IFTTT har to slags "web request"-udløsere (almindelig og med JSON) – send til begge, så det virker uanset hvilken applet'en bruger
+    const [r, r2] = await Promise.all([fetch(`https://maker.ifttt.com/trigger/${ev}/with/key/${key}`, { method: 'POST' }), fetch(`https://maker.ifttt.com/trigger/${ev}/json/with/key/${key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ from: 'easyHome' }) })]);
+    const t = await r.text();
+    return r.ok || r2.ok ? json(env, { ok: true }) : json(env, { error: 'IFTTT svarede ' + r.status + (r.status === 401 ? ' – tjek nøglen' : '') + (t ? ': ' + t.replace(key, '…').slice(0, 120) : '') }, 502);
   }
   return json(env, { error: 'Ukendt' }, 404);
 }
