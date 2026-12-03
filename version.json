@@ -1,5 +1,5 @@
 {
-  "version": "1.191.1",
+  "version": "1.191.2",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.191.2",
+      "date": "3. december 2026",
+      "title": "Ikoner rettet",
+      "items": [
+        "Strøm har fået sit stikkontakt-ikon tilbage i Tjenester og Indstillinger."
+      ]
+    },
     {
       "version": "1.191.1",
       "date": "3. december 2026",
