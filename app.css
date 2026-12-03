@@ -4045,3 +4045,13 @@ nav button.logo .lbl{}
 .auw-cols[data-fit] .auw-l{grid-template-columns:3em minmax(0,1fr);padding:.12em .5em;gap:.4em}
 .auw-cols[data-fit] .auw-l b{font-size:.95em}.auw-cols[data-fit] .auw-t{font-size:.82em}
 .auw-cols[data-fit] .auw-ls.g2{grid-auto-flow:column;grid-template-rows:repeat(var(--rows,4),auto)}
+
+/* Skoleskema-kortet: samme tidslinje som Aula-siden, i em så fitText kan skalere hele dagen ind */
+.auw-tl{flex:1;min-height:0;overflow:hidden;font-size:14px;display:flex;flex-direction:column;gap:.6em}
+.auw-tl.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;column-gap:1em}
+.auw-tl .ao-tln{font-size:.82em;margin-bottom:.25em}
+.auw-tl .ao-l{grid-template-columns:2.9em .85em minmax(0,1fr);gap:.4em;min-height:0}
+.auw-tl .ao-t{font-size:.85em;padding-top:.15em}
+.auw-tl .ao-bar::after{top:.35em;width:.7em;height:.7em}
+.auw-tl .ao-l>div{padding-bottom:.45em}
+.auw-tl .ao-l b{font-size:1em}.auw-tl .ao-l small{font-size:.78em}

@@ -1,5 +1,5 @@
 {
-  "version": "1.188.4",
+  "version": "1.188.5",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,15 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.188.5",
+      "date": "3. december 2026",
+      "title": "Skoleskema som på Aula-siden",
+      "items": [
+        "Skoleskema-kortet viser nu hele dagen som tidslinje – præcis som på Aula-siden, med lokale, lærer og vikar",
+        "Skriften tilpasses kortets størrelse, så alle timer kan ses"
+      ]
+    },
     {
       "version": "1.188.4",
       "date": "3. december 2026",
