@@ -4066,3 +4066,4 @@ nav button.logo .lbl{}
 .ly-rh{margin-bottom:8px}.ly-rh b{font-size:17px}
 .ly-bs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .ly-set{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ly-row{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:6px}
+.ly-b.busy{opacity:.55}

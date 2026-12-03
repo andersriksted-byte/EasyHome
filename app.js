@@ -150,7 +150,7 @@ const SERVICES = [
   { id: 'holdsport', name: 'Holdsport', icon: 'holdsport', desc: 'Træning og kampe fra Holdsport – meld til og fra.', pages: ['holdsport'], widgets: ['holdsport'] },
   { id: 'aula', name: 'Aula', icon: 'aula', desc: 'Skolens kalender, beskeder og opslag.', pages: ['aula'], widgets: ['auskema', 'aulektier'] },
   { id: 'kampklar', name: 'KampKlar (DBU)', icon: 'kampklar', desc: 'Fodbold fra DBU: holdets kampe og træning – tilmeld og frameld.', pages: ['kampklar'], widgets: [] },
-  { id: 'lys', name: 'Lys', icon: 'lys', desc: 'Knapper til WiZ-lyset via Genveje på iPad/iPhone.', pages: ['lys'], widgets: ['lys'] },
+  { id: 'lys', name: 'Lys', icon: 'lys', desc: 'Knapper til WiZ-lyset (via IFTTT).', pages: ['lys'], widgets: ['lys'] },
   { id: 'vand', name: 'Vand', icon: 'vand', desc: 'Husets vandforbrug fra vandværkets portal (Forsyning Online) – som fane under Forbrug.', pages: [], widgets: ['vand'] },
   { id: 'tesla', name: 'Bilen (Tesla)', icon: 'bil', desc: 'Batteri og opladning fra jeres Tesla – start og stop.', pages: ['bilen'], widgets: ['bilen'] },
   { id: 'trafik', name: 'Trafik', icon: 'trafik', desc: 'Uheld, kø og vejarbejde nær jer fra Vejdirektoratet.', pages: ['trafik'], widgets: ['trafik'], tabs: ['trafik'] },
@@ -3864,12 +3864,14 @@ function vandSettings() {
     <div class="form"><label class="f">Brugernavn<input type="text" id="vaUser" autocomplete="username" autocapitalize="off" spellcheck="false"></label><label class="f">Adgangskode<input type="password" id="vaPass" autocomplete="current-password"></label></div>
     <div class="row"><button class="btn primary" data-act="vaConnect">Forbind</button></div>${ui.vaMsg ? `<div class="small ${ui.vaMsg.err ? 'err' : 'muted'}">${esc(ui.vaMsg.text)}</div>` : ''}</section>`;
 }
-/* ---------- Lys: WiZ via Apple Genveje på iPad/iPhone (gratis, ingen ekstra boks) ----------
-   Hver knap kører en genvej (fx "Stue tænd"), som bruger WiZ-appens egne Genveje-handlinger. easyHome åbner Genveje-appen
-   med genvejens navn og kommer tilbage bagefter (x-success). Knapperne sættes op under Indstillinger → Forbindelse → Lys. */
-const lysList = () => ((settings.lys || {}).list || []).filter((x) => x.sc);
+/* ---------- Lys: WiZ via IFTTT (gratis, ingen boks) ----------
+   Hver knap affyrer en IFTTT-hændelse (Webhooks), som en IFTTT-applet sender videre til WiZ (tænd, sluk, scene, dæmp).
+   IFTTT-nøglen ligger kun i workeren. Knapperne sættes op under Indstillinger → Forbindelse → Lys. */
+const LYS = { st: null, busy: '' };
+function lysStatus() { if (LYS.st !== null || !hasProxy()) return; LYS.st = false; workerFetch('/lys/status').then((r) => r.json()).then((j) => { LYS.st = j; if (['indstillinger', 'lys', 'forside'].includes(ui.page)) softRender(); }).catch(() => {}); }
+const lysList = () => ((settings.lys || {}).list || []).filter((x) => x.ev);
 function lysRooms() { const m = new Map(); lysList().forEach((x) => { const r = (x.room || '').trim() || 'Lys'; if (!m.has(r)) m.set(r, []); m.get(r).push(x); }); return [...m.entries()].map(([name, list]) => ({ name, list })); }
-const lysBtn = (x) => `<button class="ly-b" data-act="lysRun" data-id="${esc(x.id)}">${svg('lys', 20)}<b>${esc(x.name || x.sc)}</b></button>`;
+const lysBtn = (x) => `<button class="ly-b${LYS.busy === x.id ? ' busy' : ''}" data-act="lysRun" data-id="${esc(x.id)}">${svg('lys', 20)}<b>${esc(x.name || x.ev)}</b></button>`;
 function wLys(size, h = 1, wd = 1) {
   const L = lysList(); if (!L.length) return cardHead('Lys') + '<div class="empty">Opsæt knapperne under Indstillinger → Forbindelse → Lys.</div>';
   return cardHead('Lys') + `<div class="ly-w">${L.map(lysBtn).join('')}</div>`;
@@ -3880,15 +3882,17 @@ function pageLys() {
   return top + `<div class="ly-rooms">${R.map((r) => `<section class="card ly-r"><div class="ly-rh"><b>${esc(r.name)}</b></div><div class="ly-bs">${r.list.map(lysBtn).join('')}</div></section>`).join('')}</div>`;
 }
 function lysSettings() {
-  const L = (settings.lys || {}).list || [];
-  return `<section class="card wide"><b>Lys (WiZ via Genveje)</b>
+  lysStatus(); const st = LYS.st; const L = (settings.lys || {}).list || [];
+  const keyPart = st && st.connected ? `<div class="sechead2"><b>Lys (WiZ via IFTTT) ✓</b><button class="btn line" data-act="lysKeyOff">Afbryd</button></div>`
+    : `<b>Lys (WiZ via IFTTT)</b><div class="form"><label class="f">IFTTT Webhooks-nøgle<input type="password" id="lyKey" autocomplete="off" spellcheck="false"></label></div><div class="row"><button class="btn primary" data-act="lysKey">Forbind</button></div>`;
+  return `<section class="card wide">${keyPart}
     <details class="fold"><summary>Sådan gør du</summary><ol class="small">
-      <li>På iPad'en (og evt. iPhone): installér WiZ-appen og log ind.</li>
-      <li>Åbn appen Genveje → + → Tilføj handling → søg på <b>WiZ</b> → vælg fx "Tænd/sluk" eller "Scene" og det rum eller den lampe, det gælder.</li>
-      <li>Giv genvejen et navn, fx "Stue tænd", og skriv præcis samme navn herunder.</li>
-      <li>Første gang easyHome kører en genvej, spørger iPad'en om lov – tryk "Tillad altid".</li></ol></details>
-    <div class="ly-set">${L.map((x, i) => `<div class="ly-row"><input type="text" data-lyrow="${i}" data-f="room" value="${esc(x.room || '')}" placeholder="Rum" aria-label="Rum"><input type="text" data-lyrow="${i}" data-f="name" value="${esc(x.name || '')}" placeholder="Knap" aria-label="Knappens tekst"><input type="text" data-lyrow="${i}" data-f="sc" value="${esc(x.sc || '')}" placeholder="Genvejens navn" aria-label="Genvejens navn" autocapitalize="off"><button class="btn line" data-act="lysDel" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}</div>
-    <div class="row"><button class="btn line" data-act="lysAdd">+ Tilføj knap</button></div></section>`;
+      <li>Opret en gratis konto på ifttt.com, og forbind tjenesterne <b>WiZ</b> (log ind med din WiZ-konto) og <b>Webhooks</b>.</li>
+      <li>Nøglen: ifttt.com/maker_webhooks → Documentation – kopiér nøglen og sæt den ind ovenfor.</li>
+      <li>Lav en applet pr. knap: <b>If</b> Webhooks "Receive a web request" med et navn, fx <i>stue_taend</i> → <b>Then</b> WiZ "Turn on lights" (eller sluk, scene, dæmp) for det rum, det gælder.</li>
+      <li>Skriv rum, knaptekst og præcis samme navn herunder.</li></ol></details>
+    <div class="ly-set">${L.map((x, i) => `<div class="ly-row"><input type="text" data-lyrow="${i}" data-f="room" value="${esc(x.room || '')}" placeholder="Rum" aria-label="Rum"><input type="text" data-lyrow="${i}" data-f="name" value="${esc(x.name || '')}" placeholder="Knap" aria-label="Knappens tekst"><input type="text" data-lyrow="${i}" data-f="ev" value="${esc(x.ev || '')}" placeholder="Hændelse, fx stue_taend" aria-label="Hændelsens navn" autocapitalize="off" spellcheck="false"><button class="btn line" data-act="lysDel" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}</div>
+    <div class="row"><button class="btn line" data-act="lysAdd">+ Tilføj knap</button></div>${ui.lyMsg ? `<div class="small ${ui.lyMsg.err ? 'err' : 'muted'}">${esc(ui.lyMsg.text)}</div>` : ''}</section>`;
 }
 /* ---------- Bilen (Tesla) ---------- */
 const TEC = '#E11D48';
@@ -4933,10 +4937,12 @@ const act = {
     renderMain(false); },
   vitsShow: (b) => { ui.vitsShow = b.dataset.k; ui.vitsAt = Date.now(); renderMain(false); },
   vitsCat: (b) => { const off = new Set((settings.vits || {}).off || []); off.has(b.dataset.k) ? off.delete(b.dataset.k) : off.add(b.dataset.k); settings.vits = { ...(settings.vits || {}), off: [...off] }; save(); renderMain(false); },
-  lysRun: (b) => { const x = lysList().find((y) => y.id === b.dataset.id); if (!x) return; toast('Kører “' + x.sc + '” …');
-    const back = location.href.split('#')[0] + '#' + (ui.page || 'forside');
-    location.href = 'shortcuts://x-callback-url/run-shortcut?name=' + encodeURIComponent(x.sc) + '&x-success=' + encodeURIComponent(back) + '&x-error=' + encodeURIComponent(back); },
-  lysAdd: () => { const L = [...((settings.lys || {}).list || [])]; L.push({ id: uid(), room: '', name: '', sc: '' }); settings.lys = { ...(settings.lys || {}), list: L }; save(); renderMain(false); },
+  lysRun: async (b) => { const x = lysList().find((y) => y.id === b.dataset.id); if (!x) return; LYS.busy = x.id; softRender();
+    try { const r = await workerFetch('/lys/fire', { method: 'POST', body: JSON.stringify({ event: x.ev }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Fejl'); toast(`${x.name || x.ev} ✓`); }
+    catch (e) { toast(e.message); } finally { LYS.busy = ''; softRender(); } },
+  lysKey: async () => { const k = (($('#lyKey') || {}).value || '').trim(); if (!k) return; try { const r = await workerFetch('/lys/key', { method: 'POST', body: JSON.stringify({ key: k }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); LYS.st = j; ui.lyMsg = null; } catch (e) { ui.lyMsg = { err: true, text: e.message }; } renderMain(false); },
+  lysKeyOff: async () => { await workerFetch('/lys/logout', { method: 'POST', body: '{}' }); LYS.st = { connected: false }; renderMain(false); },
+  lysAdd: () => { const L = [...((settings.lys || {}).list || [])]; L.push({ id: uid(), room: '', name: '', ev: '' }); settings.lys = { ...(settings.lys || {}), list: L }; save(); renderMain(false); },
   lysDel: (b) => { const L = [...((settings.lys || {}).list || [])]; L.splice(+b.dataset.i, 1); settings.lys = { ...(settings.lys || {}), list: L }; save(); renderMain(false); },
   vaConnect: async () => { const g = (id) => ($('#' + id) || {}).value || ''; const user = g('vaUser').trim(); const pass = g('vaPass'); // læs felterne, før siden tegnes igen
     if (!user || !pass) { ui.vaMsg = { err: true, text: 'Skriv brugernavn og adgangskode' }; renderMain(false); return; }

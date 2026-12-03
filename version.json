@@ -1,5 +1,5 @@
 {
-  "version": "1.190.0",
+  "version": "1.190.1",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,15 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.190.1",
+      "date": "3. december 2026",
+      "title": "Lys via IFTTT",
+      "items": [
+        "Lyset styres nu via IFTTT – gratis og uden ekstra boks",
+        "Forbind og opsæt knapperne under Indstillinger → Forbindelse → Lys"
+      ]
+    },
     {
       "version": "1.190.0",
       "date": "3. december 2026",

@@ -1878,6 +1878,21 @@ async function vits(req, env, ctx) {
   const body = JSON.stringify(out); ctx.waitUntil(caches.default.put(ck, new Response(body, { headers: { 'Cache-Control': 'max-age=86400' } })));
   return new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(env) } });
 }
+/* ---------- Lys: WiZ via IFTTT (Webhooks → WiZ). IFTTT-nøglen ligger kun her i KV ('ifttt_key'). ---------- */
+async function lysIfttt(req, env, path) {
+  if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
+  if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401);
+  if (path === '/lys/status') return json(env, { connected: !!(await env.DASH_KV.get('ifttt_key')) });
+  if (path === '/lys/key' && req.method === 'POST') { const b = await req.json().catch(() => ({})); const k = String(b.key || '').trim().replace(/^.*\/use\//, ''); if (!/^[A-Za-z0-9_-]{10,}$/.test(k)) return json(env, { error: 'Det ligner ikke en IFTTT-nøgle' }, 400); await env.DASH_KV.put('ifttt_key', k); return json(env, { connected: true }); }
+  if (path === '/lys/logout' && req.method === 'POST') { await env.DASH_KV.delete('ifttt_key'); return json(env, { connected: false }); }
+  if (path === '/lys/fire' && req.method === 'POST') {
+    const key = await env.DASH_KV.get('ifttt_key'); if (!key) return json(env, { error: 'IFTTT er ikke forbundet' }, 409);
+    const b = await req.json().catch(() => ({})); const ev = String(b.event || '').trim(); if (!/^[A-Za-z0-9_-]{1,60}$/.test(ev)) return json(env, { error: 'Ugyldigt navn på hændelsen' }, 400);
+    const r = await fetch(`https://maker.ifttt.com/trigger/${ev}/with/key/${key}`, { method: 'POST' }); const t = await r.text();
+    return r.ok ? json(env, { ok: true }) : json(env, { error: 'IFTTT svarede ' + r.status + (r.status === 401 ? ' – tjek nøglen' : '') + (t ? ': ' + t.slice(0, 120) : '') }, 502);
+  }
+  return json(env, { error: 'Ukendt' }, 404);
+}
 async function tesla(req, env, path, ctx) {
   if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
   if (path === '/.well-known/appspecific/com.tesla.3p.public-key.pem') return new Response((await teslaKey(env)).pem, { headers: { 'Content-Type': 'application/x-pem-file', 'Cache-Control': 'max-age=3600' } });
@@ -1954,6 +1969,7 @@ export default {
       // Fejlsøgning uden nøgle: kan workeren nå Forsyning Online? (prøver et login med en bruger, der ikke findes)
       if (path === '/vand/ping') { try { const c = foClient(); const r = await c.call('/auth/token', { username: 'easyhome-test-' + Date.now(), password: 'x' }); return json(env, { status: r.status, svar: typeof r.j === 'string' ? r.j.slice(0, 80) : r.j }); } catch (e) { return json(env, { fejl: e.message }, 502); } }
       if (path.startsWith('/vand/')) { if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401); return await water(req, env, path); }
+      if (path.startsWith('/lys/')) return await lysIfttt(req, env, path);
       if (path.startsWith('/tesla/') || path === '/.well-known/appspecific/com.tesla.3p.public-key.pem') return await tesla(req, env, path, ctx);
       if (path.startsWith('/sonos/')) return await sonos(req, env, path);
       if (path.startsWith('/auth/')) return await auth(req, env, path);
