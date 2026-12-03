@@ -1,5 +1,5 @@
 {
-  "version": "1.187.1",
+  "version": "1.187.2",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,14 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.187.2",
+      "date": "3. december 2026",
+      "title": "Dagens viden: kun viden",
+      "items": [
+        "Dagens viden viser nu kun viden – med en quiz eller gåde ind imellem – og ikke længere snakke-spørgsmål"
+      ]
+    },
     {
       "version": "1.187.1",
       "date": "3. december 2026",
