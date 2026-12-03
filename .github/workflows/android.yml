@@ -1,0 +1,41 @@
+name: Android-app
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - name: Nøgle til signering
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_SECRET_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/easyhome.jks"; P="$KS_SECRET_PASS"
+          else
+            P=$(openssl rand -hex 16)
+            keytool -genkeypair -keystore "$RUNNER_TEMP/easyhome.jks" -storetype PKCS12 -alias easyhome -keyalg RSA -keysize 2048 -validity 20000 -storepass "$P" -keypass "$P" -dname "CN=easyHome"
+            echo "::warning::Ingen fast nøgle – denne build kan ikke installeres oven på en ældre"
+          fi
+          echo "::add-mask::$P"; echo "KS_PASS=$P" >> "$GITHUB_ENV"
+      - name: Byg APK
+        working-directory: android
+        env:
+          KS_FILE: ${{ runner.temp }}/easyhome.jks
+        run: gradle --no-daemon assembleRelease && cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/easyHome.apk"
+      - name: Udgiv som "app"-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete app --yes --cleanup-tag -R "$GITHUB_REPOSITORY" || true
+          gh release create app "$RUNNER_TEMP/easyHome.apk" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "easyHome til skærmen (build ${{ github.run_number }})" --notes "Android-appen til vægskærmen." --latest=false

@@ -1,0 +1,165 @@
+package dk.easyhome.skaerm;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+
+import java.util.Collections;
+
+/**
+ * easyHome i fuld skærm: viser dashboardet, holder skærmen vågen og giver siden adgang til WiZ-lamperne
+ * på det lokale net (via beskeder til "EasyHomeNative" – kun fra easyHomes egen adresse).
+ */
+public class MainActivity extends Activity {
+    static final String ORIGIN = "https://andersriksted-byte.github.io";
+    static final String APP_URL = ORIGIN + "/EasyHome/";
+    private static final int FILE_REQ = 7;
+
+    private WebView web;
+    private Wiz wiz;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private ValueCallback<Uri[]> fileCb;
+    private boolean loadedOnce = false;
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        setShowWhenLocked(true);
+        setTurnScreenOn(true);
+
+        wiz = new Wiz(this);
+        web = new WebView(this);
+        setContentView(web);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        s.setUserAgentString(s.getUserAgentString() + " EasyHomeApp/" + BuildConfigInfo.version(this));
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                String sch = r.getUrl().getScheme();
+                if ("http".equals(sch) || "https".equals(sch)) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception ignored) { }
+                return true;
+            }
+
+            @Override
+            public void onPageFinished(WebView v, String url) { loadedOnce = true; }
+
+            @Override
+            public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                // Intet net endnu (fx lige efter strømsvigt): prøv igen om lidt
+                if (r.isForMainFrame()) ui.postDelayed(() -> web.loadUrl(APP_URL), 15000);
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                try { startActivityForResult(p.createIntent(), FILE_REQ); } catch (Exception e) { fileCb = null; return false; }
+                return true;
+            }
+        });
+        web.setDownloadListener((url, ua, cd, mime, len) -> {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+        });
+
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(web, "EasyHomeNative", Collections.singleton(ORIGIN),
+                    (view, message, origin, isMainFrame, reply) -> {
+                        if (!isMainFrame || message.getData() == null) return;
+                        wiz.handle(message.getData(), out -> ui.post(() -> {
+                            try { reply.postMessage(out); } catch (Exception ignored) { }
+                        }));
+                    });
+        }
+
+        if (saved != null) web.restoreState(saved);
+        else web.loadUrl(APP_URL);
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        if (req == FILE_REQ && fileCb != null) {
+            fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+            fileCb = null;
+            return;
+        }
+        super.onActivityResult(req, res, data);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        web.saveState(out);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        hideBars();
+        web.onResume();
+        if (!loadedOnce) web.loadUrl(APP_URL);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        if (has) hideBars();
+    }
+
+    private void hideBars() {
+        WindowInsetsController c = getWindow().getInsetsController();
+        if (c != null) {
+            c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+            c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        // Tilbage går kun tilbage inde i easyHome – lukker aldrig appen ved et uheld
+        if (web.canGoBack()) web.goBack();
+        else if (!String.valueOf(web.getUrl()).startsWith(APP_URL)) web.loadUrl(APP_URL);
+    }
+
+    @Override
+    protected void onDestroy() {
+        wiz.close();
+        web.destroy();
+        super.onDestroy();
+    }
+}
