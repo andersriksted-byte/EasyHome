@@ -1690,12 +1690,12 @@ function elExplorer() {
   const unitKr = ui.elUnit === 'kr'; const ap = EL.avgPrice() || 0; const U = unitKr ? 'kr' : 'kWh';
   const conv = (v) => (v === null || v === undefined ? null : unitKr ? v * ap : v);
   const ys = EL.years(); const ref = ui.elRef ? new Date(ui.elRef) : now;
-  const views = [['time', 'Time'], ['dag', 'Dag'], ['maaned', 'Måned'], ['kvartal', 'Kvartal'], ['aar', 'År'], ['tildato', 'Til dato'], ['akk', 'Akkumuleret']];
+  const views = [['time', 'Time'], ['dag', 'Dag'], ['maaned', 'Måned'], ['kvartal', 'Kvartal'], ['aar', 'År'], ['akk', 'Akkumuleret']];
   const seg = `<div class="seg">${views.map(([id, l]) => `<button data-act="elView" data-v="${id}" aria-pressed="${v === id}">${l}</button>`).join('')}</div><div class="seg"><button data-act="elUnit" data-v="kwh" aria-pressed="${!unitKr}">kWh</button><button data-act="elUnit" data-v="kr" aria-pressed="${unitKr}">kr</button></div>`;
   // Vælg selv, hvilke år der sammenlignes med (tryk på årstallene)
   const refY = v === 'time' ? now.getFullYear() : ref.getFullYear(); const picked = ui.elYears || [];
   const cmpYears = ys.filter((y) => y !== refY);
-  const cmpBtn = v === 'time' || v === 'aar' || v === 'tildato' || v === 'fordeling' || !cmpYears.length ? '' : `<div class="elyrs"><span class="small muted">Sammenlign med</span>${cmpYears.map((y) => `<button class="pill" data-act="elYear" data-y="${y}" aria-pressed="${(v === 'akk' ? picked.length ? picked.includes(y) : y >= refY - 3 : picked.includes(y))}">${y}</button>`).join('')}</div>`;
+  const cmpBtn = v === 'time' || v === 'aar' || v === 'fordeling' || !cmpYears.length ? '' : `<div class="elyrs"><span class="small muted">Sammenlign med</span>${cmpYears.map((y) => `<button class="pill" data-act="elYear" data-y="${y}" aria-pressed="${(v === 'akk' ? picked.length ? picked.includes(y) : y >= refY - 3 : picked.includes(y))}">${y}</button>`).join('')}</div>`;
   const nav = (label) => `<div class="elnav"><button class="arr" data-act="elNav" data-dir="-1" aria-label="Forrige">‹</button><b>${esc(label)}</b><button class="arr" data-act="elNav" data-dir="1" aria-label="Næste">›</button></div>`;
   const prevYears = (y) => picked.filter((x) => x !== y && ys.includes(x)).sort((a, b) => a - b);
   const legend = (list) => (list.length > 1 ? `<div class="st-legend">${list.map((x) => `<span style="--nc:${x.color}"><i></i>${esc(x.name)}</span>`).join('')}</div>` : '');
@@ -1734,25 +1734,15 @@ function elExplorer() {
     const y = ref.getFullYear(); head = nav(String(y));
     const n = v === 'maaned' ? 12 : 4; const fn = v === 'maaned' ? EL.monthKwh : EL.quarterKwh;
     const labs = v === 'maaned' ? MONTHS.map((x) => cap(x).slice(0, 3)) : ['1. kvt', '2. kvt', '3. kvt', '4. kvt'];
-    const mk = (yy, i) => ({ name: String(yy), color: YEAR_COL[i], faded: i > 0, values: Array.from({ length: n }, (_, k) => fn(yy, k)) });
+    // Den igangværende måned/kvartal: sammenligningsårene tæller kun til samme dato (seneste dag med tal), så det er periode til dato mod periode til dato
+    const DL = EL.state.daily || []; const last = DL.length ? DL[DL.length - 1].t : now; const cur = y === now.getFullYear();
+    const curK = cur ? (v === 'maaned' ? last.getMonth() : Math.floor(last.getMonth() / 3)) : -1;
+    const toDate = (yy, k) => { const a = v === 'maaned' ? new Date(yy, k, 1) : new Date(yy, k * 3, 1); const e = new Date(yy, last.getMonth(), last.getDate(), 23, 59); let t = 0; let c = 0; DL.forEach((x) => { if (x.t >= a && x.t <= e) { t += x.kwh; c++; } }); return c ? t : null; };
+    const mk = (yy, i) => ({ name: String(yy), color: YEAR_COL[i], faded: i > 0, values: Array.from({ length: n }, (_, k) => (i > 0 && k === curK ? toDate(yy, k) : fn(yy, k))) });
     const ser = [mk(y, 0)].concat(prevYears(y).reverse().map((yy, i) => mk(yy, i + 1)));
-    const cur = y === now.getFullYear();
-    body = groupBars(labs, ser, { conv }) + legend(ser) + `<div class="eltots">${tot(EL.yearKwh(y), cur ? 'I år indtil nu' : 'Hele året')}${ser.slice(1).map((x) => diff(cur ? EL.ytd(y) : EL.yearKwh(y), cur ? EL.ytd(+x.name) : EL.yearKwh(+x.name), x.name + (cur ? ' (samme dato)' : ''))).join('')}</div>`;
-  } else if (v === 'tildato') {
-    // Uge, måned, kvartal og år til dato – sammenlignet med samme periode i alle tidligere år. Slutdatoen er den seneste dag, Eloverblik har tal for.
-    const D = EL.state.daily || []; const last = D.length ? D[D.length - 1].t : now; const lm = last.getMonth(); const ld = last.getDate();
-    const sumP = (a, b) => { let t = 0; let n = 0; D.forEach((x) => { if (x.t >= a && x.t <= b) { t += x.kwh; n++; } }); return n ? t : null; };
-    const dow = (last.getDay() + 6) % 7; const daysIn = Math.floor((startOfDay(last) - new Date(last.getFullYear(), 0, 1)) / 86400000);
-    const per = [
-      ['Uge til dato', (y) => { const e = new Date(y, lm, ld); const st = addDays(e, -dow); return [st, e]; }, `man.–${DAYS[last.getDay()]}. ${ld}. ${MONTHS[lm].slice(0, 3)}`],
-      ['Måned til dato', (y) => [new Date(y, lm, 1), new Date(y, lm, ld)], `1.–${ld}. ${MONTHS[lm]}`],
-      ['Kvartal til dato', (y) => [new Date(y, Math.floor(lm / 3) * 3, 1), new Date(y, lm, ld)], `${Math.floor(lm / 3) + 1}. kvartal til ${ld}. ${MONTHS[lm].slice(0, 3)}`],
-      ['År til dato', (y) => [new Date(y, 0, 1), new Date(y, lm, ld)], `1. jan.–${ld}. ${MONTHS[lm].slice(0, 3)} (${daysIn + 1} dage)`],
-    ];
-    const Y = last.getFullYear(); const yl = ys.filter((y) => y <= Y);
-    body = per.map(([name, rng, sub]) => { const vals = yl.map((y) => { const [a, b] = rng(y); return sumP(a, b); });
-      const cur = vals[vals.length - 1]; const prev = vals.length > 1 ? vals[vals.length - 2] : null; const others = vals.slice(0, -1).filter((x) => x !== null); const avg = others.length ? others.reduce((a, b) => a + b, 0) / others.length : null;
-      return `<div class="el-td"><div class="tp-h"><b>${esc(name)}</b><small>${esc(sub)}</small></div>${groupBars(yl.map(String), [{ name, color: YEAR_COL[0], values: vals }], { conv })}<div class="eltots">${tot(cur, String(Y))}${diff(cur, prev, String(Y - 1))}${others.length > 1 ? diff(cur, avg, `snit ${yl[0]}–${Y - 1}`) : ''}</div></div>`; }).join('');
+    const pName = curK >= 0 ? (v === 'maaned' ? cap(MONTHS[curK]) : (curK + 1) + '. kvartal') + ` til d. ${last.getDate()}. ${MONTHS[last.getMonth()].slice(0, 3)}.` : '';
+    const curCmp = curK >= 0 && ser.length > 1 ? `<div class="small muted">${esc(pName)} sammenlignes med samme dage i ${esc(ser.slice(1).map((x) => x.name).join(', '))}</div>` + ser.slice(1).map((x) => diff(ser[0].values[curK], x.values[curK], `${x.name} · ${pName}`)).join('') : '';
+    body = groupBars(labs, ser, { conv }) + legend(ser) + `<div class="eltots">${curCmp}${tot(EL.yearKwh(y), cur ? 'I år indtil nu' : 'Hele året')}${ser.slice(1).map((x) => diff(cur ? EL.ytd(y) : EL.yearKwh(y), cur ? EL.ytd(+x.name) : EL.yearKwh(+x.name), x.name + (cur ? ' (samme dato)' : ''))).join('')}</div>`;
   } else if (v === 'aar') {
     const ser = [{ name: 'Hele året', color: YEAR_COL[0], values: ys.map((y) => EL.yearKwh(y)) }, { name: 'Til samme dato', color: YEAR_COL[1], faded: true, values: ys.map((y) => EL.ytd(y)) }];
     body = groupBars(ys.map(String), ser, { conv }) + legend(ser) + `<div class="eltots">${ys.slice(-2).length === 2 ? diff(EL.ytd(ys[ys.length - 1]), EL.ytd(ys[ys.length - 2]), ys[ys.length - 2] + ' (samme dato)') : ''}</div>`;

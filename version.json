@@ -1,5 +1,5 @@
 {
-  "version": "1.188.0",
+  "version": "1.188.1",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,15 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.188.1",
+      "date": "3. december 2026",
+      "title": "Strøm: sammenlign til dato",
+      "items": [
+        "Vælger du Måned eller Kvartal og sammenligner med et andet år, sammenlignes den igangværende måned/kvartal nu med samme dage i det år – periode til dato",
+        "Visningen \"Til dato\" er fjernet igen"
+      ]
+    },
     {
       "version": "1.188.0",
       "date": "3. december 2026",
