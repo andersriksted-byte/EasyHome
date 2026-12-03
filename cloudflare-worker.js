@@ -1886,7 +1886,7 @@ async function lysIfttt(req, env, path) {
   if (path === '/lys/key' && req.method === 'POST') {
     // Tag nøglen ud af det, der er sat ind (også hele linjen "Your key is: …" eller et link med /use/ eller /with/key/)
     const b = await req.json().catch(() => ({})); const raw = String(b.key || '');
-    const m = /(?:\/use\/|\/key\/)([A-Za-z0-9_-]{10,})/.exec(raw); const toks = raw.match(/[A-Za-z0-9_-]{16,}/g) || [];
+    const m = /(?:\/use\/|\/key\/)([A-Za-z0-9_.-]{10,})/.exec(raw); const toks = raw.match(/[A-Za-z0-9_.-]{16,}/g) || []; // nye nøgler har formen v2.xxxx (med punktum)
     const k = m ? m[1] : toks.length ? toks[toks.length - 1] : ''; if (!k) return json(env, { error: 'Kunne ikke finde nøglen i det indsatte – kopiér den lange kode efter "Your key is:"' }, 400);
     // Prøv nøglen hos IFTTT med en testhændelse (en forkert nøgle giver 401)
     const r = await fetch(`https://maker.ifttt.com/trigger/easyhome_test/with/key/${k}`, { method: 'POST' });

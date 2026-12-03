@@ -1,5 +1,5 @@
 {
-  "version": "1.190.3",
+  "version": "1.190.4",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,14 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.190.4",
+      "date": "3. december 2026",
+      "title": "Lys: IFTTT-nøglen virker",
+      "items": [
+        "Rettet: IFTTT's nye nøgler (der starter med v2.) blev klippet over"
+      ]
+    },
     {
       "version": "1.190.3",
       "date": "3. december 2026",
