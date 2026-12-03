@@ -1,5 +1,5 @@
 {
-  "version": "1.190.2",
+  "version": "1.190.3",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,14 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.190.3",
+      "date": "3. december 2026",
+      "title": "Lys: tydeligere fejl",
+      "items": [
+        "Fejler forbindelsen til IFTTT, står IFTTT's egen forklaring nu i Indstillinger"
+      ]
+    },
     {
       "version": "1.190.2",
       "date": "3. december 2026",
