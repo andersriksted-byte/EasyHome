@@ -1,5 +1,5 @@
 {
-  "version": "1.186.1",
+  "version": "1.186.2",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,15 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.186.2",
+      "date": "3. december 2026",
+      "title": "Sjovere vitser",
+      "items": [
+        "Vitserne er nu håndplukket blandt de sjoveste – og der er ingen mærkelige tegn mere",
+        "Hver gang kommer en tilfældig vits – › giver en ny, ‹ går tilbage til den forrige"
+      ]
+    },
     {
       "version": "1.186.1",
       "date": "3. december 2026",

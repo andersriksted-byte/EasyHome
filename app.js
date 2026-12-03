@@ -3745,15 +3745,17 @@ const VITS_C = { sjov: ['😂', 'Sjove', '#F59E0B'], sod: ['🥰', 'Søde', '#EC
 const VITS_ADULT = ['sort', 'fraek', 'klam']; // vises aldrig for børnene
 const VITS = {};
 function vitsCats() { const off = (settings.vits || {}).off || []; const kid = !!myAccess(); return Object.keys(VITS_C).filter((k) => !off.includes(k) && !(kid && VITS_ADULT.includes(k))); }
+// Tilfældige vitser: hver gang skærmen starter (og ved › ) trækkes en ny – ‹ går tilbage i dem, man har set
+function vitsNew(cats) { const c = cats[Math.floor(Math.random() * cats.length)]; return { cat: c, r: Math.floor(Math.random() * 100000) }; }
 function wVits(size, h = 1, wd = 1) {
-  if (ui.vitsOff && Date.now() - (ui.vitsAt || 0) > 10 * 60000) { ui.vitsOff = 0; ui.vitsShow = null; }
-  const cats = vitsCats(); const nav = `<span class="vd-nav"><button data-act="wStep" data-scope="vits" data-dir="-1" aria-label="Forrige">‹</button><button data-act="wStep" data-scope="vits" data-dir="1" aria-label="Næste">›</button></span>`;
-  const head = cardHead(ui.vitsOff ? 'Vits' : 'Dagens vits', cats.length ? nav : '');
+  const cats = vitsCats(); const nav = `<span class="vd-nav"><button data-act="vitsStep" data-dir="-1" aria-label="Forrige">‹</button><button data-act="vitsStep" data-dir="1" aria-label="Ny vits">›</button></span>`;
+  const head = cardHead('Dagens vits', cats.length ? nav : '');
   if (!cats.length) return head + '<div class="empty">Vælg kategorier under Indstillinger → Dagens vits.</div>';
   if (!hasProxy()) return head + '<div class="empty">Kræver forbindelsen.</div>';
-  const t = new Date(); const day = isoDay(t); const dn = Math.floor((startOfDay(t) - new Date(2026, 0, 1)) / 86400000); const pos = dn + (ui.vitsOff || 0);
-  const cat = cats[((pos % cats.length) + cats.length) % cats.length]; const n = Math.abs(ui.vitsOff || 0); const key = `${cat}|${day}|${n}`; const st = VITS[key];
-  if (!st) { VITS[key] = { busy: true }; workerFetch(`/vits?cat=${cat}&day=${day}&n=${n}`).then((r) => r.json()).then((j) => { VITS[key] = j.error ? { err: j.error } : { data: j }; }).catch((e) => { VITS[key] = { err: 'Kunne ikke hente vitsen' }; }).finally(() => { if (ui.page === 'forside') softRender(); }); }
+  if (!ui.vitsHist || !ui.vitsHist.length) { ui.vitsHist = [vitsNew(cats)]; ui.vitsPos = 0; }
+  let cur = ui.vitsHist[ui.vitsPos]; if (!cats.includes(cur.cat)) { cur = vitsNew(cats); ui.vitsHist.push(cur); ui.vitsPos = ui.vitsHist.length - 1; }
+  const day = isoDay(new Date()); const cat = cur.cat; const key = `${cat}|${cur.r}`; const st = VITS[key];
+  if (!st) { VITS[key] = { busy: true }; workerFetch(`/vits?cat=${cat}&r=${cur.r}&day=${day}`).then((r) => r.json()).then((j) => { VITS[key] = j.error ? { err: j.error } : { data: j }; }).catch(() => { VITS[key] = { err: 'Kunne ikke hente vitsen' }; }).finally(() => { if (ui.page === 'forside') softRender(); }); }
   const C = VITS_C[cat]; const D = st && st.data;
   const chip = `<span class="vd-cat" style="--vc:${C[2]}">${C[0]} ${esc(C[1])}</span>`;
   if (!D) return head + `<div class="vt" style="--vc:${C[2]}">${chip}<div class="empty">${esc((st && st.err) || 'Henter …')}</div></div>`;
@@ -4748,7 +4750,7 @@ const act = {
     if (b.dataset.scope === 'insp') { const m = Math.max(1, MD.state.all.length); /* indekset tages modulo den filtrerede liste */ ui.inspIdx = (((ui.inspIdx + dir) % m) + m) % m; ui.inspAt = Date.now(); renderMain(); return; }
     if (b.dataset.scope === 'st') { const m = Math.max(1, stLeagues().length); ui.stIdx = ((((ui.stIdx || 0) + dir) % m) + m) % m; ui.stTouched = Date.now(); renderMain(); return; }
     if (b.dataset.scope === 'fb') { const { days, today } = fbDays(); let i = days.findIndex((d) => dkey(d) === ui.fbDay); if (i < 0) i = days.findIndex((d) => +d === +today); const n = days[Math.max(0, Math.min(days.length - 1, i + dir))]; ui.fbDay = n ? dkey(n) : null; ui.fbTouched = Date.now(); renderMain(); return; }
-    if (b.dataset.scope === 'vits') { ui.vitsOff = (ui.vitsOff || 0) + dir; ui.vitsAt = Date.now(); ui.vitsShow = null; renderMain(); return; }
+    if (b.dataset.scope === 'vits') { act.vitsStep({ dataset: { dir: String(dir) } }); return; }
     if (b.dataset.scope === 'vid') { ui.vidOff = (ui.vidOff || 0) + dir; ui.vidAt = Date.now(); renderMain(); return; }
     if (b.dataset.scope === 'cd') { const m = Math.max(1, countdowns().length); ui.cdIdx = (((ui.cdIdx + dir) % m) + m) % m; ui.cdAt = Date.now(); renderMain(); return; }
     if (b.dataset.scope === 'cal') { ui.calWeek += dir; calWkSync(dir); renderMain(); return; }
@@ -4879,6 +4881,9 @@ const act = {
   msgMore: (b) => { ui.msgMore = { ...(ui.msgMore || {}), [b.dataset.k]: !(ui.msgMore || {})[b.dataset.k] }; if (!ui.bellOpen) softRender(); },
   twNotify: () => { settings.trainsoft = { ...(settings.trainsoft || {}), wishNotify: (settings.trainsoft || {}).wishNotify === false }; save(); bellRefresh(); renderMain(false); },
   vidAns: (b) => { ui.vidAns = ui.vidAns === b.dataset.i ? null : b.dataset.i; ui.vidAt = Date.now(); renderMain(false); },
+  vitsStep: (b) => { const d = +b.dataset.dir; const H = ui.vitsHist || []; ui.vitsShow = null;
+    if (d < 0) { ui.vitsPos = Math.max(0, (ui.vitsPos || 0) - 1); } else if ((ui.vitsPos || 0) < H.length - 1) ui.vitsPos++; else { H.push(vitsNew(vitsCats())); ui.vitsHist = H.slice(-30); ui.vitsPos = ui.vitsHist.length - 1; }
+    renderMain(false); },
   vitsShow: (b) => { ui.vitsShow = b.dataset.k; ui.vitsAt = Date.now(); renderMain(false); },
   vitsCat: (b) => { const off = new Set((settings.vits || {}).off || []); off.has(b.dataset.k) ? off.delete(b.dataset.k) : off.add(b.dataset.k); settings.vits = { ...(settings.vits || {}), off: [...off] }; save(); renderMain(false); },
   vaConnect: async () => { const g = (id) => ($('#' + id) || {}).value || ''; const user = g('vaUser').trim(); const pass = g('vaPass'); // læs felterne, før siden tegnes igen
