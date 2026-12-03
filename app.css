@@ -4055,3 +4055,4 @@ nav button.logo .lbl{}
 .auw-tl .ao-bar::after{top:.35em;width:.7em;height:.7em}
 .auw-tl .ao-l>div{padding-bottom:.45em}
 .auw-tl .ao-l b{font-size:1em}.auw-tl .ao-l small{font-size:.78em}
+.auw-tl.dense .ao-l small{display:none}.auw-tl.dense .ao-l>div{padding-bottom:.25em}.auw-tl.dense .ao-l.sub b{color:#E08A3C}.auw-tl.dense .ao-l.canc b{opacity:.6}

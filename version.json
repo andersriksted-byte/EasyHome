@@ -1,5 +1,5 @@
 {
-  "version": "1.188.5",
+  "version": "1.188.6",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,14 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.188.6",
+      "date": "3. december 2026",
+      "title": "Skoleskema: læsbart på små kort",
+      "items": [
+        "Er der ikke plads til lokale og lærer, vises kun tid og fag i større skrift – timer med vikar står med orange"
+      ]
+    },
     {
       "version": "1.188.5",
       "date": "3. december 2026",

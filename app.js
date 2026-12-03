@@ -2608,7 +2608,7 @@ function wAuSkema(size, h = 1, wd = 1, x = {}) {
   if (who.length === 1 && wide) { const ls = lessonsOn(who[0], day); const half = Math.ceil(ls.length / 2); cols = [tl(who[0], ls.slice(0, half), ''), tl(who[0], ls.slice(half), '')]; }
   else cols = who.map((k) => tl(k, lessonsOn(k, day), who.length > 1 ? auFirst(k) : ''));
   const side = cols.length > 1 && (wide || wd >= 2);
-  return cardHead('Skoleskema · ' + dn, chips) + `<div class="auw-tl${side ? ' two' : ''}" data-fit>${cols.join('')}</div>`;
+  return cardHead('Skoleskema · ' + dn, chips) + `<div class="auw-tl${side ? ' two' : ''}" data-fit data-dense>${cols.join('')}</div>`;
 }
 function wAuLektier(size, h = 1, wd = 1, x = {}) {
   const g = auWGate('Ugens lektier'); if (g) return g;
@@ -3685,7 +3685,10 @@ function fitLogos() {
 function fitText() {
   document.querySelectorAll('#grid .w [data-fit]').forEach((box) => {
     let lo = 8; let hi = 44; const cut = [...box.querySelectorAll('b')]; const fits = () => box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1 && cut.every((b) => b.scrollWidth <= b.clientWidth + 1);
-    for (let k = 0; k < 9; k++) { const mid = (lo + hi) / 2; box.style.fontSize = mid + 'px'; if (fits()) lo = mid; else hi = mid; }
+    const search = () => { lo = 8; hi = 44; for (let k = 0; k < 9; k++) { const mid = (lo + hi) / 2; box.style.fontSize = mid + 'px'; if (fits()) lo = mid; else hi = mid; } };
+    box.classList.remove('dense'); search();
+    // Bliver skriften for lille, droppes detaljelinjerne (data-dense), så det vigtigste kan læses
+    if (lo < 13 && box.hasAttribute('data-dense')) { box.classList.add('dense'); search(); }
     box.style.fontSize = Math.floor(lo * 2) / 2 + 'px';
   });
 }
