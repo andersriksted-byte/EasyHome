@@ -1,0 +1,116 @@
+// Lys: WiZ-lamper.
+// Skærmen med easyHome-appen ("styreskærmen") taler direkte med lamperne på det lokale net via appen.
+// Andre skærme og telefoner ser lampernes tilstand og sender kommandoer gennem workeren, som styreskærmen henter.
+import { workerFetch, hasProxy } from './util.js';
+
+const NB = typeof window !== 'undefined' ? window.EasyHomeNative : null;
+export const isHub = () => !!NB;
+export const state = { lamps: {}, at: 0, hubAt: 0, err: '', app: '', searching: false, loaded: false };
+export const APK = 'https://github.com/andersriksted-byte/EasyHome/releases/download/app/easyHome.apk';
+
+let seq = 0; const pend = {}; let changed = () => {}; let fast = () => false; let started = false;
+let fastUntil = 0; let pushT = 0; let lastPush = ''; let lastPushAt = 0;
+
+function nat(op, args = {}, ms = 12000) {
+  return new Promise((res, rej) => {
+    const id = ++seq; pend[id] = (m) => (m.ok ? res(m) : rej(new Error(m.error || 'Fejl i appen')));
+    try { NB.postMessage(JSON.stringify({ id, op, ...args })); } catch (e) { delete pend[id]; rej(e); return; }
+    setTimeout(() => { if (pend[id]) { delete pend[id]; rej(new Error('Appen svarer ikke')); } }, ms);
+  });
+}
+
+// Lampens tilstand i en fast, lille form
+function norm(x, old = {}) {
+  const mod = x.module || old.module || '';
+  const rgb = x.r !== undefined && !x.temp && (x.r || x.g || x.b) ? [x.r, x.g, x.b] : null;
+  return { mac: String(x.mac || old.mac || '').toLowerCase(), ip: x.ip || old.ip, on: !!x.state, dim: x.dimming ?? old.dim ?? 100, temp: x.temp || 0, rgb, scene: x.sceneId || 0, module: mod,
+    color: !mod || /RGB/i.test(mod), white: !mod || /RGB|TW/i.test(mod), seen: Date.now() };
+}
+const compact = () => Object.values(state.lamps).map((l) => ({ mac: l.mac, on: l.on, dim: l.dim, temp: l.temp, rgb: l.rgb, scene: l.scene, module: l.module, color: l.color, white: l.white, gone: Date.now() - l.seen > 10 * 60000 }));
+export const list = () => Object.values(state.lamps).sort((a, b) => a.mac.localeCompare(b.mac));
+
+function merge(arr) { (arr || []).forEach((x) => { const o = state.lamps[String(x.mac || '').toLowerCase()]; const n = norm(x, o); if (n.mac) state.lamps[n.mac] = n; }); state.at = Date.now(); state.loaded = true; }
+
+// Styreskærmen: del tilstanden med de andre skærme (kun når den har ændret sig – sparer på serverens skrivninger)
+function pushSoon() {
+  if (!NB || !hasProxy()) return; clearTimeout(pushT);
+  pushT = setTimeout(() => {
+    const body = JSON.stringify(compact()); const beat = Date.now() - lastPushAt > 30 * 60000;
+    if (body === lastPush && !beat) return; lastPush = body; lastPushAt = Date.now();
+    workerFetch('/lys/state', { method: 'POST', body: JSON.stringify({ lamps: JSON.parse(body) }) }).catch(() => {});
+  }, 1500);
+}
+
+export async function discover() {
+  if (!NB) { if (hasProxy()) await workerFetch('/lys/cmd', { method: 'POST', body: JSON.stringify({ op: 'discover' }) }); fastUntil = Date.now() + 30000; return; }
+  state.searching = true; changed();
+  try { const r = await nat('discover', { ms: 3500 }); merge(r.lamps); state.err = ''; }
+  catch (e) { state.err = e.message; }
+  finally { state.searching = false; changed(); pushSoon(); }
+}
+async function refreshHub() {
+  const ips = list().map((l) => l.ip).filter(Boolean); if (!ips.length) return;
+  try { const r = await nat('get', { ips }); const before = JSON.stringify(compact()); merge(r.lamps); state.err = ''; if (JSON.stringify(compact()) !== before) changed(); pushSoon(); }
+  catch (e) { state.err = e.message; }
+}
+async function refreshRemote() {
+  if (!hasProxy()) return;
+  try { const j = await (await workerFetch('/lys/state')).json(); const before = JSON.stringify(compact());
+    state.hubAt = j.at || 0; const keep = {}; (j.lamps || []).forEach((x) => { keep[x.mac] = { ...x, seen: x.gone ? 0 : Date.now() }; });
+    // En kommando, der lige er sendt, vises med det samme – overskriv den ikke med en ældre tilstand
+    if (Date.now() < pendingUntil) Object.keys(keep).forEach((m) => { if (state.lamps[m]) keep[m] = { ...keep[m], ...pick(state.lamps[m]) }; });
+    state.lamps = keep; state.at = Date.now(); state.loaded = true; state.err = '';
+    if (JSON.stringify(compact()) !== before) changed(); }
+  catch (e) { state.err = e.message; }
+}
+const pick = (l) => ({ on: l.on, dim: l.dim, temp: l.temp, rgb: l.rgb });
+let pendingUntil = 0;
+async function pollCmds() {
+  if (!hasProxy()) return;
+  try { const j = await (await workerFetch('/lys/poll')).json();
+    for (const c of j.cmds || []) { if (c.op === 'discover') await discover(); else if (c.macs && c.params) await set(c.macs, c.params, true); } }
+  catch (e) { /* prøver igen om lidt */ }
+}
+
+function optimistic(macs, p) {
+  macs.forEach((m) => { const l = state.lamps[m]; if (!l) return;
+    if (p.state !== undefined) l.on = !!p.state;
+    if (p.dimming !== undefined) { l.dim = p.dimming; l.on = true; }
+    if (p.temp) { l.temp = p.temp; l.rgb = null; l.on = true; }
+    if (p.r !== undefined) { l.rgb = [p.r, p.g, p.b]; l.temp = 0; l.on = true; } });
+  changed();
+}
+
+// Tænd/sluk/dæmp/farve for én eller flere lamper (efter MAC)
+export async function set(macs, params, fromRemote) {
+  macs = macs.map((m) => String(m).toLowerCase()).filter((m) => state.lamps[m]);
+  if (!macs.length) return;
+  optimistic(macs, params);
+  if (NB) {
+    const ips = macs.map((m) => state.lamps[m].ip).filter(Boolean);
+    const r = await nat('set', { ips, params });
+    setTimeout(refreshHub, 400);
+    if ((r.done || []).length < ips.length && !fromRemote) throw new Error('En lampe svarede ikke');
+    return;
+  }
+  if (!hasProxy()) throw new Error('Ingen forbindelse til serveren');
+  pendingUntil = Date.now() + 8000; fastUntil = Date.now() + 20000;
+  const r = await workerFetch('/lys/cmd', { method: 'POST', body: JSON.stringify({ op: 'set', macs, params }) });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Kunne ikke sende');
+}
+
+export function start(opts) {
+  if (started) return; started = true;
+  changed = opts.changed || changed; fast = opts.fast || fast;
+  if (NB) {
+    NB.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } const p = pend[m.id]; if (p) { delete pend[m.id]; p(m); } };
+    nat('hello').then((r) => { state.app = r.app || ''; }).catch(() => {});
+    discover();
+    setInterval(discover, 10 * 60000);
+    let n = 0; setInterval(() => { n++; if (fast() || n % 4 === 0) refreshHub(); }, 4000);
+    setInterval(pollCmds, 4000);
+  } else {
+    refreshRemote();
+    let n = 0; setInterval(() => { n++; if (document.hidden) return; if (Date.now() < fastUntil ? n % 1 === 0 : fast() ? n % 3 === 0 : n % 30 === 0) refreshRemote(); }, 2000);
+  }
+}

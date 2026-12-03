@@ -28,6 +28,7 @@ import * as DB from './dbu.js';
 import * as TE from './tesla.js';
 import * as VA from './vand.js';
 import * as VD from './viden.js';
+import * as LY from './lys.js';
 import * as HS2 from './house.js';
 import * as FA from './fbauth.js';
 import { onAuthLost } from './util.js';
@@ -150,7 +151,7 @@ const SERVICES = [
   { id: 'holdsport', name: 'Holdsport', icon: 'holdsport', desc: 'Træning og kampe fra Holdsport – meld til og fra.', pages: ['holdsport'], widgets: ['holdsport'] },
   { id: 'aula', name: 'Aula', icon: 'aula', desc: 'Skolens kalender, beskeder og opslag.', pages: ['aula'], widgets: ['auskema', 'aulektier'] },
   { id: 'kampklar', name: 'KampKlar (DBU)', icon: 'kampklar', desc: 'Fodbold fra DBU: holdets kampe og træning – tilmeld og frameld.', pages: ['kampklar'], widgets: [] },
-  { id: 'lys', name: 'Lys', icon: 'lys', desc: 'Knapper til WiZ-lyset (via IFTTT).', pages: ['lys'], widgets: ['lys'] },
+  { id: 'lys', name: 'Lys', icon: 'lys', desc: 'Styr WiZ-lamperne: tænd, sluk, dæmp og farver.', pages: ['lys'], widgets: ['lys'] },
   { id: 'vand', name: 'Vand', icon: 'vand', desc: 'Husets vandforbrug fra vandværkets portal (Forsyning Online) – som fane under Forbrug.', pages: [], widgets: ['vand'] },
   { id: 'tesla', name: 'Bilen (Tesla)', icon: 'bil', desc: 'Batteri og opladning fra jeres Tesla – start og stop.', pages: ['bilen'], widgets: ['bilen'] },
   { id: 'trafik', name: 'Trafik', icon: 'trafik', desc: 'Uheld, kø og vejarbejde nær jer fra Vejdirektoratet.', pages: ['trafik'], widgets: ['trafik'], tabs: ['trafik'] },
@@ -649,9 +650,9 @@ function wTv(size, h = 1, wd = 1) {
 /* ---------- Madro: madplan og indkøbsliste ---------- */
 function madroSettings() {
   const st = MD.state.status; const u = FA.state.user || (window.firebase && window.firebase.apps.length && window.firebase.auth().currentUser);
-  if (st === 'ok') return `<section class="card"><div class="sechead2"><b>Madro ✓</b>${!settings.personal ? '<button class="btn line" data-act="mdLogout">Log ud</button>' : ''}</div><div class="small muted">${esc((u && u.email) || '')}</div></section>`;
-  if (st === 'nologin') return `<section class="card"><b>Madro</b>${madroLoginForm()}</section>`;
-  return `<section class="card"><b>Madro</b><div class="small muted">${st === 'nofamily' ? 'Kontoen er ikke med i en familie i Madro.' : st === 'error' ? esc(MD.state.error || 'Fejl') : 'Henter …'}</div></section>`;
+  if (st === 'ok') return `<section class="card"><div class="sechead2"><b>Forbundet ✓</b>${!settings.personal ? '<button class="btn line" data-act="mdLogout">Log ud</button>' : ''}</div><div class="small muted">${esc((u && u.email) || '')}</div></section>`;
+  if (st === 'nologin') return `<section class="card"><b>Login</b>${madroLoginForm()}</section>`;
+  return `<section class="card"><b>Login</b><div class="small muted">${st === 'nofamily' ? 'Kontoen er ikke med i en familie i Madro.' : st === 'error' ? esc(MD.state.error || 'Fejl') : 'Henter …'}</div></section>`;
 }
 const madroLoginForm = () => `<form class="md-login" data-mdlogin><input name="mail" type="email" autocomplete="email" inputmode="email" placeholder="Mail (Madro)" aria-label="Mail" required><input name="pw" type="password" autocomplete="current-password" placeholder="Adgangskode" aria-label="Adgangskode" required><button class="btn primary">Log ind i Madro</button>${ui.mdLoginErr ? `<small class="err">${esc(ui.mdLoginErr)}</small>` : ''}</form>`;
 function madroStatus(title) {
@@ -2723,7 +2724,7 @@ function allMessages() {
     AU.state.events.filter((x) => x.response === 'waiting' && x.start && x.start > new Date() && mine(x.kids)).forEach((x) => out.push({ key: 'ae:' + x.id, app: 'aula', color: AULA_C, icon: 'aula', title: 'Svar på: ' + x.title, text: `${tsDayLbl(x.start)}${x.allDay ? '' : ' kl. ' + hhmm(x.start)} · ${aulaKids(x.kids).map((k) => k.name.split(' ')[0]).join(', ')}`, at: x.start, urgent: x.start < addDays(new Date(), 3), act: 'data-act="msgAula"' }));
   }
   // Tjenester, der ikke virker
-  svcProblems().forEach((p) => out.push({ key: 'sv:' + p.id + ':' + p.text, app: 'system', page: ((SERVICES.find((x) => x.id === p.id) || {}).pages || [])[0] || '', color: '#64748B', icon: (SERVICES.find((x) => x.id === p.id) || {}).icon || 'indstillinger', title: `${p.name} virker ikke`, text: `${p.text} · siden ${hhmm(new Date(p.since))}`, at: new Date(p.since), urgent: p.id === 'server', act: p.page ? `data-act="nav" data-page="${p.page}"` : 'data-act="setTabGo" data-tab="forbindelse"' }));
+  svcProblems().forEach((p) => out.push({ key: 'sv:' + p.id + ':' + p.text, app: 'system', page: ((SERVICES.find((x) => x.id === p.id) || {}).pages || [])[0] || '', color: '#64748B', icon: (SERVICES.find((x) => x.id === p.id) || {}).icon || 'indstillinger', title: `${p.name} virker ikke`, text: `${p.text} · siden ${hhmm(new Date(p.since))}`, at: new Date(p.since), urgent: p.id === 'server', act: p.page ? `data-act="nav" data-page="${p.page}"` : `data-act="setTabGo" data-tab="${tabOfSvc(p.id)}"` }));
   // Hvornår kom beskeden? Beskeder og opslag har selv et tidspunkt – ellers det øjeblik, skærmen første gang så den
   const ARRIVE = /^(hm|dm|at|ap|sv):/;
   const res = out.filter((m) => !hid[m.key] && svcAllowed(m.svc || (m.app === 'stroem' ? 'el' : m.app)));
@@ -2930,19 +2931,18 @@ function pageTraening() {
 function trainsoftSettings() {
   const c = TS.state.connected; const t = settings.trainsoft || {};
   if (c === null && hasProxy()) loadTS();
-  if (!c) return `<section class="card"><b>Træning (TrainSoft)</b>
+  if (!c) return `<section class="card"><b>Login</b>
     <div class="form"><label class="f">Center (adresse-navn)<input type="text" id="tsSite" value="${esc(t.site || 'claussloth')}" autocomplete="off"></label><label class="f">E-mail<input type="email" id="tsUser" autocomplete="username" value="${esc(t.email || '')}"></label><label class="f">Adgangskode<input type="password" id="tsPass" autocomplete="current-password"></label></div>
     <div class="row"><button class="btn primary" data-act="tsConnect">Forbind TrainSoft</button></div>
     ${ui.tsSetMsg ? `<div class="small ${ui.tsSetMsg.err ? 'err' : 'muted'}">${esc(ui.tsSetMsg.text)}</div>` : ''}</section>`;
-  return `<section class="card"><div class="sechead2"><b>Claus Sloth (TrainSoft) ✓</b><button class="btn line" data-act="tsDisconnect">Afbryd</button></div><div class="small muted">${esc(t.email || '')}</div>
-    <div class="row"><button class="btn line" data-act="setTab" data-tab="traening">Indstillinger for Claus Sloth ›</button></div>
+  return `<section class="card"><div class="sechead2"><b>Forbundet ✓</b><button class="btn line" data-act="tsDisconnect">Afbryd</button></div><div class="small muted">${esc(t.email || '')}</div>
     ${ui.tsSetMsg ? `<div class="small ${ui.tsSetMsg.err ? 'err' : 'muted'}">${esc(ui.tsSetMsg.text)}</div>` : ''}</section>`;
 }
 // Fanen "Claus Sloth" under Indstillinger: alt andet end selve opkoblingen
 function trainsoftPrefs() {
   const c = TS.state.connected; const t = settings.trainsoft || {};
   if (c === null && hasProxy()) loadTS();
-  if (!c) return `<section class="card"><div class="empty">${c === null ? 'Henter …' : 'Claus Sloth er ikke forbundet.'} ${c === false ? '<button class="btn line" data-act="setTab" data-tab="forbindelse">Forbind under Forbindelse</button>' : ''}</div></section>`;
+  if (!c) return `<section class="card"><div class="empty">${c === null ? 'Henter …' : 'Claus Sloth er ikke forbundet.'} </div></section>`;
   const centers = ((TS.state.filters && TS.state.filters.centers) || []).filter((x) => x.value !== null);
   return `<section class="card"><b>Claus Sloth</b>
     <div class="hs-map"><label class="f">Hører til<select data-tsset="member"><option value="">Ingen</option>${members().map((m) => `<option value="${m.id}"${t.member === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
@@ -3097,12 +3097,12 @@ function pageHoldsport() {
 function holdsportSettings() {
   const c = HS.state.connected; const hs = settings.holdsport || {};
   if (c === null && hasProxy()) loadHS();
-  if (!c) return `<section class="card"><b>Holdsport</b>
+  if (!c) return `<section class="card"><b>Login</b>
     <div class="form"><label class="f">Brugernavn (e-mail)<input type="email" id="hsUser" autocomplete="username"></label><label class="f">Adgangskode<input type="password" id="hsPass" autocomplete="current-password"></label></div>
     <div class="row"><button class="btn primary" data-act="hsConnect">Forbind Holdsport</button></div>
     ${ui.hsMsg ? `<div class="small ${ui.hsMsg.err ? 'err' : 'muted'}">${esc(ui.hsMsg.text)}</div>` : ''}</section>`;
   const profs = HS.state.profiles.length ? HS.state.profiles : [...new Map((HS.state.items || []).map((x) => [x.pid, { id: x.pid, name: x.who }])).values()];
-  return `<section class="card"><div class="sechead2"><b>Holdsport ✓</b><button class="btn line" data-act="hsDisconnect">Afbryd</button></div>
+  return `<section class="card"><div class="sechead2"><b>Forbundet ✓</b><button class="btn line" data-act="hsDisconnect">Afbryd</button></div>
     <div class="hs-map">${profs.map((p) => `<label class="f">${esc(p.name)}<select data-hsmap="${p.id}"><option value="">Hele familien</option>${members().map((m) => `<option value="${m.id}"${HS.memberOf(p.id) === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>`).join('')}</div>
     <button class="svc2-r${hs.inCal !== false ? ' on' : ''}" data-act="hsInCal" role="switch" aria-checked="${hs.inCal !== false}" style="--tc:#0EA5E9"><i class="tab-ic">${svg('kalender', 18)}</i><b>Vis i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>
     ${ui.hsMsg ? `<div class="small ${ui.hsMsg.err ? 'err' : 'muted'}">${esc(ui.hsMsg.text)}</div>` : ''}</section>`;
@@ -3309,7 +3309,7 @@ function wxSteps(w, n) {
   return out;
 }
 function sonosConnSection() {
-  return `<section class="card"><b>Sonos</b><div class="muted">${!hasProxy() ? 'Opsæt forbindelsen først.' : S.state.connected ? 'Forbundet.' : 'Ikke forbundet.'}</div>
+  return `<section class="card"><b>Forbindelse</b><div class="muted">${!hasProxy() ? 'Opsæt forbindelsen først.' : S.state.connected ? 'Forbundet.' : 'Ikke forbundet.'}</div>
       <div class="row">${hasProxy() && !S.state.connected ? '<button class="btn primary" data-act="sConnect">Forbind Sonos</button>' : ''}${S.state.connected ? '<button class="btn line" data-act="sLogout">Afbryd Sonos</button>' : ''}</div>
       ${settings.proxy.url ? `<div class="empty" style="display:flex;flex-direction:column;gap:6px"><b>Redirect-adresse til Sonos</b><span class="small">Skal stå præcis sådan under Redirect URI i jeres Sonos-integration:</span>
         <code id="redir" style="user-select:all;font-size:15px;word-break:break-all">${esc(settings.proxy.url.replace(/\/+$/, '') + '/sonos/callback')}</code>
@@ -3422,18 +3422,35 @@ function lookSettings() {
 }
 // Faner i Indstillinger: ikon og farve pr. emne
 const SET_TABS = [
-  { id: 'familie', label: 'Familie', ic: 'people', c: '#E5484D' },
-  { id: 'tjenester', label: 'Tjenester', ic: 'store', c: '#6E56CF' },
-  { id: 'vejr', label: 'Vejret', ic: 'vejr', c: '#0EA5E9' }, { id: 'nyheder', label: 'Nyheder', ic: 'nyheder', c: '#F97316' }, { id: 'kalender', label: 'Kalender', ic: 'kalender', c: '#EF4444' }, { id: 'nedtaelling', label: 'Nedtælling', ic: 'timer', c: '#D946EF' }, { id: 'vits', label: 'Dagens vits', ic: 'smil', c: '#EAB308' }, { id: 'todo', label: 'To do', ic: 'todo', c: '#22A35A' },
-  { id: 'musik', label: 'Musik', ic: 'musik', c: '#EC4899' }, { id: 'tv', label: 'DR TV', ic: 'tv', c: '#3B82F6' }, { id: 'somfy', label: 'Somfy', ic: 'blinds', c: '#14B8A6' }, { id: 'fodbold', label: 'Sport', ic: 'sport', c: '#16A34A' }, { id: 'trafik', label: 'Trafik', ic: 'trafik', c: '#F43F5E' }, { id: 'el', label: 'Strøm', ic: 'stik', c: '#EAB308' }, { id: 'traening', label: 'Claus Sloth', ic: 'traening', c: '#EF4444' }, { id: 'udseende', label: 'Udseende', ic: 'palette', c: '#8B5CF6' }, { id: 'forbindelse', label: 'Forbindelse', ic: 'link', c: '#64748B' }
+  { id: 'familie', g: 'gen', label: 'Familie', ic: 'people', c: '#E5484D' }, { id: 'tjenester', g: 'gen', label: 'Tjenester', ic: 'store', c: '#6E56CF' }, { id: 'udseende', g: 'gen', label: 'Udseende', ic: 'palette', c: '#8B5CF6' }, { id: 'forbindelse', g: 'gen', label: 'Server og skærme', ic: 'link', c: '#64748B' },
+  { id: 'kalender', label: 'Kalender', ic: 'kalender', c: '#EF4444' }, { id: 'todo', label: 'To do', ic: 'todo', c: '#22A35A' }, { id: 'madro', label: 'Madro', ic: 'madro', c: '#F59E0B' }, { id: 'vejr', label: 'Vejret', ic: 'vejr', c: '#0EA5E9' }, { id: 'nyheder', label: 'Nyheder', ic: 'nyheder', c: '#F97316' },
+  { id: 'musik', label: 'Musik', ic: 'musik', c: '#EC4899' }, { id: 'tv', label: 'DR TV', ic: 'tv', c: '#3B82F6' }, { id: 'lys', label: 'Lys', ic: 'lys', c: '#F5B400' }, { id: 'somfy', label: 'Somfy', ic: 'blinds', c: '#14B8A6' }, { id: 'el', label: 'Strøm', ic: 'stik', c: '#EAB308' }, { id: 'vand', label: 'Vand', ic: 'vand', c: '#0EA5E9' }, { id: 'bilen', label: 'Bilen', ic: 'bil', c: '#E11D48' },
+  { id: 'trafik', label: 'Trafik', ic: 'trafik', c: '#F43F5E' }, { id: 'fodbold', label: 'Sport', ic: 'sport', c: '#16A34A' }, { id: 'traening', label: 'Claus Sloth', ic: 'traening', c: '#EF4444' }, { id: 'holdsport', label: 'Holdsport', ic: 'holdsport', c: '#0EA5E9' }, { id: 'kampklar', label: 'KampKlar', ic: 'kampklar', c: '#16A34A' }, { id: 'aula', label: 'Aula', ic: 'aula', c: '#6366F1' },
+  { id: 'nedtaelling', label: 'Nedtælling', ic: 'timer', c: '#D946EF' }, { id: 'vits', label: 'Dagens vits', ic: 'smil', c: '#EAB308' }
 ];
+// Tjenesten bag en fane i Indstillinger – og omvendt
+const svcOfTab = (id) => SERVICES.find((x) => x.id === id || (x.tabs || []).includes(id) || (x.pages || []).includes(id));
+const tabOfSvc = (id) => (SET_TABS.find((t) => !t.g && (svcOfTab(t.id) || {}).id === id) || { id: 'forbindelse' }).id;
+// Forbindelsens tilstand for en tjeneste: ['ok'|'off'|'wait', tekst] – null for tjenester uden login
+function svcConn(id) {
+  const c = { aula: AU.state.connected, holdsport: HS.state.connected, kampklar: DB.state.connected, vand: VA.state.connected, traening: TS.state.connected, musik: S.state.connected,
+    tesla: TE.state.status ? !!TE.state.status.connected : null, madro: MD.state.status === 'ok' ? true : ['idle', 'loading'].includes(MD.state.status) ? null : false,
+    somfy: SF.state.checked ? !SF.state.error && SF.state.configured !== false : null, lys: LY.isHub() ? true : LY.state.hubAt ? Date.now() - LY.state.hubAt < 45 * 60000 : LY.state.loaded ? false : null }[id];
+  if (c === undefined) return null;
+  return c === null ? ['wait', 'Tjekker …'] : c ? ['ok', 'Forbundet'] : ['off', 'Ikke forbundet'];
+}
+function setHero(t) {
+  const sv = svcOfTab(t.id); if (!sv) return ''; const st = svcConn(sv.id);
+  return `<section class="card wide set-hero" style="--tc:${t.c}"><i class="tab-ic">${svg(t.ic, 26)}</i><b>${esc(t.label)}</b>${st ? `<span class="set-st ${st[0]}"><i></i>${st[1]}</span>` : ''}<button class="set-off" data-act="svcOffHere" data-id="${sv.id}" role="switch" aria-checked="true" aria-label="Slå ${esc(t.label)} fra"><span class="tgl"><i></i></span></button></section>`;
+}
+
 function pageIndstillinger() {
   const s = settings;
   const groups = {};
   N.allSources().forEach((src) => { (groups[src.group] = groups[src.group] || []).push(src); });
   const tabs = SET_TABS.filter((t) => tabOn(t.id));
   const tab = tabs.some((t) => t.id === ui.setTab) ? ui.setTab : 'familie';
-  const needsConn = ['nyheder', 'kalender', 'musik'].includes(tab) && !hasProxy();
+  const needsConn = ['nyheder', 'kalender', 'musik', 'aula', 'holdsport', 'kampklar', 'vand', 'lys', 'traening', 'bilen', 'somfy'].includes(tab) && !hasProxy();
   const T = {
     tjenester: () => { const col = (id) => (SET_TABS.find((t) => t.id === id || (id === 'madro' && t.id === 'todo')) || {}).c || '#64748B';
       const SC = { lys: '#F5B400', madro: '#F59E0B', kalender: '#EF4444', vejr: '#0EA5E9', nyheder: '#F97316', musik: '#EC4899', tv: '#3B82F6', somfy: '#14B8A6', el: '#EAB308', fodbold: '#16A34A', trafik: '#F43F5E', holdsport: '#0EA5E9', traening: '#EF4444', aula: '#6366F1', kampklar: '#16A34A', tesla: '#E11D48', bilen: '#E11D48', vand: '#0EA5E9', todo: '#22A35A', stroem: '#EAB308', sport: '#16A34A', forside: '#6E56CF', indstillinger: '#64748B' };
@@ -3466,9 +3483,9 @@ function pageIndstillinger() {
     musik: () => {
       const fav = S.favorites(true); const hidden = settings.sonos.favHidden || [];
       const skinTile = (v, name, prev) => `<button class="skin-t${(ipSkin() ? 'wheel' : '') === v ? ' on' : ''}" data-act="sonosSkin" data-v="${v}" aria-pressed="${(ipSkin() ? 'wheel' : '') === v}"><span class="skin-p ${prev}"><i></i><i></i></span><b>${name}</b></button>`;
-      return `<section class="card"><b>Udseende${meMember() ? ' · ' + esc(meMember().name) : ''}</b><div class="skins">${skinTile('', 'Sonos-afspiller', 'sp-std')}${skinTile('wheel', 'iPod-afspiller', 'sp-ipod')}</div></section>
+      return sonosConnSection() + `<section class="card"><b>Udseende${meMember() ? ' · ' + esc(meMember().name) : ''}</b><div class="skins">${skinTile('', 'Sonos-afspiller', 'sp-std')}${skinTile('wheel', 'iPod-afspiller', 'sp-ipod')}</div></section>
       <section class="card wide"><b>Favoritter</b>
-        ${!S.state.connected ? '<div class="muted">Forbind Sonos under Forbindelse for at se jeres favoritter.</div>' : !fav.length ? '<div class="muted">Ingen favoritter i Sonos endnu.</div>' : `<div class="favorder">${fav.map((f, i) => `<div class="forow${hidden.includes(f.id) ? ' off' : ''}">
+        ${!S.state.connected ? '<div class="muted">Sonos er ikke forbundet.</div>' : !fav.length ? '<div class="muted">Ingen favoritter i Sonos endnu.</div>' : `<div class="favorder">${fav.map((f, i) => `<div class="forow${hidden.includes(f.id) ? ' off' : ''}">
           <span class="foart" style="background-color:${logoColor(f.name)};${S.art(f) && !BAD_IMG.has(S.art(f)) ? `background-image:url('${esc(S.art(f))}')` : ''}">${S.art(f) && !BAD_IMG.has(S.art(f)) ? '' : esc((f.name || '?').slice(0, 2))}</span><b title="${esc(f.name)}">${esc(f.name)}</b>
           <button class="fobtn" data-act="favMove" data-id="${esc(f.id)}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Flyt ${esc(f.name)} op">${svg('up', 18)}</button>
           <button class="fobtn" data-act="favMove" data-id="${esc(f.id)}" data-d="1" ${i === fav.length - 1 ? 'disabled' : ''} aria-label="Flyt ${esc(f.name)} ned">${svg('down', 18)}</button>
@@ -3477,7 +3494,10 @@ function pageIndstillinger() {
           <label class="check small"><input type="checkbox" data-favshow="${esc(f.id)}" ${hidden.includes(f.id) ? '' : 'checked'}>Vis</label></div>`).join('')}</div>`}
       </section>`;
     },
-    somfy: () => { const l = settings.somfyPresets && settings.somfyPresets.length ? settings.somfyPresets : SF.DEFAULT_PRESETS; return `
+    somfy: () => { const l = settings.somfyPresets && settings.somfyPresets.length ? settings.somfyPresets : SF.DEFAULT_PRESETS; return `<section class="card"><b>Forbindelse</b>
+        <div class="muted">${SF.state.configured === false ? 'Ikke sat op.' : SF.state.error ? esc(SF.state.error) : SF.state.checked ? `Forbundet · ${SF.state.devices.length} enheder` : 'Ikke tjekket endnu.'}</div>
+        <div class="row"><button class="btn primary" data-act="sfTest">Test Somfy</button>${ui.sfMsg ? `<span class="small muted">${esc(ui.sfMsg)}</span>` : ''}</div>
+        <details class="howto"><summary>Sådan sætter du Somfy op</summary><p class="note">Cloudflare → <b>Workers &amp; Pages</b> → <b>easyhome</b> → <b>Settings</b> → <b>Variables and Secrets</b> → <b>Add</b>. Tilføj to af typen <b>Secret</b>: <code>SOMFY_USER</code> (mailen I logger ind i TaHoma-appen med) og <code>SOMFY_PASSWORD</code> (adgangskoden). Tryk <b>Deploy</b>, og tryk derefter <b>Test Somfy</b> her.</p></details></section>
     <section class="card"><b>Knapper på Screens-kortet</b>
       <div class="sprows">${l.map((p, i) => `<div class="sprow"><input type="text" data-sp="${i}" data-field="name" value="${esc(p.name)}" aria-label="Navn på knap"><select data-sp="${i}" data-field="v" aria-label="Stilling">${[['0', 'Helt op / inde'], ['25', '25 % nede'], ['50', 'Halvt nede'], ['75', '75 % nede'], ['90', '90 % nede'], ['100', 'Helt nede / ude'], ['my', 'My-stilling']].map(([v, t]) => `<option value="${v}" ${String(p.v) === v ? 'selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-act="spRm" data-i="${i}" aria-label="Fjern ${esc(p.name)}">Fjern</button></div>`).join('')}</div>
       <div class="row"><button class="btn primary" data-act="spAdd">+ Tilføj knap</button>${settings.somfyPresets && settings.somfyPresets.length ? '<button class="btn line" data-act="spReset">Standard</button>' : ''}</div>
@@ -3517,24 +3537,21 @@ function pageIndstillinger() {
         ${!fbm || adm ? '<button class="fam-act danger" data-act="logoutAll"><i>⛔</i><b>Log alle skærme ud</b></button>' : ''}
       </div>
     </section>`; },
-    traening: () => trainsoftPrefs(),
-    forbindelse: () => (svcOn('aula') ? aulaSettings() : '') + (svcOn('holdsport') ? holdsportSettings() : '') + (svcOn('kampklar') ? dbuSettings() : '') + (svcOn('vand') ? vandSettings() : '') + (svcOn('lys') ? lysSettings() : '') + (svcOn('madro') ? madroSettings() : '') + (svcOn('tesla') ? teslaSettings() : '') + screenSettings() + (svcOn('traening') ? trainsoftSettings() : '') + `
+    traening: () => trainsoftSettings() + (TS.state.connected ? trainsoftPrefs() : ''),
+    aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
+    forbindelse: () => `
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
       <label class="f">Nøgle (DASH_KEY)<input type="password" data-set="proxy.key" value="${esc(s.proxy.key)}" autocomplete="off"></label></div>
       <div class="row"><button class="btn primary" data-act="testConn">Test forbindelse</button><span class="small" id="connMsg">${esc(ui.connMsg)}</span></div>
       ${hasProxy() ? `<div class="small ${syncState.ok === false ? 'err' : 'muted'}"><b>Deling mellem skærme:</b> ${syncState.ok === false ? esc(syncState.msg) : syncState.last ? 'aktiv ✓ – senest ' + hhmm(syncState.last) : 'starter …'}</div>` : ''}
-</section>
-      ${sonosConnSection()}
-      ${true ? `<section class="card"><b>Somfy</b>
-        <div class="muted">${SF.state.configured === false ? 'Ikke sat op.' : SF.state.error ? esc(SF.state.error) : SF.state.checked ? `Forbundet · ${SF.state.devices.length} enheder` : 'Ikke tjekket endnu.'}</div>
-        <div class="row"><button class="btn primary" data-act="sfTest">Test Somfy</button>${ui.sfMsg ? `<span class="small muted">${esc(ui.sfMsg)}</span>` : ''}</div>
-        <details class="howto"><summary>Sådan sætter du Somfy op</summary><p class="note">Cloudflare → <b>Workers &amp; Pages</b> → <b>easyhome</b> → <b>Settings</b> → <b>Variables and Secrets</b> → <b>Add</b>. Tilføj to af typen <b>Secret</b>: <code>SOMFY_USER</code> (mailen I logger ind i TaHoma-appen med) og <code>SOMFY_PASSWORD</code> (adgangskoden). Tryk <b>Deploy</b>, og tryk derefter <b>Test Somfy</b> her.</p></details></section>` : ''}`
+</section>` + screenSettings()
   };
   return `<div class="ptitle"><h1>Indstillinger</h1></div>
-  <div class="set-wrap"><div class="tabs" role="tablist" aria-label="Indstillinger">${tabs.map((t) => `<button role="tab" class="tab" data-act="setTab" data-tab="${t.id}" aria-selected="${t.id === tab}" style="--tc:${t.c}"><i class="tab-ic">${svg(t.ic, 20)}</i><span>${esc(t.label)}</span></button>`).join('')}</div>
+  <div class="set-wrap"><div class="tabs" role="tablist" aria-label="Indstillinger">${[['gen', 'Generelt'], ['', 'Tjenester']].map(([g, l]) => `<div class="tabs-g">${l}</div>` + tabs.filter((t) => (t.g || '') === g).map((t) => { const sv = svcOfTab(t.id); const st = sv && !t.g ? svcConn(sv.id) : null;
+    return `<button role="tab" class="tab" data-act="setTab" data-tab="${t.id}" aria-selected="${t.id === tab}" style="--tc:${t.c}"><i class="tab-ic">${svg(t.ic, 20)}</i><span>${esc(t.label)}</span>${st && st[0] !== 'wait' ? `<em class="tab-dot ${st[0]}" title="${st[1]}"></em>` : ''}</button>`; }).join('')).join('')}</div>
   <div class="set-body">${needsConn ? '<div class="empty">Denne del kræver forbindelsen til jeres server. <button class="btn line" data-act="setTab" data-tab="forbindelse">Gå til Forbindelse</button></div>' : ''}
-  <div class="form" role="tabpanel">${T[tab]()}${tab === 'familie' ? accessSettings() : ''}</div></div></div>`;
+  <div class="form" role="tabpanel">${SET_TABS.find((t) => t.id === tab).g ? '' : setHero(SET_TABS.find((t) => t.id === tab))}${T[tab]()}${tab === 'familie' ? accessSettings() : ''}</div></div></div>`;
 }
 
 const PAGE_RENDER = { lys: pageLys, bilen: pageBilen, kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
@@ -3810,7 +3827,7 @@ function vandBars(rows, lab, cls) { const mx = Math.max(1, ...rows.map((r) => r.
   return `<div class="va-bars ${cls || ''}${vals ? ' vals' : ''}">${rows.map((r, i) => `<span title="${esc(lab(r, i))}: ${esc(lTxt(r.l))}">${vals ? `<em>${esc(lShort(r.l))}</em>` : ''}<i style="height:${Math.max(1, Math.round((r.l / mx) * (vals ? 82 : 100)))}%"></i>${lab(r, i, true) ? `<small>${esc(lab(r, i, true))}</small>` : ''}</span>`).join('')}</div>`; }
 function wVand() {
   if (VA.state.connected === null) { loadVand(); return cardHead('Vand') + '<div class="empty">Henter …</div>'; }
-  if (!VA.state.connected) return cardHead('Vand') + `<button class="empty mdmsg" data-act="setTabGo" data-tab="forbindelse">Forbind vandmåleren under Indstillinger ›</button>`;
+  if (!VA.state.connected) return cardHead('Vand') + `<button class="empty mdmsg" data-act="setTabGo" data-tab="vand">Forbind vandmåleren under Indstillinger ›</button>`;
   const t = new Date(); const y = addDays(t, -1); const D = VA.state.data;
   const leak = VA.nightLeak();
   const last24 = D ? D.hourly.filter((r) => r.t > new Date(Date.now() - 24 * 3600000)) : [];
@@ -3826,7 +3843,7 @@ function wVand() {
 function vandBody() {
   const top = '';
   if (VA.state.connected === null) { loadVand(); return top + '<section class="card"><div class="empty">Henter …</div></section>'; }
-  if (!VA.state.connected) return top + `<section class="card"><div class="empty">Vandmåleren er ikke forbundet. <button class="btn primary" data-act="setTabGo" data-tab="forbindelse">Forbind under Indstillinger</button></div></section>`;
+  if (!VA.state.connected) return top + `<section class="card"><div class="empty">Vandmåleren er ikke forbundet. <button class="btn primary" data-act="setTabGo" data-tab="vand">Forbind under Indstillinger</button></div></section>`;
   const D = VA.state.data; if (!D) return top + `<section class="card"><div class="empty">${esc(VA.state.err || 'Henter …')}</div></section>`;
   const t = new Date(); const leak = VA.nightLeak();
   if (!D.daily.length && D.years.length) { const Yn = t.getFullYear(); const done = D.years.filter((r) => r.y < Yn || r.l > 0); const last = done[done.length - 1]; const prev = done[done.length - 2];
@@ -3855,44 +3872,89 @@ function vandSettings() {
   const c = VA.state.connected; if (c === null && hasProxy()) loadVand();
   const D = VA.state.data || {};
   const STEP = { hour: 'time for time', day: 'dag for dag', month: 'måned for måned', period: 'pr. aflæsning', year: 'år for år (vandværket aflæser én gang om året)' };
-  if (c) return `<section class="card"><div class="sechead2"><b>Vand ✓</b><button class="btn line" data-act="vaDisconnect">Afbryd</button></div>
+  if (c) return `<section class="card"><div class="sechead2"><b>Forbundet ✓</b><button class="btn line" data-act="vaDisconnect">Afbryd</button></div>
     <div class="small muted">${esc([D.utility, D.address].filter(Boolean).join(' · ') || D.username || '')}</div>
     <div class="small">${D.step ? `Forbrug ${STEP[D.step] || ''}${D.source ? ' · fra ' + esc(D.source) : ''}` : VA.state.err ? `<span class="err">${esc(VA.state.err)}</span>` : D.at ? 'Fandt intet forbrug i portalen' : 'Henter …'}</div>
     ${D.probe || D.menu ? `<details class="fold"><summary>Det viser portalen</summary><div class="small muted">${D.menu && D.menu.length ? 'Menu: ' + esc(D.menu.join(' · ')) : ''}</div>${D.probe ? `<pre class="va-probe">${esc(JSON.stringify(D.probe, null, 1)).slice(0, 6000)}</pre>` : ''}</details>` : ''}
     <div class="row"><button class="btn line" data-act="vaRefresh">Hent igen</button></div></section>`;
-  return `<section class="card"><b>Vand (Forsyning Online)</b>
+  return `<section class="card"><b>Login · Forsyning Online</b>
     <div class="form"><label class="f">Brugernavn<input type="text" id="vaUser" autocomplete="username" autocapitalize="off" spellcheck="false"></label><label class="f">Adgangskode<input type="password" id="vaPass" autocomplete="current-password"></label></div>
     <div class="row"><button class="btn primary" data-act="vaConnect">Forbind</button></div>${ui.vaMsg ? `<div class="small ${ui.vaMsg.err ? 'err' : 'muted'}">${esc(ui.vaMsg.text)}</div>` : ''}</section>`;
 }
-/* ---------- Lys: WiZ via IFTTT (gratis, ingen boks) ----------
-   Hver knap affyrer en IFTTT-hændelse (Webhooks), som en IFTTT-applet sender videre til WiZ (tænd, sluk, scene, dæmp).
-   IFTTT-nøglen ligger kun i workeren. Knapperne sættes op under Indstillinger → Forbindelse → Lys. */
-const LYS = { st: null, busy: '' };
-function lysStatus() { if (LYS.st !== null || !hasProxy()) return; LYS.st = false; workerFetch('/lys/status').then((r) => r.json()).then((j) => { LYS.st = j; if (['indstillinger', 'lys', 'forside'].includes(ui.page)) softRender(); }).catch(() => {}); }
-const lysList = () => ((settings.lys || {}).list || []).filter((x) => x.ev);
-function lysRooms() { const m = new Map(); lysList().forEach((x) => { const r = (x.room || '').trim() || 'Lys'; if (!m.has(r)) m.set(r, []); m.get(r).push(x); }); return [...m.entries()].map(([name, list]) => ({ name, list })); }
-const lysBtn = (x) => `<button class="ly-b${LYS.busy === x.id ? ' busy' : ''}" data-act="lysRun" data-id="${esc(x.id)}">${svg('lys', 20)}<b>${esc(x.name || x.ev)}</b></button>`;
-function wLys(size, h = 1, wd = 1) {
-  const L = lysList(); if (!L.length) return cardHead('Lys') + '<div class="empty">Opsæt knapperne under Indstillinger → Forbindelse → Lys.</div>';
-  return cardHead('Lys') + `<div class="ly-w">${L.map(lysBtn).join('')}</div>`;
+/* ---------- Lys: WiZ-lamper (lys.js) ----------
+   Skærmen med easyHome-appen styrer lamperne direkte på jeres net; andre skærme sender kommandoer via serveren.
+   Navne og rum vælges under Indstillinger → Lys og deles mellem skærmene (efter lampens MAC). */
+const LYN = () => (settings.lys || {}).names || {};
+const lyName = (l) => (LYN()[l.mac] || {}).name || 'Lampe ' + l.mac.slice(-4).toUpperCase();
+const lyRoomOf = (l) => ((LYN()[l.mac] || {}).room || '').trim() || 'Uden rum';
+function lyRooms() {
+  const m = new Map(); LY.list().forEach((l) => { const r = lyRoomOf(l); if (!m.has(r)) m.set(r, []); m.get(r).push(l); });
+  return [...m.entries()].map(([name, lamps]) => ({ name, lamps: lamps.sort((a, b) => lyName(a).localeCompare(lyName(b), 'da')) }))
+    .sort((a, b) => (a.name === 'Uden rum') - (b.name === 'Uden rum') || a.name.localeCompare(b.name, 'da'));
+}
+const lyTempCol = (t) => (t <= 2400 ? '#FFAA55' : t <= 3000 ? '#FFC57A' : t <= 4200 ? '#FFE4BC' : '#E4EEFF');
+const lyCol = (l) => (!l.on ? '' : l.rgb ? `rgb(${l.rgb.join(',')})` : l.temp ? lyTempCol(l.temp) : '#FFD27A');
+const lyGone = (l) => !l.seen || Date.now() - l.seen > 15 * 60000;
+const LY_WHITE = [[2200, 'Hygge'], [2700, 'Varm'], [4000, 'Neutral'], [6500, 'Dagslys']];
+const LY_COLS = [['#FF3B30', 'Rød'], ['#FF8A00', 'Orange'], ['#FFD000', 'Gul'], ['#34C759', 'Grøn'], ['#00C7D9', 'Turkis'], ['#2F6BFF', 'Blå'], ['#8E44FF', 'Lilla'], ['#FF3EA5', 'Pink']];
+const lyMacs = (key) => (key.startsWith('room:') ? (lyRooms().find((r) => 'room:' + r.name === key) || { lamps: [] }).lamps.map((l) => l.mac) : key === 'all' ? LY.list().map((l) => l.mac) : [key]);
+function lyEmpty() {
+  if (LY.state.searching) return 'Søger efter lamper …';
+  if (LY.isHub()) return 'Ingen lamper fundet <button class="btn line" data-act="lySearch">Søg igen</button>';
+  if (!hasProxy()) return 'Kræver forbindelsen til serveren';
+  return LY.state.loaded ? 'Ingen lamper endnu' : 'Henter …';
+}
+function lyDo(macs, p) { if (!macs.length) return; LY.set(macs, p).catch((e) => { toast(e.message); softRender(); }); }
+// Startes, når tjenesten Lys er slået til (styreskærmen med appen taler med lamperne, de andre skærme følger med via serveren)
+function lyStart() { if (!svcUsed('lys')) return; LY.start({ changed: () => { if (['lys', 'forside', 'indstillinger'].includes(ui.page)) softRender(); }, fast: () => !document.hidden && (ui.page === 'lys' || curLayout().some((x) => x.id === 'lys')) }); }
+const lyStale = () => !LY.isHub() && LY.state.loaded && (!LY.state.hubAt || Date.now() - LY.state.hubAt > 45 * 60000);
+const lyTgl = (act, attrs, on, label) => `<button class="ly-sw${on ? ' on' : ''}" data-act="${act}" ${attrs} role="switch" aria-checked="${!!on}" aria-label="${esc(label)}"><i></i></button>`;
+const lyTile = (l) => `<div class="ly-l${l.on ? ' on' : ''}${lyGone(l) ? ' gone' : ''}${ui.lySel === l.mac ? ' sel' : ''}" style="--lc:${lyCol(l) || 'transparent'}">
+  <button class="ly-lt" data-act="lyTog" data-mac="${l.mac}" aria-pressed="${l.on}"><i class="ly-bulb">${svg('lys', 22)}</i><b>${esc(lyName(l))}</b><small>${lyGone(l) ? 'Svarer ikke' : l.on ? l.dim + ' %' : 'Slukket'}</small></button>
+  <button class="ly-more" data-act="lySel" data-k="${l.mac}" aria-label="Lysstyrke og farve for ${esc(lyName(l))}">${svg('palette', 16)}</button></div>`;
+function lyPanel(key) {
+  const ls = lyMacs(key).map((m) => LY.state.lamps[m]).filter(Boolean); if (!ls.length) return '';
+  const cur = ls.find((l) => l.on) || ls[0];
+  return `<div class="ly-pan"><label class="ly-dim"><i>${svg('lys', 16)}</i><input type="range" min="10" max="100" step="5" value="${cur.dim || 100}" data-lydim="${esc(key)}" aria-label="Lysstyrke"><span>${cur.on ? cur.dim + ' %' : ''}</span></label>
+    ${ls.some((l) => l.white) ? `<div class="ly-cs">${LY_WHITE.map(([t, n]) => `<button class="ly-c${cur.on && cur.temp === t ? ' on' : ''}" data-act="lyTemp" data-k="${esc(key)}" data-v="${t}" style="--k:${lyTempCol(t)}"><i></i><span>${n}</span></button>`).join('')}</div>` : ''}
+    ${ls.some((l) => l.color) ? `<div class="ly-cs">${LY_COLS.map(([h, n]) => `<button class="ly-c dot" data-act="lyRgb" data-k="${esc(key)}" data-v="${h}" style="--k:${h}" aria-label="${n}"><i></i></button>`).join('')}</div>` : ''}</div>`;
+}
+function lyRoomCard(r) {
+  const on = r.lamps.filter((l) => l.on).length; const key = 'room:' + r.name; const selLamp = r.lamps.find((l) => l.mac === ui.lySel);
+  return `<section class="card ly-r${on ? ' on' : ''}"><div class="ly-rh"><span><b>${esc(r.name)}</b><small>${on ? (on === r.lamps.length ? 'Tændt' : on + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span>
+    <button class="ly-more${ui.lySel === key ? ' on' : ''}" data-act="lySel" data-k="${esc(key)}" aria-label="Lysstyrke og farve for ${esc(r.name)}">${svg('palette', 18)}</button>${lyTgl('lyRoom', `data-k="${esc(key)}" data-v="${on ? 0 : 1}"`, on, r.name)}</div>
+    ${ui.lySel === key ? lyPanel(key) : ''}<div class="ly-ls">${r.lamps.map(lyTile).join('')}</div>${selLamp ? `<div class="ly-selh">${esc(lyName(selLamp))}</div>` + lyPanel(selLamp.mac) : ''}</section>`;
 }
 function pageLys() {
-  const R = lysRooms(); const top = '<div class="ptitle"><h1>Lys</h1></div>';
-  if (!R.length) return top + '<section class="card"><div class="empty">Ingen knapper endnu. Opsæt dem under Indstillinger → Forbindelse → Lys.</div></section>';
-  return top + `<div class="ly-rooms">${R.map((r) => `<section class="card ly-r"><div class="ly-rh"><b>${esc(r.name)}</b></div><div class="ly-bs">${r.list.map(lysBtn).join('')}</div></section>`).join('')}</div>`;
+  const all = LY.list(); const on = all.filter((l) => l.on).length;
+  const top = `<div class="ptitle"><h1>Lys</h1>${all.length ? `<div class="ly-top"><span>${on ? on + ' tændt' : 'Alt er slukket'}</span>${on ? '<button class="btn" data-act="lyAll" data-v="0">Sluk alt</button>' : ''}</div>` : ''}</div>`;
+  if (!all.length) return top + `<section class="card"><div class="empty">${lyEmpty()}</div></section>`;
+  return top + (lyStale() ? '<div class="small err ly-warn">Skærmen med easyHome-appen svarer ikke</div>' : '') + `<div class="ly-rooms">${lyRooms().map(lyRoomCard).join('')}</div>`;
+}
+function wLys(size, h = 1, wd = 1) {
+  const all = LY.list(); const on = all.filter((l) => l.on).length; const k = shapeKind(wd, h);
+  const head = cardHead('Lys', all.length ? (on ? on + ' tændt' : 'Slukket') : '');
+  if (!all.length) return head + `<div class="empty small">${lyEmpty()}</div>`;
+  if (k === 'tiny') return head + `<button class="ly-big${on ? ' on' : ''}" data-act="lyAll" data-v="${on ? 0 : 1}"><i>${svg('lys', 30)}</i><b>${on ? 'Sluk alt' : 'Tænd alt'}</b></button>`;
+  const R = lyRooms();
+  return head + `<div class="ly-wr${k === 'big' ? ' two' : ''}" data-trim>${R.map((r) => { const n = r.lamps.filter((l) => l.on).length; const c = r.lamps.find((l) => l.on);
+    return `<div class="ly-wrow${n ? ' on' : ''}" style="--lc:${c ? lyCol(c) : 'transparent'}"><i class="ly-bulb">${svg('lys', 18)}</i><span><b>${esc(r.name)}</b><small>${n ? (c.dim + ' %') : 'Slukket'}</small></span>${lyTgl('lyRoom', `data-k="${esc('room:' + r.name)}" data-v="${n ? 0 : 1}"`, n, r.name)}</div>`; }).join('')}</div>`;
 }
 function lysSettings() {
-  lysStatus(); const st = LYS.st; const L = (settings.lys || {}).list || [];
-  const keyPart = st && st.connected ? `<div class="sechead2"><b>Lys (WiZ via IFTTT) ✓</b><button class="btn line" data-act="lysKeyOff">Afbryd</button></div>`
-    : `<b>Lys (WiZ via IFTTT)</b><div class="form"><label class="f">IFTTT Webhooks-nøgle<input type="password" id="lyKey" autocomplete="off" spellcheck="false"></label></div><div class="row"><button class="btn primary" data-act="lysKey">Forbind</button></div>`;
-  return `<section class="card wide">${keyPart}
-    <details class="fold"><summary>Sådan gør du</summary><ol class="small">
-      <li>Opret en gratis konto på ifttt.com, og forbind tjenesterne <b>WiZ</b> (log ind med din WiZ-konto) og <b>Webhooks</b>.</li>
-      <li>Nøglen: ifttt.com/maker_webhooks → Documentation – kopiér nøglen og sæt den ind ovenfor.</li>
-      <li>Lav en applet pr. knap: <b>If</b> Webhooks "Receive a web request" med et navn, fx <i>stue_taend</i> → <b>Then</b> WiZ "Turn on lights" (eller sluk, scene, dæmp) for det rum, det gælder.</li>
-      <li>Skriv rum, knaptekst og præcis samme navn herunder.</li></ol></details>
-    <div class="ly-set">${L.map((x, i) => `<div class="ly-row"><input type="text" data-lyrow="${i}" data-f="room" value="${esc(x.room || '')}" placeholder="Rum" aria-label="Rum"><input type="text" data-lyrow="${i}" data-f="name" value="${esc(x.name || '')}" placeholder="Knap" aria-label="Knappens tekst"><input type="text" data-lyrow="${i}" data-f="ev" value="${esc(x.ev || '')}" placeholder="Hændelse, fx stue_taend" aria-label="Hændelsens navn" autocapitalize="off" spellcheck="false"><button class="btn line" data-act="lysDel" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}</div>
-    <div class="row"><button class="btn line" data-act="lysAdd">+ Tilføj knap</button></div>${ui.lyMsg ? `<div class="small ${ui.lyMsg.err ? 'err' : 'muted'}">${esc(ui.lyMsg.text)}</div>` : ''}</section>`;
+  const all = LY.list().slice().sort((a, b) => lyRoomOf(a).localeCompare(lyRoomOf(b), 'da') || lyName(a).localeCompare(lyName(b), 'da'));
+  const rooms = [...new Set(Object.values(LYN()).map((x) => (x.room || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'da'));
+  const hub = LY.isHub();
+  const status = hub ? `Denne skærm styrer lyset${LY.state.app ? ' · app ' + esc(LY.state.app) : ''}` : LY.state.hubAt ? `Styres af skærmen med appen · ${esc(relTime(new Date(LY.state.hubAt)))}` : 'Ingen skærm med appen endnu';
+  return `<section class="card wide"><div class="sechead2"><b>Lamper</b><span class="small muted">${status}</span><button class="btn line" data-act="lySearch" ${LY.state.searching ? 'disabled' : ''}>${LY.state.searching ? 'Søger …' : 'Søg efter lamper'}</button></div>
+    ${all.length ? `<datalist id="lyRoomsDl">${rooms.map((r) => `<option value="${esc(r)}">`).join('')}</datalist><div class="ly-set">${all.map((l) => `<div class="ly-srow${l.on ? ' on' : ''}" style="--lc:${lyCol(l) || 'transparent'}">
+      <i class="ly-bulb">${svg('lys', 18)}</i><input type="text" data-lyname="${l.mac}" value="${esc((LYN()[l.mac] || {}).name || '')}" placeholder="${esc(lyName(l))}" aria-label="Navn"><input type="text" list="lyRoomsDl" data-lyroom="${l.mac}" value="${esc((LYN()[l.mac] || {}).room || '')}" placeholder="Rum" aria-label="Rum">
+      <button class="btn line" data-act="lyBlink" data-mac="${l.mac}">Blink</button></div>`).join('')}</div>` : `<div class="muted small">${lyEmpty()}</div>`}
+    ${LY.state.err ? `<div class="small err">${esc(LY.state.err)}</div>` : ''}
+    <details class="fold"><summary>easyHome-appen til skærmen</summary><ol class="small">
+      <li>Åbn denne adresse på skærmen, og installér: <b>${esc(LY.APK.replace('https://', ''))}</b></li>
+      <li>Tillad installation fra browseren, når Android spørger.</li>
+      <li>Åbn easyHome, og log ind som på en ny skærm.</li>
+      <li>Tryk på hjem-knappen, vælg easyHome og <b>Altid</b> – så starter den af sig selv.</li></ol></details></section>`;
 }
 /* ---------- Bilen (Tesla) ---------- */
 const TEC = '#E11D48';
@@ -3920,7 +3982,7 @@ const teslaBar = (c) => `<div class="te-bar"><i style="width:${Math.max(0, Math.
 function wBilen(size, h = 1, wd = 1) {
   const st = TE.state.status; const car = TE.state.car;
   if (!st) { if (st === null) loadTesla(); return cardHead('Bilen') + '<div class="empty">Henter …</div>'; }
-  if (!st.connected) return cardHead('Bilen') + `<button class="empty mdmsg" data-act="setTabGo" data-tab="forbindelse">Forbind Tesla under Indstillinger ›</button>`;
+  if (!st.connected) return cardHead('Bilen') + `<button class="empty mdmsg" data-act="setTabGo" data-tab="bilen">Forbind Tesla under Indstillinger ›</button>`;
   if (!car) return cardHead('Bilen') + `<div class="empty">${TE.state.err ? esc(TE.state.err) : 'Henter …'}</div>`;
   const c = car.charge || {}; const sess = TE.session(); const cost = teslaCost(sess); const charging = c.state === 'Charging';
   const lk = car.lock || {}; const cl = car.climate || {}; const tiny = false; const busy = TE.state.cmdBusy ? ' disabled' : ''; // størrelsen styres af kortets faktiske mål i CSS (container queries);
@@ -3950,7 +4012,7 @@ function pageBilen() {
   const head = (right = '') => `<div class="ptitle"><h1>${esc((car && car.name) || 'Bilen')}</h1>${right}</div>`;
   if (!hasProxy()) return head() + '<div class="empty">Opsæt forbindelsen til jeres server først.</div>';
   if (!st) { if (st === null) loadTesla(); return head() + '<section class="card"><div class="empty">Henter bilen …</div></section>'; }
-  if (!st.connected) return head() + `<section class="card"><div class="empty">Tesla er ikke forbundet. <button class="btn primary" data-act="setTabGo" data-tab="forbindelse">Forbind under Indstillinger</button></div></section>`;
+  if (!st.connected) return head() + `<section class="card"><div class="empty">Tesla er ikke forbundet. <button class="btn primary" data-act="setTabGo" data-tab="bilen">Forbind under Indstillinger</button></div></section>`;
   if (!car) return head() + `<section class="card"><div class="empty">${TE.state.err ? esc(TE.state.err) : 'Henter bilen …'}</div></section>`;
   const c = car.charge || {}; const sess = TE.session(); const cost = teslaCost(sess); const charging = c.state === 'Charging'; const plugged = c.state && c.state !== 'Disconnected';
   const fixed = parseFloat(String((settings.tesla || {}).price || '').replace(',', '.')) > 0;
@@ -4164,11 +4226,11 @@ function pageKampklar() {
 function dbuSettings() {
   const c = DB.state.connected; const ds = settings.dbu || {};
   if (c === null && hasProxy()) loadDbu();
-  if (!c) return `<section class="card"><b>KampKlar (DBU)</b>
+  if (!c) return `<section class="card"><b>Login</b>
     <div class="form"><label class="f">DBU-brugernavn<input type="text" id="dbUser" autocomplete="username"></label><label class="f">Adgangskode<input type="password" id="dbPass" autocomplete="current-password"></label></div>
     <div class="row"><button class="btn primary" data-act="dbConnect">Forbind KampKlar</button></div>
     ${ui.dbMsgTxt ? `<div class="small ${ui.dbMsgTxt.err ? 'err' : 'muted'}">${esc(ui.dbMsgTxt.text)}</div>` : ''}</section>`;
-  return `<section class="card"><div class="sechead2"><b>KampKlar (DBU) ✓</b><button class="btn line" data-act="dbDisconnect">Afbryd</button></div>
+  return `<section class="card"><div class="sechead2"><b>Forbundet ✓</b><button class="btn line" data-act="dbDisconnect">Afbryd</button></div>
     <div class="hs-map">${DB.state.teams.map((t) => `<label class="f">${esc(t.team)}<select data-dbmap="${esc(t.team)}"><option value="">Hele familien</option>${members().map((m) => `<option value="${m.id}"${DB.memberOf(t.team) === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>`).join('')}</div>
     <button class="svc2-r${ds.inCal !== false ? ' on' : ''}" data-act="dbInCal" role="switch" aria-checked="${ds.inCal !== false}" style="--tc:${DBC}"><i class="tab-ic">${svg('kalender', 18)}</i><b>Vis i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>
     ${ui.dbMsgTxt ? `<div class="small ${ui.dbMsgTxt.err ? 'err' : 'muted'}">${esc(ui.dbMsgTxt.text)}</div>` : ''}</section>`;
@@ -4198,7 +4260,7 @@ function mergeAula() {
 function aulaSettings() {
   const c = AU.state.connected; const a = settings.aula || {};
   if (c === null && hasProxy()) loadAula();
-  if (!c) return `<section class="card"><b>Aula${AU.state.expired ? ' – log ind igen' : ''}</b>
+  if (!c) return `<section class="card"><b>Login${AU.state.expired ? ' – log ind igen' : ''}</b>
     <div class="row"><button class="btn primary" data-act="auStart">1 · Log ind med MitID</button></div>
     <div class="form"><label class="f">2 · Adressen efter login<input type="url" id="auUrl" placeholder="https://app-redirect.aula.dk/…" autocomplete="off"></label></div>
     <div class="row"><button class="btn" data-act="auPaste">Indsæt kopieret adresse og forbind</button><button class="btn line" data-act="auFinish">Forbind</button></div>
@@ -4611,6 +4673,7 @@ const act = {
   calPrev: () => { ui.calWeek--; calWkSync(-1); renderMain(); }, calNext: () => { ui.calWeek++; calWkSync(1); renderMain(); }, calToday: () => { ui.calWeek = 0; ui.calDay = ''; renderMain(); },
   wModel: (b) => { settings.weather.model = b.dataset.model; save(); D.wx = {}; renderMain(); loadWeather(); },
   compare: () => { if (D.compare) { D.compare = null; renderMain(); return; } D.compare = []; renderMain(false); loadCompare(); },
+  svcOffHere: (b) => { ui.setTab = 'tjenester'; act.svcToggle(b); },
   svcToggle: (b) => {
     const id = b.dataset.id; settings.services = { ...(settings.services || {}), [id]: !svcOn(id) }; save();
     if (!pageOn(ui.page)) ui.page = 'forside';
@@ -4937,13 +5000,15 @@ const act = {
     renderMain(false); },
   vitsShow: (b) => { ui.vitsShow = b.dataset.k; ui.vitsAt = Date.now(); renderMain(false); },
   vitsCat: (b) => { const off = new Set((settings.vits || {}).off || []); off.has(b.dataset.k) ? off.delete(b.dataset.k) : off.add(b.dataset.k); settings.vits = { ...(settings.vits || {}), off: [...off] }; save(); renderMain(false); },
-  lysRun: async (b) => { const x = lysList().find((y) => y.id === b.dataset.id); if (!x) return; LYS.busy = x.id; softRender();
-    try { const r = await workerFetch('/lys/fire', { method: 'POST', body: JSON.stringify({ event: x.ev }) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Fejl'); toast(`${x.name || x.ev} ✓`); }
-    catch (e) { toast(e.message); } finally { LYS.busy = ''; softRender(); } },
-  lysKey: async () => { const k = (($('#lyKey') || {}).value || '').trim(); if (!k) return; try { const r = await workerFetch('/lys/key', { method: 'POST', body: JSON.stringify({ key: k }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); LYS.st = j; ui.lyMsg = null; } catch (e) { ui.lyMsg = { err: true, text: e.message }; } renderMain(false); },
-  lysKeyOff: async () => { await workerFetch('/lys/logout', { method: 'POST', body: '{}' }); LYS.st = { connected: false }; renderMain(false); },
-  lysAdd: () => { const L = [...((settings.lys || {}).list || [])]; L.push({ id: uid(), room: '', name: '', ev: '' }); settings.lys = { ...(settings.lys || {}), list: L }; save(); renderMain(false); },
-  lysDel: (b) => { const L = [...((settings.lys || {}).list || [])]; L.splice(+b.dataset.i, 1); settings.lys = { ...(settings.lys || {}), list: L }; save(); renderMain(false); },
+  lyTog: (b) => { const l = LY.state.lamps[b.dataset.mac]; if (l) lyDo([l.mac], { state: !l.on }); },
+  lyRoom: (b) => lyDo(lyMacs(b.dataset.k), { state: b.dataset.v === '1' }),
+  lyAll: (b) => lyDo(lyMacs('all'), { state: b.dataset.v === '1' }),
+  lySel: (b) => { ui.lySel = ui.lySel === b.dataset.k ? '' : b.dataset.k; renderMain(); },
+  lyTemp: (b) => { const ls = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).white); const cur = LY.state.lamps[ls[0]] || {}; lyDo(ls, { state: true, temp: +b.dataset.v, dimming: cur.dim || 100 }); },
+  lyRgb: (b) => { const h = b.dataset.v; const ls = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).color); const cur = LY.state.lamps[ls[0]] || {}; lyDo(ls, { state: true, r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16), dimming: cur.dim || 100 }); },
+  lySearch: () => { LY.discover().catch((e) => toast(e.message)); toast('Søger efter lamper …'); renderMain(); },
+  lyBlink: async (b) => { const l = LY.state.lamps[b.dataset.mac]; if (!l) return; const was = l.on;
+    try { for (const v of [!was, was, !was, was]) { await LY.set([l.mac], { state: v }); await new Promise((r) => setTimeout(r, 700)); } } catch (e) { toast(e.message); } },
   vaConnect: async () => { const g = (id) => ($('#' + id) || {}).value || ''; const user = g('vaUser').trim(); const pass = g('vaPass'); // læs felterne, før siden tegnes igen
     if (!user || !pass) { ui.vaMsg = { err: true, text: 'Skriv brugernavn og adgangskode' }; renderMain(false); return; }
     ui.vaMsg = { text: 'Forbinder …' }; renderMain(false);
@@ -5160,7 +5225,8 @@ document.addEventListener('change', (e) => {
       .catch((e) => { ui.bgMsg = { err: true, text: e.message }; renderMain(); });
   }
   else if (t.dataset.tsf !== undefined) { if (t.dataset.tsf === 'type') ui.tsType = t.value; else ui.tsTrainer = t.value; ui.tsSpan = ''; renderMain(false); }
-  else if (t.dataset.lyrow !== undefined) { const L = [...((settings.lys || {}).list || [])]; const i = +t.dataset.lyrow; if (L[i]) { L[i] = { ...L[i], [t.dataset.f]: t.value.trim() }; settings.lys = { ...(settings.lys || {}), list: L }; save(); } }
+  else if (t.dataset.lyname !== undefined || t.dataset.lyroom !== undefined) { const mac = t.dataset.lyname || t.dataset.lyroom; const N = { ...LYN() }; N[mac] = { ...(N[mac] || {}), [t.dataset.lyname !== undefined ? 'name' : 'room']: t.value.trim() }; settings.lys = { ...(settings.lys || {}), names: N }; delete settings.lys.list; save(); renderMain(false); }
+  else if (t.dataset.lydim !== undefined) { lyDo(lyMacs(t.dataset.lydim), { state: true, dimming: +t.value }); }
   else if (t.dataset.tsset !== undefined) { settings.trainsoft = { ...(settings.trainsoft || {}), [t.dataset.tsset]: t.value }; save(); mergeTS(); renderMain(false); }
   else if (t.dataset.abs !== undefined && ui.abs) { const A = ui.abs; const k = t.dataset.abs;
     if (k === 'pick') { if (t.value) { A.from = t.value; A.to = ''; A.lessons = []; renderMain(false); } }
@@ -5345,7 +5411,7 @@ function boot() {
   if (!settings.places.length) { const l = settings.location; settings.places = [{ id: 'hjem', label: 'Hjem', name: l.name, lat: l.lat, lon: l.lon }]; save(); }
   const q = new URLSearchParams(location.search);
   if (q.get('tesla') === 'ok') { toast('Tesla er forbundet ✓'); history.replaceState(null, '', location.pathname + '#bilen'); ui.page = 'bilen'; }
-  if (q.get('tesla') === 'fejl') { toast('Tesla-login mislykkedes – prøv igen'); history.replaceState(null, '', location.pathname + '#indstillinger'); ui.page = 'indstillinger'; ui.setTab = 'forbindelse'; }
+  if (q.get('tesla') === 'fejl') { toast('Tesla-login mislykkedes – prøv igen'); history.replaceState(null, '', location.pathname + '#indstillinger'); ui.page = 'indstillinger'; ui.setTab = 'bilen'; }
   if (q.get('sonos') === 'ok') { toast('Sonos er forbundet ✓'); history.replaceState(null, '', location.pathname + '#musik'); ui.page = 'musik'; }
   if (q.get('sonos') === 'fejl') { toast('Sonos-login mislykkedes – prøv igen'); history.replaceState(null, '', location.pathname + '#musik'); ui.page = 'musik'; }
   renderAll();
@@ -5355,7 +5421,8 @@ function boot() {
   SY.onFirstSync(() => { if (SY.askRestore()) SY.listScreens().then((l) => { if (l.length) { ui.scrList = l; showScreenAsk(); } else SY.doneAsking(); }).catch(() => {}); });
   startSync(() => { if (settings.personal) FA.resync(); C.clearCalCache(); N.clearNewsCache(); D.wx = {}; D.compare = null; renderAll(); loadAll(); });
   setInterval(() => { const c = $('#clk'); const n = new Date(); if (c) c.textContent = hhmm(n); if (n.getSeconds() === 0) { renderHeader(); applyTheme(); } }, 1000);
-  setInterval(() => { ui.tick++; renderFooter(); bellRefresh(); }, 8000);
+  setInterval(() => { ui.tick++; renderFooter(); bellRefresh(); lyStart(); }, 8000);
+  lyStart();
   setInterval(loadWeather, 15 * 60000);
   setInterval(() => { if (!document.hidden) { loadHS(); loadTS(); loadAula(); loadDbu(); } }, 3 * 60000);
   // Bookinger lavet andre steder (i TrainSofts egen app/browser, i Holdsport-appen) kommer med: hvert minut, mens siden er åben,

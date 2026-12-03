@@ -1878,31 +1878,33 @@ async function vits(req, env, ctx) {
   const body = JSON.stringify(out); ctx.waitUntil(caches.default.put(ck, new Response(body, { headers: { 'Cache-Control': 'max-age=86400' } })));
   return new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(env) } });
 }
-/* ---------- Lys: WiZ via IFTTT (Webhooks → WiZ). IFTTT-nøglen ligger kun her i KV ('ifttt_key'). ---------- */
-async function lysIfttt(req, env, path) {
+/* ---------- Lys: WiZ-lamper styres af skærmen med easyHome-appen (lokalt net).
+   Her ligger kun lampernes seneste tilstand ('lys_state') og en lille kø af kommandoer fra andre skærme ('lys_cmd'). ---------- */
+async function lys(req, env, path) {
   if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
   if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401);
-  if (path === '/lys/status') return json(env, { connected: !!(await env.DASH_KV.get('ifttt_key')) });
-  if (path === '/lys/key' && req.method === 'POST') {
-    // Tag nøglen ud af det, der er sat ind (også hele linjen "Your key is: …" eller et link med /use/ eller /with/key/)
-    const b = await req.json().catch(() => ({})); const raw = String(b.key || '');
-    const m = /(?:\/use\/|\/key\/)([A-Za-z0-9_.-]{10,})/.exec(raw); const toks = raw.match(/[A-Za-z0-9_.-]{16,}/g) || []; // nye nøgler har formen v2.xxxx (med punktum)
-    const k = m ? m[1] : toks.length ? toks[toks.length - 1] : ''; if (!k) return json(env, { error: 'Kunne ikke finde nøglen i det indsatte – kopiér den lange kode efter "Your key is:"' }, 400);
-    // Prøv nøglen hos IFTTT med en testhændelse (en forkert nøgle giver 401)
-    const r = await fetch(`https://maker.ifttt.com/trigger/easyhome_test/with/key/${k}`, { method: 'POST' });
-    if (!r.ok) { let said = ''; try { const t = await r.text(); try { const j = JSON.parse(t); said = (j.errors || []).map((e) => e.message).join(' ') || t; } catch (e) { said = t; } } catch (e) { /* */ }
-      said = said.replace(k, '…').replace(/\s+/g, ' ').trim().slice(0, 160);
-      return json(env, { error: `IFTTT svarede ${r.status}${said ? ': ' + said : ''} (nøglen var ${k.length} tegn)` }, 422); }
-    await env.DASH_KV.put('ifttt_key', k); return json(env, { connected: true });
+  const KV = env.DASH_KV; const fresh = (c) => Date.now() - (c.at || 0) < 2 * 60000;
+  if (path === '/lys/state' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({})); const lamps = (Array.isArray(b.lamps) ? b.lamps : []).slice(0, 100);
+    await KV.put('lys_state', JSON.stringify({ lamps, at: Date.now() })); return json(env, { ok: true });
   }
-  if (path === '/lys/logout' && req.method === 'POST') { await env.DASH_KV.delete('ifttt_key'); return json(env, { connected: false }); }
-  if (path === '/lys/fire' && req.method === 'POST') {
-    const key = await env.DASH_KV.get('ifttt_key'); if (!key) return json(env, { error: 'IFTTT er ikke forbundet' }, 409);
-    const b = await req.json().catch(() => ({})); const ev = String(b.event || '').trim(); if (!/^[A-Za-z0-9_-]{1,60}$/.test(ev)) return json(env, { error: 'Ugyldigt navn på hændelsen' }, 400);
-    // IFTTT har to slags "web request"-udløsere (almindelig og med JSON) – send til begge, så det virker uanset hvilken applet'en bruger
-    const [r, r2] = await Promise.all([fetch(`https://maker.ifttt.com/trigger/${ev}/with/key/${key}`, { method: 'POST' }), fetch(`https://maker.ifttt.com/trigger/${ev}/json/with/key/${key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ from: 'easyHome' }) })]);
-    const t = await r.text();
-    return r.ok || r2.ok ? json(env, { ok: true }) : json(env, { error: 'IFTTT svarede ' + r.status + (r.status === 401 ? ' – tjek nøglen' : '') + (t ? ': ' + t.replace(key, '…').slice(0, 120) : '') }, 502);
+  if (path === '/lys/state') return json(env, JSON.parse((await KV.get('lys_state')) || '{"lamps":[],"at":0}'));
+  if (path === '/lys/cmd' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({})); const op = b.op === 'discover' ? 'discover' : 'set';
+    const cmd = { op, at: Date.now() };
+    if (op === 'set') {
+      cmd.macs = (Array.isArray(b.macs) ? b.macs : []).map((m) => String(m).toLowerCase()).filter((m) => /^[0-9a-f]{12}$/.test(m)).slice(0, 100);
+      const p = b.params || {}; cmd.params = {};
+      if (p.state !== undefined) cmd.params.state = !!p.state;
+      for (const [k, lo, hi] of [['dimming', 10, 100], ['temp', 2200, 6500], ['r', 0, 255], ['g', 0, 255], ['b', 0, 255], ['sceneId', 1, 40]]) if (p[k] !== undefined && Number.isFinite(+p[k])) cmd.params[k] = Math.max(lo, Math.min(hi, Math.round(+p[k])));
+      if (!cmd.macs.length || !Object.keys(cmd.params).length) return json(env, { error: 'Ugyldig kommando' }, 400);
+    }
+    const q = JSON.parse((await KV.get('lys_cmd')) || '[]').filter(fresh); q.push(cmd);
+    await KV.put('lys_cmd', JSON.stringify(q.slice(-20))); return json(env, { ok: true });
+  }
+  if (path === '/lys/poll') {
+    const v = await KV.get('lys_cmd'); if (!v) return json(env, { cmds: [] });
+    await KV.delete('lys_cmd'); return json(env, { cmds: JSON.parse(v).filter(fresh) });
   }
   return json(env, { error: 'Ukendt' }, 404);
 }
@@ -1982,7 +1984,7 @@ export default {
       // Fejlsøgning uden nøgle: kan workeren nå Forsyning Online? (prøver et login med en bruger, der ikke findes)
       if (path === '/vand/ping') { try { const c = foClient(); const r = await c.call('/auth/token', { username: 'easyhome-test-' + Date.now(), password: 'x' }); return json(env, { status: r.status, svar: typeof r.j === 'string' ? r.j.slice(0, 80) : r.j }); } catch (e) { return json(env, { fejl: e.message }, 502); } }
       if (path.startsWith('/vand/')) { if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401); return await water(req, env, path); }
-      if (path.startsWith('/lys/')) return await lysIfttt(req, env, path);
+      if (path.startsWith('/lys/')) return await lys(req, env, path);
       if (path.startsWith('/tesla/') || path === '/.well-known/appspecific/com.tesla.3p.public-key.pem') return await tesla(req, env, path, ctx);
       if (path.startsWith('/sonos/')) return await sonos(req, env, path);
       if (path.startsWith('/auth/')) return await auth(req, env, path);

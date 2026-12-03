@@ -1,5 +1,5 @@
 {
-  "version": "1.190.5",
+  "version": "1.191.0",
   "files": [
     "index.html",
     "app.js",
@@ -38,9 +38,21 @@
     "house.js",
     "tesla.js",
     "vand.js",
-    "viden.js"
+    "viden.js",
+    "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.191.0",
+      "date": "3. december 2026",
+      "title": "Lys med egen app og pænere indstillinger",
+      "items": [
+        "Ny Lys-side: tænd, sluk, dæmp, hvide toner og farver for hver lampe eller hele rummet – når skærmen kører easyHome-appen.",
+        "Indstillinger er ryddet op: hver tjeneste har sin egen fane med login og valg samlet ét sted.",
+        "En prik i fanelisten viser, om en tjeneste er forbundet, og tjenesten kan slås fra fra sin egen fane.",
+        "IFTTT-knapperne er fjernet."
+      ]
+    },
     {
       "version": "1.190.5",
       "date": "3. december 2026",
