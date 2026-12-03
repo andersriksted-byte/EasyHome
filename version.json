@@ -1,5 +1,5 @@
 {
-  "version": "1.188.7",
+  "version": "1.189.0",
   "files": [
     "index.html",
     "app.js",
@@ -38,9 +38,20 @@
     "house.js",
     "tesla.js",
     "vand.js",
-    "viden.js"
+    "viden.js",
+    "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.189.0",
+      "date": "3. december 2026",
+      "title": "Lys: WiZ-lamperne",
+      "items": [
+        "Ny side i menuen: Lys – tænd, sluk og dæmp WiZ-lamperne rum for rum",
+        "Nyt kort til forsiden: Lys – tryk på et rum for at tænde eller slukke det",
+        "Forbind under Indstillinger → Forbindelse → Lys (via SmartThings)"
+      ]
+    },
     {
       "version": "1.188.7",
       "date": "3. december 2026",
