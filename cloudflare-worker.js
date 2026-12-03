@@ -1883,7 +1883,16 @@ async function lysIfttt(req, env, path) {
   if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
   if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401);
   if (path === '/lys/status') return json(env, { connected: !!(await env.DASH_KV.get('ifttt_key')) });
-  if (path === '/lys/key' && req.method === 'POST') { const b = await req.json().catch(() => ({})); const k = String(b.key || '').trim().replace(/^.*\/use\//, ''); if (!/^[A-Za-z0-9_-]{10,}$/.test(k)) return json(env, { error: 'Det ligner ikke en IFTTT-nøgle' }, 400); await env.DASH_KV.put('ifttt_key', k); return json(env, { connected: true }); }
+  if (path === '/lys/key' && req.method === 'POST') {
+    // Tag nøglen ud af det, der er sat ind (også hele linjen "Your key is: …" eller et link med /use/ eller /with/key/)
+    const b = await req.json().catch(() => ({})); const raw = String(b.key || '');
+    const m = /(?:\/use\/|\/key\/)([A-Za-z0-9_-]{10,})/.exec(raw); const toks = raw.match(/[A-Za-z0-9_-]{16,}/g) || [];
+    const k = m ? m[1] : toks.length ? toks[toks.length - 1] : ''; if (!k) return json(env, { error: 'Kunne ikke finde nøglen i det indsatte – kopiér den lange kode efter "Your key is:"' }, 400);
+    // Prøv nøglen hos IFTTT med en testhændelse (en forkert nøgle giver 401)
+    const r = await fetch(`https://maker.ifttt.com/trigger/easyhome_test/with/key/${k}`, { method: 'POST' });
+    if (r.status === 401 || r.status === 403) return json(env, { error: 'IFTTT kender ikke nøglen – tjek at Webhooks er forbundet, og kopiér nøglen igen' }, 422);
+    await env.DASH_KV.put('ifttt_key', k); return json(env, { connected: true });
+  }
   if (path === '/lys/logout' && req.method === 'POST') { await env.DASH_KV.delete('ifttt_key'); return json(env, { connected: false }); }
   if (path === '/lys/fire' && req.method === 'POST') {
     const key = await env.DASH_KV.get('ifttt_key'); if (!key) return json(env, { error: 'IFTTT er ikke forbundet' }, 409);

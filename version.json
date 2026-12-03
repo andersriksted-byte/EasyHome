@@ -1,5 +1,5 @@
 {
-  "version": "1.190.1",
+  "version": "1.190.2",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,14 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.190.2",
+      "date": "3. december 2026",
+      "title": "Lys: nøglen genkendes",
+      "items": [
+        "Rettet: IFTTT-nøglen blev ikke genkendt – nu kan du sætte hele linjen eller linket ind, og nøglen tjekkes hos IFTTT"
+      ]
+    },
     {
       "version": "1.190.1",
       "date": "3. december 2026",
