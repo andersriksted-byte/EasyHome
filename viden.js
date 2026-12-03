@@ -101,6 +101,16 @@ export const LIST = [
   { c: 'myte', t: 'Den Kinesiske Mur kan ses fra rummet', x: 'Det passer ikke – i hvert fald ikke med det blotte øje fra Månen eller fra rumstationen uden hjælp. Muren er lang, men kun få meter bred og har næsten samme farve som landskabet omkring den.' },
   { c: 'konsp', t: '"Paul McCartney døde i 1966"', x: 'En kendt rygte-teori fra 1969 påstod, at Beatles-medlemmet Paul var død og erstattet af en dobbeltgænger – med "skjulte spor" på pladecovers. Paul lever og har grinet af historien i over 50 år.' },
   { c: 'myte', t: 'Napoleon var lille', x: 'Det passer ikke. Napoleon var ca. 1,69 m – helt almindelig for en fransk mand på den tid. Myten skyldes bl.a. forskellen på franske og engelske tommer og britisk propaganda.' },
+  { c: 'hist', t: 'Danmarks dåbsattest', x: 'Harald Blåtand rejste den store Jellingsten omkring år 965. Runerne fortæller, at han "vandt sig hele Danmark og Norge og gjorde danerne kristne" – derfor kaldes stenen Danmarks dåbsattest. Den er på UNESCOs verdensarvsliste.' },
+  { c: 'hist', t: 'Over isen', x: 'I den strenge vinter 1658 gik den svenske hær over de tilfrosne bælter og truede København. Ved freden i Roskilde måtte Danmark afstå Skåne, Halland og Blekinge – for altid.' },
+  { c: 'hist', t: 'Enevælden', x: 'I 1660 blev Frederik 3. enevældig konge – han havde al magt alene. Enevælden varede i næsten 200 år, indtil Grundloven i 1849.' },
+  { c: 'hist', t: 'Stavnsbåndet', x: 'Fra 1733 måtte unge mænd på landet ikke forlade det gods, de var født på. Stavnsbåndet blev ophævet i 1788 – en af de store landboreformer.' },
+  { c: 'hist', t: 'Grundloven', x: 'Den 5. juni 1849 underskrev Frederik 7. Danmarks første grundlov. Den gav bl.a. ytringsfrihed og en valgt rigsdag – men kun for mænd over 30 med egen husstand.' },
+  { c: 'hist', t: 'Dybbøl 1864', x: 'Den 18. april 1864 stormede preussiske tropper skanserne ved Dybbøl. Nederlaget betød, at Danmark ved freden samme år mistede Slesvig, Holsten og Lauenborg – en stor del af landet.' },
+  { c: 'hist', t: 'Kvinderne fik stemmeret', x: 'Med grundloven af 5. juni 1915 fik danske kvinder valgret til Rigsdagen. Ved valget i 1918 kom de første fire kvinder ind i Folketinget.' },
+  { c: 'hist', t: 'Genforeningen', x: 'Efter en folkeafstemning i 1920 kom Nordslesvig (Sønderjylland) tilbage til Danmark. Christian 10. red over den gamle grænse på en hvid hest den 10. juli 1920.' },
+  { c: 'hist', t: 'Flugten over Øresund', x: 'I oktober 1943 blev de danske jøder advaret om en tysk aktion. Med hjælp fra almindelige danskere flygtede omkring 7.000 i fiskerbåde til Sverige – langt de fleste blev reddet.' },
+  { c: 'hist', t: 'Befrielsen', x: 'Om aftenen den 4. maj 1945 lød frihedsbudskabet i BBC’s danske udsendelse: de tyske tropper i Danmark havde overgivet sig. Folk satte lys i vinduerne – en tradition, mange holder fast i.' },
 ];
 // Spørgsmål at snakke om (k = kategori, t = spørgsmålet)
 export const QS = [

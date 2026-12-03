@@ -1814,6 +1814,32 @@ function aulaAtts(list) {
     const name = a.name || (f && f.name) || (a.link && a.link.url) || 'Fil'; const type = a.link ? 'link' : /\.(jpe?g|png|gif|webp|heic)$/i.test(name) || a.media ? 'img' : /\.pdf$/i.test(name) ? 'pdf' : /\.docx$/i.test(name) ? 'docx' : 'file';
     return url && /^https:\/\//.test(url) ? { name, url, type } : null; }).filter(Boolean);
 }
+/* ---------- Denne dag i historien: fra dansk Wikipedias datoside (fx "3. december", afsnittet Begivenheder) ---------- */
+const DA_MONTHS = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december'];
+const wikiPlain = (t) => t.replace(/<ref[^>]*\/>/g, '').replace(/<ref[\s\S]*?<\/ref>/g, '').replace(/\{\{[^{}]*\}\}/g, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\[https?:\/\/\S+\s([^\]]+)\]/g, '$1').replace(/'{2,}/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+async function historie(req, env, ctx) {
+  const u = new URL(req.url); const m = /^(\d{1,2})-(\d{1,2})$/.exec(u.searchParams.get('md') || ''); if (!m) return json(env, { error: 'Mangler dato' }, 400);
+  const mo = +m[1]; const d = +m[2]; if (mo < 1 || mo > 12 || d < 1 || d > 31) return json(env, { error: 'Ugyldig dato' }, 400);
+  const ck = new Request(`https://cache.local/historie1/${mo}-${d}`); const hit = await caches.default.match(ck);
+  let items = hit ? await hit.json() : null;
+  if (!items) {
+    const title = `${d}. ${DA_MONTHS[mo - 1]}`;
+    const r = await fetch(`https://da.wikipedia.org/w/api.php?action=parse&format=json&prop=wikitext&formatversion=2&page=${encodeURIComponent(title)}`, { headers: { 'User-Agent': 'easyHome/1.0 (privat familie-dashboard; kontakt via github.com/andersriksted-byte)' } });
+    if (!r.ok) return json(env, { error: 'Wikipedia svarede ' + r.status }, 502);
+    const wt = ((await r.json()).parse || {}).wikitext || '';
+    const sec = /==\s*Begivenheder\s*==([\s\S]*?)\n==[^=]/.exec(wt + '\n==x');
+    items = [];
+    if (sec) sec[1].split('\n').forEach((l) => { const mm = /^\*+\s*(?:\[\[)?(\d{1,4})(?:\]\])?\s*[–—:-]\s*(.+)$/.exec(l.trim()); if (!mm) return; const text = wikiPlain(mm[2]); if (text.length > 15 && text.length < 400) items.push({ year: +mm[1], text }); });
+    ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(items), { headers: { 'Cache-Control': 'max-age=604800' } })));
+  }
+  if (!items.length) return json(env, { error: 'Ingen begivenheder fundet' }, 404);
+  // Danske begivenheder foretrækkes; ét valg pr. dag (samme på alle skærme), "n" giver de næste
+  const dk = items.filter((x) => /danmark|dansk|danske|københavn|aarhus|odense|jylland|fyn|sjælland|grønland|færø|kong|dronning/i.test(x.text));
+  const pool = dk.length >= 2 ? dk.concat(items.filter((x) => !dk.includes(x))) : items;
+  const y = new Date().getFullYear(); const n = Math.max(0, +u.searchParams.get('n') || 0);
+  const pick = pool[(vitsHash(`${y}-${mo}-${d}`) % Math.min(pool.length, dk.length >= 2 ? dk.length : pool.length) + n) % pool.length];
+  return json(env, { ...pick, day: d, month: DA_MONTHS[mo - 1], link: `https://da.wikipedia.org/wiki/${encodeURIComponent(`${d}._${DA_MONTHS[mo - 1]}`)}`, count: items.length });
+}
 /* ---------- Dagens vits: fra vitser-jokes.dk (WordPress) ----------
    Én vits pr. kategori og dag (samme på alle skærme); "n" = antal skridt frem. Racistiske kategorier springes altid over. */
 const VITS_SITE = 'https://vitser-jokes.dk/wp-json/wp/v2/posts';
@@ -1984,6 +2010,7 @@ export default {
       if (path.startsWith('/holdsport/')) return await holdsport(req, env, ctx, path);
       if (path.startsWith('/trainsoft/')) return await trainsoft(req, env, ctx, path);
       if (path === '/vits') return await vits(req, env, ctx);
+      if (path === '/historie') return await historie(req, env, ctx);
       if (path.startsWith('/aula/')) return await aula(req, env, ctx, path);
       if (path.startsWith('/dbu/')) return await dbu(req, env, ctx, path);
       if (path === '/trafik') return await trafik(env, ctx, req);

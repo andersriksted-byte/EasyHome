@@ -3768,10 +3768,18 @@ function vitsSettings() {
   return `<section class="card"><div class="sechead2"><b>Dagens vits</b><span class="small muted">vitser-jokes.dk</span></div>
     ${Object.entries(VITS_C).map(([k, [ic, l, c]]) => { const on = !off.includes(k); return `<button class="svc2-r${on ? ' on' : ''}" data-act="vitsCat" data-k="${k}" role="switch" aria-checked="${on}" style="--tc:${c}"><i class="tab-ic">${ic}</i><b>${esc(l)}${VITS_ADULT.includes(k) ? ' <small class="muted">(ikke for børn)</small>' : ''}</b><span class="tgl" aria-hidden="true"><i></i></span></button>`; }).join('')}</section>`;
 }
+const VIDHIST = { key: '', data: null };
 /* ---------- Dagens viden: en lille bid viden eller et godt spørgsmål at snakke om – én om dagen (swipe for flere) ---------- */
 function wViden(size, h = 1, wd = 1) {
   if (ui.vidOff && Date.now() - (ui.vidAt || 0) > 10 * 60000) ui.vidOff = 0; // tilbage til dagens efter 10 min
-  const P = VD.pick(ui.vidOff || 0); const v = P.item; const i = P.key; const C = VD.CATS[v.c] || ['💡', 'Viden', '#6366F1'];
+  // Hver anden dag åbner kortet med "Denne dag i historien" (dansk Wikipedia); swipe videre til den almindelige viden
+  const dn = Math.floor((startOfDay(new Date()) - new Date(2026, 0, 1)) / 86400000); const td = new Date(); const hk = `${td.getMonth() + 1}-${td.getDate()}`;
+  if (hasProxy() && VIDHIST.key !== hk) { VIDHIST.key = hk; VIDHIST.data = null; workerFetch(`/historie?md=${hk}`).then((r) => r.json()).then((j) => { VIDHIST.data = j.error ? null : j; }).catch(() => {}).finally(() => { if (ui.page === 'forside') softRender(); }); }
+  const histDay = dn % 2 === 0 && VIDHIST.data;
+  if (histDay && !(ui.vidOff || 0)) { const H = VIDHIST.data; const C = VD.CATS.hist;
+    return cardHead('Dagens viden', `<span class="vd-nav"><button data-act="wStep" data-scope="vid" data-dir="-1" aria-label="Forrige">‹</button><button data-act="wStep" data-scope="vid" data-dir="1" aria-label="Næste">›</button></span>`)
+      + `<div class="vd k-${shapeKind(wd, h)}" style="--vc:${C[2]}"><span class="vd-cat">📜 Denne dag i historien</span><b class="vd-t">${esc(`${H.day}. ${H.month} ${H.year}`)}</b><p class="vd-x">${esc(H.text)}</p><a class="vt-src ext" href="${esc(H.link)}" target="_blank" rel="noopener">Wikipedia</a></div>`; }
+  const P = VD.pick((ui.vidOff || 0) - (histDay ? 1 : 0)); const v = P.item; const i = P.key; const C = VD.CATS[v.c] || ['💡', 'Viden', '#6366F1'];
   const kind = shapeKind(wd, h);
   const nav = `<span class="vd-nav"><button data-act="wStep" data-scope="vid" data-dir="-1" aria-label="Forrige">‹</button><button data-act="wStep" data-scope="vid" data-dir="1" aria-label="Næste">›</button></span>`;
   const head = cardHead(ui.vidOff ? 'Viden' : 'Dagens viden', nav);

@@ -1,5 +1,5 @@
 {
-  "version": "1.186.2",
+  "version": "1.187.0",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,15 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.187.0",
+      "date": "3. december 2026",
+      "title": "Historie i Dagens viden",
+      "items": [
+        "Hver anden dag åbner Dagens viden med \"Denne dag i historien\" – hvad skete der på netop denne dato (fra Wikipedia)",
+        "10 nye bidder om Danmarks historie – fra Jellingstenen til befrielsen"
+      ]
+    },
     {
       "version": "1.186.2",
       "date": "3. december 2026",
