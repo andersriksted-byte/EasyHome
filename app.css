@@ -4028,3 +4028,11 @@ nav button.logo .lbl{}
 .vd[data-fit] .vt-src,.vt[data-fit] .vt-src{font-size:10.5px}
 .vd[data-fit] *,.vt[data-fit] *{overflow-wrap:anywhere}
 .el-td{display:flex;flex-direction:column;gap:6px}.el-td+.el-td{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,rgba(127,127,127,.18))}
+
+/* Skoleskema i 2×1 og 1×2: kompakte linjer */
+.auw-col.cmp .auw-n{margin-bottom:3px;font-size:12px}
+.auw-col.cmp .auw-ls{gap:2px}
+.auw-col.cmp .auw-l{grid-template-columns:38px minmax(0,1fr) auto;padding:2px 7px;gap:5px;border-radius:7px}
+.auw-col.cmp .auw-l b{font-size:13px}.auw-col.cmp .auw-t{font-size:11.5px}
+.auw-col.cmp .auw-l small{font-size:10.5px;max-width:58px}
+.auw-ls.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}

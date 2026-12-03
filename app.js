@@ -2599,10 +2599,13 @@ function wAuSkema(size, h = 1, wd = 1, x = {}) {
   const col = (k) => { const ls = lessonsOn(k, day); const next = isToday && ls.find((e) => e.start > now); const mins = next ? Math.round((next.start - now) / 60000) : 0;
     if (kind === 'tiny') { const cur = isToday && ls.find((e) => e.start <= now && e.end > now); const z = ls.length && (ls[ls.length - 1].end || ls[ls.length - 1].start);
       return `<div class="auw-tiny" style="--c:${esc(color(k))}"><b>${esc(auFirst(k))}</b><span>${esc(!ls.length ? 'Ingen timer' : cur ? cur.title + ' nu' : next ? next.title + ' ' + hhmm(next.start) : 'Fri')}</span>${z ? `<small>Fri ${hhmm(z)}</small>` : ''}</div>`; }
-    return `<div class="auw-col" style="--c:${esc(color(k))}">${who.length > 1 ? `<div class="auw-n">${esc(auFirst(k))}${ls.length ? ` <small>${hhmm(ls[0].start)}–${hhmm(ls[ls.length - 1].end || ls[ls.length - 1].start)}</small>` : ''}</div>` : ''}
-      <div class="auw-ls" data-trim>${ls.map((e) => { const st = !isToday ? '' : e.end <= now ? ' done' : e.start <= now ? ' now' : ''; const sub = (e.teachers || []).find((t) => t.sub); const canc = /cancel|aflys/i.test(e.status || '');
-        return `<div class="auw-l${st}${canc ? ' canc' : ''}${sub ? ' sub' : ''}"><span class="auw-t">${hhmm(e.start)}</span><b>${esc(e.title)}</b><small>${esc(canc ? 'Aflyst' : sub ? 'Vikar' : [e.place].filter(Boolean).join(''))}</small></div>`; }).join('') || '<div class="small muted">Ingen timer</div>'}</div>
-      ${next && mins <= 60 ? `<div class="auw-next">Næste om ${mins} min</div>` : ''}</div>`; };
+    // 2×1 og 1×2: kompakte linjer, overståede timer skjules, og med ét barn i 2×1 står timerne i to kolonner
+    const compact = kind === 'wide' || kind === 'tall'; const shown = compact && isToday ? ls.filter((e) => (e.end || e.start) > now) : ls;
+    const twoCol = compact && kind === 'wide' && who.length === 1;
+    return `<div class="auw-col${compact ? ' cmp' : ''}" style="--c:${esc(color(k))}">${who.length > 1 || compact ? `<div class="auw-n">${who.length > 1 ? esc(auFirst(k)) : ''}${ls.length ? ` <small>${hhmm(ls[0].start)}–${hhmm(ls[ls.length - 1].end || ls[ls.length - 1].start)}${shown.length < ls.length ? ` · ${shown.length} tilbage` : ''}</small>` : ''}</div>` : ''}
+      <div class="auw-ls${twoCol ? ' g2' : ''}" data-trim${twoCol ? ' data-cols="2"' : ''}>${shown.map((e) => { const st = !isToday ? '' : e.end <= now ? ' done' : e.start <= now ? ' now' : ''; const sub = (e.teachers || []).find((t) => t.sub); const canc = /cancel|aflys/i.test(e.status || '');
+        return `<div class="auw-l${st}${canc ? ' canc' : ''}${sub ? ' sub' : ''}"><span class="auw-t">${hhmm(e.start)}</span><b>${esc(e.title)}</b><small>${esc(canc ? 'Aflyst' : sub ? 'Vikar' : [e.place].filter(Boolean).join(''))}</small></div>`; }).join('') || `<div class="small muted">${ls.length ? 'Fri' : 'Ingen timer'}</div>`}</div>
+      ${next && mins <= 60 && !compact ? `<div class="auw-next">Næste om ${mins} min</div>` : ''}</div>`; };
   return cardHead('Skoleskema · ' + dn, chips) + `<div class="auw-cols${who.length > 1 && kind !== 'tiny' && wd >= 2 ? ' two' : ''}${kind === 'tiny' ? ' tiny' : ''}">${who.map(col).join('')}</div>`;
 }
 function wAuLektier(size, h = 1, wd = 1, x = {}) {
