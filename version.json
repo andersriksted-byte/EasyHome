@@ -1,5 +1,5 @@
 {
-  "version": "1.187.2",
+  "version": "1.188.0",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,15 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.188.0",
+      "date": "3. december 2026",
+      "title": "Strøm: til dato",
+      "items": [
+        "Ny visning under Forbrug → Strøm: \"Til dato\"",
+        "Se uge, måned, kvartal og år til dato – sammenlignet med samme periode i alle tidligere år, med forskel i procent"
+      ]
+    },
     {
       "version": "1.187.2",
       "date": "3. december 2026",
