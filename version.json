@@ -1,5 +1,5 @@
 {
-  "version": "1.188.2",
+  "version": "1.188.3",
   "files": [
     "index.html",
     "app.js",
@@ -41,6 +41,14 @@
     "viden.js"
   ],
   "notes": [
+    {
+      "version": "1.188.3",
+      "date": "3. december 2026",
+      "title": "Skoleskema: plads til fagene",
+      "items": [
+        "Fagenes navne har fået mere plads på de aflange kort, og alle resterende timer vises"
+      ]
+    },
     {
       "version": "1.188.2",
       "date": "3. december 2026",
