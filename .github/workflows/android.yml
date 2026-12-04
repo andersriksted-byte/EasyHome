@@ -17,15 +17,23 @@ jobs:
         with: { gradle-version: '8.10.2' }
       - name: Nøgle til signering
         env:
-          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-          KS_SECRET_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
-          if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/easyhome.jks"; P="$KS_SECRET_PASS"
+          # Fast nøgle: ligger krypteret i android/release.jks.enc og låses op med jeres egen hemmelighed ANDROID_KEY_PASS.
+          # Første gang (hemmelighed findes, fil gør ikke) laves nøglen og gemmes krypteret i repoet.
+          KS="$RUNNER_TEMP/easyhome.jks"; ENC=android/release.jks.enc
+          if [ -n "$KEY_PASS" ] && [ -f "$ENC" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in "$ENC" -out "$KS" -pass env:KEY_PASS; P="$KEY_PASS"
+          elif [ -n "$KEY_PASS" ]; then
+            P="$KEY_PASS"
+            keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias easyhome -keyalg RSA -keysize 2048 -validity 20000 -storepass "$P" -keypass "$P" -dname "CN=easyHome"
+            openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in "$KS" -out "$ENC" -pass env:KEY_PASS
+            git config user.name "easyHome build"; git config user.email "actions@users.noreply.github.com"
+            git add "$ENC"; git commit -m "Android: fast signeringsnøgle (krypteret)"; git push
           else
             P=$(openssl rand -hex 16)
-            keytool -genkeypair -keystore "$RUNNER_TEMP/easyhome.jks" -storetype PKCS12 -alias easyhome -keyalg RSA -keysize 2048 -validity 20000 -storepass "$P" -keypass "$P" -dname "CN=easyHome"
-            echo "::warning::Ingen fast nøgle – denne build kan ikke installeres oven på en ældre"
+            keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias easyhome -keyalg RSA -keysize 2048 -validity 20000 -storepass "$P" -keypass "$P" -dname "CN=easyHome"
+            echo "::warning::Ingen ANDROID_KEY_PASS – denne build kan ikke installeres oven på en ældre"
           fi
           echo "::add-mask::$P"; echo "KS_PASS=$P" >> "$GITHUB_ENV"
       - name: Byg APK
