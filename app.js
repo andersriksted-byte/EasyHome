@@ -2162,7 +2162,7 @@ function calTimeGrid(days, today) {
   const allDay = evs.map((l, i) => l.filter((e) => e.allDay || (e.start <= startOfDay(days[i]) && e.end >= addDays(startOfDay(days[i]), 1))));
   const timed = evs.map((l, i) => l.filter((e) => !allDay[i].includes(e)));
   const cols = `grid-template-columns:52px repeat(${days.length},minmax(0,1fr))`;
-  const head = `<div class="tg-row tg-head" style="${cols}"><span></span>${days.map((d) => `<div class="${sameDay(d, today) ? 'today' : ''}">${cap(DAYS[d.getDay()]).slice(0, 3)} <b>${d.getDate()}.</b></div>`).join('')}</div>`;
+  const head = `<div class="tg-row tg-head" style="${cols}"><span></span>${days.map((d) => `<div class="${sameDay(d, today) ? 'today' : ''}${d.getDay() === 0 || d.getDay() === 6 ? ' we' : ''}"><small>${cap(DAYS[d.getDay()]).slice(0, 3)}</small> <b>${d.getDate()}.</b></div>`).join('')}</div>`;
   const ad = allDay.some((l) => l.length) ? `<div class="tg-row tg-all" style="${cols}"><span class="tg-lab">Hele<br>dagen</span>${allDay.map((l) => `<div>${l.map((e) => `<div class="ev" ${evRef(e)} style="${evStyle(e)}">${esc(e.title)}</div>`).join('')}</div>`).join('')}</div>` : '';
   const hours = Array.from({ length: 24 }, (_, h) => `<span class="tg-h" style="top:${h * CAL_HH}px">${h ? pad(h) + ':00' : ''}</span>`).join('');
   const now = new Date();

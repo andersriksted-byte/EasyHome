@@ -1,5 +1,5 @@
 {
-  "version": "1.194.8",
+  "version": "1.194.9",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,16 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.9",
+      "date": "7. december 2026",
+      "title": "Kalenderen har fået et nyt look",
+      "items": [
+        "Ugedagene står med store datoer, og i dag er markeret med en rund farvet cirkel.",
+        "Lettere streger, bløde aftaler med farvekant og en tydelig rød linje for tiden lige nu.",
+        "De små måneder og de kommende aftaler er gjort renere og nemmere at læse."
+      ]
+    },
     {
       "version": "1.194.8",
       "date": "7. december 2026",
