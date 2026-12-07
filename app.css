@@ -4524,3 +4524,49 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .tp-state.drive .tp-sbadge{background:#0EA5E9;box-shadow:0 0 0 4px color-mix(in srgb,#0EA5E9 25%,transparent)}
 .tp-sinfo{font-size:16px;font-weight:800}
 .tp-shome{padding:7px 14px;border-radius:99px;background:color-mix(in srgb,var(--accent) 18%,var(--bg));font-size:16px;font-weight:700}.tp-shome b{font-size:18px}
+
+/* Claus Sloth · Hold: booking i fokus */
+.main:has(.ts-book){overflow:hidden}
+.ts-book{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.ts-bk-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ts-bk-top .seg{flex:none}
+.ts-bk-top .ts-qtop{font-size:16px;padding:10px 16px;border-radius:99px}
+.ts-strip{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;scroll-behavior:smooth}
+.ts-strip::-webkit-scrollbar{display:none}
+.tsd{flex:none;width:74px;height:88px;border:0;border-radius:18px;background:var(--card);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;cursor:pointer;position:relative;box-shadow:inset 0 0 0 1px var(--line)}
+.tsd small{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tsd b{font-size:28px;font-weight:900;line-height:1.05}
+.tsd i{font-style:normal;font-size:11px;font-weight:700;color:var(--muted)}
+.tsd.we b{color:var(--muted)}
+.tsd.on{background:#EF4444;color:#fff;box-shadow:0 8px 20px -8px rgba(239,68,68,.7)}.tsd.on small,.tsd.on i,.tsd.on b{color:#fff}
+.tsd.mine::after{content:'';position:absolute;bottom:8px;width:8px;height:8px;border-radius:50%;background:#16A34A;box-shadow:0 0 0 2px var(--card)}
+.tsd.dim{opacity:.4}.tsd.hit{box-shadow:inset 0 0 0 2px #EF4444}
+.ts-search{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px}
+.ts-search .ts-parts{align-self:center}
+.ts-search .ts-parts button{min-height:44px;font-size:15px}
+.ts-search .ts-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
+.ts-bk-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px}
+.ts-bk-list{min-height:0;display:flex;flex-direction:column}
+.ts-bk-list .ts-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.ts-bk-list .ts-part{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:10px;align-items:start;margin-bottom:16px}
+.ts-bk-list .ts-part>.hs-dh{grid-column:1/-1;margin:2px 2px 0;font-size:13px;letter-spacing:.08em}
+.ts-bk-list .ts-row{background:var(--bg);border-radius:18px;padding:8px 10px 8px 4px;gap:12px;margin:0!important;border:0!important}
+.ts-bk-list .ts-row.booked{background:color-mix(in srgb,#16A34A 13%,var(--bg));box-shadow:inset 5px 0 0 #16A34A}
+.ts-bk-list .ts-row.onwait{background:color-mix(in srgb,#F59E0B 14%,var(--bg));box-shadow:inset 5px 0 0 #F59E0B}
+.ts-bk-list .ts-row.open{grid-column:1/-1}
+.ts-bk-list .ts-rmain{grid-template-columns:82px minmax(0,1fr) auto;padding:10px 0 10px 14px}
+.ts-bk-list .ts-rt b{font-size:24px}.ts-bk-list .ts-rm b{font-size:18px}.ts-bk-list .ts-rm small{font-size:14px}
+.ts-bk-list .ts-btn{min-height:58px;min-width:130px;font-size:17px;border-radius:16px}
+.ts-bk-list .ts-rh b{font-size:24px}
+.ts-bk-side{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+@media (orientation:portrait),(max-width:1200px){
+  .ts-bk-main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .ts-bk-side{flex-direction:row;flex-wrap:wrap;overflow:visible;max-height:none}
+  .ts-bk-side .ts-mine{flex:2 1 400px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+  .ts-bk-side .ts-mine>.hs-dh{grid-column:1/-1}
+  .ts-bk-side .ts-quota{flex:1 1 220px}
+  .ts-bk-list .ts-part{grid-template-columns:1fr}
+}
+.ts-book .ts-search{flex-direction:row!important;justify-content:flex-start;align-items:center}
+.ts-book .ts-search .ts-filters{flex:1}
+.ts-book .ts-search .ts-sel2{min-width:200px}

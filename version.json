@@ -1,5 +1,5 @@
 {
-  "version": "1.195.1",
+  "version": "1.195.2",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,16 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.195.2",
+      "date": "7. december 2026",
+      "title": "Claus Sloth: nemmere at booke",
+      "items": [
+        "Hold-siden er bygget op om booking: en strimmel med dagene øverst (tryk for at skifte dag – grøn prik = du har et hold), søgning efter dagsdel, holdtype og træner lige under.",
+        "Holdene står som store kort med Book-knap – flere ved siden af hinanden på en vandret skærm.",
+        "Mine hold og abonnementet står i siden (eller nederst på højkant)."
+      ]
+    },
     {
       "version": "1.195.1",
       "date": "7. december 2026",
