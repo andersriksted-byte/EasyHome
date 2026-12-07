@@ -4646,3 +4646,5 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .ts-book .ts-search .ts-sel2{flex:1 1 200px}
 @media (orientation:portrait),(max-width:1200px){.ts-bk-head{grid-template-columns:1fr 1fr}.ts-bk-cal .ts-cal{grid-template-columns:1fr}.ts-bk-cal .ts-cal>:nth-child(n+3){display:none}}
 @media (orientation:portrait),(max-width:1200px){.ts-book .ts-search .ts-parts small{display:none}}
+
+.ts-q{grid-template-columns:72px 1fr auto;row-gap:2px}.ts-q .ts-qd{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted)}

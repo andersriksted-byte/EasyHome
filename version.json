@@ -1,5 +1,5 @@
 {
-  "version": "1.196.13",
+  "version": "1.196.14",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.14",
+      "date": "7. december 2026",
+      "title": "Claus Sloth: bookinger pr. måned",
+      "items": [
+        "Under Mine hold viser oversigten over bookinger pr. måned nu de samme tal som øverst – trænet, booket og ledige – uden afmeldte hold og uden Big Group.",
+        "Alle måneder inden for de 30 dage, du kan booke frem, er med."
+      ]
+    },
     {
       "version": "1.196.13",
       "date": "7. december 2026",
