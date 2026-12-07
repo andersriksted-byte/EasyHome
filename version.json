@@ -1,5 +1,5 @@
 {
-  "version": "1.197.2",
+  "version": "1.197.3",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.197.3",
+      "date": "7. december 2026",
+      "title": "Tekst i en behagelig størrelse",
+      "items": [
+        "Teksten i kortene på forsiden bliver ikke længere for stor på den store skærm.",
+        "Store tal som ur, nedtælling og temperatur er stadig store, men har fået et loft."
+      ]
+    },
     {
       "version": "1.197.2",
       "date": "7. december 2026",

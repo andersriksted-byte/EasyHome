@@ -3817,8 +3817,8 @@ function fitLogos() {
 // Tekstkort (Dagens viden, Dagens vits): find den største skrift, hvor hele teksten kan være i kortet – også i 1×1
 function fitText() {
   document.querySelectorAll('#grid .w [data-fit]').forEach((box) => {
-    let lo = 8; let hi = 44; const cut = [...box.querySelectorAll('b')]; const fits = () => box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1 && cut.every((b) => b.scrollWidth <= b.clientWidth + 1);
-    const search = () => { lo = 8; hi = 44; for (let k = 0; k < 9; k++) { const mid = (lo + hi) / 2; box.style.fontSize = mid + 'px'; if (fits()) lo = mid; else hi = mid; } };
+    const HI = Math.min(44, 40 / gridZoom()); let lo = 8; let hi = HI; const cut = [...box.querySelectorAll('b')]; const fits = () => box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1 && cut.every((b) => b.scrollWidth <= b.clientWidth + 1);
+    const search = () => { lo = 8; hi = HI; for (let k = 0; k < 9; k++) { const mid = (lo + hi) / 2; box.style.fontSize = mid + 'px'; if (fits()) lo = mid; else hi = mid; } };
     box.classList.remove('dense'); search();
     // Bliver skriften for lille, droppes detaljelinjerne (data-dense), så det vigtigste kan læses
     if (lo < 13 && box.hasAttribute('data-dense')) { box.classList.add('dense'); search(); }
@@ -3849,8 +3849,19 @@ function fitButtons() {
     while (guard-- > 0 && fs > 9 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 2)) { fs -= 1; b.style.fontSize = fs + 'px'; }
   });
 }
+// Loft over skriftstørrelsen i kortene (målt som den ser ud på skærmen, inkl. zoom): almindelig tekst maks. 24 px, store tal maks. 96 px
+function capFonts() {
+  const k = gridZoom();
+  document.querySelectorAll('#grid .w *').forEach((el) => {
+    if (el.closest('[data-fit]') || el.matches('svg, svg *, img, canvas')) return;
+    const txt = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim(); if (!txt) return;
+    const num = txt.length <= 10 && /\d/.test(txt);
+    const cap = (num ? 96 : 24) / k; const fs = parseFloat(getComputedStyle(el).fontSize) || 0;
+    if (fs > cap + 0.5) el.style.fontSize = cap + 'px';
+  });
+}
 function trimCards() {
-  fitLogos(); fitText(); requestAnimationFrame(fitButtons);
+  capFonts(); fitLogos(); fitText(); requestAnimationFrame(fitButtons);
   document.querySelectorAll('#grid .w [data-trim]').forEach((list) => {
     let guard = 60;
     while (guard-- > 0 && list.children.length > 1 && list.scrollHeight > list.clientHeight + 1) list.lastElementChild.remove();
