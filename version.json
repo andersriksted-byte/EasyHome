@@ -1,5 +1,5 @@
 {
-  "version": "1.200.4",
+  "version": "1.200.5",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.200.5",
+      "date": "7. december 2026",
+      "title": "Samme skriftstørrelse ved Store kort",
+      "items": [
+        "Vælger man Store kort på forsiden, bliver kortene bredere – men skriften bliver ikke større."
+      ]
+    },
     {
       "version": "1.200.4",
       "date": "7. december 2026",

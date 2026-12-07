@@ -3792,7 +3792,8 @@ function scaleGrid() {
   if (grid) grid.style.setProperty('--cols', cols);
   // Store skærme: kortene må gerne skaleres op (op til 1,4×), så teksten er nem at læse på afstand. På højkant bruges smallere designkolonner.
   const portrait = window.innerHeight > window.innerWidth;
-  const gap0 = 16; const L = cols * (phone ? 200 : W < 900 ? 220 : portrait ? 180 : 240) + (cols - 1) * gap0;
+  const gap0 = 16; // Zoomen regnes ud fra mindst 5 kolonner: vælger man Store (4 i bredden), bliver kortene bredere – ikke skriften større
+  const dc = phone ? cols : Math.max(cols, 5); const L = dc * (phone ? 200 : W < 900 ? 220 : portrait ? 180 : 240) + (dc - 1) * gap0;
   const k = phone ? Math.min(1, W / L) : Math.min(1.4, W / L);
   if (Math.abs(k - 1) > 0.01) { wrap.style.width = (W / k) + 'px'; wrap.style.zoom = k; }
   if (phone || !grid) return; // telefon: kvadratiske kort, man scroller
