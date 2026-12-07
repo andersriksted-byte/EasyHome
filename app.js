@@ -3338,7 +3338,7 @@ function wTrafik(size, h = 1, wd = 1) {
   }
   const homeNote = nt && top && kind !== 'tiny' ? `<div class="trw-home">Omkring jer: ${esc(trShort(top, H))}</div>` : '';
   return head + `<button class="trw ${mainCls} k-${kind}" data-act="nav" data-page="trafik">
-    <div class="trw-box" data-fit><div class="trw-s"><span class="trw-dot"></span><div><b>${esc(mainT)}</b>${mainS ? `<span>${esc(mainS)}</span>` : ''}${mainWx.length ? `<span class="trw-wx2">${mainWx.slice(0, kind === 'tiny' ? 1 : 2).map((w) => `${w.icon} ${esc(w.label)}${w.where.length ? ' ved ' + esc(w.where[0]) : ''}`).join(' · ')}</span>` : ''}</div></div></div>
+    <div class="trw-box" data-fit data-fitmax="26"><div class="trw-s"><span class="trw-dot"></span><div><b>${esc(mainT)}</b>${mainS ? `<span>${esc(mainS)}</span>` : ''}${mainWx.length ? `<span class="trw-wx2">${mainWx.slice(0, kind === 'tiny' ? 1 : 2).map((w) => `${w.icon} ${esc(w.label)}${w.where.length ? ' ved ' + esc(w.where[0]) : ''}`).join(' · ')}</span>` : ''}</div></div></div>
     ${homeNote}${nTrips && others.length ? `<div class="trw-trips" data-trim>${others.slice(0, nTrips).map(tripRow).join('')}</div>` : ''}
   </button>`;
 }
@@ -3840,7 +3840,7 @@ function fitLogos() {
 // Tekstkort (Dagens viden, Dagens vits): find den største skrift, hvor hele teksten kan være i kortet – også i 1×1
 function fitText() {
   document.querySelectorAll('#grid .w [data-fit]').forEach((box) => {
-    const HI = Math.min(44, 40 / gridZoom()); let lo = 8; let hi = HI; const cut = [...box.querySelectorAll('b')]; const fits = () => box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1 && cut.every((b) => b.scrollWidth <= b.clientWidth + 1);
+    const HI = Math.min(44, (+box.dataset.fitmax || 40) / gridZoom()); let lo = 8; let hi = HI; const cut = [...box.querySelectorAll('b')]; const fits = () => box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1 && cut.every((b) => b.scrollWidth <= b.clientWidth + 1);
     const search = () => { lo = 8; hi = HI; for (let k = 0; k < 9; k++) { const mid = (lo + hi) / 2; box.style.fontSize = mid + 'px'; if (fits()) lo = mid; else hi = mid; } };
     box.classList.remove('dense'); search();
     // Bliver skriften for lille, droppes detaljelinjerne (data-dense), så det vigtigste kan læses

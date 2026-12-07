@@ -1,5 +1,5 @@
 {
-  "version": "1.203.0",
+  "version": "1.203.1",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.203.1",
+      "date": "7. december 2026",
+      "title": "Trafik-kortet tilpasser teksten",
+      "items": [
+        "Er der ikke plads til teksten på Trafik-kortet, bliver skriften mindre i stedet for at blive skåret af."
+      ]
+    },
     {
       "version": "1.203.0",
       "date": "7. december 2026",

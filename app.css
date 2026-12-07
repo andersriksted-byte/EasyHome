@@ -4801,3 +4801,11 @@ button.wly-r.sm>svg{flex:none}
 .ph-rm{position:absolute;top:6px;right:6px;min-width:36px;height:36px;border:0;border-radius:18px;background:rgba(0,0,0,.6);color:#fff;font-weight:800;font-size:18px;padding:0 10px;cursor:pointer}
 .ph-rm.ask{background:#e5484d;font-size:14px}
 .ph-by{position:absolute;left:6px;bottom:6px;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}
+
+/* Trafik-kortet: teksten bliver mindre, til den passer (fitText) – den skæres aldrig af */
+.trw-box .trw-s b{font-size:1.25em;line-height:1.15;display:block;-webkit-line-clamp:unset;overflow:visible;overflow-wrap:anywhere}
+.trw-box .trw-s span{font-size:.78em;display:block;-webkit-line-clamp:unset;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.trw-box .trw-dot{margin-top:.45em}
+.trw.k-tiny .trw-box .trw-s b{font-size:1.15em}
+.trw-box{overflow:hidden}
+.trw-t{font-size:clamp(11px,4.2cqi,14px)}
