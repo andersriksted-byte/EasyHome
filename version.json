@@ -1,5 +1,5 @@
 {
-  "version": "1.196.19",
+  "version": "1.197.0",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.197.0",
+      "date": "7. december 2026",
+      "title": "Større tekst og større kort",
+      "items": [
+        "På store skærme bliver kortene på forsiden skaleret op, så teksten er nemmere at læse på afstand – både vandret og på højkant.",
+        "Et kort kan nu være op til 5 felter bredt og 4 højt. Under Tilpas forside vælger du størrelsen ved at trykke i et lille gitter (5 × 4)."
+      ]
+    },
     {
       "version": "1.196.19",
       "date": "7. december 2026",

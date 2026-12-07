@@ -2047,7 +2047,9 @@ function pageForside() {
     </section>` : '';
   const cards = curLayout().filter((x) => WIDGETS[x.id] && widgetOn(x.id)).map((x) => {
     const [w, h] = isPhone() ? phoneShape(x) : shapeOf(x);
-    const picker = ui.editing && ui.sizeFor === x.id ? `<div class="shapes" role="group" aria-label="Størrelse på ${esc(WIDGETS[x.id])}">${(isPhone() ? PHONE_SHAPES : SHAPES).map(([sw, sh]) => `<button class="shape" data-act="shape" data-id="${x.id}" data-w="${sw}" data-h="${sh}" aria-pressed="${sw === w && sh === h}" aria-label="${sw} gange ${sh} kvadrater">${shapeIcon(sw, sh)}<span>${sw}×${sh}</span></button>`).join('')}</div>` : '';
+    // Størrelse: telefon har faste former; ellers et gitter på op til 5 i bredden og 4 i højden – tryk på feltet for den ønskede størrelse
+    const picker = ui.editing && ui.sizeFor === x.id ? (isPhone() ? `<div class="shapes" role="group" aria-label="Størrelse på ${esc(WIDGETS[x.id])}">${PHONE_SHAPES.map(([sw, sh]) => `<button class="shape" data-act="shape" data-id="${x.id}" data-w="${sw}" data-h="${sh}" aria-pressed="${sw === w && sh === h}" aria-label="${sw} gange ${sh} kvadrater">${shapeIcon(sw, sh)}<span>${sw}×${sh}</span></button>`).join('')}</div>`
+      : `<div class="shapegrid" role="group" aria-label="Størrelse på ${esc(WIDGETS[x.id])}"><div class="sg-cells">${[1, 2, 3, 4].map((sh) => [1, 2, 3, 4, 5].map((sw) => `<button class="sg-c${sw <= w && sh <= h ? ' in' : ''}${sw === w && sh === h ? ' on' : ''}${sw > gcols() ? ' over' : ''}" data-act="shape" data-id="${x.id}" data-w="${sw}" data-h="${sh}" aria-label="${sw} gange ${sh}" aria-pressed="${sw === w && sh === h}"></button>`).join('')).join('')}</div><b class="sg-l">${w}×${h}</b></div>`) : '';
     return `
     <section class="card w" data-wid="${x.id}" ${FIT.includes(x.id) ? `data-fit data-h="${h}"` : ''} style="--w:${w};--h:${h}">
       ${ui.editing ? `<div class="wbar"><button class="handle" aria-label="Træk for at flytte ${esc(WIDGETS[x.id])}">${GRIP}Flyt</button><span class="nm">${esc(WIDGETS[x.id])}</span>
@@ -3769,9 +3771,11 @@ function scaleGrid() {
   const phone = isPhone();
   const cols = phone ? 2 : gcols();
   if (grid) grid.style.setProperty('--cols', cols);
-  const gap0 = 16; const L = cols * (phone ? 200 : W < 900 ? 220 : DESIGN_COL) + (cols - 1) * gap0; // telefon og iPad på højkant: lidt mindre designkolonner, så teksten ikke bliver for lille
-  const k = Math.min(1, W / L);
-  if (k < 1) { wrap.style.width = (W / k) + 'px'; wrap.style.zoom = k; }
+  // Store skærme: kortene må gerne skaleres op (op til 1,4×), så teksten er nem at læse på afstand. På højkant bruges smallere designkolonner.
+  const portrait = window.innerHeight > window.innerWidth;
+  const gap0 = 16; const L = cols * (phone ? 200 : W < 900 ? 220 : portrait ? 180 : 240) + (cols - 1) * gap0;
+  const k = phone ? Math.min(1, W / L) : Math.min(1.4, W / L);
+  if (Math.abs(k - 1) > 0.01) { wrap.style.width = (W / k) + 'px'; wrap.style.zoom = k; }
   if (phone || !grid) return; // telefon: kvadratiske kort, man scroller
   // Rækkehøjden tilpasses skærmen: Store viser 2 rækker, Mellem 3 og Små 4 uden at scrolle
   const m = $('#main'); const cs = getComputedStyle(m);

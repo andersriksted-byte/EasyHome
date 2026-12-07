@@ -4668,3 +4668,12 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .trw-box[data-fit] .trw-wx2{font-size:.85em}
 .trw-t{font-size:16px;padding:8px 0}.trw-n small{font-size:13px}.trw-t i{font-size:14px}
 .trw-home{font-size:14px}
+
+/* Størrelsesvælger: gitter på 5×4 – tryk på feltet for kortets størrelse */
+.shapegrid{display:flex;align-items:center;gap:14px;padding:10px;margin:0 -10px;border-radius:14px;background:var(--bg)}
+.sg-cells{display:grid;grid-template-columns:repeat(5,40px);grid-template-rows:repeat(4,40px);gap:5px}
+.sg-c{border:0;border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sg-c.in{background:color-mix(in srgb,var(--accent) 45%,var(--card))}
+.sg-c.on{background:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.sg-c.over{opacity:.45}
+.sg-l{font-size:22px;font-weight:900;min-width:52px;text-align:center}
