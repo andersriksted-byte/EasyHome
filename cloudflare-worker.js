@@ -1546,7 +1546,7 @@ async function podcastResolve(req, env) {
   await env.DASH_KV.put('pod_' + id, JSON.stringify({ feed: hit.feedUrl, name: hit.collectionName || name, image: hit.artworkUrl600 || '' }));
   const p = await podcastEps(env, id);
   if (!p || !p.eps.length) return json(env, { error: 'Podcasten har ingen afsnit, der kan afspilles' }, 404);
-  return json(env, { id, name: p.meta.name, count: p.eps.length, firstId: p.eps[0].id, first: p.eps[0].title, queueBaseUrl: new URL(req.url).origin + '/cq/' + id + '/v2.3/' });
+  return json(env, { id, name: p.meta.name, count: p.eps.length, firstId: p.eps[0].id, first: p.eps[0].title, firstUrl: p.eps[0].url, queueBaseUrl: new URL(req.url).origin + '/cq/' + id + '/v2.3/' });
 }
 // Cloud queue, som højttalerne selv kalder (uden login – den giver kun adgang til serier, familien selv har valgt)
 async function cloudQueue(req, env, id, op) {

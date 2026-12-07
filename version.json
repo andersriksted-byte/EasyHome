@@ -1,5 +1,5 @@
 {
-  "version": "1.196.2",
+  "version": "1.196.3",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.3",
+      "date": "7. december 2026",
+      "title": "Podcasts afspilles mere sikkert",
+      "items": [
+        "Når du trykker på en podcast, du selv har tilføjet, står der nu, at den starter. Kan Sonos ikke hente hele serien i kø, afspilles det nyeste afsnit direkte i stedet."
+      ]
+    },
     {
       "version": "1.196.2",
       "date": "7. december 2026",

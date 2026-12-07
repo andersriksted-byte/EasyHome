@@ -4953,7 +4953,8 @@ const act = {
   navHide: (b) => { const k = settings.me || ''; const all = { ...(settings.navHide || {}) }; const h = new Set(all[k] || []); if (h.has(b.dataset.id)) h.delete(b.dataset.id); else h.add(b.dataset.id); all[k] = [...h]; settings.navHide = all; save(); renderNav(); renderMain(false); },
   navMove: (b) => { const ids = navAll().map((p) => p.id); const i = ids.indexOf(b.dataset.id); const j = i + +b.dataset.d; if (i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; settings.navOrder = ids; save(); renderNav(); renderMain(); },
   spStar: (b) => { const id = b.dataset.id; const l = (settings.spStar || []).filter((x) => x !== id); if (b.getAttribute('aria-pressed') !== 'true') l.push(id); settings.spStar = l.slice(-200); save(); renderMain(false); },
-  sPod: (b) => { const pc = ((settings.sonos || {}).podcasts || []).find((x) => x.feed === b.dataset.id); if (!pc) return; sonosDo(async () => { const pod = await S.playPodcast(pc); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); },
+  sPod: (b) => { const pc = ((settings.sonos || {}).podcasts || []).find((x) => x.feed === b.dataset.id); if (!pc) { toast('Podcasten findes ikke længere'); return; } toast('Starter ' + pc.name + ' …');
+    sonosDo(async () => { const pod = await S.playPodcast(pc); if (pod && pod.single) toast(`Spiller nyeste afsnit af ${pod.name}`); else if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); },
   podSearch: async () => { const q = (document.getElementById('podQ') || {}).value || ''; ui.podQ = q; if (q.trim().length < 2) return; ui.podRes = { busy: true, items: [] }; renderMain(false);
     // Søg direkte i Apples podcast-katalog fra skærmen (det virker uden serveren); serveren bruges kun som reserve
     const mapIt = (x) => ({ name: x.collectionName, author: x.artistName || '', image: x.artworkUrl600 || x.artworkUrl100 || '', feed: x.feedUrl });
