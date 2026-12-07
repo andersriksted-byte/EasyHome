@@ -3669,6 +3669,7 @@ function renderMain(keepScroll = true) {
   m._page = ui.page;
   if (ui.page === 'forside') { const g = document.getElementById('grid'); m._rest = (() => { const c = m.cloneNode(true); const gg = c.querySelector('#grid'); if (gg) gg.innerHTML = ''; return c.innerHTML; })(); if (g) [...g.children].forEach((c) => { c._src = stableSrc(c.outerHTML); }); scaleGrid(); fitCards(); trimCards(); seekTick(); }
   if (ui.page === 'sport') { spFitNames(); spFitRound(); }
+  if (ui.page === 'musik') requestAnimationFrame(fitMusicFavs);
   seekTick(); ipTick(); // afspilningstid udfyldes med det samme (ellers står den tom et øjeblik)
   if (keepScroll) m.scrollTop = y;
 }
@@ -3791,6 +3792,21 @@ function fitText() {
     box.style.fontSize = Math.floor(lo * 2) / 2 + 'px';
   });
 }
+// Musik-siden: alle favoritter skal kunne ses uden at scrolle – vælg den største flisestørrelse, hvor alle grupper kan være der
+function fitMusicFavs() {
+  const box = document.querySelector('.music>.mfavs .mfavsecs'); if (!box) return;
+  const secs = [...box.querySelectorAll('.mgrp-sec')]; if (!secs.length) return;
+  box.style.overflow = 'hidden'; const W = box.clientWidth; const H = box.clientHeight; if (!W || !H) return;
+  const gap = 10; const secGap = 12; const headH = 26;
+  const ns = secs.map((sc) => sc.querySelectorAll('.mlogo').length);
+  let best = 44;
+  for (let sz = 170; sz >= 44; sz -= 2) {
+    const cols = Math.max(1, Math.floor((W + gap) / (sz + gap)));
+    const tot = ns.reduce((a, n) => a + headH + Math.ceil(n / cols) * (sz + gap) - gap, 0) + (secs.length - 1) * secGap;
+    if (tot <= H) { best = sz; break; }
+  }
+  box.style.setProperty('--fs', best + 'px');
+}
 function trimCards() {
   fitLogos(); fitText();
   document.querySelectorAll('#grid .w [data-trim]').forEach((list) => {
@@ -3812,7 +3828,7 @@ function trimCards() {
 }
 let fitTimer = null;
 let wasPhone = isPhone();
-window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { const p = isPhone(); if (p !== wasPhone) { wasPhone = p; renderAll(); } else if (ui.page === 'forside') { $('#main')._rest = null; renderMain(); } }, 150); });
+window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { const p = isPhone(); if (p !== wasPhone) { wasPhone = p; renderAll(); } else if (ui.page === 'forside') { $('#main')._rest = null; renderMain(); } else if (ui.page === 'musik') fitMusicFavs(); }, 150); });
 // Opdater kun hvis brugeren ikke er i gang med at skrive eller trække
 function softRender() {
   if (ui.page === 'indstillinger' || drag || ui.noteDrag) return;

@@ -1,5 +1,5 @@
 {
-  "version": "1.196.0",
+  "version": "1.196.1",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.1",
+      "date": "7. december 2026",
+      "title": "Alle favoritter på én gang",
+      "items": [
+        "På Musik-siden tilpasses størrelsen på favoritterne, så alle kan ses på én gang uden at scrolle – så store som pladsen tillader."
+      ]
+    },
     {
       "version": "1.196.0",
       "date": "7. december 2026",
