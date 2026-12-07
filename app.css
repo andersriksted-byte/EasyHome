@@ -4116,3 +4116,21 @@ nav button.logo .lbl{}
 .set-st.ok{color:#1E8E4E;background:color-mix(in srgb,#22A35A 14%,var(--card))}.set-st.off{color:#C93A3F;background:color-mix(in srgb,#E5484D 12%,var(--card))}
 .set-off{border:0;background:none;padding:0;cursor:pointer}.set-off .tgl{display:block;background:var(--accent)}.set-off .tgl i{left:23px}
 @media (max-width:900px){.tab-dot{position:absolute;top:6px;right:6px}.set-hero>b{font-size:18px}.ly-set{grid-template-columns:1fr}}
+
+/* Nyhedsbjælke over bunden: overskrifterne løber hen over skærmen */
+.newsbar{flex:none;height:46px;display:flex;align-items:stretch;background:var(--card);border-top:1px solid var(--line);overflow:hidden}
+.newsbar[hidden]{display:none}
+.nb-lab{flex:none;border:0;background:var(--hot);color:#fff;display:flex;align-items:center;justify-content:center;width:50px;cursor:pointer}
+.nb-win{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.nb-run{flex:none;display:inline-flex;align-items:center;white-space:nowrap;animation:nbRun 60s linear infinite;will-change:transform}
+.nb-run:active{animation-play-state:paused}
+.nb-dup{flex:none;display:inline-flex;align-items:center}
+.nb-i{flex:none;display:inline-flex;align-items:center;gap:9px;padding:0 26px;color:var(--text);text-decoration:none;font-size:16px;font-weight:600;position:relative;white-space:nowrap}
+.nb-i::after{content:'';position:absolute;right:-3px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--hot);opacity:.55}
+.nb-i b{display:inline-flex}.nb-i b .srcico.solo{width:20px;height:20px}
+.nb-i time{font-size:12px;font-weight:700;color:var(--muted)}
+.has-bg .newsbar{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@keyframes nbRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.nb-run{animation:none}.nb-win{overflow-x:auto}}
+@media (max-width:900px){.newsbar{height:42px}.nb-i{font-size:15px;padding:0 20px}}
+.nb-i span,.nb-i time,.nb-i b{flex:none}

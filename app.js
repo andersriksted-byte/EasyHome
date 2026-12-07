@@ -374,11 +374,25 @@ function renderFooter() {
   } else {
     music = `<button class="pp" data-act="nav" data-page="musik" aria-label="Musik">${svg('musik', 20)}</button><button class="np" data-act="nav" data-page="musik" aria-label="Gå til Musik"><b>Sonos</b><span>Ikke forbundet endnu</span></button>`;
   }
-  const showNews = true;
-  $('#ftr').hidden = !music && !showNews;
-  $('#ftr').innerHTML = `${music}${music && showNews ? '<div class="sep"></div>' : ''}
-    ${!showNews ? '' : top ? `<a class="ticker" href="${esc(top.link)}" data-read="${esc(top.source)}" target="_blank" rel="noopener"><b>${srcTag(top.link, top.source)}</b>${top.date ? `<time class="tk-time">${esc(relTime(top.date))}</time>` : ''}<span>${esc(top.title)}</span></a>`
-      : `<button class="ticker" style="border:0;background:none;text-align:left" data-act="nav" data-page="nyheder"><b>Nyheder</b><span>${hasProxy() || settings.news.publicProxyForTest ? 'Henter …' : 'Vælg kilder og opsæt forbindelse'}</span></button>`}`;
+  $('#ftr').hidden = !music;
+  $('#ftr').innerHTML = music;
+  renderNews();
+}
+// Nyheder: en bjælke over bunden, hvor overskrifterne løber hen over skærmen (tryk på en overskrift for at læse den)
+let newsKey = '';
+function renderNews() {
+  const el = $('#newsbar'); if (!el) return;
+  const on = svcUsed('nyheder'); const items = on && D.news && D.news.items.length ? D.news.items.slice(0, 12) : [];
+  // Bygges kun om, når overskrifterne skifter (eller hvert 10. minut for tiden) – ellers starter løbet forfra
+  const key = !on ? 'off' : items.length ? items.map((x) => x.link).join('|') + Math.floor(Date.now() / 600000) : 'wait';
+  if (key === newsKey) return; newsKey = key;
+  el.hidden = !on; if (!on) { el.innerHTML = ''; return; }
+  const lab = `<button class="nb-lab" data-act="nav" data-page="nyheder" aria-label="Gå til Nyheder">${svg('nyheder', 18)}</button>`;
+  if (!items.length) { el.innerHTML = lab + `<div class="nb-win"><span class="nb-i">${hasProxy() || settings.news.publicProxyForTest ? 'Henter nyheder …' : 'Ingen forbindelse til serveren'}</span></div>`; return; }
+  const one = (dup) => items.map((x) => `<a class="nb-i" href="${esc(x.link)}" data-read="${esc(x.source)}" target="_blank" rel="noopener"${dup ? ' tabindex="-1"' : ''}><b>${srcTag(x.link, x.source)}</b>${x.date ? `<time>${esc(relTime(x.date))}</time>` : ''}<span>${esc(x.title)}</span></a>`).join('');
+  el.innerHTML = lab + `<div class="nb-win"><div class="nb-run">${one(false)}<span class="nb-dup" aria-hidden="true">${one(true)}</span></div></div>`;
+  // Fast læsehastighed uanset hvor mange overskrifter der er
+  requestAnimationFrame(() => { const run = el.querySelector('.nb-run'); if (run) run.style.animationDuration = Math.max(30, run.scrollWidth / 2 / 75) + 's'; });
 }
 
 /* ---------- Forside-widgets ---------- */
@@ -1603,7 +1617,7 @@ function pageStroem() {
       const tiles = `<div class="eltiles">
         ${tile('t1', esc(dayLbl), kr(last.kwh, 1), 'kWh', last.cost !== null ? kr(last.cost) + ' kr' : '')}
         ${tile('t2', esc(cap(MONTHS[new Date().getMonth()])) + ' indtil nu', kr(m.kwh, 0), 'kWh', (m.cost !== null ? kr(m.cost, 0) + ' kr' + (m.days ? ` · ca. ${kr((m.cost / m.days) * dim, 0)} kr hele måneden` : '') : '') + mCmp)}
-        ${tile('t3', 'I år indtil nu', ytd !== null ? kr(ytd, 0) : '–', 'kWh', ytd !== null && ap ? `ca. ${kr(ytd * ap, 0)} kr${ytdPrev ? ` · <b class="${ytd > ytdPrev ? 'up' : 'down'}">${ytd > ytdPrev ? '+' : ''}${Math.round(((ytd - ytdPrev) / ytdPrev) * 100)} % mod ${y - 1}</b>` : ''}` : '')}
+        ${tile('t3', 'I år indtil nu', ytd !== null ? kr(ytd, 0) : '–', 'kWh', ytd !== null && (ap || EL.costYear(y) !== null) ? `${EL.costYear(y) !== null ? kr(EL.costYear(y), 0) : 'ca. ' + kr(ytd * ap, 0)} kr${ytdPrev ? ` · <b class="${ytd > ytdPrev ? 'up' : 'down'}">${ytd > ytdPrev ? '+' : ''}${Math.round(((ytd - ytdPrev) / ytdPrev) * 100)} % mod ${y - 1}</b>` : ''}` : '')}
         ${tile('t4', 'Snit pr. dag', kr(avgDay, 1), 'kWh', ap ? `ca. ${kr(avgDay * ap)} kr · ${kr(ap)} kr/kWh` : '')}
       </div>`;
       usage = `<section class="card wide eluse"><div class="sechead2"><b>Elforbrug</b><span class="small muted">Fra Eloverblik · kommer dagen efter</span></div>${tiles}${elExplorer()}</section>`;
@@ -1703,7 +1717,7 @@ function elExplorer() {
   const prevYears = (y) => picked.filter((x) => x !== y && ys.includes(x)).sort((a, b) => a - b);
   const legend = (list) => (list.length > 1 ? `<div class="st-legend">${list.map((x) => `<span style="--nc:${x.color}"><i></i>${esc(x.name)}</span>`).join('')}</div>` : '');
   // I år: faktisk pris time for time (forbrug × timens pris + abonnement). Tidligere år: skøn ud fra gennemsnitsprisen
-  if (unitKr) EL.loadYearCost().then((ch) => { if (ch) softRender(); });
+  EL.loadYearCost().then((ch) => { if (ch) softRender(); });
   const K = (kwh, real) => { if (!unitKr) return kwh ?? null; const r = real(); return r !== null && r !== undefined ? r : conv(kwh); };
   const tot = (val, label, real = null) => { const ok = unitKr && real !== null; const x = ok ? real : conv(val); return `<div class="eltot"><span>${esc(label)}</span><b>${x === null ? '–' : (unitKr && !ok ? 'ca. ' : '') + kr(x, x < 100 ? 1 : 0)} ${U}</b></div>`; };
   const diff = (a, b, y) => (a !== null && b ? `<div class="eltot"><span>Mod ${y}</span><b class="${a > b ? 'up' : 'down'}">${a > b ? '+' : ''}${Math.round(((a - b) / b) * 100)} %</b></div>` : '');
@@ -2460,7 +2474,14 @@ const tsDayLbl = (d) => { const k = Math.round((startOfDay(d) - startOfDay(new D
 // Abonnement (fx Train Plus: 12 bookinger pr. måned). Bookinger ud over det koster ekstra.
 const tsQuota = () => +((settings.trainsoft || {}).quota) || 12;
 const tsMonthKey = (d) => `${d.getFullYear()}-${d.getMonth()}`;
-function tsUsed(d) { const k = tsMonthKey(d); return (TS.state.mine || []).filter((x) => x.booked && x.start && tsMonthKey(x.start) === k).length; }
+// Brugte bookinger i måneden: kommende bookinger + hold, der allerede er trænet i samme måned (de tæller stadig)
+function tsUsed(d) {
+  if (!TS.state.history && TS.state.connected) TS.loadHistory().then((ch) => { if (ch) softRender(); });
+  const k = tsMonthKey(d); const now = new Date(); const ids = new Set(); let n = 0;
+  (TS.state.mine || []).forEach((x) => { if (x.booked && x.start && tsMonthKey(x.start) === k) { n++; if (x.id) ids.add(String(x.id)); } });
+  (TS.state.history || []).forEach((x) => { if (!x.wait && x.start && x.start < now && tsMonthKey(x.start) === k && !(x.id && ids.has(String(x.id)))) { n++; if (x.id) ids.add(String(x.id)); } });
+  return n;
+}
 // Koster det ekstra at booke dette hold? TrainSofts egen pris går forud; ellers vores optælling af månedens bookinger
 // TrainSoft angiver prisen i øre (6900 = 69,00 kr)
 const tsKr = (ore) => (ore / 100).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kr';

@@ -1,5 +1,5 @@
 {
-  "version": "1.192.1",
+  "version": "1.193.0",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,16 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.193.0",
+      "date": "7. december 2026",
+      "title": "Nyheder der løber over skærmen",
+      "items": [
+        "Nyhederne har fået deres egen bjælke lige over bunden, hvor overskrifterne løber hen over skærmen – også når skærmen står på højkant. Tryk på en overskrift for at læse den.",
+        "Claus Sloth: hold, du allerede har trænet i måneden, tæller stadig med i \"booket i december\".",
+        "Strøm: \"I år indtil nu\" viser nu årets faktiske pris."
+      ]
+    },
     {
       "version": "1.192.1",
       "date": "7. december 2026",
