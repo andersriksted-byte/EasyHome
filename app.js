@@ -2136,12 +2136,12 @@ function pageKalender() {
   return `<div class="ts-page2 cal-page">
     <aside class="card ts-left cal-top"><div class="cal-ctl">${seg}${mnav}</div><div class="ts-lsc">${monthHtml(m0)}${monthHtml(new Date(m0.getFullYear(), m0.getMonth() + 1, 1))}${ph ? '' : monthHtml(new Date(m0.getFullYear(), m0.getMonth() + 2, 1))}${ph ? upHtml : ''}</div></aside>
     ${week ? (() => { const days = (ph ? [0, 1, 2].map((i) => addDays(today, (ui.calWeek || 0) * 3 + i)) : [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(ws0, i))); const a0 = days[0]; const z = days[days.length - 1];
-      return `<section class="card ts-right cal-right cal-wkv">
+      return `<section class="card ts-right cal-right cal-wkv${ui.calSlide ? (ui.calSlide > 0 ? ' slidel' : ' slider') : ''}" data-swipe="cal">
       <div class="ts-rh"><b>Uge ${isoWeek(a0)} <span class="muted">${a0.getDate()}. ${esc(MONTHS[a0.getMonth()].slice(0, 3))} – ${z.getDate()}. ${esc(MONTHS[z.getMonth()].slice(0, 3))}</span></b><span class="parrows"><button class="arr" data-act="calPrev" aria-label="Forrige uge">‹</button><button class="arr" data-act="calNext" aria-label="Næste uge">›</button></span><button class="btn line" data-act="calRefresh" aria-label="Hent kalenderen nu">${svg('refresh', 18)}</button></div>
       ${D.cal && D.cal.errors.length ? `<div class="err">${esc(D.cal.errors.map((e) => e.cal + ': ' + e.msg).join(' · '))}</div>` : ''}
       ${calTimeGrid(days, today)}
       ${calLegend(cals)}
-    </section>`; })() : `<section class="card ts-right cal-right">
+    </section>`; })() : `<section class="card ts-right cal-right${ui.calSlide ? (ui.calSlide > 0 ? ' slidel' : ' slider') : ''}" data-swipe="cal">
       <div class="ts-rh"><b>${esc(dayTitle)} <span class="muted">${day.getDate()}. ${esc(MONTHS[day.getMonth()])}${day.getFullYear() !== today.getFullYear() ? ' ' + day.getFullYear() : ''}</span></b><span class="parrows"><button class="arr" data-act="calStep" data-dir="-1" aria-label="Dagen før">‹</button><button class="arr" data-act="calStep" data-dir="1" aria-label="Dagen efter">›</button></span><button class="btn line" data-act="calRefresh" aria-label="Hent kalenderen nu">${svg('refresh', 18)}</button></div>
       ${D.cal && D.cal.errors.length ? `<div class="err">${esc(D.cal.errors.map((e) => e.cal + ': ' + e.msg).join(' · '))}</div>` : ''}
       <div class="ts-list cal-list">
@@ -4928,7 +4928,12 @@ const act = {
     if (b.dataset.scope === 'vits') { act.vitsStep({ dataset: { dir: String(dir) } }); return; }
     if (b.dataset.scope === 'vid') { ui.vidOff = (ui.vidOff || 0) + dir; ui.vidAt = Date.now(); renderMain(); return; }
     if (b.dataset.scope === 'cd') { const m = Math.max(1, countdowns().length); ui.cdIdx = (((ui.cdIdx + dir) % m) + m) % m; ui.cdAt = Date.now(); renderMain(); return; }
-    if (b.dataset.scope === 'cal') { ui.calWeek += dir; calWkSync(dir); renderMain(); return; }
+    // Kalender: swipe skifter uge (ugevisning) eller dag (dagvisning) – med en lille glide-animation
+    if (b.dataset.scope === 'cal') {
+      if (ui.calView === 'dag') { const cur = ui.calDay ? new Date(ui.calDay + 'T00:00') : startOfDay(new Date()); act.calDay({ dataset: { v: isoDay(addDays(cur, dir)) } }); }
+      else { ui.calWeek += dir; calWkSync(dir); }
+      ui.calSlide = dir; renderMain(); ui.calSlide = 0; return;
+    }
     if (b.dataset.scope === 'news') { const m = Math.max(1, newsSources().length); ui.newsIdx = (((ui.newsIdx + dir) % m) + m) % m; ui.newsAt = Date.now(); renderMain(); return; }
     if (b.dataset.scope === 'fp') { ui.fpPlace = (((ui.fpPlace + dir) % n) + n) % n; ui.fpTouched = Date.now(); }
     else { const i = settings.places.indexOf(placeById(ui.wPlace)); ui.wPlace = settings.places[(((i + dir) % n) + n) % n].id; D.compare = null; }

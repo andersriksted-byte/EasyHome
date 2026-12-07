@@ -4429,3 +4429,10 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .caladd{min-height:56px;font-size:16px}
 @media (max-width:700px){.calgrid{grid-template-columns:1fr}.caltile{grid-template-columns:30px minmax(0,1fr) auto 46px 10px 56px;gap:6px}.calbtn{width:46px;height:46px}.calbtn.del{width:56px}}
 .caltile{position:relative}.caltile .calwarn{position:absolute;top:-8px;left:-8px}
+
+/* Kalender: swipe til næste/forrige uge eller dag */
+.cal-right,.cal-right .tg-body,.cal-right .ts-list{touch-action:pan-y}
+.cal-right.slidel .tgrid,.cal-right.slidel .ts-list{animation:calSlideL .28s ease-out}
+.cal-right.slider .tgrid,.cal-right.slider .ts-list{animation:calSlideR .28s ease-out}
+@keyframes calSlideL{from{transform:translateX(60px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes calSlideR{from{transform:translateX(-60px);opacity:.3}to{transform:none;opacity:1}}

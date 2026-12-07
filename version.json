@@ -1,5 +1,5 @@
 {
-  "version": "1.194.14",
+  "version": "1.194.15",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.15",
+      "date": "7. december 2026",
+      "title": "Swipe i kalenderen",
+      "items": [
+        "Swipe til venstre eller højre i kalenderen for at gå til næste eller forrige uge – eller dag, når du ser én dag ad gangen."
+      ]
+    },
     {
       "version": "1.194.14",
       "date": "7. december 2026",
