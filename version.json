@@ -1,5 +1,5 @@
 {
-  "version": "1.194.13",
+  "version": "1.194.14",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.14",
+      "date": "7. december 2026",
+      "title": "Større knapper ved kalenderne",
+      "items": [
+        "Under Indstillinger → Kalender er knapperne større og har mere luft, og Slet står for sig selv.",
+        "For at fjerne en kalender skal du nu trykke to gange: første tryk spørger \"Slet?\"."
+      ]
+    },
     {
       "version": "1.194.13",
       "date": "7. december 2026",

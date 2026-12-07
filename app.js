@@ -3381,7 +3381,7 @@ function calSection(s) {
         ${err ? `<span class="calwarn" title="${esc(err.msg)}">!</span>` : ''}
         <select class="calown" data-cal="${i}" data-field="owner" aria-label="Hvis kalender" style="${own ? `--o:${esc(own.color)}` : ''}"><option value="">Fælles</option>${members().map((m) => `<option value="${esc(m.id)}" ${c.owner === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>
         <button class="calbtn" data-act="calEdit" data-id="${esc(c.id)}" aria-label="Rediger link for ${esc(c.name)}" aria-expanded="${open}">${ico('edit', 16)}</button>
-        <button class="calbtn" data-act="calRm" data-i="${i}" aria-label="Fjern ${esc(c.name)}">×</button>
+        <button class="calbtn del${ui.calRmAsk === c.id ? ' ask' : ''}" data-act="calRm" data-i="${i}" data-id="${esc(c.id)}" aria-label="Fjern ${esc(c.name)}">${ui.calRmAsk === c.id ? 'Slet?' : '×'}</button>
         ${open ? `<input class="calurl" type="url" data-cal="${i}" data-field="url" value="${esc(c.url)}" placeholder="Indsæt kalenderlink (webcal:// eller https://)" aria-label="Kalenderlink">` : ''}
       </div>`; }).join('')}
       <button class="caladd" data-act="calAdd">+ Tilføj kalender</button></div>
@@ -5213,7 +5213,9 @@ const act = {
   calTodo: () => { settings.calTodo = !settings.calTodo; save(); renderMain(); },
   calShow: (b) => { const ids = b.dataset.id.split(','); const h = settings.calHidden || []; const show = b.getAttribute('aria-pressed') !== 'true'; settings.calHidden = h.filter((x) => !ids.includes(x)).concat(show ? [] : ids); save(); renderMain(); },
   calRefresh: (b) => { if (b.classList.contains('spin')) return; b.classList.add('spin'); C.clearCalCache(); loadCal().finally(() => { toast('Kalenderen er opdateret'); }); },
-  calRm: (b) => { settings.calendars.splice(+b.dataset.i, 1); save(); C.clearCalCache(); renderMain(); loadCal(); },
+  // Første tryk spørger ("Slet?"), andet tryk sletter – så man ikke fjerner en kalender ved en fejl
+  calRm: (b) => { const id = b.dataset.id; if (ui.calRmAsk !== id) { ui.calRmAsk = id; clearTimeout(ui.calRmT); ui.calRmT = setTimeout(() => { ui.calRmAsk = ''; renderMain(false); }, 4000); renderMain(false); return; }
+    ui.calRmAsk = ''; clearTimeout(ui.calRmT); const i = settings.calendars.findIndex((c) => c.id === id); if (i < 0) return; settings.calendars.splice(i, 1); save(); C.clearCalCache(); renderMain(); loadCal(); },
   tvAdd: () => { settings.tv.channels.push({ name: 'Ny knap', url: 'https://www.dr.dk/drtv' }); save(); renderMain(); },
   tvRm: (b) => { settings.tv.channels.splice(+b.dataset.i, 1); save(); renderMain(); },
   copyRedir: async () => { try { await navigator.clipboard.writeText($('#redir').textContent); toast('Adressen er kopieret'); } catch (e) { toast('Markér adressen og kopiér med ⌘C'); } },
