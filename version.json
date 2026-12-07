@@ -1,5 +1,5 @@
 {
-  "version": "1.197.3",
+  "version": "1.197.4",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.197.4",
+      "date": "7. december 2026",
+      "title": "Scroll på forsiden ved mange kort",
+      "items": [
+        "Er der flere kort, end der kan være på skærmen, kan forsiden scrolles nedad.",
+        "Forsiden kan stadig ikke skubbes til siderne."
+      ]
+    },
     {
       "version": "1.197.3",
       "date": "7. december 2026",

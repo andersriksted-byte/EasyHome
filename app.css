@@ -4684,8 +4684,10 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .nav .nav-edit{background:var(--navSoft)}
 .nav .nav-edit.on{background:var(--accent);color:var(--onAccent)}
 /* Forsiden står fast: ingen scroll op/ned eller til siderne */
-.main:has(.gridwrap):not(:has(.editpanel)){overflow:hidden!important;overscroll-behavior:none}
-.main:has(.gridwrap):not(:has(.editpanel)) .gridwrap{overflow:hidden}
+/* … men er der flere kort end der kan være i højden, kan der scrolles nedad (aldrig til siderne, ingen elastik) */
+.main:has(.gridwrap):not(:has(.editpanel)){overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:none;touch-action:pan-y;scrollbar-width:none}
+.main:has(.gridwrap):not(:has(.editpanel))::-webkit-scrollbar{display:none}
+.main:has(.gridwrap):not(:has(.editpanel)) .gridwrap{overflow-x:hidden;overflow-y:visible}
 html,body{overscroll-behavior:none}
 
 /* Knapper i kort: teksten holdes inden for kanten */
