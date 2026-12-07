@@ -740,6 +740,17 @@ function routeToPlace(p) {
   }
   return ROUTES[key].data || null;
 }
+// Rute fra bilen hjem (til Bilen-siden): køretid med trafik lige nu
+function routeCarHome(loc) {
+  const h = travelHome(); if (!hasProxy() || !loc || !h) return null;
+  const key = 'car|' + loc.lat.toFixed(3) + ',' + loc.lon.toFixed(3) + '|' + h.lat;
+  const r = ROUTES[key];
+  if (!r || Date.now() - r.at > 10 * 60000) {
+    ROUTES[key] = { at: Date.now(), data: r && r.data };
+    workerFetch(`/route?from=${loc.lat},${loc.lon}&to=${h.lat},${h.lon}&at=${encodeURIComponent(new Date().toISOString())}`).then((x) => x.json()).then((d) => { ROUTES[key] = { at: Date.now(), data: d }; if (ui.page === 'bilen') softRender(); }).catch(() => {});
+  }
+  return ROUTES[key].data || null;
+}
 const durTxt = (min) => (min >= 60 ? `${Math.floor(min / 60)} t${min % 60 ? ' ' + (min % 60) + ' min' : ''}` : `${Math.max(1, min)} min`);
 // Næste i kalenderen: hvor lang tid der er til – og hvornår man skal køre, hvis aftalen er et andet sted
 function wNaeste(size, h = 1, wd = 1, x = null) {
@@ -4080,12 +4091,16 @@ function pageBilen() {
   const lk = car.lock || {}; const cl = car.climate || {}; const loc = car.loc; const hm = travelHome(); // jeres adresse (fra Trafik), ellers vejrets sted
   const dist = loc && hm ? (() => { const R = 6371, r = Math.PI / 180, a = Math.sin((loc.lat - hm.lat) * r / 2) ** 2 + Math.cos(hm.lat * r) * Math.cos(loc.lat * r) * Math.sin((loc.lon - hm.lon) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(a)); })() : null;
   const where = !loc ? 'Placering ukendt' : loc.speed ? `Kører ${loc.speed} km/t` : dist !== null && dist < 0.15 ? 'Hjemme' : dist !== null ? `${dist < 10 ? dist.toLocaleString('da-DK', { maximumFractionDigits: 1 }) : Math.round(dist)} km fra hjemme` : '';
+  // Ude: hvor lang tid tager det at køre hjem lige nu?
+  const away = loc && dist !== null && dist >= 0.15; const homeRt = away ? routeCarHome(loc) : null; const homeOk = homeRt && homeRt.found && homeRt.min != null;
+  const homeTxt = homeOk ? `${durTxt(homeRt.min)} hjem${homeRt.km ? ' · ' + String(homeRt.km).replace('.', ',') + ' km' : ''}` : '';
   const busy = TE.state.cmdBusy ? ' disabled' : ''; const B = (v) => (TE.state.cmdBusy === v ? ' busy' : '');
   const upd = `<span class="tp-upd">${TE.state.dataAt ? 'Opdateret ' + hhmm(new Date(TE.state.dataAt)) : ''}<button class="tp-rf" data-act="teRefresh" aria-label="Opdatér">↻</button></span>`;
   // Øverst: batteri og status – med de vigtigste knapper lige under
   const chips = [
     lk.locked === false ? ['🔓', 'Ulåst', 'warn'] : lk.locked ? ['🔒', 'Låst', ''] : null,
     ['📍', where, ''],
+    homeOk ? ['🏠', homeTxt, 'home'] : null,
     cl.inside != null ? ['🌡️', `${Math.round(cl.inside)}° inde`, cl.on ? 'on' : ''] : null,
     lk.sentry ? ['👁️', 'Vagttilstand', ''] : null,
     lk.odo ? ['🛣️', `${lk.odo.toLocaleString('da-DK')} km`, ''] : null,
@@ -4115,9 +4130,9 @@ function pageBilen() {
     <div class="tp-kpis">${charging ? kpi(`${(+c.kw || 0).toLocaleString('da-DK')} kW`, 'effekt') + kpi(done ? hhmm(done) : '–', 'færdig') : ''}${sess && sess.kwh ? kpi(esc(kwhTxt(sess.kwh)), 'ladet') + kpi(esc(teKr(cost)), fixed ? 'fast pris' : 'efter timepris') : !charging ? kpi(`${c.limit || '–'} %`, 'ladegrænse') + kpi(c.range ? c.range + ' km' : '–', 'rækkevidde') : ''}</div>
     <div class="tp-limw"><small>Ladegrænse · %</small><div class="tp-segs">${lim}</div></div></section>`;
   // Placering på kort
-  const map = `<section class="card tp-loc"><div class="tp-h"><b>${esc(where)}</b>${loc ? `<a class="linkbtn ext" href="https://maps.apple.com/?ll=${loc.lat},${loc.lon}&q=${encodeURIComponent(car.name || 'Bilen')}" target="_blank" rel="noopener">Åbn i Kort ›</a>` : ''}</div>
+  const map = `<section class="card tp-loc"><div class="tp-h"><b>${esc(where)}${homeOk ? `<span class="tp-homet">🏠 ${esc(homeTxt)}${homeRt.traffic && homeRt.delayMin >= 3 ? ` <em>+${homeRt.delayMin} min pga. trafik</em>` : ''}</span>` : ''}</b>${loc ? `<a class="linkbtn ext" href="https://maps.apple.com/?ll=${loc.lat},${loc.lon}&q=${encodeURIComponent(car.name || 'Bilen')}" target="_blank" rel="noopener">Åbn i Kort ›</a>` : ''}</div>
     ${loc && hm ? '<div class="tp-map" id="teMap"></div>' : '<div class="empty">Bilen har ikke sendt sin placering endnu.</div>'}${lk.odo ? `<div class="tp-foot">${lk.odo.toLocaleString('da-DK')} km kørt</div>` : ''}</section>`;
-  if (loc && hm) setTimeout(() => { const el = document.getElementById('teMap'); if (el) TRM.sync(el, { home: hm, dest: { lat: loc.lat, lon: loc.lon, icon: NAV_LOGO.bilen, car: true }, route: null, items: [], flow: false, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
+  if (loc && hm) setTimeout(() => { const el = document.getElementById('teMap'); if (el) TRM.sync(el, { home: hm, dest: { lat: loc.lat, lon: loc.lon, icon: NAV_LOGO.bilen, car: true }, route: homeOk && homeRt.points ? homeRt.points : null, items: [], flow: false, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
   // Tidligere opladninger med en lille søjle pr. opladning
   const hist = TE.sessions(); const mx = Math.max(1, ...hist.map((x) => x.kwh || 0));
   const histHtml = hist.length ? `<section class="card tp-hist"><div class="tp-h"><b>Tidligere opladninger</b><small>${hist.length}</small></div><div class="tp-hl">${hist.map((x) => { const cc = teslaCost(x); const d = new Date(x.start);
@@ -4142,7 +4157,10 @@ function pageBilen() {
     const rngHtml = `<div class="tp-rng"><b>Km tilbage på batteriet</b><div class="tp-kpis">${rng.map(([t, v]) => kpi(v ? `≈ ${v} km` : '–', `ud fra seneste ${t} km`)).join('')}${c.range ? kpi(`${c.range} km`, 'Teslas eget bud') : ''}</div></div>`;
     use = `<section class="card tp-use"><div class="tp-h"><b>Kørsel og forbrug</b><small>seneste 30 dage</small></div>${rngHtml}
       <div class="tp-rng"><b>Forbrug</b></div><div class="tp-kpis">${kpi(full ? `≈ ${full} km` : '–', 'på en fuld opladning')}${kpi(c.limit && kmPct ? `≈ ${Math.round(kmPct * c.limit)} km` : '–', `ved ${c.limit || 80} % ladegrænse`)}${kpi(wh ? `${wh} Wh/km` : '–', 'forbrug')}${kpi(`${Math.round(km30).toLocaleString('da-DK')} km`, 'kørt')}</div>
-      ${sinceKm !== null ? `<div class="tp-since"><b>Siden sidste opladning</b><span>${sinceKm.toLocaleString('da-DK')} km · ${Math.round(sincePct)} % brugt</span></div>` : ''}
+      ${sinceKm !== null && !charging ? (() => { const lastS = TE.sessions()[0]; const ld = lastS ? new Date(lastS.start) : null;
+        const kwhU = capKwh && sincePct ? (capKwh * sincePct) / 100 : null; const whT = kwhU && sinceKm > 5 ? Math.round((kwhU * 1000) / sinceKm) : null;
+        return `<div class="tp-since2"><div class="tp-sh"><b>Siden bilen sidst blev ladet</b>${ld ? `<small>${esc(cap(DAYS[ld.getDay()]))} ${ld.getDate()}. ${esc(MONTHS[ld.getMonth()].slice(0, 3))} kl. ${hhmm(ld)}${lastS.to ? ` · til ${Math.round(lastS.to)} %` : ''}</small>` : ''}</div>
+          <div class="tp-kpis">${kpi(`${sinceKm.toLocaleString('da-DK')} km`, 'kørt siden')}${kpi(`${Math.round(sincePct)} %`, 'af batteriet brugt')}${kwhU ? kpi(`≈ ${kwhU.toLocaleString('da-DK', { maximumFractionDigits: 1 })} kWh`, 'strøm brugt') : ''}${whT ? kpi(`${whT} Wh/km`, 'forbrug på de km') : ''}</div></div>`; })() : ''}
       <div class="tp-days">${d14.map((x) => `<span title="${x.d.getDate()}/${x.d.getMonth() + 1}: ${Math.round(x.km)} km"><i style="height:${Math.round((x.km / mk) * 100)}%"></i><small>${cap(DAYS[x.d.getDay()]).slice(0, 1)}</small></span>`).join('')}</div>
       ${!full ? '<div class="tp-foot">Måles fra i dag – tallene kommer, efterhånden som bilen kører og lader.</div>' : ''}</section>`;
   }

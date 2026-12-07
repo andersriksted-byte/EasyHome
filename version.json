@@ -1,5 +1,5 @@
 {
-  "version": "1.194.15",
+  "version": "1.194.16",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,16 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.16",
+      "date": "7. december 2026",
+      "title": "Bilen: tid hjem og større kort",
+      "items": [
+        "Når bilen ikke er hjemme, står det, hvor lang tid det tager at køre hjem lige nu (med trafik) – og ruten vises på kortet.",
+        "Kortet er gjort meget større.",
+        "\"Siden sidste opladning\" er forklaret bedre: hvornår bilen sidst blev ladet, hvor mange km der er kørt siden, hvor meget af batteriet og hvor mange kWh der er brugt, og forbruget på de km."
+      ]
+    },
     {
       "version": "1.194.15",
       "date": "7. december 2026",
