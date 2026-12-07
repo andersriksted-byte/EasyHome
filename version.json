@@ -1,5 +1,5 @@
 {
-  "version": "1.197.1",
+  "version": "1.197.2",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.197.2",
+      "date": "7. december 2026",
+      "title": "Knapper og To do",
+      "items": [
+        "Teksten på knapperne i kortene (fx Timer nedtælling) bliver gjort mindre, hvis den ellers ville gå ud over knappens kant.",
+        "To do-kortet står altid i én kolonne: I dag øverst og derefter gøremål."
+      ]
+    },
     {
       "version": "1.197.1",
       "date": "7. december 2026",

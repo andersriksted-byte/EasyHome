@@ -942,7 +942,8 @@ function wTodo(size, h = 1, wd = 1, x = {}) {
   const head = cardHead(mm ? `${gen(mm.name)} to do` : 'To do', open ? `<span class="small muted">${open}</span>` : '');
   if (!ch.length && !its.length && !hz.length) return head + `<div class="empty">${TD.chores().length || TD.items().length ? 'Alt er klaret ✓' : 'Ingen gøremål.'}</div>`;
   const chHtml = ch.map(tdChoreRow).join(''); const itHtml = its.map((i) => tdItemRow(i)).join('') + (hz.length ? `<div class="tdsub">Huset</div>${hz.map(houseRow).join('')}` : '');
-  if (wd >= 2 && ch.length && (its.length || hz.length)) return head + `<div class="tdcols${h === 1 ? ' tdlow' : ''}"><div class="tdlist" data-trimcard><div class="tdsub">I dag</div>${chHtml}</div><div class="tdlist" data-trimcard><div class="tdsub">Gøremål</div>${itHtml}</div></div>`;
+  // Altid én kolonne (familiens ønske) – I dag øverst, derefter gøremål og huset
+  if (false) return head + `<div class="tdcols${h === 1 ? ' tdlow' : ''}"><div class="tdlist" data-trimcard><div class="tdsub">I dag</div>${chHtml}</div><div class="tdlist" data-trimcard><div class="tdsub">Gøremål</div>${itHtml}</div></div>`;
   return head + `<div class="tdlist${h === 1 ? ' tdlow' : ''}" data-trimcard>${ch.length ? `<div class="tdsub">I dag</div>${chHtml}` : ''}${its.length ? `<div class="tdsub">Gøremål</div>` : ''}${itHtml}</div>`;
 }
 // Hvem krydsede af: den valgte bruger på skærmen – ellers den eneste, opgaven står på
@@ -3839,8 +3840,17 @@ function fitMusicFavs() {
   }
   box.style.setProperty('--fs', best + 'px');
 }
+// Knapper i kortene: teksten må aldrig gå ud over knappens kant – skriften gøres mindre, til den passer
+function fitButtons() {
+  document.querySelectorAll('#grid .w button').forEach((b) => {
+    // Kun egentlige knapper med en kort tekst – ikke store klikbare kort-områder
+    if (!b.clientWidth || b.querySelector('img, div, ul, ol, section') || !(b.children.length <= 1 || b.matches('.tm-any, .ly-big, .pill, .chip, .btn'))) return;
+    b.style.fontSize = ''; let fs = parseFloat(getComputedStyle(b).fontSize) || 14; let guard = 14;
+    while (guard-- > 0 && fs > 9 && (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 2)) { fs -= 1; b.style.fontSize = fs + 'px'; }
+  });
+}
 function trimCards() {
-  fitLogos(); fitText();
+  fitLogos(); fitText(); requestAnimationFrame(fitButtons);
   document.querySelectorAll('#grid .w [data-trim]').forEach((list) => {
     let guard = 60;
     while (guard-- > 0 && list.children.length > 1 && list.scrollHeight > list.clientHeight + 1) list.lastElementChild.remove();
