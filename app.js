@@ -3924,7 +3924,8 @@ function mergeHS() {
   if (!D.cal) return;
   const other = (D.cal.events || []).filter((e) => !e.hs);
   if (!svcUsed('holdsport') || (settings.holdsport || {}).inCal === false || !HS.state.items) { D.cal = { ...D.cal, events: other }; return; }
-  const hs = HS.state.items.filter((x) => x.start).map((x) => { const m = memberOf(HS.memberOf(x.pid));
+  // Har man meldt afbud, vises aktiviteten ikke i kalenderen
+  const hs = HS.state.items.filter((x) => x.start && hsStatus(x) !== 2).map((x) => { const m = memberOf(HS.memberOf(x.pid));
     const st = hsStatus(x); const pre = st === 0 && x.actions.length ? '❗ ' : st === 1 || st === 4 ? '✓ ' : st === 2 ? '✕ ' : st === 3 ? '? ' : '';
     return { title: pre + (x.name || x.type || 'Holdsport'), hsKey: x.key, start: x.start, end: x.end && x.end > x.start ? x.end : new Date(x.start.getTime() + 90 * 60000), allDay: false, location: x.place, notes: x.comment, cal: 'hs', color: (m && m.color) || x.color || '#0EA5E9', who: m ? m.name : x.who, hs: true, hsMember: m ? m.id : '' }; });
   D.cal = { ...D.cal, events: other.concat(hs).sort((a, b) => a.start - b.start) };
@@ -4096,13 +4097,15 @@ function pageLys() {
   return top + (lyStale() ? '<div class="small err ly-warn">Skærmen med easyHome-appen svarer ikke</div>' : '') + house + `<div class="ly-rooms">${lyRooms().map(lyRoomCard).join('')}</div>`;
 }
 function wLys(size, h = 1, wd = 1) {
+  // Samme knapper som på Lys-siden: gule "Tænd"-knapper, mørke "Sluk"-knapper, og rummets pære lyser i lampens farve
   const all = LY.list(); const on = all.filter((l) => l.on).length; const k = shapeKind(wd, h);
   const head = cardHead('Lys', all.length ? (on ? on + ' tændt' : 'Slukket') : '');
   if (!all.length) return head + `<div class="empty small">${lyEmpty()}</div>`;
-  if (k === 'tiny') return head + `<button class="ly-big${on ? ' on' : ''}" data-act="lyAll" data-v="${on ? 0 : 1}"><i>${svg('lys', 30)}</i><b>${on ? 'Sluk alt' : 'Tænd alt'}</b></button>`;
+  const house = `<div class="wly-h"><button class="ly-hb lit${on === all.length ? ' cur' : ''}" data-act="lyAll" data-v="1">${svg('lys', 22)}<b>Tænd alt</b></button><button class="ly-hb dark${!on ? ' cur' : ''}" data-act="lyAll" data-v="0">${LY_PW}<b>Sluk alt</b></button></div>`;
+  if (k === 'tiny') return head + `<div class="wly tiny">${house}</div>`;
   const R = lyRooms();
-  return head + `<div class="ly-wr${k === 'big' ? ' two' : ''}" data-trim>${R.map((r) => { const n = r.lamps.filter((l) => l.on).length; const c = r.lamps.find((l) => l.on);
-    return `<div class="ly-wrow${n ? ' on' : ''}" style="--lc:${c ? lyCol(c) : 'transparent'}"><i class="ly-bulb">${svg('lys', 18)}</i><span><b>${esc(r.name)}</b><small>${n ? (c.dim + ' %') : 'Slukket'}</small></span>${lyTgl('lyRoom', `data-k="${esc('room:' + r.name)}" data-v="${n ? 0 : 1}"`, n, r.name)}</div>`; }).join('')}</div>`;
+  return head + `<div class="wly">${house}<div class="wly-rs${k === 'big' ? ' two' : ''}" data-trim>${R.map((r) => { const n = r.lamps.filter((l) => l.on).length; const c = r.lamps.find((l) => l.on); const key = 'room:' + r.name;
+    return `<div class="wly-r${n ? ' on' : ''}" style="--rc:${c ? lyCol(c) : '#9aa0a6'}"><button class="ly-rbulb" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-label="${n ? 'Sluk' : 'Tænd'} ${esc(r.name)}">${svg('lys', 22)}</button><span><b>${esc(r.name)}</b><small>${n ? (n === r.lamps.length ? c.dim + ' %' : n + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span><button class="ly-pw${n ? ' on' : ''}" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}">${LY_PW}<b>${n ? 'Sluk' : 'Tænd'}</b></button></div>`; }).join('')}</div></div>`;
 }
 function lysSettings() {
   const all = LY.list().slice().sort((a, b) => lyRoomOf(a).localeCompare(lyRoomOf(b), 'da') || lyName(a).localeCompare(lyName(b), 'da'));
@@ -4335,7 +4338,8 @@ function mergeDbu() {
   if (!D.cal) return;
   const other = (D.cal.events || []).filter((e) => !e.db);
   if (!svcUsed('kampklar') || (settings.dbu || {}).inCal === false || !DB.state.connected) { D.cal = { ...D.cal, events: other }; return; }
-  const ev = DB.state.activities.filter((a) => a.start).map((a) => { const m = dbuMember(a.team); const pre = a.state === 'open' && !a.locked ? '❗ ' : a.state === 'yes' ? '✓ ' : a.state === 'no' ? '✕ ' : '';
+  // Frameldt (afbud) vises ikke i kalenderen
+  const ev = DB.state.activities.filter((a) => a.start && a.state !== 'no').map((a) => { const m = dbuMember(a.team); const pre = a.state === 'open' && !a.locked ? '❗ ' : a.state === 'yes' ? '✓ ' : a.state === 'no' ? '✕ ' : '';
     return { title: pre + (a.name || a.type), start: a.start, end: a.end && a.end > a.start ? a.end : new Date(a.start.getTime() + 90 * 60000), allDay: false, location: a.pool, notes: [a.type, a.meet].filter(Boolean).join('\n'), cal: 'db', color: (m && m.color) || DBC, who: m ? m.name : '', db: true, hsMember: m ? m.id : '' }; });
   D.cal = { ...D.cal, events: other.concat(ev).sort((p, q) => p.start - q.start) };
 }

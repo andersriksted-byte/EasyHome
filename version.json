@@ -1,5 +1,5 @@
 {
-  "version": "1.198.0",
+  "version": "1.199.0",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.199.0",
+      "date": "7. december 2026",
+      "title": "Nye lysknapper og afbud",
+      "items": [
+        "Lys-kortet på forsiden har fået de samme Tænd/Sluk-knapper som Lys-siden: Tænd alt, Sluk alt og en knap til hvert rum.",
+        "Har man meldt afbud i Holdsport eller DBU, vises aktiviteten ikke længere i kalenderen."
+      ]
+    },
     {
       "version": "1.198.0",
       "date": "7. december 2026",
