@@ -1473,7 +1473,7 @@ function priceBars(hs, opts = {}) {
   return `<div class="elbars${opts.big ? ' big' : ''}">${hs.map((h) => { const pct = Math.max(3, ((h.price - min) / (max - min || 1)) * 100); const cur = +h.t === +nowH;
     // Ved midnat: en lodret streg og "I morgen" over søjlerne
     const mid = opts.split && h.t.getHours() === 0 && !sameDay(h.t, nowH) ? `<em class="elmid">I morgen</em>` : opts.split && h === hs[0] && hs.some((x) => !sameDay(x.t, nowH)) ? `<em class="elmid first">I dag</em>` : '';
-    return `<div class="elbar ${priceLevel(h.price, hs)}${cur ? ' now' : ''}${h.t < nowH ? ' past' : ''}${mid && h.t.getHours() === 0 ? ' midn' : ''}" title="${sameDay(h.t, nowH) ? 'I dag' : 'I morgen'} kl. ${pad(h.t.getHours())}: ${kr(h.price)} kr">${mid}<i style="height:${pct}%"></i>${opts.labels && h.t.getHours() % (opts.every || 3) === 0 ? `<span>${pad(h.t.getHours())}</span>` : ''}</div>`; }).join('')}</div>`;
+    return `<div class="elbar ${priceLevel(h.price, hs)}${cur ? ' now' : ''}${h.t < nowH ? ' past' : ''}${mid && h.t.getHours() === 0 ? ' midn' : ''}" title="${sameDay(h.t, nowH) ? 'I dag' : 'I morgen'} kl. ${pad(h.t.getHours())}: ${kr(h.price)} kr">${mid}${opts.vals ? `<b class="elbv" style="bottom:calc(${pct}% + 4px)">${kr(h.price)}</b>` : ''}<i style="height:${pct}%"></i>${opts.labels && h.t.getHours() % (opts.every || 3) === 0 ? `<span>${pad(h.t.getHours())}</span>` : ''}</div>`; }).join('')}</div>`;
 }
 function elWait(title) {
   if (!hasProxy()) return cardHead(title) + '<div class="empty">Kræver forbindelsen til jeres server.</div>';
@@ -1593,8 +1593,9 @@ function pageStroem() {
   const lvl = p !== null ? priceLevel(p, today) : 'mid';
   const prices = `<section class="card wide elprice">
     <div class="elp-now ${lvl}"><span>Elpris nu</span><b>${kr(p)}</b><small>kr/kWh · ${EL.hasTariffs() ? 'inkl. alt' : 'spot + moms'}</small></div>
-    <div class="elp-info"><div><span>Billigst</span><b>${cw ? `kl. ${pad(cw.from.getHours())}–${pad(cw.to.getHours())}` : '–'}</b></div><div><span>Snit i dag</span><b>${kr(avg(today))} kr</b></div>${tom.length ? `<div><span>Snit i morgen</span><b>${kr(avg(tom))} kr</b></div>` : ''}</div>
-    <div class="elp-bars">${priceBars(tom.length ? today.concat(tom) : today, { labels: true, every: 6 })}</div><button class="btn line elp-ref" data-act="elRefresh" aria-label="Opdater">${svg('refresh', 18)}</button></section>`;
+    <div class="elp-info"><div><span>Billigst</span><b>${cw ? `kl. ${pad(cw.from.getHours())}–${pad(cw.to.getHours())}` : '–'}</b></div><div><span>Snit i dag</span><b>${kr(avg(today))} kr</b></div>${tom.length ? `<div><span>Snit i morgen</span><b>${kr(avg(tom))} kr</b></div>` : ''}${(() => { const all = today.concat(tom).filter((x) => x.t >= new Date(Date.now() - 3600000)); if (!all.length) return ''; const lo = all.reduce((a, b) => (b.price < a.price ? b : a)); const hi = all.reduce((a, b) => (b.price > a.price ? b : a)); const lab = (x) => `${sameDay(x.t, new Date()) ? '' : 'i morgen '}kl. ${pad(x.t.getHours())}`;
+      return `<div class="elp-x"><span>Lavest</span><b class="lo">${kr(lo.price)} kr · ${lab(lo)}</b></div><div class="elp-x"><span>Højest</span><b class="hi">${kr(hi.price)} kr · ${lab(hi)}</b></div>`; })()}</div>
+    <div class="elp-bars">${priceBars(tom.length ? today.concat(tom) : today, { labels: true, every: matchMedia('(orientation: portrait)').matches ? 2 : 6, split: true, vals: true })}</div><button class="btn line elp-ref" data-act="elRefresh" aria-label="Opdater">${svg('refresh', 18)}</button></section>`;
   let usage = '';
   if (EL.state.status && !EL.state.status.configured) usage = `<section class="card wide"><b>Elforbrug</b><div class="empty">Forbind Eloverblik under Indstillinger → Strøm.</div></section>`;
   else if (EL.state.usageError && !EL.state.usage.length) usage = `<section class="card wide"><b>Elforbrug</b><div class="err">${esc(EL.state.usageError)}</div></section>`;

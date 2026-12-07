@@ -4134,3 +4134,25 @@ nav button.logo .lbl{}
 @media (prefers-reduced-motion:reduce){.nb-run{animation:none}.nb-win{overflow-x:auto}}
 @media (max-width:900px){.newsbar{height:42px}.nb-i{font-size:15px;padding:0 20px}}
 .nb-i span,.nb-i time,.nb-i b{flex:none}
+
+/* Elpris nu på Forbrug-siden: på en høj skærm (højkant) får den meget mere plads – store tal, pris på hver time */
+.elbar .elbv{display:none}
+.elp-x{display:none!important}
+@media (orientation:portrait) and (min-height:1100px){
+  .elpage.fit .eluse{flex:1 1 58%}
+  .elpage.fit .elprice{flex:1 1 34%;min-height:0;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:14px 28px;padding:20px 24px 14px;align-items:center}
+  .elpage.fit .elp-now b{font-size:64px;letter-spacing:-1px}
+  .elpage.fit .elp-now small{font-size:14px}
+  .elpage.fit .elp-info{flex-direction:row;flex-wrap:wrap;gap:12px 30px}
+  .elpage.fit .elp-info b{font-size:22px}
+  .elp-x{display:flex!important}.elp-x b.lo{color:#16A34A}.elp-x b.hi{color:#DC2626}
+  .elpage.fit .elprice{position:relative}.elpage.fit .elp-ref{position:absolute;top:14px;right:14px}
+  .elpage.fit .elp-bars{grid-column:1/-1;align-self:stretch;min-height:0;display:flex}
+  .elpage.fit .elp-bars .elbars{height:auto;flex:1;padding-top:26px;padding-bottom:22px;gap:3px}
+  .elp-bars .elbar span{font-size:13px;bottom:-20px}
+  .elp-bars .elbar .elbv{display:block;position:absolute;left:50%;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;line-height:1}
+  .elp-bars .elbar.now .elbv{color:var(--text);font-weight:800}
+  .elp-bars .elbar .elmid{top:-24px;font-size:12px}
+}
+
+.nb-win>.nb-i::after{display:none}

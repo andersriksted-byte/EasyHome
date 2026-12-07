@@ -1,5 +1,5 @@
 {
-  "version": "1.193.0",
+  "version": "1.193.1",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.193.1",
+      "date": "7. december 2026",
+      "title": "Mere plads til elprisen på højkant",
+      "items": [
+        "På en skærm, der hænger på højkant, fylder \"Elpris nu\" på Forbrug-siden meget mere: store tal, laveste og højeste pris og prisen på hver time for i dag og i morgen.",
+        "På en skærm, der hænger vandret, ser siden ud som før."
+      ]
+    },
     {
       "version": "1.193.0",
       "date": "7. december 2026",
