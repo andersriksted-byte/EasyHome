@@ -1,5 +1,5 @@
 {
-  "version": "1.196.4",
+  "version": "1.196.5",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.5",
+      "date": "7. december 2026",
+      "title": "Podcasts: rettet \"Ugyldig Sonos-sti\"",
+      "items": [
+        "Rettet fejlen \"Ugyldig Sonos-sti\", når en podcast skulle startes."
+      ]
+    },
     {
       "version": "1.196.4",
       "date": "7. december 2026",

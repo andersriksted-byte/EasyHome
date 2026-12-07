@@ -198,13 +198,13 @@ async function playSeries(f, firstErr) {
   if (!pod || !pod.id) throw new Error('Podcasten kunne ikke sættes i kø' + (why === 'Ukendt' ? ' – workeren er ikke opdateret endnu' : why ? ': ' + why : '') + (firstErr ? ' · ' + firstErr.message : ''));
   const s = await ownSession();
   let cqErr = null;
-  try { await rawApi(`/playbackSessions/${s.sessionId}/playbackSession/loadCloudQueue`, 'POST', { queueBaseUrl: pod.queueBaseUrl, itemId: pod.firstId, playOnCompletion: true,
+  try { await rawApi(`/playbackSessions/${encodeURIComponent(s.sessionId)}/playbackSession/loadCloudQueue`, 'POST', { queueBaseUrl: pod.queueBaseUrl, itemId: pod.firstId, playOnCompletion: true,
     trackMetadata: { name: pod.first, artist: { name: pod.name }, imageUrl: S_img(f) } }); } catch (e) { cqErr = e; }
   // Spiller den ikke efter et par sekunder (fx hvis Sonos ikke kan hente køen), afspilles det nyeste afsnit direkte
   if (!cqErr) for (let i = 0; i < 5; i++) { await wait(1200); try { const pb = await api(`/groups/${gid()}/playback`); if (/PLAYING|BUFFERING/.test(pb.playbackState || '')) return pod; } catch (e) { /* prøv igen */ } }
   if (!pod.firstUrl) throw cqErr || new Error('Sonos startede ikke podcasten');
   const s2 = await ownSession();
-  await rawApi(`/playbackSessions/${s2.sessionId}/playbackSession/loadStreamUrl`, 'POST', { streamUrl: pod.firstUrl, playOnCompletion: true, stationMetadata: { name: `${pod.name} · ${pod.first}` } });
+  await rawApi(`/playbackSessions/${encodeURIComponent(s2.sessionId)}/playbackSession/loadStreamUrl`, 'POST', { streamUrl: pod.firstUrl, playOnCompletion: true, stationMetadata: { name: `${pod.name} · ${pod.first}` } });
   return { ...pod, count: 1, single: true };
 }
 const S_img = (f) => art(f) || f.image || '';
