@@ -4726,3 +4726,11 @@ html,body{overscroll-behavior:none}
 .wly-r b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wly-r small{color:var(--muted);font-weight:700;font-size:12px;white-space:nowrap}
 .wly-r .ly-pw{min-width:92px;height:44px;border-radius:14px;font-size:15px;gap:6px;padding:0 12px}
 @container (max-width: 300px){.wly-r .ly-pw{min-width:0;padding:0 10px}.wly-r .ly-pw b{display:none}.wly .ly-hb svg{display:none}}
+
+/* Sport → Kampprogram */
+.sp-prog{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px;align-items:start}
+.sp-pmon .sp-sec small{margin-left:8px}
+.sp-plist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.sp-prow{display:flex;gap:12px;align-items:center;padding:6px 8px;border-radius:14px;background:var(--bg)}
+.sp-pd{flex:none;width:52px;display:flex;flex-direction:column;align-items:center;line-height:1.1}.sp-pd b{font-size:22px}.sp-pd span{font-size:12px;color:var(--muted);font-weight:700}
+.sp-pm{flex:1;min-width:0}.sp-pm>small{display:block;color:var(--muted);font-weight:700;font-size:12px;margin-bottom:2px}

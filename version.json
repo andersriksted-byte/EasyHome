@@ -1,5 +1,5 @@
 {
-  "version": "1.199.0",
+  "version": "1.200.0",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,16 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.200.0",
+      "date": "7. december 2026",
+      "title": "Hele kampprogrammet",
+      "items": [
+        "Ny knap \"Kampprogram\" på Sport viser alle fastlagte kampe for jeres hold, måned for måned.",
+        "I en liga kan man nu bladre videre til næste runde, også hen over vinterpausen.",
+        "Dagene på Sport kan bladres et helt år frem."
+      ]
+    },
     {
       "version": "1.199.0",
       "date": "7. december 2026",

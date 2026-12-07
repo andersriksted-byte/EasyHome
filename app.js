@@ -1146,6 +1146,17 @@ const spColKey = (k) => (/^fb/.test(k) ? 'fb' : /^(atp|wta)$/.test(k) ? 'tennis'
 function spCard(ico, title, sub, body, live, key = '') {
   return `<section class="card sp-card k-${key}${live ? ' has-live' : ''}" style="--sc:${SP_COL[spColKey(key)] || 'var(--accent)'}"><div class="sp-h"><span class="sp-ico">${ico}</span><b>${esc(title)}</b>${live ? '<span class="sp-livetag">Live</span>' : ''}${sub ? `<small>${esc(sub)}</small>` : ''}</div>${body}</section>`;
 }
+// Kampprogram: alle fastlagte kampe frem i tiden for jeres hold (hele sæsonen, så langt kampene er fastlagt), måned for måned
+function spProgram() {
+  const fb = settings.football || {}; const ids = (fb.teams || []).map((t) => t.id);
+  if (!FB.state.at) return '<div class="sp-cgw sp-allw"><div class="empty">Henter …</div></div>';
+  const ms = FB.state.matches.filter((m) => (m.state === 'pre' && !FB.pending(m)) || m.state === 'in').filter((m) => ids.includes(m.home.id) || ids.includes(m.away.id)).sort((a, b) => a.date - b.date);
+  if (!ms.length) return '<div class="sp-cgw sp-allw"><div class="empty">Ingen fastlagte kampe endnu</div></div>';
+  const by = new Map(); ms.forEach((m) => { const k = m.date.getFullYear() * 12 + m.date.getMonth(); if (!by.has(k)) by.set(k, []); by.get(k).push(m); });
+  const fav = (m) => (ids.includes(m.home.id) ? m.home.id : ids.includes(m.away.id) ? m.away.id : '');
+  return `<div class="sp-prog">${[...by.values()].map((xs) => `<section class="card sp-pmon"><div class="sp-sec">${cap(MONTHS[xs[0].date.getMonth()])} ${xs[0].date.getFullYear()}<small>${xs.length} ${xs.length === 1 ? 'kamp' : 'kampe'}</small></div>
+    <div class="sp-plist">${xs.map((m) => `<div class="sp-prow"><div class="sp-pd"><b>${m.date.getDate()}.</b><span>${esc(cap(DAYS[m.date.getDay()]))}</span></div><div class="sp-pm"><small>${esc(m.comp || '')}</small>${spTeamRow({ kind: 'fb', m }, fav(m))}</div></div>`).join('')}</div></section>`).join('')}</div>`;
+}
 function spComps() {
   const fb = settings.football || {}; const out = [];
   // Alle valgte ligaer – både dem, man følger helt, og dem, man har valgt hold i
@@ -1181,7 +1192,8 @@ function spRoundView(c, live) {
   const rd = rs[i];
   // Ved kanten af det hentede: hent måneden før/efter, så man kan bladre videre
   if (i === 0) { const d = addDays(rd[0].date, -20); if (!FB.monthLoaded(c.lg, d)) FB.loadMonths(c.lg, [d]).then((n) => { if (n && ui.page === 'sport') softRender(); }); }
-  if (i === rs.length - 1) { const d = addDays(rd[rd.length - 1].date, 20); if (!FB.monthLoaded(c.lg, d)) FB.loadMonths(c.lg, [d]).then((n) => { if (n && ui.page === 'sport') softRender(); }); }
+  // Sidste hentede runde: kig op til fire måneder frem (fx vinterpausen i Superligaen), så alle fastlagte runder kan ses
+  if (i === rs.length - 1) { const ds = [20, 50, 80, 110, 140].map((n) => addDays(rd[rd.length - 1].date, n)).filter((d) => !FB.monthLoaded(c.lg, d)); if (ds.length) FB.loadMonths(c.lg, ds).then((n) => { if (n && ui.page === 'sport') softRender(); }); }
   const a = rd[0].date; const b = rd[rd.length - 1].date;
   const range = sameDay(a, b) ? `${cap(DAYS_LONG[a.getDay()])} ${a.getDate()}. ${MONTHS[a.getMonth()]}` : a.getMonth() === b.getMonth() ? `${a.getDate()}.–${b.getDate()}. ${MONTHS[a.getMonth()]}` : `${a.getDate()}. ${MONTHS[a.getMonth()].slice(0, 3)} – ${b.getDate()}. ${MONTHS[b.getMonth()].slice(0, 3)}`;
   const tag = i === cur ? (rd.some((m) => m.state === 'in') ? 'Spilles nu' : rd.every((m) => m.state === 'post') ? 'Seneste runde' : 'Næste runde') : i < cur ? 'Tidligere runde' : 'Kommende runde';
@@ -1303,15 +1315,15 @@ function spPicker() {
 function pageSport() {
   const day = spDay(); const off = ui.spOff || 0; const today = startOfDay(new Date());
   // Dagsliste: syv dage omkring den valgte
-  const first = Math.max(-7, Math.min(14 - 6, off - 3));
+  const first = Math.max(-7, Math.min(365 - 6, off - 3));
   const days = Array.from({ length: 7 }, (_, i) => first + i).map((o) => { const d = addDays(today, o);
     return `<button class="sp-dchip${o === off ? ' on' : ''}${o === 0 ? ' today' : ''}" data-act="spDayTo" data-off="${o}"><span>${o === 0 ? 'I dag' : o === 1 ? 'I morgen' : o === -1 ? 'I går' : cap(DAYS[d.getDay()])}</span><b>${d.getDate()}.</b></button>`; }).join('');
-  const nav = `<div class="sp-days"><button class="arr" data-act="spDay" data-dir="-1" ${off <= -7 ? 'disabled' : ''} aria-label="Dagen før">‹</button>${days}<button class="arr" data-act="spDay" data-dir="1" ${off >= 14 ? 'disabled' : ''} aria-label="Dagen efter">›</button><button class="sp-today${off ? '' : ' at'}" data-act="spDay" data-dir="0">I dag</button></div>`;
+  const nav = `<div class="sp-days"><button class="arr" data-act="spDay" data-dir="-1" ${off <= -7 ? 'disabled' : ''} aria-label="Dagen før">‹</button>${days}<button class="arr" data-act="spDay" data-dir="1" ${off >= 365 ? 'disabled' : ''} aria-label="Dagen efter">›</button><button class="sp-today${off ? '' : ' at'}" data-act="spDay" data-dir="0">I dag</button></div>`;
   const fb = settings.football || {}; const hasFb = (fb.teams || []).length || (fb.leagues || []).filter((x) => x !== 'nat').length;
   const sps = SP.followed();
   // Lille datovælger i hjørnet: ‹ dag › og I dag
   const dLab = off === 0 ? 'I dag' : off === 1 ? 'I morgen' : off === -1 ? 'I går' : `${cap(DAYS[day.getDay()])} ${day.getDate()}. ${MONTHS[day.getMonth()].slice(0, 3)}`;
-  const dcnav = spCnav('spDay', `data-dir="-1" ${off <= -7 ? 'disabled' : ''}`, `data-dir="1" ${off >= 14 ? 'disabled' : ''}`, dLab, off ? `${day.getDate()}. ${MONTHS[day.getMonth()].slice(0, 3)}` : `${day.getDate()}. ${MONTHS[day.getMonth()].slice(0, 3)}`, `data-act="spDay" data-dir="0"`, !off);
+  const dcnav = spCnav('spDay', `data-dir="-1" ${off <= -7 ? 'disabled' : ''}`, `data-dir="1" ${off >= 365 ? 'disabled' : ''}`, dLab, off ? `${day.getDate()}. ${MONTHS[day.getMonth()].slice(0, 3)}` : `${day.getDate()}. ${MONTHS[day.getMonth()].slice(0, 3)}`, `data-act="spDay" data-dir="0"`, !off);
   const head = (chips = '', alt = null) => `<div class="sp-top"><div class="sp-title"><h1>Sport</h1><span class="muted">${alt ? esc(alt.label) : ''}</span>${alt && alt.cnav !== undefined ? alt.cnav : dcnav}<button class="btn line sp-ref" data-act="spRefresh" aria-label="Opdater">${svg('refresh', 18)}</button></div>${chips}</div>`;
   if (!hasFb && !sps.length) { ui.spPick = true; return `<div class="sp-page">${head()}${spPicker()}</div>`; }
   if (!hasProxy()) return head() + `<section class="card">${needProxyMsg('Sport')}</section>`;
@@ -1363,13 +1375,14 @@ function pageSport() {
   });
   // Turneringer, man følger: vælg én for at se dens kampprogram og stilling
   const comps = spComps();
-  if (ui.spFilter && !comps.some((c) => c.key === ui.spFilter)) ui.spFilter = '';
+  if (ui.spFilter && ui.spFilter !== 'prog' && !comps.some((c) => c.key === ui.spFilter)) ui.spFilter = '';
   const f = ui.spFilter || '';
   // Vælg ligaer og sportsgrene direkte her (samme valg som under Indstillinger → Sport)
   const picker = spPicker();
-  const chips = (comps.length ? `<div class="sp-filter"><button class="sp-fchip${f ? '' : ' on'}" data-act="spFilter" data-k=""><i class="lv-dot"></i> Live</button>${comps.map((c) => `<button class="sp-fchip${f === c.key ? ' on' : ''}" data-act="spFilter" data-k="${c.key}" style="--sc:${SP_COL[c.col] || 'var(--accent)'}">${c.ico} ${esc(c.name)}${cards.some((x) => x.key === c.key && x.live) ? '<i class="lv-dot"></i>' : ''}</button>`).join('')}<button class="sp-fchip sp-edit${ui.spPick ? ' on' : ''}" data-act="spPick" aria-label="Vælg ligaer">✎ Ligaer</button></div>` : `<div class="sp-filter"><button class="sp-fchip sp-edit" data-act="spPick">✎ Vælg ligaer</button></div>`) + picker;
-  const dnav = `<div class="sp-rnav"><button class="arr" data-act="spDay" data-dir="-1" ${off <= -7 ? 'disabled' : ''} aria-label="Dagen før">‹</button><div class="sp-rlab${off ? '' : ' cur'}"><span>${off === 0 ? 'I dag' : off === 1 ? 'I morgen' : off === -1 ? 'I går' : cap(DAYS[day.getDay()])}</span><b>${cap(DAYS_LONG[day.getDay()])} ${day.getDate()}. ${MONTHS[day.getMonth()]}</b></div><button class="arr" data-act="spDay" data-dir="1" ${off >= 14 ? 'disabled' : ''} aria-label="Dagen efter">›</button><button class="sp-today${off ? '' : ' at'}" data-act="spDay" data-dir="0">I dag</button></div>`;
+  const chips = (comps.length ? `<div class="sp-filter"><button class="sp-fchip${f ? '' : ' on'}" data-act="spFilter" data-k=""><i class="lv-dot"></i> Live</button>${comps.map((c) => `<button class="sp-fchip${f === c.key ? ' on' : ''}" data-act="spFilter" data-k="${c.key}" style="--sc:${SP_COL[c.col] || 'var(--accent)'}">${c.ico} ${esc(c.name)}${cards.some((x) => x.key === c.key && x.live) ? '<i class="lv-dot"></i>' : ''}</button>`).join('')}${(fb.teams || []).length ? `<button class="sp-fchip${f === 'prog' ? ' on' : ''}" data-act="spFilter" data-k="prog" style="--sc:${SP_COL.fb || 'var(--accent)'}">📅 Kampprogram</button>` : ''}<button class="sp-fchip sp-edit${ui.spPick ? ' on' : ''}" data-act="spPick" aria-label="Vælg ligaer">✎ Ligaer</button></div>` : `<div class="sp-filter"><button class="sp-fchip sp-edit" data-act="spPick">✎ Vælg ligaer</button></div>`) + picker;
+  const dnav = `<div class="sp-rnav"><button class="arr" data-act="spDay" data-dir="-1" ${off <= -7 ? 'disabled' : ''} aria-label="Dagen før">‹</button><div class="sp-rlab${off ? '' : ' cur'}"><span>${off === 0 ? 'I dag' : off === 1 ? 'I morgen' : off === -1 ? 'I går' : cap(DAYS[day.getDay()])}</span><b>${cap(DAYS_LONG[day.getDay()])} ${day.getDate()}. ${MONTHS[day.getMonth()]}</b></div><button class="arr" data-act="spDay" data-dir="1" ${off >= 365 ? 'disabled' : ''} aria-label="Dagen efter">›</button><button class="sp-today${off ? '' : ' at'}" data-act="spDay" data-dir="0">I dag</button></div>`;
   live.sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0));
+  if (f === 'prog') return `<div class="sp-page">${head(chips, { label: 'Kampprogram', cnav: '' })}${spProgram()}</div>`;
   if (f) { const c = comps.find((x) => x.key === f);
     if (c.kind === 'fb') { const r = spRoundView(c, live.filter((x) => x.key === f)); return `<div class="sp-page">${head(chips, r)}${r.body}</div>`; }
     return `<div class="sp-page">${head(chips, { label: c.name })}${spCompView(c, day, cards.filter((x) => x.key === f), live.filter((x) => x.key === f), '')}</div>`; }
@@ -5334,7 +5347,7 @@ const act = {
     ui.spTouched = Date.now(); renderMain(false); },
   spPick: () => { ui.spPick = !ui.spPick; renderMain(false); },
   spFilter: (b) => { ui.spFilter = b.dataset.k; renderMain(false); },
-  spDay: (b) => { const d = +b.dataset.dir; ui.spOff = d ? Math.max(-7, Math.min(14, (ui.spOff || 0) + d)) : 0; ui.spTouched = Date.now(); spLoad(); renderMain(false); },
+  spDay: (b) => { const d = +b.dataset.dir; ui.spOff = d ? Math.max(-7, Math.min(365, (ui.spOff || 0) + d)) : 0; ui.spTouched = Date.now(); spLoad(); renderMain(false); },
   spRefresh: () => { loadFootball(true); spLoad(spDay(), true); },
   spToggle: (b) => { const sp = settings.sport = settings.sport || { on: [] }; const id = b.dataset.id; sp.on = (sp.on || []).includes(id) ? sp.on.filter((x) => x !== id) : (sp.on || []).concat(id); save(); renderMain(); },
   fbLeague: (b) => { const fb = settings.football = settings.football || { leagues: [], teams: [] }; fb.leagues = fb.leagues || []; const id = b.dataset.id; fb.leagues = fb.leagues.includes(id) ? fb.leagues.filter((x) => x !== id) : fb.leagues.concat(id); if (!fb.leagues.includes(id)) { fb.teams = (fb.teams || []).filter((t) => t.lg !== id); fb.follow = (fb.follow || []).filter((x) => x !== id); } save(); renderMain(); loadFootball(true); },
