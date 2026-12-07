@@ -1,5 +1,5 @@
 {
-  "version": "1.200.3",
+  "version": "1.200.4",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.200.4",
+      "date": "7. december 2026",
+      "title": "Grøn prik på flere tjenester",
+      "items": [
+        "Under Indstillinger viser Strøm, Vejret, Trafik og Sport nu en grøn prik, når de henter data som de skal."
+      ]
+    },
     {
       "version": "1.200.3",
       "date": "7. december 2026",

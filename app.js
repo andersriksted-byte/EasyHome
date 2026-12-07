@@ -3564,7 +3564,7 @@ const tabOfSvc = (id) => (SET_TABS.find((t) => !t.g && (svcOfTab(t.id) || {}).id
 function svcConn(id) {
   const c = { aula: AU.state.connected, holdsport: HS.state.connected, kampklar: DB.state.connected, vand: VA.state.connected, traening: TS.state.connected, musik: S.state.connected,
     tesla: TE.state.status ? !!TE.state.status.connected : null, madro: MD.state.status === 'ok' ? true : ['idle', 'loading'].includes(MD.state.status) ? null : false,
-    somfy: SF.state.checked ? !SF.state.error && SF.state.configured !== false : null, el: EL.state.status ? !!EL.state.status.configured && !EL.state.usageError : null, lys: LY.isHub() ? true : LY.state.hubAt ? Date.now() - LY.state.hubAt < 45 * 60000 : LY.state.loaded ? false : null }[id];
+    somfy: SF.state.checked ? !SF.state.error && SF.state.configured !== false : null, vejr: D.weather ? !D.weatherErr : D.weatherErr ? false : null, trafik: TR.state.at ? !TR.state.err : TR.state.err ? false : undefined, fodbold: FB.state.at ? !FB.state.error : FB.state.error ? false : undefined, el: EL.state.status ? !!EL.state.status.configured && !EL.state.usageError : null, lys: LY.isHub() ? true : LY.state.hubAt ? Date.now() - LY.state.hubAt < 45 * 60000 : LY.state.loaded ? false : null }[id];
   if (c === undefined) return null;
   return c === null ? ['wait', 'Tjekker …'] : c ? ['ok', 'Forbundet'] : ['off', 'Ikke forbundet'];
 }
