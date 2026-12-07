@@ -4156,3 +4156,12 @@ nav button.logo .lbl{}
 }
 
 .nb-win>.nb-i::after{display:none}
+
+/* Lys: hvert rum på sin egen række med lysstyrke og farver direkte på rummet */
+.ly-rooms{grid-template-columns:1fr}
+.ly-r .ly-pan{display:grid;grid-template-columns:minmax(220px,1fr) auto auto;align-items:center;gap:10px 18px}
+.ly-r .ly-pan .ly-cs{flex-wrap:nowrap}
+.ly-ls{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.ly-ldim{display:block;width:calc(100% - 24px);margin:0 12px 10px;accent-color:#F5B400;height:24px}
+.ly-l:not(.on) .ly-ldim{opacity:.45}
+@media (max-width:1300px){.ly-r .ly-pan{grid-template-columns:1fr}.ly-r .ly-pan .ly-cs{flex-wrap:wrap}}

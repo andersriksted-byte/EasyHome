@@ -1,5 +1,5 @@
 {
-  "version": "1.193.1",
+  "version": "1.194.0",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,16 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.0",
+      "date": "7. december 2026",
+      "title": "Lys: hvert rum på sin egen række",
+      "items": [
+        "På Lys-siden har hvert rum nu sin egen række.",
+        "Lysstyrke, hvide toner og farver for rummet står direkte under rummets navn – uden at åbne noget.",
+        "Hver lampe har sin egen lysstyrke-skyder."
+      ]
+    },
     {
       "version": "1.193.1",
       "date": "7. december 2026",

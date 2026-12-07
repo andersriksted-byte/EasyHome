@@ -3961,6 +3961,7 @@ const lyStale = () => !LY.isHub() && LY.state.loaded && (!LY.state.hubAt || Date
 const lyTgl = (act, attrs, on, label) => `<button class="ly-sw${on ? ' on' : ''}" data-act="${act}" ${attrs} role="switch" aria-checked="${!!on}" aria-label="${esc(label)}"><i></i></button>`;
 const lyTile = (l) => `<div class="ly-l${l.on ? ' on' : ''}${lyGone(l) ? ' gone' : ''}${ui.lySel === l.mac ? ' sel' : ''}" style="--lc:${lyCol(l) || 'transparent'}">
   <button class="ly-lt" data-act="lyTog" data-mac="${l.mac}" aria-pressed="${l.on}"><i class="ly-bulb">${svg('lys', 22)}</i><b>${esc(lyName(l))}</b><small>${lyGone(l) ? 'Svarer ikke' : l.on ? l.dim + ' %' : 'Slukket'}</small></button>
+  <input class="ly-ldim" type="range" min="10" max="100" step="5" value="${l.dim || 100}" data-lydim="${l.mac}" aria-label="Lysstyrke for ${esc(lyName(l))}">
   <button class="ly-more" data-act="lySel" data-k="${l.mac}" aria-label="Lysstyrke og farve for ${esc(lyName(l))}">${svg('palette', 16)}</button></div>`;
 function lyPanel(key) {
   const ls = lyMacs(key).map((m) => LY.state.lamps[m]).filter(Boolean); if (!ls.length) return '';
@@ -3971,9 +3972,8 @@ function lyPanel(key) {
 }
 function lyRoomCard(r) {
   const on = r.lamps.filter((l) => l.on).length; const key = 'room:' + r.name; const selLamp = r.lamps.find((l) => l.mac === ui.lySel);
-  return `<section class="card ly-r${on ? ' on' : ''}"><div class="ly-rh"><span><b>${esc(r.name)}</b><small>${on ? (on === r.lamps.length ? 'Tændt' : on + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span>
-    <button class="ly-more${ui.lySel === key ? ' on' : ''}" data-act="lySel" data-k="${esc(key)}" aria-label="Lysstyrke og farve for ${esc(r.name)}">${svg('palette', 18)}</button>${lyTgl('lyRoom', `data-k="${esc(key)}" data-v="${on ? 0 : 1}"`, on, r.name)}</div>
-    ${ui.lySel === key ? lyPanel(key) : ''}<div class="ly-ls">${r.lamps.map(lyTile).join('')}</div>${selLamp ? `<div class="ly-selh">${esc(lyName(selLamp))}</div>` + lyPanel(selLamp.mac) : ''}</section>`;
+  return `<section class="card ly-r${on ? ' on' : ''}"><div class="ly-rh"><span><b>${esc(r.name)}</b><small>${on ? (on === r.lamps.length ? 'Tændt' : on + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span>${lyTgl('lyRoom', `data-k="${esc(key)}" data-v="${on ? 0 : 1}"`, on, r.name)}</div>
+    ${lyPanel(key)}<div class="ly-ls">${r.lamps.map(lyTile).join('')}</div>${selLamp ? `<div class="ly-selh">${esc(lyName(selLamp))}</div>` + lyPanel(selLamp.mac) : ''}</section>`;
 }
 function pageLys() {
   const all = LY.list(); const on = all.filter((l) => l.on).length;
