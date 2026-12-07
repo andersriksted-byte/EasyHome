@@ -1,0 +1,188 @@
+package dk.easyhome.skaerm;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.util.Base64;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.cert.X509Certificate;
+import java.util.ArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
+
+/**
+ * UniFi Protect-kameraer via Protects officielle Integration API (kun på det lokale net).
+ * API-nøgle og adresse gemmes KUN i appen på denne skærm – de sendes aldrig tilbage til siden eller videre.
+ * NVR'en har et selvsigneret certifikat: første gang huskes dets fingeraftryk, og derefter godtages kun det (TOFU).
+ *   camStatus                 → {configured, host}
+ *   camSetup {host, key}      → gemmer og tester, svarer med kameraerne
+ *   camForget                 → glemmer adresse, nøgle og certifikat
+ *   camList                   → kameraerne (id, navn, tilstand)
+ *   camSnap {id, hq}          → stillbillede som data-URL
+ *   camLive {ids:[…]}         → åbner livevideo i fuld skærm (et eller flere kameraer)
+ */
+final class Cam {
+    interface Reply { void send(String json); }
+
+    private static final String BASE = "/proxy/protect/integration/v1";
+    private final Activity act;
+    private final SharedPreferences p;
+    private final ExecutorService pool = Executors.newFixedThreadPool(4);
+
+    Cam(Activity a) { act = a; p = a.getSharedPreferences("cam", Activity.MODE_PRIVATE); }
+
+    void close() { pool.shutdownNow(); }
+
+    static boolean isCam(String op) { return op != null && op.startsWith("cam"); }
+
+    void handle(JSONObject in, Reply reply) {
+        pool.execute(() -> {
+            JSONObject out = new JSONObject();
+            try {
+                out.put("id", in.opt("id"));
+                switch (in.optString("op")) {
+                    case "camStatus":
+                        out.put("configured", !p.getString("key", "").isEmpty());
+                        out.put("host", p.getString("host", ""));
+                        break;
+                    case "camSetup": {
+                        String host = in.optString("host").trim().replaceAll("^https?://", "").replaceAll("/.*$", "");
+                        String key = in.optString("key").trim();
+                        if (!host.matches("^[A-Za-z0-9.\\-:\\[\\]]{1,100}$")) throw new IllegalArgumentException("Ugyldig adresse");
+                        if (key.isEmpty()) key = p.getString("key", "");
+                        if (key.isEmpty()) throw new IllegalArgumentException("Mangler API-nøgle");
+                        // Ny adresse: lær certifikatet at kende igen
+                        boolean newHost = !host.equals(p.getString("host", ""));
+                        JSONArray cams = cameras(host, key, newHost ? "" : p.getString("pin", ""), true);
+                        p.edit().putString("host", host).putString("key", key).putString("pin", learned).apply();
+                        out.put("cameras", cams);
+                        break;
+                    }
+                    case "camForget":
+                        p.edit().clear().apply();
+                        break;
+                    case "camList":
+                        out.put("cameras", cameras(host(), key(), p.getString("pin", ""), false));
+                        break;
+                    case "camSnap": {
+                        String id = safeId(in.optString("cid"));
+                        byte[] img = http("GET", BASE + "/cameras/" + id + "/snapshot?highQuality=" + in.optBoolean("hq", false), null);
+                        out.put("img", "data:image/jpeg;base64," + Base64.encodeToString(img, Base64.NO_WRAP));
+                        break;
+                    }
+                    case "camLive": {
+                        JSONArray ids = in.optJSONArray("ids");
+                        JSONArray names = in.optJSONArray("names");
+                        if (ids == null || ids.length() == 0) throw new IllegalArgumentException("Intet kamera valgt");
+                        String q = ids.length() == 1 ? "high" : ids.length() <= 4 ? "medium" : "low";
+                        ArrayList<String> urls = new ArrayList<>(); ArrayList<String> ns = new ArrayList<>();
+                        for (int i = 0; i < ids.length(); i++) {
+                            urls.add(stream(safeId(ids.optString(i)), q));
+                            ns.add(names != null ? names.optString(i, "") : "");
+                        }
+                        Intent it = new Intent(act, CamActivity.class);
+                        it.putStringArrayListExtra("urls", urls);
+                        it.putStringArrayListExtra("names", ns);
+                        act.runOnUiThread(() -> act.startActivity(it));
+                        break;
+                    }
+                    default:
+                        throw new IllegalArgumentException("Ukendt: " + in.optString("op"));
+                }
+                out.put("ok", true);
+            } catch (Exception e) {
+                try { out.put("ok", false); out.put("error", String.valueOf(e.getMessage())); } catch (Exception ignored) { }
+            }
+            reply.send(out.toString());
+        });
+    }
+
+    private String host() { String h = p.getString("host", ""); if (h.isEmpty()) throw new IllegalStateException("Kameraerne er ikke sat op"); return h; }
+    private String key() { return p.getString("key", ""); }
+    private static String safeId(String id) { if (!id.matches("^[A-Za-z0-9_\\-]{1,64}$")) throw new IllegalArgumentException("Ugyldigt kamera"); return id; }
+
+    private JSONArray cameras(String host, String key, String pin, boolean learn) throws Exception {
+        JSONArray a = new JSONArray(new String(http(host, key, pin, learn, "GET", BASE + "/cameras", null), StandardCharsets.UTF_8));
+        JSONArray out = new JSONArray();
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject c = a.optJSONObject(i); if (c == null) continue;
+            JSONObject o = new JSONObject();
+            o.put("id", c.optString("id")); o.put("name", c.optString("name")); o.put("state", c.optString("state"));
+            o.put("model", c.optString("modelKey", c.optString("type", "")));
+            out.put(o);
+        }
+        return out;
+    }
+
+    // Videoadresse: hent eller opret Protects RTSPS-strøm og brug den ukrypterede RTSP-udgave på port 7447 (afspilleren kan ikke RTSPS)
+    private String stream(String id, String q) throws Exception {
+        JSONObject s = new JSONObject();
+        try { s = new JSONObject(new String(http("GET", BASE + "/cameras/" + id + "/rtsps-stream", null), StandardCharsets.UTF_8)); } catch (Exception ignored) { }
+        String url = s.optString(q, "");
+        if (url.isEmpty() || "null".equals(url)) {
+            JSONObject body = new JSONObject(); body.put("qualities", new JSONArray().put(q));
+            s = new JSONObject(new String(http("POST", BASE + "/cameras/" + id + "/rtsps-stream", body.toString()), StandardCharsets.UTF_8));
+            url = s.optString(q, "");
+        }
+        if (url.isEmpty()) throw new IllegalStateException("Kameraet gav ingen videostrøm");
+        return url;
+    }
+
+    private byte[] http(String method, String path, String body) throws Exception {
+        return http(host(), key(), p.getString("pin", ""), false, method, path, body);
+    }
+
+    private volatile String learned = "";
+
+    private byte[] http(String host, String key, String pin, boolean learn, String method, String path, String body) throws Exception {
+        URL u = new URL("https://" + host + path);
+        HttpsURLConnection c = (HttpsURLConnection) u.openConnection();
+        SSLContext ctx = SSLContext.getInstance("TLS");
+        ctx.init(null, new TrustManager[]{ new X509TrustManager() {
+            public void checkClientTrusted(X509Certificate[] ch, String t) { }
+            public void checkServerTrusted(X509Certificate[] ch, String t) throws java.security.cert.CertificateException {
+                String fp;
+                try { fp = hex(MessageDigest.getInstance("SHA-256").digest(ch[0].getEncoded())); } catch (Exception e) { throw new java.security.cert.CertificateException(e); }
+                if (pin.isEmpty() && learn) { learned = fp; return; }
+                if (!fp.equals(pin)) throw new java.security.cert.CertificateException("NVR'ens certifikat er skiftet – forbind igen under Indstillinger");
+                learned = fp;
+            }
+            public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+        } }, null);
+        c.setSSLSocketFactory(ctx.getSocketFactory());
+        c.setHostnameVerifier((h, s) -> h.equalsIgnoreCase(u.getHost()));
+        c.setConnectTimeout(6000); c.setReadTimeout(12000);
+        c.setRequestMethod(method);
+        c.setRequestProperty("X-API-KEY", key);
+        c.setRequestProperty("Accept", "application/json, image/jpeg");
+        if (body != null) {
+            c.setDoOutput(true); c.setRequestProperty("Content-Type", "application/json");
+            try (OutputStream os = c.getOutputStream()) { os.write(body.getBytes(StandardCharsets.UTF_8)); }
+        }
+        int code = c.getResponseCode();
+        if (code == 401 || code == 403) throw new SecurityException("API-nøglen blev afvist");
+        if (code >= 400) throw new IllegalStateException("Protect svarede " + code);
+        try (InputStream is = c.getInputStream(); ByteArrayOutputStream bo = new ByteArrayOutputStream()) {
+            byte[] b = new byte[16384]; int n;
+            while ((n = is.read(b)) > 0) { bo.write(b, 0, n); if (bo.size() > 8_000_000) throw new IllegalStateException("For stort svar"); }
+            return bo.toByteArray();
+        } finally { c.disconnect(); }
+    }
+
+    private static String hex(byte[] b) { StringBuilder s = new StringBuilder(); for (byte x : b) s.append(String.format("%02x", x)); return s.toString(); }
+}

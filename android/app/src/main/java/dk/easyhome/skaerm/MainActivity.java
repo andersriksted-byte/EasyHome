@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private Wiz wiz;
+    private Cam cam;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private ValueCallback<Uri[]> fileCb;
     private boolean loadedOnce = false;
@@ -50,6 +51,7 @@ public class MainActivity extends Activity {
         setTurnScreenOn(true);
 
         wiz = new Wiz(this);
+        cam = new Cam(this);
         web = new WebView(this);
         setContentView(web);
 
@@ -99,6 +101,13 @@ public class MainActivity extends Activity {
                     (view, message, origin, isMainFrame, reply) -> {
                         if (!isMainFrame || message.getData() == null) return;
                         if (message.getData().contains("\"op\":\"close\"")) { ui.post(this::closeApp); return; }
+                        // Kameraer (UniFi Protect) – ellers WiZ-lys
+                        org.json.JSONObject in = null;
+                        try { in = new org.json.JSONObject(message.getData()); } catch (Exception ignored) { }
+                        if (in != null && Cam.isCam(in.optString("op"))) {
+                            cam.handle(in, out -> ui.post(() -> { try { reply.postMessage(out); } catch (Exception ignored) { } }));
+                            return;
+                        }
                         wiz.handle(message.getData(), out -> ui.post(() -> {
                             try { reply.postMessage(out); } catch (Exception ignored) { }
                         }));
@@ -176,6 +185,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         wiz.close();
+        cam.close();
         web.destroy();
         super.onDestroy();
     }
