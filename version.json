@@ -1,5 +1,5 @@
 {
-  "version": "1.200.5",
+  "version": "1.200.6",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.200.6",
+      "date": "7. december 2026",
+      "title": "Lys-kortet ryddet op",
+      "items": [
+        "Knapperne på Lys-kortet står ikke længere oven i rummenes navne.",
+        "Rummene har fået større rækker, så de er nemmere at ramme."
+      ]
+    },
     {
       "version": "1.200.5",
       "date": "7. december 2026",
