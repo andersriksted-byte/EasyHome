@@ -4115,8 +4115,10 @@ function wLys(size, h = 1, wd = 1) {
   const head = cardHead('Lys', all.length ? (on ? on + ' tændt' : 'Slukket') : '');
   if (!all.length) return head + `<div class="empty small">${lyEmpty()}</div>`;
   const house = `<div class="wly-h"><button class="ly-hb lit${on === all.length ? ' cur' : ''}" data-act="lyAll" data-v="1">${svg('lys', 22)}<b>Tænd alt</b></button><button class="ly-hb dark${!on ? ' cur' : ''}" data-act="lyAll" data-v="0">${LY_PW}<b>Sluk alt</b></button></div>`;
-  if (k === 'tiny') return head + `<div class="wly tiny">${house}</div>`;
   const R = lyRooms();
+  // Små kort: rummene (grupperne) først – hele rækken er en tænd/sluk-knap. Tænd/Sluk alt kun på store kort (mindst 2×2)
+  if (k === 'tiny' || wd < 2 || h < 2) return head + `<div class="wly-rs sm${wd >= 2 && h === 1 ? ' two' : ''}" data-trim>${R.map((r) => { const n = r.lamps.filter((l) => l.on).length; const c = r.lamps.find((l) => l.on);
+    return `<button class="wly-r sm${n ? ' on' : ''}" style="--rc:${c ? lyCol(c) : '#9aa0a6'}" data-act="lyRoom" data-k="${esc('room:' + r.name)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}" aria-label="${n ? 'Sluk' : 'Tænd'} ${esc(r.name)}"><i class="ly-rbulb">${svg('lys', 20)}</i><span><b>${esc(r.name)}</b><small>${n ? (n === r.lamps.length ? c.dim + ' %' : n + ' af ' + r.lamps.length) : 'Slukket'}</small></span>${LY_PW}</button>`; }).join('')}</div>`;
   return head + `<div class="wly">${house}<div class="wly-rs${k === 'big' ? ' two' : ''}" data-trim>${R.map((r) => { const n = r.lamps.filter((l) => l.on).length; const c = r.lamps.find((l) => l.on); const key = 'room:' + r.name;
     return `<div class="wly-r${n ? ' on' : ''}" style="--rc:${c ? lyCol(c) : '#9aa0a6'}"><button class="ly-rbulb" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-label="${n ? 'Sluk' : 'Tænd'} ${esc(r.name)}">${svg('lys', 22)}</button><span><b>${esc(r.name)}</b><small>${n ? (n === r.lamps.length ? c.dim + ' %' : n + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span><button class="ly-pw${n ? ' on' : ''}" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}">${LY_PW}<b>${n ? 'Sluk' : 'Tænd'}</b></button></div>`; }).join('')}</div></div>`;
 }

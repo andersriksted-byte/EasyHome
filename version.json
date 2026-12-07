@@ -1,5 +1,5 @@
 {
-  "version": "1.200.0",
+  "version": "1.200.1",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.200.1",
+      "date": "7. december 2026",
+      "title": "Lys-kortet viser rummene",
+      "items": [
+        "På små Lys-kort vises rummene – tryk på et rum for at tænde eller slukke det.",
+        "Tænd alt og Sluk alt vises på Lys-kort, der er mindst 2×2."
+      ]
+    },
     {
       "version": "1.200.0",
       "date": "7. december 2026",
