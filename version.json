@@ -1,5 +1,5 @@
 {
-  "version": "1.196.5",
+  "version": "1.196.6",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.6",
+      "date": "7. december 2026",
+      "title": "Musik: faste kasser",
+      "items": [
+        "Afspiller, rum og favoritter på Musik-siden har nu faste størrelser og hopper ikke, når der skiftes sang eller rum."
+      ]
+    },
     {
       "version": "1.196.5",
       "date": "7. december 2026",
