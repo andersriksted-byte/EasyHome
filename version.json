@@ -1,5 +1,5 @@
 {
-  "version": "1.194.16",
+  "version": "1.194.17",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.17",
+      "date": "7. december 2026",
+      "title": "Bilen: rettet \"km tilbage\"",
+      "items": [
+        "\"Km tilbage på batteriet\" kunne vise helt urealistiske tal (fx 4.442 km), hvis bilen var blevet ladet undervejs. Ture med opladning tæller nu ikke med, og urealistiske tal vises ikke."
+      ]
+    },
     {
       "version": "1.194.16",
       "date": "7. december 2026",

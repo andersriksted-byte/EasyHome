@@ -4151,8 +4151,11 @@ function pageBilen() {
     const d14 = last(14).map((d) => ({ d, km: (dv.days[dayKey(d)] || {}).km || 0 })); const mk = Math.max(1, ...d14.map((x) => x.km));
     // Rækkevidde nu, regnet ud fra forbruget på de seneste 15, 150 og 300 km (kun fald i batteri, mens bilen har kørt)
     const rangeFrom = (target) => { const sm = dv.samples || []; let km = 0, pct = 0;
-      for (let k = sm.length - 1; k > 0 && km < target; k--) { const dk = sm[k].o - sm[k - 1].o; const dl = sm[k - 1].l - sm[k].l; if (dk > 0 && dk < 500) { km += dk; if (dl > 0) pct += dl; } }
-      return km >= target * 0.7 && pct >= 1 && c.level != null ? Math.round((km / pct) * c.level) : null; };
+      // Stykker, hvor bilen er blevet ladet undervejs (batteriet steg), springes helt over – ellers tæller km uden at batteriforbruget gør
+      for (let k = sm.length - 1; k > 0 && km < target; k--) { const dk = sm[k].o - sm[k - 1].o; const dl = sm[k - 1].l - sm[k].l; if (dk > 0 && dk < 500 && dl >= 0) { km += dk; pct += dl; } }
+      if (km < target * 0.7 || pct < Math.max(2, target / 60) || c.level == null) return null;
+      const kmPerPct = km / pct; if (kmPerPct < 1.5 || kmPerPct > 9) return null; // urealistisk (fx afrunding på få km) – vis hellere ingenting
+      return Math.round(kmPerPct * c.level); };
     const rng = [15, 150, 300].map((t) => [t, rangeFrom(t)]);
     const rngHtml = `<div class="tp-rng"><b>Km tilbage på batteriet</b><div class="tp-kpis">${rng.map(([t, v]) => kpi(v ? `≈ ${v} km` : '–', `ud fra seneste ${t} km`)).join('')}${c.range ? kpi(`${c.range} km`, 'Teslas eget bud') : ''}</div></div>`;
     use = `<section class="card tp-use"><div class="tp-h"><b>Kørsel og forbrug</b><small>seneste 30 dage</small></div>${rngHtml}
