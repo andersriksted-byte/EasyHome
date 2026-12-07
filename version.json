@@ -1,5 +1,5 @@
 {
-  "version": "1.191.4",
+  "version": "1.192.0",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,16 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.192.0",
+      "date": "7. december 2026",
+      "title": "Hvad strømmen faktisk har kostet i år",
+      "items": [
+        "Under Strøm → kr viser søjlerne for dag, måned, kvartal og år nu den faktiske pris for i år – regnet time for time med timeprisen, nettarif, moms, tillæg og abonnement.",
+        "Akkumuleret viser årets samlede strømudgift dag for dag.",
+        "Tidligere år er stadig et skøn ud fra gennemsnitsprisen (markeret med ca.)."
+      ]
+    },
     {
       "version": "1.191.4",
       "date": "7. december 2026",

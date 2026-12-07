@@ -285,3 +285,55 @@ export async function loadPriceHistory(force = false) {
   } finally { hist.busy = false; }
   return true;
 }
+
+// ---------- Årets faktiske strømudgift: forbrug time for time × timens pris (spot + nettarif, moms, tillæg) + abonnement ----------
+// Kun indeværende år. Forbruget hentes som afsluttede måneder (gemmes længe på serveren) + den igangværende måned.
+export const yc = { y: 0, days: new Map(), at: 0, err: '', busy: false };
+const hkey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}`;
+export async function loadYearCost(force = false) {
+  if (yc.busy || !state.status || !state.status.configured) return false;
+  if (!force && yc.at && Date.now() - yc.at < 3 * 3600000) return false;
+  yc.busy = true;
+  try {
+    const now = new Date(); const y = now.getFullYear(); const m0 = `${y}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+    const parts = [now.getMonth() > 0 ? [`${y}-01-01`, m0] : null, [m0, ymd(now)]].filter(Boolean);
+    const [pr, ...us] = await Promise.all([workerFetch(`/el/yearhours?area=${area()}&year=${y}`).then((r) => r.json()),
+      ...parts.map(([a, b]) => workerFetch(`/el/usage?agg=Hour&from=${a}&to=${b}`).then((r) => r.json()))]);
+    if (pr.error && !(pr.h || []).length) throw new Error(pr.error);
+    const bad = us.find((u) => u.error); if (bad) throw new Error(bad.error);
+    const P = new Map(pr.h || []); const days = new Map();
+    us.flatMap((u) => u.points || []).forEach((p) => {
+      const t = new Date(p.t); if (t.getFullYear() !== y) return;
+      const k = +day0(t); const d = days.get(k) || { kwh: 0, kr: 0, hours: 0, priced: 0 }; days.set(k, d);
+      d.kwh += p.kwh; d.hours++;
+      const spot = P.get(hkey(t)); if (spot === undefined) return;
+      d.kr += ((spot + (tariffAt(t) || 0)) * 1.25 + terms(t).markup / 100) * p.kwh; d.priced++;
+    });
+    yc.y = y; yc.days = days; yc.at = Date.now(); yc.err = '';
+  } catch (e) { yc.err = e.message; yc.at = Date.now() - 2.5 * 3600000; }
+  finally { yc.busy = false; }
+  return true;
+}
+const ycDay = (t) => { const d = yc.days.get(+day0(t)); return d && d.hours >= 20 && d.priced >= d.hours * 0.9 ? d : null; };
+const ycOk = (y) => y === yc.y && yc.days.size > 0;
+// Pris for én dag (uden abonnement)
+export function costDay(y, m, dd) { if (!ycOk(y)) return null; const d = ycDay(new Date(y, m, dd)); return d ? d.kr : null; }
+// Pris for en periode: dagene med kendt pris + abonnement for de dage, der er gået i hver måned
+function costRange(a, b) {
+  let kr = 0, n = 0; const subDays = new Map();
+  for (let t = new Date(a); t < b; t = addD(t, 1)) { const d = ycDay(t); if (!d) continue; kr += d.kr; n++; const mk = t.getFullYear() * 12 + t.getMonth(); subDays.set(mk, (subDays.get(mk) || 0) + 1); }
+  subDays.forEach((c, mk) => { const yy = Math.floor(mk / 12), mm = mk % 12; const dim = new Date(yy, mm + 1, 0).getDate(); kr += terms(new Date(yy, mm, 1)).sub * Math.min(1, c / dim); });
+  return n ? kr : null;
+}
+export function costMonth(y, m) { return ycOk(y) ? costRange(new Date(y, m, 1), new Date(y, m + 1, 1)) : null; }
+export function costQuarter(y, q) { return ycOk(y) ? costRange(new Date(y, q * 3, 1), new Date(y, q * 3 + 3, 1)) : null; }
+export function costYear(y) { return ycOk(y) ? costRange(new Date(y, 0, 1), new Date(y + 1, 0, 1)) : null; }
+// Akkumuleret pris fra 1. januar, dag for dag (abonnement lagt på den 1. i hver måned)
+export function costCumulative(y) {
+  if (!ycOk(y)) return []; let acc = 0; const out = [];
+  for (let t = new Date(y, 0, 1); t.getFullYear() === y && t <= new Date(); t = addD(t, 1)) {
+    if (t.getDate() === 1) acc += terms(t).sub;
+    const d = ycDay(t); if (!d) continue; acc += d.kr; out.push({ doy: Math.floor((t - new Date(y, 0, 1)) / 86400000), kr: acc });
+  }
+  return out;
+}
