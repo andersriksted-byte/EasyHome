@@ -1,5 +1,5 @@
 {
-  "version": "1.194.18",
+  "version": "1.194.19",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.19",
+      "date": "7. december 2026",
+      "title": "Bilen: ingen knapper under kørsel",
+      "items": [
+        "Mens bilen kører, kan man ikke dytte, blinke, låse, låse op eller styre klimaet fra easyHome. Knapperne er grå, og der står, at de virker igen, når bilen holder parkeret.",
+        "Serveren tjekker også selv, at bilen holder stille, før den sender en kommando."
+      ]
+    },
     {
       "version": "1.194.18",
       "date": "7. december 2026",

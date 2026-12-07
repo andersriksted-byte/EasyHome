@@ -1988,6 +1988,17 @@ async function tesla(req, env, path, ctx) {
       lock: ['door_lock', {}], unlock: ['door_unlock', {}], climate_on: ['auto_conditioning_start', {}], climate_off: ['auto_conditioning_stop', {}], flash: ['flash_lights', {}], honk: ['honk_horn', {}] }[b.cmd];
     if (b.cmd === 'wake') { try { await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(vin) + '/wake_up', { method: 'POST', body: '{}' }); TESLA_MEM.data = null; await env.DASH_KV.delete('tesla_last'); return json(env, { ok: true }); } catch (e) { return json(env, { error: e.message }, 502); } }
     if (!cmd) return json(env, { error: 'Ukendt kommando' }, 400);
+    // Kører bilen, må intet forstyrre køreturen: dyt, blink, lås, klima osv. afvises (kun ladegrænsen må ændres).
+    // Tjekkes både ud fra den gemte tilstand og – for de forstyrrende kommandoer – med et frisk opslag hos Tesla.
+    if (b.cmd !== 'limit') {
+      const isDriving = (car) => car && car.loc && (car.loc.speed > 0 || /^[DR]$/.test(car.loc.shift || ''));
+      if (isDriving(d.car)) return json(env, { error: 'Bilen kører – knapperne virker kun, når den holder parkeret', driving: true }, 409);
+      if (['honk', 'flash', 'unlock', 'lock', 'climate_on', 'climate_off'].includes(b.cmd)) {
+        try { const v = await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(vin) + '/vehicle_data?endpoints=drive_state', {}); const ds = ((v && v.response) || {}).drive_state || {};
+          if ((ds.speed || 0) > 0 || /^[DR]$/.test(ds.shift_state || '')) return json(env, { error: 'Bilen kører – knapperne virker kun, når den holder parkeret', driving: true }, 409);
+        } catch (e) { /* sover bilen, kører den ikke */ }
+      }
+    }
     try {
       const r = await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(vin) + '/command/' + cmd[0], { method: 'POST', body: JSON.stringify(cmd[1]) });
       if (r.asleep) return json(env, { error: 'Bilen sover – åbn Tesla-appen for at vække den' }, 409);

@@ -4101,7 +4101,9 @@ function pageBilen() {
   // Ude: hvor lang tid tager det at køre hjem lige nu?
   const away = loc && dist !== null && dist >= 0.15; const homeRt = away ? routeCarHome(loc) : null; const homeOk = homeRt && homeRt.found && homeRt.min != null;
   const homeTxt = homeOk ? `${durTxt(homeRt.min)} hjem${homeRt.km ? ' · ' + String(homeRt.km).replace('.', ',') + ' km' : ''}` : '';
-  const busy = TE.state.cmdBusy ? ' disabled' : ''; const B = (v) => (TE.state.cmdBusy === v ? ' busy' : '');
+  // Kører bilen: ingen knapper, der kan forstyrre køreturen (dyt, blink, lås, klima osv.)
+  const driving = !!(loc && (loc.speed > 0 || /^[DR]$/.test(loc.shift || '')));
+  const busy = TE.state.cmdBusy || driving ? ' disabled' : ''; const B = (v) => (TE.state.cmdBusy === v ? ' busy' : '');
   const upd = `<span class="tp-upd">${TE.state.dataAt ? 'Opdateret ' + hhmm(new Date(TE.state.dataAt)) : ''}<button class="tp-rf" data-act="teRefresh" aria-label="Opdatér">↻</button></span>`;
   // Øverst: batteri og status – med de vigtigste knapper lige under
   const chips = [
@@ -4120,7 +4122,8 @@ function pageBilen() {
   const hero = `<section class="card tp-hero${charging ? ' on' : ''}">
     <div class="tp-bat">${teslaRing(c, charging)}<div class="tp-bat-in"><b>${c.level ?? '–'}<small>%</small></b>${c.range ? `<span>${c.range} km</span>` : ''}</div></div>
     <div class="tp-info"><div class="tp-ihead"><div class="tp-name">${esc(car.name || 'Bilen')}</div><div class="tp-status">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</div><div class="tp-chips">${chips}</div></div>
-      <div class="tp-acts">${lockBtn}${climBtn}
+      ${driving ? '<div class="tp-drive">🚗 Bilen kører – knapperne virker igen, når den holder parkeret</div>' : ''}
+      <div class="tp-acts${driving ? ' off' : ''}">${lockBtn}${climBtn}
         <button class="tp-act${B('flash')}" data-act="teCmd" data-v="flash"${busy}><i>${TI.flash}</i><b>Blink</b><small>Find bilen</small></button>
         <button class="tp-act${B('honk')}" data-act="teCmd" data-v="honk"${busy}><i>${TI.horn}</i><b>Dyt</b><small>Find bilen</small></button>
         ${!car.online ? `<button class="tp-act${B('wake')}" data-act="teCmd" data-v="wake"${busy}><i>${TI.wake}</i><b>Væk bilen</b><small>Så den svarer</small></button>` : ''}</div>

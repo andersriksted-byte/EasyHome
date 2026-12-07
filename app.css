@@ -4469,3 +4469,7 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .cal-page .tg-head>div b{font-size:26px;width:48px;height:48px}
 .cal-page .tg-row.tg-all{min-height:44px}
 .cal-page .tg-all .ev{font-size:14px;padding:6px 10px 6px 15px}
+
+.tp-drive{padding:10px 14px;border-radius:14px;background:color-mix(in srgb,#0EA5E9 14%,var(--bg));font-weight:800;font-size:14px}
+.tp-acts.off{opacity:.35;pointer-events:none;filter:grayscale(1)}
+@media (min-width:701px){.tp.fit.v2 .tp-info{flex-wrap:wrap}.tp.fit.v2 .tp-drive{order:3;width:100%}}
