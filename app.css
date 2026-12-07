@@ -4570,3 +4570,22 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .ts-book .ts-search{flex-direction:row!important;justify-content:flex-start;align-items:center}
 .ts-book .ts-search .ts-filters{flex:1}
 .ts-book .ts-search .ts-sel2{min-width:200px}
+
+/* Musik: afspiller øverst, rum i midten, favoritter nederst */
+@media (min-width:601px){
+  .music{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr);gap:14px}
+  .music>.mplayer{grid-column:auto;display:grid!important;grid-template-columns:auto minmax(0,1fr) minmax(0,.8fr);grid-template-areas:"art now queue" "art seek queue" "art ctl queue" "art vol queue";column-gap:26px;row-gap:10px;align-items:center;padding:20px 24px}
+  .music>.mplayer .art{grid-area:art;width:clamp(150px,18vh,230px);max-height:none;aspect-ratio:1;border-radius:18px}
+  .music>.mplayer .mnow{grid-area:now;text-align:left}.music>.mplayer .mnow b{font-size:26px}.music>.mplayer .mnow span{font-size:16px}
+  .music>.mplayer .mseek{grid-area:seek}
+  .music>.mplayer .ctl{grid-area:ctl;justify-content:flex-start}
+  .music>.mplayer .vol{grid-area:vol;margin:0}
+  .music>.mplayer .mqueue{grid-area:queue;align-self:stretch;overflow:hidden}
+  .music>.mplayer.ip-host{display:flex!important}
+  .music>.mrooms{max-height:none}
+  .music>.mrooms .sgts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}
+  .music>.mfavs{min-height:0;overflow:hidden}
+  .music>.mfavs .mfavsecs .mlogos{grid-template-columns:repeat(auto-fill,92px);gap:12px}
+}
+@media (min-width:601px) and (orientation:portrait){.music>.mplayer{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art now" "art seek" "art ctl" "art vol" "queue queue"}}
+@media (min-width:601px) and (orientation:portrait){.music>.mplayer .art{width:clamp(180px,16vh,300px)}.music>.mplayer .mnow b{font-size:30px}.music>.mfavs .mfavsecs .mlogos{grid-template-columns:repeat(auto-fill,120px);gap:14px}}

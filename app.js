@@ -2450,7 +2450,7 @@ function sonosRooms() {
     const free = S.state.players.filter((pl) => !members.includes(pl.id)).sort((a, b) => byName(a.id, b.id));
     const add = free.length ? `<div class="sgadd">${free.map((pl) => `<button class="sgadd-b" data-act="sMember" data-pid="${esc(pl.id)}" aria-label="Føj ${esc(pl.name)} til">+ ${esc(pl.name)}</button>`).join('')}</div>` : '';
     return `<div class="sgt on">${head}<div class="sgt-rooms">${rows}</div>${add}</div>`; };
-  return `<section class="card mcol"><div class="mhead"><span class="lab">Rum</span></div><div class="mscroll sgts">${groups.map(tile).join('')}</div></section>`;
+  return `<section class="card mcol mrooms"><div class="mhead"><span class="lab">Rum</span></div><div class="mscroll sgts">${groups.map(tile).join('')}</div></section>`;
 }
 function pageMusik() {
   if (!hasProxy()) return `<div class="ptitle"><h1>Musik</h1></div>${needProxyMsg('Sonos')}`;
@@ -2477,7 +2477,7 @@ function pageMusik() {
       ${np.volume !== null ? `<label class="vol"><span class="small">Lyd</span><input type="range" min="0" max="100" value="${np.volume}" data-vol aria-label="Lydstyrke for hele gruppen"></label>` : ''}
     </section>
     ${sonosRooms()}
-    <section class="card mcol">
+    <section class="card mcol mfavs">
       <div class="mhead"><span class="lab">Favoritter</span><button class="chipbtn" data-act="sReload" aria-label="Opdater rum og favoritter">${svg('refresh', 16)}</button></div>
       <div class="mfavsecs">${favs || '<span class="muted small">Ingen favoritter endnu.</span>'}</div>
       

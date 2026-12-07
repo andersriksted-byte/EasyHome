@@ -1,5 +1,5 @@
 {
-  "version": "1.195.2",
+  "version": "1.195.3",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.195.3",
+      "date": "7. december 2026",
+      "title": "Musik: ny opstilling",
+      "items": [
+        "På Musik står afspilleren nu øverst, rummene i midten og favoritterne nederst."
+      ]
+    },
     {
       "version": "1.195.2",
       "date": "7. december 2026",
