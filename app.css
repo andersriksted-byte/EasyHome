@@ -4742,3 +4742,5 @@ button.wly-r.sm .ly-rbulb{width:38px;height:38px;border-radius:12px;display:grid
 button.wly-r.sm>svg{flex:none;opacity:.5}
 button.wly-r.sm.on>svg{opacity:.9}
 button.wly-r.sm:active{transform:scale(.97)}
+
+.ly-apk{display:flex;gap:8px;margin:6px 0 4px}.ly-apk input{flex:1;min-width:0;font:inherit;font-size:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text)}.ly-apk .btn{flex:none;min-height:44px}

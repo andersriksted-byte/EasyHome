@@ -4133,7 +4133,7 @@ function lysSettings() {
       <button class="btn line" data-act="lyBlink" data-mac="${l.mac}">Blink</button></div>`).join('')}</div>` : `<div class="muted small">${lyEmpty()}</div>`}
     ${LY.state.err ? `<div class="small err">${esc(LY.state.err)}</div>` : ''}
     <details class="fold"><summary>easyHome-appen til skærmen</summary><ol class="small">
-      <li>Åbn denne adresse på skærmen, og installér: <b>${esc(LY.APK.replace('https://', ''))}</b></li>
+      <li>Åbn denne adresse på skærmen, og installér:<div class="ly-apk"><input type="text" id="lyApk" readonly value="${esc(LY.APK)}" aria-label="Adresse til appen"><button class="btn primary" data-act="copyApk">Kopiér</button></div></li>
       <li>Tillad installation fra browseren, når Android spørger.</li>
       <li>Åbn easyHome, og log ind som på en ny skærm.</li>
       <li>Tryk på hjem-knappen, vælg easyHome og <b>Altid</b> – så starter den af sig selv.</li></ol></details></section>`;
@@ -5383,6 +5383,7 @@ const act = {
     ui.calRmAsk = ''; clearTimeout(ui.calRmT); const i = settings.calendars.findIndex((c) => c.id === id); if (i < 0) return; settings.calendars.splice(i, 1); save(); C.clearCalCache(); renderMain(); loadCal(); },
   tvAdd: () => { settings.tv.channels.push({ name: 'Ny knap', url: 'https://www.dr.dk/drtv' }); save(); renderMain(); },
   tvRm: (b) => { settings.tv.channels.splice(+b.dataset.i, 1); save(); renderMain(); },
+  copyApk: async () => { const el = $('#lyApk'); try { await navigator.clipboard.writeText(LY.APK); toast('Adressen er kopieret'); } catch (e) { try { el.focus(); el.select(); document.execCommand('copy'); toast('Adressen er kopieret'); } catch (e2) { el.select(); toast('Adressen er markeret – kopiér den'); } } },
   copyRedir: async () => { try { await navigator.clipboard.writeText($('#redir').textContent); toast('Adressen er kopieret'); } catch (e) { toast('Markér adressen og kopiér med ⌘C'); } },
 };
 function toggleNews(id) {
