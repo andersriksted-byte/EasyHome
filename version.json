@@ -1,5 +1,5 @@
 {
-  "version": "1.195.0",
+  "version": "1.195.1",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.195.1",
+      "date": "7. december 2026",
+      "title": "Bilen: tydelig status",
+      "items": [
+        "Øverst på Bilen står nu tydeligt, om bilen kører eller holder parkeret – og hvor længe den har holdt stille.",
+        "Er bilen ikke hjemme, står køretiden hjem lige ved siden af."
+      ]
+    },
     {
       "version": "1.195.0",
       "date": "7. december 2026",

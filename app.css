@@ -4516,3 +4516,11 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
   .tp-page .tp-tbl{flex-wrap:wrap;overflow:visible}
   .tp-page .tv-ranks,.tp-page .ts-lsc:has(.tv-sum){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
 }
+
+/* Bilen: tydelig status – kører/parkeret, hvor længe og tid hjem */
+.tp-state{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tp-sbadge{padding:8px 16px;border-radius:99px;font-size:18px;font-weight:900;color:#fff;background:#0EA5E9}
+.tp-state.park .tp-sbadge{background:#475569}
+.tp-state.drive .tp-sbadge{background:#0EA5E9;box-shadow:0 0 0 4px color-mix(in srgb,#0EA5E9 25%,transparent)}
+.tp-sinfo{font-size:16px;font-weight:800}
+.tp-shome{padding:7px 14px;border-radius:99px;background:color-mix(in srgb,var(--accent) 18%,var(--bg));font-size:16px;font-weight:700}.tp-shome b{font-size:18px}

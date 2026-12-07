@@ -4103,13 +4103,17 @@ function pageBilen() {
   const homeTxt = homeOk ? `${durTxt(homeRt.min)} hjem${homeRt.km ? ' · ' + String(homeRt.km).replace('.', ',') + ' km' : ''}` : '';
   // Kører bilen: ingen knapper, der kan forstyrre køreturen (dyt, blink, lås, klima osv.)
   const driving = !!(loc && (loc.speed > 0 || /^[DR]$/.test(loc.shift || '')));
+  // Hvor længe har bilen holdt stille? Seneste måling, hvor km-tælleren ændrede sig (målinger ca. hvert 5.–30. minut)
+  const parkedSince = (() => { const sm = (car.drive && car.drive.samples) || []; if (!sm.length) return null; const o = sm[sm.length - 1].o; let k = sm.length - 1; while (k > 0 && Math.abs(sm[k - 1].o - o) < 0.2) k--; return k > 0 ? sm[k].t : null; })();
+  const agoTxt = (t) => { const m = Math.max(1, Math.round((Date.now() - t) / 60000)); return m < 60 ? `${m} min` : m < 48 * 60 ? `${Math.floor(m / 60)} t${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `${Math.round(m / 1440)} dage`; };
+  const stateHtml = `<div class="tp-state ${driving ? 'drive' : 'park'}"><span class="tp-sbadge">${driving ? '🚗 Kører' : '🅿️ Parkeret'}</span><span class="tp-sinfo">${driving ? `${loc.speed ? loc.speed + ' km/t' : ''}` : parkedSince ? `holdt stille i ${agoTxt(parkedSince)}` : ''}${!away ? (driving ? '' : ' · hjemme') : ''}</span>${homeOk ? `<span class="tp-shome">🏠 <b>${esc(durTxt(homeRt.min))}</b> hjem${homeRt.km ? ' · ' + String(homeRt.km).replace('.', ',') + ' km' : ''}</span>` : ''}</div>`;
   const busy = TE.state.cmdBusy || driving ? ' disabled' : ''; const B = (v) => (TE.state.cmdBusy === v ? ' busy' : '');
   const upd = `<span class="tp-upd">${TE.state.dataAt ? 'Opdateret ' + hhmm(new Date(TE.state.dataAt)) : ''}<button class="tp-rf" data-act="teRefresh" aria-label="Opdatér">↻</button></span>`;
   // Øverst: batteri og status – med de vigtigste knapper lige under
   const chips = [
     lk.locked === false ? ['🔓', 'Ulåst', 'warn'] : lk.locked ? ['🔒', 'Låst', ''] : null,
     ['📍', where, ''],
-    homeOk ? ['🏠', homeTxt, 'home'] : null,
+
     cl.inside != null ? ['🌡️', `${Math.round(cl.inside)}° inde`, cl.on ? 'on' : ''] : null,
     lk.sentry ? ['👁️', 'Vagttilstand', ''] : null,
     lk.odo ? ['🛣️', `${lk.odo.toLocaleString('da-DK')} km`, ''] : null,
@@ -4121,7 +4125,7 @@ function pageBilen() {
   const climBtn = `<button class="tp-act${cl.on ? ' on' : ''}${B(cl.on ? 'climate_off' : 'climate_on')}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>${TI.fan}</i><b>${cl.on ? 'Sluk klima' : 'Start klima'}</b><small>${cl.inside != null ? `Inde ${Math.round(cl.inside)}°${cl.set != null ? ' · mål ' + Math.round(cl.set) + '°' : ''}` : 'Varm eller køl bilen'}</small></button>`;
   const hero = `<section class="card tp-hero${charging ? ' on' : ''}">
     <div class="tp-bat">${teslaRing(c, charging)}<div class="tp-bat-in"><b>${c.level ?? '–'}<small>%</small></b>${c.range ? `<span>${c.range} km</span>` : ''}</div></div>
-    <div class="tp-info"><div class="tp-ihead"><div class="tp-name">${esc(car.name || 'Bilen')}</div><div class="tp-status">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</div><div class="tp-chips">${chips}</div></div>
+    <div class="tp-info"><div class="tp-ihead"><div class="tp-name">${esc(car.name || 'Bilen')}</div>${stateHtml}<div class="tp-status">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</div><div class="tp-chips">${chips}</div></div>
       ${driving ? '<div class="tp-drive">🚗 Bilen kører – knapperne virker igen, når den holder parkeret</div>' : ''}
       <div class="tp-acts${driving ? ' off' : ''}">${lockBtn}${climBtn}
         <button class="tp-act${B('flash')}" data-act="teCmd" data-v="flash"${busy}><i>${TI.flash}</i><b>Blink</b><small>Find bilen</small></button>
