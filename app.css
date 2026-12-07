@@ -4213,10 +4213,23 @@ nav button.logo .lbl{}
 @media (max-width:1300px){.ly-cs.dots{padding-left:0;border-left:0}}
 .ly-dim .ly-dimv{width:auto;text-align:left}
 .ly-sw.on{background:color-mix(in srgb,var(--rc,#F5B400) 55%,#C98A00)}
-/* Headeren halvanden gang større (klokken, dato, mærker og knapper); pop-op-vinduer beholder normal størrelse */
-.hdr{min-height:120px;padding:12px 32px}
-.hdr>*{zoom:1.5}
-.hdr .bell-pop{zoom:.6667}
-@media (max-width:700px){.hdr{min-height:0;padding:10px 16px}.hdr>*{zoom:1}.hdr .bell-pop{zoom:1}}
+/* Toppen: større og mere luftig – klokken stort til venstre med dag og dato under hinanden, mærker i midten, runde knapper til højre */
+@media (min-width:701px){
+  .hdr{min-height:116px;padding:14px 32px;gap:18px;flex-wrap:nowrap}
+  .hdr .clock{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:16px;flex:none}
+  .hdr .clock b{font-size:72px;letter-spacing:-2.5px;line-height:.9}
+  .hdr .clock span{display:flex;flex-direction:column;font-size:19px;line-height:1.25;color:var(--muted);font-weight:600}
+  .hdr .clock span i{font-style:normal;font-weight:800;color:var(--text)}
+  .hdr>.chip{min-height:54px;padding:8px 20px;font-size:19px;gap:10px;flex:0 1 auto;min-width:0}
+  .hdr>.chip:first-of-type{margin-left:10px}
+  .hdr .wxchip svg{width:32px;height:32px}
+  .hdr>.chip.accent{line-height:38px;max-width:30ch}
+  .hdr .right{gap:12px}
+  .hdr .hdr-awake,.hdr .bell,.hdr .hdredit{width:58px;height:58px}
+  .hdr .hdr-awake svg,.hdr .bell svg,.hdr .hdredit svg{width:27px;height:27px}
+  .hdr .bell em{min-width:24px;height:24px;font-size:13px}
+  .hdr .tmchip{min-height:54px;font-size:19px}
+}
+@media (min-width:701px) and (max-width:1300px){.hdr .wxc-place,.hdr .wxc-trend{display:none}.hdr .clock b{font-size:64px}.hdr>.chip{padding:8px 16px}}
 .ly-top{font-size:16px}
 .ly-top .btn{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 18px;min-height:40px;font-weight:800}
