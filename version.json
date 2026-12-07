@@ -1,5 +1,5 @@
 {
-  "version": "1.194.3",
+  "version": "1.194.4",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.4",
+      "date": "7. december 2026",
+      "title": "Større søjler for vand og billige timer",
+      "items": [
+        "Vand: søjlerne fylder nu resten af skærmen, med større tal.",
+        "Billige og dyre timer: døgnets søjler fylder resten af skærmen, med tydeligere priser og klokkeslæt. På højkant står \"Uge for uge\" nedenunder."
+      ]
+    },
     {
       "version": "1.194.3",
       "date": "7. december 2026",

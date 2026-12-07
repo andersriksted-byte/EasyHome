@@ -1584,7 +1584,7 @@ function wElforbrug(size, h = 1, wd = 1) {
 // Forbrug: faner for strøm (forbrug og pris, billige og dyre timer) og vand
 const forbrugSeg = () => `<div class="seg el-pseg"><button class="${!ui.elPage ? 'on' : ''}" data-act="elPage" data-v="">Strøm</button><button class="${ui.elPage === 'dist' ? 'on' : ''}" data-act="elPage" data-v="dist">Billige og dyre timer</button>${svcUsed('vand') ? `<button class="${ui.elPage === 'vand' ? 'on' : ''}" data-act="elPage" data-v="vand">Vand</button>` : ''}</div>`;
 function pageStroem() {
-  if (ui.elPage === 'vand' && svcUsed('vand')) return `<div class="elpage">${forbrugSeg()}${vandBody()}</div>`;
+  if (ui.elPage === 'vand' && svcUsed('vand')) return `<div class="elpage fit vafit">${forbrugSeg()}${vandBody()}</div>`;
   if (ui.elPage === 'vand') ui.elPage = '';
   const w = elWait('Strøm'); if (w) return `${forbrugSeg()}<section class="card">${w}</section>`;
   const today = EL.hours(new Date()); const tom = EL.hours(addDays(new Date(), 1)); const p = EL.now(); const cw = EL.cheapest(3);

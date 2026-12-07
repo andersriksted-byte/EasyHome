@@ -4254,3 +4254,26 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .ly-pw.on{background:#2B2A27;color:#fff;box-shadow:none}
 @media (max-width:900px){.ly-house{flex-wrap:wrap}.ly-hbtns{width:100%}.ly-hb{flex:1;min-width:0}}
 @media (orientation:portrait) and (max-width:1200px){.ly-house{flex-wrap:wrap}.ly-hbtns{width:100%}.ly-hb{flex:1}}
+
+/* Vand på Forbrug-siden: søjlerne fylder resten af skærmen */
+.vafit .va-page{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}
+.vafit .va-page>.card{flex:none}
+.vafit .va-page>.card:has(.va-bars){flex:1 1 0;min-height:220px;display:flex;flex-direction:column}
+.vafit .va-bars.h,.vafit .va-bars.d{height:auto;flex:1;min-height:0;margin-top:10px;gap:6px}
+.vafit .va-bars i{border-radius:8px 8px 2px 2px;background:linear-gradient(180deg,#38BDF8,#0284C7)}
+.vafit .va-bars em{font-size:15px}
+.vafit .va-bars small{font-size:13px}
+.vafit .tp-kpis b{font-size:clamp(26px,2.6vw,40px)}
+/* Billige og dyre timer: døgnets søjler fylder resten af skærmen */
+.elpage.fit .el3-page{overflow:hidden}
+.elpage.fit .el3-grid{flex:1;min-height:0;align-items:stretch}
+.elpage.fit .el3-how{display:flex;flex-direction:column;min-height:0}
+.elpage.fit .el3-hours{flex:1;height:auto;min-height:220px;gap:5px}
+.elpage.fit .el3-hr{padding-bottom:22px;border-radius:8px}
+.elpage.fit .el3-hr b{font-size:13px;height:auto;top:6px}
+.elpage.fit .el3-hr small{font-size:13px;bottom:3px}
+.elpage.fit .el3-hr em{bottom:22px;width:6px;margin-left:-3px}
+.elpage.fit .el3-howh b{font-size:18px}
+.elpage.fit .el3-wk{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.elpage.fit .el3-wk .el3-row{margin-bottom:12px}.elpage.fit .el3-wk .el3-row .el3-bar{height:28px}.elpage.fit .el3-rl{font-size:14px}.elpage.fit .el3-rk{font-size:13px}
+@media (orientation:portrait){.elpage.fit .el3-grid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.elpage.fit .el3-wk{justify-content:flex-start}}
