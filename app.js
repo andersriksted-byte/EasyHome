@@ -2134,7 +2134,7 @@ function pageKalender() {
   const menu = settings.calMenu === false ? '' : dayMenu(day);
   const dayTitle = sameDay(day, today) ? 'I dag' : sameDay(day, addDays(today, 1)) ? 'I morgen' : sameDay(day, addDays(today, -1)) ? 'I går' : cap(DAYS_LONG[day.getDay()]);
   return `<div class="ts-page2 cal-page">
-    <aside class="card ts-left">${seg}<div class="ts-lsc">${mnav}${monthHtml(m0)}${monthHtml(new Date(m0.getFullYear(), m0.getMonth() + 1, 1))}${upHtml}</div></aside>
+    <aside class="card ts-left cal-top"><div class="cal-ctl">${seg}${mnav}</div><div class="ts-lsc">${monthHtml(m0)}${monthHtml(new Date(m0.getFullYear(), m0.getMonth() + 1, 1))}${ph ? '' : monthHtml(new Date(m0.getFullYear(), m0.getMonth() + 2, 1))}${ph ? upHtml : ''}</div></aside>
     ${week ? (() => { const days = (ph ? [0, 1, 2].map((i) => addDays(today, (ui.calWeek || 0) * 3 + i)) : [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(ws0, i))); const a0 = days[0]; const z = days[days.length - 1];
       return `<section class="card ts-right cal-right cal-wkv">
       <div class="ts-rh"><b>Uge ${isoWeek(a0)} <span class="muted">${a0.getDate()}. ${esc(MONTHS[a0.getMonth()].slice(0, 3))} – ${z.getDate()}. ${esc(MONTHS[z.getMonth()].slice(0, 3))}</span></b><span class="parrows"><button class="arr" data-act="calPrev" aria-label="Forrige uge">‹</button><button class="arr" data-act="calNext" aria-label="Næste uge">›</button></span><button class="btn line" data-act="calRefresh" aria-label="Hent kalenderen nu">${svg('refresh', 18)}</button></div>
@@ -2150,7 +2150,7 @@ function pageKalender() {
         ${menu ? `<div class="cal-menu">${menu}</div>` : ''}
       </div>
       ${calLegend(cals)}
-    </section>`}</div>`;
+    </section>`}${ph ? '' : `<section class="card cal-up">${upHtml}</section>`}</div>`;
 }
 // Ugen som timegitter: heldagsaftaler øverst, aftaler placeret efter klokkeslæt, dagens menu nederst
 const CAL_HH = 52; // højde pr. time i px

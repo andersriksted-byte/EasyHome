@@ -1,5 +1,5 @@
 {
-  "version": "1.194.6",
+  "version": "1.194.7",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,16 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.7",
+      "date": "7. december 2026",
+      "title": "Ny opstilling på Kalender",
+      "items": [
+        "De små månedskalendere står nu på tværs øverst.",
+        "Selve kalenderen fylder hele bredden og halvdelen af højden.",
+        "Kommende aftaler står nederst, flere ved siden af hinanden."
+      ]
+    },
     {
       "version": "1.194.6",
       "date": "7. december 2026",

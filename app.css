@@ -4285,3 +4285,24 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
   .tr-side .tr-ok.big{grid-column:1/-1}
 }
 @media (min-width:701px) and (orientation:portrait){.tr-main{grid-template-rows:minmax(360px,1.3fr) minmax(0,1fr)}}
+
+/* Kalender: små måneder på tværs øverst, kalenderen i hele bredden (halv højde), kommende nederst */
+@media (min-width:701px){
+  .cal-page{display:flex;flex-direction:column;gap:12px}
+  .cal-page>.cal-top{flex:none;flex-direction:row;align-items:stretch;gap:20px;overflow:visible;padding:14px 18px}
+  .cal-top .cal-ctl{flex:none;display:flex;flex-direction:column;gap:12px;justify-content:flex-start;width:170px}
+  .cal-top .ts-lsc{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;overflow:visible;margin:0;padding:0}
+  .cal-top .ts-mon+.ts-mon{margin-top:0}
+  .cal-page>.ts-right{flex:0 0 50%;min-height:0}
+  .cal-page>.cal-up{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .cal-up .ts-mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+  .cal-up .ts-mine>.hs-dh{grid-column:1/-1}
+}
+@media (min-width:701px) and (max-width:1200px){.cal-top .ts-lsc{grid-template-columns:repeat(2,minmax(0,1fr))}.cal-top .ts-lsc>.ts-mon:nth-child(3){display:none}.cal-top .cal-ctl{width:140px}}
+@media (min-width:701px){
+  .cal-top .ts-mg{gap:2px}
+  .cal-top .ts-cd{height:26px;min-height:0;aspect-ratio:auto;font-size:13px;padding:0}
+  .cal-top .cal-wk{height:26px;min-height:0;font-size:11px}
+  .cal-top .ts-mh{margin-bottom:4px}
+}
+@media (min-width:701px) and (orientation:portrait){.cal-top .ts-cd,.cal-top .cal-wk{height:32px}}
