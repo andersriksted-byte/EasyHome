@@ -1753,10 +1753,35 @@ function elExplorer() {
     const ser = [{ name: 'Hele året', color: YEAR_COL[0], values: ys.map((y) => K(EL.yearKwh(y), () => EL.costYear(y))) }, { name: 'Til samme dato', color: YEAR_COL[1], faded: true, values: ys.map((y) => K(EL.ytd(y), () => EL.costYear(y))) }];
     body = groupBars(ys.map(String), ser) + legend(ser) + `<div class="eltots">${ys.slice(-2).length === 2 ? diff(EL.ytd(ys[ys.length - 1]), EL.ytd(ys[ys.length - 2]), ys[ys.length - 2] + ' (samme dato)') : ''}</div>`;
   } else {
-    const y = now.getFullYear(); const list = [y].concat(picked.length ? prevYears(y).reverse() : ys.filter((x) => x < y).slice(-3).reverse()); // uden valg: de seneste 3 år
-    const ser = list.map((yy, i) => ({ name: String(yy), color: YEAR_COL[i], faded: i > 0, points: unitKr && EL.costCumulative(yy).length ? EL.costCumulative(yy).map((p) => ({ x: p.doy, y: p.kr })) : EL.cumulative(yy).map((p) => ({ x: p.doy, y: conv(p.kwh) })) })).filter((x) => x.points.length);
-    const ticks = MONTHS.map((mm, i) => ({ x: Math.floor((new Date(y, i, 1) - new Date(y, 0, 1)) / 86400000) + 14, label: cap(mm).slice(0, 3) }));
-    body = lineChart(ser, 366, ticks) + legend(ser) + `<div class="eltots">${tot(EL.ytd(y), 'I år indtil nu', EL.costYear(y))}${ser.slice(1).map((x) => diff(EL.ytd(y), EL.ytd(+x.name), x.name + ' (samme dato)')).join('')}</div>`;
+    // Akkumuleret i søjler: hver søjle er summen fra 1. januar til og med periodens slutning (dag, måned, kvartal eller år)
+    const y = now.getFullYear(); const sub = ui.elAkk || 'maaned';
+    const list = [y].concat(picked.length ? prevYears(y).reverse() : ys.filter((x) => x < y).slice(-3).reverse());
+    const today = startOfDay(now); const lastD = (EL.state.daily || []).length ? EL.state.daily[EL.state.daily.length - 1].t : today;
+    // Summen for år yy til samme dato som `end` (i indeværende år: højst til seneste dag med tal)
+    const cum = (yy, end, start) => {
+      if (yy === y && start > lastD) return null;
+      const e = yy === y && end > lastD ? lastD : new Date(yy, end.getMonth(), end.getDate());
+      if (EL.yearKwh(yy) === null) return null;
+      return K(EL.ytd(yy, e), () => (yy === y ? EL.costUpto(y, e) : null));
+    };
+    const segA = `<div class="seg">${[['dag', 'Dag'], ['maaned', 'Måned'], ['kvartal', 'Kvartal'], ['aar', 'År']].map(([id, l]) => `<button data-act="elAkk" data-v="${id}" aria-pressed="${sub === id}">${l}</button>`).join('')}</div>`;
+    let labs = [], periods = [], opts = {};
+    if (sub === 'dag') {
+      const r = ui.elRef ? new Date(ui.elRef) : now; const m = r.getFullYear() === y ? r.getMonth() : now.getMonth(); const dim = new Date(y, m + 1, 0).getDate();
+      head = nav(`${cap(MONTHS[m])} ${y}`); labs = Array.from({ length: dim }, (_, k) => String(k + 1));
+      periods = labs.map((_, k) => [new Date(y, m, k + 1), new Date(y, m, k + 1)]); opts = { dense: true, showLab: (l, i) => (i % 2 === 0 ? l : '') };
+    } else if (sub === 'kvartal') {
+      labs = ['1. kvt', '2. kvt', '3. kvt', '4. kvt']; periods = [0, 1, 2, 3].map((q) => [new Date(y, q * 3, 1), new Date(y, q * 3 + 3, 0)]);
+    } else if (sub === 'aar') {
+      labs = ys.map(String);
+    } else {
+      labs = MONTHS.map((x) => cap(x).slice(0, 3)); periods = MONTHS.map((_, k) => [new Date(y, k, 1), new Date(y, k + 1, 0)]);
+    }
+    let ser;
+    if (sub === 'aar') ser = [{ name: 'Hele året', color: YEAR_COL[0], values: ys.map((yy) => (yy === y ? cum(y, lastD, new Date(y, 0, 1)) : K(EL.yearKwh(yy), () => null))) }, { name: 'Til samme dato', color: YEAR_COL[1], faded: true, values: ys.map((yy) => cum(yy, lastD, new Date(y, 0, 1))) }];
+    else ser = list.map((yy, i) => ({ name: String(yy), color: YEAR_COL[i], faded: i > 0, values: periods.map(([a2, e]) => cum(yy, e, a2)) })).filter((x) => x.values.some((v2) => v2 !== null));
+    head = segA + head;
+    body = groupBars(labs, ser, opts) + legend(ser) + `<div class="eltots">${tot(EL.ytd(y), 'I år indtil nu', EL.costUpto(y, lastD))}${list.slice(1).map((yy) => diff(EL.ytd(y), EL.ytd(yy), yy + ' (samme dato)')).join('')}</div>`;
   }
   return `<div class="elx"><div class="elx-head">${seg}${head}${cmpBtn}</div>${body}</div>`;
 }
@@ -5135,11 +5160,12 @@ const act = {
   elDistPer: (b) => { ui.elDistPer = b.dataset.v; renderMain(false); },
   elDistDay: (b) => { const last = EL.state.usage.length ? startOfDay(EL.state.usage[EL.state.usage.length - 1].t) : startOfDay(new Date()); const d = ui.elDistDay ? new Date(ui.elDistDay) : last; const n = addDays(d, +b.dataset.d); if (+n > +last) return; ui.elDistDay = +n; renderMain(false); },
   elHistPer: (b) => { ui.elHistPer = +b.dataset.v; renderMain(false); },
+  elAkk: (b) => { ui.elAkk = b.dataset.v; ui.elRef = null; renderMain(); },
   elView: (b) => { ui.elView = b.dataset.v; ui.elRef = null; renderMain(); },
   elUnit: (b) => { ui.elUnit = b.dataset.v; renderMain(); },
   elYear: (b) => { const y = +b.dataset.y; let p = ui.elYears || []; if (!p.length && ui.elView === 'akk') { const cy = new Date().getFullYear(); p = EL.years().filter((x) => x < cy).slice(-3); } ui.elYears = p.includes(y) ? p.filter((x) => x !== y) : p.concat(y); renderMain(); },
   elNav: (b) => { const d = ui.elRef ? new Date(ui.elRef) : new Date(); const dir = +b.dataset.dir; const v = ui.elView || 'maaned';
-    if (v === 'time') { if (!ui.elRef && EL.state.usage.length) d.setTime(+EL.state.usage[EL.state.usage.length - 1].t); d.setDate(d.getDate() + dir); const lastU = EL.state.usage.length ? +startOfDay(EL.state.usage[EL.state.usage.length - 1].t) : Date.now(); if (+startOfDay(d) > lastU) return; } else if (v === 'dag') { d.setDate(1); d.setMonth(d.getMonth() + dir); } else d.setFullYear(d.getFullYear() + dir);
+    if (v === 'time') { if (!ui.elRef && EL.state.usage.length) d.setTime(+EL.state.usage[EL.state.usage.length - 1].t); d.setDate(d.getDate() + dir); const lastU = EL.state.usage.length ? +startOfDay(EL.state.usage[EL.state.usage.length - 1].t) : Date.now(); if (+startOfDay(d) > lastU) return; } else if (v === 'dag' || (v === 'akk' && ui.elAkk === 'dag')) { d.setDate(1); d.setMonth(d.getMonth() + dir); if (v === 'akk' && d.getFullYear() !== new Date().getFullYear()) return; } else d.setFullYear(d.getFullYear() + dir);
     if (d > new Date()) return; ui.elRef = +d; renderMain(); },
   fbFollow: (b) => { const fb = settings.football = settings.football || { leagues: [], teams: [] }; const f = fb.follow || []; const id = b.dataset.id; fb.follow = f.includes(id) ? f.filter((x) => x !== id) : f.concat(id); save(); renderMain(); loadFootball(true); },
   fbTeam: (b) => { const fb = settings.football = settings.football || { leagues: [], teams: [] }; fb.teams = fb.teams || []; const id = b.dataset.id; const lg = b.dataset.lg;

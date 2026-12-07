@@ -337,3 +337,5 @@ export function costCumulative(y) {
   }
   return out;
 }
+// Faktisk pris fra 1. januar til og med en dag (indeværende år)
+export function costUpto(y, end) { return ycOk(y) ? costRange(new Date(y, 0, 1), addD(day0(end), 1)) : null; }

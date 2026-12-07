@@ -1,5 +1,5 @@
 {
-  "version": "1.192.0",
+  "version": "1.192.1",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,16 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.192.1",
+      "date": "7. december 2026",
+      "title": "Akkumuleret i søjler",
+      "items": [
+        "Akkumuleret under Strøm vises nu som søjler – vælg Dag, Måned, Kvartal eller År.",
+        "Hver søjle viser det samlede forbrug eller den samlede pris fra 1. januar til og med perioden.",
+        "Med kr viser søjlerne for i år den faktiske pris."
+      ]
+    },
     {
       "version": "1.192.0",
       "date": "7. december 2026",
