@@ -2996,7 +2996,7 @@ function pageTraening() {
     : span ? (() => { const xs = evs.filter(inPart); if (!xs.length) return `<div class="empty">Ingen hold ${part.toLowerCase()} i perioden.</div>`; const g = new Map(); xs.forEach((x) => { const k = isoDay(x.start); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }); return [...g].map(([k, ys]) => { const d = new Date(k + 'T12:00'); return `<div class="ts-part"><div class="hs-dh">${esc(tsDayLbl(d))}${tsDayLbl(d).includes('/') ? '' : ` · ${d.getDate()}/${d.getMonth() + 1}`}</div>${ys.map(tsRow).join('')}</div>`; }).join(''); })()
     : !parts.some(([, a, b]) => evs.some((x) => x.start.getHours() >= a && x.start.getHours() < b)) ? `<div class="empty">Ingen hold ${part ? part.toLowerCase() : ''} denne dag.</div>` : parts.map(([lbl, a, b]) => { const xs = evs.filter((x) => x.start.getHours() >= a && x.start.getHours() < b); return xs.length ? `<div class="ts-part"><div class="hs-dh">${lbl}</div>${xs.map(tsRow).join('')}</div>` : ''; }).join('');
   const dt = new Date(date + 'T12:00');
-  const mine = (TS.state.mine || []).filter((x) => x.end && x.end > new Date()).sort((a, b) => a.start - b.start);
+  const mine = tsMineNow().filter((x) => x.end && x.end > new Date()).sort((a, b) => a.start - b.start);
   const canc = TS.state.maxCancellations ? `<div class="ts-canc">Afmeldinger denne måned <b>${TS.state.cancellations}/${TS.state.maxCancellations}</b></div>` : '';
   // Booking først: dagsstrimmel øverst, søgning (dagsdel, holdtype, træner) og holdene som store kort. Mine hold og abonnement i siden.
   const mineDays = new Set((TS.state.mine || []).filter((x) => x.start).map((x) => isoDay(x.start)));
