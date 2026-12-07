@@ -98,6 +98,7 @@ public class MainActivity extends Activity {
             WebViewCompat.addWebMessageListener(web, "EasyHomeNative", Collections.singleton(ORIGIN),
                     (view, message, origin, isMainFrame, reply) -> {
                         if (!isMainFrame || message.getData() == null) return;
+                        if (message.getData().contains("\"op\":\"close\"")) { ui.post(this::closeApp); return; }
                         wiz.handle(message.getData(), out -> ui.post(() -> {
                             try { reply.postMessage(out); } catch (Exception ignored) { }
                         }));
@@ -147,6 +148,22 @@ public class MainActivity extends Activity {
             getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                     | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
         }
+    }
+
+    // "Luk app" fra siden. Er easyHome valgt som startskærm, ville Android bare åbne den igen –
+    // så i det tilfælde åbnes Android-indstillingerne, hvor man kan komme videre (og vælge en anden startskærm).
+    private void closeApp() {
+        boolean isHome = false;
+        try {
+            Intent h = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            android.content.pm.ResolveInfo ri = getPackageManager().resolveActivity(h, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+            isHome = ri != null && ri.activityInfo != null && getPackageName().equals(ri.activityInfo.packageName);
+        } catch (Exception ignored) { }
+        if (isHome) {
+            try { startActivity(new Intent(android.provider.Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+            catch (Exception e) { try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { } }
+        }
+        finishAndRemoveTask();
     }
 
     @Override

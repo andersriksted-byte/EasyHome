@@ -4705,3 +4705,8 @@ html,body{overscroll-behavior:none}
 .editing .w .wbar>.shapegrid,.editing .w .wbar>.shapes{order:10;position:absolute;left:0;top:calc(100% + 6px);margin:0;z-index:60;box-shadow:0 20px 50px rgba(0,0,0,.45);border:1px solid var(--line)}
 .editing .w .wbar>.shapes{right:0}
 .editing .w:has(.shapes){overflow:visible;z-index:50}
+#grid .w .tm-any span{font-size:.85em;overflow:visible;flex:none}
+#grid .w .tm-any{justify-content:center}
+
+/* Luk app */
+.nav-tool.nav-close.ask{background:#e5484d;color:#fff}

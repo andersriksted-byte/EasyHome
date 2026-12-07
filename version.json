@@ -1,5 +1,5 @@
 {
-  "version": "1.197.5",
+  "version": "1.198.0",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.198.0",
+      "date": "7. december 2026",
+      "title": "Luk app-knap",
+      "items": [
+        "Nederst i menuen er der en Luk app-knap (kun i easyHome-appen på skærmen). Tryk to gange for at lukke.",
+        "Knappen \"Andet\" i Timer nedtælling bliver ikke længere skåret over på smalle kort."
+      ]
+    },
     {
       "version": "1.197.5",
       "date": "7. december 2026",
