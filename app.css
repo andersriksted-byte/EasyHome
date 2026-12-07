@@ -4371,3 +4371,46 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .cal-page .tg-ev:hover{background:color-mix(in srgb,var(--c) 22%,var(--card))!important}
 .cal-page .tg-ev.past,.cal-page .tg-day .tg-ev[data-past]{opacity:.6}
 .cal-up .ts-mi{background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+
+/* Bilen – nyt design (v2): hero i fuld bredde med runde genvejsknapper, kort nedenunder */
+@media (min-width:701px){
+  .tp.fit.v2{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr) minmax(0,.75fr);grid-template-areas:"hero hero hero" "charge use loc" "charge use hist";gap:14px}
+  .tp.fit.v2>.card{border-radius:22px;padding:18px}
+  .tp.fit.v2>.tp-hero{grid-area:hero;flex-direction:row;align-items:center;gap:28px;padding:20px 26px;background:linear-gradient(120deg,color-mix(in srgb,#16A34A 10%,var(--card)),var(--card) 55%)}
+  .tp.fit.v2>.tp-hero:not(.on){background:var(--card)}
+  .tp.fit.v2 .tp-bat{width:150px;height:150px;flex:none}
+  .tp.fit.v2 .tp-bat-in b{font-size:46px}.tp.fit.v2 .tp-bat-in b small{font-size:18px}.tp.fit.v2 .tp-bat-in span{font-size:14px}
+  .tp.fit.v2 .tp-info{flex-direction:row;align-items:center;gap:24px;flex:1}
+  .tp.fit.v2 .tp-ihead{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .tp.fit.v2 .tp-name{font-size:28px;font-weight:900;letter-spacing:-.4px}
+  .tp.fit.v2 .tp-status{font-size:17px;text-align:left;color:var(--muted)}
+  .tp.fit.v2>.tp-hero.on .tp-status{color:#16A34A}
+  .tp.fit.v2 .tp-chips{justify-content:flex-start}
+  .tp.fit.v2 .tp-chip{padding:7px 12px;font-size:13px;background:var(--bg)}
+  .tp.fit.v2 .tp-acts{flex:none;display:flex;gap:12px;margin:0}
+  .tp.fit.v2 .tp-act{width:96px;height:96px;min-height:0;padding:0;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+  .tp.fit.v2 .tp-act i{margin:0;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--card);color:var(--text);font-size:0}
+  .tp.fit.v2 .tp-act b{font-size:13px;line-height:1.1}
+  .tp.fit.v2 .tp-act small{display:none}
+  .tp.fit.v2 .tp-act.on{background:color-mix(in srgb,#0EA5E9 16%,var(--card));box-shadow:inset 0 0 0 2px #0EA5E9}.tp.fit.v2 .tp-act.on i{background:#0EA5E9;color:#fff}
+  .tp.fit.v2 .tp-act.warn{background:color-mix(in srgb,#F59E0B 18%,var(--card));box-shadow:inset 0 0 0 2px #F59E0B}.tp.fit.v2 .tp-act.warn i{background:#F59E0B;color:#fff}
+  .tp.fit.v2 .tp-act.danger{background:#E11D48;color:#fff}.tp.fit.v2 .tp-act.danger i{background:rgba(255,255,255,.2);color:#fff}
+  .tp.fit.v2 .tp-acts .tp-act:nth-child(5){grid-column:auto;flex-direction:column}
+  .tp.fit.v2 .tp-go{border-radius:16px;height:60px;font-size:18px}
+  .tp.fit.v2 .tp-kpis span{border-radius:14px}
+  .tp.fit.v2 .tp-days{max-height:220px}
+  .tp.fit.v2 .tp-days i{background:linear-gradient(180deg,#38BDF8,#0284C7);border-radius:6px 6px 2px 2px}
+  .tp.fit.v2 .tp-map{border-radius:16px}
+  .tp.fit.v2 .tp-hb i{background:linear-gradient(90deg,#4ADE80,#16A34A)}
+}
+@media (min-width:701px) and (orientation:portrait){
+  .tp.fit.v2{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"hero hero" "charge loc" "use use" "hist hist"}
+  .tp.fit.v2>.tp-hero{flex-wrap:wrap}
+  .tp.fit.v2 .tp-info{flex-direction:column;align-items:stretch}
+  .tp.fit.v2 .tp-acts{justify-content:space-between}
+  .tp.fit.v2 .tp-act{flex:1;width:auto;height:92px}
+  .tp.fit.v2 .tp-use .tp-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tp.fit.v2>.tp-hist .tp-hr:nth-child(n+4){display:none}
+  .tp.fit.v2 .tp-loc{min-height:300px}
+}
+@media (min-width:701px) and (max-width:1500px) and (orientation:landscape){.tp.fit.v2 .tp-act{width:84px;height:84px}.tp.fit.v2 .tp-name{font-size:24px}}

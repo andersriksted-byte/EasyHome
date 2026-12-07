@@ -4068,6 +4068,7 @@ function teslaRing(c, charging) {
     <circle cx="100" cy="100" r="${R}" class="tp-ring-fg" style="stroke:${col};stroke-dasharray:${(lv / 100) * C} ${C}" transform="rotate(-90 100 100)"/>
     ${lim ? `<line x1="${100 + Math.cos(la) * (R - 14)}" y1="${100 + Math.sin(la) * (R - 14)}" x2="${lx + Math.cos(la) * 6}" y2="${ly + Math.sin(la) * 6}" class="tp-ring-lim"/>` : ''}</svg>`;
 }
+const TI = {lock: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', unlock: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/></svg>', fan: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c0-3 1.5-7 4.5-7S20 8 17 10.5 12 12 12 12z"/><path d="M12 12c3 0 7 1.5 7 4.5S16 20 13.5 17 12 12 12 12z"/><path d="M12 12c0 3-1.5 7-4.5 7S4 16 7 13.5 12 12 12 12z"/><path d="M12 12c-3 0-7-1.5-7-4.5S8 4 10.5 7 12 12 12 12z"/></svg>', flash: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>', horn: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h3l6 4V6L6 10H3z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>', wake: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4 2.5 6.5M19 4l2.5 2.5"/></svg>'};
 function pageBilen() {
   const st = TE.state.status; const car = TE.state.car;
   const head = (right = '') => `<div class="ptitle"><h1>${esc((car && car.name) || 'Bilen')}</h1>${right}</div>`;
@@ -4091,17 +4092,17 @@ function pageBilen() {
     lk.odo ? ['🛣️', `${lk.odo.toLocaleString('da-DK')} km`, ''] : null,
     !car.online ? ['💤', 'Sover', ''] : null
   ].filter(Boolean).map(([i, t, k]) => `<span class="tp-chip ${k}"><i>${i}</i>${esc(t)}</span>`).join('');
-  const lockBtn = lk.locked === false ? `<button class="tp-act warn${B('lock')}" data-act="teCmd" data-v="lock"${busy}><i>🔓</i><b>Lås bilen</b><small>Bilen er ulåst</small></button>`
-    : ui.teConfirm === 'unlock' ? `<button class="tp-act danger${B('unlock')}" data-act="teCmd" data-v="unlock"${busy}><i>🔓</i><b>Lås op?</b><small>Tryk igen for at låse op</small></button>`
-      : `<button class="tp-act${B('unlock')}" data-act="teAsk" data-v="unlock"${busy}><i>🔒</i><b>Lås op</b><small>Bilen er låst</small></button>`;
-  const climBtn = `<button class="tp-act${cl.on ? ' on' : ''}${B(cl.on ? 'climate_off' : 'climate_on')}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>❄️</i><b>${cl.on ? 'Sluk klima' : 'Start klima'}</b><small>${cl.inside != null ? `Inde ${Math.round(cl.inside)}°${cl.set != null ? ' · mål ' + Math.round(cl.set) + '°' : ''}` : 'Varm eller køl bilen'}</small></button>`;
+  const lockBtn = lk.locked === false ? `<button class="tp-act warn${B('lock')}" data-act="teCmd" data-v="lock"${busy}><i>${TI.lock}</i><b>Lås bilen</b><small>Bilen er ulåst</small></button>`
+    : ui.teConfirm === 'unlock' ? `<button class="tp-act danger${B('unlock')}" data-act="teCmd" data-v="unlock"${busy}><i>${TI.unlock}</i><b>Lås op?</b><small>Tryk igen for at låse op</small></button>`
+      : `<button class="tp-act${B('unlock')}" data-act="teAsk" data-v="unlock"${busy}><i>${TI.unlock}</i><b>Lås op</b><small>Bilen er låst</small></button>`;
+  const climBtn = `<button class="tp-act${cl.on ? ' on' : ''}${B(cl.on ? 'climate_off' : 'climate_on')}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>${TI.fan}</i><b>${cl.on ? 'Sluk klima' : 'Start klima'}</b><small>${cl.inside != null ? `Inde ${Math.round(cl.inside)}°${cl.set != null ? ' · mål ' + Math.round(cl.set) + '°' : ''}` : 'Varm eller køl bilen'}</small></button>`;
   const hero = `<section class="card tp-hero${charging ? ' on' : ''}">
     <div class="tp-bat">${teslaRing(c, charging)}<div class="tp-bat-in"><b>${c.level ?? '–'}<small>%</small></b>${c.range ? `<span>${c.range} km</span>` : ''}</div></div>
-    <div class="tp-info"><div class="tp-status">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</div><div class="tp-chips">${chips}</div>
+    <div class="tp-info"><div class="tp-ihead"><div class="tp-name">${esc(car.name || 'Bilen')}</div><div class="tp-status">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</div><div class="tp-chips">${chips}</div></div>
       <div class="tp-acts">${lockBtn}${climBtn}
-        <button class="tp-act${B('flash')}" data-act="teCmd" data-v="flash"${busy}><i>💡</i><b>Blink</b><small>Find bilen</small></button>
-        <button class="tp-act${B('honk')}" data-act="teCmd" data-v="honk"${busy}><i>📣</i><b>Dyt</b><small>Find bilen</small></button>
-        ${!car.online ? `<button class="tp-act${B('wake')}" data-act="teCmd" data-v="wake"${busy}><i>⏰</i><b>Væk bilen</b><small>Så den svarer</small></button>` : ''}</div>
+        <button class="tp-act${B('flash')}" data-act="teCmd" data-v="flash"${busy}><i>${TI.flash}</i><b>Blink</b><small>Find bilen</small></button>
+        <button class="tp-act${B('honk')}" data-act="teCmd" data-v="honk"${busy}><i>${TI.horn}</i><b>Dyt</b><small>Find bilen</small></button>
+        ${!car.online ? `<button class="tp-act${B('wake')}" data-act="teCmd" data-v="wake"${busy}><i>${TI.wake}</i><b>Væk bilen</b><small>Så den svarer</small></button>` : ''}</div>
       ${ui.teErr ? `<div class="tp-err">${esc(ui.teErr === 'signed' ? 'Bilen kræver underskrevne kommandoer.' : ui.teErr)}</div>` : ''}${TE.state.err ? `<div class="tp-err">${esc(TE.state.err)}</div>` : ''}
       ${lk.open ? '<div class="tp-err">⚠️ En dør eller bagklappen står åben</div>' : ''}${lk.windows ? '<div class="tp-err">⚠️ Et vindue står åbent</div>' : ''}</div></section>`;
   // Opladning: start/stop, ladegrænse og hvad den nuværende opladning koster
@@ -4146,7 +4147,7 @@ function pageBilen() {
       <div class="tp-days">${d14.map((x) => `<span title="${x.d.getDate()}/${x.d.getMonth() + 1}: ${Math.round(x.km)} km"><i style="height:${Math.round((x.km / mk) * 100)}%"></i><small>${cap(DAYS[x.d.getDay()]).slice(0, 1)}</small></span>`).join('')}</div>
       ${!full ? '<div class="tp-foot">Måles fra i dag – tallene kommer, efterhånden som bilen kører og lader.</div>' : ''}</section>`;
   }
-  return head(upd) + `<div class="tp fit">${hero}${charge}${use}${map}${histHtml.replace('<section class="card tp-hist">', '<section class="card tp-hist" data-n="' + hist.length + '">') || '<section class="card tp-hist"><div class="tp-h"><b>Tidligere opladninger</b></div><div class="empty">Ingen endnu.</div></section>'}</div>`;
+  return head(upd) + `<div class="tp fit v2">${hero}${charge}${use}${map}${histHtml.replace('<section class="card tp-hist">', '<section class="card tp-hist" data-n="' + hist.length + '">') || '<section class="card tp-hist"><div class="tp-h"><b>Tidligere opladninger</b></div><div class="empty">Ingen endnu.</div></section>'}</div>`;
 }
 function teslaSettings() {
   const st = TE.state.status; if (st === null && hasProxy()) loadTesla();

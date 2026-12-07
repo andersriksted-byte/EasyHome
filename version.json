@@ -1,5 +1,5 @@
 {
-  "version": "1.194.11",
+  "version": "1.194.12",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.12",
+      "date": "7. december 2026",
+      "title": "Nyt design på Bilen",
+      "items": [
+        "Bilen har fået ny opstilling: batteri, status og runde genvejsknapper (lås, klima, blink, dyt) i en bjælke øverst.",
+        "Opladning, kørsel og forbrug, kort og tidligere opladninger står i pæne kort nedenunder – både på en vandret og en lodret skærm."
+      ]
+    },
     {
       "version": "1.194.11",
       "date": "7. december 2026",
