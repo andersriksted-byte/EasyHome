@@ -2187,15 +2187,14 @@ function calTimeGrid(days, today) {
   return `<div class="tgrid" data-swipe="cal">${head}${ad}<div class="tg-body" id="tgBody"><div class="tg-inner" style="${cols};height:${24 * CAL_HH}px"><div class="tg-hours">${hours}</div>${body}</div></div>${todoRow}${menu}</div>`;
 }
 // Info om en aftale
-// Holdsport i kalenderens begivenhedsvindue: status, hvem der kommer, og til-/framelding
+// Holdsport i kalenderens begivenhedsvindue: status og hvem der kommer. Til- og afmelding sker kun på Holdsport-siden (mindre risiko for fejltryk)
 function hsEvBlock(x) {
   const st = hsStatus(x); const needs = st === 0 && x.actions.length;
   return `<div class="evi-hs">
     <div class="evi-hs-st ${needs ? 'need' : HS_CLS[st] || 'none'}">${needs ? '❗ Du mangler at svare' : hsIcon(st) + ' ' + esc(HS.STATUS[st] || '')}${x.meet ? `<span>Mødetid ${esc(x.meet)}</span>` : ''}</div>
     ${x.comment ? `<div class="evi-notes">${esc(x.comment)}</div>` : ''}
     <div class="evi-hs-people">${hsPeople(x, true)}</div>
-    <div class="hs-h-ans">${hsAnswerBtns(x, true)}</div>
-    <button class="linkbtn" data-act="hsSelGo" data-k="${esc(x.key)}" data-close>Åbn i Holdsport-siden</button>
+    <button class="btn primary evi-hs-go" data-act="hsSelGo" data-k="${esc(x.key)}" data-close>${needs ? 'Svar på Holdsport-siden ›' : 'Til- eller afmeld på Holdsport-siden ›'}</button>
   </div>`;
 }
 function refreshEvModal() { const m = document.getElementById('evModal'); if (m && m._ev && m._ev.hs) { const e = (D.cal && D.cal.events || []).find((y) => y.hsKey === m._ev.hsKey) || m._ev; showEvent(e); } }

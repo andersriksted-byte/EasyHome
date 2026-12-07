@@ -4414,3 +4414,5 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
   .tp.fit.v2 .tp-loc{min-height:300px}
 }
 @media (min-width:701px) and (max-width:1500px) and (orientation:landscape){.tp.fit.v2 .tp-act{width:84px;height:84px}.tp.fit.v2 .tp-name{font-size:24px}}
+
+.evi-hs-go{width:100%;min-height:52px;margin-top:8px;font-size:16px}

@@ -1,5 +1,5 @@
 {
-  "version": "1.194.12",
+  "version": "1.194.13",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.13",
+      "date": "7. december 2026",
+      "title": "Holdsport: afmelding kun på Holdsport-siden",
+      "items": [
+        "Når du trykker på en Holdsport-aktivitet i kalenderen, kan du ikke længere til- eller afmelde direkte. En stor knap fører dig til aktiviteten på Holdsport-siden, hvor du kan svare."
+      ]
+    },
     {
       "version": "1.194.12",
       "date": "7. december 2026",
