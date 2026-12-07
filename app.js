@@ -2754,6 +2754,10 @@ function allMessages() {
       out.push({ key: 'tsw:' + x.id, app: 'traening', color: '#EF4444', icon: 'traening', title: `Hold der passer: ${tsShort(x.title)} ${day.toLowerCase().startsWith('i ') ? day.toLowerCase() : day} kl. ${hhmm(x.start)}`,
         text: [m.free > 0 ? `${m.free} ledige pladser` : 'Venteliste', m.cal ? (m.cal.ok ? '✓ Passer i kalenderen' : `✗ Kolliderer med ${m.cal.what}`) : ''].filter(Boolean).join(' · '),
         at: x.start, urgent: !!(m.cal && m.cal.ok && m.free > 0 && m.free <= 2), act: `data-act="msgTs" data-v="${m.date}" data-h="${x.start.getHours()}"` }); });
+    // Har du brugt alle månedens bookinger og derefter afmeldt et hold, kan du igen booke uden ekstra betaling – det skal du vide
+    if (mineTs && TS.state.mine) { const now = new Date(); const mk = tsMonthKey(now); const u = tsUsed(now); const qq = tsQuota(); let full = ''; try { full = localStorage.getItem('easyhome.tsFull') || ''; } catch (e) { /* */ }
+      if (u >= qq) { try { localStorage.setItem('easyhome.tsFull', mk); } catch (e) { /* */ } }
+      else if (full === mk) out.push({ key: 'tsfree:' + mk + ':' + u, app: 'traening', color: '#16A34A', icon: 'traening', title: `Du kan igen booke uden ekstra betaling`, text: `${qq - u} ${qq - u === 1 ? 'hold' : 'hold'} mere i ${MONTHS[now.getMonth()]} er med i dit abonnement`, at: now, urgent: true, act: 'data-act="nav" data-page="traening"' }); }
   }
   // Holdsport: nye beskeder og aktiviteter, der mangler svar
   if (svcUsed('holdsport') && hasProxy() && HS.state.connected !== false) {
@@ -2964,7 +2968,9 @@ function pageTraening() {
   const trainers = ((TS.state.filters && TS.state.filters.trainers) || []).filter((x) => x.value !== null);
   // Abonnement: bookinger brugt i den valgte dags måned
   const q = tsQuota(); const used = tsUsed(new Date(date + 'T12:00')); const leftQ = Math.max(0, q - used);
-  const quota = `<div class="ts-qtop${leftQ === 0 ? ' over' : leftQ <= 2 ? ' low' : ''}"><b>${used}</b> af ${q} booket i ${esc(MONTHS[new Date(date + 'T12:00').getMonth()])} · <b>${leftQ}</b> ${leftQ === 1 ? 'tilbage' : 'tilbage'}${leftQ === 0 ? ' – næste koster ekstra' : ''}</div>`;
+  const qM = MONTHS[new Date(date + 'T12:00').getMonth()];
+  const quota = leftQ > 0 ? `<div class="ts-qtop free"><span class="ts-qok">✓</span><span><b>${leftQ} ${leftQ === 1 ? 'hold' : 'hold'} mere</b> i ${esc(qM)} uden ekstra betaling<small>${used} af ${q} brugt</small></span></div>`
+    : `<div class="ts-qtop over"><span class="ts-qok">!</span><span><b>Alle ${q} hold brugt</b> i ${esc(qM)}<small>Næste booking koster ekstra</small></span></div>`;
   const evs = D2 ? D2.events.filter((x) => x.start && (!x.end || x.end > new Date()) && (!span || isoDay(x.start) <= horizon)).sort((a, b) => a.start - b.start) : null;
   const hits = span && evs ? [...new Set(evs.map((x) => isoDay(x.start)))] : null;
   // Del dagen i morgen / formiddag / eftermiddag / aften

@@ -1,5 +1,5 @@
 {
-  "version": "1.196.6",
+  "version": "1.196.7",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.7",
+      "date": "7. december 2026",
+      "title": "Claus Sloth: ledige bookinger",
+      "items": [
+        "Øverst på Hold-siden står nu tydeligt, hvor mange hold du kan booke i måneden uden ekstra betaling (grønt) – eller at næste booking koster ekstra.",
+        "Har du brugt alle månedens bookinger og så afmeldt et hold, får du en besked om, at du igen kan booke uden ekstra betaling."
+      ]
+    },
     {
       "version": "1.196.6",
       "date": "7. december 2026",
