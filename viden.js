@@ -228,7 +228,22 @@ export const ALL = (() => { const out = []; for (let i = 0; i < LIST.length; i++
 // Nye bidder hver 14. dag (skrives af en planlagt opgave): de vises først – én om dagen fra "from" – og flyttes
 // derefter ind i de faste lister ovenfor, når næste hold kommer. Samme form som ovenfor; spørgsmål/quiz/gåder har ask: true.
 const QS_CATS = ['helst', 'dilemma', 'tanke', 'sjov', 'vokse'];
-export const NEW = { from: '', items: [] };
+export const NEW = { from: '2026-12-07', items: [
+  { c: 'hist', t: 'Danmarks første tog', x: 'Den 26. juni 1847 blev jernbanen mellem København og Roskilde indviet – den ældste strækning i det nuværende Danmark. I det daværende danske monarki kørte der dog allerede tog mellem Altona og Kiel i Holsten fra 1844.' },
+  { c: 'natur', t: 'Bjørnedyr i rummet', x: 'Bjørnedyr er små dyr på højst lidt over en millimeter. I 2007 sendte ESA omkring 3.000 af dem i kredsløb, hvor de lå direkte ud mod rummets lufttomhed – og mange overlevede. De fleste af dem, der også blev ramt af Solens UV-lys, døde dog.' },
+  { c: 'rum', t: 'Solsystemets største vulkan', x: 'Olympus Mons på Mars er den største vulkan i solsystemet. Den er omkring 22 km høj – næsten tre gange så høj som Mount Everest – og omkring 600 km bred.' },
+  { c: 'quiz', t: 'Hvilket metal er flydende ved almindelig stuetemperatur?', a: 'Kviksølv – det eneste rene metal, der er flydende ved stuetemperatur.', ask: true },
+  { c: 'hist', t: 'Rømer målte lyset', x: 'I 1676 viste den danske astronom Ole Rømer i Paris, at lyset ikke når frem med det samme. Han så, at Jupiters måne Io dukkede frem fra Jupiters skygge for sent, når Jorden var langt fra Jupiter – lyset skulle bruge tid på den længere vej.' },
+  { c: 'krop', t: 'Tvillinger med hver sine fingeraftryk', x: 'Selv enæggede tvillinger med samme DNA har forskellige fingeraftryk. Mønstret formes også af forholdene i livmoderen – fx fosterets stilling, adgangen til næring og navlestrengens længde.' },
+  { c: 'sprog', t: 'Å’et er fra 1948', x: 'Bogstavet å kom først ind i dansk ved retskrivningsreformen i 1948 – før skrev man aa. Samme reform afskaffede de store begyndelsesbogstaver i navneord, så man ikke længere skrev "en Hund".' },
+  { c: 'mad', t: 'Jordnødden er ingen nød', x: 'Jordnødder er bælgfrugter ligesom ærter og bønner – ikke rigtige nødder. Efter blomstringen vokser en stilk ned i jorden, og bælgen med "nødderne" udvikler sig under jorden.' },
+  { c: 'gaade', t: 'Hvad har ét øje, men kan ikke se?', a: 'En nål.', ask: true },
+  { c: 'hist', t: 'Gutenbergs bibel', x: 'Omkring 1455 blev Gutenbergs bibel færdig i Mainz i Tyskland – en af de første bøger trykt med løse typer i Vesten. I dag findes der omkring 40 eksemplarer. I Korea havde man dog allerede trykt med løse metaltyper i 1300-tallet.' },
+  { c: 'tek', t: 'Burrebånd fra en hundetur', x: 'I 1941 kom schweizeren George de Mestral hjem fra en tur med sin hund, dækket af burrer. Han kiggede på dem i mikroskop, så de små kroge – og opfandt burrebåndet, som han fik patent på i 1955. Navnet Velcro kommer af fransk "velours" (fløjl) og "crochet" (krog).' },
+  { c: 'myte', t: 'Tyre bliver vrede af rødt', x: 'Det passer ikke. Kvæg kan slet ikke se rødt som vi gør – de er farveblinde for rød. Det er tyrefægterens viftende bevægelser med kappen, der får tyren til at angribe, ikke farven.' },
+  { c: 'bog', t: 'Verden er bedre end vi tror', x: 'I "Factfulness" viser Hans Rosling, at de fleste svarer dårligere end tilfældige gæt – en chimpanse ville gøre det bedre – på enkle spørgsmål om verdens udvikling. Fx tror mange, at fattigdommen vokser, men andelen af mennesker i ekstrem fattigdom er mere end halveret på 20 år.' },
+  { c: 'quiz', t: 'Hvad hedder Danmarks største sø?', a: 'Arresø i Nordsjælland – omkring 40 km².', ask: true },
+] };
 const dayNo = (d) => Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(2026, 0, 1)) / 86400000);
 // Kortets indhold: dagens bid (nyt hold først, ellers rotation) og "off" skridt frem/tilbage med pilene
 export function pick(off = 0, d = new Date()) {
