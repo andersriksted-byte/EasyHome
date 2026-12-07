@@ -295,7 +295,7 @@ function renderNav() {
     return `<button data-act="nav" data-page="${p.id}" aria-label="${esc(p.label)}" ${ui.page === p.id ? 'aria-current="page"' : ''}${img ? ' class="logo"' : ''}>${img ? `<span class="nav-logo"><img src="${/^https:/.test(img) ? img : `https://www.google.com/s2/favicons?domain=${img}&sz=64`}" alt=""${/^https:/.test(img) && !/github\.io$/.test(new URL(img).hostname) ? ` data-alt="https://www.google.com/s2/favicons?domain=${new URL(img).hostname.replace(/^www\./, '')}&sz=64"` : ''} onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else this.parentNode.outerHTML='${svg(p.id).replace(/"/g, '&quot;').replace(/'/g, '')}'"><small>${esc(NAV_SUB[p.id] || p.label)}</small></span>` : svg(p.id)}<span class="lbl">${esc(p.label)}</span></button>`; };
   nav.innerHTML = `<button class="toggle" data-act="toggleNav" aria-expanded="${settings.navOpen}" aria-label="${settings.navOpen ? 'Luk menu' : 'Åbn menu'}">${svg(settings.navOpen ? 'back' : 'menu', 22)}<span class="lbl">Luk menu</span></button>${settings.navOpen ? `<button class="pin" data-act="pinNav" aria-pressed="${!!settings.navPin}" aria-label="${settings.navPin ? 'Lås menuen op' : 'Lås menuen åben'}">${svg('pin', 20)}</button>` : ''}
     ${navPages().map(item).join('')}<div class="sp"></div>
-    ${item({ id: 'indstillinger', label: 'Indstillinger' })}`;
+    ${navToolsHtml()}${item({ id: 'indstillinger', label: 'Indstillinger' })}`;
 }
 
 /* ---------- Hold skærmen tændt (Wake Lock) ---------- */
@@ -333,6 +333,10 @@ function wxChip(w) {
   return `<button class="chip wxchip" data-act="nav" data-page="vejr" aria-label="Vejret">${W.weatherIcon(w.now.code, w.now.isDay, 24)}<span class="wxc-place">${esc(placeLabel(home()))}</span><b>${fmtTemp(w.now.temp)}</b>${t ? `<span class="wxc-trend" title="Om 3 timer">${t.arrow} ${fmtTemp(t.temp)}</span>${t.msg ? `<span class="wxc-msg">· ${esc(t.msg)}</span>` : ''}` : `<span class="wxc-msg">· ${esc(W.codeText(w.now.code).toLowerCase())}</span>`}</button>`;
 }
 
+// Værktøjer nederst i menuen (over Indstillinger): lys/mørk skærm, hold skærmen tændt og – på forsiden – tilpas forside
+function navToolsHtml() {
+  return `<div class="nav-tools">${`<button class="nav-tool nav-theme${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}" title="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}">${svg(isDarkTheme(currentThemeId()) ? 'sunon' : 'sunoff', 22)}</button><button class="nav-tool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt – tryk for at lade den slukke' : 'Hold skærmen tændt'}" title="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>`}${ui.page === 'forside' ? `<button class="nav-tool nav-edit${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}<span class="lbl">${ui.editing ? 'Færdig' : 'Tilpas forside'}</span></button>` : ''}</div>`;
+}
 function renderHeader() {
   const now = new Date();
   const w = D.weather;
@@ -342,7 +346,7 @@ function renderHeader() {
     <div class="clock"><b id="clk">${hhmm(now)}</b><span>${(() => { const t = longDate(now); const i = t.indexOf(' '); return i > 0 ? `<i>${esc(t.slice(0, i))}</i> ${esc(t.slice(i + 1))}` : esc(t); })()}</span></div>
     ${w ? wxChip(w) : ''}
     ${next ? `<span class="chip accent">${next.days === 0 ? `I dag: ${esc(next.name)}` : `${next.days} ${next.days === 1 ? 'dag' : 'dage'} til ${esc(next.name.toLowerCase())}`}</span>` : ''}
-    <div class="right"><button class="hdr-awake hdr-theme${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}" title="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}">${svg(isDarkTheme(currentThemeId()) ? 'sunon' : 'sunoff', 22)}</button><button class="hdr-awake${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt – tryk for at lade den slukke' : 'Hold skærmen tændt'}" title="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button><span class="bell-wrap" id="bellWrap">${bellHtml()}</span>${TM.timers().some((t) => !t.done && !t.paused) ? `<button class="chip tmchip" id="tmChip" data-act="nav" data-page="forside" aria-label="Timer">${svg('timer', 18)}<b>${TM.fmt(Math.min(...TM.timers().filter((t) => !t.done && !t.paused).map(TM.left)))}</b></button>` : ''}${ui.page === 'forside' ? `<button class="hdredit ${ui.editing ? 'on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 20) : ico('edit', 20)}</button>` : ''}${members().length ? `<div class="profiles${settings.me ? ' picked' : ''}" role="group" aria-label="Hvem bruger skærmen?">${members().map((m) => `<button class="avatar" data-act="pickMe" data-id="${esc(m.id)}" aria-pressed="${settings.me === m.id}" aria-label="${esc(m.name)}${settings.me === m.id ? ' (valgt – tryk for alle)' : ''}" style="--c:${esc(m.color)}">${esc(initials(m.name))}</button>`).join('')}</div>` : ''}</div>`;
+    <div class="right"><span class="bell-wrap" id="bellWrap">${bellHtml()}</span>${TM.timers().some((t) => !t.done && !t.paused) ? `<button class="chip tmchip" id="tmChip" data-act="nav" data-page="forside" aria-label="Timer">${svg('timer', 18)}<b>${TM.fmt(Math.min(...TM.timers().filter((t) => !t.done && !t.paused).map(TM.left)))}</b></button>` : ''}${members().length ? `<div class="profiles${settings.me ? ' picked' : ''}" role="group" aria-label="Hvem bruger skærmen?">${members().map((m) => `<button class="avatar" data-act="pickMe" data-id="${esc(m.id)}" aria-pressed="${settings.me === m.id}" aria-label="${esc(m.name)}${settings.me === m.id ? ' (valgt – tryk for alle)' : ''}" style="--c:${esc(m.color)}">${esc(initials(m.name))}</button>`).join('')}</div>` : ''}</div>`;
 }
 
 /* ---------- Klokken i toppen: antal beskeder (samme som Beskeder-kortet) – tryk for at se dem ---------- */
@@ -4818,7 +4822,7 @@ const act = {
   nextTheme: () => { const i = THEME_ORDER.indexOf(ap('theme')); setAp('theme', THEME_ORDER[(i + 1) % THEME_ORDER.length]); applyTheme(); renderHeader(); if (ui.editing || ui.page === 'indstillinger') renderMain(); },
   apOwn: (b) => { apMakeOwn(b.dataset.v === '1'); applyTheme(); L.applyLook(); renderHeader(); renderMain(); },
   setTheme: (b) => { setAp('theme', b.dataset.theme); applyTheme(); renderHeader(); renderMain(); },
-  edit: () => { ui.editing = !ui.editing; renderHeader(); renderMain(); },
+  edit: () => { ui.editing = !ui.editing; renderHeader(); renderNav(); renderMain(); },
   toggleW: (b) => {
     const id = b.dataset.id; const i = editLayout().findIndex((x) => x.id === id);
     if (i >= 0) editLayout().splice(i, 1); else { const [w, h] = DEFAULT_SHAPE[id] || [1, 1]; editLayout().push({ id, w, h }); }
@@ -4840,8 +4844,8 @@ const act = {
     renderAll(); if (svcOn(id)) loadAll(); else { mergeHS(); mergeTS(); mergeAula(); mergeDbu(); softRender(); bellRefresh(); }
   },
   wStepSet: (b) => { settings.weather.step = +b.dataset.v; save(); renderMain(); },
-  themeFlip: () => { const want = isDarkTheme(currentThemeId()) ? 'light' : 'dark'; settings.themeForce = (want === 'dark') === isDarkTheme(baseThemeId()) ? '' : want; save(); applyTheme(); renderHeader(); softRender(); },
-  awake: () => { settings.keepAwake = !settings.keepAwake; save(); applyWakeLock(); renderHeader(); toast(settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke igen'); },
+  themeFlip: () => { const want = isDarkTheme(currentThemeId()) ? 'light' : 'dark'; settings.themeForce = (want === 'dark') === isDarkTheme(baseThemeId()) ? '' : want; save(); applyTheme(); renderHeader(); renderNav(); softRender(); },
+  awake: () => { settings.keepAwake = !settings.keepAwake; save(); applyWakeLock(); renderHeader(); renderNav(); toast(settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke igen'); },
   favMove: (b) => {
     const ids = S.favorites(true).map((f) => f.id); const i = ids.indexOf(b.dataset.id); const j = i + +b.dataset.d;
     if (i < 0 || j < 0 || j >= ids.length) return;

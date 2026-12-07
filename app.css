@@ -4677,3 +4677,13 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .sg-c.on{background:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .sg-c.over{opacity:.45}
 .sg-l{font-size:22px;font-weight:900;min-width:52px;text-align:center}
+/* Værktøjer nederst i menuen */
+.nav-tools{display:flex;flex-direction:column;gap:6px;padding-top:8px;margin-top:4px;border-top:1px solid color-mix(in srgb,var(--navFg) 14%,transparent)}
+.nav .nav-tool.on{color:#F59E0B}
+.nav .nav-theme.on{color:var(--accent)}
+.nav .nav-edit{background:var(--navSoft)}
+.nav .nav-edit.on{background:var(--accent);color:var(--onAccent)}
+/* Forsiden står fast: ingen scroll op/ned eller til siderne */
+.main:has(.gridwrap):not(:has(.editpanel)){overflow:hidden!important;overscroll-behavior:none}
+.main:has(.gridwrap):not(:has(.editpanel)) .gridwrap{overflow:hidden}
+html,body{overscroll-behavior:none}

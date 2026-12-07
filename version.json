@@ -1,5 +1,5 @@
 {
-  "version": "1.197.0",
+  "version": "1.197.1",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.197.1",
+      "date": "7. december 2026",
+      "title": "Fast forside og knapper i menuen",
+      "items": [
+        "Forsiden står nu helt fast – den kan ikke scrolles op, ned eller til siderne (undtagen mens du tilpasser den).",
+        "Knapperne til lys/mørk skærm, hold skærmen tændt og tilpas forside er flyttet ned i menuen til venstre, lige over Indstillinger."
+      ]
+    },
     {
       "version": "1.197.0",
       "date": "7. december 2026",
