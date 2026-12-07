@@ -1,5 +1,5 @@
 {
-  "version": "1.194.4",
+  "version": "1.194.5",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.5",
+      "date": "7. december 2026",
+      "title": "Trafik: kortet i hele bredden",
+      "items": [
+        "På Trafik fylder kortet nu hele bredden.",
+        "Trafikmeldingerne står under kortet, flere ved siden af hinanden."
+      ]
+    },
     {
       "version": "1.194.4",
       "date": "7. december 2026",

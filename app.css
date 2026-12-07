@@ -4277,3 +4277,11 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .elpage.fit .el3-wk{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
 .elpage.fit .el3-wk .el3-row{margin-bottom:12px}.elpage.fit .el3-wk .el3-row .el3-bar{height:28px}.elpage.fit .el3-rl{font-size:14px}.elpage.fit .el3-rk{font-size:13px}
 @media (orientation:portrait){.elpage.fit .el3-grid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.elpage.fit .el3-wk{justify-content:flex-start}}
+/* Trafik: kortet i hele bredden, meldingerne under kortet */
+@media (min-width:701px){
+  .tr-main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(320px,1.5fr) minmax(0,1fr)}
+  .tr-side{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));align-content:start;gap:10px}
+  .tr-side .tr-src{grid-column:1/-1}
+  .tr-side .tr-ok.big{grid-column:1/-1}
+}
+@media (min-width:701px) and (orientation:portrait){.tr-main{grid-template-rows:minmax(360px,1.3fr) minmax(0,1fr)}}
