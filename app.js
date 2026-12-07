@@ -5465,6 +5465,13 @@ document.addEventListener('pointerup', (e) => {
   act.wStep({ dataset: { scope: sc, dir: dx < 0 ? '1' : '-1' } });
 }, true);
 document.addEventListener('pointercancel', () => { swipe = null; }, true);
+// Dagens vits og Dagens viden: et tryk på kortet viser den næste (knapper som "Vis svar"/"Vis pointen" virker som før)
+document.addEventListener('click', (e) => {
+  if (ui.editing || Date.now() - swipedAt < 400) return;
+  const card = e.target.closest && e.target.closest('#grid .w[data-wid=vits], #grid .w[data-wid=viden]'); if (!card) return;
+  if (e.target.closest('button, a, input, select, [data-act], .wbar')) return;
+  act.wStep({ dataset: { scope: card.dataset.wid === 'vits' ? 'vits' : 'vid', dir: '1' } });
+});
 // Et swipe må ikke samtidig åbne en nyhed
 document.addEventListener('click', (e) => { if (Date.now() - swipedAt < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
 

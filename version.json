@@ -1,5 +1,5 @@
 {
-  "version": "1.196.17",
+  "version": "1.196.18",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.18",
+      "date": "7. december 2026",
+      "title": "Tryk for næste vits og viden",
+      "items": [
+        "Tryk på Dagens vits eller Dagens viden på forsiden for at se den næste. \"Vis pointen\" og \"Vis svar\" virker som før."
+      ]
+    },
     {
       "version": "1.196.17",
       "date": "7. december 2026",

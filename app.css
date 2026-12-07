@@ -4656,3 +4656,5 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 }
 /* Kort man kan swipe i (fx nedtællinger, vits, viden): fingeren må ikke blive opfanget som sidelæns scroll */
 .w[data-wid=nedtaelling],.w[data-wid=nedtaelling] *,.w[data-wid=vits],.w[data-wid=viden],.w[data-wid=stilling],.w[data-wid=fodbold],.w[data-wid=nyhed1],.w[data-wid=inspiration]{touch-action:pan-y}
+
+#grid .w[data-wid=vits],#grid .w[data-wid=viden]{cursor:pointer}
