@@ -1,5 +1,5 @@
 {
-  "version": "1.201.0",
+  "version": "1.202.0",
   "files": [
     "index.html",
     "app.js",
@@ -39,9 +39,20 @@
     "tesla.js",
     "vand.js",
     "viden.js",
-    "lys.js"
+    "lys.js",
+    "cam.js"
   ],
   "notes": [
+    {
+      "version": "1.202.0",
+      "date": "7. december 2026",
+      "title": "Kameraer",
+      "items": [
+        "Ny side og nyt kort: Kameraer viser billeder fra jeres UniFi-kameraer, der opdateres hvert andet sekund.",
+        "Tryk på et kamera for livevideo i fuld skærm – eller Alle live for at se dem alle.",
+        "Sættes op under Indstillinger → Kameraer på skærmen med easyHome-appen (kræver den nyeste app)."
+      ]
+    },
     {
       "version": "1.201.0",
       "date": "7. december 2026",

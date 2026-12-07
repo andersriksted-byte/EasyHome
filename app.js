@@ -29,6 +29,7 @@ import * as TE from './tesla.js';
 import * as VA from './vand.js';
 import * as VD from './viden.js';
 import * as LY from './lys.js';
+import * as CM from './cam.js';
 import * as HS2 from './house.js';
 import * as FA from './fbauth.js';
 import { onAuthLost } from './util.js';
@@ -82,6 +83,7 @@ const ICON = {
   smil: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01',
   aula: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6',
   vand: 'M12 3s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11zM9 14.5a3 3 0 0 0 3 3',
+  kamera: 'M3 8a2 2 0 0 1 2-2h3l1.5-2h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   lys: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z',
   bilen: 'M5 17h14M6 17v2M18 17v2M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5.5v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01M12 2.5l-1.5 2.5h3L12 7.5',
   bil: 'M5 17h14M6 17v2M18 17v2M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5.5v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01M12 2.5l-1.5 2.5h3L12 7.5',
@@ -132,7 +134,7 @@ const GRIP = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"
 
 const PAGES = [
   { id: 'forside', label: 'Forside' }, { id: 'kalender', label: 'Kalender' }, { id: 'todo', label: 'To do' }, { id: 'madro', label: 'Madro' }, { id: 'vejr', label: 'Vejret' },
-  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'stroem', label: 'Forbrug' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'holdsport', label: 'Holdsport' }, { id: 'traening', label: 'Claus Sloth' }, { id: 'aula', label: 'Aula' }, { id: 'kampklar', label: 'KampKlar' }, { id: 'bilen', label: 'Bilen' }, { id: 'lys', label: 'Lys' }, { id: 'tv', label: 'DR TV' }
+  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'kamera', label: 'Kameraer' }, { id: 'stroem', label: 'Forbrug' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'holdsport', label: 'Holdsport' }, { id: 'traening', label: 'Claus Sloth' }, { id: 'aula', label: 'Aula' }, { id: 'kampklar', label: 'KampKlar' }, { id: 'bilen', label: 'Bilen' }, { id: 'lys', label: 'Lys' }, { id: 'tv', label: 'DR TV' }
 ];
 // Tjenester ("app store"): hver tjeneste kan slås til og fra under Indstillinger → Tjenester.
 // Slås en tjeneste fra, skjules kun dens side i menuen. Kort og indstillinger er der stadig.
@@ -151,6 +153,7 @@ const SERVICES = [
   { id: 'holdsport', name: 'Holdsport', icon: 'holdsport', desc: 'Træning og kampe fra Holdsport – meld til og fra.', pages: ['holdsport'], widgets: ['holdsport'] },
   { id: 'aula', name: 'Aula', icon: 'aula', desc: 'Skolens kalender, beskeder og opslag.', pages: ['aula'], widgets: ['auskema', 'aulektier'] },
   { id: 'kampklar', name: 'KampKlar (DBU)', icon: 'kampklar', desc: 'Fodbold fra DBU: holdets kampe og træning – tilmeld og frameld.', pages: ['kampklar'], widgets: [] },
+  { id: 'kamera', name: 'Kameraer', icon: 'kamera', desc: 'UniFi Protect-kameraer: billeder og livevideo på skærmen med easyHome-appen.', pages: ['kamera'], widgets: ['kamera'], tabs: ['kamera'] },
   { id: 'lys', name: 'Lys', icon: 'lys', desc: 'Styr WiZ-lamperne: tænd, sluk, dæmp og farver.', pages: ['lys'], widgets: ['lys'] },
   { id: 'vand', name: 'Vand', icon: 'vand', desc: 'Husets vandforbrug fra vandværkets portal (Forsyning Online) – som fane under Forbrug.', pages: [], widgets: ['vand'] },
   { id: 'tesla', name: 'Bilen (Tesla)', icon: 'bil', desc: 'Batteri og opladning fra jeres Tesla – start og stop.', pages: ['bilen'], widgets: ['bilen'] },
@@ -167,13 +170,13 @@ const widgetOn = (id) => SERVICES.every((x) => !x.widgets.includes(id) || (svcOn
 const tabOn = (id) => { const own = SERVICES.filter((x) => (x.tabs || []).includes(id) || x.id === id || (x.pages || []).includes(id)); return !own.length || own.some((x) => svcOn(x.id)); };
 // Bruges tjenesten? Kun når den er slået til – så hentes dens data.
 const svcUsed = (id) => svcOn(id);
-const WIDGETS = { lys: 'Lys', vits: 'Dagens vits', viden: 'Dagens viden', todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik', holdsport: 'Holdsport', traening: 'Mine hold', beskeder: 'Beskeder', auskema: 'Skoleskema (Aula)', aulektier: 'Ugens lektier (Aula)', bilen: 'Bilen (Tesla)', vand: 'Vandforbrug' };
+const WIDGETS = { kamera: 'Kameraer', lys: 'Lys', vits: 'Dagens vits', viden: 'Dagens viden', todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik', holdsport: 'Holdsport', traening: 'Mine hold', beskeder: 'Beskeder', auskema: 'Skoleskema (Aula)', aulektier: 'Ugens lektier (Aula)', bilen: 'Bilen (Tesla)', vand: 'Vandforbrug' };
 // Forsiden er et gitter af ens kvadrater. Et kort fylder w kvadrater i bredden og h i højden.
 const SHAPES = [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [1, 3], [1, 4], [2, 2]];
 // Telefon: egne størrelser (x.pw × x.ph), højst 2 i bredden – ændrer ikke vægskærmens forside
 const PHONE_SHAPES = [[1, 1], [2, 1], [1, 2], [2, 2], [2, 3]];
 const phoneShape = (x) => (x.pw && x.ph ? [x.pw, x.ph] : [2, 2]); // standard på telefonen: 2×2
-const DEFAULT_SHAPE = { lys: [2, 1], vits: [2, 1], viden: [2, 1], todo: [1, 2], vasketid: [2, 1], elpris: [2, 1], elforbrug: [2, 1], stilling: [1, 2], fodbold: [2, 1], naeste: [1, 1], dagensret: [2, 1], nyhed1: [2, 1], timer: [1, 1], screens: [2, 1], madplan: [4, 1], indkob: [2, 1], inspiration: [2, 1], uge: [4, 1], vejr: [2, 1], steder: [2, 1], nyheder: [2, 1], sonos: [1, 1], tv: [1, 1], nedtaelling: [1, 1], trafik: [2, 1], holdsport: [2, 2], traening: [2, 1], beskeder: [2, 2], auskema: [2, 2], aulektier: [2, 2] };
+const DEFAULT_SHAPE = { kamera: [2, 2], lys: [2, 1], vits: [2, 1], viden: [2, 1], todo: [1, 2], vasketid: [2, 1], elpris: [2, 1], elforbrug: [2, 1], stilling: [1, 2], fodbold: [2, 1], naeste: [1, 1], dagensret: [2, 1], nyhed1: [2, 1], timer: [1, 1], screens: [2, 1], madplan: [4, 1], indkob: [2, 1], inspiration: [2, 1], uge: [4, 1], vejr: [2, 1], steder: [2, 1], nyheder: [2, 1], sonos: [1, 1], tv: [1, 1], nedtaelling: [1, 1], trafik: [2, 1], holdsport: [2, 2], traening: [2, 1], beskeder: [2, 2], auskema: [2, 2], aulektier: [2, 2] };
 const LEGACY = { S: [1, 1], M: [2, 1], L: [4, 1] };
 // Smartphone (smal skærm): forsiden har 2 kolonner, og kortene højst 2 i bredden; man scroller på langs
 const isPhone = () => window.matchMedia('(max-width:640px)').matches;
@@ -2056,7 +2059,7 @@ function wNed(size, h = 1, wd = 1) {
     <div class="cdw"><div class="cdn">${c.days < 0 ? '✓' : c.days}</div><div class="cdl">${label}</div><div class="cdd">${cap(DAYS_LONG[d.getDay()])} ${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}</div></div></div></div>`;
 }
 
-const WRENDER = { lys: wLys, vits: wVits, viden: wViden, vand: wVand, bilen: wBilen, auskema: wAuSkema, aulektier: wAuLektier, beskeder: wBeskeder, traening: wTraening, holdsport: wHoldsport, trafik: wTrafik, todo: wTodo, vasketid: wVasketid, elpris: wElpris, elforbrug: wElforbrug, stilling: wStilling, fodbold: wFodbold, naeste: wNaeste, dagensret: wDagensRet, nyhed1: wNyhed1, timer: wTimer, screens: wScreens, madplan: wMadplan, indkob: wIndkob, inspiration: wInspiration, uge: wUge, vejr: wVejr, steder: wSteder, nyheder: wNyheder, sonos: wSonos, tv: wTv, nedtaelling: wNed };
+const WRENDER = { kamera: wKamera, lys: wLys, vits: wVits, viden: wViden, vand: wVand, bilen: wBilen, auskema: wAuSkema, aulektier: wAuLektier, beskeder: wBeskeder, traening: wTraening, holdsport: wHoldsport, trafik: wTrafik, todo: wTodo, vasketid: wVasketid, elpris: wElpris, elforbrug: wElforbrug, stilling: wStilling, fodbold: wFodbold, naeste: wNaeste, dagensret: wDagensRet, nyhed1: wNyhed1, timer: wTimer, screens: wScreens, madplan: wMadplan, indkob: wIndkob, inspiration: wInspiration, uge: wUge, vejr: wVejr, steder: wSteder, nyheder: wNyheder, sonos: wSonos, tv: wTv, nedtaelling: wNed };
 
 function pageForside() {
   const inLayout = (id) => curLayout().some((x) => x.id === id);
@@ -2076,6 +2079,7 @@ function pageForside() {
         ${x.id === 'naeste' ? `<select class="wsel" data-wsel="naeste" data-k="count" aria-label="Antal aftaler">${[['', 'Så mange som muligt'], ...[1, 2, 3, 4, 5, 6].map((v) => [String(v), v === 1 ? 'Den næste + én til' : v + ' aftaler'])].map(([v, l]) => `<option value="${v}"${String(x.count || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'uge' ? `<select class="wsel" data-wsel="uge" data-k="days" aria-label="Antal dage">${[['', 'Automatisk'], ...[1, 2, 3, 4, 5, 6, 7].map((v) => [String(v), v === 1 ? '1 dag' : v + ' dage'])].map(([v, l]) => `<option value="${v}"${String(x.days || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'sonos' && S.state.players.length ? `<select class="wsel" data-wsel="sonos" data-k="room" aria-label="Afspiller">${[['', 'Afspiller: som på Musik'], ...S.state.players.map((p) => [p.id, 'Afspiller: ' + p.name])].map(([v, l]) => `<option value="${esc(v)}"${(x.room || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
+        ${x.id === 'kamera' && CM.state.cams.length ? `<select class="wsel" data-wsel="kamera" data-k="cam" aria-label="Kamera">${[['', 'Alle kameraer'], ...CM.state.cams.map((c) => [c.id, c.name])].map(([v, l]) => `<option value="${esc(v)}"${(x.cam || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
         ${x.id === 'sonos' ? `<select class="wsel" data-wsel="sonos" data-k="skin" aria-label="Udseende">${[['', 'Udseende: som i Indstillinger'], ['std', 'Sonos-afspiller'], ['wheel', 'iPod-afspiller']].map(([v, l]) => `<option value="${v}"${(x.skin || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'sonos' ? `<select class="wsel" data-wsel="sonos" data-k="fav" aria-label="Favoritter">${[['', 'Alle favoritter'], ['radio', 'Kun radio'], ['playlist', 'Kun playlister'], ['podcast', 'Kun podcasts']].map(([v, l]) => `<option value="${v}"${(x.fav || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'todo' ? `<select class="wsel" data-wsel="todo" data-k="who" aria-label="Hvis opgaver">${[['', 'Hele familien'], ['me', 'Den valgte på skærmen'], ...members().map((m) => [m.id, m.name])].map(([v, l]) => `<option value="${esc(v)}"${(x.who || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
@@ -3554,7 +3558,7 @@ function lookSettings() {
 const SET_TABS = [
   { id: 'familie', g: 'gen', label: 'Familie', ic: 'people', c: '#E5484D' }, { id: 'tjenester', g: 'gen', label: 'Tjenester', ic: 'store', c: '#6E56CF' }, { id: 'udseende', g: 'gen', label: 'Udseende', ic: 'palette', c: '#8B5CF6' }, { id: 'forbindelse', g: 'gen', label: 'Server og skærme', ic: 'link', c: '#64748B' },
   { id: 'kalender', label: 'Kalender', ic: 'kalender', c: '#EF4444' }, { id: 'todo', label: 'To do', ic: 'todo', c: '#22A35A' }, { id: 'madro', label: 'Madro', ic: 'madro', c: '#F59E0B' }, { id: 'vejr', label: 'Vejret', ic: 'vejr', c: '#0EA5E9' }, { id: 'nyheder', label: 'Nyheder', ic: 'nyheder', c: '#F97316' },
-  { id: 'musik', label: 'Musik', ic: 'musik', c: '#EC4899' }, { id: 'tv', label: 'DR TV', ic: 'tv', c: '#3B82F6' }, { id: 'lys', label: 'Lys', ic: 'lys', c: '#F5B400' }, { id: 'somfy', label: 'Somfy', ic: 'blinds', c: '#14B8A6' }, { id: 'el', label: 'Strøm', ic: 'stik', c: '#EAB308' }, { id: 'vand', label: 'Vand', ic: 'vand', c: '#0EA5E9' }, { id: 'bilen', label: 'Bilen', ic: 'bil', c: '#E11D48' },
+  { id: 'musik', label: 'Musik', ic: 'musik', c: '#EC4899' }, { id: 'tv', label: 'DR TV', ic: 'tv', c: '#3B82F6' }, { id: 'lys', label: 'Lys', ic: 'lys', c: '#F5B400' }, { id: 'kamera', label: 'Kameraer', ic: 'kamera', c: '#0F766E' }, { id: 'somfy', label: 'Somfy', ic: 'blinds', c: '#14B8A6' }, { id: 'el', label: 'Strøm', ic: 'stik', c: '#EAB308' }, { id: 'vand', label: 'Vand', ic: 'vand', c: '#0EA5E9' }, { id: 'bilen', label: 'Bilen', ic: 'bil', c: '#E11D48' },
   { id: 'trafik', label: 'Trafik', ic: 'trafik', c: '#F43F5E' }, { id: 'fodbold', label: 'Sport', ic: 'sport', c: '#16A34A' }, { id: 'traening', label: 'Claus Sloth', ic: 'traening', c: '#EF4444' }, { id: 'holdsport', label: 'Holdsport', ic: 'holdsport', c: '#0EA5E9' }, { id: 'kampklar', label: 'KampKlar', ic: 'kampklar', c: '#16A34A' }, { id: 'aula', label: 'Aula', ic: 'aula', c: '#6366F1' },
   { id: 'nedtaelling', label: 'Nedtælling', ic: 'timer', c: '#D946EF' }, { id: 'vits', label: 'Dagens vits', ic: 'smil', c: '#EAB308' }
 ];
@@ -3565,7 +3569,7 @@ const tabOfSvc = (id) => (SET_TABS.find((t) => !t.g && (svcOfTab(t.id) || {}).id
 function svcConn(id) {
   const c = { aula: AU.state.connected, holdsport: HS.state.connected, kampklar: DB.state.connected, vand: VA.state.connected, traening: TS.state.connected, musik: S.state.connected,
     tesla: TE.state.status ? !!TE.state.status.connected : null, madro: MD.state.status === 'ok' ? true : ['idle', 'loading'].includes(MD.state.status) ? null : false,
-    somfy: SF.state.checked ? !SF.state.error && SF.state.configured !== false : null, vejr: D.weather ? !D.weatherErr : D.weatherErr ? false : null, trafik: TR.state.at ? !TR.state.err : TR.state.err ? false : undefined, fodbold: FB.state.at ? !FB.state.error : FB.state.error ? false : undefined, el: EL.state.status ? !!EL.state.status.configured && !EL.state.usageError : null, lys: LY.isHub() ? true : LY.state.hubAt ? Date.now() - LY.state.hubAt < 45 * 60000 : LY.state.loaded ? false : null }[id];
+    somfy: SF.state.checked ? !SF.state.error && SF.state.configured !== false : null, vejr: D.weather ? !D.weatherErr : D.weatherErr ? false : null, trafik: TR.state.at ? !TR.state.err : TR.state.err ? false : undefined, fodbold: FB.state.at ? !FB.state.error : FB.state.error ? false : undefined, kamera: !CM.available() ? undefined : CM.state.checked ? CM.state.configured && !CM.state.err : null, el: EL.state.status ? !!EL.state.status.configured && !EL.state.usageError : null, lys: LY.isHub() ? true : LY.state.hubAt ? Date.now() - LY.state.hubAt < 45 * 60000 : LY.state.loaded ? false : null }[id];
   if (c === undefined) return null;
   return c === null ? ['wait', 'Tjekker …'] : c ? ['ok', 'Forbundet'] : ['off', 'Ikke forbundet'];
 }
@@ -3674,7 +3678,7 @@ function pageIndstillinger() {
       </div>
     </section>`; },
     traening: () => trainsoftSettings() + (TS.state.connected ? trainsoftPrefs() : ''),
-    aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
+    aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), kamera: () => camSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
     forbindelse: () => `
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
@@ -3690,7 +3694,7 @@ function pageIndstillinger() {
   <div class="form" role="tabpanel">${SET_TABS.find((t) => t.id === tab).g ? '' : setHero(SET_TABS.find((t) => t.id === tab))}${T[tab]()}${tab === 'familie' ? accessSettings() : ''}</div></div></div>`;
 }
 
-const PAGE_RENDER = { lys: pageLys, bilen: pageBilen, kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
+const PAGE_RENDER = { kamera: pageKamera, lys: pageLys, bilen: pageBilen, kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
 
 // Madro vises som hele appen i en ramme, der bliver liggende (så den ikke genindlæses ved hver opdatering)
 let madroSub = '';
@@ -4123,6 +4127,60 @@ function wLys(size, h = 1, wd = 1) {
     return `<button class="wly-r sm${n ? ' on' : ''}" style="--rc:${c ? lyCol(c) : '#9aa0a6'}" data-act="lyRoom" data-k="${esc('room:' + r.name)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}" aria-label="${n ? 'Sluk' : 'Tænd'} ${esc(r.name)}"><i class="ly-rbulb">${svg('lys', 20)}</i><span><b>${esc(r.name)}</b><small>${n ? (n === r.lamps.length ? c.dim + ' %' : n + ' af ' + r.lamps.length) : 'Slukket'}</small></span>${LY_PW}</button>`; }).join('')}</div>`;
   return head + `<div class="wly">${house}<div class="wly-rs${wd >= 3 ? ' two' : ''}" data-trim>${R.map((r) => { const n = r.lamps.filter((l) => l.on).length; const c = r.lamps.find((l) => l.on); const key = 'room:' + r.name;
     return `<div class="wly-r${n ? ' on' : ''}" style="--rc:${c ? lyCol(c) : '#9aa0a6'}"><button class="ly-rbulb" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-label="${n ? 'Sluk' : 'Tænd'} ${esc(r.name)}">${svg('lys', 22)}</button><span><b>${esc(r.name)}</b><small>${n ? (n === r.lamps.length ? c.dim + ' %' : n + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span><button class="ly-pw${n ? ' on' : ''}" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}">${LY_PW}<b>${n ? 'Sluk' : 'Tænd'}</b></button></div>`; }).join('')}</div></div>`;
+}
+/* ---------- Kameraer (UniFi Protect via easyHome-appen) ---------- */
+let camT = 0;
+function camStart() {
+  if (camT || !svcUsed('kamera') || !CM.available()) return;
+  CM.status().then(() => softRender());
+  // Nye stillbilleder hvert andet sekund, mens kameraerne er på skærmen (opdaterer kun billederne – ikke hele siden)
+  camT = setInterval(() => {
+    if (document.hidden || !CM.state.configured) return;
+    const imgs = [...document.querySelectorAll('img[data-cam]')]; const ids = [...new Set(imgs.map((i) => i.dataset.cam))];
+    ids.forEach((id) => CM.snap(id, imgs.some((i) => i.dataset.cam === id && i.dataset.hq)).then((src) => { if (!src) return; document.querySelectorAll(`img[data-cam="${id}"]`).forEach((i) => { if (i.getAttribute('src') !== src) i.src = src; i.closest('.cam-t')?.classList.add('ok'); }); }));
+  }, 2000);
+}
+const camImg = (c, hq) => `<img data-cam="${esc(c.id)}"${hq ? ' data-hq="1"' : ''} alt="" ${CM.state.snaps[c.id] ? `src="${CM.state.snaps[c.id]}"` : ''}>`;
+function camTile(c, hq) {
+  const off = c.state && c.state !== 'CONNECTED';
+  return `<button class="cam-t${CM.state.snaps[c.id] ? ' ok' : ''}${off ? ' off' : ''}" data-act="camLive" data-id="${esc(c.id)}" aria-label="Se ${esc(c.name)} live">${camImg(c, hq)}<span class="cam-n"><i class="cam-dot"></i>${esc(c.name)}</span>${off ? '<span class="cam-off">Offline</span>' : ''}</button>`;
+}
+function camEmpty() {
+  if (!CM.available()) return 'Kameraerne vises på skærmen med easyHome-appen.';
+  if (CM.state.err && !CM.state.configured) return esc(CM.state.err);
+  if (!CM.state.checked) return 'Henter …';
+  if (!CM.state.configured) return 'Sæt kameraerne op under Indstillinger → Kameraer.';
+  return CM.state.err ? esc(CM.state.err) : 'Ingen kameraer fundet.';
+}
+const camCols = (n, w, h) => { let best = 1, bs = 0; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c); const cw = w / c; const ch = h / r; const s = Math.min(cw, ch * 16 / 9); if (s > bs) { bs = s; best = c; } } return best; };
+function pageKamera() {
+  camStart();
+  const cs = CM.state.cams;
+  const top = `<div class="ptitle"><h1>Kameraer</h1>${cs.length > 1 ? `<button class="btn primary cam-all" data-act="camLiveAll">${svg('kamera', 20)} Alle live</button>` : ''}</div>`;
+  if (!cs.length) return top + `<section class="card"><div class="empty">${camEmpty()}</div></section>`;
+  // Alle kameraer på én skærm uden scroll: vælg det antal kolonner, der giver de største billeder
+  const H = Math.max(300, innerHeight - 330); const cols = camCols(cs.length, innerWidth - (settings.navOpen ? 300 : 160), H); const rows = Math.ceil(cs.length / cols);
+  return top + `<div class="cam-grid page" style="--cc:${cols};--cr:${rows};height:${H}px">${cs.map((c) => camTile(c, cs.length <= 2)).join('')}</div>`;
+}
+function wKamera(size, h = 1, wd = 1, x = {}) {
+  camStart();
+  const all = CM.state.cams; const cs = x.cam ? all.filter((c) => c.id === x.cam) : all;
+  const head = cardHead(cs.length === 1 ? cs[0].name : 'Kameraer', all.length > 1 && !x.cam ? `<button class="linkbtn" data-act="camLiveAll">Alle live</button>` : '');
+  if (!cs.length) return head + `<div class="empty small">${camEmpty()}</div>`;
+  const cols = camCols(cs.length, wd * 16, h * 9);
+  return head + `<div class="cam-grid w" style="--cc:${cols}">${cs.map((c) => camTile(c, cs.length === 1 && wd * h >= 6)).join('')}</div>`;
+}
+function camSettings() {
+  const hub = CM.available();
+  if (!hub) return `<section class="card wide"><div class="sechead2"><b>Kameraer</b></div><div class="muted small">Sættes op på skærmen med easyHome-appen.</div></section>`;
+  const st = CM.state;
+  return `<section class="card"><div class="sechead2"><b>UniFi Protect</b>${st.configured ? `<span class="small muted">${esc(st.host)}</span>` : ''}</div>
+    <div class="form"><label class="f">Adresse (NVR)<input type="text" id="camHost" inputmode="url" autocomplete="off" placeholder="192.168.1.1" value="${esc(st.host)}"></label>
+    <label class="f">API-nøgle<input type="password" id="camKey" autocomplete="off" placeholder="${st.configured ? '•••••••• (gemt i appen)' : ''}"></label></div>
+    <div class="row"><button class="btn primary" data-act="camSetup" ${ui.camBusy ? 'disabled' : ''}>${ui.camBusy ? 'Forbinder …' : st.configured ? 'Gem' : 'Forbind'}</button>${st.configured ? `<button class="btn line" data-act="camForget">${ui.camForgetAsk ? 'Tryk igen' : 'Glem'}</button>` : ''}</div>
+    ${st.err ? `<div class="small err">${esc(st.err)}</div>` : ''}
+    <details class="howto"><summary>Sådan laver du en API-nøgle</summary><ol class="small"><li>Åbn UniFi Protect i browseren.</li><li>Indstillinger → Control Plane → Integrations.</li><li>Tryk Create API Key, giv den et navn (fx easyHome), og kopiér nøglen.</li><li>Sæt den ind her på skærmen sammen med NVR'ens adresse.</li></ol></details></section>
+  <section class="card"><div class="sechead2"><b>Kameraer</b>${st.configured ? '<button class="btn line" data-act="camRefresh">Opdater</button>' : ''}</div>${st.cams.length ? `<div class="cam-set">${st.cams.map((c) => `<div class="cam-srow"><i class="cam-dot${c.state && c.state !== 'CONNECTED' ? ' off' : ''}"></i><b>${esc(c.name)}</b><span class="small muted">${esc(c.model || '')}</span></div>`).join('')}</div>` : `<div class="muted small">${st.configured ? 'Ingen kameraer fundet' : 'Ikke forbundet'}</div>`}</section>`;
 }
 function lysSettings() {
   const all = LY.list().slice().sort((a, b) => lyRoomOf(a).localeCompare(lyRoomOf(b), 'da') || lyName(a).localeCompare(lyName(b), 'da'));
@@ -4889,6 +4947,18 @@ const act = {
   wStepSet: (b) => { settings.weather.step = +b.dataset.v; save(); renderMain(); },
   themeFlip: () => { const want = isDarkTheme(currentThemeId()) ? 'light' : 'dark'; settings.themeForce = (want === 'dark') === isDarkTheme(baseThemeId()) ? '' : want; save(); applyTheme(); renderHeader(); renderNav(); softRender(); },
   // Luk app (kun i easyHome-appen på Android): kræver to tryk, så den ikke lukkes ved et uheld
+  camLive: (b) => { CM.live([b.dataset.id]).catch((e) => toast('Kamera: ' + e.message)); },
+  camLiveAll: () => { const ids = CM.state.cams.filter((c) => !c.state || c.state === 'CONNECTED').map((c) => c.id); if (ids.length) CM.live(ids).catch((e) => toast('Kamera: ' + e.message)); },
+  camSetup: async () => {
+    const host = ($('#camHost') || {}).value || ''; const kEl = $('#camKey'); const key = (kEl && kEl.value) || '';
+    if (!host.trim()) { toast('Skriv NVR\'ens adresse'); return; }
+    ui.camBusy = true; renderMain(false);
+    try { const cs = await CM.setup(host.trim(), key.trim()); toast(cs.length ? `Forbundet – ${cs.length} ${cs.length === 1 ? 'kamera' : 'kameraer'}` : 'Forbundet'); }
+    catch (e) { CM.state.err = e.message; }
+    ui.camBusy = false; if (kEl) kEl.value = ''; renderMain(false);
+  },
+  camForget: async () => { if (!ui.camForgetAsk) { ui.camForgetAsk = true; renderMain(false); setTimeout(() => { ui.camForgetAsk = false; }, 4000); return; } ui.camForgetAsk = false; await CM.forget().catch(() => {}); renderMain(false); },
+  camRefresh: () => { CM.list().then(() => renderMain(false)).catch(() => renderMain(false)); },
   closeApp: () => {
     if (!ui.closeAsk) { ui.closeAsk = true; renderNav(); clearTimeout(ui.closeT); ui.closeT = setTimeout(() => { ui.closeAsk = false; renderNav(); }, 4000); return; }
     ui.closeAsk = false; clearTimeout(ui.closeT); LY.closeApp(); renderNav();

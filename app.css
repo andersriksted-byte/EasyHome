@@ -4757,3 +4757,24 @@ button.wly-r.sm:active{transform:scale(.97)}
 .wly-r .ly-pw b{font-size:15px;white-space:nowrap}
 @container (max-width: 380px){.wly-r .ly-pw{min-width:0;padding:0 12px}.wly-r .ly-pw b{display:none}}
 button.wly-r.sm>svg{flex:none}
+
+/* Kameraer */
+.cam-all{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.cam-grid{display:grid;grid-template-columns:repeat(var(--cc,2),minmax(0,1fr));gap:14px}
+.cam-grid.w{flex:1;min-height:0;gap:8px;grid-auto-rows:1fr}
+.cam-t{position:relative;border:0;padding:0;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9;cursor:pointer;display:block;width:100%;min-height:0}
+.cam-grid.w .cam-t{aspect-ratio:auto;height:100%;border-radius:14px}
+.cam-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.cam-t.ok img{opacity:1}
+.cam-t:not(.ok)::before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,#111 40%,#222 50%,#111 60%);background-size:200% 100%;animation:camload 1.4s linear infinite}
+@keyframes camload{to{background-position:-200% 0}}
+.cam-n{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:14px;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.cam-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 8px #22C55E}
+.cam-dot.off,.cam-t.off .cam-dot{background:#EF4444;box-shadow:none}
+.cam-off{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;background:rgba(0,0,0,.5)}
+.cam-set{display:flex;flex-direction:column;gap:8px}
+.cam-srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.cam-srow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cam-grid.page{grid-template-rows:repeat(var(--cr,1),minmax(0,1fr))}
+.cam-grid.page .cam-t{aspect-ratio:auto;height:100%}
+.cam-grid.page .cam-t img{object-fit:contain}

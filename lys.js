@@ -13,7 +13,11 @@ export const APK = 'https://github.com/andersriksted-byte/EasyHome/releases/down
 let seq = 0; const pend = {}; let changed = () => {}; let fast = () => false; let started = false;
 let fastUntil = 0; let pushT = 0; let lastPush = ''; let lastPushAt = 0;
 
+function listen() { if (NB && !NB.onmessage) NB.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } const p = pend[m.id]; if (p) { delete pend[m.id]; p(m); } }; }
+// Fælles kanal til appen (bruges også af kameraerne)
+export function native(op, args = {}, ms = 12000) { if (!NB) return Promise.reject(new Error('Kun på skærmen med easyHome-appen')); listen(); return nat(op, args, ms); }
 function nat(op, args = {}, ms = 12000) {
+  listen();
   return new Promise((res, rej) => {
     const id = ++seq; pend[id] = (m) => (m.ok ? res(m) : rej(new Error(m.error || 'Fejl i appen')));
     try { NB.postMessage(JSON.stringify({ id, op, ...args })); } catch (e) { delete pend[id]; rej(e); return; }
@@ -105,7 +109,7 @@ export function start(opts) {
   if (started) return; started = true;
   changed = opts.changed || changed; fast = opts.fast || fast;
   if (NB) {
-    NB.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } const p = pend[m.id]; if (p) { delete pend[m.id]; p(m); } };
+    listen();
     nat('hello').then((r) => { state.app = r.app || ''; }).catch(() => {});
     discover();
     setInterval(discover, 10 * 60000);

@@ -1,0 +1,39 @@
+// Kameraer: UniFi Protect (fx G5 Turret Ultra) via easyHome-appen på skærmen.
+// Appen taler med NVR'en på det lokale net; API-nøglen ligger kun i appen og kommer aldrig tilbage til siden.
+import { native, isHub } from './lys.js';
+
+export const state = { checked: false, configured: false, host: '', cams: [], err: '', snaps: {}, snapAt: {}, busy: false };
+export const available = () => isHub();
+
+export async function status() {
+  if (!isHub()) { state.checked = true; return state; }
+  try { const r = await native('camStatus'); state.configured = !!r.configured; state.host = r.host || ''; state.err = ''; }
+  catch (e) { state.err = /Ukendt/.test(e.message) ? 'Opdatér easyHome-appen på skærmen' : e.message; }
+  state.checked = true;
+  if (state.configured && !state.cams.length) await list().catch(() => {});
+  return state;
+}
+export async function setup(host, key) {
+  const r = await native('camSetup', { host, key }, 20000);
+  state.configured = true; state.host = host; state.cams = r.cameras || []; state.err = ''; return state.cams;
+}
+export async function forget() { await native('camForget'); state.configured = false; state.host = ''; state.cams = []; state.snaps = {}; }
+export async function list() {
+  try { const r = await native('camList', {}, 15000); state.cams = r.cameras || []; state.err = ''; }
+  catch (e) { state.err = e.message; throw e; }
+  return state.cams;
+}
+// Stillbillede (data-URL); højst ét ad gangen pr. kamera
+const inflight = {};
+export async function snap(id, hq = false) {
+  if (inflight[id]) return state.snaps[id];
+  inflight[id] = true;
+  try { const r = await native('camSnap', { cid: id, hq }, 15000); state.snaps[id] = r.img; state.snapAt[id] = Date.now(); state.err = ''; }
+  catch (e) { state.err = e.message; }
+  finally { inflight[id] = false; }
+  return state.snaps[id];
+}
+export function live(ids) {
+  const names = ids.map((id) => (state.cams.find((c) => c.id === id) || {}).name || '');
+  return native('camLive', { ids, names }, 20000);
+}
