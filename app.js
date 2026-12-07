@@ -2951,7 +2951,8 @@ function pageTraening() {
   if (ui.tsView === 'vaner') return pageTsVaner(seg);
   // Kun de dage, der kan bookes: i dag + 30 dage (kan ændres under Indstillinger → Forbindelse)
   const horizon = isoDay(addDays(startOfDay(new Date()), +((settings.trainsoft || {}).days) || 30));
-  const dates = ((TS.state.filters && TS.state.filters.dates) || []).map((d) => d.value).filter((v) => v && v <= horizon);
+  // Alle dage fra i dag og frem til "kan booke dage frem" (standard 30) kan vælges – også dem, TrainSoft endnu ikke har åbnet for booking
+  const dates = (() => { const out = new Set(((TS.state.filters && TS.state.filters.dates) || []).map((d) => d.value).filter((v) => v && v <= horizon)); for (let i = 0; i <= (+((settings.trainsoft || {}).days) || 30); i++) out.add(isoDay(addDays(startOfDay(new Date()), i))); return [...out].filter((v) => v <= horizon).sort(); })();
   const center = (settings.trainsoft || {}).center || '';
   const pastSel = ui.tsDate && ui.tsDate < isoDay(new Date());
   let date = ui.tsDate && (dates.includes(ui.tsDate) || pastSel) ? ui.tsDate : dates[0] || isoDay(new Date());
