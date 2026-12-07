@@ -2746,7 +2746,7 @@ function allMessages() {
   // Trafik: ture i dag/i morgen med vejr, uheld eller forsinkelse – kommer igen, hvis forholdene ændrer sig
   if (svcUsed('trafik') && hasProxy()) {
     if (!TR.state.items) trafikLoad();
-    tripInfo(4).filter((t) => t.st !== 'ok').forEach((t) => out.push({ key: 'tr:' + t.e.title + '|' + t.e.start.getTime() + '|' + t.sig, app: 'trafik', color: '#F43F5E', icon: 'trafik', title: `Turen ${t.when.toLowerCase().startsWith('i ') ? t.when.toLowerCase() : 'kl. ' + t.when} · ${t.name}`, text: t.line + (t.e.allDay ? '' : ` · kør senest ${hhmm(new Date(t.e.start - ((t.rt.min || 0) + (t.extra || 0) + 5) * 60000))}`), at: t.e.start, urgent: t.st === 'bad' || (t.wx.length && t.e.start - Date.now() < 24 * 3600000), act: 'data-act="nav" data-page="trafik"' }));
+    tripInfo(4).filter((t) => t.st !== 'ok').forEach((t) => out.push({ key: 'tr:' + t.e.title + '|' + t.e.start.getTime() + '|' + t.sig, app: 'trafik', color: '#F43F5E', icon: 'trafik', title: `Turen ${t.when.toLowerCase().startsWith('i ') ? t.when.toLowerCase() : 'kl. ' + t.when} · ${t.name}`, text: t.line + (t.e.allDay ? '' : ` · kør senest ${hhmm(new Date(t.e.start - ((t.rt.min || 0) + (t.vd || 0) + 5) * 60000))}`), at: t.e.start, urgent: t.st === 'bad' || (t.wx.length && t.e.start - Date.now() < 24 * 3600000), act: 'data-act="nav" data-page="trafik"' }));
   }
   // KampKlar (DBU): nye beskeder, nye aktiviteter og aktiviteter, der mangler svar
   if (svcUsed('kampklar') && hasProxy() && DB.state.connected) {
@@ -3197,6 +3197,8 @@ function calTrips(max = 4) {
     .sort((p, q) => p.start - q.start).filter((e) => { const k = tripTo(e).trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, max);
 }
 // Status for turene lige nu: vejr, uheld/kø og forsinkelse på ruten – samme vurdering i kortet, på Trafik og i Beskeder
+// Forsinkelse fra Vejdirektoratets meldinger (TomToms egen trafikforsinkelse er allerede regnet med i rutens køretid)
+const trVdDelay = (items) => (items || []).filter((x) => x.src !== 'route' && x.kind !== 'vejr').reduce((a, x) => a + (Math.round(+x.delay) || 0), 0);
 function tripInfo(max = 4) {
   const H = travelHome(); if (!H || !TR.state.items) return [];
   return calTrips(max).map((e) => { const rt = routeFor(e); if (!rt || !rt.found) return null;
@@ -3206,7 +3208,7 @@ function tripInfo(max = 4) {
     const all = rt.points ? TR.along(H, rt, rt, { roadworks: true }).filter((x) => x.kind !== 'vejarbejde' || (x.delay || 0) >= 2 || extra0 >= 5) : [];
     const wx = TR.weatherSummary(all.filter((x) => x.kind === 'vejr')); const ev = all.filter((x) => x.kind !== 'vejr');
     const rank = { spaerring: 0, uheld: 1, koe: 2, vejarbejde: 3 }; ev.sort((p, q) => (rank[p.kind] ?? 3) - (rank[q.kind] ?? 3) || (q.delay || 0) - (p.delay || 0));
-    const extra = rt.traffic ? rt.delayMin || 0 : 0;
+    const vd = trVdDelay(ev); const extra = (rt.traffic ? rt.delayMin || 0 : 0) + vd;
     const st = ev.some((x) => x.kind === 'spaerring' || x.kind === 'uheld') || extra >= 15 ? 'bad' : ev.length || extra >= 5 || wx.length ? 'warn' : 'ok';
     const bits = [];
     if (wx.length) bits.push(wx.slice(0, 2).map((w) => `${w.icon} ${w.label}${w.where.length ? ' ved ' + w.where[0] : ''}`).join(', '));
@@ -3214,7 +3216,7 @@ function tripInfo(max = 4) {
     if (extra >= 3) bits.push(`+${extra} min`);
     const line = bits.length ? cap(bits.join(' · ')) : 'Fri bane lige nu';
     const sig = [st, ...wx.map((w) => w.k), ...ev.slice(0, 2).map((x) => x.kind + (x.id || '')), extra >= 15 ? 'd15' : extra >= 5 ? 'd5' : ''].join(',');
-    return { e, rt, when: tripWhen(e), name: e.title.replace(/^[🏋️⏳✓ \uFE0F]+/u, ''), wx, ev, extra, st, line, sig };
+    return { e, rt, when: tripWhen(e), name: e.title.replace(/^[🏋️⏳✓ \uFE0F]+/u, ''), wx, ev, extra, vd, st, line, sig };
   }).filter(Boolean);
 }
 const tripWhen = (e) => { const t = sameDay(e.start, new Date()) ? '' : 'i morgen '; return e.allDay ? (t ? 'I morgen' : 'I dag') : t + hhmm(e.start); };
@@ -3252,7 +3254,7 @@ function wTrafik(size, h = 1, wd = 1) {
   let mainCls = st, mainT = title, mainS = sub, mainWx = wxs, others = trips;
   if (nt) {
     mainCls = nt.st; mainT = `${nt.when.replace(/^i /, 'I ')} → ${dst(nt)}`;
-    mainS = `${nt.line} · ${durTxt(nt.rt.min + (nt.extra || 0))}`; mainWx = [];
+    mainS = `${nt.line} · ${durTxt(nt.rt.min + (nt.vd || 0))}`; mainWx = [];
     others = trips.filter((t) => t.info !== nt);
   }
   const homeNote = nt && top && kind !== 'tiny' ? `<div class="trw-home">Omkring jer: ${esc(trShort(top, H))}</div>` : '';
@@ -3286,7 +3288,10 @@ function pageTrafik() {
   const acute = all.filter((x) => x.kind !== 'vejarbejde' && x.kind !== 'vejr');
   const wxs = TR.weatherSummary(all);
   const wxLine = wxs.length ? `<div class="tr-wx">${wxs.map((w) => `<span>${w.icon} <b>${esc(w.label)}</b>${w.where.length ? ' · ' + esc(w.where.join(', ')) : ''}</span>`).join('')}</div>` : '';
-  const sum = dest.to ? `<div class="tr-sum ${acute.length ? 'warn' : 'ok'}"><span>${acute.length ? '⚠' : '✓'}</span><div><b>${acute.length ? `${acute.length} ${acute.length === 1 ? 'melding' : 'meldinger'} på vejen` : 'Fri vej'}${dest.rt ? ` · ${durTxt(dest.rt.min)} i bil${dest.rt.traffic && dest.rt.delayMin > 2 ? ` (+${dest.rt.delayMin} min pga. trafik)` : ''}` : ''}</b><small>${esc(dest.label.replace(/^\S+ /, ''))}${all.length - acute.length ? ` · 🚧 ${all.length - acute.length} vejarbejde` : ''}</small></div></div>` : '';
+  // Samlet forventet forsinkelse (trafik + meldinger) står tydeligt i toppen, og køretiden er inkl. forsinkelsen
+  const vdD = trVdDelay(all); const delayTot = (dest.rt && dest.rt.traffic ? dest.rt.delayMin || 0 : 0) + vdD; const drive = dest.rt ? (dest.rt.min || 0) + vdD : null;
+  const sum = dest.to ? `<div class="tr-sum ${delayTot >= 15 || acute.some((x) => x.kind === 'spaerring' || x.kind === 'uheld') ? 'bad' : acute.length || delayTot >= 5 ? 'warn' : 'ok'}"><span>${acute.length || delayTot >= 5 ? '⚠' : '✓'}</span><div class="tr-sum-m"><b>${acute.length ? `${acute.length} ${acute.length === 1 ? 'melding' : 'meldinger'} på vejen` : 'Fri vej'}</b><small>${esc(dest.label.replace(/^\S+ /, ''))}${dest.rt && dest.rt.km ? ` · ${String(dest.rt.km).replace('.', ',')} km` : ''}${all.length - acute.length ? ` · 🚧 ${all.length - acute.length} vejarbejde` : ''}</small></div>
+    ${dest.rt ? `<div class="tr-k delay${delayTot >= 15 ? ' bad' : delayTot >= 3 ? ' warn' : ''}"><b>${delayTot >= 1 ? '+' + delayTot + ' min' : 'Ingen'}</b><small>forventet forsinkelse</small></div><div class="tr-k"><b>${durTxt(drive)}</b><small>køretid${delayTot >= 1 ? ' inkl. forsinkelse' : ''}</small></div>` : ''}</div>` : '';
   const counts = {}; all.forEach((x) => { counts[x.kind] = (counts[x.kind] || 0) + 1; });
   const chips = [['alle', 'Alle', all.length]].concat(Object.keys(TR.KINDS).filter((k) => counts[k]).map((k) => [k, TR.KINDS[k].icon + ' ' + TR.KINDS[k].label, counts[k]]));
   const list = f === 'alle' ? all : all.filter((x) => x.kind === f);
@@ -3295,7 +3300,7 @@ function pageTrafik() {
   setTimeout(() => { const el = document.getElementById('trMap'); if (el && ui.trMapArgs) TRM.sync(el, { ...ui.trMapArgs, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
   // Næste tur i dag: hvornår du skal af sted, hvor lang tid det tager, og hvordan vejen ser ud lige nu
   const nt = tripInfo(1)[0] || null; const ntToday = nt && sameDay(nt.e.start, new Date());
-  const ntHtml = nt ? (() => { const dur = (nt.rt.min || 0) + (nt.extra || 0); const leave = new Date(nt.e.start.getTime() - (dur + 5) * 60000);
+  const ntHtml = nt ? (() => { const dur = (nt.rt.min || 0) + (nt.vd || 0); const leave = new Date(nt.e.start.getTime() - (dur + 5) * 60000);
     const place = tripTo(nt.e).split(/\n/)[0];
     return `<button class="card tr-next ${nt.st}" data-act="trDest" data-k="cal"><span class="tr-next-dot"></span><div class="tr-next-m"><small>Din næste tur ${ntToday ? 'i dag' : nt.e.allDay ? 'i morgen' : 'i morgen kl. ' + hhmm(nt.e.start)}</small><b>${esc(nt.name)}</b><span>${esc(place)}</span></div>
       <div class="tr-next-k"><span><b>${nt.e.allDay ? 'Hele dagen' : hhmm(nt.e.start)}</b><small>fremme</small></span><span><b>${durTxt(dur)}</b><small>køretid</small></span>${nt.e.allDay ? '' : `<span class="${leave < new Date() ? 'late' : ''}"><b>${leave < new Date() ? 'Nu' : hhmm(leave)}</b><small>kør senest</small></span>`}</div>

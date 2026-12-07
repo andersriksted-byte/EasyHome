@@ -4306,3 +4306,13 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
   .cal-top .ts-mh{margin-bottom:4px}
 }
 @media (min-width:701px) and (orientation:portrait){.cal-top .ts-cd,.cal-top .cal-wk{height:32px}}
+
+/* Trafik: samlet forsinkelse og køretid i toppen */
+.tr-sum-m{flex:1;min-width:0}
+.tr-sum.bad>span{background:color-mix(in srgb,#DC2626 16%,transparent);color:#DC2626}
+.tr-k{flex:none;display:flex;flex-direction:column;align-items:flex-end;padding:8px 16px;border-radius:14px;background:var(--bg)}
+.tr-k b{font-size:26px!important;font-weight:900;line-height:1.1;white-space:nowrap}
+.tr-k small{font-size:12px!important;white-space:nowrap}
+.tr-k.delay.warn{background:color-mix(in srgb,#F59E0B 18%,var(--card))}.tr-k.delay.warn b{color:#B45309}
+.tr-k.delay.bad{background:color-mix(in srgb,#DC2626 15%,var(--card))}.tr-k.delay.bad b{color:#DC2626}
+@media (max-width:700px){.tr-sum{flex-wrap:wrap}.tr-k{flex:1;align-items:flex-start}}

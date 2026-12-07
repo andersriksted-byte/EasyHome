@@ -1,5 +1,5 @@
 {
-  "version": "1.194.7",
+  "version": "1.194.8",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,16 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.8",
+      "date": "7. december 2026",
+      "title": "Trafik: samlet forsinkelse i toppen",
+      "items": [
+        "Øverst på Trafik står nu den samlede forventede forsinkelse tydeligt ved siden af antallet af meldinger.",
+        "Køretiden er inklusive forsinkelsen – både fra trafikken og fra Vejdirektoratets meldinger.",
+        "Rettet: trafikforsinkelsen blev lagt til køretiden to gange på \"Din næste tur\" og i beskeden om, hvornår du skal køre."
+      ]
+    },
     {
       "version": "1.194.7",
       "date": "7. december 2026",
