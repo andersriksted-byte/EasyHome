@@ -3564,7 +3564,7 @@ const tabOfSvc = (id) => (SET_TABS.find((t) => !t.g && (svcOfTab(t.id) || {}).id
 function svcConn(id) {
   const c = { aula: AU.state.connected, holdsport: HS.state.connected, kampklar: DB.state.connected, vand: VA.state.connected, traening: TS.state.connected, musik: S.state.connected,
     tesla: TE.state.status ? !!TE.state.status.connected : null, madro: MD.state.status === 'ok' ? true : ['idle', 'loading'].includes(MD.state.status) ? null : false,
-    somfy: SF.state.checked ? !SF.state.error && SF.state.configured !== false : null, lys: LY.isHub() ? true : LY.state.hubAt ? Date.now() - LY.state.hubAt < 45 * 60000 : LY.state.loaded ? false : null }[id];
+    somfy: SF.state.checked ? !SF.state.error && SF.state.configured !== false : null, el: EL.state.status ? !!EL.state.status.configured && !EL.state.usageError : null, lys: LY.isHub() ? true : LY.state.hubAt ? Date.now() - LY.state.hubAt < 45 * 60000 : LY.state.loaded ? false : null }[id];
   if (c === undefined) return null;
   return c === null ? ['wait', 'Tjekker …'] : c ? ['ok', 'Forbundet'] : ['off', 'Ikke forbundet'];
 }
@@ -4848,7 +4848,7 @@ function loadEl(force = false) {
   // Varslet prisændring fra Energi Fyn: 10 øre/kWh og 20 kr./md. fra 1. marts 2027
   if (settings.el && !settings.el.mk2) { settings.el.sub = settings.el.sub || '15'; if (!settings.el.change) settings.el.change = { from: '2027-03-01', markup: '10', sub: '20' }; settings.el.mk2 = true; save(); }
   if (!svcUsed('el') || !hasProxy()) return;
-  const show = () => { if (ui.page === 'stroem' || (ui.page === 'forside' && curLayout().some((x) => ['elpris', 'elforbrug', 'vasketid'].includes(x.id)))) softRender(); };
+  const show = () => { if (ui.page === 'stroem' || ui.page === 'indstillinger' || (ui.page === 'forside' && curLayout().some((x) => ['elpris', 'elforbrug', 'vasketid'].includes(x.id)))) softRender(); };
   EL.loadPrices(force).then(show).catch((e) => { EL.state.error = e.message; show(); clearTimeout(loadEl.retry); loadEl.retry = setTimeout(() => loadEl(), 75000); });
   EL.loadEloverblik(force).then(() => { show(); if (ui.page === 'stroem') return EL.loadHistory(force).then(show); });
 }
