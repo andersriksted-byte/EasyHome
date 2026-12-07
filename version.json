@@ -1,5 +1,5 @@
 {
-  "version": "1.196.16",
+  "version": "1.196.17",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.17",
+      "date": "7. december 2026",
+      "title": "Swipe i nedtællinger",
+      "items": [
+        "På forsiden kan du nu swipe mellem dine nedtællinger med fingeren. Det samme gælder Dagens vits, Dagens viden, fodbold og opskrift-forslag."
+      ]
+    },
     {
       "version": "1.196.16",
       "date": "7. december 2026",
