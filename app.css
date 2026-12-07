@@ -4293,7 +4293,7 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
   .cal-top .cal-ctl{flex:none;display:flex;flex-direction:column;gap:12px;justify-content:flex-start;width:170px}
   .cal-top .ts-lsc{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;overflow:visible;margin:0;padding:0}
   .cal-top .ts-mon+.ts-mon{margin-top:0}
-  .cal-page>.ts-right{flex:0 0 50%;min-height:0}
+  .cal-page>.ts-right{flex:0 0 66%;min-height:0}
   .cal-page>.cal-up{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .cal-up .ts-mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
   .cal-up .ts-mine>.hs-dh{grid-column:1/-1}
@@ -4356,3 +4356,6 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .cal-up .ts-mi span{font-size:15px}
 .cal-up .ts-mi.on{background:color-mix(in srgb,var(--c) 14%,var(--bg))}
 .cal-up .hs-dh{font-size:13px;letter-spacing:.06em}
+@media (min-width:701px){.cal-page>.cal-up{min-height:110px}.cal-up .ts-mine{gap:6px}.cal-up .ts-mi{padding:7px 12px 7px 18px}}
+@media (min-width:701px) and (orientation:portrait){.cal-page>.ts-right{flex-basis:62%}}
+@media (min-width:701px){.cal-page>.ts-right,.cal-page>.ts-right:is(*){flex:1 1 0;min-height:0}.cal-page>.cal-up{flex:0 0 auto;min-height:0;max-height:24%}}

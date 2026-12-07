@@ -1,5 +1,5 @@
 {
-  "version": "1.194.9",
+  "version": "1.194.10",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.10",
+      "date": "7. december 2026",
+      "title": "Mere plads til kalenderen",
+      "items": [
+        "Selve kalenderen fylder nu al den højde, der er tilbage – kommende aftaler fylder kun det, de skal, nederst."
+      ]
+    },
     {
       "version": "1.194.9",
       "date": "7. december 2026",
