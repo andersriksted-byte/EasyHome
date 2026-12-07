@@ -1,5 +1,5 @@
 {
-  "version": "1.194.5",
+  "version": "1.194.6",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.6",
+      "date": "7. december 2026",
+      "title": "Trafik: kun aftaler med et sted",
+      "items": [
+        "Aftaler i kalenderen uden et sted vises ikke længere på Trafik."
+      ]
+    },
     {
       "version": "1.194.5",
       "date": "7. december 2026",

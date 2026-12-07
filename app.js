@@ -3303,7 +3303,9 @@ function pageTrafik() {
   // Dagens aftaler, der ikke kan blive til en tur (mangler adresse, eller adressen kan ikke findes) – så man kan se hvorfor
   const tripSet = new Set(calTrips(6)); const nowT = Date.now(); const own = new Set(settings.calendars.filter((c) => c.url).map((c) => c.id));
   const missing = D.cal ? D.cal.events.filter((e) => (own.has(e.cal) || e.hs || e.db) && mineEvent(e) && (e.allDay ? (e.end || e.start).getTime() > nowT : e.start.getTime() > nowT) && e.start.getTime() < addDays(startOfDay(new Date()), 2).getTime() && !tripSet.has(e)).sort((p, q) => p.start - q.start).slice(0, 4) : [];
-  const missHtml = missing.length ? `<div class="tr-miss">${missing.map((e) => { const r = tripTo(e) ? routeFor(e) : null;
+  // Aftaler uden sted vises ikke – kun dem, hvor stedet ikke kan findes på kortet
+  const missWithPlace = missing.filter((e) => tripTo(e));
+  const missHtml = missWithPlace.length ? `<div class="tr-miss">${missWithPlace.map((e) => { const r = tripTo(e) ? routeFor(e) : null;
     const why = !tripTo(e) ? 'ingen adresse – tryk og skriv den' : r && r.found === false ? `kan ikke finde "${tripTo(e).split(/\n/)[0]}"` : 'finder vej …';
     return `<button data-act="trMissAddr" data-v="${esc(tripTo(e).split(/\n/)[0])}" data-t="${esc(e.title)}">📅 <b>${esc(e.title)}</b> ${esc(tripWhen(e).toLowerCase())} · ${esc(why)}</button>`; }).join('')}</div>` : '';
   return `<div class="tr-page">${ntHtml}${missHtml}
