@@ -1,5 +1,5 @@
 {
-  "version": "1.203.1",
+  "version": "1.203.2",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.203.2",
+      "date": "7. december 2026",
+      "title": "Tydeligere besked om appen",
+      "items": [
+        "Kameraer: er appen på skærmen for gammel, står der nu, at den skal opdateres."
+      ]
+    },
     {
       "version": "1.203.1",
       "date": "7. december 2026",

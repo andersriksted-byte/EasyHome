@@ -13,8 +13,9 @@ export async function status() {
   if (state.configured && !state.cams.length) await list().catch(() => {});
   return state;
 }
+const old = (e) => (/Ukendt/.test(e.message) ? new Error('Opdatér easyHome-appen på skærmen (Indstillinger → Lys → Kopiér)') : e);
 export async function setup(host, key) {
-  const r = await native('camSetup', { host, key }, 20000);
+  const r = await native('camSetup', { host, key }, 20000).catch((e) => { throw old(e); });
   state.configured = true; state.host = host; state.cams = r.cameras || []; state.err = ''; return state.cams;
 }
 export async function forget() { await native('camForget'); state.configured = false; state.host = ''; state.cams = []; state.snaps = {}; }
