@@ -1,5 +1,5 @@
 {
-  "version": "1.196.18",
+  "version": "1.196.19",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.19",
+      "date": "7. december 2026",
+      "title": "Trafik-kortet bruger pladsen",
+      "items": [
+        "Teksten i Trafik-kortet på forsiden bliver nu så stor, som kortet tillader, og turene under står med større skrift."
+      ]
+    },
     {
       "version": "1.196.18",
       "date": "7. december 2026",

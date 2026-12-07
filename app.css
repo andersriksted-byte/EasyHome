@@ -4658,3 +4658,13 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .w[data-wid=nedtaelling],.w[data-wid=nedtaelling] *,.w[data-wid=vits],.w[data-wid=viden],.w[data-wid=stilling],.w[data-wid=fodbold],.w[data-wid=nyhed1],.w[data-wid=inspiration]{touch-action:pan-y}
 
 #grid .w[data-wid=vits],#grid .w[data-wid=viden]{cursor:pointer}
+
+/* Trafik-kortet: teksten i status-boksen skaleres, så den fylder boksen (fitText) */
+.trw-box[data-fit]{font-size:16px;overflow:hidden;align-items:center}
+.trw-box[data-fit] .trw-s{gap:.7em;width:100%}
+.trw-box[data-fit] .trw-dot{width:.75em;height:.75em;margin-top:.45em;box-shadow:0 0 0 .3em color-mix(in srgb,var(--sc) 22%,transparent)}
+.trw-box[data-fit] .trw-s b{font-size:1.35em;line-height:1.15;-webkit-line-clamp:3}
+.trw-box[data-fit] .trw-s span{font-size:.85em}
+.trw-box[data-fit] .trw-wx2{font-size:.85em}
+.trw-t{font-size:16px;padding:8px 0}.trw-n small{font-size:13px}.trw-t i{font-size:14px}
+.trw-home{font-size:14px}

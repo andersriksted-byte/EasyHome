@@ -3310,7 +3310,7 @@ function wTrafik(size, h = 1, wd = 1) {
   }
   const homeNote = nt && top && kind !== 'tiny' ? `<div class="trw-home">Omkring jer: ${esc(trShort(top, H))}</div>` : '';
   return head + `<button class="trw ${mainCls} k-${kind}" data-act="nav" data-page="trafik">
-    <div class="trw-box"><div class="trw-s"><span class="trw-dot"></span><div><b>${esc(mainT)}</b>${mainS ? `<span>${esc(mainS)}</span>` : ''}${mainWx.length ? `<span class="trw-wx2">${mainWx.slice(0, kind === 'tiny' ? 1 : 2).map((w) => `${w.icon} ${esc(w.label)}${w.where.length ? ' ved ' + esc(w.where[0]) : ''}`).join(' · ')}</span>` : ''}</div></div></div>
+    <div class="trw-box" data-fit><div class="trw-s"><span class="trw-dot"></span><div><b>${esc(mainT)}</b>${mainS ? `<span>${esc(mainS)}</span>` : ''}${mainWx.length ? `<span class="trw-wx2">${mainWx.slice(0, kind === 'tiny' ? 1 : 2).map((w) => `${w.icon} ${esc(w.label)}${w.where.length ? ' ved ' + esc(w.where[0]) : ''}`).join(' · ')}</span>` : ''}</div></div></div>
     ${homeNote}${nTrips && others.length ? `<div class="trw-trips" data-trim>${others.slice(0, nTrips).map(tripRow).join('')}</div>` : ''}
   </button>`;
 }
