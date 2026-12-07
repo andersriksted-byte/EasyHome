@@ -3961,19 +3961,20 @@ const lyStale = () => !LY.isHub() && LY.state.loaded && (!LY.state.hubAt || Date
 const lyTgl = (act, attrs, on, label) => `<button class="ly-sw${on ? ' on' : ''}" data-act="${act}" ${attrs} role="switch" aria-checked="${!!on}" aria-label="${esc(label)}"><i></i></button>`;
 const lyTile = (l) => `<div class="ly-l${l.on ? ' on' : ''}${lyGone(l) ? ' gone' : ''}${ui.lySel === l.mac ? ' sel' : ''}" style="--lc:${lyCol(l) || 'transparent'}">
   <button class="ly-lt" data-act="lyTog" data-mac="${l.mac}" aria-pressed="${l.on}"><i class="ly-bulb">${svg('lys', 22)}</i><b>${esc(lyName(l))}</b><small>${lyGone(l) ? 'Svarer ikke' : l.on ? l.dim + ' %' : 'Slukket'}</small></button>
-  <input class="ly-ldim" type="range" min="10" max="100" step="5" value="${l.dim || 100}" data-lydim="${l.mac}" aria-label="Lysstyrke for ${esc(lyName(l))}">
+  <input class="ly-ldim" style="--v:${l.on ? l.dim : 0}%" type="range" min="10" max="100" step="5" value="${l.dim || 100}" data-lydim="${l.mac}" aria-label="Lysstyrke for ${esc(lyName(l))}">
   <button class="ly-more" data-act="lySel" data-k="${l.mac}" aria-label="Lysstyrke og farve for ${esc(lyName(l))}">${svg('palette', 16)}</button></div>`;
 function lyPanel(key) {
   const ls = lyMacs(key).map((m) => LY.state.lamps[m]).filter(Boolean); if (!ls.length) return '';
-  const cur = ls.find((l) => l.on) || ls[0];
-  return `<div class="ly-pan"><label class="ly-dim"><i>${svg('lys', 16)}</i><input type="range" min="10" max="100" step="5" value="${cur.dim || 100}" data-lydim="${esc(key)}" aria-label="Lysstyrke"><span>${cur.on ? cur.dim + ' %' : ''}</span></label>
+  const cur = ls.find((l) => l.on) || ls[0]; const dim = cur.on ? cur.dim : 0;
+  return `<div class="ly-pan"><label class="ly-dim" style="--v:${dim}%"><input type="range" min="10" max="100" step="5" value="${cur.dim || 100}" data-lydim="${esc(key)}" aria-label="Lysstyrke"><span class="ly-dimv">${svg('lys', 18)}<b>${cur.on ? cur.dim + ' %' : 'Slukket'}</b></span></label>
     ${ls.some((l) => l.white) ? `<div class="ly-cs">${LY_WHITE.map(([t, n]) => `<button class="ly-c${cur.on && cur.temp === t ? ' on' : ''}" data-act="lyTemp" data-k="${esc(key)}" data-v="${t}" style="--k:${lyTempCol(t)}"><i></i><span>${n}</span></button>`).join('')}</div>` : ''}
-    ${ls.some((l) => l.color) ? `<div class="ly-cs">${LY_COLS.map(([h, n]) => `<button class="ly-c dot" data-act="lyRgb" data-k="${esc(key)}" data-v="${h}" style="--k:${h}" aria-label="${n}"><i></i></button>`).join('')}</div>` : ''}</div>`;
+    ${ls.some((l) => l.color) ? `<div class="ly-cs dots">${LY_COLS.map(([h, n]) => `<button class="ly-c dot${cur.on && cur.rgb && '#' + cur.rgb.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase() === h ? ' on' : ''}" data-act="lyRgb" data-k="${esc(key)}" data-v="${h}" style="--k:${h}" aria-label="${n}"><i></i></button>`).join('')}</div>` : ''}</div>`;
 }
 function lyRoomCard(r) {
   const on = r.lamps.filter((l) => l.on).length; const key = 'room:' + r.name; const selLamp = r.lamps.find((l) => l.mac === ui.lySel);
-  return `<section class="card ly-r${on ? ' on' : ''}"><div class="ly-rh"><span><b>${esc(r.name)}</b><small>${on ? (on === r.lamps.length ? 'Tændt' : on + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span>${lyTgl('lyRoom', `data-k="${esc(key)}" data-v="${on ? 0 : 1}"`, on, r.name)}</div>
-    ${lyPanel(key)}<div class="ly-ls">${r.lamps.map(lyTile).join('')}</div>${selLamp ? `<div class="ly-selh">${esc(lyName(selLamp))}</div>` + lyPanel(selLamp.mac) : ''}</section>`;
+  const c = r.lamps.find((l) => l.on); const rc = c ? lyCol(c) : '';
+  return `<section class="card ly-r${on ? ' on' : ''}" style="--rc:${rc || '#9aa0a6'}"><div class="ly-rh"><i class="ly-rbulb">${svg('lys', 26)}</i><span><b>${esc(r.name)}</b><small>${on ? (on === r.lamps.length ? (r.lamps.length > 1 ? 'Alle tændt' : 'Tændt') : on + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span>${lyTgl('lyRoom', `data-k="${esc(key)}" data-v="${on ? 0 : 1}"`, on, r.name)}</div>
+    ${lyPanel(key)}<div class="ly-ls">${r.lamps.map(lyTile).join('')}</div>${selLamp ? `<div class="ly-one"><div class="ly-selh">${esc(lyName(selLamp))}</div>${lyPanel(selLamp.mac)}</div>` : ''}</section>`;
 }
 function pageLys() {
   const all = LY.list(); const on = all.filter((l) => l.on).length;

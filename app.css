@@ -4165,3 +4165,58 @@ nav button.logo .lbl{}
 .ly-ldim{display:block;width:calc(100% - 24px);margin:0 12px 10px;accent-color:#F5B400;height:24px}
 .ly-l:not(.on) .ly-ldim{opacity:.45}
 @media (max-width:1300px){.ly-r .ly-pan{grid-template-columns:1fr}.ly-r .ly-pan .ly-cs{flex-wrap:wrap}}
+
+/* Lys – grafisk opdatering: rummets lys farver kortet, store bløde skydere og runde farvefelter */
+.ly-rooms{gap:16px}
+.ly-r{position:relative;overflow:hidden;padding:20px 22px 18px;gap:16px;border:1px solid var(--line);box-shadow:none!important;background:var(--card);isolation:isolate}
+.ly-r::before{content:'';position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .5s;background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--rc) 30%,transparent),transparent 55%),radial-gradient(80% 120% at 100% 100%,color-mix(in srgb,var(--rc) 12%,transparent),transparent 60%)}
+.ly-r.on::before{opacity:1}
+.ly-r.on{border-color:color-mix(in srgb,var(--rc) 45%,var(--line))}
+.ly-rh{gap:14px}
+.ly-rbulb{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-style:normal;background:var(--bg);color:var(--muted);transition:all .4s}
+.ly-r.on .ly-rbulb{background:var(--rc);color:rgba(60,40,0,.85);box-shadow:0 0 0 6px color-mix(in srgb,var(--rc) 22%,transparent),0 0 34px color-mix(in srgb,var(--rc) 70%,transparent)}
+.ly-rh b{font-size:22px;letter-spacing:-.2px}.ly-rh small{font-size:14px}
+.ly-sw{width:64px;height:38px}.ly-sw i{width:32px;height:32px}.ly-sw.on i{left:29px}
+.ly-sw.on{background:var(--rc,#F5B400)}
+.ly-r .ly-pan{background:transparent;padding:0;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.ly-dim{position:relative;flex:1 1 320px;min-width:240px;height:52px;display:block}
+.ly-dim input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:18px;cursor:pointer;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--rc,#F5B400) 75%,#fff) 0,var(--rc,#F5B400) var(--v),var(--bg) var(--v));box-shadow:inset 0 0 0 1px var(--line)}
+.ly-dim input::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:34px;border-radius:4px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);margin-left:0}
+.ly-dim input::-moz-range-thumb{width:8px;height:34px;border:0;border-radius:4px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.ly-dimv{position:absolute;left:16px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;pointer-events:none;color:var(--text);font-size:15px}
+.ly-dimv b{font-weight:800}
+.ly-cs{gap:10px}
+.ly-c{flex-direction:column;gap:5px;background:none;padding:0;border-radius:0;font-size:12px;font-weight:700;color:var(--muted);min-width:52px}
+.ly-c i{width:40px;height:40px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),0 2px 6px rgba(0,0,0,.08);transition:transform .15s}
+.ly-c:active i{transform:scale(.92)}
+.ly-c.on{box-shadow:none;color:var(--text)}
+.ly-c.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--k),0 0 16px var(--k)}
+.ly-cs.dots{gap:8px;padding-left:16px;border-left:1px solid var(--line)}
+.ly-c.dot{min-width:0;padding:0}.ly-c.dot i{width:36px;height:36px}
+.ly-ls{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ly-l{border-radius:18px;background:var(--bg);border:1px solid transparent}
+.ly-l.on{background:color-mix(in srgb,var(--lc) 16%,var(--card));border-color:color-mix(in srgb,var(--lc) 45%,transparent);box-shadow:none}
+.ly-lt{flex-direction:row;align-items:center;gap:12px;padding:12px 44px 6px 12px}
+.ly-lt>.ly-bulb{margin:0}
+.ly-lt b{display:block;padding-right:0}
+.ly-lt b+small{display:block}
+.ly-lt{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:0}
+.ly-lt .ly-bulb{grid-row:1/3}
+.ly-l .ly-more{top:12px;right:10px}
+.ly-ldim{-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;margin:6px 14px 14px;width:calc(100% - 28px);background:linear-gradient(90deg,var(--lc) 0,var(--lc) var(--v,50%),var(--line) var(--v,50%))}
+.ly-ldim::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.ly-ldim::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.ly-l:not(.on) .ly-ldim{opacity:.5;background:var(--line)}
+.ly-one{border-top:1px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.ly-top .btn{border-radius:99px}
+@media (max-width:1300px){.ly-cs.dots{padding-left:0;border-left:0}}
+.ly-dim .ly-dimv{width:auto;text-align:left}
+.ly-sw.on{background:color-mix(in srgb,var(--rc,#F5B400) 55%,#C98A00)}
+/* Headeren halvanden gang større (klokken, dato, mærker og knapper); pop-op-vinduer beholder normal størrelse */
+.hdr{min-height:120px;padding:12px 32px}
+.hdr>*{zoom:1.5}
+.hdr .bell-pop{zoom:.6667}
+@media (max-width:700px){.hdr{min-height:0;padding:10px 16px}.hdr>*{zoom:1}.hdr .bell-pop{zoom:1}}
+.ly-top{font-size:16px}
+.ly-top .btn{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 18px;min-height:40px;font-weight:800}
