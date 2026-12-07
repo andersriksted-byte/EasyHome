@@ -1,5 +1,5 @@
 {
-  "version": "1.194.10",
+  "version": "1.194.11",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.11",
+      "date": "7. december 2026",
+      "title": "Nye aftalekasser i kalenderen",
+      "items": [
+        "Aftalerne på Kalender-siden har fået et moderne look: blød farveflade, afrundet farvestreg og tekst i aftalens egen farve."
+      ]
+    },
     {
       "version": "1.194.10",
       "date": "7. december 2026",

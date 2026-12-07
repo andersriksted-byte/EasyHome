@@ -201,7 +201,7 @@ function lighten(hex, amt = 0.72) {
   const n = parseInt(m[1], 16); const ch = [n >> 16, (n >> 8) & 255, n & 255].map((c) => Math.round(c + (255 - c) * amt));
   return '#' + ch.map((c) => c.toString(16).padStart(2, '0')).join('');
 }
-const evStyle = (e) => `background:${lighten(e.color)};border-left-color:${esc(e.color || '#888')}`;
+const evStyle = (e) => `background:${lighten(e.color)};border-left-color:${esc(e.color || '#888')};--c:${esc(e.color || '#888')}`;
 // Forsiden pr. person: har den valgte person sin egen forside, vises den – ellers familiens
 const curLayout = () => { const own = settings.me && settings.layouts && settings.layouts[settings.me]; return own || settings.layout; };
 // Tilpasses forsiden, mens en person er valgt, får personen sin egen forside (kopi af familiens første gang)
