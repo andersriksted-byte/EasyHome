@@ -3957,6 +3957,7 @@ function lyEmpty() {
 function lyDo(macs, p) { if (!macs.length) return; LY.set(macs, p).catch((e) => { toast(e.message); softRender(); }); }
 // Startes, når tjenesten Lys er slået til (styreskærmen med appen taler med lamperne, de andre skærme følger med via serveren)
 function lyStart() { if (!svcUsed('lys')) return; LY.start({ changed: () => { if (['lys', 'forside', 'indstillinger'].includes(ui.page)) softRender(); }, fast: () => !document.hidden && (ui.page === 'lys' || curLayout().some((x) => x.id === 'lys')) }); }
+const LY_PW = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>';
 const lyStale = () => !LY.isHub() && LY.state.loaded && (!LY.state.hubAt || Date.now() - LY.state.hubAt > 45 * 60000);
 const lyTgl = (act, attrs, on, label) => `<button class="ly-sw${on ? ' on' : ''}" data-act="${act}" ${attrs} role="switch" aria-checked="${!!on}" aria-label="${esc(label)}"><i></i></button>`;
 const lyTile = (l) => `<div class="ly-l${l.on ? ' on' : ''}${lyGone(l) ? ' gone' : ''}${ui.lySel === l.mac ? ' sel' : ''}" style="--lc:${lyCol(l) || 'transparent'}">
@@ -3973,14 +3974,16 @@ function lyPanel(key) {
 function lyRoomCard(r) {
   const on = r.lamps.filter((l) => l.on).length; const key = 'room:' + r.name; const selLamp = r.lamps.find((l) => l.mac === ui.lySel);
   const c = r.lamps.find((l) => l.on); const rc = c ? lyCol(c) : '';
-  return `<section class="card ly-r${on ? ' on' : ''}" style="--rc:${rc || '#9aa0a6'}"><div class="ly-rh"><i class="ly-rbulb">${svg('lys', 26)}</i><span><b>${esc(r.name)}</b><small>${on ? (on === r.lamps.length ? (r.lamps.length > 1 ? 'Alle tændt' : 'Tændt') : on + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span>${lyTgl('lyRoom', `data-k="${esc(key)}" data-v="${on ? 0 : 1}"`, on, r.name)}</div>
+  return `<section class="card ly-r${on ? ' on' : ''}" style="--rc:${rc || '#9aa0a6'}"><div class="ly-rh"><button class="ly-rbulb" data-act="lyRoom" data-k="${esc(key)}" data-v="${on ? 0 : 1}" aria-label="${on ? 'Sluk' : 'Tænd'} ${esc(r.name)}">${svg('lys', 28)}</button><span><b>${esc(r.name)}</b><small>${on ? (on === r.lamps.length ? (r.lamps.length > 1 ? 'Alle tændt' : 'Tændt') : on + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span><button class="ly-pw${on ? ' on' : ''}" data-act="lyRoom" data-k="${esc(key)}" data-v="${on ? 0 : 1}" aria-pressed="${!!on}">${LY_PW}<b>${on ? 'Sluk' : 'Tænd'}</b></button></div>
     ${lyPanel(key)}<div class="ly-ls">${r.lamps.map(lyTile).join('')}</div>${selLamp ? `<div class="ly-one"><div class="ly-selh">${esc(lyName(selLamp))}</div>${lyPanel(selLamp.mac)}</div>` : ''}</section>`;
 }
 function pageLys() {
   const all = LY.list(); const on = all.filter((l) => l.on).length;
-  const top = `<div class="ptitle"><h1>Lys</h1>${all.length ? `<div class="ly-top"><span>${on ? on + ' tændt' : 'Alt er slukket'}</span>${on ? '<button class="btn" data-act="lyAll" data-v="0">Sluk alt</button>' : ''}</div>` : ''}</div>`;
+  const top = `<div class="ptitle"><h1>Lys</h1></div>`;
+  const house = `<section class="card ly-house${on ? ' on' : ''}"><i class="ly-hic">${svg('forside', 30)}</i><span><b>Hele huset</b><small>${on ? `${on} af ${all.length} lamper tændt` : 'Alt er slukket'}</small></span>
+    <div class="ly-hbtns"><button class="ly-hb lit${on === all.length ? ' cur' : ''}" data-act="lyAll" data-v="1">${svg('lys', 26)}<b>Tænd alt</b></button><button class="ly-hb dark${!on ? ' cur' : ''}" data-act="lyAll" data-v="0">${LY_PW}<b>Sluk alt</b></button></div></section>`;
   if (!all.length) return top + `<section class="card"><div class="empty">${lyEmpty()}</div></section>`;
-  return top + (lyStale() ? '<div class="small err ly-warn">Skærmen med easyHome-appen svarer ikke</div>' : '') + `<div class="ly-rooms">${lyRooms().map(lyRoomCard).join('')}</div>`;
+  return top + (lyStale() ? '<div class="small err ly-warn">Skærmen med easyHome-appen svarer ikke</div>' : '') + house + `<div class="ly-rooms">${lyRooms().map(lyRoomCard).join('')}</div>`;
 }
 function wLys(size, h = 1, wd = 1) {
   const all = LY.list(); const on = all.filter((l) => l.on).length; const k = shapeKind(wd, h);

@@ -1,5 +1,5 @@
 {
-  "version": "1.194.2",
+  "version": "1.194.3",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.3",
+      "date": "7. december 2026",
+      "title": "Store knapper til lyset",
+      "items": [
+        "Øverst på Lys-siden: \"Hele huset\" med to store knapper – Tænd alt og Sluk alt.",
+        "Hvert rum har en stor Tænd/Sluk-knap, og man kan også trykke på pæren ved rummets navn."
+      ]
+    },
     {
       "version": "1.194.2",
       "date": "7. december 2026",
