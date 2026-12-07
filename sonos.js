@@ -180,20 +180,30 @@ export async function playFav(id) {
 }
 // En podcast, familien selv har tilføjet under Indstillinger → Musik (fra Apples katalog/RSS): hele serien i kø, nyeste først
 export function playPodcast(p) { return playSeries({ name: p.name, feed: p.feed, image: p.image }); }
+// Egen afspilningssession på gruppen. Spiller en anden app (fx Spotify eller Sonos-appen), svarer Sonos 499 SESSION_IN_PROGRESS –
+// så overtager vi gruppen med en ny session (som når man starter noget andet i Sonos-appen), evt. efter at have sat på pause
+async function ownSession() {
+  const body = { appId: 'dk.easyhome.dashboard', appContext: 'easyhome' };
+  try { const s = await api(`/groups/${gid()}/playbackSession/joinOrCreate`, 'POST', body); if (s.sessionId) return s; } catch (e) { if (!/499|SESSION_IN_PROGRESS/.test(e.message)) throw e; }
+  try { const s = await api(`/groups/${gid()}/playbackSession`, 'POST', body); if (s.sessionId) return s; } catch (e) { if (!/499|SESSION_IN_PROGRESS/.test(e.message)) throw e; }
+  try { await api(`/groups/${gid()}/playback/pause`, 'POST', {}); } catch (e) { /* spillede måske ikke */ }
+  await wait(600);
+  const s = await api(`/groups/${gid()}/playbackSession`, 'POST', body);
+  if (!s.sessionId) throw new Error('Sonos gav ingen afspilning'); return s;
+}
 async function playSeries(f, firstErr) {
   let pod = null; let why = '';
   try { pod = await (await workerFetch('/podcast/resolve', { method: 'POST', body: JSON.stringify(f.feed ? { name: f.name, link: f.feed } : { name: f.name }) })).json(); if (pod && pod.error) why = pod.error; } catch (e) { why = e.message; }
   // Fandt vi ikke serien, så sig hvorfor – ellers starter Sonos bare det, der lå i køen i forvejen
   if (!pod || !pod.id) throw new Error('Podcasten kunne ikke sættes i kø' + (why === 'Ukendt' ? ' – workeren er ikke opdateret endnu' : why ? ': ' + why : '') + (firstErr ? ' · ' + firstErr.message : ''));
-  const s = await api(`/groups/${gid()}/playbackSession/joinOrCreate`, 'POST', { appId: 'dk.easyhome.dashboard', appContext: 'easyhome' });
-  if (!s.sessionId) throw new Error('Sonos gav ingen afspilning');
+  const s = await ownSession();
   let cqErr = null;
   try { await rawApi(`/playbackSessions/${s.sessionId}/playbackSession/loadCloudQueue`, 'POST', { queueBaseUrl: pod.queueBaseUrl, itemId: pod.firstId, playOnCompletion: true,
     trackMetadata: { name: pod.first, artist: { name: pod.name }, imageUrl: S_img(f) } }); } catch (e) { cqErr = e; }
   // Spiller den ikke efter et par sekunder (fx hvis Sonos ikke kan hente køen), afspilles det nyeste afsnit direkte
   if (!cqErr) for (let i = 0; i < 5; i++) { await wait(1200); try { const pb = await api(`/groups/${gid()}/playback`); if (/PLAYING|BUFFERING/.test(pb.playbackState || '')) return pod; } catch (e) { /* prøv igen */ } }
   if (!pod.firstUrl) throw cqErr || new Error('Sonos startede ikke podcasten');
-  const s2 = await api(`/groups/${gid()}/playbackSession/joinOrCreate`, 'POST', { appId: 'dk.easyhome.dashboard', appContext: 'easyhome' });
+  const s2 = await ownSession();
   await rawApi(`/playbackSessions/${s2.sessionId}/playbackSession/loadStreamUrl`, 'POST', { streamUrl: pod.firstUrl, playOnCompletion: true, stationMetadata: { name: `${pod.name} · ${pod.first}` } });
   return { ...pod, count: 1, single: true };
 }

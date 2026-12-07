@@ -1,5 +1,5 @@
 {
-  "version": "1.196.3",
+  "version": "1.196.4",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.4",
+      "date": "7. december 2026",
+      "title": "Podcasts når der spilles andet",
+      "items": [
+        "Rettet: en podcast kunne ikke starte, når der allerede spillede noget fra en anden app (fx Spotify). Nu overtager podcasten afspilningen, som når man vælger noget nyt i Sonos-appen."
+      ]
+    },
     {
       "version": "1.196.3",
       "date": "7. december 2026",
