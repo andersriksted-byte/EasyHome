@@ -1,5 +1,5 @@
 {
-  "version": "1.196.12",
+  "version": "1.196.13",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.13",
+      "date": "7. december 2026",
+      "title": "Claus Sloth: Big Group tæller ikke med",
+      "items": [
+        "Big Group-hold tælles ikke længere med i de 12 bookinger om måneden, og de markeres ikke som ekstra betaling."
+      ]
+    },
     {
       "version": "1.196.12",
       "date": "7. december 2026",

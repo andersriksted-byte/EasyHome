@@ -2495,19 +2495,21 @@ const tsDayLbl = (d) => { const k = Math.round((startOfDay(d) - startOfDay(new D
 const tsQuota = () => +((settings.trainsoft || {}).quota) || 12;
 const tsMonthKey = (d) => `${d.getFullYear()}-${d.getMonth()}`;
 // Brugte bookinger i måneden: kommende bookinger + hold, der allerede er trænet i samme måned (de tæller stadig)
+// Big Group-hold er ikke en del af de 12 bookinger om måneden
+const tsBig = (x) => /big\s*group/i.test(String((x && (x.title || x.name)) || ''));
 function tsUsedParts(d) {
   if (!TS.state.history && TS.state.connected) TS.loadHistory().then((ch) => { if (ch) softRender(); });
   const k = tsMonthKey(d); const now = new Date(); const ids = new Set(); let up = 0, done = 0;
   // Kommende bookinger (kun dem, der ikke er startet endnu – startede hold tælles fra historikken)
-  (TS.state.mine || []).forEach((x) => { if (x.booked && x.start && x.start >= now && tsMonthKey(x.start) === k && !ids.has(String(x.id))) { up++; ids.add(String(x.id)); } });
-  (TS.state.history || []).forEach((x) => { if (!x.wait && x.start && x.start < now && tsMonthKey(x.start) === k && !ids.has(String(x.id))) { done++; ids.add(String(x.id)); } });
+  (TS.state.mine || []).forEach((x) => { if (x.booked && !tsBig(x) && x.start && x.start >= now && tsMonthKey(x.start) === k && !ids.has(String(x.id))) { up++; ids.add(String(x.id)); } });
+  (TS.state.history || []).forEach((x) => { if (!x.wait && !tsBig(x) && x.start && x.start < now && tsMonthKey(x.start) === k && !ids.has(String(x.id))) { done++; ids.add(String(x.id)); } });
   return { up, done, n: up + done };
 }
 function tsUsed(d) { return tsUsedParts(d).n; }
 // Koster det ekstra at booke dette hold? TrainSofts egen pris går forud; ellers vores optælling af månedens bookinger
 // TrainSoft angiver prisen i øre (6900 = 69,00 kr)
 const tsKr = (ore) => (ore / 100).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kr';
-function tsExtra(x) { if (x.price > 0) return { price: x.price, text: `Ekstra betaling ${tsKr(x.price)}` }; if (x.start && tsUsed(x.start) >= tsQuota()) return { price: 0, text: `Over dine ${tsQuota()} bookinger i ${MONTHS[x.start.getMonth()]} – ekstra betaling` }; return null; }
+function tsExtra(x) { if (x.price > 0) return { price: x.price, text: `Ekstra betaling ${tsKr(x.price)}` }; if (x.start && !tsBig(x) && tsUsed(x.start) >= tsQuota()) return { price: 0, text: `Over dine ${tsQuota()} bookinger i ${MONTHS[x.start.getMonth()]} – ekstra betaling` }; return null; }
 function tsBtn(x) {
   const busy = TS.state.pending[x.id]; const ask = ui.tsConfirm === x.id;
   if (busy) return `<button class="ts-btn wait" disabled>${busy === 'book' ? 'Booker …' : 'Afmelder …'}</button>`;
