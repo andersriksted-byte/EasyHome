@@ -206,7 +206,8 @@ const evStyle = (e) => `background:${lighten(e.color)};border-left-color:${esc(e
 const curLayout = () => { const own = settings.me && settings.layouts && settings.layouts[settings.me]; return own || settings.layout; };
 // Tilpasses forsiden, mens en person er valgt, får personen sin egen forside (kopi af familiens første gang)
 // Kortstørrelse (Store/Mellem/Små) pr. profil – og pr. skærm, da iPad og Mac er forskellige
-const gcols = () => (settings.gridColsBy || {})[settings.me || ''] || settings.gridCols || 4;
+// Store = 3, Mellem = 4, Små = 5 kort i bredden (et gammelt valg på 6 bliver til 5)
+const gcols = () => Math.max(3, Math.min(5, (settings.gridColsBy || {})[settings.me || ''] || settings.gridCols || 4));
 function editLayout() {
   if (!settings.me || !members().some((m) => m.id === settings.me)) return settings.layout;
   settings.layouts = settings.layouts || {};
@@ -2060,7 +2061,7 @@ const WRENDER = { lys: wLys, vits: wVits, viden: wViden, vand: wVand, bilen: wBi
 function pageForside() {
   const inLayout = (id) => curLayout().some((x) => x.id === id);
   const edit = ui.editing ? `<section class="card editpanel">
-      <div class="row" style="justify-content:space-between"><span class="lab">${meMember() ? `${esc(gen(meMember().name))} forside${settings.layouts && settings.layouts[settings.me] ? ` · <button class="linkbtn" data-act="resetMyLayout">brug familiens forside</button>` : ''}` : 'Familiens forside'}</span><span class="wopt" role="group" aria-label="Størrelse på kortene">${[[4, 'Store'], [5, 'Mellem'], [6, 'Små']].map(([v, l]) => `<button data-act="gridCols" data-v="${v}" aria-pressed="${gcols() === v}">${l}</button>`).join('')}</span></div>
+      <div class="row" style="justify-content:space-between"><span class="lab">${meMember() ? `${esc(gen(meMember().name))} forside${settings.layouts && settings.layouts[settings.me] ? ` · <button class="linkbtn" data-act="resetMyLayout">brug familiens forside</button>` : ''}` : 'Familiens forside'}</span><span class="wopt" role="group" aria-label="Størrelse på kortene">${[[3, 'Store'], [4, 'Mellem'], [5, 'Små']].map(([v, l]) => `<button data-act="gridCols" data-v="${v}" aria-pressed="${gcols() === v}">${l}</button>`).join('')}</span></div>
       <div class="choices">${Object.entries(WIDGETS).filter(([id]) => widgetOn(id)).map(([id, name]) => `<button class="pill" data-act="toggleW" data-id="${id}" aria-pressed="${inLayout(id)}">${inLayout(id) ? '✓' : '+'} ${esc(name)}</button>`).join('')}</div>
     </section>` : '';
   const cards = curLayout().filter((x) => WIDGETS[x.id] && widgetOn(x.id)).map((x) => {
@@ -3803,7 +3804,7 @@ function scaleGrid() {
   const avail = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - above;
   const gap = (parseFloat(getComputedStyle(grid).rowGap) || gap0) * k;
   // Høj skærm (fx iPad på højkant): flere rækker, så kortene beholder samme form som på en liggende skærm
-  const base = { 4: 2, 5: 3, 6: 4 }[gcols()] || 3; const ratio = avail / W;
+  const base = { 3: 2, 4: 3, 5: 4 }[gcols()] || 3; const ratio = avail / W;
   const nrows = ratio > 0.85 ? Math.max(base, Math.round(base * ratio / 0.7)) : base;
   const row = (avail - (nrows - 1) * gap) / nrows;
   if (row > 90) grid.style.gridAutoRows = (row / k) + 'px';

@@ -1,5 +1,5 @@
 {
-  "version": "1.200.6",
+  "version": "1.201.0",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.201.0",
+      "date": "7. december 2026",
+      "title": "Nye kortstørrelser på forsiden",
+      "items": [
+        "Store viser nu 3 kort i bredden, Mellem 4 og Små 5.",
+        "Vælges under Tilpas forside."
+      ]
+    },
     {
       "version": "1.200.6",
       "date": "7. december 2026",
