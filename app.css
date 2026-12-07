@@ -4692,3 +4692,16 @@ html,body{overscroll-behavior:none}
 
 /* Knapper i kort: teksten holdes inden for kanten */
 #grid .w .tmp button,#grid .w .tmr-btns button,#grid .w .tm-any{white-space:nowrap;overflow:hidden;padding-left:4px;padding-right:4px;min-width:0}
+
+/* Tilpas forside: størrelse og fjern må aldrig gemmes væk – ekstra valg (fx Skærme: Alle samlet/Hver for sig) lægges på en linje under,
+   og størrelsesvælgeren svæver over kortet, så den kan ses selv på små kort */
+.editing .w .wbar{flex-wrap:wrap;row-gap:6px;position:relative;z-index:3}
+.editing .w .wbar .handle,.editing .w .wbar .sz,.editing .w .wbar .x{flex:none}
+.editing .w .wbar .nm{min-width:0;flex:1 1 40px}
+.editing .w .wbar>.wopt,.editing .w .wbar>.wsel{order:9;flex:1 1 100%;min-width:0;max-width:100%}
+.editing .w .wbar>.wopt{display:flex;flex-wrap:wrap;gap:4px}
+.editing .w .wbar>.wopt button{flex:1 1 auto;white-space:nowrap}
+.editing .w:has(.shapegrid){overflow:visible;z-index:50}
+.editing .w .wbar>.shapegrid,.editing .w .wbar>.shapes{order:10;position:absolute;left:0;top:calc(100% + 6px);margin:0;z-index:60;box-shadow:0 20px 50px rgba(0,0,0,.45);border:1px solid var(--line)}
+.editing .w .wbar>.shapes{right:0}
+.editing .w:has(.shapes){overflow:visible;z-index:50}

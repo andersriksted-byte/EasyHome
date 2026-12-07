@@ -1,5 +1,5 @@
 {
-  "version": "1.197.4",
+  "version": "1.197.5",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.197.5",
+      "date": "7. december 2026",
+      "title": "Størrelse på små kort",
+      "items": [
+        "I Tilpas forside kan størrelsen nu altid vælges, også på små kort som Screens.",
+        "Størrelsesvælgeren lægger sig ovenpå, så den kan ses helt."
+      ]
+    },
     {
       "version": "1.197.4",
       "date": "7. december 2026",

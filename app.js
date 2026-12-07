@@ -2070,7 +2070,7 @@ function pageForside() {
         ${(x.id === 'auskema' || x.id === 'aulektier') && AU.state.kids.length > 1 ? `<select class="wsel" data-wsel="${x.id}" data-k="kid" aria-label="Barn">${[['', 'Begge børn'], ...AU.state.kids.map((k) => [String(k.id), auFirst(k)])].map(([v, l]) => `<option value="${esc(v)}"${String(x.kid || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
         ${x.id === 'madplan' ? `<span class="wopt" role="group" aria-label="Antal dage">${[[1, '1 dag'], [5, '5 dage']].map(([v, l]) => `<button data-act="wOpt" data-id="madplan" data-k="days" data-v="${v}" aria-pressed="${(x.days || 5) === v}">${l}</button>`).join('')}</span>` : ''}
         <button class="sz" data-act="sizeFor" data-id="${x.id}" aria-expanded="${ui.sizeFor === x.id}" aria-label="Vælg størrelse (nu ${w} gange ${h})">${shapeIcon(w, h)}<span>${w}×${h}</span></button>
-        <button class="x" data-act="toggleW" data-id="${x.id}" aria-label="Fjern ${esc(WIDGETS[x.id])}">×</button></div>${picker}` : ''}
+        <button class="x" data-act="toggleW" data-id="${x.id}" aria-label="Fjern ${esc(WIDGETS[x.id])}">×</button>${picker}</div>` : ''}
       ${WRENDER[x.id](sizeKey(w), h, w, x)}
     </section>`;
   }).join('');
