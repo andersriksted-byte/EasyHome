@@ -4955,7 +4955,11 @@ const act = {
   spStar: (b) => { const id = b.dataset.id; const l = (settings.spStar || []).filter((x) => x !== id); if (b.getAttribute('aria-pressed') !== 'true') l.push(id); settings.spStar = l.slice(-200); save(); renderMain(false); },
   sPod: (b) => { const pc = ((settings.sonos || {}).podcasts || []).find((x) => x.feed === b.dataset.id); if (!pc) return; sonosDo(async () => { const pod = await S.playPodcast(pc); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); },
   podSearch: async () => { const q = (document.getElementById('podQ') || {}).value || ''; ui.podQ = q; if (q.trim().length < 2) return; ui.podRes = { busy: true, items: [] }; renderMain(false);
-    try { const j = await (await workerFetch('/podcast/search?q=' + encodeURIComponent(q.trim()))).json(); ui.podRes = { items: j.results || [], err: j.error || '' }; } catch (e) { ui.podRes = { items: [], err: e.message }; } renderMain(false); },
+    // Søg direkte i Apples podcast-katalog fra skærmen (det virker uden serveren); serveren bruges kun som reserve
+    const mapIt = (x) => ({ name: x.collectionName, author: x.artistName || '', image: x.artworkUrl600 || x.artworkUrl100 || '', feed: x.feedUrl });
+    try { const r = await fetch('https://itunes.apple.com/search?' + new URLSearchParams({ term: q.trim(), media: 'podcast', entity: 'podcast', limit: '15', country: 'dk' })); const j = await r.json(); ui.podRes = { items: (j.results || []).filter((x) => x.feedUrl).map(mapIt) }; }
+    catch (e) { try { const j = await (await workerFetch('/podcast/search?q=' + encodeURIComponent(q.trim()))).json(); ui.podRes = { items: j.results || [], err: j.error || '' }; } catch (e2) { ui.podRes = { items: [], err: 'Søgningen virker ikke lige nu: ' + e2.message }; } }
+    renderMain(false); },
   podAdd: (b) => { const r = ((ui.podRes || {}).items || [])[+b.dataset.i]; if (!r) return; const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== r.feed).concat({ name: r.name, author: r.author, image: r.image, feed: r.feed }); save(); toast(r.name + ' er tilføjet under Musik → Podcasts'); renderMain(false); },
   podRm: (b) => { const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== b.dataset.id); save(); renderMain(false); },
   sFav: (b) => { S.markFav(b.dataset.id); sonosDo(async () => { const pod = await S.playFav(b.dataset.id); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); },

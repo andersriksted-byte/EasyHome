@@ -1,5 +1,5 @@
 {
-  "version": "1.196.1",
+  "version": "1.196.2",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.2",
+      "date": "7. december 2026",
+      "title": "Podcast-søgning rettet",
+      "items": [
+        "Søgningen efter podcasts under Indstillinger → Musik finder nu podcasts (fx Politiken)."
+      ]
+    },
     {
       "version": "1.196.1",
       "date": "7. december 2026",
