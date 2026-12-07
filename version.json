@@ -1,5 +1,5 @@
 {
-  "version": "1.191.3",
+  "version": "1.191.4",
   "files": [
     "index.html",
     "app.js",
@@ -42,7 +42,22 @@
     "lys.js"
   ],
   "notes": [
-    { "version": "1.191.3", "date": "7. december 2026", "title": "Nyt i Dagens viden", "items": ["14 nye bidder: viden, historie og gåder – én om dagen de næste to uger"] },
+    {
+      "version": "1.191.4",
+      "date": "7. december 2026",
+      "title": "Fejlsøgning af forbindelser",
+      "items": [
+        "Serveren kan nu fortælle, om dens lager virker – så vi hurtigt kan finde ud af, hvorfor tjenester ser logget ud."
+      ]
+    },
+    {
+      "version": "1.191.3",
+      "date": "7. december 2026",
+      "title": "Nyt i Dagens viden",
+      "items": [
+        "14 nye bidder: viden, historie og gåder – én om dagen de næste to uger"
+      ]
+    },
     {
       "version": "1.191.2",
       "date": "3. december 2026",

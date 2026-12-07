@@ -1982,6 +1982,9 @@ export default {
     const path = new URL(req.url).pathname;
     try {
       // Fejlsøgning uden nøgle: kan workeren nå Forsyning Online? (prøver et login med en bruger, der ikke findes)
+      // Kan lageret (KV) læses og skrives lige nu? (ingen data ud – kun ok/fejl, til fejlsøgning)
+      if (path === '/kv/ping') { const out = {}; try { await env.DASH_KV.get('auth_epoch'); out.read = 'ok'; } catch (e) { out.read = String(e.message).slice(0, 160); }
+        try { await env.DASH_KV.put('kv_ping', String(Date.now())); out.write = 'ok'; } catch (e) { out.write = String(e.message).slice(0, 160); } return json(env, out); }
       if (path === '/vand/ping') { try { const c = foClient(); const r = await c.call('/auth/token', { username: 'easyhome-test-' + Date.now(), password: 'x' }); return json(env, { status: r.status, svar: typeof r.j === 'string' ? r.j.slice(0, 80) : r.j }); } catch (e) { return json(env, { fejl: e.message }, 502); } }
       if (path.startsWith('/vand/')) { if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401); return await water(req, env, path); }
       if (path.startsWith('/lys/')) return await lys(req, env, path);
