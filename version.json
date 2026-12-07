@@ -1,5 +1,5 @@
 {
-  "version": "1.194.19",
+  "version": "1.194.20",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.20",
+      "date": "7. december 2026",
+      "title": "Bilen: rettet \"km på en fuld opladning\"",
+      "items": [
+        "\"På en fuld opladning\" kunne vise alt for mange km (fx 1.475 km), fordi kørsel med opladning undervejs talte med uden batteriforbruget. Nu bruges kun kørsel uden opladning, og urealistiske tal vises ikke."
+      ]
+    },
     {
       "version": "1.194.19",
       "date": "7. december 2026",

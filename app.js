@@ -4155,7 +4155,11 @@ function pageBilen() {
     const d30 = last(30).map((d) => dv.days[dayKey(d)] || { km: 0, pct: 0 }); const km30 = d30.reduce((a, x) => a + x.km, 0); const pct30 = d30.reduce((a, x) => a + x.pct, 0);
     const ses = TE.sessions().filter((x) => x.from != null && x.to != null && x.to > x.from + 5 && x.kwh);
     const capKwh = ses.length ? ses.reduce((a, x) => a + x.kwh, 0) / ses.reduce((a, x) => a + (x.to - x.from), 0) * 100 : null; // kWh pr. 100 % (inkl. ladetab)
-    const kmPct = pct30 >= 3 ? km30 / pct30 : null; const full = kmPct ? Math.round(kmPct * 100) : null;
+    // Km pr. % batteri: kun dage/stykker uden opladning undervejs (ekm). Ældre dage uden ekm bruges ikke. Reserve: de enkelte målinger.
+    const ekm30 = d30.reduce((a, x) => a + (x.ekm || 0), 0); const epct30 = d30.reduce((a, x) => a + (x.ekm ? x.pct : 0), 0);
+    const fromSamples = (() => { const sm = dv.samples || []; let km = 0, pct = 0; for (let k = sm.length - 1; k > 0 && km < 400; k--) { const dk = sm[k].o - sm[k - 1].o; const dl = sm[k - 1].l - sm[k].l; if (dk > 0 && dk < 500 && dl >= 0) { km += dk; pct += dl; } } return pct >= 5 ? km / pct : null; })();
+    let kmPct = epct30 >= 5 ? ekm30 / epct30 : fromSamples; if (kmPct && (kmPct < 1.5 || kmPct > 9)) kmPct = null; // urealistisk – vis hellere ingenting
+    const full = kmPct ? Math.round(kmPct * 100) : null;
     const wh = kmPct && capKwh ? Math.round((capKwh * 10) / kmPct) : null;
     const sinceKm = dv.since && dv.last ? Math.round(dv.last.odo - dv.since.odo) : null; const sincePct = dv.since && dv.last ? Math.max(0, dv.since.level - dv.last.level) : null;
     const d14 = last(14).map((d) => ({ d, km: (dv.days[dayKey(d)] || {}).km || 0 })); const mk = Math.max(1, ...d14.map((x) => x.km));

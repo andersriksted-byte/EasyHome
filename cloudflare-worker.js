@@ -1642,7 +1642,8 @@ async function teslaDrive(env, car) {
   const day = new Date(Date.now() + 3600000).toISOString().slice(0, 10); // ca. dansk dato
   if (d.last) {
     const km = odo - d.last.odo; const used = d.last.level - lv;
-    if (km > 0 && km < 2000) { const x = d.days[day] || { km: 0, pct: 0 }; x.km += km; if (used > 0) x.pct += used; d.days[day] = x; }
+    // km tæller altid med som kørt; til forbrug (ekm/pct) kun stykker uden opladning undervejs – ellers bliver km pr. % alt for højt
+    if (km > 0 && km < 2000) { const x = d.days[day] || { km: 0, pct: 0, ekm: 0 }; x.km += km; if (used >= 0) { x.ekm = (x.ekm || 0) + km; x.pct += used; } d.days[day] = x; }
   }
   // Enkelte målinger (til "rækkevidde ud fra de seneste 15/150/300 km"): gemmes, når km-tæller eller batteri har ændret sig
   d.samples = d.samples || []; const ls = d.samples[d.samples.length - 1];
