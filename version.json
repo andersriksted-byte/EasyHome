@@ -1,5 +1,5 @@
 {
-  "version": "1.195.3",
+  "version": "1.196.0",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,16 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.0",
+      "date": "7. december 2026",
+      "title": "Egne podcasts på Sonos",
+      "items": [
+        "Under Indstillinger → Musik → Podcasts kan du søge alle åbne podcasts frem (fx Politiken, Genstart, Zetland) og tilføje dem.",
+        "De står under Podcasts på Musik-siden, og et tryk sætter hele serien i kø på Sonos – nyeste afsnit først.",
+        "Favoritterne på Musik-siden står nu i et pænt gitter uden halve ikoner."
+      ]
+    },
     {
       "version": "1.195.3",
       "date": "7. december 2026",

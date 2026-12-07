@@ -178,9 +178,11 @@ export async function playFav(id) {
     if (!isSeries(f) && favKind(f) !== 'other') throw e; return playSeries(f, e);
   }
 }
+// En podcast, familien selv har tilføjet under Indstillinger → Musik (fra Apples katalog/RSS): hele serien i kø, nyeste først
+export function playPodcast(p) { return playSeries({ name: p.name, feed: p.feed, image: p.image }); }
 async function playSeries(f, firstErr) {
   let pod = null; let why = '';
-  try { pod = await (await workerFetch('/podcast/resolve', { method: 'POST', body: JSON.stringify({ name: f.name }) })).json(); } catch (e) { why = e.message; }
+  try { pod = await (await workerFetch('/podcast/resolve', { method: 'POST', body: JSON.stringify(f.feed ? { name: f.name, link: f.feed } : { name: f.name }) })).json(); if (pod && pod.error) why = pod.error; } catch (e) { why = e.message; }
   // Fandt vi ikke serien, så sig hvorfor – ellers starter Sonos bare det, der lå i køen i forvejen
   if (!pod || !pod.id) throw new Error('Podcasten kunne ikke sættes i kø' + (why === 'Ukendt' ? ' – workeren er ikke opdateret endnu' : why ? ': ' + why : '') + (firstErr ? ' · ' + firstErr.message : ''));
   const s = await api(`/groups/${gid()}/playbackSession/joinOrCreate`, 'POST', { appId: 'dk.easyhome.dashboard', appContext: 'easyhome' });
@@ -189,7 +191,7 @@ async function playSeries(f, firstErr) {
     trackMetadata: { name: pod.first, artist: { name: pod.name }, imageUrl: S_img(f) } });
   return pod;
 }
-const S_img = (f) => art(f) || '';
+const S_img = (f) => art(f) || f.image || '';
 export const playerName = (pid) => (state.players.find((p) => p.id === pid) || {}).name || pid;
 
 const metaTitle = (m) => { m = m || {}; const it = m.currentItem && m.currentItem.track;

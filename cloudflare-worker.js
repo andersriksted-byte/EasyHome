@@ -2030,6 +2030,12 @@ export default {
       if (path.startsWith('/somfy/')) return await somfy(req, env, path);
       if (path.startsWith('/el/')) return await el(req, env, path, ctx);
       if (path === '/podcast/resolve' && req.method === 'POST') return await podcastResolve(req, env);
+      // Søg efter en podcast i Apples offentlige katalog (alle podcasts med et åbent RSS-feed – fx Politiken, Radio4, Zetland)
+      if (path === '/podcast/search') {
+        const q = (new URL(req.url).searchParams.get('q') || '').trim().slice(0, 100); if (q.length < 2) return json(env, { results: [] });
+        const j = await (await fetch('https://itunes.apple.com/search?' + new URLSearchParams({ term: q, media: 'podcast', entity: 'podcast', limit: '12', country: 'dk' }))).json().catch(() => ({}));
+        return json(env, { results: (j.results || []).filter((x) => x.feedUrl).map((x) => ({ name: x.collectionName, author: x.artistName || '', image: x.artworkUrl600 || x.artworkUrl100 || '', feed: x.feedUrl })) });
+      }
       if (path === '/route') return await route(req, env, ctx);
       if (path === '/geocode') { const q = (new URL(req.url).searchParams.get('q') || '').trim().slice(0, 200); if (!q) return json(env, { error: 'Mangler adresse' }, 400); return json(env, { found: await geocode(env, q) }); }
       if (path === '/health') return json(env, { ok: true, sonosConfigured: sonosReady(env), version: 4, podcast: true });
