@@ -2997,11 +2997,12 @@ function pageTraening() {
     <div class="ts-bk-head">
     <section class="card ts-bk-cal"><div class="ts-cal">${tsMonthCal(dates, span ? '' : date, hits)}</div></section>
     <section class="card ts-search">
-      <div class="seg ts-parts">${[['', 'Hele dagen'], ['Morgen', 'Morgen <small>før 12</small>'], ['Middag', 'Middag <small>12–17</small>'], ['Aften', 'Aften <small>efter 17</small>']].map(([v, l]) => `<button class="${part === v ? 'on' : ''}" data-act="tsPart" data-v="${v}">${l}</button>`).join('')}</div>
       <div class="ts-filters">${centers.length > 1 ? [{ value: '', label: 'Alle centre' }].concat(centers).map((c) => `<button class="chip${String(center) === String(c.value ?? '') ? ' accent' : ''}" data-act="tsCenter" data-v="${esc(c.value ?? '')}">${esc(c.label)}</button>`).join('') : ''}<button class="chip${free ? ' accent' : ''}" data-act="tsFree">Kun ledige</button>
         <select class="ts-sel2${type ? ' on' : ''}" data-tsf="type" aria-label="Holdtype"><option value="">Alle holdtyper</option>${types.map((x) => `<option value="${x.value}"${String(type) === String(x.value) ? ' selected' : ''}>${esc(tsShort(x.label))}</option>`).join('')}</select>
         <select class="ts-sel2${trainer ? ' on' : ''}" data-tsf="trainer" aria-label="Træner"><option value="">Alle trænere</option>${trainers.map((x) => `<option value="${x.value}"${String(trainer) === String(x.value) ? ' selected' : ''}>${esc(x.label.replace(/\s+/g, ' '))}</option>`).join('')}</select>
         ${type || trainer ? '<button class="linkbtn" data-act="tsClear">Nulstil</button>' : ''}</div>
+    
+      <div class="seg ts-parts">${[['Morgen', 'Morgen <small>før 12</small>'], ['Middag', 'Middag <small>12–17</small>'], ['Aften', 'Aften <small>efter 17</small>']].map(([v, l]) => `<button class="${part === v ? 'on' : ''}" data-act="tsPart" data-v="${v}">${l}</button>`).join('')}</div>
     </section>
     </div>
     <div class="ts-bk-main">
@@ -5182,7 +5183,8 @@ const act = {
   twCalPick: (b) => { const t = settings.trainsoft = settings.trainsoft || {}; const set = new Set(tsWishCals()); if (set.has(b.dataset.id)) set.delete(b.dataset.id); else set.add(b.dataset.id); t.calIds = [...set]; delete t.calCheck; save(); bellRefresh(); renderMain(false); },
   tsDate: (b) => { ui.tsDate = b.dataset.v; if (ui.tsType || ui.tsTrainer) ui.tsSpan = 'day'; renderMain(false); },
   tsCenter: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), center: b.dataset.v }; save(); renderMain(false); },
-  tsPart: (b) => { settings.trainsoft = { ...(settings.trainsoft || {}), part: b.dataset.v }; save(); renderMain(false); },
+  // Tryk på den valgte dagsdel igen for at se hele dagen
+  tsPart: (b) => { const cur = (settings.trainsoft || {}).part || ''; settings.trainsoft = { ...(settings.trainsoft || {}), part: cur === b.dataset.v ? '' : b.dataset.v }; save(); renderMain(false); },
   tsClear: () => { ui.tsType = ''; ui.tsTrainer = ''; ui.tsSpan = ''; renderMain(false); },
   tsSpan: (el) => { ui.tsSpan = el.dataset.v === 'day' ? 'day' : ''; renderMain(false); },
   tsView: (b) => { ui.tsView = b.dataset.v; renderMain(false); },

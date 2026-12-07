@@ -1,5 +1,5 @@
 {
-  "version": "1.196.10",
+  "version": "1.196.11",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.11",
+      "date": "7. december 2026",
+      "title": "Claus Sloth: ny rækkefølge i søgningen",
+      "items": [
+        "Søgningen ved siden af kalenderen står nu: centre, holdtyper og trænere øverst – og morgen, middag og aften nederst.",
+        "Tryk på den valgte dagsdel igen for at se hele dagen."
+      ]
+    },
     {
       "version": "1.196.10",
       "date": "7. december 2026",
