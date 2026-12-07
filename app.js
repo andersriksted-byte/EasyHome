@@ -2992,7 +2992,8 @@ function pageTraening() {
   requestAnimationFrame(() => { const st = document.getElementById('tsStrip'); const on = st && st.querySelector('.tsd.on'); if (on && !st._done) { st.scrollLeft = Math.max(0, on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2); st._done = true; } });
   return `<div class="ts-book">
     <div class="ts-bk-top">${seg}${span ? '' : quota}</div>
-    ${strip}
+    <div class="ts-bk-head">
+    <section class="card ts-bk-cal"><div class="ts-cal">${tsMonthCal(dates, span ? '' : date, hits)}</div></section>
     <section class="card ts-search">
       <div class="seg ts-parts">${[['', 'Hele dagen'], ['Morgen', 'Morgen <small>før 12</small>'], ['Middag', 'Middag <small>12–17</small>'], ['Aften', 'Aften <small>efter 17</small>']].map(([v, l]) => `<button class="${part === v ? 'on' : ''}" data-act="tsPart" data-v="${v}">${l}</button>`).join('')}</div>
       <div class="ts-filters">${centers.length > 1 ? [{ value: '', label: 'Alle centre' }].concat(centers).map((c) => `<button class="chip${String(center) === String(c.value ?? '') ? ' accent' : ''}" data-act="tsCenter" data-v="${esc(c.value ?? '')}">${esc(c.label)}</button>`).join('') : ''}<button class="chip${free ? ' accent' : ''}" data-act="tsFree">Kun ledige</button>
@@ -3000,6 +3001,7 @@ function pageTraening() {
         <select class="ts-sel2${trainer ? ' on' : ''}" data-tsf="trainer" aria-label="Træner"><option value="">Alle trænere</option>${trainers.map((x) => `<option value="${x.value}"${String(trainer) === String(x.value) ? ' selected' : ''}>${esc(x.label.replace(/\s+/g, ' '))}</option>`).join('')}</select>
         ${type || trainer ? '<button class="linkbtn" data-act="tsClear">Nulstil</button>' : ''}</div>
     </section>
+    </div>
     <div class="ts-bk-main">
       <section class="card ts-right ts-bk-list">
       <div class="ts-rh">${span ? `<b>${esc(trainer ? ((trainers.find((x) => String(x.value) === String(trainer)) || {}).label || 'Træner').replace(/\s+/g, ' ') : tsShort((types.find((x) => String(x.value) === String(type)) || {}).label || 'Holdtype'))}${evs ? ` <small class="ts-cnt">${evs.filter(inPart).length} hold</small>` : ''}</b>` : `<b>${esc(cap(DAYS_LONG[dt.getDay()]))} ${dt.getDate()}. ${esc(MONTHS[dt.getMonth()])}</b>`}${type || trainer ? `<div class="seg ts-span"><button class="${span ? 'on' : ''}" data-act="tsSpan" data-v="all">Alle dage</button><button class="${span ? '' : 'on'}" data-act="tsSpan" data-v="day">Valgt dag</button></div>` : ''}</div>

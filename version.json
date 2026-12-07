@@ -1,5 +1,5 @@
 {
-  "version": "1.196.8",
+  "version": "1.196.9",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.9",
+      "date": "7. december 2026",
+      "title": "Claus Sloth: månedskalender",
+      "items": [
+        "Hold-siden har nu en månedskalender øverst til venstre (i stedet for rækken med dage) og søgning efter dagsdel, center, holdtype og træner til højre."
+      ]
+    },
     {
       "version": "1.196.8",
       "date": "7. december 2026",

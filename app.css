@@ -4633,3 +4633,16 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .ts-qtop.over .ts-qok{background:#7C3AED}
 .ts-qtop small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
 .ts-bk-top{justify-content:flex-start}.ts-bk-top .ts-qtop{order:-1}
+
+/* Claus Sloth · Hold: månedskalender til venstre, søgning til højre */
+.ts-bk-head{flex:none;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.ts-bk-cal{padding:14px 16px}
+.ts-bk-cal .ts-cal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.ts-bk-cal .ts-cal>*{min-width:0}
+.ts-bk-cal .ts-mnav{grid-column:1/-1;margin:0}
+.ts-book .ts-search{flex-direction:column!important;align-items:stretch!important;justify-content:flex-start;gap:12px}
+.ts-book .ts-search .ts-parts{align-self:stretch;display:flex}.ts-book .ts-search .ts-parts button{flex:1}
+.ts-book .ts-search .ts-filters{flex:none}
+.ts-book .ts-search .ts-sel2{flex:1 1 200px}
+@media (orientation:portrait),(max-width:1200px){.ts-bk-head{grid-template-columns:1fr 1fr}.ts-bk-cal .ts-cal{grid-template-columns:1fr}.ts-bk-cal .ts-cal>:nth-child(n+3){display:none}}
+@media (orientation:portrait),(max-width:1200px){.ts-book .ts-search .ts-parts small{display:none}}
