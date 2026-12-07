@@ -2497,11 +2497,19 @@ const tsMonthKey = (d) => `${d.getFullYear()}-${d.getMonth()}`;
 // Brugte bookinger i måneden: kommende bookinger + hold, der allerede er trænet i samme måned (de tæller stadig)
 // Big Group-hold er ikke en del af de 12 bookinger om måneden
 const tsBig = (x) => /big\s*group/i.test(String((x && (x.title || x.name)) || ''));
+// Egne bookinger/afmeldinger de seneste 10 minutter – lægges oven på TrainSofts liste, indtil den har fulgt med
+const TS_LOCAL = {};
+function tsMineNow() {
+  const now = Date.now(); let mine = (TS.state.mine || []).slice();
+  Object.entries(TS_LOCAL).forEach(([id, o]) => { if (now - o.at > 10 * 60000) { delete TS_LOCAL[id]; return; }
+    mine = mine.filter((x) => String(x.id) !== String(id)); if (o.kind === 'book') mine.push(o.ev); });
+  return mine;
+}
 function tsUsedParts(d) {
   if (!TS.state.history && TS.state.connected) TS.loadHistory().then((ch) => { if (ch) softRender(); });
   const k = tsMonthKey(d); const now = new Date(); const ids = new Set(); let up = 0, done = 0;
   // Kommende bookinger (kun dem, der ikke er startet endnu – startede hold tælles fra historikken)
-  (TS.state.mine || []).forEach((x) => { if (x.booked && !tsBig(x) && x.start && x.start >= now && tsMonthKey(x.start) === k && !ids.has(String(x.id))) { up++; ids.add(String(x.id)); } });
+  tsMineNow().forEach((x) => { if (x.booked && !tsBig(x) && x.start && x.start >= now && tsMonthKey(x.start) === k && !ids.has(String(x.id))) { up++; ids.add(String(x.id)); } });
   (TS.state.history || []).forEach((x) => { if (!x.wait && !tsBig(x) && x.start && x.start < now && tsMonthKey(x.start) === k && !ids.has(String(x.id))) { done++; ids.add(String(x.id)); } });
   return { up, done, n: up + done };
 }
@@ -3110,7 +3118,9 @@ function tsAct(b, kind) {
   const all = (TS.state.mine || []).concat(...Object.values(TS.state.days).map((d) => d.events));
   const ev = all.find((x) => x.id === id); if (!ev) return;
   const p = kind === 'book' ? TS.book(ev) : TS.cancel(ev); renderMain(false);
-  p.then((r) => { ui.tsMsg = { err: false, text: (r && r.message) || (kind === 'book' ? 'Booket ✓' : 'Afmeldt ✓') }; })
+  p.then((r) => { ui.tsMsg = { err: false, text: (r && r.message) || (kind === 'book' ? 'Booket ✓' : 'Afmeldt ✓') };
+      // Tallene opdateres med det samme – også selv om TrainSoft er lidt om at vise ændringen (husket i 10 min)
+      const full = ev.max && ev.count >= ev.max; TS_LOCAL[ev.id] = { kind, ev: { ...ev, booked: kind === 'book' && !full, onWait: kind === 'book' && !!full }, at: Date.now() }; softRender(); })
     .catch((e) => { ui.tsMsg = { err: true, text: e.message }; })
     .finally(() => { tsSync(); setTimeout(() => { ui.tsMsg = null; softRender(); }, 6000); }); // hent alt igen: mine hold, pladser og priser (fx bliver næste booking gratis igen efter en afmelding)
 }
