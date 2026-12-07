@@ -4648,3 +4648,9 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 @media (orientation:portrait),(max-width:1200px){.ts-book .ts-search .ts-parts small{display:none}}
 
 .ts-q{grid-template-columns:72px 1fr auto;row-gap:2px}.ts-q .ts-qd{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted)}
+/* På højkant: kalenderen i fuld bredde med begge måneder (så man kan se 30 dage frem), søgningen under */
+@media (orientation:portrait),(max-width:1200px){
+  .ts-bk-head{grid-template-columns:1fr}
+  .ts-bk-cal .ts-cal{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ts-bk-cal .ts-cal>:nth-child(n+3){display:block}
+}

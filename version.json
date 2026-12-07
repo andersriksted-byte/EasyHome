@@ -1,5 +1,5 @@
 {
-  "version": "1.196.15",
+  "version": "1.196.16",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,14 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.196.16",
+      "date": "7. december 2026",
+      "title": "Claus Sloth: begge måneder på højkant",
+      "items": [
+        "På en skærm på højkant viser kalenderen nu både denne og næste måned side om side, så du kan se og vælge alle dage 30 dage frem. Søgningen står under kalenderen."
+      ]
+    },
     {
       "version": "1.196.15",
       "date": "7. december 2026",
