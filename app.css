@@ -4632,3 +4632,4 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .ts-qtop .ts-qok{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:#16A34A;flex:none}
 .ts-qtop.over .ts-qok{background:#7C3AED}
 .ts-qtop small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.ts-bk-top{justify-content:flex-start}.ts-bk-top .ts-qtop{order:-1}
