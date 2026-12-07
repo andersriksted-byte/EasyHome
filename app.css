@@ -4473,3 +4473,46 @@ button.ly-rbulb{border:0;cursor:pointer;width:60px;height:60px;border-radius:18p
 .tp-drive{padding:10px 14px;border-radius:14px;background:color-mix(in srgb,#0EA5E9 14%,var(--bg));font-weight:800;font-size:14px}
 .tp-acts.off{opacity:.35;pointer-events:none;filter:grayscale(1)}
 @media (min-width:701px){.tp.fit.v2 .tp-info{flex-wrap:wrap}.tp.fit.v2 .tp-drive{order:3;width:100%}}
+/* Claus Sloth – nyt look: større hold-rækker som kort, og opstilling der udnytter skærmen (også på højkant) */
+.ts-page2:not(.cal-page)>.card,.tp-page>.card{border-radius:22px}
+.ts-page2:not(.cal-page) .ts-part{margin-bottom:14px}
+.ts-page2:not(.cal-page) .ts-part>.hs-dh{font-size:13px;letter-spacing:.08em;margin:4px 2px 8px}
+.ts-page2:not(.cal-page) .ts-row{background:var(--bg);border-radius:16px;padding:6px 10px 6px 4px;gap:14px}
+.ts-page2:not(.cal-page) .ts-row+.ts-row{border-top:0;margin-top:8px}
+.ts-page2:not(.cal-page) .ts-row.booked{background:color-mix(in srgb,#16A34A 13%,var(--bg));box-shadow:inset 4px 0 0 #16A34A}
+.ts-page2:not(.cal-page) .ts-row.onwait{background:color-mix(in srgb,#F59E0B 14%,var(--bg));box-shadow:inset 4px 0 0 #F59E0B}
+.ts-page2:not(.cal-page) .ts-rmain{grid-template-columns:78px minmax(0,1fr) auto;padding:10px 0 10px 12px}
+.ts-page2:not(.cal-page) .ts-rt b{font-size:22px;letter-spacing:-.3px}.ts-page2:not(.cal-page) .ts-rt small{font-size:13px}
+.ts-page2:not(.cal-page) .ts-rm b{font-size:18px}.ts-page2:not(.cal-page) .ts-rm small{font-size:14px}
+.ts-page2:not(.cal-page) .ts-capp{font-size:13px;padding:5px 11px}
+.ts-page2:not(.cal-page) .ts-btn{min-height:54px;min-width:128px;border-radius:14px;font-size:16px;margin:0}
+.ts-page2:not(.cal-page) .ts-rh b{font-size:22px}
+.ts-page2:not(.cal-page) .ts-filters .chip,.ts-page2:not(.cal-page) .ts-sel2{min-height:44px;font-size:15px}
+.ts-page2:not(.cal-page) .ts-mi{padding:10px 14px;border-radius:14px}
+/* Vaner */
+.tp-page .tv-main{overflow:hidden}
+.tp-page .tv-days{flex:1 1 0;height:auto;min-height:180px}
+.tp-page .tv-bar{max-width:90px;border-radius:14px}
+.tp-page .tv-d b{font-size:20px}.tp-page .tv-d small{font-size:14px}.tp-page .tv-d em{font-size:13px}
+.tp-page .tv-weeks{flex:0 0 auto;height:200px}
+.tp-page .tv-sum b{font-size:30px}
+.tp-page .tv-rank{font-size:15px;grid-template-columns:130px minmax(0,1fr) 28px}.tp-page .tv-rank i{height:10px}
+/* Fremskridt */
+.tp-page .tp-big{font-size:48px}
+.tp-page .tp-it{padding:10px 10px;border-radius:12px}.tp-page .tp-n{font-size:15px}.tp-page .tp-it>b{font-size:16px}
+@media (min-width:701px) and (orientation:portrait){
+  /* Hold: kalender, mine hold og abonnement øverst på tværs – holdene i fuld bredde under */
+  .ts-page2:not(.cal-page){grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .ts-page2:not(.cal-page)>.ts-left{overflow:visible}
+  .ts-page2:not(.cal-page) .ts-lsc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;overflow:visible;align-items:start}
+  .ts-page2:not(.cal-page) .ts-lsc>.ts-cal{grid-row:1/5}
+  /* Vaner og Fremskridt: oversigten øverst, grafen fylder resten */
+  .tp-page{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .tp-page>.ts-left{overflow:visible}
+  .tp-page .ts-lsc{overflow:visible}
+  .tp-page .tp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+  .tp-page .tp-list .tp-g{display:contents}.tp-page .tp-list .hs-dh{grid-column:1/-1}
+  .tp-page .tp-cw{flex:0 0 auto;aspect-ratio:2/1;min-height:0}
+  .tp-page .tp-tbl{flex-wrap:wrap;overflow:visible}
+  .tp-page .tv-ranks,.tp-page .ts-lsc:has(.tv-sum){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+}

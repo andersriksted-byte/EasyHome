@@ -1,5 +1,5 @@
 {
-  "version": "1.194.20",
+  "version": "1.195.0",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,16 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.195.0",
+      "date": "7. december 2026",
+      "title": "Claus Sloth i nyt look",
+      "items": [
+        "Hold: større og tydeligere hold-kort med store Book-knapper; bookede hold og venteliste har en farvet kant.",
+        "På en skærm på højkant står kalenderen, dine hold og abonnementet øverst på tværs, og holdene fylder hele bredden nedenunder.",
+        "Vaner og Fremskridt udnytter hele skærmen: større søjler, tal og grafer."
+      ]
+    },
     {
       "version": "1.194.20",
       "date": "7. december 2026",

@@ -2936,7 +2936,7 @@ function pageTsProgress(seg) {
 }
 function pageTraening() {
   if (!hasProxy()) return '<div class="empty">Kræver forbindelsen til jeres server.</div>';
-  if (TS.state.connected === false) return '<div class="empty">TrainSoft er ikke forbundet. Forbind under Indstillinger → Forbindelse.</div>';
+  if (TS.state.connected === false) return '<div class="empty">Claus Sloth er ikke forbundet. Forbind under Indstillinger → Claus Sloth.</div>';
   if (!TS.state.mine) { loadTS(); return '<div class="empty">Henter fra TrainSoft …</div>'; }
   const seg = `<div class="seg tp-seg"><button class="${ui.tsView ? '' : 'on'}" data-act="tsView" data-v="">Hold</button><button class="${ui.tsView === 'vaner' ? 'on' : ''}" data-act="tsView" data-v="vaner">Vaner</button><button class="${ui.tsView === 'prog' ? 'on' : ''}" data-act="tsView" data-v="prog">Fremskridt</button></div>`;
   if (ui.tsView === 'prog') return pageTsProgress(seg);
