@@ -543,6 +543,7 @@ async function tsPage(env, cred, path, opt = {}, retry = 0) {
   if (j.component === 'Login') { if (retry < 2) { await tsRelogin(env, cred, retry); return tsPage(env, cred, path, opt, retry + 1); } throw Object.assign(new Error('TrainSoft svarer ikke som forventet – prøver igen om lidt'), { status: 503 }); }
   return j;
 }
+const tsActive = (b) => !!b && !b.cancelled && !b.canceled && !b.cancelled_at && !b.canceled_at && !b.deleted_at && !/cancel|annul|afmeld/i.test(String(b.status || b.state || ''));
 function tsEvent(e, base) {
   const t = String(e.time || '').replace(/<br\s*\/?>/gi, ' ');
   const d = /(\d{1,2})\.?\s+([a-zæøå]+)\s+(\d{4})/i.exec(t); const k = /(\d{1,2})[:.](\d{2})\s*-\s*(\d{1,2})[:.](\d{2})/.exec(t);
@@ -558,7 +559,8 @@ function tsEvent(e, base) {
     center: e.center || '', room: e.resources || '', max: e.max_participants || 0,
     count: people.filter((p) => !p.waiting_list).length, waiting: people.filter((p) => p.waiting_list).length,
     people: people.map((p) => ({ n: p.name, w: !!p.waiting_list, me: !!p.me })),
-    booked: !!e.booking && !e.booking.waiting_list, onWait: !!(e.booking && e.booking.waiting_list), price: e.price || 0,
+    // En afmeldt booking kan stadig ligge på holdet med en markering – den tæller ikke som booket
+    booked: tsActive(e.booking) && !e.booking.waiting_list, onWait: tsActive(e.booking) && !!e.booking.waiting_list, price: e.price || 0,
     waitList: !!meta.has_waiting_list, inSpan: meta.is_in_time_span !== false, access: e.customer_can_access !== false, cancelLate: !!meta.cancellation_overdue,
     desc: String(e.comment_customer || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&aelig;/g, 'æ').replace(/&oslash;/g, 'ø').replace(/&aring;/g, 'å').replace(/&AElig;/g, 'Æ').replace(/&Oslash;/g, 'Ø').replace(/&Aring;/g, 'Å').replace(/&rsquo;/g, '’').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\n{2,}/g, '\n').trim().slice(0, 600) };
 }
@@ -1037,7 +1039,7 @@ async function trainsoft(req, env, ctx, path) {
       const ck = new Request('https://cache.local/ts-history3/' + cred.site + '/' + encodeURIComponent(cred.email));
       if (!new URL(req.url).searchParams.get('force')) { const hit = await caches.default.match(ck); if (hit) return json(env, await hit.json()); }
       const [j, d] = await Promise.all([tsPage(env, cred, '/past-events'), tsPage(env, cred, '/').catch(() => ({}))]);
-      const fresh = ((j.props || {}).events || []).filter((e) => !e.future).map((e) => ({ id: e.id, start: e.start, end: e.end, title: (e.type || {}).title || e.title || '', trainer: (e.employees || [])[0] || '', center: e.center || '', wait: !!e.waiting_list }));
+      const fresh = ((j.props || {}).events || []).filter((e) => !e.future && !e.cancelled && !e.canceled && !e.cancelled_at && !(e.booking && !tsActive(e.booking)) && !/cancel|annul|afmeld/i.test(String(e.status || ''))).map((e) => ({ id: e.id, start: e.start, end: e.end, title: (e.type || {}).title || e.title || '', trainer: (e.employees || [])[0] || '', center: e.center || '', wait: !!e.waiting_list }));
       // TrainSoft viser kun ca. 6 måneder tilbage – ældre hold gemmes i KV, så historikken vokser fremover (skrives højst hver 12. time)
       const hk = 'ts_hist:' + cred.email.toLowerCase();
       let old = { events: [], saved: 0 }; try { old = JSON.parse((await env.DASH_KV.get(hk)) || 'null') || old; } catch (e) { /* ignorer */ }
