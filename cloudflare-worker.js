@@ -23,6 +23,57 @@ const ALLOWED_HOSTS = [
 const SONOS_AUTH = 'https://api.sonos.com/login/v3/oauth';
 const SONOS_API = 'https://api.ws.sonos.com/control/api/v1';
 
+/* ---------- Familiens billeder (gemmes i KV: ph:<id> = billede i skærmstørrelse med metadata, pt:<id> = miniature) ---------- */
+const PH_LIST = 'https://easyhome.invalid/photos/list';
+// Listen huskes også i hukommelsen (Cache API virker ikke på workers.dev) – KV-lister er begrænsede pr. dag
+let PH_MEM = { at: 0, list: null };
+async function photosList(env) {
+  if (PH_MEM.list && Date.now() - PH_MEM.at < 5 * 60000) return PH_MEM.list;
+  try { const c = await caches.default.match(PH_LIST); if (c) { PH_MEM = { at: Date.now(), list: await c.json() }; return PH_MEM.list; } } catch (e) { /* ingen cache */ }
+  const out = []; let cursor;
+  do { const r = await env.DASH_KV.list({ prefix: 'ph:', cursor }); r.keys.forEach((k) => out.push({ id: k.name.slice(3), ...(k.metadata || {}) })); cursor = r.list_complete ? null : r.cursor; } while (cursor);
+  out.sort((a, b) => (b.at || 0) - (a.at || 0));
+  PH_MEM = { at: Date.now(), list: out };
+  try { await caches.default.put(PH_LIST, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=300' } })); } catch (e) { /* ignorer */ }
+  return out;
+}
+const photosDirty = () => { PH_MEM = { at: 0, list: null }; return caches.default.delete(PH_LIST).catch(() => {}); };
+async function photos(req, env, path) {
+  const u = new URL(req.url);
+  if (path === '/photos/list') return json(env, { photos: await photosList(env) });
+  const img = /^\/photos\/img\/([A-Za-z0-9_-]{8,40})$/.exec(path);
+  if (img && req.method === 'GET') {
+    const thumb = u.searchParams.get('t') === '1';
+    const ck = `https://easyhome.invalid/photos/${thumb ? 't' : 'f'}/${img[1]}`;
+    try { const c = await caches.default.match(ck); if (c) { const r = new Response(c.body, c); Object.entries(cors(env)).forEach(([k, v]) => r.headers.set(k, v)); return r; } } catch (e) { /* ingen cache */ }
+    const buf = await env.DASH_KV.get((thumb ? 'pt:' : 'ph:') + img[1], 'arrayBuffer');
+    if (!buf) return json(env, { error: 'Billedet findes ikke' }, 404);
+    try { await caches.default.put(ck, new Response(buf, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=2592000' } })); } catch (e) { /* ignorer */ }
+    return new Response(buf, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=2592000, immutable', ...cors(env) } });
+  }
+  if (path === '/photos/upload' && req.method === 'POST') {
+    const id = u.searchParams.get('id') || ''; const kind = u.searchParams.get('kind');
+    if (!/^[A-Za-z0-9_-]{8,40}$/.test(id) || !['full', 'thumb'].includes(kind)) return json(env, { error: 'Ugyldigt billede' }, 400);
+    if (!/^image\/jpeg/.test(req.headers.get('Content-Type') || '')) return json(env, { error: 'Kun JPEG' }, 400);
+    const buf = await req.arrayBuffer();
+    if (!buf.byteLength || buf.byteLength > (kind === 'full' ? 4_000_000 : 300_000)) return json(env, { error: 'Billedet er for stort' }, 413);
+    if (kind === 'thumb') { await env.DASH_KV.put('pt:' + id, buf); return json(env, { ok: true }); }
+    const n = (k, max) => Math.max(0, Math.min(max, parseInt(u.searchParams.get(k) || '0', 10) || 0));
+    const meta = { at: Date.now(), w: n('w', 10000), h: n('h', 10000), by: String(u.searchParams.get('by') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40), taken: n('taken', 4102444800000) };
+    await env.DASH_KV.put('ph:' + id, buf, { metadata: meta });
+    await photosDirty();
+    return json(env, { ok: true, photo: { id, ...meta } });
+  }
+  if (path === '/photos/delete' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({})); const id = String(b.id || '');
+    if (!/^[A-Za-z0-9_-]{8,40}$/.test(id)) return json(env, { error: 'Ugyldigt billede' }, 400);
+    await env.DASH_KV.delete('ph:' + id); await env.DASH_KV.delete('pt:' + id); await photosDirty();
+    await Promise.all(['t', 'f'].map((x) => caches.default.delete(`https://easyhome.invalid/photos/${x}/${id}`).catch(() => {})));
+    return json(env, { ok: true });
+  }
+  return json(env, { error: 'Ukendt' }, 404);
+}
+
 function cors(env) {
   return {
     'Access-Control-Allow-Origin': env.APP_ORIGIN || '*',
@@ -2022,6 +2073,7 @@ export default {
       if (path === '/kv/ping') { const out = {}; try { await env.DASH_KV.get('auth_epoch'); out.read = 'ok'; } catch (e) { out.read = String(e.message).slice(0, 160); }
         try { await env.DASH_KV.put('kv_ping', String(Date.now())); out.write = 'ok'; } catch (e) { out.write = String(e.message).slice(0, 160); } return json(env, out); }
       if (path === '/vand/ping') { try { const c = foClient(); const r = await c.call('/auth/token', { username: 'easyhome-test-' + Date.now(), password: 'x' }); return json(env, { status: r.status, svar: typeof r.j === 'string' ? r.j.slice(0, 80) : r.j }); } catch (e) { return json(env, { fejl: e.message }, 502); } }
+      if (path.startsWith('/photos/')) { if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401); return await photos(req, env, path); }
       if (path.startsWith('/vand/')) { if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401); return await water(req, env, path); }
       if (path.startsWith('/lys/')) return await lys(req, env, path);
       if (path.startsWith('/tesla/') || path === '/.well-known/appspecific/com.tesla.3p.public-key.pem') return await tesla(req, env, path, ctx);

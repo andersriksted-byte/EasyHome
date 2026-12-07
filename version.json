@@ -1,5 +1,5 @@
 {
-  "version": "1.202.0",
+  "version": "1.203.0",
   "files": [
     "index.html",
     "app.js",
@@ -40,9 +40,20 @@
     "vand.js",
     "viden.js",
     "lys.js",
-    "cam.js"
+    "cam.js",
+    "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.203.0",
+      "date": "7. december 2026",
+      "title": "Familiens billeder",
+      "items": [
+        "Upload billeder fra telefonen under Indstillinger → Billeder.",
+        "Nyt kort \"Billeder\" viser dem som diasshow – tryk for næste billede.",
+        "Pauseskærm med billeder og ur, når skærmen ikke har været rørt i et stykke tid (vælges under Billeder)."
+      ]
+    },
     {
       "version": "1.202.0",
       "date": "7. december 2026",

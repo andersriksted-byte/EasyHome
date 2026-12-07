@@ -30,6 +30,7 @@ import * as VA from './vand.js';
 import * as VD from './viden.js';
 import * as LY from './lys.js';
 import * as CM from './cam.js';
+import * as PH from './photos.js';
 import * as HS2 from './house.js';
 import * as FA from './fbauth.js';
 import { onAuthLost } from './util.js';
@@ -83,6 +84,7 @@ const ICON = {
   smil: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01',
   aula: 'M2 9l10-5 10 5-10 5-10-5zM6 11v5c3.5 2.5 8.5 2.5 12 0v-5M22 9v6',
   vand: 'M12 3s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11zM9 14.5a3 3 0 0 0 3 3',
+  billede: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 16l5-5 4 4 3-3 6 6M15.5 9.5a1.5 1.5 0 1 0 0-.01',
   kamera: 'M3 8a2 2 0 0 1 2-2h3l1.5-2h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   lys: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z',
   bilen: 'M5 17h14M6 17v2M18 17v2M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5.5v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01M12 2.5l-1.5 2.5h3L12 7.5',
@@ -153,6 +155,7 @@ const SERVICES = [
   { id: 'holdsport', name: 'Holdsport', icon: 'holdsport', desc: 'Træning og kampe fra Holdsport – meld til og fra.', pages: ['holdsport'], widgets: ['holdsport'] },
   { id: 'aula', name: 'Aula', icon: 'aula', desc: 'Skolens kalender, beskeder og opslag.', pages: ['aula'], widgets: ['auskema', 'aulektier'] },
   { id: 'kampklar', name: 'KampKlar (DBU)', icon: 'kampklar', desc: 'Fodbold fra DBU: holdets kampe og træning – tilmeld og frameld.', pages: ['kampklar'], widgets: [] },
+  { id: 'billeder', name: 'Billeder', icon: 'billede', desc: 'Familiens billeder fra telefonerne – som kort og pauseskærm.', pages: [], widgets: ['billeder'], tabs: ['billeder'] },
   { id: 'kamera', name: 'Kameraer', icon: 'kamera', desc: 'UniFi Protect-kameraer: billeder og livevideo på skærmen med easyHome-appen.', pages: ['kamera'], widgets: ['kamera'], tabs: ['kamera'] },
   { id: 'lys', name: 'Lys', icon: 'lys', desc: 'Styr WiZ-lamperne: tænd, sluk, dæmp og farver.', pages: ['lys'], widgets: ['lys'] },
   { id: 'vand', name: 'Vand', icon: 'vand', desc: 'Husets vandforbrug fra vandværkets portal (Forsyning Online) – som fane under Forbrug.', pages: [], widgets: ['vand'] },
@@ -170,13 +173,13 @@ const widgetOn = (id) => SERVICES.every((x) => !x.widgets.includes(id) || (svcOn
 const tabOn = (id) => { const own = SERVICES.filter((x) => (x.tabs || []).includes(id) || x.id === id || (x.pages || []).includes(id)); return !own.length || own.some((x) => svcOn(x.id)); };
 // Bruges tjenesten? Kun når den er slået til – så hentes dens data.
 const svcUsed = (id) => svcOn(id);
-const WIDGETS = { kamera: 'Kameraer', lys: 'Lys', vits: 'Dagens vits', viden: 'Dagens viden', todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik', holdsport: 'Holdsport', traening: 'Mine hold', beskeder: 'Beskeder', auskema: 'Skoleskema (Aula)', aulektier: 'Ugens lektier (Aula)', bilen: 'Bilen (Tesla)', vand: 'Vandforbrug' };
+const WIDGETS = { billeder: 'Billeder', kamera: 'Kameraer', lys: 'Lys', vits: 'Dagens vits', viden: 'Dagens viden', todo: 'To do', vasketid: 'Billig strøm', elpris: 'Elpris', elforbrug: 'Elforbrug', fodbold: 'Fodbold', stilling: 'Fodbold-stilling', naeste: 'Næste i kalenderen', dagensret: 'Dagens ret', nyhed1: 'Én nyhed ad gangen', timer: 'Timer nedtælling', screens: 'Screens (Somfy)', madplan: 'Madplan', indkob: 'Indkøbsliste', inspiration: 'Opskrift-inspiration', uge: 'Familiens uge', vejr: 'Vejret', steder: 'Vejret andre steder', nyheder: 'Nyheder', sonos: 'Musik (Sonos)', tv: 'DR TV', nedtaelling: 'Nedtælling', trafik: 'Trafik', holdsport: 'Holdsport', traening: 'Mine hold', beskeder: 'Beskeder', auskema: 'Skoleskema (Aula)', aulektier: 'Ugens lektier (Aula)', bilen: 'Bilen (Tesla)', vand: 'Vandforbrug' };
 // Forsiden er et gitter af ens kvadrater. Et kort fylder w kvadrater i bredden og h i højden.
 const SHAPES = [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [1, 3], [1, 4], [2, 2]];
 // Telefon: egne størrelser (x.pw × x.ph), højst 2 i bredden – ændrer ikke vægskærmens forside
 const PHONE_SHAPES = [[1, 1], [2, 1], [1, 2], [2, 2], [2, 3]];
 const phoneShape = (x) => (x.pw && x.ph ? [x.pw, x.ph] : [2, 2]); // standard på telefonen: 2×2
-const DEFAULT_SHAPE = { kamera: [2, 2], lys: [2, 1], vits: [2, 1], viden: [2, 1], todo: [1, 2], vasketid: [2, 1], elpris: [2, 1], elforbrug: [2, 1], stilling: [1, 2], fodbold: [2, 1], naeste: [1, 1], dagensret: [2, 1], nyhed1: [2, 1], timer: [1, 1], screens: [2, 1], madplan: [4, 1], indkob: [2, 1], inspiration: [2, 1], uge: [4, 1], vejr: [2, 1], steder: [2, 1], nyheder: [2, 1], sonos: [1, 1], tv: [1, 1], nedtaelling: [1, 1], trafik: [2, 1], holdsport: [2, 2], traening: [2, 1], beskeder: [2, 2], auskema: [2, 2], aulektier: [2, 2] };
+const DEFAULT_SHAPE = { billeder: [2, 2], kamera: [2, 2], lys: [2, 1], vits: [2, 1], viden: [2, 1], todo: [1, 2], vasketid: [2, 1], elpris: [2, 1], elforbrug: [2, 1], stilling: [1, 2], fodbold: [2, 1], naeste: [1, 1], dagensret: [2, 1], nyhed1: [2, 1], timer: [1, 1], screens: [2, 1], madplan: [4, 1], indkob: [2, 1], inspiration: [2, 1], uge: [4, 1], vejr: [2, 1], steder: [2, 1], nyheder: [2, 1], sonos: [1, 1], tv: [1, 1], nedtaelling: [1, 1], trafik: [2, 1], holdsport: [2, 2], traening: [2, 1], beskeder: [2, 2], auskema: [2, 2], aulektier: [2, 2] };
 const LEGACY = { S: [1, 1], M: [2, 1], L: [4, 1] };
 // Smartphone (smal skærm): forsiden har 2 kolonner, og kortene højst 2 i bredden; man scroller på langs
 const isPhone = () => window.matchMedia('(max-width:640px)').matches;
@@ -2059,7 +2062,7 @@ function wNed(size, h = 1, wd = 1) {
     <div class="cdw"><div class="cdn">${c.days < 0 ? '✓' : c.days}</div><div class="cdl">${label}</div><div class="cdd">${cap(DAYS_LONG[d.getDay()])} ${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}</div></div></div></div>`;
 }
 
-const WRENDER = { kamera: wKamera, lys: wLys, vits: wVits, viden: wViden, vand: wVand, bilen: wBilen, auskema: wAuSkema, aulektier: wAuLektier, beskeder: wBeskeder, traening: wTraening, holdsport: wHoldsport, trafik: wTrafik, todo: wTodo, vasketid: wVasketid, elpris: wElpris, elforbrug: wElforbrug, stilling: wStilling, fodbold: wFodbold, naeste: wNaeste, dagensret: wDagensRet, nyhed1: wNyhed1, timer: wTimer, screens: wScreens, madplan: wMadplan, indkob: wIndkob, inspiration: wInspiration, uge: wUge, vejr: wVejr, steder: wSteder, nyheder: wNyheder, sonos: wSonos, tv: wTv, nedtaelling: wNed };
+const WRENDER = { billeder: wBilleder, kamera: wKamera, lys: wLys, vits: wVits, viden: wViden, vand: wVand, bilen: wBilen, auskema: wAuSkema, aulektier: wAuLektier, beskeder: wBeskeder, traening: wTraening, holdsport: wHoldsport, trafik: wTrafik, todo: wTodo, vasketid: wVasketid, elpris: wElpris, elforbrug: wElforbrug, stilling: wStilling, fodbold: wFodbold, naeste: wNaeste, dagensret: wDagensRet, nyhed1: wNyhed1, timer: wTimer, screens: wScreens, madplan: wMadplan, indkob: wIndkob, inspiration: wInspiration, uge: wUge, vejr: wVejr, steder: wSteder, nyheder: wNyheder, sonos: wSonos, tv: wTv, nedtaelling: wNed };
 
 function pageForside() {
   const inLayout = (id) => curLayout().some((x) => x.id === id);
@@ -3558,7 +3561,7 @@ function lookSettings() {
 const SET_TABS = [
   { id: 'familie', g: 'gen', label: 'Familie', ic: 'people', c: '#E5484D' }, { id: 'tjenester', g: 'gen', label: 'Tjenester', ic: 'store', c: '#6E56CF' }, { id: 'udseende', g: 'gen', label: 'Udseende', ic: 'palette', c: '#8B5CF6' }, { id: 'forbindelse', g: 'gen', label: 'Server og skærme', ic: 'link', c: '#64748B' },
   { id: 'kalender', label: 'Kalender', ic: 'kalender', c: '#EF4444' }, { id: 'todo', label: 'To do', ic: 'todo', c: '#22A35A' }, { id: 'madro', label: 'Madro', ic: 'madro', c: '#F59E0B' }, { id: 'vejr', label: 'Vejret', ic: 'vejr', c: '#0EA5E9' }, { id: 'nyheder', label: 'Nyheder', ic: 'nyheder', c: '#F97316' },
-  { id: 'musik', label: 'Musik', ic: 'musik', c: '#EC4899' }, { id: 'tv', label: 'DR TV', ic: 'tv', c: '#3B82F6' }, { id: 'lys', label: 'Lys', ic: 'lys', c: '#F5B400' }, { id: 'kamera', label: 'Kameraer', ic: 'kamera', c: '#0F766E' }, { id: 'somfy', label: 'Somfy', ic: 'blinds', c: '#14B8A6' }, { id: 'el', label: 'Strøm', ic: 'stik', c: '#EAB308' }, { id: 'vand', label: 'Vand', ic: 'vand', c: '#0EA5E9' }, { id: 'bilen', label: 'Bilen', ic: 'bil', c: '#E11D48' },
+  { id: 'musik', label: 'Musik', ic: 'musik', c: '#EC4899' }, { id: 'tv', label: 'DR TV', ic: 'tv', c: '#3B82F6' }, { id: 'lys', label: 'Lys', ic: 'lys', c: '#F5B400' }, { id: 'kamera', label: 'Kameraer', ic: 'kamera', c: '#0F766E' }, { id: 'billeder', label: 'Billeder', ic: 'billede', c: '#DB2777' }, { id: 'somfy', label: 'Somfy', ic: 'blinds', c: '#14B8A6' }, { id: 'el', label: 'Strøm', ic: 'stik', c: '#EAB308' }, { id: 'vand', label: 'Vand', ic: 'vand', c: '#0EA5E9' }, { id: 'bilen', label: 'Bilen', ic: 'bil', c: '#E11D48' },
   { id: 'trafik', label: 'Trafik', ic: 'trafik', c: '#F43F5E' }, { id: 'fodbold', label: 'Sport', ic: 'sport', c: '#16A34A' }, { id: 'traening', label: 'Claus Sloth', ic: 'traening', c: '#EF4444' }, { id: 'holdsport', label: 'Holdsport', ic: 'holdsport', c: '#0EA5E9' }, { id: 'kampklar', label: 'KampKlar', ic: 'kampklar', c: '#16A34A' }, { id: 'aula', label: 'Aula', ic: 'aula', c: '#6366F1' },
   { id: 'nedtaelling', label: 'Nedtælling', ic: 'timer', c: '#D946EF' }, { id: 'vits', label: 'Dagens vits', ic: 'smil', c: '#EAB308' }
 ];
@@ -3569,7 +3572,7 @@ const tabOfSvc = (id) => (SET_TABS.find((t) => !t.g && (svcOfTab(t.id) || {}).id
 function svcConn(id) {
   const c = { aula: AU.state.connected, holdsport: HS.state.connected, kampklar: DB.state.connected, vand: VA.state.connected, traening: TS.state.connected, musik: S.state.connected,
     tesla: TE.state.status ? !!TE.state.status.connected : null, madro: MD.state.status === 'ok' ? true : ['idle', 'loading'].includes(MD.state.status) ? null : false,
-    somfy: SF.state.checked ? !SF.state.error && SF.state.configured !== false : null, vejr: D.weather ? !D.weatherErr : D.weatherErr ? false : null, trafik: TR.state.at ? !TR.state.err : TR.state.err ? false : undefined, fodbold: FB.state.at ? !FB.state.error : FB.state.error ? false : undefined, kamera: !CM.available() ? undefined : CM.state.checked ? CM.state.configured && !CM.state.err : null, el: EL.state.status ? !!EL.state.status.configured && !EL.state.usageError : null, lys: LY.isHub() ? true : LY.state.hubAt ? Date.now() - LY.state.hubAt < 45 * 60000 : LY.state.loaded ? false : null }[id];
+    somfy: SF.state.checked ? !SF.state.error && SF.state.configured !== false : null, vejr: D.weather ? !D.weatherErr : D.weatherErr ? false : null, trafik: TR.state.at ? !TR.state.err : TR.state.err ? false : undefined, fodbold: FB.state.at ? !FB.state.error : FB.state.error ? false : undefined, billeder: PH.state.at ? !PH.state.err : undefined, kamera: !CM.available() ? undefined : CM.state.checked ? CM.state.configured && !CM.state.err : null, el: EL.state.status ? !!EL.state.status.configured && !EL.state.usageError : null, lys: LY.isHub() ? true : LY.state.hubAt ? Date.now() - LY.state.hubAt < 45 * 60000 : LY.state.loaded ? false : null }[id];
   if (c === undefined) return null;
   return c === null ? ['wait', 'Tjekker …'] : c ? ['ok', 'Forbundet'] : ['off', 'Ikke forbundet'];
 }
@@ -3678,7 +3681,7 @@ function pageIndstillinger() {
       </div>
     </section>`; },
     traening: () => trainsoftSettings() + (TS.state.connected ? trainsoftPrefs() : ''),
-    aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), kamera: () => camSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
+    aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
     forbindelse: () => `
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
@@ -4128,6 +4131,71 @@ function wLys(size, h = 1, wd = 1) {
   return head + `<div class="wly">${house}<div class="wly-rs${wd >= 3 ? ' two' : ''}" data-trim>${R.map((r) => { const n = r.lamps.filter((l) => l.on).length; const c = r.lamps.find((l) => l.on); const key = 'room:' + r.name;
     return `<div class="wly-r${n ? ' on' : ''}" style="--rc:${c ? lyCol(c) : '#9aa0a6'}"><button class="ly-rbulb" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-label="${n ? 'Sluk' : 'Tænd'} ${esc(r.name)}">${svg('lys', 22)}</button><span><b>${esc(r.name)}</b><small>${n ? (n === r.lamps.length ? c.dim + ' %' : n + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span><button class="ly-pw${n ? ' on' : ''}" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}">${LY_PW}<b>${n ? 'Sluk' : 'Tænd'}</b></button></div>`; }).join('')}</div></div>`;
 }
+/* ---------- Familiens billeder: kort og pauseskærm ---------- */
+const phCfg = () => ({ sec: 15, saver: 0, clock: true, ...(settings.photos || {}) });
+const phLayer = () => `<div class="ph-l"><img class="ph-bg" alt=""><img class="ph-fg" alt=""></div>`;
+const phBox = (cls = '') => `<div class="ph-box ${cls}" data-ph>${phLayer()}${phLayer()}</div>`;
+function wBilleder(size, h = 1, wd = 1) {
+  if (!PH.state.list.length) return cardHead('Billeder') + `<div class="empty small">${PH.state.at ? 'Ingen billeder endnu – tilføj dem under Indstillinger → Billeder.' : 'Henter …'}</div>`;
+  return `<button class="ph-w" data-act="phNext" aria-label="Næste billede">${phBox()}</button>`;
+}
+// Diasshow: ét fælles ur for kort og pauseskærm – billedet skiftes ved at tone over i det næste
+const PHS = { idx: 0, at: 0, shown: '', last: Date.now(), saver: false };
+async function phPaint(force) {
+  const list = PH.order(); if (!list.length) return;
+  const p = list[PHS.idx % list.length]; const boxes = [...document.querySelectorAll('[data-ph]')]; if (!boxes.length) return;
+  let u; try { u = await PH.url(p.id); } catch (e) { return; }
+  boxes.forEach((b) => {
+    if (!force && b.dataset.cur === p.id) return;
+    const ls = b.querySelectorAll('.ph-l'); const on = b.querySelector('.ph-l.on'); const nx = on === ls[0] ? ls[1] : ls[0];
+    nx.querySelectorAll('img').forEach((i) => { i.src = u; });
+    const go = () => { nx.classList.add('on'); if (on && on !== nx) on.classList.remove('on'); b.dataset.cur = p.id; };
+    const fg = nx.querySelector('.ph-fg'); if (fg.complete) go(); else fg.onload = go;
+  });
+  const n = list[(PHS.idx + 1) % list.length]; if (n) PH.url(n.id).catch(() => {}); // hent det næste i forvejen
+}
+function phTick() {
+  const c = phCfg(); const now = Date.now();
+  if (PH.state.list.length && now - PHS.at >= c.sec * 1000) { PHS.idx++; PHS.at = now; phPaint(); }
+  else if (PH.state.list.length && document.querySelector('[data-ph]:not([data-cur])')) phPaint();
+  // Miniaturer i Indstillinger
+  document.querySelectorAll('img[data-pht]:not([src])').forEach((i) => { const id = i.dataset.pht; i.setAttribute('src', PH.cached(id, true) || 'data:,'); PH.url(id, true).then((u) => { i.src = u; }).catch(() => {}); });
+  // Pauseskærm: efter X minutter uden berøring (ikke på telefoner og ikke mens forsiden tilpasses)
+  if (c.saver && !PHS.saver && PH.state.list.length && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
+  const clk = document.getElementById('phClock'); if (clk) clk.innerHTML = `<b>${hhmm(new Date())}</b><span>${esc(cap(longDate(new Date())))}</span>`;
+}
+function phSaverOpen() {
+  PHS.saver = true; const el = document.createElement('div'); el.id = 'phSaver'; el.className = 'ph-saver';
+  el.innerHTML = phBox('full') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '');
+  document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('show')); phPaint(true); phTick();
+}
+function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
+['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
+  PHS.last = Date.now();
+  // Første tryk lukker pauseskærmen – og trykker ikke på noget bagved
+  if (PHS.saver) { e.preventDefault(); e.stopPropagation(); phSaverClose(); PHS.swallow = Date.now(); }
+}, true));
+document.addEventListener('click', (e) => { if (PHS.swallow && Date.now() - PHS.swallow < 700) { e.preventDefault(); e.stopPropagation(); PHS.swallow = 0; } }, true);
+setInterval(phTick, 1000);
+function phSettings() {
+  const c = phCfg(); const L = PH.state.list; const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="phSet" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${l}</button>`).join('')}</div>`;
+  return `<section class="card wide"><div class="sechead2"><b>Billeder</b><span class="small muted">${L.length} ${L.length === 1 ? 'billede' : 'billeder'}</span>
+      <label class="btn primary ph-up${ui.phUp ? ' busy' : ''}">${ui.phUp ? esc(ui.phUp) : '+ Tilføj billeder'}<input type="file" id="phFile" accept="image/*" multiple hidden ${ui.phUp ? 'disabled' : ''}></label></div>
+    ${PH.state.err ? `<div class="small err">${esc(PH.state.err)}</div>` : ''}
+    ${L.length ? `<div class="ph-grid">${L.map((p) => { const m = memberOf(p.by); return `<div class="ph-th"><img data-pht="${esc(p.id)}" alt="">${m ? `<i class="ph-by" style="--c:${esc(m.color)}">${esc((m.name || '?').slice(0, 1))}</i>` : ''}<button class="ph-rm${ui.phRmAsk === p.id ? ' ask' : ''}" data-act="phRm" data-id="${esc(p.id)}" aria-label="Slet billede">${ui.phRmAsk === p.id ? 'Slet?' : '×'}</button></div>`; }).join('')}</div>` : ''}</section>
+  <section class="card"><div class="sechead2"><b>Diasshow</b></div><div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>
+  <section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="row">${seg('clock', [[true, 'Med ur'], [false, 'Uden ur']])}<button class="btn line" data-act="phSaverNow" ${L.length ? '' : 'disabled'}>Vis nu</button></div></section>`;
+}
+async function phUploadFiles(files) {
+  const fs = [...files]; if (!fs.length) return; let ok = 0; let bad = 0;
+  for (let i = 0; i < fs.length; i++) {
+    ui.phUp = `Uploader ${i + 1} af ${fs.length} …`; renderMain(false);
+    try { await PH.upload(fs[i], settings.me || ''); ok++; } catch (e) { bad++; PH.state.err = e.message; }
+  }
+  ui.phUp = ''; if (!bad) PH.state.err = '';
+  toast(bad ? `${ok} uploadet, ${bad} fejlede` : `${ok} ${ok === 1 ? 'billede' : 'billeder'} uploadet`); renderMain(false);
+}
+
 /* ---------- Kameraer (UniFi Protect via easyHome-appen) ---------- */
 let camT = 0;
 function camStart() {
@@ -4912,7 +4980,7 @@ function loadEl(force = false) {
   EL.loadPrices(force).then(show).catch((e) => { EL.state.error = e.message; show(); clearTimeout(loadEl.retry); loadEl.retry = setTimeout(() => loadEl(), 75000); });
   EL.loadEloverblik(force).then(() => { show(); if (ui.page === 'stroem') return EL.loadHistory(force).then(show); });
 }
-function loadAll() { loadVand();
+function loadAll() { loadVand(); if (svcUsed('billeder')) PH.load().then(() => { if (['forside', 'indstillinger'].includes(ui.page)) softRender(); });
   /* den gamle indstilling findes ikke længere */ if (settings.trainsoft && 'remind' in settings.trainsoft) { delete settings.trainsoft.remind; save(); } loadTesla(); loadTS(); loadHS(); loadAula(); loadDbu(); loadEl(); loadFootball(); loadWeather(); loadNews(); loadCal(); loadSonos(true); if (svcUsed('madro')) MD.start(); if (svcUsed('somfy')) SF.refresh(); }
 
 /* ---------- Handlinger ---------- */
@@ -4947,6 +5015,10 @@ const act = {
   wStepSet: (b) => { settings.weather.step = +b.dataset.v; save(); renderMain(); },
   themeFlip: () => { const want = isDarkTheme(currentThemeId()) ? 'light' : 'dark'; settings.themeForce = (want === 'dark') === isDarkTheme(baseThemeId()) ? '' : want; save(); applyTheme(); renderHeader(); renderNav(); softRender(); },
   // Luk app (kun i easyHome-appen på Android): kræver to tryk, så den ikke lukkes ved et uheld
+  phNext: () => { PHS.idx++; PHS.at = Date.now(); phPaint(); },
+  phSet: (b) => { const v = b.dataset.v; settings.photos = { ...phCfg(), [b.dataset.k]: v === 'true' ? true : v === 'false' ? false : +v }; save(); renderMain(false); },
+  phSaverNow: () => { setTimeout(phSaverOpen, 300); },
+  phRm: async (b) => { const id = b.dataset.id; if (ui.phRmAsk !== id) { ui.phRmAsk = id; renderMain(false); clearTimeout(ui.phRmT); ui.phRmT = setTimeout(() => { ui.phRmAsk = ''; renderMain(false); }, 4000); return; } ui.phRmAsk = ''; try { await PH.remove(id); } catch (e) { toast('Kunne ikke slette: ' + e.message); } renderMain(false); },
   camLive: (b) => { CM.live([b.dataset.id]).catch((e) => toast('Kamera: ' + e.message)); },
   camLiveAll: () => { const ids = CM.state.cams.filter((c) => !c.state || c.state === 'CONNECTED').map((c) => c.id); if (ids.length) CM.live(ids).catch((e) => toast('Kamera: ' + e.message)); },
   camSetup: async () => {
@@ -5502,6 +5574,7 @@ document.addEventListener('submit', (e) => {
 });
 document.addEventListener('change', (e) => {
   const t = e.target;
+  if (t.id === 'phFile') { phUploadFiles(t.files); t.value = ''; return; }
   if (t.hasAttribute('data-sonosskin')) { if (settings.me) settings.sonosSkinBy = { ...(settings.sonosSkinBy || {}), [settings.me]: t.value }; else settings.sonos.skin = t.value; ui.ipMode = 'now'; save(); renderMain(); return; }
   if (t.dataset.chorecarry) { const c = TD.chores().find((x) => x.id === t.dataset.chorecarry); if (c) { c.carry = t.checked; if (t.checked) c.carryFrom = TD.iso(new Date()); save(); renderMain(); } return; }
   if (t.dataset.favpod) { settings.sonos.favPod = { ...(settings.sonos.favPod || {}), [t.dataset.favpod]: t.value.trim() }; save(); return; }
