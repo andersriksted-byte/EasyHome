@@ -1,5 +1,5 @@
 {
-  "version": "1.194.17",
+  "version": "1.194.18",
   "files": [
     "index.html",
     "app.js",
@@ -42,6 +42,15 @@
     "lys.js"
   ],
   "notes": [
+    {
+      "version": "1.194.18",
+      "date": "7. december 2026",
+      "title": "Pænere ugeoversigt",
+      "items": [
+        "Kalenderens timegitter tilpasser sig skærmen, så kl. 7–22 kan ses på én gang (tidligere og senere kan ses ved at scrolle).",
+        "Større tekst på aftalerne, og på lidt længere aftaler står også hvem og hvor."
+      ]
+    },
     {
       "version": "1.194.17",
       "date": "7. december 2026",

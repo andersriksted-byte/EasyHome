@@ -2164,11 +2164,14 @@ function pageKalender() {
     </section>`}${ph ? '' : `<section class="card cal-up">${upHtml}</section>`}</div>`;
 }
 // Ugen som timegitter: heldagsaftaler øverst, aftaler placeret efter klokkeslæt, dagens menu nederst
-const CAL_HH = 52; // højde pr. time i px
+const CAL_HH0 = 52; // højde pr. time i px (udgangspunkt)
+// Timehøjden tilpasses, så kl. 7–22 fylder kalenderens synlige højde (tidligere/senere kan ses ved at scrolle)
+const calHH = () => ui.calHH || CAL_HH0;
 let calRefs = [];
 const calMap = new Map();
 const evRef = (e) => `data-act="calEv" data-i="${refIdx(calRefs, calMap, [e.uid || e.id || '', e.title, e.start && +e.start, e.end && +e.end, e.calId || e.cal || ''].join('|'), e)}" role="button" tabindex="0"`;
 function calTimeGrid(days, today) {
+  const CAL_HH = calHH();
   const now0 = Date.now(); const evs = days.map((d) => eventsOn(d, true).filter((e) => !sameDay(d, today) || e.allDay || e.end.getTime() > now0)); // i dag: overståede aftaler vises ikke
   const allDay = evs.map((l, i) => l.filter((e) => e.allDay || (e.start <= startOfDay(days[i]) && e.end >= addDays(startOfDay(days[i]), 1))));
   const timed = evs.map((l, i) => l.filter((e) => !allDay[i].includes(e)));
@@ -2185,7 +2188,7 @@ function calTimeGrid(days, today) {
     items.forEach((it) => { if (it.a >= end && group.length) { groups.push(group); group = []; } group.push(it); end = Math.max(end, it.b); });
     if (group.length) groups.push(group);
     groups.forEach((g) => { const lanes = []; g.forEach((it) => { let k = lanes.findIndex((x) => x <= it.a); if (k < 0) { k = lanes.length; lanes.push(0); } lanes[k] = it.b; it.k = k; }); g.forEach((it) => { it.n = lanes.length; }); });
-    const html = items.map(({ e, a, b, k, n }) => { const h = Math.max(0.5, b - a) * CAL_HH - 2; return `<div class="ev tg-ev${h < 40 ? ' short' : ''}" ${evRef(e)} style="${evStyle(e)};top:${a * CAL_HH}px;height:${h}px;left:calc(${(k / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)" title="${esc(e.title)}"><time>${esc(evTime(e, d))}</time><span>${esc(e.title)}</span></div>`; }).join('');
+    const html = items.map(({ e, a, b, k, n }) => { const h = Math.max(0.5, b - a) * CAL_HH - 2; return `<div class="ev tg-ev${h < 40 ? ' short' : ''}" ${evRef(e)} style="${evStyle(e)};top:${a * CAL_HH}px;height:${h}px;left:calc(${(k / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)" title="${esc(e.title)}"><time>${esc(evTime(e, d))}</time><span>${esc(e.title)}</span>${h >= 70 && (e.who || e.location) ? `<small class="tg-who">${esc([e.who, e.location].filter(Boolean).join(' · '))}</small>` : ''}</div>`; }).join('');
     const nowLine = sameDay(d, today) ? `<i class="tg-now" style="top:${((now - s0) / 3600000) * CAL_HH}px"></i>` : '';
     return `<div class="tg-day${sameDay(d, today) ? ' today' : ''}">${html}${nowLine}</div>`;
   }).join('');
@@ -2195,7 +2198,7 @@ function calTimeGrid(days, today) {
   const tds = settings.calTodo ? days.map((d) => todoEvents(startOfDay(d), addDays(startOfDay(d), 1))) : [];
   const todoRow = tds.some((l) => l.length) ? `<div class="tg-row tg-todo" style="${cols}"><span class="tg-lab">To do</span>${tds.map((l) => `<div>${l.map((e) => `<div class="ev tdev${e.done ? ' done' : ''}" ${evRef(e)} style="${evStyle(e)}">${esc(e.title)}</div>`).join('')}</div>`).join('')}</div>` : '';
   requestAnimationFrame(calScroll);
-  return `<div class="tgrid" data-swipe="cal">${head}${ad}<div class="tg-body" id="tgBody"><div class="tg-inner" style="${cols};height:${24 * CAL_HH}px"><div class="tg-hours">${hours}</div>${body}</div></div>${todoRow}${menu}</div>`;
+  return `<div class="tgrid" data-swipe="cal">${head}${ad}<div class="tg-body" id="tgBody"><div class="tg-inner" style="${cols};height:${24 * CAL_HH}px;--hh:${CAL_HH}px"><div class="tg-hours">${hours}</div>${body}</div></div>${todoRow}${menu}</div>`;
 }
 // Info om en aftale
 // Holdsport i kalenderens begivenhedsvindue: status og hvem der kommer. Til- og afmelding sker kun på Holdsport-siden (mindre risiko for fejltryk)
@@ -2240,8 +2243,12 @@ function calScroll() {
   const follow = !ui.calWeek && !(ui.calUserAt && Date.now() - ui.calUserAt < 120000);
   // Er dagens sidste aftale overstået, vises fra kl. 7 (i morgen tidlig) i stedet for den tomme aften
   const restToday = D.cal && D.cal.events.some((e) => !e.allDay && sameDay(e.start, now) && e.end > now && mineEvent(e) && !(settings.calHidden || []).includes(e.cal));
-  if (follow) ui.calScrollTop = restToday ? Math.max(0, (now.getHours() + now.getMinutes() / 60) * CAL_HH - 12) : 7 * CAL_HH - 10;
-  else if (ui.calScrollKey !== key) ui.calScrollTop = 7 * CAL_HH - 10;
+  // Mål den synlige højde: kl. 7–22 (15 timer) skal kunne ses uden at scrolle
+  const want = Math.max(40, Math.floor((el.clientHeight - 6) / 15)); if (el.clientHeight > 120 && Math.abs(want - calHH()) > 2) { ui.calHH = want; ui.calForce = true; setTimeout(() => softRender(), 0); return; }
+  const CAL_HH = calHH(); const nowH = now.getHours() + now.getMinutes() / 60;
+  if (follow) ui.calScrollTop = restToday && nowH > 21 ? Math.max(0, (nowH - 1) * CAL_HH) : 7 * CAL_HH - 4;
+  else if (ui.calScrollKey !== key || ui.calForce) ui.calScrollTop = 7 * CAL_HH - 4;
+  ui.calForce = false;
   ui.calScrollKey = key;
   ui.calProg = true; el.scrollTop = ui.calScrollTop;
   requestAnimationFrame(() => { ui.calProg = false; });
