@@ -159,20 +159,34 @@ public class MainActivity extends Activity {
         }
     }
 
-    // "Luk app" fra siden. Er easyHome valgt som startskærm, ville Android bare åbne den igen –
-    // så i det tilfælde åbnes Android-indstillingerne, hvor man kan komme videre (og vælge en anden startskærm).
+    // "Luk app" fra siden: åbner Androids indstillinger, mens easyHome bliver liggende i baggrunden.
+    // En lille rund easyHome-knap svæver så nederst til venstre, så man altid kan komme tilbage – også på skærme uden knapper/bevægelser.
+    // Første gang skal appen have lov til at "Vise over andre apps": så åbnes den side, og easyHome kommer selv tilbage, når der er sagt ja.
+    private final Handler bubbleH = new Handler(Looper.getMainLooper());
     private void closeApp() {
-        boolean isHome = false;
-        try {
-            Intent h = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
-            android.content.pm.ResolveInfo ri = getPackageManager().resolveActivity(h, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
-            isHome = ri != null && ri.activityInfo != null && getPackageName().equals(ri.activityInfo.packageName);
-        } catch (Exception ignored) { }
-        if (isHome) {
-            try { startActivity(new Intent(android.provider.Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
-            catch (Exception e) { try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { } }
+        if (!Bubble.allowed(this)) {
+            try { startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { openSettings(); return; }
+            final long until = System.currentTimeMillis() + 120000;
+            bubbleH.postDelayed(new Runnable() { public void run() {
+                if (Bubble.allowed(MainActivity.this)) { Bubble.home(MainActivity.this); return; }
+                if (System.currentTimeMillis() < until) bubbleH.postDelayed(this, 600);
+            } }, 600);
+            return;
         }
-        finishAndRemoveTask();
+        openSettings();
+    }
+    private void openSettings() {
+        try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
+    }
+
+    @Override
+    protected void onStart() { super.onStart(); Bubble.hide(this); }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // Vis knappen, når easyHome ikke længere er fremme (men ikke over easyHomes egne skærme, fx kameraerne)
+        bubbleH.postDelayed(() -> { if (!isFinishing() && !hasWindowFocus() && Bubble.ours == 0) Bubble.show(this); }, 400);
     }
 
     @Override

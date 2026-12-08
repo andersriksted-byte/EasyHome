@@ -1,5 +1,5 @@
 {
-  "version": "1.208.0",
+  "version": "1.208.1",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.208.1",
+      "date": "8. december 2026",
+      "title": "Altid vej tilbage til easyHome",
+      "items": [
+        "Knappen Luk app hedder nu Android og åbner Androids indstillinger.",
+        "Med den nye app svæver en rund easyHome-knap nederst til venstre, når du er uden for easyHome – tryk på den for at komme tilbage."
+      ]
+    },
     {
       "version": "1.208.0",
       "date": "8. december 2026",

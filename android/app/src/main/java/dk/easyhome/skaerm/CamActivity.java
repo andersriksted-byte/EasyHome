@@ -148,10 +148,10 @@ public class CamActivity extends Activity {
     public void onBackPressed() { if (solo >= 0) { solo = -1; layoutGrid(); } else finish(); }
 
     @Override
-    protected void onStop() { super.onStop(); for (ExoPlayer p : players) p.setPlayWhenReady(false); }
+    protected void onStop() { super.onStop(); Bubble.ours = Math.max(0, Bubble.ours - 1); for (ExoPlayer p : players) p.setPlayWhenReady(false); }
 
     @Override
-    protected void onStart() { super.onStart(); if (grid != null) layoutGrid(); }
+    protected void onStart() { super.onStart(); Bubble.ours++; Bubble.hide(this); if (grid != null) layoutGrid(); }
 
     @Override
     protected void onDestroy() { h.removeCallbacksAndMessages(null); for (ExoPlayer p : players) p.release(); super.onDestroy(); }
