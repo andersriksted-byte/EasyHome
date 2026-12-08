@@ -3,11 +3,11 @@ import { workerFetch, hasProxy } from './util.js';
 
 export const state = { list: [], at: 0, err: '', loading: false };
 
-export async function load(force = false) {
+export async function load(force = false, fresh = false) {
   if (!hasProxy() || state.loading) return state.list;
   if (!force && Date.now() - state.at < 10 * 60000) return state.list;
   state.loading = true;
-  try { const j = await (await workerFetch('/photos/list')).json(); state.list = j.photos || []; state.err = ''; }
+  try { const j = await (await workerFetch('/photos/list' + (fresh ? '?fresh=1' : ''))).json(); state.list = j.photos || []; state.err = ''; }
   catch (e) { state.err = e.message; }
   state.at = Date.now(); state.loading = false;
   return state.list;

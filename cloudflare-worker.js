@@ -40,7 +40,8 @@ async function photosList(env) {
 const photosDirty = () => { PH_MEM = { at: 0, list: null }; return caches.default.delete(PH_LIST).catch(() => {}); };
 async function photos(req, env, path) {
   const u = new URL(req.url);
-  if (path === '/photos/list') return json(env, { photos: await photosList(env) });
+  // ?fresh=1: en anden skærm har lige uploadet – hent listen direkte fra KV
+  if (path === '/photos/list') { if (u.searchParams.get('fresh')) await photosDirty(); return json(env, { photos: await photosList(env) }); }
   const img = /^\/photos\/img\/([A-Za-z0-9_-]{8,40})$/.exec(path);
   if (img && req.method === 'GET') {
     const thumb = u.searchParams.get('t') === '1';

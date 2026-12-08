@@ -4140,7 +4140,7 @@ function wBilleder(size, h = 1, wd = 1) {
   return `<button class="ph-w" data-act="phNext" aria-label="Næste billede">${phBox()}</button>`;
 }
 // Diasshow: ét fælles ur for kort og pauseskærm – billedet skiftes ved at tone over i det næste
-const PHS = { idx: 0, at: 0, shown: '', last: Date.now(), saver: false };
+const PHS = { idx: 0, at: 0, shown: '', last: Date.now(), saver: false, rev: settings.photosRev || 0 };
 async function phPaint(force) {
   const list = PH.order(); if (!list.length) return;
   const p = list[PHS.idx % list.length]; const boxes = [...document.querySelectorAll('[data-ph]')]; if (!boxes.length) return;
@@ -4156,6 +4156,11 @@ async function phPaint(force) {
 }
 function phTick() {
   const c = phCfg(); const now = Date.now();
+  // Nye billeder fra en anden skærm/telefon: hent listen med det samme – og ellers hvert 5. minut
+  if (svcUsed('billeder') && hasProxy() && ((settings.photosRev && settings.photosRev !== PHS.rev) || now - PH.state.at > 5 * 60000) && !PH.state.loading) {
+    const fresh = settings.photosRev && settings.photosRev !== PHS.rev; PHS.rev = settings.photosRev;
+    PH.load(true, !!fresh).then(() => { if (ui.page === 'indstillinger' || document.querySelector('.ph-w, [data-ph]') || !PH.state.list.length) softRender(); });
+  }
   if (PH.state.list.length && now - PHS.at >= c.sec * 1000) { PHS.idx++; PHS.at = now; phPaint(); }
   else if (PH.state.list.length && document.querySelector('[data-ph]:not([data-cur])')) phPaint();
   // Miniaturer i Indstillinger
@@ -4193,6 +4198,8 @@ async function phUploadFiles(files) {
     try { await PH.upload(fs[i], settings.me || ''); ok++; } catch (e) { bad++; PH.state.err = e.message; }
   }
   ui.phUp = ''; if (!bad) PH.state.err = '';
+  // Fortæl de andre skærme, at der er nye billeder (deles via indstillingerne – de henter listen med det samme)
+  if (ok) { settings.photosRev = Date.now(); PHS.rev = settings.photosRev; save(); }
   toast(bad ? `${ok} uploadet, ${bad} fejlede` : `${ok} ${ok === 1 ? 'billede' : 'billeder'} uploadet`); renderMain(false);
 }
 

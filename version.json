@@ -1,5 +1,5 @@
 {
-  "version": "1.203.3",
+  "version": "1.203.4",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.203.4",
+      "date": "8. december 2026",
+      "title": "Billeder kommer hurtigt frem",
+      "items": [
+        "Billeder uploadet fra telefonen dukker op på de andre skærme inden for et minut eller to – uden at genstarte."
+      ]
+    },
     {
       "version": "1.203.3",
       "date": "8. december 2026",
