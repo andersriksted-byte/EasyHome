@@ -403,7 +403,7 @@ function renderFooter() {
   } else {
     music = `<button class="pp" data-act="nav" data-page="musik" aria-label="Musik">${svg('musik', 20)}</button><button class="np" data-act="nav" data-page="musik" aria-label="Gå til Musik"><b>Sonos</b><span>Ikke forbundet endnu</span></button>`;
   }
-  $('#ftr').hidden = !music;
+  if ($('#ftr').hidden !== !music) { $('#ftr').hidden = !music; requestAnimationFrame(() => { if (ui.page === 'forside') scaleGrid(); }); }
   $('#ftr').innerHTML = music;
   renderNews();
 }
@@ -415,7 +415,9 @@ function renderNews() {
   // Bygges kun om, når overskrifterne skifter (eller hvert 10. minut for tiden) – ellers starter løbet forfra
   const key = !on ? 'off' : items.length ? items.map((x) => x.link).join('|') + Math.floor(Date.now() / 600000) : 'wait';
   if (key === newsKey) return; newsKey = key;
-  el.hidden = !on; if (!on) { el.innerHTML = ''; return; }
+  // Kommer bjælken frem (eller forsvinder), ændres pladsen til forsiden: regn rækkerne om, så den nederste række ikke skæres over
+  if (el.hidden !== !on) { el.hidden = !on; requestAnimationFrame(() => { if (ui.page === 'forside') scaleGrid(); }); }
+  if (!on) { el.innerHTML = ''; return; }
   const lab = `<button class="nb-lab" data-act="nav" data-page="nyheder" aria-label="Gå til Nyheder">${svg('nyheder', 18)}</button>`;
   if (!items.length) { el.innerHTML = lab + `<div class="nb-win"><span class="nb-i">${hasProxy() || settings.news.publicProxyForTest ? 'Henter nyheder …' : 'Ingen forbindelse til serveren'}</span></div>`; return; }
   const one = (dup) => items.map((x) => `<a class="nb-i" href="${esc(x.link)}" data-read="${esc(x.source)}" target="_blank" rel="noopener"${dup ? ' tabindex="-1"' : ''}><b>${srcTag(x.link, x.source)}</b>${x.date ? `<time>${esc(relTime(x.date))}</time>` : ''}<span>${esc(x.title)}</span></a>`).join('');
@@ -3849,9 +3851,12 @@ function scaleGrid() {
   const nrows = ratio > 0.85 ? Math.max(base, Math.round(base * ratio / 0.7)) : base;
   const row = (avail - (nrows - 1) * gap) / nrows;
   if (row > 90) grid.style.gridAutoRows = (row / k) + 'px';
-  requestAnimationFrame(padBottom);
+  requestAnimationFrame(padBottom); watchMain();
 }
 // Sikring: det nederste kort skal altid kunne scrolles helt fri af nyhedsbjælken (nogle Android-browsere regner højden forkert med zoom)
+// Ændrer pladsen til forsiden sig af andre grunde (bjælker, skærmtastatur …), regnes rækkerne om
+let mainRO = null; let mainH = 0;
+function watchMain() { const m = document.getElementById('main'); if (!m || mainRO || !window.ResizeObserver) return; mainRO = new ResizeObserver(() => { const h = m.clientHeight; if (Math.abs(h - mainH) > 2) { mainH = h; if (ui.page === 'forside' && !ui.editing) requestAnimationFrame(scaleGrid); } }); mainRO.observe(m); }
 function padBottom() {
   const m = document.querySelector('.main'); if (!m) return; m.style.paddingBottom = ''; const ws = [...document.querySelectorAll('#grid .w')]; if (!ws.length) return;
   const mr = m.getBoundingClientRect(); const last = Math.max(...ws.map((w) => w.getBoundingClientRect().bottom));
