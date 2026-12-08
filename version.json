@@ -1,5 +1,5 @@
 {
-  "version": "1.210.1",
+  "version": "1.211.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.211.0",
+      "date": "8. december 2026",
+      "title": "Egne billeder til hver profil",
+      "items": [
+        "Vælg din profil øverst, og tilføj dit eget iCloud-album eller dine billeder under Indstillinger → Billeder – så hører de til dig.",
+        "Billedkortet på forsiden kan vise \"Mine billeder\" (vælges på kortet under Tilpas forside)."
+      ]
+    },
     {
       "version": "1.210.1",
       "date": "8. december 2026",

@@ -4897,3 +4897,4 @@ button.wly-r.sm>svg{flex:none}
 .auw-tl .ao-l{grid-template-columns:3.1em .85em minmax(0,1fr)}
 .ao-fri{margin:6px 0 0 56px;padding:6px 12px;border-radius:10px;background:color-mix(in srgb,var(--c,#16A34A) 14%,transparent);font-weight:800;font-size:.9em;display:inline-block}
 .auw-tl .ao-fri{margin-left:3.9em}
+.ph-own{font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--c,#64748B) 20%,transparent);color:var(--text);margin-left:6px;vertical-align:2px}

@@ -16,7 +16,7 @@ export async function load(force = false, fresh = false) {
   // Delte iCloud-album: billederne vises direkte fra iCloud (adresserne fornyes af workeren hver time)
   const al = []; state.albums = {};
   for (const a of albums()) {
-    try { const j = await (await workerFetch('/photos/icloud?t=' + encodeURIComponent(a.t))).json(); state.albums[a.t] = { name: j.name, n: (j.photos || []).length, owner: j.owner }; (j.photos || []).forEach((p) => al.push({ ...p, album: a.t })); }
+    try { const j = await (await workerFetch('/photos/icloud?t=' + encodeURIComponent(a.t))).json(); state.albums[a.t] = { name: j.name, n: (j.photos || []).length, owner: j.owner }; (j.photos || []).forEach((p) => al.push({ ...p, album: a.t, by: a.by || '' })); }
     catch (e) { state.albums[a.t] = { err: e.message }; }
   }
   state.list = [...up, ...al]; state.err = errs.join(' · ');
@@ -69,7 +69,7 @@ export async function remove(id) {
 
 // Rækkefølge til diasshow: blandet, men samme rækkefølge på alle skærme i løbet af en dag
 // Hvilke billeder vises: 'all' (begge), 'up' (kun uploadede) eller 'album' (kun fra delte album)
-export function shown(src0) { const c = settings.photos || {}; const src = src0 || c.src || 'all'; return state.list.filter((p) => (src === 'all' || (src === 'up' ? !p.url : !!p.url)) && (c.video !== false || !p.video)); }
+export function shown(src0) { const c = settings.photos || {}; const src = src0 || c.src || 'all'; return state.list.filter((p) => (src === 'all' || (src === 'me' ? !!p.by && p.by === settings.me : src === 'up' ? !p.url : !!p.url)) && (c.video !== false || !p.video)); }
 export function order(src) {
   const seed = Math.floor(Date.now() / 86400000);
   const a = shown(src).map((p, i) => ({ p, r: Math.sin(seed * 9301 + i * 49297) }));
