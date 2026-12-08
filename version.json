@@ -1,5 +1,5 @@
 {
-  "version": "1.205.2",
+  "version": "1.206.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.206.0",
+      "date": "8. december 2026",
+      "title": "Sonos viser køkkenet først",
+      "items": [
+        "Spiller Sonos i flere rum, viser skærmen Køkken – og ellers Stue, hvis der spilles der.",
+        "Rummene kan vælges for hver skærm under Indstillinger → Musik → Denne skærm viser."
+      ]
+    },
     {
       "version": "1.205.2",
       "date": "8. december 2026",

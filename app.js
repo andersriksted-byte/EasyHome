@@ -3621,6 +3621,9 @@ function pageIndstillinger() {
       const fav = S.favorites(true); const hidden = settings.sonos.favHidden || [];
       const skinTile = (v, name, prev) => `<button class="skin-t${(ipSkin() ? 'wheel' : '') === v ? ' on' : ''}" data-act="sonosSkin" data-v="${v}" aria-pressed="${(ipSkin() ? 'wheel' : '') === v}"><span class="skin-p ${prev}"><i></i><i></i></span><b>${name}</b></button>`;
       return sonosConnSection() + `<section class="card"><b>Udseende${meMember() ? ' · ' + esc(meMember().name) : ''}</b><div class="skins">${skinTile('', 'Sonos-afspiller', 'sp-std')}${skinTile('wheel', 'iPod-afspiller', 'sp-ipod')}</div></section>
+      ${S.state.players.length ? (() => { const names = [...new Set(S.state.players.map((x) => x.name))].sort((a, b) => a.localeCompare(b, 'da')); const pr = S.prefRooms();
+        const sel = (i) => `<select data-sonospref="${i}" aria-label="${i + 1}. valg">${i ? '<option value="">Ingen</option>' : ''}${names.map((n) => `<option${(pr[i] || '') === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+        return `<section class="card"><b>Denne skærm viser</b><div class="form"><label class="f">Spiller der flere steder: først<br>${sel(0)}</label><label class="f">Ellers<br>${sel(1)}</label></div></section>`; })() : ''}
       <section class="card wide"><b>Podcasts</b>
         <div class="row" style="flex-wrap:nowrap"><input type="search" id="podQ" placeholder="Søg podcast – fx Politiken, Genstart, Zetland" value="${esc(ui.podQ || '')}" aria-label="Søg podcast" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}"><button class="btn primary" data-act="podSearch">Søg</button></div>
         ${ui.podRes ? (ui.podRes.busy ? '<div class="muted small">Søger …</div>' : ui.podRes.err ? `<div class="small err">${esc(ui.podRes.err)}</div>` : !ui.podRes.items.length ? '<div class="muted small">Ingen podcasts fundet.</div>'
@@ -5624,6 +5627,7 @@ document.addEventListener('submit', (e) => {
 });
 document.addEventListener('change', (e) => {
   const t = e.target;
+  if (t.dataset.sonospref) { const pr = [...S.prefRooms()]; pr[+t.dataset.sonospref] = t.value; settings.sonosPrefer = pr.filter(Boolean); save(); S.refresh(false).then(() => softRender()); return; }
   if (t.id === 'phFile') { phUploadFiles(t.files); t.value = ''; return; }
   if (t.hasAttribute('data-sonosskin')) { if (settings.me) settings.sonosSkinBy = { ...(settings.sonosSkinBy || {}), [settings.me]: t.value }; else settings.sonos.skin = t.value; ui.ipMode = 'now'; save(); renderMain(); return; }
   if (t.dataset.chorecarry) { const c = TD.chores().find((x) => x.id === t.dataset.chorecarry); if (c) { c.carry = t.checked; if (t.checked) c.carryFrom = TD.iso(new Date()); save(); renderMain(); } return; }

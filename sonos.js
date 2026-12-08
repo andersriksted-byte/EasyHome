@@ -116,7 +116,7 @@ export async function refresh(detail = true) {
       state.playerVol = Object.fromEntries(vols);
     }
     // De andre grupper (fx kontoret, der spiller sit eget): hvad spiller de? Hentes hvert 10. sekund og lige efter hvert tryk.
-    if (Date.now() - state.groupsAt > (detail ? 15000 : 120000)) {
+    if (Date.now() - state.groupsAt > (detail ? 15000 : 45000)) {
       state.groupsAt = Date.now();
       const gg = await api(`/households/${state.household}/groups`);
       state.groups = gg.groups || state.groups; state.players = gg.players || state.players;
@@ -126,6 +126,9 @@ export async function refresh(detail = true) {
     // Ikke lige efter man selv har valgt et rum (så man kan nå at starte musik i et stille rum).
     const playingHere = /PLAYING|BUFFERING/.test((pb && pb.playbackState) || '');
     if (playingHere) state.idleSince = 0; else if (!state.idleSince) state.idleSince = Date.now();
+    // Spiller flere rum, vises det rum, skærmen hænger i (fx Køkken) – ellers det næste på listen (fx Stue)
+    const pref = prefGroup();
+    if (pref && pref.id !== gid && Date.now() - (state.manualAt || 0) > 120000) { setAnchor(pref.coordinatorId || (pref.playerIds || [])[0], true); state.idleSince = 0; state.groupsAt = 0; return refresh(detail); }
     if (!playingHere && Date.now() - state.idleSince > 15000 && Date.now() - (state.manualAt || 0) > 120000) {
       const other = state.groups.find((x) => x.id !== gid && /PLAYING/.test(x.playbackState || ''));
       if (other) { setAnchor(other.coordinatorId || (other.playerIds || [])[0], true); state.idleSince = 0; state.groupsAt = 0; return refresh(); }
@@ -221,6 +224,15 @@ export function groupInfo(g) {
 }
 export const toggleGroupPlay = (id) => { const g = state.groups.find((x) => x.id === id); if (g) g.playbackState = /PLAYING/.test(g.playbackState || '') ? 'PLAYBACK_STATE_PAUSED' : 'PLAYBACK_STATE_PLAYING'; return api(`/groups/${id}/playback/togglePlayPause`, 'POST', {}); };
 export const currentGroup = () => groupOfPlayer(anchor());
+// Skærmens foretrukne rum (gemmes pr. skærm): det første af dem, der spiller, vises
+export const prefRooms = () => (settings.sonosPrefer && settings.sonosPrefer.length ? settings.sonosPrefer : ['Køkken', 'Stue']);
+function prefGroup() {
+  for (const name of prefRooms()) {
+    const pl = state.players.find((x) => (x.name || '').toLowerCase() === String(name).toLowerCase()); if (!pl) continue;
+    const g = groupOfPlayer(pl.id); if (g && /PLAYING|BUFFERING/.test(g.playbackState || '')) return g;
+  }
+  return null;
+}
 function curGid() { const g = currentGroup(); return g ? g.id : null; }
 // "Styr" en gruppe: husk et af dens rum (det, musikken styres fra)
 export const anchorTo = (pid) => setAnchor(pid); // vis den gruppe, en bestemt afspiller er i
