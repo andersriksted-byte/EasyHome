@@ -1,5 +1,5 @@
 {
-  "version": "1.206.0",
+  "version": "1.206.1",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.206.1",
+      "date": "8. december 2026",
+      "title": "Flere slags iCloud-links",
+      "items": [
+        "Links til delte iCloud-album uden # bliver nu også genkendt."
+      ]
+    },
     {
       "version": "1.206.0",
       "date": "8. december 2026",

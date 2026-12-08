@@ -5060,8 +5060,9 @@ const act = {
   phAlbAdd: async () => {
     // Linket kan se forskelligt ud (fx …/sharedalbum/da-dk/#B0abc;GUID eller med mellemrum/tekst omkring) – albummets kode er det efter #
     const v = (($('#phAlb') || {}).value || '').trim(); const raw = v.includes('#') ? v.slice(v.lastIndexOf('#') + 1) : v;
-    const m = /^([A-Za-z0-9]{6,80})/.exec(raw.trim());
-    if (!m) { ui.phAlbErr = /share\.icloud\.com|icloud\.com\/photos/.test(v) ? 'Det er et link til enkelte billeder – brug linket fra et delt album med Offentligt websted slået til' : 'Kunne ikke læse linket – sæt hele linket til det delte album ind'; renderMain(false); return; }
+    // Albummets kode: efter # – ellers den sidste lange bogstav/tal-kode i linket (links uden #)
+    const m = /^([A-Za-z0-9]{6,80})/.exec(raw.trim()) || (() => { const c = (v.replace(/^https?:\/\/[^/]+/, '').match(/[A-Za-z0-9]{10,80}/g) || []).filter((x) => !/^(sharedalbum|photos|icloud)$/i.test(x)); return c.length ? [0, c[c.length - 1]] : null; })();
+    if (!m) { ui.phAlbErr = /share\.icloud\.com|icloud\.com\/photos/.test(v) ? 'Det er et link til enkelte billeder – brug linket fra et delt album med Offentligt websted slået til' : `Kunne ikke læse linket (det starter med ${esc((v.match(/^https?:\/\/[^/]+\/[^/#?]*/) || [v.slice(0, 20)])[0])}…)`; renderMain(false); return; }
     if (PH.albums().some((a) => a.t === m[1])) { ui.phAlbErr = 'Albummet er allerede tilføjet'; renderMain(false); return; }
     ui.phAlbBusy = true; ui.phAlbErr = ''; renderMain(false);
     try { const j = await PH.checkAlbum(m[1]); const c = phCfg(); settings.photos = { ...c, albums: [...(c.albums || []), { t: m[1], name: j.name }] }; settings.photosRev = Date.now(); save(); await PH.load(true); toast(`${j.name}: ${(j.photos || []).length} billeder`); }
