@@ -3217,14 +3217,15 @@ function pageHoldsport() {
   if (!HS.state.items) { loadHS(); return `<div class="empty">${HS.state.err ? esc(HS.state.err) : 'Henter fra Holdsport …'}</div>`; }
   const f = ui.hsWho || '';
   const profs = [...new Map(HS.state.items.map((x) => [String(x.pid), x.who])).entries()];
-  const base = HS.upcoming(28).filter((x) => !x.end || x.end.getTime() > Date.now());
+  // Alle kommende aktiviteter (samme periode som kortet på forsiden – før kun 4 uger)
+  const base = HS.upcoming(365).filter((x) => !x.end || x.end.getTime() > Date.now());
   const need = base.filter((x) => hsStatus(x) === 0 && x.actions.length);
   const all = base.filter((x) => (f === 'svar' ? hsStatus(x) === 0 && x.actions.length : !f || String(x.pid) === f));
   const nu = HS.unread(); const view = ui.hsView || 'akt';
   const seg = `<div class="seg hs-view"><button class="${view === 'akt' ? 'on' : ''}" data-act="hsView" data-v="akt">Aktiviteter</button><button class="${view === 'msg' ? 'on' : ''}" data-act="hsView" data-v="msg">Beskeder${nu ? ` <b class="hs-nu">${nu}</b>` : ''}</button></div>`;
   if (view === 'msg') return `<div class="hs-page"><div class="hs-bar">${seg}</div>${hsMessages()}</div>`;
   const chips = `<div class="hs-bar">${seg}<div class="tr-chips"><button class="chip${!f ? ' accent' : ''}" data-act="hsWho" data-k="">Alle</button>${profs.length > 1 ? profs.map(([pid, nm]) => { const m = memberOf(HS.memberOf(pid)); return `<button class="chip${f === pid ? ' accent' : ''}" data-act="hsWho" data-k="${pid}">${m ? `<span class="tdav" style="--c:${esc(m.color)}">${esc(initials(m.name))}</span>` : ''}${esc(m ? m.name : (nm || '').split(' ')[0])}</button>`; }).join('') : ''}${need.length ? `<button class="chip hs-need${f === 'svar' ? ' accent' : ''}" data-act="hsWho" data-k="svar">● ${need.length} mangler svar</button>` : ''}</div></div>`;
-  if (!all.length) return `<div class="hs-page">${chips}<div class="empty">${f === 'svar' ? 'Alle aktiviteter er besvaret ✓' : 'Ingen aktiviteter de næste 4 uger.'}</div></div>`;
+  if (!all.length) return `<div class="hs-page">${chips}<div class="empty">${f === 'svar' ? 'Alle aktiviteter er besvaret ✓' : 'Ingen kommende aktiviteter.'}</div></div>`;
   // Den valgte aktivitet vises stort til venstre (standard: den næste)
   const x = all.find((y) => y.key === ui.hsSel) || all[0]; const st = hsStatus(x);
   const mins = Math.round((x.start - Date.now()) / 60000);

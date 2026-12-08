@@ -1,5 +1,5 @@
 {
-  "version": "1.216.4",
+  "version": "1.216.5",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.216.5",
+      "date": "8. december 2026",
+      "title": "Holdsport: alle aktiviteter",
+      "items": [
+        "Holdsport-siden viser nu alle kommende aktiviteter – ikke kun de næste 4 uger."
+      ]
+    },
     {
       "version": "1.216.4",
       "date": "8. december 2026",
