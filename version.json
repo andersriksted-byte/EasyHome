@@ -1,5 +1,5 @@
 {
-  "version": "1.212.1",
+  "version": "1.213.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.213.0",
+      "date": "8. december 2026",
+      "title": "Kalender: arbejdsuge",
+      "items": [
+        "Kalenderen kan nu vise arbejdsugen (mandag–fredag) – vælg Arbejdsuge øverst på Kalender-siden.",
+        "Skærmen husker, om du sidst så dag, arbejdsuge eller uge."
+      ]
+    },
     {
       "version": "1.212.1",
       "date": "8. december 2026",

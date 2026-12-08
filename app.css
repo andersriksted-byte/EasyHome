@@ -4919,3 +4919,5 @@ button.wly-r.sm>svg{flex:none}
 .phn-src{display:inline-flex;align-items:center;padding:6px;border-radius:12px;background:rgba(255,255,255,.92)}
 .phn-src .srcico{width:30px;height:30px;border-radius:6px;display:block}
 .phn-src:not(:has(img)){padding:4px 10px;color:#111}
+.cal-seg{flex-wrap:nowrap}.cal-seg button{white-space:nowrap;padding-left:10px;padding-right:10px}
+.cal-seg{gap:0}.cal-seg button{font-size:13px;padding:8px 7px;min-width:0}

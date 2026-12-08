@@ -2137,7 +2137,8 @@ function calLegend(cals) {
 }
 // Kalender: måned til venstre (prikker = aftaler) og den valgte dags aftaler som liste til højre – som Træning
 function pageKalender() {
-  const seg = `<div class="seg cal-seg"><button class="${ui.calView === 'dag' ? 'on' : ''}" data-act="calView" data-v="dag">Dag</button><button class="${ui.calView !== 'dag' ? 'on' : ''}" data-act="calView" data-v="uge">Uge</button></div>`;
+  if (ui.calView === undefined) ui.calView = settings.calViewLast || 'uge'; // sidste valg huskes pr. skærm
+  const seg = `<div class="seg cal-seg">${[['dag', 'Dag'], ['arb', 'Man–fre'], ['uge', 'Uge']].map(([v, l]) => `<button class="${(ui.calView || 'uge') === v ? 'on' : ''}" data-act="calView" data-v="${v}">${l}</button>`).join('')}</div>`;
   const today = startOfDay(new Date());
   const week = ui.calView !== 'dag'; const ph = isPhone(); // ugevisning er standard
   const ws0 = weekStart(ui.calWeek || 0);
@@ -2155,7 +2156,7 @@ function pageKalender() {
     cells.push(wkCell(mm)); for (let i = 0; i < lead; i++) cells.push('<span></span>'); wd = lead;
     for (let d = 1; d <= dim; d++) { const dt = new Date(mm.getFullYear(), mm.getMonth(), d); const evs = eventsOn(dt, true);
       if (wd === 7) { cells.push(wkCell(dt)); wd = 0; } wd++;
-      const cols = [...new Set(evs.map((e) => e.color || '#888'))].slice(0, 3); const inWk = week && dt >= wsSel && dt < addDays(wsSel, 7);
+      const cols = [...new Set(evs.map((e) => e.color || '#888'))].slice(0, 3); const inWk = week && dt >= wsSel && dt < addDays(wsSel, ui.calView === 'arb' ? 5 : 7);
       cells.push(`<button class="ts-cd cal-cd${(!week && sameDay(dt, day)) ? ' on' : ''}${inWk ? ' wk' : ''}${sameDay(dt, today) ? ' today' : ''}${dt < today ? ' past' : ''}" data-act="calDay" data-v="${isoDay(dt)}" aria-label="${d}. ${MONTHS[dt.getMonth()]}${evs.length ? ` – ${evs.length} aftaler` : ''}">${d}${cols.length ? `<span class="cal-dots">${cols.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</span>` : ''}</button>`); }
     return `<div class="ts-mon"><div class="ts-mh">${esc(cap(MONTHS[mm.getMonth()]))} ${mm.getFullYear()}</div><div class="ts-mg cal-mg"><small>Uge</small>${['M', 'T', 'O', 'T', 'F', 'L', 'S'].map((w) => `<small>${w}</small>`).join('')}${cells.join('')}</div></div>`;
   };
@@ -2175,7 +2176,7 @@ function pageKalender() {
   const dayTitle = sameDay(day, today) ? 'I dag' : sameDay(day, addDays(today, 1)) ? 'I morgen' : sameDay(day, addDays(today, -1)) ? 'I går' : cap(DAYS_LONG[day.getDay()]);
   return `<div class="ts-page2 cal-page">
     <aside class="card ts-left cal-top"><div class="cal-ctl">${seg}${mnav}</div><div class="ts-lsc">${monthHtml(m0)}${monthHtml(new Date(m0.getFullYear(), m0.getMonth() + 1, 1))}${ph ? '' : monthHtml(new Date(m0.getFullYear(), m0.getMonth() + 2, 1))}${ph ? upHtml : ''}</div></aside>
-    ${week ? (() => { const days = (ph ? [0, 1, 2].map((i) => addDays(today, (ui.calWeek || 0) * 3 + i)) : [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(ws0, i))); const a0 = days[0]; const z = days[days.length - 1];
+    ${week ? (() => { const days = (ph ? [0, 1, 2].map((i) => addDays(today, (ui.calWeek || 0) * 3 + i)) : (ui.calView === 'arb' ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5, 6]).map((i) => addDays(ws0, i))); const a0 = days[0]; const z = days[days.length - 1];
       return `<section class="card ts-right cal-right cal-wkv${ui.calSlide ? (ui.calSlide > 0 ? ' slidel' : ' slider') : ''}" data-swipe="cal">
       <div class="ts-rh"><b>Uge ${isoWeek(a0)} <span class="muted">${a0.getDate()}. ${esc(MONTHS[a0.getMonth()].slice(0, 3))} – ${z.getDate()}. ${esc(MONTHS[z.getMonth()].slice(0, 3))}</span></b><span class="parrows"><button class="arr" data-act="calPrev" aria-label="Forrige uge">‹</button><button class="arr" data-act="calNext" aria-label="Næste uge">›</button></span><button class="btn line" data-act="calRefresh" aria-label="Hent kalenderen nu">${svg('refresh', 18)}</button></div>
       ${D.cal && D.cal.errors.length ? `<div class="err">${esc(D.cal.errors.map((e) => e.cal + ': ' + e.msg).join(' · '))}</div>` : ''}
@@ -5633,9 +5634,9 @@ const act = {
     if (fb.teams.some((t) => t.id === id && t.lg === lg)) fb.teams = fb.teams.filter((t) => !(t.id === id && t.lg === lg)); // samme klub kan følges i én turnering uden de andre
     else { const t = (lg === 'nat' ? FB.NATIONAL : (ui.fbTeams || {})[lg] || []).find((x) => x.id === id); if (t) fb.teams.push({ id: t.id, name: t.name, short: t.short, logo: t.logo, lg }); }
     save(); renderMain(); loadFootball(true); },
-  calView: (b) => { ui.calView = b.dataset.v; if (ui.calDay) { const d = new Date(ui.calDay + 'T00:00'); ui.calWeek = Math.round((addDays(d, -((d.getDay() + 6) % 7)) - weekStart(0)) / (7 * 86400000)); } renderMain(false); },
+  calView: (b) => { ui.calView = b.dataset.v; settings.calViewLast = b.dataset.v; save(); if (ui.calDay) { const d = new Date(ui.calDay + 'T00:00'); ui.calWeek = Math.round((addDays(d, -((d.getDay() + 6) % 7)) - weekStart(0)) / (7 * 86400000)); } renderMain(false); },
   calDay: (b) => { ui.calDay = b.dataset.v; const d = new Date(b.dataset.v + 'T00:00'); ui.calWeek = Math.round((addDays(d, -((d.getDay() + 6) % 7)) - weekStart(0)) / (7 * 86400000)); renderMain(); },
-  calWeekPick: (b) => { ui.calView = 'uge'; ui.calDay = b.dataset.v; ui.calWeek = Math.round((new Date(b.dataset.v + 'T00:00') - weekStart(0)) / (7 * 86400000)); renderMain(false); },
+  calWeekPick: (b) => { ui.calView = ui.calView === 'arb' ? 'arb' : 'uge'; ui.calDay = b.dataset.v; ui.calWeek = Math.round((new Date(b.dataset.v + 'T00:00') - weekStart(0)) / (7 * 86400000)); renderMain(false); },
   calStep: (b) => { const d = addDays(ui.calDay ? new Date(ui.calDay + 'T00:00') : startOfDay(new Date()), +b.dataset.dir); ui.calDay = isoDay(d); const t = new Date(); const md = (d.getFullYear() - t.getFullYear()) * 12 + d.getMonth() - t.getMonth(); const off = ui.calMon || 0; if (md < off) ui.calMon = md; else if (md > off + 1) ui.calMon = md - 1; renderMain(); },
   calMon: (b) => { const d = +b.dataset.dir; if (d === 0) { ui.calMon = 0; ui.calDay = ''; } else ui.calMon = (ui.calMon || 0) + d; renderMain(false); },
   calTodo: () => { settings.calTodo = !settings.calTodo; save(); renderMain(); },
