@@ -4898,3 +4898,21 @@ button.wly-r.sm>svg{flex:none}
 .ao-fri{margin:6px 0 0 56px;padding:6px 12px;border-radius:10px;background:color-mix(in srgb,var(--c,#16A34A) 14%,transparent);font-weight:800;font-size:.9em;display:inline-block}
 .auw-tl .ao-fri{margin-left:3.9em}
 .ph-own{font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--c,#64748B) 20%,transparent);color:var(--text);margin-left:6px;vertical-align:2px}
+
+/* Billeder-indstillinger: delt op efter ejer */
+.ph-who{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 12px}
+.ph-wb{display:inline-flex;align-items:center;gap:8px;border:2px solid transparent;background:var(--bg);color:var(--text);border-radius:99px;padding:5px 14px 5px 5px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;min-height:40px}
+.ph-wb i,.ph-gh i{width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
+.ph-wb.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.ph-addrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ph-addrow input{flex:1 1 260px;min-width:0;font:inherit;font-size:15px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.ph-addrow .ph-up{margin-left:0}
+.ph-grp{border-top:4px solid var(--c)}
+.ph-gh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ph-gh b{font-size:17px}
+.ph-gh span{margin-left:auto}
+.ph-sub{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:10px 0 0}
+.ph-grp .ph-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.ph-mv{font:inherit;font-size:13px;font-weight:700;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);max-width:110px}
+.ph-th .ph-mv{position:absolute;left:4px;bottom:4px;right:4px;max-width:none;font-size:11px;padding:3px 4px;background:rgba(0,0,0,.6);color:#fff;border:0}
+.ph-alb{flex-wrap:wrap}

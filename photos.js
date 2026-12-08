@@ -75,3 +75,9 @@ export function order(src) {
   const a = shown(src).map((p, i) => ({ p, r: Math.sin(seed * 9301 + i * 49297) }));
   return a.sort((x, y) => x.r - y.r).map((x) => x.p);
 }
+
+// Flyt et uploadet billede til en anden profil ('' = fælles)
+export async function setOwner(id, by) {
+  await workerFetch('/photos/owner', { method: 'POST', body: JSON.stringify({ id, by }) });
+  const p = state.list.find((x) => x.id === id); if (p) p.by = by;
+}

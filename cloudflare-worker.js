@@ -149,6 +149,15 @@ async function photos(req, env, path) {
     await photosDirty();
     return json(env, { ok: true, photo: { id, ...meta } });
   }
+  // Skift ejer (profil) på et uploadet billede
+  if (path === '/photos/owner' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({})); const id = String(b.id || ''); const by = String(b.by || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    if (!/^[A-Za-z0-9_-]{8,40}$/.test(id)) return json(env, { error: 'Ugyldigt billede' }, 400);
+    const r = await env.DASH_KV.getWithMetadata('ph:' + id, 'arrayBuffer');
+    if (!r || !r.value) return json(env, { error: 'Billedet findes ikke' }, 404);
+    await env.DASH_KV.put('ph:' + id, r.value, { metadata: { ...(r.metadata || {}), by } }); await photosDirty();
+    return json(env, { ok: true });
+  }
   if (path === '/photos/delete' && req.method === 'POST') {
     const b = await req.json().catch(() => ({})); const id = String(b.id || '');
     if (!/^[A-Za-z0-9_-]{8,40}$/.test(id)) return json(env, { error: 'Ugyldigt billede' }, 400);

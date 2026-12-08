@@ -1,5 +1,5 @@
 {
-  "version": "1.211.0",
+  "version": "1.212.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.212.0",
+      "date": "8. december 2026",
+      "title": "Overblik over hvis billeder",
+      "items": [
+        "Indstillinger → Billeder er delt op pr. person og Fælles, så man kan se, hvem album og billeder hører til.",
+        "Vælg hvem billederne skal tilhøre, når du tilføjer dem – og flyt dem til en anden person, når du vil."
+      ]
+    },
     {
       "version": "1.211.0",
       "date": "8. december 2026",

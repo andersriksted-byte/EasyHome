@@ -4260,24 +4260,36 @@ function phSaverClose() { const el = document.getElementById('phSaver'); PHS.sav
 document.addEventListener('click', (e) => { if (PHS.swallow && Date.now() - PHS.swallow < 700) { e.preventDefault(); e.stopPropagation(); PHS.swallow = 0; } }, true);
 setInterval(phTick, 1000);
 function phSettings() {
-  const c = phCfg(); const L = PH.state.list; const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="phSet" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${l}</button>`).join('')}</div>`;
-  return `<section class="card wide"><div class="sechead2"><b>Billeder</b><span class="small muted">${L.length} ${L.length === 1 ? 'billede' : 'billeder'}</span>
-      <label class="btn primary ph-up${ui.phUp ? ' busy' : ''}">${ui.phUp ? esc(ui.phUp) : meMember() ? '+ Tilføj billeder for ' + esc(meMember().name) : '+ Tilføj billeder'}<input type="file" id="phFile" accept="image/*" multiple hidden ${ui.phUp ? 'disabled' : ''}></label></div>
-    ${PH.state.err ? `<div class="small err">${esc(PH.state.err)}</div>` : ''}
-    ${L.some((p) => !p.url) ? `<div class="ph-grid">${L.filter((p) => !p.url).map((p) => { const m = memberOf(p.by); return `<div class="ph-th"><img data-pht="${esc(p.id)}" alt="">${m ? `<i class="ph-by" style="--c:${esc(m.color)}">${esc((m.name || '?').slice(0, 1))}</i>` : ''}<button class="ph-rm${ui.phRmAsk === p.id ? ' ask' : ''}" data-act="phRm" data-id="${esc(p.id)}" aria-label="Slet billede">${ui.phRmAsk === p.id ? 'Slet?' : '×'}</button></div>`; }).join('')}</div>` : ''}</section>
-  <section class="card"><div class="sechead2"><b>Delte iCloud-album</b></div>
-    ${PH.albums().map((a) => { const i = PH.state.albums[a.t] || {}; const ps = L.filter((p) => p.album === a.t).slice(0, 4);
-      return `<div class="ph-alb"><div class="ph-alb-th">${ps.map((p) => `<img src="${esc(p.url)}" alt="" loading="lazy">`).join('')}</div><div class="ph-alb-t"><b>${esc(i.name || a.name || 'iCloud-album')}${(() => { const m = memberOf(a.by); return m ? ` <i class="ph-own" style="--c:${esc(m.color)}">${esc(m.name)}</i>` : ' <i class="ph-own">Fælles</i>'; })()}</b><span class="${i.err ? 'err' : ''}">${i.err ? esc(i.err) : i.n != null ? `${i.n} billeder` : 'Henter …'}</span></div><button class="btn line" data-act="phAlbSync" data-t="${esc(a.t)}" aria-label="Hent nye billeder">${ui.phAlbSync === a.t ? '…' : '↻'}</button><button class="btn line${ui.phAlbRm === a.t ? ' danger' : ''}" data-act="phAlbRm" data-t="${esc(a.t)}">${ui.phAlbRm === a.t ? 'Fjern?' : 'Fjern'}</button></div>`; }).join('')}
-    <div class="form"><label class="f">Link til delt album<input type="url" id="phAlb" inputmode="url" autocomplete="off" placeholder="https://www.icloud.com/sharedalbum/#…"></label></div>
-    <div class="row"><button class="btn primary" data-act="phAlbAdd" ${ui.phAlbBusy ? 'disabled' : ''}>${ui.phAlbBusy ? 'Henter …' : meMember() ? 'Tilføj album for ' + esc(meMember().name) : 'Tilføj fælles album'}</button></div>
-    ${ui.phAlbErr ? `<div class="small err">${esc(ui.phAlbErr)}</div>` : ''}
+  const L = PH.state.list; const al = PH.albums();
+  // Hvem tilføjes til: valgt profil (eller fælles) – kan skiftes her
+  if (ui.phOwner === undefined) ui.phOwner = settings.me || '';
+  const owners = [{ id: '', name: 'Fælles', color: '#64748B' }, ...members().map((m) => ({ id: m.id, name: m.name, color: m.color }))];
+  const own = owners.find((o) => o.id === ui.phOwner) || owners[0];
+  const ownSel = (kind, id, cur) => `<select class="ph-mv" data-phown="${kind}" data-id="${esc(id)}" aria-label="Flyt til">${owners.map((o) => `<option value="${esc(o.id)}"${(cur || '') === o.id ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}</select>`;
+  const add = `<section class="card wide ph-add"><div class="sechead2"><b>Tilføj billeder</b></div>
+    <div class="ph-who"><span class="small muted">Til</span>${owners.map((o) => `<button class="ph-wb${o.id === own.id ? ' on' : ''}" data-act="phOwner" data-v="${esc(o.id)}" style="--c:${esc(o.color)}" aria-pressed="${o.id === own.id}"><i>${esc(o.name.slice(0, 1))}</i>${esc(o.name)}</button>`).join('')}</div>
+    <div class="ph-addrow"><input type="url" id="phAlb" inputmode="url" autocomplete="off" placeholder="Link til delt iCloud-album" aria-label="Link til delt iCloud-album"><button class="btn primary" data-act="phAlbAdd" ${ui.phAlbBusy ? 'disabled' : ''}>${ui.phAlbBusy ? 'Henter …' : 'Tilføj album'}</button>
+      <label class="btn line ph-up${ui.phUp ? ' busy' : ''}">${ui.phUp ? esc(ui.phUp) : 'Upload billeder'}<input type="file" id="phFile" accept="image/*" multiple hidden ${ui.phUp ? 'disabled' : ''}></label></div>
+    ${ui.phAlbErr ? `<div class="small err">${esc(ui.phAlbErr)}</div>` : ''}${PH.state.err ? `<div class="small err">${esc(PH.state.err)}</div>` : ''}
     <details class="howto"><summary>Sådan deler du et album fra iPhone</summary><ol class="small"><li>Fotos → Album → + → Nyt delt album. Giv det et navn, og læg billeder i.</li><li>Åbn albummet → personikonet øverst → slå <b>Offentligt websted</b> til.</li><li>Tryk Del link → Kopiér, og sæt linket ind her.</li><li>Nye billeder i albummet kommer automatisk med inden for et kvarter – eller tryk ↻.</li></ol></details></section>`;
+  // Én kasse pr. ejer: album og uploadede billeder
+  const group = (o) => {
+    const albs = al.filter((a) => (a.by || '') === o.id); const ups = L.filter((p) => !p.url && (p.by || '') === o.id);
+    const nAlb = albs.reduce((n, a) => n + ((PH.state.albums[a.t] || {}).n || 0), 0);
+    const albRows = albs.map((a) => { const i = PH.state.albums[a.t] || {}; const ps = L.filter((p) => p.album === a.t).slice(0, 4);
+      return `<div class="ph-alb"><div class="ph-alb-th">${ps.map((p) => `<img src="${esc(p.poster || p.url)}" alt="" loading="lazy">`).join('')}</div><div class="ph-alb-t"><b>${esc(i.name || a.name || 'iCloud-album')}</b><span class="${i.err ? 'err' : ''}">${i.err ? esc(i.err) : i.n != null ? `iCloud · ${i.n} billeder` : 'Henter …'}</span></div>${ownSel('alb', a.t, a.by)}<button class="btn line" data-act="phAlbSync" data-t="${esc(a.t)}" aria-label="Hent nye billeder">${ui.phAlbSync === a.t ? '…' : '↻'}</button><button class="btn line${ui.phAlbRm === a.t ? ' danger' : ''}" data-act="phAlbRm" data-t="${esc(a.t)}">${ui.phAlbRm === a.t ? 'Fjern?' : 'Fjern'}</button></div>`; }).join('');
+    const grid = ups.length ? `<div class="ph-sub">Uploadet · ${ups.length}</div><div class="ph-grid">${ups.map((p) => `<div class="ph-th"><img data-pht="${esc(p.id)}" alt="">${ownSel('up', p.id, p.by)}<button class="ph-rm${ui.phRmAsk === p.id ? ' ask' : ''}" data-act="phRm" data-id="${esc(p.id)}" aria-label="Slet billede">${ui.phRmAsk === p.id ? 'Slet?' : '×'}</button></div>`).join('')}</div>` : '';
+    const total = nAlb + ups.length;
+    return `<section class="card ph-grp" style="--c:${esc(o.color)}"><div class="ph-gh"><i>${esc(o.name.slice(0, 1))}</i><b>${esc(o.name)}</b><span class="small muted">${albs.length ? `${albs.length} ${albs.length === 1 ? 'album' : 'album'} · ` : ''}${total} ${total === 1 ? 'billede' : 'billeder'}</span></div>
+      ${albRows || grid ? albRows + grid : '<div class="small muted">Ingen billeder endnu</div>'}</section>`;
+  };
+  return add + owners.map(group).join('');
 }
 async function phUploadFiles(files) {
   const fs = [...files]; if (!fs.length) return; let ok = 0; let bad = 0;
   for (let i = 0; i < fs.length; i++) {
     ui.phUp = `Uploader ${i + 1} af ${fs.length} …`; renderMain(false);
-    try { await PH.upload(fs[i], settings.me || ''); ok++; } catch (e) { bad++; PH.state.err = e.message; }
+    try { await PH.upload(fs[i], ui.phOwner ?? settings.me ?? ''); ok++; } catch (e) { bad++; PH.state.err = e.message; }
   }
   ui.phUp = ''; if (!bad) PH.state.err = '';
   // Fortæl de andre skærme, at der er nye billeder (deles via indstillingerne – de henter listen med det samme)
@@ -5114,12 +5126,13 @@ const act = {
     if (!m) { ui.phAlbErr = /share\.icloud\.com|icloud\.com\/photos/.test(v) ? 'Det er et link til enkelte billeder – brug linket fra et delt album med Offentligt websted slået til' : `Kunne ikke læse linket (det starter med ${esc((v.match(/^https?:\/\/[^/]+\/[^/#?]*/) || [v.slice(0, 20)])[0])}…)`; renderMain(false); return; }
     if (PH.albums().some((a) => a.t === m[1])) { ui.phAlbErr = 'Albummet er allerede tilføjet'; renderMain(false); return; }
     ui.phAlbBusy = true; ui.phAlbErr = ''; renderMain(false);
-    try { const j = await PH.checkAlbum(m[1]); const c = phCfg(); settings.photos = { ...c, albums: [...(c.albums || []), { t: m[1], name: j.name, by: settings.me || '' }] }; settings.photosRev = Date.now(); save(); await PH.load(true); toast(`${j.name}: ${(j.photos || []).length} billeder`); }
+    try { const j = await PH.checkAlbum(m[1]); const c = phCfg(); settings.photos = { ...c, albums: [...(c.albums || []), { t: m[1], name: j.name, by: ui.phOwner ?? settings.me ?? '' }] }; settings.photosRev = Date.now(); save(); await PH.load(true); toast(`${j.name}: ${(j.photos || []).length} billeder`); }
     catch (e) { ui.phAlbErr = e.message; }
     ui.phAlbBusy = false; renderMain(false);
   },
   phAlbSync: async (b) => { const t = b.dataset.t; ui.phAlbSync = t; renderMain(false); try { const j = await PH.checkAlbum(t); await PH.load(true); settings.photosRev = Date.now(); PHS.rev = settings.photosRev; save(); toast(`${j.name}: ${(j.photos || []).length} billeder`); } catch (e) { toast('iCloud: ' + e.message); } ui.phAlbSync = ''; renderMain(false); },
   phAlbRm: (b) => { const t = b.dataset.t; if (ui.phAlbRm !== t) { ui.phAlbRm = t; renderMain(false); setTimeout(() => { ui.phAlbRm = ''; }, 4000); return; } ui.phAlbRm = ''; const c = phCfg(); settings.photos = { ...c, albums: (c.albums || []).filter((a) => a.t !== t) }; settings.photosRev = Date.now(); save(); PH.state.list = PH.state.list.filter((p) => p.album !== t); renderMain(false); },
+  phOwner: (b) => { ui.phOwner = b.dataset.v; renderMain(false); },
   phToggle: (b) => { const c = phCfg(); settings.photos = { ...c, [b.dataset.k]: !c[b.dataset.k] }; save(); renderMain(false); },
   setOff: (b) => { settings.screenOff = +b.dataset.v; save(); renderMain(false); },
   blackNow: () => setTimeout(blackOn, 300),
@@ -5680,6 +5693,10 @@ document.addEventListener('submit', (e) => {
 });
 document.addEventListener('change', (e) => {
   const t = e.target;
+  if (t.dataset.phown) { const id = t.dataset.id; const by = t.value;
+    if (t.dataset.phown === 'alb') { const c = phCfg(); settings.photos = { ...c, albums: (c.albums || []).map((a) => (a.t === id ? { ...a, by } : a)) }; PH.state.list.forEach((p) => { if (p.album === id) p.by = by; }); save(); renderMain(false); }
+    else PH.setOwner(id, by).then(() => { settings.photosRev = Date.now(); PHS.rev = settings.photosRev; save(); renderMain(false); }).catch((er) => toast('Kunne ikke flytte: ' + er.message));
+    return; }
   if (t.dataset.sonospref) { const pr = [...S.prefRooms()]; pr[+t.dataset.sonospref] = t.value; settings.sonosPrefer = pr.filter(Boolean); save(); S.refresh(false).then(() => softRender()); return; }
   if (t.id === 'phFile') { phUploadFiles(t.files); t.value = ''; return; }
   if (t.hasAttribute('data-sonosskin')) { if (settings.me) settings.sonosSkinBy = { ...(settings.sonosSkinBy || {}), [settings.me]: t.value }; else settings.sonos.skin = t.value; ui.ipMode = 'now'; save(); renderMain(); return; }
