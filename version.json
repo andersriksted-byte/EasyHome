@@ -1,5 +1,5 @@
 {
-  "version": "1.209.3",
+  "version": "1.209.4",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.209.4",
+      "date": "8. december 2026",
+      "title": "Nyt Trafik-kort",
+      "items": [
+        "Trafik-kortet har fået fast opbygning: næste tur øverst med køretid, og uheld og kø omkring jer nedenunder.",
+        "Kortet skifter ikke længere udseende efter indholdet, og der er ikke tom plads."
+      ]
+    },
     {
       "version": "1.209.3",
       "date": "8. december 2026",

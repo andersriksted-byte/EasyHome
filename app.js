@@ -3330,17 +3330,18 @@ function wTrafik(size, h = 1, wd = 1) {
   // Ellers vises det vigtigste omkring jeres hjem. Vejret står altid under teksten (aldrig klemt ind ved siden af).
   const nt = tinfo[0];
   const dst = (t) => { const raw = tripTo(t.e).split(/\n|,/).map((x) => x.trim()).filter(Boolean); return raw.length > 1 ? raw[raw.length - 1] : (raw[0] || t.name); };
-  let mainCls = st, mainT = title, mainS = sub, mainWx = wxs, others = trips;
-  if (nt) {
-    mainCls = nt.st; mainT = `${nt.when.replace(/^i /, 'I ')} → ${dst(nt)}`;
-    mainS = `${nt.line} · ${durTxt(nt.rt.min + (nt.vd || 0))}`; mainWx = [];
-    others = trips.filter((t) => t.info !== nt);
-  }
-  const homeNote = nt && top && kind !== 'tiny' ? `<div class="trw-home">Omkring jer: ${esc(trShort(top, H))}</div>` : '';
-  return head + `<button class="trw ${mainCls} k-${kind}" data-act="nav" data-page="trafik">
-    <div class="trw-box" data-fit data-fitmax="26"><div class="trw-s"><span class="trw-dot"></span><div><b>${esc(mainT)}</b>${mainS ? `<span>${esc(mainS)}</span>` : ''}${mainWx.length ? `<span class="trw-wx2">${mainWx.slice(0, kind === 'tiny' ? 1 : 2).map((w) => `${w.icon} ${esc(w.label)}${w.where.length ? ' ved ' + esc(w.where[0]) : ''}`).join(' · ')}</span>` : ''}</div></div></div>
-    ${homeNote}${nTrips && others.length ? `<div class="trw-trips" data-trim>${others.slice(0, nTrips).map(tripRow).join('')}</div>` : ''}
-  </button>`;
+  // Fast opbygning (ændrer sig ikke efter indhold): øverst næste tur (eller status omkring jer), nederst listen "Omkring jer"
+  let mainCls = st, mainT = title, mainS = sub, dur = '';
+  if (nt) { mainCls = nt.st; mainT = `${nt.when.replace(/^i /, 'I ')} → ${dst(nt)}`; mainS = nt.line; dur = durTxt(nt.rt.min + (nt.vd || 0)); }
+  const near = nearAll.filter((x) => x.kind !== 'vejarbejde' && x.kind !== 'vejr').sort((p, q) => (rank[p.kind] ?? 3) - (rank[q.kind] ?? 3) || (q.delay || 0) - (p.delay || 0) || (p.km || 0) - (q.km || 0));
+  const KI = { spaerring: '⛔', uheld: '⚠️', koe: '🚗' };
+  const KL = { spaerring: 'Spærret', uheld: 'Uheld', koe: 'Kø' };
+  const wx = (nt ? [] : wxs).slice(0, 1).map((w) => `<span class="trw2-wx">${w.icon} ${esc(w.label)}</span>`).join('');
+  const main = `<div class="trw2-main ${mainCls}"><span class="trw-dot"></span><div class="trw2-mt"><b>${esc(mainT)}</b>${mainS ? `<span>${esc(mainS)}</span>` : ''}${wx}</div>${dur ? `<em class="trw2-dur">${esc(dur)}</em>` : ''}</div>`;
+  if (kind === 'tiny') return head + `<button class="trw2 k-tiny" data-act="nav" data-page="trafik">${main}</button>`;
+  const list = near.length ? near.map((x) => `<div class="trw2-r ${x.kind}"><i>${KI[x.kind] || '⚠️'}</i><span><b>${esc(KL[x.kind] || 'Melding')}</b> ${esc(trShort(x, H).replace(/^(Kø|Uheld|Spærring|Spærret) på /i, ''))}</span>${x.delay ? `<em>+${x.delay} min</em>` : ''}</div>`).join('')
+    : '<div class="trw2-none">Ingen uheld eller kø omkring jer</div>';
+  return head + `<button class="trw2 k-${kind}" data-act="nav" data-page="trafik">${main}<div class="trw2-near"><div class="trw2-h">Omkring jer${near.length ? ` · ${near.length}` : ''}</div><div class="trw2-list" data-trim>${list}</div></div></button>`;
 }
 function pageTrafik() {
   if (!hasProxy()) return '<div class="empty">Trafik kræver forbindelsen til jeres server.</div>';
