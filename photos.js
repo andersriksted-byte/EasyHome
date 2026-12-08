@@ -69,9 +69,9 @@ export async function remove(id) {
 
 // Rækkefølge til diasshow: blandet, men samme rækkefølge på alle skærme i løbet af en dag
 // Hvilke billeder vises: 'all' (begge), 'up' (kun uploadede) eller 'album' (kun fra delte album)
-export function shown() { const c = settings.photos || {}; const src = c.src || 'all'; return state.list.filter((p) => (src === 'all' || (src === 'up' ? !p.url : !!p.url)) && (c.video !== false || !p.video)); }
-export function order() {
+export function shown(src0) { const c = settings.photos || {}; const src = src0 || c.src || 'all'; return state.list.filter((p) => (src === 'all' || (src === 'up' ? !p.url : !!p.url)) && (c.video !== false || !p.video)); }
+export function order(src) {
   const seed = Math.floor(Date.now() / 86400000);
-  const a = shown().map((p, i) => ({ p, r: Math.sin(seed * 9301 + i * 49297) }));
+  const a = shown(src).map((p, i) => ({ p, r: Math.sin(seed * 9301 + i * 49297) }));
   return a.sort((x, y) => x.r - y.r).map((x) => x.p);
 }

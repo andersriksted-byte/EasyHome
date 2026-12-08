@@ -2082,6 +2082,7 @@ function pageForside() {
         ${x.id === 'naeste' ? `<select class="wsel" data-wsel="naeste" data-k="count" aria-label="Antal aftaler">${[['', 'Så mange som muligt'], ...[1, 2, 3, 4, 5, 6].map((v) => [String(v), v === 1 ? 'Den næste + én til' : v + ' aftaler'])].map(([v, l]) => `<option value="${v}"${String(x.count || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'uge' ? `<select class="wsel" data-wsel="uge" data-k="days" aria-label="Antal dage">${[['', 'Automatisk'], ...[1, 2, 3, 4, 5, 6, 7].map((v) => [String(v), v === 1 ? '1 dag' : v + ' dage'])].map(([v, l]) => `<option value="${v}"${String(x.days || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'sonos' && S.state.players.length ? `<select class="wsel" data-wsel="sonos" data-k="room" aria-label="Afspiller">${[['', 'Afspiller: som på Musik'], ...S.state.players.map((p) => [p.id, 'Afspiller: ' + p.name])].map(([v, l]) => `<option value="${esc(v)}"${(x.room || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
+        ${x.id === 'billeder' ? `<select class="wsel" data-wsel="billeder" data-k="src" aria-label="Billeder">${[['', 'Alle billeder'], ['up', 'Uploadede'], ['album', 'iCloud-album']].map(([v, l]) => `<option value="${v}"${(x.src || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'kamera' && CM.state.cams.length ? `<select class="wsel" data-wsel="kamera" data-k="cam" aria-label="Kamera">${[['', 'Alle kameraer'], ...CM.state.cams.map((c) => [c.id, c.name])].map(([v, l]) => `<option value="${esc(v)}"${(x.cam || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
         ${x.id === 'sonos' ? `<select class="wsel" data-wsel="sonos" data-k="skin" aria-label="Udseende">${[['', 'Udseende: som i Indstillinger'], ['std', 'Sonos-afspiller'], ['wheel', 'iPod-afspiller']].map(([v, l]) => `<option value="${v}"${(x.skin || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'sonos' ? `<select class="wsel" data-wsel="sonos" data-k="fav" aria-label="Favoritter">${[['', 'Alle favoritter'], ['radio', 'Kun radio'], ['playlist', 'Kun playlister'], ['podcast', 'Kun podcasts']].map(([v, l]) => `<option value="${v}"${(x.fav || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
@@ -4140,24 +4141,29 @@ function wLys(size, h = 1, wd = 1) {
 /* ---------- Familiens billeder: kort og pauseskærm ---------- */
 const phCfg = () => ({ src: 'all', video: true, sec: 15, saver: 0, clock: true, cal: false, bell: false, music: false, news: false, ...(settings.photos || {}) });
 const phLayer = () => `<div class="ph-l"><img class="ph-bg" alt=""><img class="ph-fg" alt=""><video class="ph-fg ph-v" muted playsinline preload="auto" hidden></video></div>`;
-const phBox = (cls = '') => `<div class="ph-box ${cls}" data-ph>${phLayer()}${phLayer()}</div>`;
-function wBilleder(size, h = 1, wd = 1) {
-  if (!PH.shown().length) return cardHead('Billeder') + `<div class="empty small">${PH.state.at ? 'Ingen billeder endnu – tilføj dem under Indstillinger → Billeder.' : 'Henter …'}</div>`;
-  return `<button class="ph-w" data-act="phNext" aria-label="Næste billede">${phBox()}</button>`;
+const phBox = (cls = '', src = '') => `<div class="ph-box ${cls}" data-ph${src ? ` data-src="${src}"` : ''}>${phLayer()}${phLayer()}</div>`;
+// Billedkortet har sit eget valg af billeder (vælges på kortet under Tilpas forside) – pauseskærmen har sit under Server og skærme
+function wBilleder(size, h = 1, wd = 1, x = {}) {
+  const src = x.src || 'all';
+  if (!PH.shown(src).length) return cardHead('Billeder') + `<div class="empty small">${PH.state.at ? 'Ingen billeder endnu – tilføj dem under Indstillinger → Billeder.' : 'Henter …'}</div>`;
+  return `<button class="ph-w" data-act="phNext" aria-label="Næste billede">${phBox('', src)}</button>`;
 }
 // Diasshow: ét fælles ur for kort og pauseskærm – billedet skiftes ved at tone over i det næste
 const PHS = { idx: 0, at: 0, shown: '', last: Date.now(), saver: false, rev: settings.photosRev || 0 };
 async function phPaint(force) {
-  const list = PH.order(); if (!list.length) return;
-  const p = list[PHS.idx % list.length]; const boxes = [...document.querySelectorAll('[data-ph]')]; if (!boxes.length) return;
-  let u; try { u = await PH.url(p.id); } catch (e) { return; }
-  // Video: spilles uden lyd til den er færdig (højst 30 sek), derefter næste
-  PHS.hold = p.video ? Date.now() + 30000 : 0;
-  boxes.forEach((b) => {
-    if (!force && b.dataset.cur === p.id) return;
+  const boxes = [...document.querySelectorAll('[data-ph]')]; if (!boxes.length) return;
+  // Hver kilde (pauseskærmens valg, kortets valg) har sin egen liste – samme fælles ur
+  const pick = {}; const get = (src) => { if (!(src in pick)) { const L = PH.order(src); pick[src] = L.length ? L[PHS.idx % L.length] : null; if (L.length > 1) PH.url(L[(PHS.idx + 1) % L.length].id).catch(() => {}); } return pick[src]; };
+  let hold = 0;
+  for (const b of boxes) {
+    const p = get(b.dataset.src || phCfg().src || 'all'); if (!p) continue;
+    if (p.video) hold = Date.now() + 30000;
+    if (!force && b.dataset.cur === p.id) continue;
+    let u; try { u = await PH.url(p.id); } catch (e) { continue; }
     const ls = b.querySelectorAll('.ph-l'); const on = b.querySelector('.ph-l.on'); const nx = on === ls[0] ? ls[1] : ls[0];
     const img = nx.querySelector('img.ph-fg'); const bg = nx.querySelector('img.ph-bg'); const vid = nx.querySelector('video');
     const go = () => { nx.classList.add('on'); if (on && on !== nx) { on.classList.remove('on'); const ov = on.querySelector('video'); if (ov) setTimeout(() => { ov.pause(); ov.removeAttribute('src'); ov.load(); }, 1300); } b.dataset.cur = p.id; };
+    // Video: spilles uden lyd til den er færdig (højst 30 sek), derefter næste
     if (p.video) {
       img.hidden = true; vid.hidden = false; if (p.poster) bg.src = p.poster; else bg.removeAttribute('src');
       vid.src = u; vid.muted = true; vid.currentTime = 0;
@@ -4168,8 +4174,8 @@ async function phPaint(force) {
       vid.hidden = true; vid.pause(); vid.removeAttribute('src'); img.hidden = false;
       img.src = u; bg.src = u; if (img.complete) go(); else img.onload = go;
     }
-  });
-  const n = list[(PHS.idx + 1) % list.length]; if (n) PH.url(n.id).catch(() => {}); // hent det næste i forvejen
+  }
+  PHS.hold = hold;
 }
 function phTick() {
   const c = phCfg(); const now = Date.now();
@@ -4178,7 +4184,7 @@ function phTick() {
     const fresh = settings.photosRev && settings.photosRev !== PHS.rev; PHS.rev = settings.photosRev;
     PH.load(true, !!fresh).then(() => { renderNav(); if (ui.page === 'indstillinger' || document.querySelector('.ph-w, [data-ph]') || !PH.state.list.length) softRender(); });
   }
-  const nPh = PH.shown().length;
+  const nPh = PH.state.list.length;
   if (nPh && now - PHS.at >= c.sec * 1000 && !(PHS.hold && now < PHS.hold)) { PHS.hold = 0; PHS.idx++; PHS.at = now; phPaint(); }
   else if (nPh && document.querySelector('[data-ph]:not([data-cur])')) phPaint();
   // Miniaturer i Indstillinger
@@ -4200,7 +4206,8 @@ function phTick() {
 function phSaverCard() {
   if (!svcUsed('billeder')) return '';
   const c = phCfg(); const L = PH.shown(); const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="phSet" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${l}</button>`).join('')}</div>`;
-  return `<section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="ph-tg">${[['clock', 'Ur'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos'], ['news', 'Nyheder']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length ? '' : 'disabled'}>Vis nu</button></div></section>`;
+  return `<section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="ph-tg">${[['clock', 'Ur'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos'], ['news', 'Nyheder']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length ? '' : 'disabled'}>Vis nu</button></div></section>
+<section class="card"><div class="sechead2"><b>Billeder på pauseskærmen</b></div>${seg('src', [['all', 'Begge'], ['up', 'Uploadede'], ['album', 'iCloud-album']])}<div class="ph-tg">${(() => { const on = c.video !== false; return `<button class="chip${on ? ' on' : ''}" data-act="phToggle" data-k="video" aria-pressed="${on}">${on ? '✓ ' : ''}Videoer fra album</button>`; })()}</div><div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>`;
 }
 // Pauseskærmens tilvalg: næste aftale, beskeder (klokken) og hvad der spiller på Sonos
 function phInfoHtml(c) {
@@ -4264,8 +4271,7 @@ function phSettings() {
     <div class="form"><label class="f">Link til delt album<input type="url" id="phAlb" inputmode="url" autocomplete="off" placeholder="https://www.icloud.com/sharedalbum/#…"></label></div>
     <div class="row"><button class="btn primary" data-act="phAlbAdd" ${ui.phAlbBusy ? 'disabled' : ''}>${ui.phAlbBusy ? 'Henter …' : 'Tilføj album'}</button></div>
     ${ui.phAlbErr ? `<div class="small err">${esc(ui.phAlbErr)}</div>` : ''}
-    <details class="howto"><summary>Sådan deler du et album fra iPhone</summary><ol class="small"><li>Fotos → Album → + → Nyt delt album. Giv det et navn, og læg billeder i.</li><li>Åbn albummet → personikonet øverst → slå <b>Offentligt websted</b> til.</li><li>Tryk Del link → Kopiér, og sæt linket ind her.</li><li>Nye billeder i albummet kommer automatisk med inden for et kvarter – eller tryk ↻.</li></ol></details></section>
-  <section class="card"><div class="sechead2"><b>Diasshow</b></div><div class="small muted">Vis</div>${seg('src', [['all', 'Begge'], ['up', 'Uploadede'], ['album', 'iCloud-album']])}<div class="ph-tg">${(() => { const on = c.video !== false; return `<button class="chip${on ? ' on' : ''}" data-act="phToggle" data-k="video" aria-pressed="${on}">${on ? '✓ ' : ''}Videoer fra album</button>`; })()}</div><div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>`;
+    <details class="howto"><summary>Sådan deler du et album fra iPhone</summary><ol class="small"><li>Fotos → Album → + → Nyt delt album. Giv det et navn, og læg billeder i.</li><li>Åbn albummet → personikonet øverst → slå <b>Offentligt websted</b> til.</li><li>Tryk Del link → Kopiér, og sæt linket ind her.</li><li>Nye billeder i albummet kommer automatisk med inden for et kvarter – eller tryk ↻.</li></ol></details></section>`;
 }
 async function phUploadFiles(files) {
   const fs = [...files]; if (!fs.length) return; let ok = 0; let bad = 0;

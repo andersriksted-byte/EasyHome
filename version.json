@@ -1,5 +1,5 @@
 {
-  "version": "1.209.4",
+  "version": "1.210.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.210.0",
+      "date": "8. december 2026",
+      "title": "Billeder: pauseskærm og kort hver for sig",
+      "items": [
+        "\"Billeder på pauseskærmen\" ligger nu under Server og skærme sammen med pauseskærmen.",
+        "Billedkortet på forsiden har sit eget valg: alle billeder, uploadede eller iCloud-album – vælg det på kortet under Tilpas forside."
+      ]
+    },
     {
       "version": "1.209.4",
       "date": "8. december 2026",
