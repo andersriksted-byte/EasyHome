@@ -5144,6 +5144,8 @@ const act = {
     const id = b.dataset.id; const i = editLayout().findIndex((x) => x.id === id);
     if (i >= 0) editLayout().splice(i, 1); else { const [w, h] = DEFAULT_SHAPE[id] || [1, 1]; editLayout().push({ id, w, h }); }
     save(); renderMain(); if (i < 0) loadAll(); // et nyt kort kan kræve data, der ikke blev hentet før
+    // Det nye kort lægges nederst: scroll derhen og lad det blinke, så man kan se, at det er kommet på
+    if (i < 0) requestAnimationFrame(() => { const el = [...document.querySelectorAll(`#grid .w[data-wid="${id}"]`)].pop(); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('w-new'); setTimeout(() => el.classList.remove('w-new'), 2200); } else toast((WIDGETS[id] || 'Kortet') + ' er tilføjet nederst'); });
   },
   sizeFor: (b) => { ui.sizeFor = ui.sizeFor === b.dataset.id ? null : b.dataset.id; renderMain(); },
   resetMyLayout: () => { if (settings.layouts) delete settings.layouts[settings.me]; save(); renderMain(); },

@@ -1,5 +1,5 @@
 {
-  "version": "1.216.2",
+  "version": "1.216.3",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.216.3",
+      "date": "8. december 2026",
+      "title": "Nye kort er nemme at finde",
+      "items": [
+        "Når du tilføjer et kort i Tilpas forside, scroller forsiden hen til det nye kort, og det blinker kort."
+      ]
+    },
     {
       "version": "1.216.2",
       "date": "8. december 2026",
