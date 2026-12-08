@@ -104,6 +104,17 @@ public class MainActivity extends Activity {
                         // Kameraer (UniFi Protect) – ellers WiZ-lys
                         org.json.JSONObject in = null;
                         try { in = new org.json.JSONObject(message.getData()); } catch (Exception ignored) { }
+                        // Sort skærm: lyset skrues helt ned (on) eller tilbage til normalt (off)
+                        if (in != null && "dim".equals(in.optString("op"))) {
+                            final boolean on = in.optBoolean("on"); final Object id = in.opt("id");
+                            ui.post(() -> {
+                                WindowManager.LayoutParams lp = getWindow().getAttributes();
+                                lp.screenBrightness = on ? 0.0f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+                                getWindow().setAttributes(lp);
+                                try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true}"); } catch (Exception ignored) { }
+                            });
+                            return;
+                        }
                         if (in != null && Cam.isCam(in.optString("op"))) {
                             cam.handle(in, out -> ui.post(() -> { try { reply.postMessage(out); } catch (Exception ignored) { } }));
                             return;

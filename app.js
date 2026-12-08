@@ -3686,6 +3686,7 @@ function pageIndstillinger() {
     traening: () => trainsoftSettings() + (TS.state.connected ? trainsoftPrefs() : ''),
     aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
     forbindelse: () => `
+    <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div></section>
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
       <label class="f">Nøgle (DASH_KEY)<input type="password" data-set="proxy.key" value="${esc(s.proxy.key)}" autocomplete="off"></label></div>
@@ -4180,6 +4181,7 @@ function phTick() {
   else if (nPh && document.querySelector('[data-ph]:not([data-cur])')) phPaint();
   // Miniaturer i Indstillinger
   document.querySelectorAll('img[data-pht]:not([src])').forEach((i) => { const id = i.dataset.pht; i.setAttribute('src', PH.cached(id, true) || 'data:,'); PH.url(id, true).then((u) => { i.src = u; }).catch(() => {}); });
+  if (settings.screenOff && !BLACK && !ui.editing && now - PHS.last > settings.screenOff * 60000) blackOn();
   // Pauseskærm: efter X minutter uden berøring (ikke på telefoner og ikke mens forsiden tilpasses)
   if (c.saver && !PHS.saver && nPh && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
   // Nyheder øverst på pauseskærmen: én overskrift ad gangen, skifter hvert 10. sekund
@@ -4206,6 +4208,20 @@ function phInfoHtml(c) {
   }
   return out.join('');
 }
+// Sort skærm: efter X minutter uden berøring bliver skærmen sort (og appen skruer lyset helt ned). Et tryk vækker den og viser forsiden.
+let BLACK = false;
+function blackOn() {
+  if (BLACK) return; BLACK = true; phSaverClose();
+  const el = document.createElement('div'); el.id = 'blackout'; el.className = 'blackout'; document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  if (LY.isHub()) LY.native('dim', { on: true }).catch(() => {});
+}
+function blackOff() {
+  if (!BLACK) return; BLACK = false; PHS.last = Date.now();
+  if (LY.isHub()) LY.native('dim', { on: false }).catch(() => {});
+  const el = document.getElementById('blackout'); if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }
+  if (ui.page !== 'forside' && !ui.editing) act.nav({ dataset: { page: 'forside' } });
+}
 function phSaverOpen() {
   PHS.saver = true; const el = document.createElement('div'); el.id = 'phSaver'; el.className = 'ph-saver';
   el.innerHTML = phBox('full') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '') + '<div class="ph-info" id="phInfo"></div><div class="ph-news" id="phNews"></div>';
@@ -4214,6 +4230,7 @@ function phSaverOpen() {
 function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
   PHS.last = Date.now();
+  if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
   // Pauseskærm: ét tryk = næste billede, to tryk i træk = luk. Trykket når aldrig det, der ligger bagved
   if (PHS.saver) {
     e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now();
@@ -5088,6 +5105,8 @@ const act = {
   phAlbSync: async (b) => { const t = b.dataset.t; ui.phAlbSync = t; renderMain(false); try { const j = await PH.checkAlbum(t); await PH.load(true); settings.photosRev = Date.now(); PHS.rev = settings.photosRev; save(); toast(`${j.name}: ${(j.photos || []).length} billeder`); } catch (e) { toast('iCloud: ' + e.message); } ui.phAlbSync = ''; renderMain(false); },
   phAlbRm: (b) => { const t = b.dataset.t; if (ui.phAlbRm !== t) { ui.phAlbRm = t; renderMain(false); setTimeout(() => { ui.phAlbRm = ''; }, 4000); return; } ui.phAlbRm = ''; const c = phCfg(); settings.photos = { ...c, albums: (c.albums || []).filter((a) => a.t !== t) }; settings.photosRev = Date.now(); save(); PH.state.list = PH.state.list.filter((p) => p.album !== t); renderMain(false); },
   phToggle: (b) => { const c = phCfg(); settings.photos = { ...c, [b.dataset.k]: !c[b.dataset.k] }; save(); renderMain(false); },
+  setOff: (b) => { settings.screenOff = +b.dataset.v; save(); renderMain(false); },
+  blackNow: () => setTimeout(blackOn, 300),
   phSaverNow: () => { setTimeout(phSaverOpen, 300); },
   phRm: async (b) => { const id = b.dataset.id; if (ui.phRmAsk !== id) { ui.phRmAsk = id; renderMain(false); clearTimeout(ui.phRmT); ui.phRmT = setTimeout(() => { ui.phRmAsk = ''; renderMain(false); }, 4000); return; } ui.phRmAsk = ''; try { await PH.remove(id); } catch (e) { toast('Kunne ikke slette: ' + e.message); } renderMain(false); },
   camLive: (b) => { CM.live([b.dataset.id]).catch((e) => toast('Kamera: ' + e.message)); },

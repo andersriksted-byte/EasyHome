@@ -1,5 +1,5 @@
 {
-  "version": "1.208.1",
+  "version": "1.209.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.209.0",
+      "date": "8. december 2026",
+      "title": "Sort skærm efter et stykke tid",
+      "items": [
+        "Skærmen kan blive sort efter 10, 20, 30 eller 60 minutter uden berøring – vælg under Indstillinger → Server og skærme → Denne skærm.",
+        "Et tryk vækker skærmen, og den viser forsiden."
+      ]
+    },
     {
       "version": "1.208.1",
       "date": "8. december 2026",

@@ -4854,3 +4854,7 @@ button.wly-r.sm>svg{flex:none}
 .ph-news b{font-size:clamp(20px,2vw,32px);font-weight:800;line-height:1.25;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .phn-src{flex:none;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.45);font-size:15px;font-weight:800;text-shadow:none}
 .ph-news small{flex:none;font-size:15px;font-weight:700;opacity:.8}
+
+/* Sort skærm (vækkes med et tryk) */
+.blackout{position:fixed;inset:0;z-index:6000;background:#000;opacity:0;transition:opacity 1.5s;cursor:none}
+.blackout.show{opacity:1}
