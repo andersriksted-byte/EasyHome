@@ -4195,8 +4195,13 @@ function phSaverOpen() {
 function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
   PHS.last = Date.now();
-  // Første tryk lukker pauseskærmen – og trykker ikke på noget bagved
-  if (PHS.saver) { e.preventDefault(); e.stopPropagation(); phSaverClose(); PHS.swallow = Date.now(); }
+  // Pauseskærm: ét tryk = næste billede, to tryk i træk = luk. Trykket når aldrig det, der ligger bagved
+  if (PHS.saver) {
+    e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now();
+    if (e.type !== 'pointerdown') { phSaverClose(); return; }
+    if (PHS.tapT) { clearTimeout(PHS.tapT); PHS.tapT = 0; phSaverClose(); return; }
+    PHS.tapT = setTimeout(() => { PHS.tapT = 0; PHS.idx++; PHS.at = Date.now(); phPaint(); }, 320);
+  }
 }, true));
 document.addEventListener('click', (e) => { if (PHS.swallow && Date.now() - PHS.swallow < 700) { e.preventDefault(); e.stopPropagation(); PHS.swallow = 0; } }, true);
 setInterval(phTick, 1000);

@@ -1,5 +1,5 @@
 {
-  "version": "1.205.0",
+  "version": "1.205.1",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.205.1",
+      "date": "8. december 2026",
+      "title": "Pauseskærm: tryk for næste billede",
+      "items": [
+        "Ét tryk på pauseskærmen viser næste billede.",
+        "Tryk to gange hurtigt for at lukke pauseskærmen."
+      ]
+    },
     {
       "version": "1.205.0",
       "date": "8. december 2026",
