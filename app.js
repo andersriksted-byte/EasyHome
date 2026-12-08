@@ -3727,6 +3727,7 @@ function showMadroFrame(on) {
   madroSub = ''; f.hidden = false;
 }
 function renderMain(keepScroll = true) {
+  requestAnimationFrame(padBottom);
   const m = $('#main'); const y = m.scrollTop;
   if (ui.hdrPage !== ui.page) { ui.hdrPage = ui.page; renderHeader(); }
   showMadroFrame(ui.page === 'madro');
@@ -3832,6 +3833,14 @@ function scaleGrid() {
   const nrows = ratio > 0.85 ? Math.max(base, Math.round(base * ratio / 0.7)) : base;
   const row = (avail - (nrows - 1) * gap) / nrows;
   if (row > 90) grid.style.gridAutoRows = (row / k) + 'px';
+  requestAnimationFrame(padBottom);
+}
+// Sikring: det nederste kort skal altid kunne scrolles helt fri af nyhedsbjælken (nogle Android-browsere regner højden forkert med zoom)
+function padBottom() {
+  const m = document.querySelector('.main'); if (!m) return; m.style.paddingBottom = ''; const ws = [...document.querySelectorAll('#grid .w')]; if (!ws.length) return;
+  const mr = m.getBoundingClientRect(); const last = Math.max(...ws.map((w) => w.getBoundingClientRect().bottom));
+  const contentBottom = mr.top - m.scrollTop + m.scrollHeight; const need = last + 24 - contentBottom;
+  if (need > 0) m.style.paddingBottom = (parseFloat(getComputedStyle(m).paddingBottom) + need) + 'px';
 }
 // Logo-gitre (Sonos-favoritter) fylder pladsen: vælg det antal kolonner, der giver de største logoer, så alle kan være der.
 // Er der for mange, bruges mindste størrelse, og resten fjernes af data-trim.

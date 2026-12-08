@@ -1,5 +1,5 @@
 {
-  "version": "1.214.4",
+  "version": "1.214.5",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.214.5",
+      "date": "8. december 2026",
+      "title": "Nederste kort skjules ikke",
+      "items": [
+        "De nederste kort på forsiden kan altid scrolles helt frem over nyhedsbjælken."
+      ]
+    },
     {
       "version": "1.214.4",
       "date": "8. december 2026",
