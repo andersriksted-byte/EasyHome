@@ -105,7 +105,7 @@ async function photos(req, env, path) {
     const t = (u.searchParams.get('t') || '').replace(/^.*#/, '').replace(/[;&?].*$/, '');
     if (!/^[A-Za-z0-9_-]{6,80}$/.test(t)) return json(env, { error: 'Ugyldigt album-link' }, 400);
     const ck = 'icloud:' + t; const force = u.searchParams.get('fresh');
-    if (!force) { const c = await env.DASH_KV.get(ck, 'json'); if (c && Date.now() - c.at < (c.ck ? 1800000 : 3600000)) return json(env, c); }
+    if (!force) { const c = await env.DASH_KV.get(ck, 'json'); if (c && Date.now() - c.at < 15 * 60000) return json(env, c); } // nye billeder i albummet kommer med inden for et kvarter
     // Nye links (photos.icloud.com/shared/album/…) ligger i CloudKit; gamle (#B0…) i sharedstreams
     const ck2 = u.searchParams.get('k') === 'ck' || !/^[AB]/.test(t);
     try { const r = ck2 ? await icloudCK(t) : await icloudAlbum(t); r.at = Date.now(); r.ck = ck2; await env.DASH_KV.put(ck, JSON.stringify(r), { expirationTtl: 7200 }); return json(env, r); }

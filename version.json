@@ -1,5 +1,5 @@
 {
-  "version": "1.206.2",
+  "version": "1.206.3",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.206.3",
+      "date": "8. december 2026",
+      "title": "iCloud-album opdateres oftere",
+      "items": [
+        "Nye billeder i delte iCloud-album kommer nu med inden for et kvarter.",
+        "Tryk ↻ ved albummet under Indstillinger → Billeder for at hente dem med det samme."
+      ]
+    },
     {
       "version": "1.206.2",
       "date": "8. december 2026",
