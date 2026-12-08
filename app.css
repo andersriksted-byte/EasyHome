@@ -4890,3 +4890,10 @@ button.wly-r.sm>svg{flex:none}
 @container (max-width:300px){.trw2-dur{font-size:16px}.trw2-mt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
 .trw2-r{flex:1 1 0;max-height:68px;min-height:40px}
 .trw2.k-tiny .trw2-mt b,.trw2.k-tiny .trw2-mt span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* Aula-skema: sluttid under starttid */
+.ao-t small{display:block;font-size:.85em;font-weight:700;opacity:.75;margin-top:1px}
+.ao-l{grid-template-columns:44px 12px minmax(0,1fr)}
+.auw-tl .ao-l{grid-template-columns:3.1em .85em minmax(0,1fr)}
+.ao-fri{margin:6px 0 0 56px;padding:6px 12px;border-radius:10px;background:color-mix(in srgb,var(--c,#16A34A) 14%,transparent);font-weight:800;font-size:.9em;display:inline-block}
+.auw-tl .ao-fri{margin-left:3.9em}

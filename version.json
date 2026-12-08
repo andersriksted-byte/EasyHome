@@ -1,5 +1,5 @@
 {
-  "version": "1.210.0",
+  "version": "1.210.1",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.210.1",
+      "date": "8. december 2026",
+      "title": "Aula: hvornår timen slutter",
+      "items": [
+        "Skoleskemaet i Aula viser nu både start- og sluttid for hver time – på forsiden, i overblikket og i ugeskemaet."
+      ]
+    },
     {
       "version": "1.210.0",
       "date": "8. december 2026",
