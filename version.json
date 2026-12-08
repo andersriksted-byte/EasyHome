@@ -1,5 +1,5 @@
 {
-  "version": "1.216.3",
+  "version": "1.216.4",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.216.4",
+      "date": "8. december 2026",
+      "title": "Forsiden kan scrolles på kortene",
+      "items": [
+        "Man kan nu scrolle forsiden – også i Tilpas forside – ved at stryge direkte på kortene."
+      ]
+    },
     {
       "version": "1.216.3",
       "date": "8. december 2026",

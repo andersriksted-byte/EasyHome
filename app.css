@@ -4959,3 +4959,6 @@ button.wly-r.sm>svg{flex:none}
 .cdp-t:active{transform:scale(.95)}
 @keyframes wNew{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 0%,transparent)}40%{box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 60%,transparent)}}
 .w-new{animation:wNew 1s ease-in-out 2}
+
+/* Forsiden: en strygning på et kort skal rulle siden (kortene må ikke 'holde' på fingeren) */
+.gridwrap,#grid,#grid *{overscroll-behavior:auto!important}
