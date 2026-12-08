@@ -1,5 +1,5 @@
 {
-  "version": "1.213.1",
+  "version": "1.214.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.214.0",
+      "date": "8. december 2026",
+      "title": "Kalender: Kommende pr. person",
+      "items": [
+        "Kommende aftaler på Kalender-siden er nu delt op i en kolonne pr. person og én for Fælles."
+      ]
+    },
     {
       "version": "1.213.1",
       "date": "8. december 2026",

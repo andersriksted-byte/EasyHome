@@ -4929,3 +4929,15 @@ button.wly-r.sm>svg{flex:none}
 .ts-rh .cal-seg+.parrows{margin-left:12px}
 .ts-rh .parrows .arr{width:48px;height:48px;font-size:22px}
 .ts-rh .cal-seg button{flex:none;min-width:max-content}.ts-rh .cal-seg{flex:none;width:auto;display:inline-flex}
+
+/* Kalender: Kommende delt op pr. person */
+.cal-up .cal-upcols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;margin-top:8px}
+.cal-upc{min-width:0;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:color-mix(in srgb,var(--pc) 7%,transparent);border-top:4px solid var(--pc)}
+.cal-uph{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.cal-uph i{width:26px;height:26px;border-radius:50%;background:var(--pc);color:#fff;font-style:normal;font-weight:800;font-size:12px;display:grid;place-items:center;flex:none}
+.cal-uph b{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-uph span{margin-left:auto;font-size:12px;font-weight:800;color:var(--muted)}
+.cal-upc .ts-mi{width:100%;text-align:left}
+.cal-upc .ts-mi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.cal-upn{padding:6px 4px}
+@media (max-width:900px),(orientation:portrait){.cal-up .cal-upcols{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}}
