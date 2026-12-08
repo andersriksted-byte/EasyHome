@@ -37,9 +37,46 @@ async function photosList(env) {
   try { await caches.default.put(PH_LIST, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=300' } })); } catch (e) { /* ignorer */ }
   return out;
 }
+const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+async function icloudAlbum(token) {
+  const b62 = (x) => [...x].reduce((n, ch) => n * 62 + B62.indexOf(ch), 0);
+  const part = token[0] === 'A' ? b62(token[1]) : b62(token.slice(1, 3));
+  let host = `p${String(part).padStart(2, '0')}-sharedstreams.icloud.com`;
+  const post = async (what, body) => {
+    for (let i = 0; i < 3; i++) {
+      const r = await fetch(`https://${host}/${token}/sharedstreams/${what}`, { method: 'POST', headers: { 'Content-Type': 'text/plain', Origin: 'https://www.icloud.com' }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      // Albummet ligger på en anden server: Apple fortæller hvilken
+      if (r.status === 330 || j['X-Apple-MMe-Host']) { const h = j['X-Apple-MMe-Host']; if (h && /^[a-z0-9.-]+\.icloud\.com$/.test(h)) { host = h; continue; } }
+      if (!r.ok) throw new Error(r.status === 404 ? 'Albummet findes ikke eller er ikke offentligt' : 'iCloud svarede ' + r.status);
+      return j;
+    }
+    throw new Error('iCloud svarede ikke');
+  };
+  const st = await post('webstream', { streamCtag: null });
+  const photos = (st.photos || []).filter((p) => p.mediaAssetType !== 'video' && p.derivatives);
+  // Vælg den største udgave op til ca. 2560 px (passer til skærmene uden at være unødigt tung)
+  const pick = photos.map((p) => { const ds = Object.values(p.derivatives).filter((d) => d.checksum && +d.width); ds.sort((a, b) => +b.width - +a.width); const d = ds.find((x) => Math.max(+x.width, +x.height) <= 2600) || ds[ds.length - 1]; return d ? { p, d } : null; }).filter(Boolean);
+  const urls = {};
+  for (let i = 0; i < pick.length; i += 100) {
+    const a = await post('webasseturls', { photoGuids: pick.slice(i, i + 100).map((x) => x.p.photoGuid) });
+    Object.entries(a.items || {}).forEach(([ck, it]) => { urls[ck] = `https://${it.url_location}${it.url_path}`; });
+  }
+  return { name: st.streamName || 'iCloud-album', owner: [st.userFirstName, st.userLastName].filter(Boolean).join(' '),
+    photos: pick.filter((x) => urls[x.d.checksum]).map((x) => ({ id: 'ic' + x.p.photoGuid.replace(/[^A-Za-z0-9]/g, '').slice(0, 30), url: urls[x.d.checksum], w: +x.d.width, h: +x.d.height, at: Date.parse(x.p.dateCreated || '') || 0 })) };
+}
 const photosDirty = () => { PH_MEM = { at: 0, list: null }; return caches.default.delete(PH_LIST).catch(() => {}); };
 async function photos(req, env, path) {
   const u = new URL(req.url);
+  // Delte iCloud-album (med "Offentligt websted"): listen over billeder og deres adresser hentes her og huskes en time
+  if (path === '/photos/icloud') {
+    const t = (u.searchParams.get('t') || '').replace(/^.*#/, '');
+    if (!/^[A-Za-z0-9]{10,40}$/.test(t)) return json(env, { error: 'Ugyldigt album-link' }, 400);
+    const ck = 'icloud:' + t; const force = u.searchParams.get('fresh');
+    if (!force) { const c = await env.DASH_KV.get(ck, 'json'); if (c && Date.now() - c.at < 3600000) return json(env, c); }
+    try { const r = await icloudAlbum(t); r.at = Date.now(); await env.DASH_KV.put(ck, JSON.stringify(r), { expirationTtl: 7200 }); return json(env, r); }
+    catch (e) { const c = await env.DASH_KV.get(ck, 'json'); if (c) return json(env, { ...c, stale: true }); return json(env, { error: e.message }, 502); }
+  }
   // ?fresh=1: en anden skærm har lige uploadet – hent listen direkte fra KV
   if (path === '/photos/list') { if (u.searchParams.get('fresh')) await photosDirty(); return json(env, { photos: await photosList(env) }); }
   const img = /^\/photos\/img\/([A-Za-z0-9_-]{8,40})$/.exec(path);

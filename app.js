@@ -4205,7 +4205,14 @@ function phSettings() {
   return `<section class="card wide"><div class="sechead2"><b>Billeder</b><span class="small muted">${L.length} ${L.length === 1 ? 'billede' : 'billeder'}</span>
       <label class="btn primary ph-up${ui.phUp ? ' busy' : ''}">${ui.phUp ? esc(ui.phUp) : '+ Tilføj billeder'}<input type="file" id="phFile" accept="image/*" multiple hidden ${ui.phUp ? 'disabled' : ''}></label></div>
     ${PH.state.err ? `<div class="small err">${esc(PH.state.err)}</div>` : ''}
-    ${L.length ? `<div class="ph-grid">${L.map((p) => { const m = memberOf(p.by); return `<div class="ph-th"><img data-pht="${esc(p.id)}" alt="">${m ? `<i class="ph-by" style="--c:${esc(m.color)}">${esc((m.name || '?').slice(0, 1))}</i>` : ''}<button class="ph-rm${ui.phRmAsk === p.id ? ' ask' : ''}" data-act="phRm" data-id="${esc(p.id)}" aria-label="Slet billede">${ui.phRmAsk === p.id ? 'Slet?' : '×'}</button></div>`; }).join('')}</div>` : ''}</section>
+    ${L.some((p) => !p.url) ? `<div class="ph-grid">${L.filter((p) => !p.url).map((p) => { const m = memberOf(p.by); return `<div class="ph-th"><img data-pht="${esc(p.id)}" alt="">${m ? `<i class="ph-by" style="--c:${esc(m.color)}">${esc((m.name || '?').slice(0, 1))}</i>` : ''}<button class="ph-rm${ui.phRmAsk === p.id ? ' ask' : ''}" data-act="phRm" data-id="${esc(p.id)}" aria-label="Slet billede">${ui.phRmAsk === p.id ? 'Slet?' : '×'}</button></div>`; }).join('')}</div>` : ''}</section>
+  <section class="card"><div class="sechead2"><b>Delte iCloud-album</b></div>
+    ${PH.albums().map((a) => { const i = PH.state.albums[a.t] || {}; const ps = L.filter((p) => p.album === a.t).slice(0, 4);
+      return `<div class="ph-alb"><div class="ph-alb-th">${ps.map((p) => `<img src="${esc(p.url)}" alt="" loading="lazy">`).join('')}</div><div class="ph-alb-t"><b>${esc(i.name || a.name || 'iCloud-album')}</b><span class="${i.err ? 'err' : ''}">${i.err ? esc(i.err) : i.n != null ? `${i.n} billeder` : 'Henter …'}</span></div><button class="btn line${ui.phAlbRm === a.t ? ' danger' : ''}" data-act="phAlbRm" data-t="${esc(a.t)}">${ui.phAlbRm === a.t ? 'Fjern?' : 'Fjern'}</button></div>`; }).join('')}
+    <div class="form"><label class="f">Link til delt album<input type="url" id="phAlb" inputmode="url" autocomplete="off" placeholder="https://www.icloud.com/sharedalbum/#…"></label></div>
+    <div class="row"><button class="btn primary" data-act="phAlbAdd" ${ui.phAlbBusy ? 'disabled' : ''}>${ui.phAlbBusy ? 'Henter …' : 'Tilføj album'}</button></div>
+    ${ui.phAlbErr ? `<div class="small err">${esc(ui.phAlbErr)}</div>` : ''}
+    <details class="howto"><summary>Sådan deler du et album fra iPhone</summary><ol class="small"><li>Fotos → Album → + → Nyt delt album. Giv det et navn, og læg billeder i.</li><li>Åbn albummet → personikonet øverst → slå <b>Offentligt websted</b> til.</li><li>Tryk Del link → Kopiér, og sæt linket ind her.</li><li>Nye billeder i albummet kommer automatisk med (inden for en time).</li></ol></details></section>
   <section class="card"><div class="sechead2"><b>Diasshow</b></div><div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>
   <section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="ph-tg">${[['clock', 'Ur'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length ? '' : 'disabled'}>Vis nu</button></div></section>`;
 }
@@ -5042,6 +5049,16 @@ const act = {
   // Luk app (kun i easyHome-appen på Android): kræver to tryk, så den ikke lukkes ved et uheld
   phNext: () => { PHS.idx++; PHS.at = Date.now(); phPaint(); },
   phSet: (b) => { const v = b.dataset.v; settings.photos = { ...phCfg(), [b.dataset.k]: v === 'true' ? true : v === 'false' ? false : +v }; save(); renderMain(false); },
+  phAlbAdd: async () => {
+    const v = (($('#phAlb') || {}).value || '').trim(); const m = /#([A-Za-z0-9]{10,40})/.exec(v) || /^([A-Za-z0-9]{10,40})$/.exec(v);
+    if (!m) { ui.phAlbErr = 'Sæt linket til det delte album ind (det indeholder #)'; renderMain(false); return; }
+    if (PH.albums().some((a) => a.t === m[1])) { ui.phAlbErr = 'Albummet er allerede tilføjet'; renderMain(false); return; }
+    ui.phAlbBusy = true; ui.phAlbErr = ''; renderMain(false);
+    try { const j = await PH.checkAlbum(m[1]); const c = phCfg(); settings.photos = { ...c, albums: [...(c.albums || []), { t: m[1], name: j.name }] }; settings.photosRev = Date.now(); save(); await PH.load(true); toast(`${j.name}: ${(j.photos || []).length} billeder`); }
+    catch (e) { ui.phAlbErr = e.message; }
+    ui.phAlbBusy = false; renderMain(false);
+  },
+  phAlbRm: (b) => { const t = b.dataset.t; if (ui.phAlbRm !== t) { ui.phAlbRm = t; renderMain(false); setTimeout(() => { ui.phAlbRm = ''; }, 4000); return; } ui.phAlbRm = ''; const c = phCfg(); settings.photos = { ...c, albums: (c.albums || []).filter((a) => a.t !== t) }; settings.photosRev = Date.now(); save(); PH.state.list = PH.state.list.filter((p) => p.album !== t); renderMain(false); },
   phToggle: (b) => { const c = phCfg(); settings.photos = { ...c, [b.dataset.k]: !c[b.dataset.k] }; save(); renderMain(false); },
   phSaverNow: () => { setTimeout(phSaverOpen, 300); },
   phRm: async (b) => { const id = b.dataset.id; if (ui.phRmAsk !== id) { ui.phRmAsk = id; renderMain(false); clearTimeout(ui.phRmT); ui.phRmT = setTimeout(() => { ui.phRmAsk = ''; renderMain(false); }, 4000); return; } ui.phRmAsk = ''; try { await PH.remove(id); } catch (e) { toast('Kunne ikke slette: ' + e.message); } renderMain(false); },

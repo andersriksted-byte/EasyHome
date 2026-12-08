@@ -1,14 +1,25 @@
 // Familiens billeder: uploades fra telefonerne (formindskes først), gemmes hos workeren og vises som kort og pauseskærm
-import { workerFetch, hasProxy } from './util.js';
+import { workerFetch, hasProxy, settings } from './util.js';
 
-export const state = { list: [], at: 0, err: '', loading: false };
+export const state = { list: [], at: 0, err: '', loading: false, albums: {} };
+export const albums = () => ((settings.photos || {}).albums || []);
+// Tjek et nyt album-link (navn og antal billeder)
+export async function checkAlbum(t) { const j = await (await workerFetch('/photos/icloud?fresh=1&t=' + encodeURIComponent(t))).json(); if (j.error) throw new Error(j.error); return j; }
 
 export async function load(force = false, fresh = false) {
   if (!hasProxy() || state.loading) return state.list;
   if (!force && Date.now() - state.at < 10 * 60000) return state.list;
   state.loading = true;
-  try { const j = await (await workerFetch('/photos/list' + (fresh ? '?fresh=1' : ''))).json(); state.list = j.photos || []; state.err = ''; }
-  catch (e) { state.err = e.message; }
+  let up = state.list.filter((p) => !p.url); let errs = [];
+  try { const j = await (await workerFetch('/photos/list' + (fresh ? '?fresh=1' : ''))).json(); up = j.photos || []; }
+  catch (e) { errs.push(e.message); }
+  // Delte iCloud-album: billederne vises direkte fra iCloud (adresserne fornyes af workeren hver time)
+  const al = []; state.albums = {};
+  for (const a of albums()) {
+    try { const j = await (await workerFetch('/photos/icloud?t=' + encodeURIComponent(a.t))).json(); state.albums[a.t] = { name: j.name, n: (j.photos || []).length, owner: j.owner }; (j.photos || []).forEach((p) => al.push({ ...p, album: a.t })); }
+    catch (e) { state.albums[a.t] = { err: e.message }; }
+  }
+  state.list = [...up, ...al]; state.err = errs.join(' · ');
   state.at = Date.now(); state.loading = false;
   return state.list;
 }
@@ -16,6 +27,7 @@ export async function load(force = false, fresh = false) {
 // Billeder hentes med nøglen og vises som blob-adresser; de seneste huskes, så diasshowet ikke henter igen og igen
 const mem = new Map();
 export async function url(id, thumb = false) {
+  const ip = state.list.find((p) => p.id === id); if (ip && ip.url) return ip.url;
   const k = (thumb ? 't:' : 'f:') + id;
   if (mem.has(k)) { const v = mem.get(k); mem.delete(k); mem.set(k, v); return v; }
   const b = await (await workerFetch(`/photos/img/${id}${thumb ? '?t=1' : ''}`)).blob();
@@ -23,7 +35,7 @@ export async function url(id, thumb = false) {
   while (mem.size > 40) { const [ok, ov] = mem.entries().next().value; mem.delete(ok); URL.revokeObjectURL(ov); }
   return u;
 }
-export const cached = (id, thumb = false) => mem.get((thumb ? 't:' : 'f:') + id) || '';
+export const cached = (id, thumb = false) => ((state.list.find((p) => p.id === id) || {}).url) || mem.get((thumb ? 't:' : 'f:') + id) || '';
 
 // Formindsk til skærmstørrelse (længste side 2048) og miniature (400) som JPEG
 async function shrink(file, max, q) {

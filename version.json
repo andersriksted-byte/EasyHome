@@ -1,5 +1,5 @@
 {
-  "version": "1.204.2",
+  "version": "1.205.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,16 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.205.0",
+      "date": "8. december 2026",
+      "title": "iCloud-album og pauseskærm-knap",
+      "items": [
+        "Delte iCloud-album kan nu vises på billedkortet og pauseskærmen – tilføj linket under Indstillinger → Billeder.",
+        "Nye billeder i albummet kommer automatisk med.",
+        "Nederst i menuen kan pauseskærmen startes med det samme, og knapperne der står altid fast i bunden."
+      ]
+    },
     {
       "version": "1.204.2",
       "date": "8. december 2026",
