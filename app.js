@@ -342,7 +342,7 @@ function wxChip(w) {
 
 // Værktøjer nederst i menuen (over Indstillinger): lys/mørk skærm, hold skærmen tændt og – på forsiden – tilpas forside
 function navToolsHtml() {
-  return `<div class="nav-tools">${`<button class="nav-tool nav-theme${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}" title="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}">${svg(isDarkTheme(currentThemeId()) ? 'sunon' : 'sunoff', 22)}</button><button class="nav-tool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt – tryk for at lade den slukke' : 'Hold skærmen tændt'}" title="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>`}${ui.page === 'forside' ? `<button class="nav-tool nav-edit${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}<span class="lbl">${ui.editing ? 'Færdig' : 'Tilpas forside'}</span></button>` : ''}${svcUsed('billeder') && PH.state.list.length && !isPhone() ? `<button class="nav-tool" data-act="phSaverNow" aria-label="Start pauseskærm" title="Pauseskærm">${svg('billede', 22)}<span class="lbl">Pauseskærm</span></button>` : ''}${LY.isHub() ? `<button class="nav-tool nav-close${ui.closeAsk ? ' ask' : ''}" data-act="closeApp" aria-label="${ui.closeAsk ? 'Tryk igen for at lukke easyHome' : 'Luk appen'}" title="Luk appen">${ico('power', 22)}<span class="lbl">${ui.closeAsk ? 'Tryk igen' : 'Luk app'}</span></button>` : ''}</div>`;
+  return `<div class="nav-tools">${`<button class="nav-tool nav-theme${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}" title="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}">${svg(isDarkTheme(currentThemeId()) ? 'sunon' : 'sunoff', 22)}</button><button class="nav-tool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt – tryk for at lade den slukke' : 'Hold skærmen tændt'}" title="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>`}${ui.page === 'forside' ? `<button class="nav-tool nav-edit${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}<span class="lbl">${ui.editing ? 'Færdig' : 'Tilpas forside'}</span></button>` : ''}${svcUsed('billeder') && PH.shown().length && !isPhone() ? `<button class="nav-tool" data-act="phSaverNow" aria-label="Start pauseskærm" title="Pauseskærm">${svg('billede', 22)}<span class="lbl">Pauseskærm</span></button>` : ''}${LY.isHub() ? `<button class="nav-tool nav-close${ui.closeAsk ? ' ask' : ''}" data-act="closeApp" aria-label="${ui.closeAsk ? 'Tryk igen for at lukke easyHome' : 'Luk appen'}" title="Luk appen">${ico('power', 22)}<span class="lbl">${ui.closeAsk ? 'Tryk igen' : 'Luk app'}</span></button>` : ''}</div>`;
 }
 function renderHeader() {
   const now = new Date();
@@ -4135,11 +4135,11 @@ function wLys(size, h = 1, wd = 1) {
     return `<div class="wly-r${n ? ' on' : ''}" style="--rc:${c ? lyCol(c) : '#9aa0a6'}"><button class="ly-rbulb" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-label="${n ? 'Sluk' : 'Tænd'} ${esc(r.name)}">${svg('lys', 22)}</button><span><b>${esc(r.name)}</b><small>${n ? (n === r.lamps.length ? c.dim + ' %' : n + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span><button class="ly-pw${n ? ' on' : ''}" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}">${LY_PW}<b>${n ? 'Sluk' : 'Tænd'}</b></button></div>`; }).join('')}</div></div>`;
 }
 /* ---------- Familiens billeder: kort og pauseskærm ---------- */
-const phCfg = () => ({ sec: 15, saver: 0, clock: true, cal: false, bell: false, music: false, ...(settings.photos || {}) });
+const phCfg = () => ({ src: 'all', sec: 15, saver: 0, clock: true, cal: false, bell: false, music: false, ...(settings.photos || {}) });
 const phLayer = () => `<div class="ph-l"><img class="ph-bg" alt=""><img class="ph-fg" alt=""></div>`;
 const phBox = (cls = '') => `<div class="ph-box ${cls}" data-ph>${phLayer()}${phLayer()}</div>`;
 function wBilleder(size, h = 1, wd = 1) {
-  if (!PH.state.list.length) return cardHead('Billeder') + `<div class="empty small">${PH.state.at ? 'Ingen billeder endnu – tilføj dem under Indstillinger → Billeder.' : 'Henter …'}</div>`;
+  if (!PH.shown().length) return cardHead('Billeder') + `<div class="empty small">${PH.state.at ? 'Ingen billeder endnu – tilføj dem under Indstillinger → Billeder.' : 'Henter …'}</div>`;
   return `<button class="ph-w" data-act="phNext" aria-label="Næste billede">${phBox()}</button>`;
 }
 // Diasshow: ét fælles ur for kort og pauseskærm – billedet skiftes ved at tone over i det næste
@@ -4164,12 +4164,13 @@ function phTick() {
     const fresh = settings.photosRev && settings.photosRev !== PHS.rev; PHS.rev = settings.photosRev;
     PH.load(true, !!fresh).then(() => { renderNav(); if (ui.page === 'indstillinger' || document.querySelector('.ph-w, [data-ph]') || !PH.state.list.length) softRender(); });
   }
-  if (PH.state.list.length && now - PHS.at >= c.sec * 1000) { PHS.idx++; PHS.at = now; phPaint(); }
-  else if (PH.state.list.length && document.querySelector('[data-ph]:not([data-cur])')) phPaint();
+  const nPh = PH.shown().length;
+  if (nPh && now - PHS.at >= c.sec * 1000) { PHS.idx++; PHS.at = now; phPaint(); }
+  else if (nPh && document.querySelector('[data-ph]:not([data-cur])')) phPaint();
   // Miniaturer i Indstillinger
   document.querySelectorAll('img[data-pht]:not([src])').forEach((i) => { const id = i.dataset.pht; i.setAttribute('src', PH.cached(id, true) || 'data:,'); PH.url(id, true).then((u) => { i.src = u; }).catch(() => {}); });
   // Pauseskærm: efter X minutter uden berøring (ikke på telefoner og ikke mens forsiden tilpasses)
-  if (c.saver && !PHS.saver && PH.state.list.length && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
+  if (c.saver && !PHS.saver && nPh && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
   const inf = document.getElementById('phInfo'); if (inf) { const h = phInfoHtml(c); if (inf._h !== h) { inf.innerHTML = h; inf._h = h; } }
   const clk = document.getElementById('phClock'); if (clk) clk.innerHTML = `<b>${hhmm(new Date())}</b><span>${esc(cap(longDate(new Date())))}</span>`;
 }
@@ -4221,7 +4222,7 @@ function phSettings() {
     <div class="row"><button class="btn primary" data-act="phAlbAdd" ${ui.phAlbBusy ? 'disabled' : ''}>${ui.phAlbBusy ? 'Henter …' : 'Tilføj album'}</button></div>
     ${ui.phAlbErr ? `<div class="small err">${esc(ui.phAlbErr)}</div>` : ''}
     <details class="howto"><summary>Sådan deler du et album fra iPhone</summary><ol class="small"><li>Fotos → Album → + → Nyt delt album. Giv det et navn, og læg billeder i.</li><li>Åbn albummet → personikonet øverst → slå <b>Offentligt websted</b> til.</li><li>Tryk Del link → Kopiér, og sæt linket ind her.</li><li>Nye billeder i albummet kommer automatisk med inden for et kvarter – eller tryk ↻.</li></ol></details></section>
-  <section class="card"><div class="sechead2"><b>Diasshow</b></div><div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>
+  <section class="card"><div class="sechead2"><b>Diasshow</b></div><div class="small muted">Vis</div>${seg('src', [['all', 'Begge'], ['up', 'Uploadede'], ['album', 'iCloud-album']])}<div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>
   <section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="ph-tg">${[['clock', 'Ur'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length ? '' : 'disabled'}>Vis nu</button></div></section>`;
 }
 async function phUploadFiles(files) {
@@ -5056,7 +5057,7 @@ const act = {
   themeFlip: () => { const want = isDarkTheme(currentThemeId()) ? 'light' : 'dark'; settings.themeForce = (want === 'dark') === isDarkTheme(baseThemeId()) ? '' : want; save(); applyTheme(); renderHeader(); renderNav(); softRender(); },
   // Luk app (kun i easyHome-appen på Android): kræver to tryk, så den ikke lukkes ved et uheld
   phNext: () => { PHS.idx++; PHS.at = Date.now(); phPaint(); },
-  phSet: (b) => { const v = b.dataset.v; settings.photos = { ...phCfg(), [b.dataset.k]: v === 'true' ? true : v === 'false' ? false : +v }; save(); renderMain(false); },
+  phSet: (b) => { const v = b.dataset.v; settings.photos = { ...phCfg(), [b.dataset.k]: v === 'true' ? true : v === 'false' ? false : /^\d+$/.test(v) ? +v : v }; save(); if (b.dataset.k === 'src') { PHS.idx = 0; PHS.at = Date.now(); phPaint(true); } renderMain(false); renderNav(); },
   phAlbAdd: async () => {
     // Linket kan se forskelligt ud (fx …/sharedalbum/da-dk/#B0abc;GUID eller med mellemrum/tekst omkring) – albummets kode er det efter #
     const v = (($('#phAlb') || {}).value || '').trim(); const raw = v.includes('#') ? v.slice(v.lastIndexOf('#') + 1) : v;

@@ -1,5 +1,5 @@
 {
-  "version": "1.206.3",
+  "version": "1.207.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.207.0",
+      "date": "8. december 2026",
+      "title": "Vælg hvilke billeder der vises",
+      "items": [
+        "Under Indstillinger → Billeder → Diasshow kan du vælge at vise uploadede billeder, billeder fra iCloud-album eller begge."
+      ]
+    },
     {
       "version": "1.206.3",
       "date": "8. december 2026",
