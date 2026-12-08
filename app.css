@@ -4921,3 +4921,11 @@ button.wly-r.sm>svg{flex:none}
 .phn-src:not(:has(img)){padding:4px 10px;color:#111}
 .cal-seg{flex-wrap:nowrap}.cal-seg button{white-space:nowrap;padding-left:10px;padding-right:10px}
 .cal-seg{gap:0}.cal-seg button{font-size:13px;padding:8px 7px;min-width:0}
+
+/* Kalender: store knapper til visning (Dag / Man–fre / Uge) i kalenderens top */
+.ts-rh .cal-seg{margin-left:auto;padding:4px;border-radius:16px;gap:4px}
+.ts-rh .cal-seg button{min-height:48px;padding:0 22px;font-size:17px;font-weight:800;border-radius:12px}
+.ts-rh .cal-seg button.on{background:var(--accent);color:#fff}
+.ts-rh .cal-seg+.parrows{margin-left:12px}
+.ts-rh .parrows .arr{width:48px;height:48px;font-size:22px}
+.ts-rh .cal-seg button{flex:none;min-width:max-content}.ts-rh .cal-seg{flex:none;width:auto;display:inline-flex}

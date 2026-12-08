@@ -1,5 +1,5 @@
 {
-  "version": "1.213.0",
+  "version": "1.213.1",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.213.1",
+      "date": "8. december 2026",
+      "title": "Kalender: større knapper",
+      "items": [
+        "Knapperne Dag, Man–fre og Uge er større og står nu øverst i kalenderen ved siden af pilene."
+      ]
+    },
     {
       "version": "1.213.0",
       "date": "8. december 2026",
