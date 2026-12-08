@@ -51,8 +51,7 @@ export async function getEvents(weeksAhead = 26) { // et halvt år frem (før: k
   const errors = [];
   const lists = await Promise.all(cals.map(async (c) => {
     try {
-      const url = c.url.trim().replace(/^webcal:\/\//i, 'https://');
-      return expandIcs(await fetchText(url), from, to, c);
+      return expandIcs(await icsText(c), from, to, c);
     } catch (e) {
       errors.push({ cal: c.name, msg: e.message === 'NO_PROXY' ? 'Kræver forbindelse (se Indstillinger)' : e.message });
       return [];
@@ -63,7 +62,28 @@ export async function getEvents(weeksAhead = 26) { // et halvt år frem (før: k
   cache = { key, t: Date.now(), data };
   return data;
 }
-export const clearCalCache = () => { cache = { key: '', t: 0, data: null }; };
+export const clearCalCache = () => { cache = { key: '', t: 0, data: null }; raw.clear(); old.clear(); };
+
+// Rå kalenderdata huskes en halv time, så ældre perioder kan regnes ud uden at hente igen
+const raw = new Map();
+async function icsText(c) {
+  const url = c.url.trim().replace(/^webcal:\/\//i, 'https://');
+  const r = raw.get(url); if (r && Date.now() - r.t < 30 * 60000) return r.text;
+  const text = await fetchText(url); raw.set(url, { t: Date.now(), text }); return text;
+}
+// Ældre aftaler (før det halve år, der altid hentes): regnes ud måned for måned, først når man bladrer derhen
+export const loadedFrom = () => addDays(startOfDay(new Date()), -183);
+const old = new Map(); let onOldFn = () => {};
+export function onOld(fn) { onOldFn = fn; }
+export function oldEvents(day) {
+  const k = day.getFullYear() * 12 + day.getMonth();
+  const v = old.get(k); if (Array.isArray(v)) return v; if (v === 'loading') return [];
+  old.set(k, 'loading');
+  const from = new Date(day.getFullYear(), day.getMonth(), 1); const to = new Date(day.getFullYear(), day.getMonth() + 1, 1);
+  Promise.all(settings.calendars.filter((c) => c.url).map((c) => icsText(c).then((t) => expandIcs(t, from, to, c)).catch(() => [])))
+    .then((ls) => { old.set(k, ls.flat().sort((a, b) => a.start - b.start)); onOldFn(); });
+  return [];
+}
 
 // Vises kun indtil I har tilføjet jeres egne kalendere
 function demoEvents() {

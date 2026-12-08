@@ -1,5 +1,5 @@
 {
-  "version": "1.214.1",
+  "version": "1.214.2",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.214.2",
+      "date": "8. december 2026",
+      "title": "Kalender: bladr så langt tilbage du vil",
+      "items": [
+        "Kalenderen kan nu vise aftaler så langt tilbage, som jeres kalendere går – ældre måneder hentes, når du bladrer derhen."
+      ]
+    },
     {
       "version": "1.214.1",
       "date": "8. december 2026",

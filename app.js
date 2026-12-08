@@ -3,6 +3,7 @@ import { esc, pad, DAYS, DAYS_LONG, MONTHS, cap, hhmm, startOfDay, addDays, same
 import * as W from './weather.js';
 import * as N from './news.js';
 import * as C from './calendar.js';
+C.onOld(() => { if (ui.page === 'kalender' || ui.page === 'forside') softRender(); });
 import * as S from './sonos.js';
 import { startUpdater } from './updater.js';
 import { startSync, syncNow, syncState } from './sync.js';
@@ -235,6 +236,8 @@ function eventsOn(day, page = false) {
   if (!D.cal) return [];
   const s = startOfDay(day); const e = addDays(s, 1); const hid = settings.calHidden || [];
   const evs = D.cal.events.filter((ev) => ev.start < e && ev.end > s && mineEvent(ev) && !hid.includes(ev.cal));
+  // Længere tilbage end det halve år: hentes, når man bladrer derhen
+  if (s < C.loadedFrom()) C.oldEvents(s).forEach((ev) => { if (ev.start < e && ev.end > s && mineEvent(ev) && !hid.includes(ev.cal)) evs.push(ev); });
   return evs;
 }
 // To do i kalenderen (kan slås til nederst i Kalender): gøremål på deres dato og faste pligter på deres dag
