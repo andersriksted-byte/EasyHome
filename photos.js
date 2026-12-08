@@ -70,10 +70,13 @@ export async function remove(id) {
 // Rækkefølge til diasshow: blandet, men samme rækkefølge på alle skærme i løbet af en dag
 // Hvilke billeder vises: 'all' (begge), 'up' (kun uploadede) eller 'album' (kun fra delte album)
 export function shown(src0) { const c = settings.photos || {}; const src = src0 || c.src || 'all'; return state.list.filter((p) => (src === 'all' || (src === 'me' ? !!p.by && p.by === settings.me : src === 'up' ? !p.url : !!p.url)) && (c.video !== false || !p.video)); }
+// Tilfældig rækkefølge (rigtig blanding): blandes på ny, når billederne ændrer sig, og ellers hver 3. time
+const mix = new Map();
 export function order(src) {
-  const seed = Math.floor(Date.now() / 86400000);
-  const a = shown(src).map((p, i) => ({ p, r: Math.sin(seed * 9301 + i * 49297) }));
-  return a.sort((x, y) => x.r - y.r).map((x) => x.p);
+  const L = shown(src); const key = (src || '') + '|' + L.map((p) => p.id).join(',');
+  const m = mix.get(src || ''); if (m && m.key === key && Date.now() - m.at < 3 * 3600000) return m.list;
+  const a = L.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; }
+  mix.set(src || '', { key, at: Date.now(), list: a }); return a;
 }
 
 // Flyt et uploadet billede til en anden profil ('' = fælles)

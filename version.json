@@ -1,5 +1,5 @@
 {
-  "version": "1.214.2",
+  "version": "1.214.3",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.214.3",
+      "date": "8. december 2026",
+      "title": "Billeder i tilfældig rækkefølge",
+      "items": [
+        "Pauseskærmen og billedkortet viser nu billederne i en helt tilfældig rækkefølge, der blandes igen med jævne mellemrum."
+      ]
+    },
     {
       "version": "1.214.2",
       "date": "8. december 2026",
