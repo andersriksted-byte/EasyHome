@@ -4832,3 +4832,7 @@ button.wly-r.sm>svg{flex:none}
 .phi-bell.only .phi-bic{width:52px;height:52px;background:transparent}
 .phi-bell.only .phi-bic svg{width:30px;height:30px}
 .phi-bell.only em{top:-4px;right:-6px;min-width:26px;height:26px;border-radius:13px;font-size:14px}
+
+/* Menuen: knapperne nederst (pauseskærm, tema, tilpas, indstillinger …) står altid fast i bunden – siderne ovenover kan scrolles */
+.nav-foot{position:sticky;bottom:-16px;margin:0 -12px -16px;padding:0 12px 16px;background:var(--nav);display:flex;flex-direction:column;gap:6px;z-index:2}
+.nav-foot>button{width:100%}

@@ -1,5 +1,5 @@
 {
-  "version": "1.204.1",
+  "version": "1.204.2",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.204.2",
+      "date": "8. december 2026",
+      "title": "Start pauseskærmen selv",
+      "items": [
+        "Nederst i menuen er der en knap, der starter pauseskærmen med det samme."
+      ]
+    },
     {
       "version": "1.204.1",
       "date": "8. december 2026",

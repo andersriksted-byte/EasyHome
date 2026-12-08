@@ -302,7 +302,7 @@ function renderNav() {
     return `<button data-act="nav" data-page="${p.id}" aria-label="${esc(p.label)}" ${ui.page === p.id ? 'aria-current="page"' : ''}${img ? ' class="logo"' : ''}>${img ? `<span class="nav-logo"><img src="${/^https:/.test(img) ? img : `https://www.google.com/s2/favicons?domain=${img}&sz=64`}" alt=""${/^https:/.test(img) && !/github\.io$/.test(new URL(img).hostname) ? ` data-alt="https://www.google.com/s2/favicons?domain=${new URL(img).hostname.replace(/^www\./, '')}&sz=64"` : ''} onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else this.parentNode.outerHTML='${svg(p.id).replace(/"/g, '&quot;').replace(/'/g, '')}'"><small>${esc(NAV_SUB[p.id] || p.label)}</small></span>` : svg(p.id)}<span class="lbl">${esc(p.label)}</span></button>`; };
   nav.innerHTML = `<button class="toggle" data-act="toggleNav" aria-expanded="${settings.navOpen}" aria-label="${settings.navOpen ? 'Luk menu' : 'Åbn menu'}">${svg(settings.navOpen ? 'back' : 'menu', 22)}<span class="lbl">Luk menu</span></button>${settings.navOpen ? `<button class="pin" data-act="pinNav" aria-pressed="${!!settings.navPin}" aria-label="${settings.navPin ? 'Lås menuen op' : 'Lås menuen åben'}">${svg('pin', 20)}</button>` : ''}
     ${navPages().map(item).join('')}<div class="sp"></div>
-    ${navToolsHtml()}${item({ id: 'indstillinger', label: 'Indstillinger' })}`;
+    <div class="nav-foot">${navToolsHtml()}${item({ id: 'indstillinger', label: 'Indstillinger' })}</div>`;
 }
 
 /* ---------- Hold skærmen tændt (Wake Lock) ---------- */
@@ -342,7 +342,7 @@ function wxChip(w) {
 
 // Værktøjer nederst i menuen (over Indstillinger): lys/mørk skærm, hold skærmen tændt og – på forsiden – tilpas forside
 function navToolsHtml() {
-  return `<div class="nav-tools">${`<button class="nav-tool nav-theme${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}" title="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}">${svg(isDarkTheme(currentThemeId()) ? 'sunon' : 'sunoff', 22)}</button><button class="nav-tool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt – tryk for at lade den slukke' : 'Hold skærmen tændt'}" title="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>`}${ui.page === 'forside' ? `<button class="nav-tool nav-edit${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}<span class="lbl">${ui.editing ? 'Færdig' : 'Tilpas forside'}</span></button>` : ''}${LY.isHub() ? `<button class="nav-tool nav-close${ui.closeAsk ? ' ask' : ''}" data-act="closeApp" aria-label="${ui.closeAsk ? 'Tryk igen for at lukke easyHome' : 'Luk appen'}" title="Luk appen">${ico('power', 22)}<span class="lbl">${ui.closeAsk ? 'Tryk igen' : 'Luk app'}</span></button>` : ''}</div>`;
+  return `<div class="nav-tools">${`<button class="nav-tool nav-theme${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}" title="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}">${svg(isDarkTheme(currentThemeId()) ? 'sunon' : 'sunoff', 22)}</button><button class="nav-tool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt – tryk for at lade den slukke' : 'Hold skærmen tændt'}" title="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>`}${ui.page === 'forside' ? `<button class="nav-tool nav-edit${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}<span class="lbl">${ui.editing ? 'Færdig' : 'Tilpas forside'}</span></button>` : ''}${svcUsed('billeder') && PH.state.list.length && !isPhone() ? `<button class="nav-tool" data-act="phSaverNow" aria-label="Start pauseskærm" title="Pauseskærm">${svg('billede', 22)}<span class="lbl">Pauseskærm</span></button>` : ''}${LY.isHub() ? `<button class="nav-tool nav-close${ui.closeAsk ? ' ask' : ''}" data-act="closeApp" aria-label="${ui.closeAsk ? 'Tryk igen for at lukke easyHome' : 'Luk appen'}" title="Luk appen">${ico('power', 22)}<span class="lbl">${ui.closeAsk ? 'Tryk igen' : 'Luk app'}</span></button>` : ''}</div>`;
 }
 function renderHeader() {
   const now = new Date();
@@ -4159,7 +4159,7 @@ function phTick() {
   // Nye billeder fra en anden skærm/telefon: hent listen med det samme – og ellers hvert 5. minut
   if (svcUsed('billeder') && hasProxy() && ((settings.photosRev && settings.photosRev !== PHS.rev) || now - PH.state.at > 5 * 60000) && !PH.state.loading) {
     const fresh = settings.photosRev && settings.photosRev !== PHS.rev; PHS.rev = settings.photosRev;
-    PH.load(true, !!fresh).then(() => { if (ui.page === 'indstillinger' || document.querySelector('.ph-w, [data-ph]') || !PH.state.list.length) softRender(); });
+    PH.load(true, !!fresh).then(() => { renderNav(); if (ui.page === 'indstillinger' || document.querySelector('.ph-w, [data-ph]') || !PH.state.list.length) softRender(); });
   }
   if (PH.state.list.length && now - PHS.at >= c.sec * 1000) { PHS.idx++; PHS.at = now; phPaint(); }
   else if (PH.state.list.length && document.querySelector('[data-ph]:not([data-cur])')) phPaint();
@@ -5005,7 +5005,7 @@ function loadEl(force = false) {
   EL.loadPrices(force).then(show).catch((e) => { EL.state.error = e.message; show(); clearTimeout(loadEl.retry); loadEl.retry = setTimeout(() => loadEl(), 75000); });
   EL.loadEloverblik(force).then(() => { show(); if (ui.page === 'stroem') return EL.loadHistory(force).then(show); });
 }
-function loadAll() { loadVand(); if (svcUsed('billeder')) PH.load().then(() => { if (['forside', 'indstillinger'].includes(ui.page)) softRender(); });
+function loadAll() { loadVand(); if (svcUsed('billeder')) PH.load().then(() => { renderNav(); if (['forside', 'indstillinger'].includes(ui.page)) softRender(); });
   /* den gamle indstilling findes ikke længere */ if (settings.trainsoft && 'remind' in settings.trainsoft) { delete settings.trainsoft.remind; save(); } loadTesla(); loadTS(); loadHS(); loadAula(); loadDbu(); loadEl(); loadFootball(); loadWeather(); loadNews(); loadCal(); loadSonos(true); if (svcUsed('madro')) MD.start(); if (svcUsed('somfy')) SF.refresh(); }
 
 /* ---------- Handlinger ---------- */
