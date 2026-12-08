@@ -1,5 +1,5 @@
 {
-  "version": "1.216.5",
+  "version": "1.216.6",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.216.6",
+      "date": "8. december 2026",
+      "title": "Meget hurtigere Tilpas forside",
+      "items": [
+        "At tilføje og fjerne kort i Tilpas forside går nu mange gange hurtigere.",
+        "Forsiden kan scrolles ved at stryge direkte på kortene."
+      ]
+    },
     {
       "version": "1.216.5",
       "date": "8. december 2026",

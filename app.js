@@ -3922,6 +3922,7 @@ function fitButtons() {
 }
 // Loft over skriftstørrelsen i kortene (målt som den ser ud på skærmen, inkl. zoom): almindelig tekst maks. 24 px, store tal maks. 96 px
 function capFonts() {
+  if (ui.editing) return; // i Tilpas forside er det spild af tid
   const k = gridZoom();
   document.querySelectorAll('#grid .w *').forEach((el) => {
     if (el.closest('[data-fit]') || el.matches('svg, svg *, img, canvas')) return;
@@ -3934,7 +3935,13 @@ function capFonts() {
 function trimCards() {
   capFonts(); fitLogos(); fitText(); requestAnimationFrame(fitButtons);
   document.querySelectorAll('#grid .w [data-trim]').forEach((list) => {
-    let guard = 60;
+    // Hurtigt: mål alle linjer én gang og fjern dem, der ikke kan ses, i ét hug (før: én måling pr. linje – meget langsomt med mange kort)
+    if (list.children.length > 1 && list.scrollHeight > list.clientHeight + 1) {
+      const lb = list.getBoundingClientRect().bottom + 1; const kids = [...list.children];
+      const cut = kids.findIndex((c, i) => i > 0 && c.getBoundingClientRect().bottom > lb);
+      if (cut > 0) kids.slice(cut).forEach((c) => c.remove());
+    }
+    let guard = 8;
     while (guard-- > 0 && list.children.length > 1 && list.scrollHeight > list.clientHeight + 1) list.lastElementChild.remove();
     const cols = +list.dataset.cols || 1; while (cols > 1 && list.children.length > cols && list.children.length % cols) list.lastElementChild.remove(); // kun hele rækker
     while (list.lastElementChild && list.lastElementChild.classList.contains('fb-sub')) list.lastElementChild.remove(); // ingen overskrift uden kampe under
@@ -3943,8 +3950,9 @@ function trimCards() {
   document.querySelectorAll('#grid .st-wrap').forEach((wrap) => { const bs = [...wrap.querySelectorAll('.st-tm b')]; if (bs.some((b) => b.scrollWidth > b.clientWidth + 1)) bs.forEach((b) => { if (b.dataset.abbr) b.textContent = b.dataset.abbr; }); }); // samme slags navn i hele tabellen
   // Lister, der må fylde resten af kortet: fjern de sidste, til hele kortet kan ses
   document.querySelectorAll('#grid .w [data-trimcard]').forEach((list) => {
-    const card = list.closest('.w'); let guard = 20;
+    const card = list.closest('.w'); let guard = 8;
     const bottom = () => card.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(card).paddingBottom) || 0) + 1;
+    { const b0 = bottom(); const kids = [...list.children]; const cut = kids.findIndex((c) => c.getBoundingClientRect().bottom > b0); if (cut >= 0) kids.slice(cut).forEach((c) => c.remove()); }
     while (guard-- > 0 && list.children.length && (card.scrollHeight > card.clientHeight + 1 || list.lastElementChild.getBoundingClientRect().bottom > bottom())) list.lastElementChild.remove();
     if (list.children.length && list.lastElementChild.classList.contains('nx-lbl')) list.lastElementChild.remove();
     if (!list.children.length) list.remove();
@@ -3957,9 +3965,10 @@ window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = set
 function softRender() {
   if (ui.page === 'indstillinger' || drag || ui.noteDrag) return;
   const ae = document.activeElement; if (ae && ae.closest && ae.closest('#main') && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; // man skriver
-
-  renderMain();
+  // Mange data kommer ind lige efter hinanden: saml dem til én opdatering (især i Tilpas forside, hvor det ellers hakker)
+  clearTimeout(softT); softT = setTimeout(() => renderMain(), ui.editing ? 700 : 60);
 }
+let softT = null;
 function renderAll() { applyTheme(); renderNav(); renderHeader(); renderMain(false); renderFooter(); }
 
 /* ---------- Data ---------- */
@@ -5144,7 +5153,7 @@ const act = {
   toggleW: (b) => {
     const id = b.dataset.id; const i = editLayout().findIndex((x) => x.id === id);
     if (i >= 0) editLayout().splice(i, 1); else { const [w, h] = DEFAULT_SHAPE[id] || [1, 1]; editLayout().push({ id, w, h }); }
-    save(); renderMain(); if (i < 0) loadAll(); // et nyt kort kan kræve data, der ikke blev hentet før
+    save(); renderMain(); if (i < 0) setTimeout(loadAll, 900); // et nyt kort kan kræve data – hentes lige efter, så kortet kommer på med det samme
     // Det nye kort lægges nederst: scroll derhen og lad det blinke, så man kan se, at det er kommet på
     if (i < 0) requestAnimationFrame(() => { const el = [...document.querySelectorAll(`#grid .w[data-wid="${id}"]`)].pop(); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('w-new'); setTimeout(() => el.classList.remove('w-new'), 2200); } else toast((WIDGETS[id] || 'Kortet') + ' er tilføjet nederst'); });
   },
