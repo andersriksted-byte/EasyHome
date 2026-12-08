@@ -5678,9 +5678,17 @@ document.addEventListener('click', (e) => {
     e.preventDefault();
     // Sonos og Somfy svarer langsomt: lad knappen pulsere, indtil svaret er kommet
     if (/^(s[A-Z]|sf)/.test(b.dataset.act) && !/^(sfTest|spAdd|spRm|spReset)$/.test(b.dataset.act)) { b.classList.add('pending'); setTimeout(() => b.classList.remove('pending'), 10000); }
+    // Tilpas forside: knappen reagerer med det samme (trykket ses og pulserer), og handlingen køres lige efter, så skærmen når at vise det
+    if (ui.editing && b.closest('.editpanel, #grid, .shapegrid, .shapes')) {
+      b.classList.add('pending', 'tapped');
+      requestAnimationFrame(() => setTimeout(() => { let r; try { r = act[b.dataset.act](b, e); } finally { Promise.resolve(r).finally(() => b.classList.remove('pending', 'tapped')); } }, 0));
+      return;
+    }
     act[b.dataset.act](b, e);
   }
 });
+// Øjeblikkelig respons på tryk (før selve klikket): knappen trykkes ned
+document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.editpanel [data-act], #grid [data-act], .shapegrid [data-act]'); if (b) { b.classList.add('tapped'); setTimeout(() => b.classList.remove('tapped'), 350); } }, { passive: true });
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.hasAttribute && t.hasAttribute('data-seekbar')) { ui.seeking = true; const el = t.closest('.mseek'); el.querySelector('[data-seekpos]').textContent = fmtMs(+t.value); el.querySelector('[data-seekleft]').textContent = '−' + fmtMs(+t.max - +t.value); }

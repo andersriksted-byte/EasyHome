@@ -1,5 +1,5 @@
 {
-  "version": "1.214.3",
+  "version": "1.214.4",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.214.4",
+      "date": "8. december 2026",
+      "title": "Hurtigere respons i Tilpas forside",
+      "items": [
+        "Knapperne i Tilpas forside reagerer med det samme, når du trykker – og pulserer, mens forsiden opdateres."
+      ]
+    },
     {
       "version": "1.214.3",
       "date": "8. december 2026",

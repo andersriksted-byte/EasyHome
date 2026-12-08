@@ -4941,3 +4941,8 @@ button.wly-r.sm>svg{flex:none}
 .cal-upc .ts-mi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .cal-upn{padding:6px 4px}
 @media (max-width:900px),(orientation:portrait){.cal-up .cal-upcols{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}}
+
+/* Tilpas forside: knapper reagerer med det samme */
+.editpanel [data-act],#grid [data-act],.shapegrid [data-act]{transition:transform .08s ease,box-shadow .08s ease}
+.tapped{transform:scale(.94)!important;filter:brightness(.92)}
+.editpanel .pending,#grid .wbar .pending{animation:pendingPulse .8s ease-in-out infinite}
