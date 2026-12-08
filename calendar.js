@@ -45,8 +45,9 @@ export async function getEvents(weeksAhead = 26) { // et halvt år frem (før: k
   const cals = settings.calendars.filter((c) => c.url);
   const key = cals.map((c) => c.url + c.color + c.name).join('|');
   if (cache.key === key && Date.now() - cache.t < 4 * 60000) return cache.data;
-  const from = addDays(startOfDay(new Date()), -7);
-  const to = addDays(from, 7 * (weeksAhead + 1));
+  // Et halvt år tilbage (så man kan bladre tilbage i kalenderen) og et halvt år frem
+  const from = addDays(startOfDay(new Date()), -183);
+  const to = addDays(startOfDay(new Date()), 7 * weeksAhead);
   const errors = [];
   const lists = await Promise.all(cals.map(async (c) => {
     try {

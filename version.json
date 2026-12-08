@@ -1,5 +1,5 @@
 {
-  "version": "1.214.0",
+  "version": "1.214.1",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.214.1",
+      "date": "8. december 2026",
+      "title": "Kalender: et halvt år tilbage",
+      "items": [
+        "Kalenderen viser nu aftaler et halvt år tilbage i tiden (før kun én uge)."
+      ]
+    },
     {
       "version": "1.214.0",
       "date": "8. december 2026",
