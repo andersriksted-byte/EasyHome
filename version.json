@@ -1,5 +1,5 @@
 {
-  "version": "1.214.5",
+  "version": "1.216.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.216.0",
+      "date": "8. december 2026",
+      "title": "Nedtællinger: egne billeder og pr. person",
+      "items": [
+        "Når du vælger billede til en nedtælling, kan du nu vælge blandt jeres uploadede billeder og iCloud-album – eller som før fra enheden.",
+        "Hver nedtælling kan høre til en bestemt person (eller være fælles), så den kun vises på den persons forside."
+      ]
+    },
     {
       "version": "1.214.5",
       "date": "8. december 2026",

@@ -263,8 +263,23 @@ function evHtml(ev, day, withWho = true) {
 function weekStart(offset = 0) { const t = startOfDay(new Date()); const dow = (t.getDay() + 6) % 7; return addDays(t, -dow + offset * 7); }
 const cdDays = (c) => { const t = new Date((c.date || '') + 'T00:00'); return isNaN(t) ? null : Math.round((startOfDay(t) - startOfDay(new Date())) / 86400000); };
 // Nedtællinger sorteret: kommende først (nærmeste øverst), overståede til sidst
+// Nedtællingens billede: et af familiens billeder (uploadet eller fra iCloud-album) eller et billede, der er lagt direkte på nedtællingen
+function cdImage(c) {
+  if (c.photoId) { const p = PH.state.list.find((x) => x.id === c.photoId); if (p && p.url) return p.poster || p.url; const u = PH.cached(c.photoId); if (u) return u; if (p) PH.url(c.photoId).then(() => (ui.page === 'indstillinger' ? renderMain(false) : softRender())).catch(() => {}); return ''; }
+  return M.getImage(c.imageId);
+}
+function cdPickRender() {
+  let el = document.getElementById('cdPicker');
+  if (ui.cdPick == null) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'cdPicker'; el.className = 'cdp-bg'; document.body.appendChild(el); }
+  const L = PH.state.list; const own = (p) => { const m = memberOf(p.by); return m ? m.name : 'Fælles'; };
+  const groups = {}; L.forEach((p) => { const k = p.url ? (PH.state.albums[p.album] || {}).name || 'iCloud-album' : 'Uploadede'; (groups[k] = groups[k] || []).push(p); });
+  el.innerHTML = `<div class="cdp" role="dialog" aria-label="Vælg billede"><div class="cdp-h"><b>Vælg billede</b><button class="btn line" data-act="cdImgFile">Fra enheden …</button><button class="btn primary" data-act="cdPickClose">Luk</button></div>
+    <div class="cdp-body">${L.length ? Object.entries(groups).map(([k, ps]) => `<div class="ph-sub">${esc(k)} · ${ps.length}</div><div class="cdp-grid">${ps.map((p) => `<button class="cdp-t" data-act="cdPickPhoto" data-id="${esc(p.id)}" title="${esc(own(p))}">${p.url ? `<img src="${esc(p.poster || p.url)}" alt="" loading="lazy">` : `<img data-pht="${esc(p.id)}" alt="">`}</button>`).join('')}</div>`).join('') : `<div class="empty">${PH.state.at ? 'Ingen billeder endnu – tilføj dem under Indstillinger → Billeder, eller vælg Fra enheden.' : 'Henter billeder …'}</div>`}</div></div>`;
+}
 function countdowns(where = 'card') {
-  const list = (settings.countdowns || []).filter((c) => (c.name || c.date) && (where === 'card' ? c.showCard !== false : where === 'top' ? c.showTop !== false : true)).map((c) => ({ ...c, days: cdDays(c) })).filter((c) => c.days !== null);
+  // Pr. person: en nedtælling med en ejer vises kun på den persons profil (fælles vises for alle)
+  const list = (settings.countdowns || []).filter((c) => (where === 'all' || !c.owner || !settings.me || c.owner === settings.me)).filter((c) => (c.name || c.date) && (where === 'card' ? c.showCard !== false : where === 'top' ? c.showTop !== false : true)).map((c) => ({ ...c, days: cdDays(c) })).filter((c) => c.days !== null);
   return list.filter((c) => c.days >= 0).sort((a, b) => a.days - b.days).concat(list.filter((c) => c.days < 0).sort((a, b) => b.days - a.days));
 }
 
@@ -2058,7 +2073,7 @@ function wNed(size, h = 1, wd = 1) {
     return `<div class="cdcard"><div class="cdinner">${cardHead('Nedtælling', k < n ? pageArrows('cd', idx, n, 'nedtælling') : '')}<div class="cdmulti" style="--k:${k}">${show.map(it).join('')}</div></div></div>`;
   }
   const d = new Date(c.date + 'T00:00');
-  const img = M.getImage(c.imageId);
+  const img = cdImage(c);
   const label = c.days < 0 ? esc(c.name) + ' er overstået' : c.days === 0 ? 'I dag!' : (c.days === 1 ? 'dag til ' : 'dage til ') + esc(c.name.toLowerCase());
   return `<div class="cdcard ${img ? 'has-img' : ''}" ${img ? `style="background-image:url('${img}')"` : ''}>
     <div class="cdinner">${cardHead(c.name, pageArrows('cd', idx, n, 'nedtælling'))}
@@ -3494,12 +3509,13 @@ function cdFilePicked(f) {
 }
 function cdSection(s) {
   return `<section class="card wide"><div class="sechead2"><b>Nedtællinger</b><button class="svc mini ${settings.cdTop ? 'on' : ''}" data-act="cdTopToggle" role="switch" aria-checked="${!!settings.cdTop}"><span>Vis øverst på skærmen</span><span class="tgl" aria-hidden="true"><i></i></span></button></div>
-      <div class="cdrows">${(s.countdowns || []).map((c, i) => { const img = M.getImage(c.imageId); return `<div class="cdrow">
+      <div class="cdrows">${(s.countdowns || []).map((c, i) => { const img = cdImage(c); return `<div class="cdrow">
         <button class="cdthumb" data-act="cdImg" data-i="${i}" aria-label="Vælg billede til ${esc(c.name || 'nedtælling')}" style="${img ? `background-image:url('${img}')` : ''}">${img ? '' : '+ billede'}</button>
         <label class="f">Navn<input type="text" data-cd="${i}" data-field="name" value="${esc(c.name)}" placeholder="Fx Sommerferie"></label>
         <label class="f">Dato<input type="date" data-cd="${i}" data-field="date" value="${esc(c.date)}"></label>
+        <label class="f">Hvem<select data-cd="${i}" data-field="owner" aria-label="Hvis nedtælling"><option value="">Fælles</option>${members().map((m) => `<option value="${esc(m.id)}"${c.owner === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
         <span class="cdshow"><label class="check small"><input type="checkbox" data-cdshow="${i}" data-k="showCard" ${c.showCard !== false ? 'checked' : ''}>Vis i kortet på forsiden</label>${settings.cdTop ? `<label class="check small"><input type="radio" name="cdtop" data-cdtop="${esc(c.id)}" ${settings.cdTop === c.id ? 'checked' : ''}>Vis øverst på skærmen</label>` : ''}</span>
-        <span class="row" style="gap:6px">${c.imageId ? `<button class="ibtn" data-act="cdImgRm" data-i="${i}">Fjern billede</button>` : ''}<button class="ibtn danger" data-act="cdRm" data-i="${i}" aria-label="Slet nedtællingen ${esc(c.name)}">Slet</button></span>
+        <span class="row" style="gap:6px">${c.imageId || c.photoId ? `<button class="ibtn" data-act="cdImgRm" data-i="${i}">Fjern billede</button>` : ''}<button class="ibtn danger" data-act="cdRm" data-i="${i}" aria-label="Slet nedtællingen ${esc(c.name)}">Slet</button></span>
       </div>`; }).join('')}</div>
       <div><button class="btn primary" data-act="cdAdd">+ Tilføj nedtælling</button></div>
       ${ui.cdMsg ? `<div class="small ${ui.cdMsg.err ? 'err' : 'muted'}">${esc(ui.cdMsg.text)}</div>` : ''}
@@ -5285,13 +5301,18 @@ const act = {
   cdAdd: () => { settings.countdowns = (settings.countdowns || []).concat([{ id: uid(), name: '', date: '', imageId: '' }]); save(); renderMain(); setTimeout(() => { const el = document.querySelectorAll('[data-cd][data-field=name]'); if (el.length) el[el.length - 1].focus(); }, 50); },
   cdRm: (b) => { const [c] = settings.countdowns.splice(+b.dataset.i, 1); if (c && settings.cdTop === c.id) settings.cdTop = ''; if (c && c.imageId) M.removeImage(c.imageId); ui.cdIdx = 0; save(); renderHeader(); renderMain(); },
   // Billedvælgeren ligger uden for siden, så den ikke bliver tegnet om (og mister sit valg), mens man vælger et foto
-  cdImg: (b) => {
+  // Vælg billede: blandt familiens billeder – eller "Fra enheden" (det gamle valg)
+  cdImg: (b) => { ui.cdPick = +b.dataset.i; if (svcUsed('billeder') && !PH.state.at) PH.load().then(() => cdPickRender()); cdPickRender(); },
+  cdPickClose: () => { ui.cdPick = null; cdPickRender(); },
+  cdPickPhoto: (b) => { const c = settings.countdowns[ui.cdPick]; if (c) { if (c.imageId) M.removeImage(c.imageId); c.imageId = ''; c.photoId = b.dataset.id; save(); } ui.cdPick = null; cdPickRender(); renderMain(); renderHeader(); },
+  cdImgFile: () => { const i = ui.cdPick; ui.cdPick = null; cdPickRender(); act.cdImgDevice({ dataset: { i } }); },
+  cdImgDevice: (b) => {
     const c = settings.countdowns[+b.dataset.i]; if (!c) return;
     let f = document.getElementById('cdPick');
     if (!f) { f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'cdPick'; f.hidden = true; document.body.appendChild(f); f.addEventListener('change', () => cdFilePicked(f)); }
     ui.cdFor = c.id; f.value = ''; f.click();
   },
-  cdImgRm: (b) => { const c = settings.countdowns[+b.dataset.i]; if (c) { M.removeImage(c.imageId); c.imageId = ''; save(); renderMain(); } },
+  cdImgRm: (b) => { const c = settings.countdowns[+b.dataset.i]; if (c) { if (c.imageId) M.removeImage(c.imageId); c.imageId = ''; c.photoId = ''; save(); renderMain(); } },
   bgPick: (b) => { ui.bgMsg = null; L.setLook({ bg: b.dataset.id }); renderMain(); },
   bgFile: () => { const f = $('#bgFileInput'); if (f) f.click(); },
   bgUrl: () => {
