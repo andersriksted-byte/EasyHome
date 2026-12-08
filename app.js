@@ -3999,7 +3999,9 @@ function mergeHS() {
 const VITS_C = { sjov: ['😂', 'Sjove', '#F59E0B'], sod: ['🥰', 'Søde', '#EC4899'], far: ['🙄', 'Far-jokes', '#0EA5E9'], sort: ['🖤', 'Sorte', '#475569'], fraek: ['😏', 'Frække', '#E11D48'], klam: ['🤢', 'Klamme', '#65A30D'] };
 const VITS_ADULT = ['sort', 'fraek', 'klam']; // vises aldrig for børnene
 const VITS = {};
-function vitsCats() { const off = (settings.vits || {}).off || []; const kid = !!myAccess(); return Object.keys(VITS_C).filter((k) => !off.includes(k) && !(kid && VITS_ADULT.includes(k))); }
+// Valgte kategorier – pr. person, når profilen har sine egne (ellers familiens fælles valg)
+const vitsOff = (who) => { const v = settings.vits || {}; const by = v.offBy || {}; return who && by[who] ? by[who] : v.off || []; };
+function vitsCats() { const off = vitsOff(settings.me); const kid = !!myAccess(); return Object.keys(VITS_C).filter((k) => !off.includes(k) && !(kid && VITS_ADULT.includes(k))); }
 // Tilfældige vitser: hver gang skærmen starter (og ved › ) trækkes en ny – ‹ går tilbage i dem, man har set
 function vitsNew(cats) { const c = cats[Math.floor(Math.random() * cats.length)]; return { cat: c, r: Math.floor(Math.random() * 100000) }; }
 function wVits(size, h = 1, wd = 1) {
@@ -4019,8 +4021,13 @@ function wVits(size, h = 1, wd = 1) {
     ${hide ? `<button class="vd-a" data-act="vitsShow" data-k="${esc(key)}">Vis pointen</button>` : ''}<a class="vt-src ext" href="${esc(D.link)}" target="_blank" rel="noopener">${esc(D.source || 'vitser-jokes.dk')}</a></div>`;
 }
 function vitsSettings() {
-  const off = (settings.vits || {}).off || [];
+  if (ui.vitsWho === undefined) ui.vitsWho = settings.me || '';
+  const who = ui.vitsWho; const own = who && ((settings.vits || {}).offBy || {})[who];
+  const off = vitsOff(who);
+  const owners = [{ id: '', name: 'Fælles', color: '#64748B' }, ...members()];
   return `<section class="card"><div class="sechead2"><b>Dagens vits</b><span class="small muted">vitser-jokes.dk</span></div>
+    <div class="ph-who">${owners.map((o) => `<button class="ph-wb${o.id === who ? ' on' : ''}" data-act="vitsWho" data-v="${esc(o.id)}" style="--c:${esc(o.color)}" aria-pressed="${o.id === who}"><i>${esc(o.name.slice(0, 1))}</i>${esc(o.name)}</button>`).join('')}</div>
+    ${who && !own ? '<div class="small muted">Følger familiens valg – ændr nedenfor for at give ' + esc((memberOf(who) || {}).name || '') + ' sine egne.</div>' : ''}${who && own ? `<div class="row"><button class="btn line" data-act="vitsReset">Brug familiens valg igen</button></div>` : ''}
     ${Object.entries(VITS_C).map(([k, [ic, l, c]]) => { const on = !off.includes(k); return `<button class="svc2-r${on ? ' on' : ''}" data-act="vitsCat" data-k="${k}" role="switch" aria-checked="${on}" style="--tc:${c}"><i class="tab-ic">${ic}</i><b>${esc(l)}${VITS_ADULT.includes(k) ? ' <small class="muted">(ikke for børn)</small>' : ''}</b><span class="tgl" aria-hidden="true"><i></i></span></button>`; }).join('')}</section>`;
 }
 const VIDHIST = { key: '', data: null };
@@ -5527,7 +5534,10 @@ const act = {
     if (d < 0) { ui.vitsPos = Math.max(0, (ui.vitsPos || 0) - 1); } else if ((ui.vitsPos || 0) < H.length - 1) ui.vitsPos++; else { H.push(vitsNew(vitsCats())); ui.vitsHist = H.slice(-30); ui.vitsPos = ui.vitsHist.length - 1; }
     renderMain(false); },
   vitsShow: (b) => { ui.vitsShow = b.dataset.k; ui.vitsAt = Date.now(); renderMain(false); },
-  vitsCat: (b) => { const off = new Set((settings.vits || {}).off || []); off.has(b.dataset.k) ? off.delete(b.dataset.k) : off.add(b.dataset.k); settings.vits = { ...(settings.vits || {}), off: [...off] }; save(); renderMain(false); },
+  vitsCat: (b) => { const who = ui.vitsWho || ''; const off = new Set(vitsOff(who)); off.has(b.dataset.k) ? off.delete(b.dataset.k) : off.add(b.dataset.k); const v = settings.vits || {};
+    settings.vits = who ? { ...v, offBy: { ...(v.offBy || {}), [who]: [...off] } } : { ...v, off: [...off] }; ui.vitsHist = null; ui.vitsPos = 0; save(); renderMain(false); },
+  vitsWho: (b) => { ui.vitsWho = b.dataset.v; renderMain(false); },
+  vitsReset: () => { const v = settings.vits || {}; const by = { ...(v.offBy || {}) }; delete by[ui.vitsWho]; settings.vits = { ...v, offBy: by }; save(); renderMain(false); },
   lyTog: (b) => { const l = LY.state.lamps[b.dataset.mac]; if (l) lyDo([l.mac], { state: !l.on }); },
   lyRoom: (b) => lyDo(lyMacs(b.dataset.k), { state: b.dataset.v === '1' }),
   lyAll: (b) => lyDo(lyMacs('all'), { state: b.dataset.v === '1' }),
