@@ -4844,3 +4844,13 @@ button.wly-r.sm>svg{flex:none}
 .ph-alb-t{flex:1;min-width:0;display:flex;flex-direction:column}
 .ph-alb-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ph-alb-t span{font-size:13px;color:var(--muted)}
 .btn.danger{background:#e5484d;color:#fff;border-color:#e5484d}
+.ph-v{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
+.ph-l img[hidden],.ph-l video[hidden]{display:none}
+
+/* Pauseskærm: nyheder øverst */
+.ph-news{position:absolute;left:48px;right:48px;top:40px;display:flex;align-items:baseline;gap:14px;color:#fff;pointer-events:none;opacity:0;transform:translateY(-8px);transition:opacity .6s,transform .6s;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.ph-news.in{opacity:1;transform:none}
+.ph-news:empty{display:none}
+.ph-news b{font-size:clamp(20px,2vw,32px);font-weight:800;line-height:1.25;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.phn-src{flex:none;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.45);font-size:15px;font-weight:800;text-shadow:none}
+.ph-news small{flex:none;font-size:15px;font-weight:700;opacity:.8}

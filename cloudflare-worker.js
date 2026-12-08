@@ -60,7 +60,15 @@ async function icloudCK(token) {
   const photos = [];
   for (const a of recs) {
     if (a.recordType !== 'CPLAsset' || a.deleted) continue;
-    const m = masters[(f(a, 'masterRef') || {}).recordName]; if (!m || VIDEO.test(f(m, 'itemType') || '')) continue;
+    const m = masters[(f(a, 'masterRef') || {}).recordName]; if (!m) continue;
+    // Video: den mellemstore udgave (passer til skærmene) + et stillbillede som forside
+    if (VIDEO.test(f(m, 'itemType') || '')) {
+      let vv = null; for (const [o, k] of [[a, 'resVidMedRes'], [m, 'resVidMedRes'], [a, 'resVidSmallRes'], [m, 'resVidSmallRes'], [a, 'resVidFullRes'], [m, 'resVidFullRes']]) { const v = f(o, k); if (v && v.downloadURL) { vv = v; break; } }
+      if (!vv) continue;
+      const pj = f(a, 'resJPEGMedRes') || f(m, 'resJPEGMedRes') || f(a, 'resJPEGThumbRes') || f(m, 'resJPEGThumbRes');
+      photos.push({ id: 'ck' + a.recordName.replace(/[^A-Za-z0-9]/g, '').slice(0, 30), video: true, url: vv.downloadURL.replace('${f}', 'video.mp4'), poster: pj && pj.downloadURL ? pj.downloadURL.replace('${f}', 'image.jpg') : '', w: +f(m, 'resOriginalWidth') || 0, h: +f(m, 'resOriginalHeight') || 0, at: f(a, 'assetDate') || f(m, 'originalCreationDate') || 0 });
+      continue;
+    }
     // Skærmstørrelse (ca. 2048 px, med ejerens redigeringer) foretrækkes – ellers den fulde størrelse
     let r = null; for (const [o, k] of [[a, 'resJPEGMedRes'], [m, 'resJPEGMedRes'], [a, 'resJPEGFullRes'], [m, 'resOriginalRes']]) { const v = f(o, k); if (v && v.downloadURL) { r = { v, o, k }; break; } }
     if (!r) continue;
@@ -86,16 +94,21 @@ async function icloudAlbum(token) {
     throw new Error('iCloud svarede ikke');
   };
   const st = await post('webstream', { streamCtag: null });
+  const vids = (st.photos || []).filter((p) => p.mediaAssetType === 'video' && p.derivatives);
   const photos = (st.photos || []).filter((p) => p.mediaAssetType !== 'video' && p.derivatives);
   // Vælg den største udgave op til ca. 2560 px (passer til skærmene uden at være unødigt tung)
   const pick = photos.map((p) => { const ds = Object.values(p.derivatives).filter((d) => d.checksum && +d.width); ds.sort((a, b) => +b.width - +a.width); const d = ds.find((x) => Math.max(+x.width, +x.height) <= 2600) || ds[ds.length - 1]; return d ? { p, d } : null; }).filter(Boolean);
+  // Videoer: 720p (eller 360p) og forsidebilledet
+  const vpick = vids.map((p) => { const D = p.derivatives; const v = D['720p'] || D['360p'] || Object.entries(D).filter(([k, d]) => k !== 'PosterFrame' && d.checksum).map(([, d]) => d)[0]; return v && v.checksum ? { p, v, pf: D.PosterFrame } : null; }).filter(Boolean);
   const urls = {};
-  for (let i = 0; i < pick.length; i += 100) {
-    const a = await post('webasseturls', { photoGuids: pick.slice(i, i + 100).map((x) => x.p.photoGuid) });
+  const all = [...pick.map((x) => x.p.photoGuid), ...vpick.map((x) => x.p.photoGuid)];
+  for (let i = 0; i < all.length; i += 100) {
+    const a = await post('webasseturls', { photoGuids: all.slice(i, i + 100) });
     Object.entries(a.items || {}).forEach(([ck, it]) => { urls[ck] = `https://${it.url_location}${it.url_path}`; });
   }
   return { name: st.streamName || 'iCloud-album', owner: [st.userFirstName, st.userLastName].filter(Boolean).join(' '),
-    photos: pick.filter((x) => urls[x.d.checksum]).map((x) => ({ id: 'ic' + x.p.photoGuid.replace(/[^A-Za-z0-9]/g, '').slice(0, 30), url: urls[x.d.checksum], w: +x.d.width, h: +x.d.height, at: Date.parse(x.p.dateCreated || '') || 0 })) };
+    photos: [...pick.filter((x) => urls[x.d.checksum]).map((x) => ({ id: 'ic' + x.p.photoGuid.replace(/[^A-Za-z0-9]/g, '').slice(0, 30), url: urls[x.d.checksum], w: +x.d.width, h: +x.d.height, at: Date.parse(x.p.dateCreated || '') || 0 })),
+      ...vpick.filter((x) => urls[x.v.checksum]).map((x) => ({ id: 'ic' + x.p.photoGuid.replace(/[^A-Za-z0-9]/g, '').slice(0, 30), video: true, url: urls[x.v.checksum], poster: x.pf && urls[x.pf.checksum] ? urls[x.pf.checksum] : '', w: +x.v.width || 0, h: +x.v.height || 0, at: Date.parse(x.p.dateCreated || '') || 0 }))] };
 }
 const photosDirty = () => { PH_MEM = { at: 0, list: null }; return caches.default.delete(PH_LIST).catch(() => {}); };
 async function photos(req, env, path) {

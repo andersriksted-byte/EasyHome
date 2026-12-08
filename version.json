@@ -1,5 +1,5 @@
 {
-  "version": "1.207.0",
+  "version": "1.208.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.208.0",
+      "date": "8. december 2026",
+      "title": "Videoer og nyheder på pauseskærmen",
+      "items": [
+        "Videoer fra delte iCloud-album afspilles nu uden lyd på billedkortet og pauseskærmen (kan slås fra under Billeder).",
+        "Pauseskærmen kan vise nyhedsoverskrifter øverst – slå Nyheder til under Billeder → Pauseskærm."
+      ]
+    },
     {
       "version": "1.207.0",
       "date": "8. december 2026",
