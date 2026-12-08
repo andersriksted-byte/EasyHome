@@ -4132,7 +4132,7 @@ function wLys(size, h = 1, wd = 1) {
     return `<div class="wly-r${n ? ' on' : ''}" style="--rc:${c ? lyCol(c) : '#9aa0a6'}"><button class="ly-rbulb" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-label="${n ? 'Sluk' : 'Tænd'} ${esc(r.name)}">${svg('lys', 22)}</button><span><b>${esc(r.name)}</b><small>${n ? (n === r.lamps.length ? c.dim + ' %' : n + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span><button class="ly-pw${n ? ' on' : ''}" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}">${LY_PW}<b>${n ? 'Sluk' : 'Tænd'}</b></button></div>`; }).join('')}</div></div>`;
 }
 /* ---------- Familiens billeder: kort og pauseskærm ---------- */
-const phCfg = () => ({ sec: 15, saver: 0, clock: true, ...(settings.photos || {}) });
+const phCfg = () => ({ sec: 15, saver: 0, clock: true, cal: false, bell: false, music: false, ...(settings.photos || {}) });
 const phLayer = () => `<div class="ph-l"><img class="ph-bg" alt=""><img class="ph-fg" alt=""></div>`;
 const phBox = (cls = '') => `<div class="ph-box ${cls}" data-ph>${phLayer()}${phLayer()}</div>`;
 function wBilleder(size, h = 1, wd = 1) {
@@ -4167,11 +4167,31 @@ function phTick() {
   document.querySelectorAll('img[data-pht]:not([src])').forEach((i) => { const id = i.dataset.pht; i.setAttribute('src', PH.cached(id, true) || 'data:,'); PH.url(id, true).then((u) => { i.src = u; }).catch(() => {}); });
   // Pauseskærm: efter X minutter uden berøring (ikke på telefoner og ikke mens forsiden tilpasses)
   if (c.saver && !PHS.saver && PH.state.list.length && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
+  const inf = document.getElementById('phInfo'); if (inf) { const h = phInfoHtml(c); if (inf._h !== h) { inf.innerHTML = h; inf._h = h; } }
   const clk = document.getElementById('phClock'); if (clk) clk.innerHTML = `<b>${hhmm(new Date())}</b><span>${esc(cap(longDate(new Date())))}</span>`;
+}
+// Pauseskærmens tilvalg: næste aftale, beskeder (klokken) og hvad der spiller på Sonos
+function phInfoHtml(c) {
+  const out = []; const now = Date.now();
+  if (c.cal && D.cal) {
+    const ev = D.cal.events.filter((e) => !e.allDay && e.end.getTime() > now && mineEvent(e) && !(settings.calHidden || []).includes(e.cal)).sort((a, b) => a.start - b.start)[0];
+    if (ev) { const d = ev.start; const today = new Date(); const when = ev.start.getTime() <= now ? `I gang · til ${hhmm(ev.end)}` : `${sameDay(d, today) ? 'I dag' : sameDay(d, addDays(today, 1)) ? 'I morgen' : cap(DAYS_LONG[d.getDay()])} ${hhmm(d)}`;
+      out.push(`<div class="phi phi-cal" style="--c:${esc(ev.color || '#4F8DF7')}">${svg('kalender', 26)}<div><small>${esc(when)}</small><b>${esc(ev.title)}</b>${ev.location ? `<span>${esc(ev.location.split(/\n|,/)[0])}</span>` : ''}</div></div>`); }
+  }
+  if (c.bell) {
+    let ms = []; try { ms = allMessages(); } catch (e) { ms = []; }
+    if (ms.length) { ms.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || (b.got || 0) - (a.got || 0));
+      out.push(`<div class="phi phi-bell"><i class="phi-bic">${BELL_SVG}<em>${ms.length > 99 ? '99+' : ms.length}</em></i><div>${ms.slice(0, 3).map((m) => `<b class="${m.urgent ? 'urg' : ''}">${esc(m.title)}</b>`).join('')}${ms.length > 3 ? `<span>+${ms.length - 3} mere</span>` : ''}</div></div>`); }
+  }
+  if (c.music && S.state.connected) {
+    const np = S.nowPlaying();
+    if (np.playing && np.title) out.push(`<div class="phi phi-mus">${np.image ? `<i class="phi-art" style="background-image:url('${esc(np.image)}')"></i>` : `<i class="phi-art none">${svg('musik', 26)}</i>`}<div><small>${esc(np.group || 'Sonos')}</small><b>${esc(np.title)}</b>${np.artist ? `<span>${esc(np.artist)}</span>` : ''}</div></div>`);
+  }
+  return out.join('');
 }
 function phSaverOpen() {
   PHS.saver = true; const el = document.createElement('div'); el.id = 'phSaver'; el.className = 'ph-saver';
-  el.innerHTML = phBox('full') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '');
+  el.innerHTML = phBox('full') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '') + '<div class="ph-info" id="phInfo"></div>';
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('show')); phPaint(true); phTick();
 }
 function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
@@ -4189,7 +4209,7 @@ function phSettings() {
     ${PH.state.err ? `<div class="small err">${esc(PH.state.err)}</div>` : ''}
     ${L.length ? `<div class="ph-grid">${L.map((p) => { const m = memberOf(p.by); return `<div class="ph-th"><img data-pht="${esc(p.id)}" alt="">${m ? `<i class="ph-by" style="--c:${esc(m.color)}">${esc((m.name || '?').slice(0, 1))}</i>` : ''}<button class="ph-rm${ui.phRmAsk === p.id ? ' ask' : ''}" data-act="phRm" data-id="${esc(p.id)}" aria-label="Slet billede">${ui.phRmAsk === p.id ? 'Slet?' : '×'}</button></div>`; }).join('')}</div>` : ''}</section>
   <section class="card"><div class="sechead2"><b>Diasshow</b></div><div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>
-  <section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="row">${seg('clock', [[true, 'Med ur'], [false, 'Uden ur']])}<button class="btn line" data-act="phSaverNow" ${L.length ? '' : 'disabled'}>Vis nu</button></div></section>`;
+  <section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="ph-tg">${[['clock', 'Ur'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length ? '' : 'disabled'}>Vis nu</button></div></section>`;
 }
 async function phUploadFiles(files) {
   const fs = [...files]; if (!fs.length) return; let ok = 0; let bad = 0;
@@ -5024,6 +5044,7 @@ const act = {
   // Luk app (kun i easyHome-appen på Android): kræver to tryk, så den ikke lukkes ved et uheld
   phNext: () => { PHS.idx++; PHS.at = Date.now(); phPaint(); },
   phSet: (b) => { const v = b.dataset.v; settings.photos = { ...phCfg(), [b.dataset.k]: v === 'true' ? true : v === 'false' ? false : +v }; save(); renderMain(false); },
+  phToggle: (b) => { const c = phCfg(); settings.photos = { ...c, [b.dataset.k]: !c[b.dataset.k] }; save(); renderMain(false); },
   phSaverNow: () => { setTimeout(phSaverOpen, 300); },
   phRm: async (b) => { const id = b.dataset.id; if (ui.phRmAsk !== id) { ui.phRmAsk = id; renderMain(false); clearTimeout(ui.phRmT); ui.phRmT = setTimeout(() => { ui.phRmAsk = ''; renderMain(false); }, 4000); return; } ui.phRmAsk = ''; try { await PH.remove(id); } catch (e) { toast('Kunne ikke slette: ' + e.message); } renderMain(false); },
   camLive: (b) => { CM.live([b.dataset.id]).catch((e) => toast('Kamera: ' + e.message)); },

@@ -1,5 +1,5 @@
 {
-  "version": "1.203.4",
+  "version": "1.204.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.204.0",
+      "date": "8. december 2026",
+      "title": "Mere på pauseskærmen",
+      "items": [
+        "Pauseskærmen kan nu også vise næste aftale, beskeder fra klokken og hvad der spiller på Sonos.",
+        "Vælg det under Indstillinger → Billeder → Pauseskærm."
+      ]
+    },
     {
       "version": "1.203.4",
       "date": "8. december 2026",
