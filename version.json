@@ -1,5 +1,5 @@
 {
-  "version": "1.204.0",
+  "version": "1.204.1",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.204.1",
+      "date": "8. december 2026",
+      "title": "Pauseskærm: kun klokken",
+      "items": [
+        "Pauseskærmen viser nu kun klokken med antallet af beskeder – ikke selve beskederne."
+      ]
+    },
     {
       "version": "1.204.0",
       "date": "8. december 2026",

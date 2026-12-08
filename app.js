@@ -4178,11 +4178,9 @@ function phInfoHtml(c) {
     if (ev) { const d = ev.start; const today = new Date(); const when = ev.start.getTime() <= now ? `I gang · til ${hhmm(ev.end)}` : `${sameDay(d, today) ? 'I dag' : sameDay(d, addDays(today, 1)) ? 'I morgen' : cap(DAYS_LONG[d.getDay()])} ${hhmm(d)}`;
       out.push(`<div class="phi phi-cal" style="--c:${esc(ev.color || '#4F8DF7')}">${svg('kalender', 26)}<div><small>${esc(when)}</small><b>${esc(ev.title)}</b>${ev.location ? `<span>${esc(ev.location.split(/\n|,/)[0])}</span>` : ''}</div></div>`); }
   }
-  if (c.bell) {
-    let ms = []; try { ms = allMessages(); } catch (e) { ms = []; }
-    if (ms.length) { ms.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || (b.got || 0) - (a.got || 0));
-      out.push(`<div class="phi phi-bell"><i class="phi-bic">${BELL_SVG}<em>${ms.length > 99 ? '99+' : ms.length}</em></i><div>${ms.slice(0, 3).map((m) => `<b class="${m.urgent ? 'urg' : ''}">${esc(m.title)}</b>`).join('')}${ms.length > 3 ? `<span>+${ms.length - 3} mere</span>` : ''}</div></div>`); }
-  }
+  // Kun klokken med antallet – selve beskederne vises ikke på pauseskærmen
+  if (c.bell) { let n = 0; try { n = allMessages().length; } catch (e) { n = 0; }
+    out.push(`<div class="phi phi-bell only${n ? ' has' : ''}"><i class="phi-bic">${BELL_SVG}${n ? `<em>${n > 99 ? '99+' : n}</em>` : ''}</i></div>`); }
   if (c.music && S.state.connected) {
     const np = S.nowPlaying();
     if (np.playing && np.title) out.push(`<div class="phi phi-mus">${np.image ? `<i class="phi-art" style="background-image:url('${esc(np.image)}')"></i>` : `<i class="phi-art none">${svg('musik', 26)}</i>`}<div><small>${esc(np.group || 'Sonos')}</small><b>${esc(np.title)}</b>${np.artist ? `<span>${esc(np.artist)}</span>` : ''}</div></div>`);
