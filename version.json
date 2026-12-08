@@ -1,5 +1,5 @@
 {
-  "version": "1.206.1",
+  "version": "1.206.2",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.206.2",
+      "date": "8. december 2026",
+      "title": "Nye iCloud-album virker",
+      "items": [
+        "Delte album med den nye slags link (photos.icloud.com/shared/album/…) kan nu tilføjes under Indstillinger → Billeder."
+      ]
+    },
     {
       "version": "1.206.1",
       "date": "8. december 2026",

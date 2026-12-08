@@ -37,6 +37,38 @@ async function photosList(env) {
   try { await caches.default.put(PH_LIST, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=300' } })); } catch (e) { /* ignorer */ }
   return out;
 }
+// Delte album i det nye format (CloudKit): resolve giver zone, server og en anonym adgangsnøgle (ca. 20 min), query lister billederne
+async function icloudCK(token) {
+  const C = 'com.apple.photos.cloud'; const H = { Origin: 'https://photos.icloud.com', Referer: 'https://photos.icloud.com/', 'Content-Type': 'text/plain' };
+  const post = async (url, body) => { const r = await fetch(url, { method: 'POST', headers: H, body: JSON.stringify(body) }); if (!r.ok) throw new Error('iCloud svarede ' + r.status); return r.json(); };
+  const rs = await post(`https://ckdatabasews.icloud.com/database/1/${C}/production/public/records/resolve?remapEnums=true&sharing_url_key=${encodeURIComponent(token)}`, { shortGUIDs: [{ value: token }] });
+  const res = (rs.results || [])[0];
+  if (!res || !res.anonymousPublicAccess) throw new Error('Albummet er ikke offentligt eller findes ikke længere');
+  const acc = res.anonymousPublicAccess; const part = String(acc.databasePartition || '').replace(':443', '');
+  if (!/^https:\/\/[a-z0-9.-]+\.icloud\.com$/.test(part)) throw new Error('Ukendt iCloud-server');
+  const name = (((res.share || {}).fields || {})['cloudkit.title'] || {}).value || 'iCloud-album';
+  const q = `${part}/database/1/${C}/production/shared/records/query?remapEnums=true&sharing_url_key=${encodeURIComponent(token)}&publicAccessAuthToken=${encodeURIComponent(acc.token)}`;
+  const recs = []; let marker = null;
+  for (let i = 0; i < 30; i++) {
+    const body = { query: { recordType: 'CPLAssetAndMasterByAssetDateWithoutHiddenOrDeleted', filterBy: [{ fieldName: 'startRank', comparator: 'EQUALS', fieldValue: { type: 'INT64', value: 0 } }, { fieldName: 'direction', comparator: 'EQUALS', fieldValue: { type: 'STRING', value: 'ASCENDING' } }] }, zoneID: res.zoneID, resultsLimit: 200 };
+    if (marker) body.continuationMarker = marker;
+    const d = await post(q, body); recs.push(...(d.records || [])); marker = d.continuationMarker; if (!marker) break;
+  }
+  const f = (r, k) => (((r || {}).fields || {})[k] || {}).value;
+  const masters = Object.fromEntries(recs.filter((r) => r.recordType === 'CPLMaster').map((r) => [r.recordName, r]));
+  const VIDEO = /quicktime|mpeg-4|movie|avi/;
+  const photos = [];
+  for (const a of recs) {
+    if (a.recordType !== 'CPLAsset' || a.deleted) continue;
+    const m = masters[(f(a, 'masterRef') || {}).recordName]; if (!m || VIDEO.test(f(m, 'itemType') || '')) continue;
+    // Skærmstørrelse (ca. 2048 px, med ejerens redigeringer) foretrækkes – ellers den fulde størrelse
+    let r = null; for (const [o, k] of [[a, 'resJPEGMedRes'], [m, 'resJPEGMedRes'], [a, 'resJPEGFullRes'], [m, 'resOriginalRes']]) { const v = f(o, k); if (v && v.downloadURL) { r = { v, o, k }; break; } }
+    if (!r) continue;
+    const w = f(r.o, r.k.replace('res', 'res').replace(/Res$/, 'Width')) || f(m, 'resOriginalWidth') || 0; const h = f(r.o, r.k.replace(/Res$/, 'Height')) || f(m, 'resOriginalHeight') || 0;
+    photos.push({ id: 'ck' + a.recordName.replace(/[^A-Za-z0-9]/g, '').slice(0, 30), url: r.v.downloadURL.replace('${f}', 'image'), w: +w || 0, h: +h || 0, at: f(a, 'assetDate') || f(m, 'originalCreationDate') || 0 });
+  }
+  return { name, owner: '', photos };
+}
 const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 async function icloudAlbum(token) {
   const b62 = (x) => [...x].reduce((n, ch) => n * 62 + B62.indexOf(ch), 0);
@@ -71,10 +103,12 @@ async function photos(req, env, path) {
   // Delte iCloud-album (med "Offentligt websted"): listen over billeder og deres adresser hentes her og huskes en time
   if (path === '/photos/icloud') {
     const t = (u.searchParams.get('t') || '').replace(/^.*#/, '').replace(/[;&?].*$/, '');
-    if (!/^[A-Za-z0-9]{6,80}$/.test(t)) return json(env, { error: 'Ugyldigt album-link' }, 400);
+    if (!/^[A-Za-z0-9_-]{6,80}$/.test(t)) return json(env, { error: 'Ugyldigt album-link' }, 400);
     const ck = 'icloud:' + t; const force = u.searchParams.get('fresh');
-    if (!force) { const c = await env.DASH_KV.get(ck, 'json'); if (c && Date.now() - c.at < 3600000) return json(env, c); }
-    try { const r = await icloudAlbum(t); r.at = Date.now(); await env.DASH_KV.put(ck, JSON.stringify(r), { expirationTtl: 7200 }); return json(env, r); }
+    if (!force) { const c = await env.DASH_KV.get(ck, 'json'); if (c && Date.now() - c.at < (c.ck ? 1800000 : 3600000)) return json(env, c); }
+    // Nye links (photos.icloud.com/shared/album/…) ligger i CloudKit; gamle (#B0…) i sharedstreams
+    const ck2 = u.searchParams.get('k') === 'ck' || !/^[AB]/.test(t);
+    try { const r = ck2 ? await icloudCK(t) : await icloudAlbum(t); r.at = Date.now(); r.ck = ck2; await env.DASH_KV.put(ck, JSON.stringify(r), { expirationTtl: 7200 }); return json(env, r); }
     catch (e) { const c = await env.DASH_KV.get(ck, 'json'); if (c) return json(env, { ...c, stale: true }); return json(env, { error: e.message }, 502); }
   }
   // ?fresh=1: en anden skærm har lige uploadet – hent listen direkte fra KV
