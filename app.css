@@ -4858,3 +4858,9 @@ button.wly-r.sm>svg{flex:none}
 /* Sort skærm (vækkes med et tryk) */
 .blackout{position:fixed;inset:0;z-index:6000;background:#000;opacity:0;transition:opacity 1.5s;cursor:none}
 .blackout.show{opacity:1}
+
+/* Pauseskærm mod indbrænding: elementerne flyttes lidt hvert minut */
+.ph-clock,.ph-info,.ph-news{transition:transform 3s ease,opacity .6s}
+.ph-clock{transform:translate(var(--sx,0),var(--sy,0))}
+.ph-info{transform:translate(var(--sx2,0),var(--sy2,0))}
+.ph-news.in{transform:translate(var(--sy2,0),var(--sx,0))}

@@ -4184,6 +4184,9 @@ function phTick() {
   if (settings.screenOff && !BLACK && !ui.editing && now - PHS.last > settings.screenOff * 60000) blackOn();
   // Pauseskærm: efter X minutter uden berøring (ikke på telefoner og ikke mens forsiden tilpasses)
   if (c.saver && !PHS.saver && nPh && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
+  // Mod indbrænding: ur, nyheder og kasserne flytter sig lidt hvert minut (op til ca. 30 px i hver retning)
+  const sv = document.getElementById('phSaver'); const mi = Math.floor(now / 60000);
+  if (sv && sv._mi !== mi) { sv._mi = mi; const r = (k) => Math.round(Math.sin(mi * 12.9898 + k * 78.233) * 43758.5453 % 1 * 30); sv.style.setProperty('--sx', r(1) + 'px'); sv.style.setProperty('--sy', r(2) + 'px'); sv.style.setProperty('--sx2', r(3) + 'px'); sv.style.setProperty('--sy2', r(4) + 'px'); }
   // Nyheder øverst på pauseskærmen: én overskrift ad gangen, skifter hvert 10. sekund
   const nw = document.getElementById('phNews');
   if (nw) { const its = c.news && D.news ? D.news.items.slice(0, 15) : []; const it = its.length ? its[Math.floor(now / 10000) % its.length] : null; const k = it ? it.title : '';
