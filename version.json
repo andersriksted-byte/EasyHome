@@ -1,5 +1,5 @@
 {
-  "version": "1.212.0",
+  "version": "1.212.1",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.212.1",
+      "date": "8. december 2026",
+      "title": "Nyhedslogoer på pauseskærmen",
+      "items": [
+        "Nyhederne på pauseskærmen viser nu nyhedskildens logo."
+      ]
+    },
     {
       "version": "1.212.0",
       "date": "8. december 2026",

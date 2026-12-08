@@ -4198,7 +4198,7 @@ function phTick() {
   // Nyheder øverst på pauseskærmen: én overskrift ad gangen, skifter hvert 10. sekund
   const nw = document.getElementById('phNews');
   if (nw) { const its = c.news && D.news ? D.news.items.slice(0, 15) : []; const it = its.length ? its[Math.floor(now / 10000) % its.length] : null; const k = it ? it.title : '';
-    if (nw._k !== k) { nw._k = k; nw.classList.remove('in'); nw.innerHTML = it ? `<span class="phn-src">${esc(it.source || '')}</span><b>${esc(it.title)}</b>${it.date ? `<small>${esc(relTime(it.date))}</small>` : ''}` : ''; if (it) requestAnimationFrame(() => nw.classList.add('in')); } }
+    if (nw._k !== k) { nw._k = k; nw.classList.remove('in'); nw.innerHTML = it ? `<span class="phn-src">${srcTag(it.link, it.source || '')}</span><b>${esc(it.title)}</b>${it.date ? `<small>${esc(relTime(it.date))}</small>` : ''}` : ''; if (it) requestAnimationFrame(() => nw.classList.add('in')); } }
   const inf = document.getElementById('phInfo'); if (inf) { const h = phInfoHtml(c); if (inf._h !== h) { inf.innerHTML = h; inf._h = h; } }
   const clk = document.getElementById('phClock'); if (clk) clk.innerHTML = `<b>${hhmm(new Date())}</b><span>${esc(cap(longDate(new Date())))}</span>`;
 }
