@@ -3687,6 +3687,7 @@ function pageIndstillinger() {
     aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
     forbindelse: () => `
     <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div></section>
+    ${phSaverCard()}
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
       <label class="f">Nøgle (DASH_KEY)<input type="password" data-set="proxy.key" value="${esc(s.proxy.key)}" autocomplete="off"></label></div>
@@ -4194,6 +4195,12 @@ function phTick() {
   const inf = document.getElementById('phInfo'); if (inf) { const h = phInfoHtml(c); if (inf._h !== h) { inf.innerHTML = h; inf._h = h; } }
   const clk = document.getElementById('phClock'); if (clk) clk.innerHTML = `<b>${hhmm(new Date())}</b><span>${esc(cap(longDate(new Date())))}</span>`;
 }
+// Pauseskærm – vises under Indstillinger → Server og skærme
+function phSaverCard() {
+  if (!svcUsed('billeder')) return '';
+  const c = phCfg(); const L = PH.shown(); const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="phSet" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${l}</button>`).join('')}</div>`;
+  return `<section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="ph-tg">${[['clock', 'Ur'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos'], ['news', 'Nyheder']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length ? '' : 'disabled'}>Vis nu</button></div></section>`;
+}
 // Pauseskærmens tilvalg: næste aftale, beskeder (klokken) og hvad der spiller på Sonos
 function phInfoHtml(c) {
   const out = []; const now = Date.now();
@@ -4257,8 +4264,7 @@ function phSettings() {
     <div class="row"><button class="btn primary" data-act="phAlbAdd" ${ui.phAlbBusy ? 'disabled' : ''}>${ui.phAlbBusy ? 'Henter …' : 'Tilføj album'}</button></div>
     ${ui.phAlbErr ? `<div class="small err">${esc(ui.phAlbErr)}</div>` : ''}
     <details class="howto"><summary>Sådan deler du et album fra iPhone</summary><ol class="small"><li>Fotos → Album → + → Nyt delt album. Giv det et navn, og læg billeder i.</li><li>Åbn albummet → personikonet øverst → slå <b>Offentligt websted</b> til.</li><li>Tryk Del link → Kopiér, og sæt linket ind her.</li><li>Nye billeder i albummet kommer automatisk med inden for et kvarter – eller tryk ↻.</li></ol></details></section>
-  <section class="card"><div class="sechead2"><b>Diasshow</b></div><div class="small muted">Vis</div>${seg('src', [['all', 'Begge'], ['up', 'Uploadede'], ['album', 'iCloud-album']])}<div class="ph-tg">${(() => { const on = c.video !== false; return `<button class="chip${on ? ' on' : ''}" data-act="phToggle" data-k="video" aria-pressed="${on}">${on ? '✓ ' : ''}Videoer fra album</button>`; })()}</div><div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>
-  <section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="ph-tg">${[['clock', 'Ur'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos'], ['news', 'Nyheder']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length ? '' : 'disabled'}>Vis nu</button></div></section>`;
+  <section class="card"><div class="sechead2"><b>Diasshow</b></div><div class="small muted">Vis</div>${seg('src', [['all', 'Begge'], ['up', 'Uploadede'], ['album', 'iCloud-album']])}<div class="ph-tg">${(() => { const on = c.video !== false; return `<button class="chip${on ? ' on' : ''}" data-act="phToggle" data-k="video" aria-pressed="${on}">${on ? '✓ ' : ''}Videoer fra album</button>`; })()}</div><div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>`;
 }
 async function phUploadFiles(files) {
   const fs = [...files]; if (!fs.length) return; let ok = 0; let bad = 0;

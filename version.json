@@ -1,5 +1,5 @@
 {
-  "version": "1.209.2",
+  "version": "1.209.3",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.209.3",
+      "date": "8. december 2026",
+      "title": "Pauseskærm flyttet",
+      "items": [
+        "Indstillingerne for pauseskærmen ligger nu under Indstillinger → Server og skærme, ved siden af sort skærm."
+      ]
+    },
     {
       "version": "1.209.2",
       "date": "8. december 2026",
