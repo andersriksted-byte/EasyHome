@@ -70,8 +70,8 @@ async function photos(req, env, path) {
   const u = new URL(req.url);
   // Delte iCloud-album (med "Offentligt websted"): listen over billeder og deres adresser hentes her og huskes en time
   if (path === '/photos/icloud') {
-    const t = (u.searchParams.get('t') || '').replace(/^.*#/, '');
-    if (!/^[A-Za-z0-9]{10,40}$/.test(t)) return json(env, { error: 'Ugyldigt album-link' }, 400);
+    const t = (u.searchParams.get('t') || '').replace(/^.*#/, '').replace(/[;&?].*$/, '');
+    if (!/^[A-Za-z0-9]{6,80}$/.test(t)) return json(env, { error: 'Ugyldigt album-link' }, 400);
     const ck = 'icloud:' + t; const force = u.searchParams.get('fresh');
     if (!force) { const c = await env.DASH_KV.get(ck, 'json'); if (c && Date.now() - c.at < 3600000) return json(env, c); }
     try { const r = await icloudAlbum(t); r.at = Date.now(); await env.DASH_KV.put(ck, JSON.stringify(r), { expirationTtl: 7200 }); return json(env, r); }

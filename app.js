@@ -5055,8 +5055,10 @@ const act = {
   phNext: () => { PHS.idx++; PHS.at = Date.now(); phPaint(); },
   phSet: (b) => { const v = b.dataset.v; settings.photos = { ...phCfg(), [b.dataset.k]: v === 'true' ? true : v === 'false' ? false : +v }; save(); renderMain(false); },
   phAlbAdd: async () => {
-    const v = (($('#phAlb') || {}).value || '').trim(); const m = /#([A-Za-z0-9]{10,40})/.exec(v) || /^([A-Za-z0-9]{10,40})$/.exec(v);
-    if (!m) { ui.phAlbErr = 'Sæt linket til det delte album ind (det indeholder #)'; renderMain(false); return; }
+    // Linket kan se forskelligt ud (fx …/sharedalbum/da-dk/#B0abc;GUID eller med mellemrum/tekst omkring) – albummets kode er det efter #
+    const v = (($('#phAlb') || {}).value || '').trim(); const raw = v.includes('#') ? v.slice(v.lastIndexOf('#') + 1) : v;
+    const m = /^([A-Za-z0-9]{6,80})/.exec(raw.trim());
+    if (!m) { ui.phAlbErr = /share\.icloud\.com|icloud\.com\/photos/.test(v) ? 'Det er et link til enkelte billeder – brug linket fra et delt album med Offentligt websted slået til' : 'Kunne ikke læse linket – sæt hele linket til det delte album ind'; renderMain(false); return; }
     if (PH.albums().some((a) => a.t === m[1])) { ui.phAlbErr = 'Albummet er allerede tilføjet'; renderMain(false); return; }
     ui.phAlbBusy = true; ui.phAlbErr = ''; renderMain(false);
     try { const j = await PH.checkAlbum(m[1]); const c = phCfg(); settings.photos = { ...c, albums: [...(c.albums || []), { t: m[1], name: j.name }] }; settings.photosRev = Date.now(); save(); await PH.load(true); toast(`${j.name}: ${(j.photos || []).length} billeder`); }
