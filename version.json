@@ -1,5 +1,5 @@
 {
-  "version": "1.203.2",
+  "version": "1.203.3",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.203.3",
+      "date": "8. december 2026",
+      "title": "Musik: mere plads til rummene",
+      "items": [
+        "På Musik er pladsen fordelt mere ligeligt, så rummene har fået meget mere plads, og favoritterne fylder mindre."
+      ]
+    },
     {
       "version": "1.203.2",
       "date": "7. december 2026",
