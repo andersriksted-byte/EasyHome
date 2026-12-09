@@ -75,7 +75,12 @@ const mix = new Map();
 export function order(src) {
   const L = shown(src); const key = (src || '') + '|' + L.map((p) => p.id).join(',');
   const m = mix.get(src || ''); if (m && m.key === key && Date.now() - m.at < 3 * 3600000) return m.list;
-  const a = L.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; }
+  const shuf = (x) => { const a = x.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+  // Begge kilder: uploadede og album-billeder skiftes til (så de få uploadede ikke drukner blandt hundredvis af album-billeder)
+  const up = shuf(L.filter((p) => !p.url)); const al = shuf(L.filter((p) => !!p.url));
+  let a;
+  if (!up.length || !al.length) a = shuf(L);
+  else { a = []; const n = Math.max(up.length, al.length); for (let k = 0; k < n; k++) a.push(up[k % up.length], al[k % al.length]); }
   mix.set(src || '', { key, at: Date.now(), list: a }); return a;
 }
 

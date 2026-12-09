@@ -1,5 +1,5 @@
 {
-  "version": "1.224.0",
+  "version": "1.224.1",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,14 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.224.1",
+      "date": "9. december 2026",
+      "title": "Uploadede billeder vises oftere",
+      "items": [
+        "Når både uploadede billeder og iCloud-album vises, skiftes de nu til – så jeres uploadede billeder ikke drukner blandt albummets mange billeder."
+      ]
+    },
     {
       "version": "1.224.0",
       "date": "9. december 2026",
