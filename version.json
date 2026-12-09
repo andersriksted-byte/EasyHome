@@ -1,5 +1,5 @@
 {
-  "version": "1.217.1",
+  "version": "1.217.2",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.217.2",
+      "date": "9. december 2026",
+      "title": "Strømforbrug åbner hurtigt",
+      "items": [
+        "Strømforbruget huskes nu på skærmen, så graferne vises med det samme – kun de nyeste tal hentes fra Eloverblik."
+      ]
+    },
     {
       "version": "1.217.1",
       "date": "9. december 2026",

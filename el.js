@@ -158,7 +158,12 @@ export function loadHistory(force = false) {
   histBusy = loadHistoryNow(force).finally(() => { histBusy = null; });
   return histBusy;
 }
+// Dagstal gemmes på skærmen, så graferne er klar med det samme næste gang (de hentes stadig friske i baggrunden)
+const DKEY = () => 'easyhome.eldaily.' + area();
+function dailyRestore() { if (state.daily.length) return; try { const o = JSON.parse(localStorage.getItem(DKEY()) || 'null'); if (o && o.d) { state.daily = o.d.map(([t, kwh]) => ({ t: new Date(t), kwh })); state.dailyAt = 0; } } catch (e) { /* ignorer */ } }
+export function restoreCached() { dailyRestore(); ycRestore(); }
 async function loadHistoryNow(force) {
+  dailyRestore();
   if (!state.status || !state.status.configured) return;
   if (!force && state.daily.length && Date.now() - state.dailyAt < 6 * 3600000) return;
   if (!force && !state.daily.length && Date.now() - state.dailyAt < 2 * 60000) return; // fejlede for nylig: prøv igen om lidt
@@ -173,6 +178,7 @@ async function loadHistoryNow(force) {
   // Reserve: mangler dagstal, bruges de seneste ca. 30 dage time for time lagt sammen pr. dag
   days(40).forEach((d) => { if (!seen.has(+d.t)) seen.set(+d.t, { t: d.t, kwh: d.kwh }); });
   state.daily = [...seen.values()].sort((a, b) => a.t - b.t); state.dailyAt = Date.now();
+  if (res.flat().length) { try { localStorage.setItem(DKEY(), JSON.stringify({ d: state.daily.map((x) => [+x.t, Math.round(x.kwh * 1000) / 1000]) })); } catch (e) { /* fuld */ } }
   state.histError = res.flat().length ? '' : errs[0] || 'Eloverblik sendte ingen dagstal';
 }
 export const years = () => [...new Set(state.daily.map((d) => d.t.getFullYear()))].sort();
@@ -290,32 +296,44 @@ export async function loadPriceHistory(force = false) {
 // Kun indeværende år. Forbruget hentes som afsluttede måneder (gemmes længe på serveren) + den igangværende måned.
 export const yc = { y: 0, days: new Map(), at: 0, err: '', busy: false };
 const hkey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}`;
+// Gemmes på skærmen, så alt det, der allerede er hentet, er klar med det samme næste gang – derefter hentes kun de seneste dage
+const YKEY = () => 'easyhome.elyc2.' + area();
+function ycSave() { try { localStorage.setItem(YKEY(), JSON.stringify({ y: yc.y, at: yc.at, days: [...yc.days] })); } catch (e) { /* fuld */ } }
+function ycRestore() {
+  if (yc.days.size) return false;
+  try { const o = JSON.parse(localStorage.getItem(YKEY()) || 'null'); if (!o || o.y !== new Date().getFullYear()) return false; yc.y = o.y; yc.days = new Map(o.days); yc.at = o.at || 0; return true; } catch (e) { return false; }
+}
 export async function loadYearCost(force = false) {
-  if (yc.busy || !state.status || !state.status.configured) return false;
-  if (!force && yc.at && Date.now() - yc.at < 3 * 3600000) return false;
+  const restored = ycRestore();
+  if (yc.busy || !state.status || !state.status.configured) return restored;
+  if (!force && yc.at && Date.now() - yc.at < 3 * 3600000) return restored;
   yc.busy = true;
   try {
-    const now = new Date(); const y = now.getFullYear(); const m0 = `${y}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-    const parts = [now.getMonth() > 0 ? [`${y}-01-01`, m0] : null, [m0, ymd(now)]].filter(Boolean);
+    const now = new Date(); const y = now.getFullYear();
+    // Fra hvor skal der hentes? Hele året første gang – ellers kun fra et par dage før den seneste hele dag
+    let fromD = new Date(y, 0, 1);
+    if (yc.y === y && yc.days.size) { const full = [...yc.days].filter(([, d]) => d.hours >= 23 && d.priced >= 22).map(([k]) => k); if (full.length) { const last = new Date(Math.max(...full)); fromD = addD(last, -2); if (fromD.getFullYear() < y) fromD = new Date(y, 0, 1); } }
+    else { yc.days = new Map(); }
+    const parts = []; for (let a = new Date(fromD); a <= now; ) { const b = new Date(a.getFullYear(), a.getMonth() + 1, 1); parts.push([ymd(a), ymd(b > now ? now : b)]); a = b; }
     const [pr, ...us] = await Promise.all([workerFetch(`/el/yearhours?area=${area()}&year=${y}`).then((r) => r.json()),
       ...parts.map(([a, b]) => workerFetch(`/el/usage?agg=Hour&from=${a}&to=${b}`).then((r) => r.json()))]);
     if (pr.error && !(pr.h || []).length) throw new Error(pr.error);
     const bad = us.find((u) => u.error); if (bad) throw new Error(bad.error);
     const P = new Map(pr.h || []); const days = new Map();
     us.flatMap((u) => u.points || []).forEach((p) => {
-      const t = new Date(p.t); if (t.getFullYear() !== y) return;
+      const t = new Date(p.t); if (t.getFullYear() !== y || t < day0(fromD)) return;
       const k = +day0(t); const d = days.get(k) || { kwh: 0, kr: 0, hours: 0, priced: 0, hs: [] }; days.set(k, d);
       d.kwh += p.kwh; d.hours++;
       const spot = P.get(hkey(t)); if (spot === undefined) return;
-      const pr = (spot + (tariffAt(t) || 0)) * 1.25 + terms(t).markup / 100;
-      d.kr += pr * p.kwh; d.priced++; d.hs.push([pr, p.kwh]);
+      const pr2 = (spot + (tariffAt(t) || 0)) * 1.25 + terms(t).markup / 100;
+      d.kr += pr2 * p.kwh; d.priced++; d.hs.push([pr2, p.kwh]);
     });
     // Billige / mellem / dyre timer pr. dag (samme regel som ellers: ±10 % af dagens gennemsnitspris)
-    days.forEach((d) => { const b = { c: 0, m: 0, d: 0, kc: 0, km: 0, kd: 0 };
+    days.forEach((d, k) => { const b = { c: 0, m: 0, d: 0, kc: 0, km: 0, kd: 0 };
       if (d.hs.length >= 20) { const avg = d.hs.reduce((a, h) => a + h[0], 0) / d.hs.length; const lo = avg * (1 - BAND), hi = avg * (1 + BAND);
-        d.hs.forEach(([pr, kwh]) => { const c = pr <= lo ? 'c' : pr >= hi ? 'd' : 'm'; b[c] += kwh; b['k' + c] += pr * kwh; }); }
-      d.band = b; delete d.hs; });
-    yc.y = y; yc.days = days; yc.at = Date.now(); yc.err = '';
+        d.hs.forEach(([p2, kwh]) => { const c = p2 <= lo ? 'c' : p2 >= hi ? 'd' : 'm'; b[c] += kwh; b['k' + c] += p2 * kwh; }); }
+      d.band = b; delete d.hs; yc.days.set(k, d); });
+    yc.y = y; yc.at = Date.now(); yc.err = ''; ycSave();
   } catch (e) { yc.err = e.message; yc.at = Date.now() - 2.5 * 3600000; }
   finally { yc.busy = false; }
   return true;
