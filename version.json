@@ -1,5 +1,5 @@
 {
-  "version": "1.223.5",
+  "version": "1.224.0",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,15 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.224.0",
+      "date": "9. december 2026",
+      "title": "Luk pauseskærmen",
+      "items": [
+        "Hold fingeren nede et vilkårligt sted på pauseskærmen – en ring fyldes op, og efter et sekund lukker den.",
+        "Et kort tryk skifter stadig til næste billede."
+      ]
+    },
     {
       "version": "1.223.5",
       "date": "9. december 2026",

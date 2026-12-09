@@ -4395,13 +4395,25 @@ function phSaverClose() { const el = document.getElementById('phSaver'); PHS.sav
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
   PHS.last = Date.now();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
-  // Pauseskærm: ét tryk = næste billede, to tryk i træk = luk. Trykket når aldrig det, der ligger bagved
+  // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
+  // Trykket når aldrig det, der ligger bagved
   if (PHS.saver) {
     e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now();
     if (e.type !== 'pointerdown') { phSaverClose(); return; }
-    if (PHS.tapT) { clearTimeout(PHS.tapT); PHS.tapT = 0; phSaverClose(); return; }
-    PHS.tapT = setTimeout(() => { PHS.tapT = 0; PHS.idx++; PHS.at = Date.now(); phPaint(); }, 320);
+    phHoldStart(e.clientX, e.clientY);
   }
+}, true));
+function phHoldStart(x, y) {
+  phHoldStop(); const r = document.createElement('div'); r.className = 'ph-hold'; r.style.left = x + 'px'; r.style.top = y + 'px';
+  (document.getElementById('phSaver') || document.body).appendChild(r); requestAnimationFrame(() => r.classList.add('go'));
+  PHS.holdEl = r; PHS.holdAt = Date.now(); PHS.holdT = setTimeout(() => { phHoldStop(); phSaverClose(); }, 1000);
+}
+function phHoldStop() { clearTimeout(PHS.holdT); PHS.holdT = 0; if (PHS.holdEl) { PHS.holdEl.remove(); PHS.holdEl = null; } }
+// Slip før tiden: et kort tryk skifter billede; flyttes fingeren meget, sker der ingenting
+['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, (e) => {
+  if (!PHS.holdT) return; const short = Date.now() - PHS.holdAt < 1000; phHoldStop();
+  if (ev === 'pointerup' && short && PHS.saver) { PHS.idx++; PHS.at = Date.now(); phPaint(); }
+  PHS.swallow = Date.now();
 }, true));
 document.addEventListener('click', (e) => { if (PHS.swallow && Date.now() - PHS.swallow < 700) { e.preventDefault(); e.stopPropagation(); PHS.swallow = 0; } }, true);
 setInterval(phTick, 1000);
