@@ -4434,7 +4434,13 @@ function offRow() {
   const st = ui.offAdmin;
   return `<div class="row" style="justify-content:space-between;align-items:center"><span class="small">Sluk skærmen helt</span>${st === true ? '<b class="small" style="color:var(--good)">✓ Slået til</b>' : st === 'old' ? `<a class="small" href="${LY.APK}">Hent ny app</a>` : st === false ? '<button class="btn line" data-act="offAllow">Tillad</button>' : '<span class="small muted">…</span>'}</div>`;
 }
-window.__easyWake = () => { if (BLACK) blackOff(); if (ui.page === 'indstillinger' && ui.offAdmin !== true) { ui.offAdmin = undefined; renderMain(); } };
+// Skærmen vågner (eller nettet kommer tilbage): alt hentes igen – første gang efter et par sekunder, når Wi-Fi er oppe igen, og igen lidt senere
+// (mens skærmen var slukket, kunne tjenesterne ikke nå nettet og stod som "ingen forbindelse")
+let resyncT = [];
+function resyncSoon() { resyncT.forEach(clearTimeout); resyncT = [3000, 15000].map((ms) => setTimeout(() => { try { loadAll(); } catch (e) { /* */ } }, ms)); }
+window.addEventListener('online', resyncSoon);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) resyncSoon(); });
+window.__easyWake = () => { resyncSoon(); if (BLACK) blackOff(); if (ui.page === 'indstillinger' && ui.offAdmin !== true) { ui.offAdmin = undefined; renderMain(); } };
 function blackOn() {
   if (BLACK) return; BLACK = true; phSaverClose();
   const el = document.createElement('div'); el.id = 'blackout'; el.className = 'blackout'; document.body.appendChild(el);

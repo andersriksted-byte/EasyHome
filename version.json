@@ -1,5 +1,5 @@
 {
-  "version": "1.229.2",
+  "version": "1.229.3",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.229.3",
+      "date": "9. december 2026",
+      "title": "Forbindelse efter sort skærm",
+      "items": [
+        "Når skærmen tændes igen, henter easyHome straks alt på ny – så tjenesterne ikke står uden forbindelse efter, at skærmen har været slukket."
+      ]
+    },
     {
       "version": "1.229.2",
       "date": "9. december 2026",
