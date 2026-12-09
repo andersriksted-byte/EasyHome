@@ -1,5 +1,5 @@
 {
-  "version": "1.226.0",
+  "version": "1.227.0",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,16 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.227.0",
+      "date": "9. december 2026",
+      "title": "Nye Vaner hos Claus Sloth",
+      "items": [
+        "Periodevalget står øverst, og derunder træninger i perioden, gennemsnit pr. uge, i alt, i år, denne måned og denne uge – sammenlignet med året, måneden og ugen før.",
+        "Holdtyper, trænere og tidspunkter står i tre kolonner.",
+        "Nederst dine træningsdage og en kurve, der sammenligner perioden med tidligere år."
+      ]
+    },
     {
       "version": "1.226.0",
       "date": "9. december 2026",

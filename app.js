@@ -2678,7 +2678,7 @@ function tsTrends(days = 91) {
   const mode = (arr) => { const m = new Map(); arr.forEach((v) => m.set(v, (m.get(v) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1]); };
   // Faste dage: mindst hver 3. uge (4 af 13), med det mest almindelige klokkeslæt
   const habits = byDay.map((xs, wd) => ({ wd, n: xs.length, hour: xs.length ? mode(xs.map((x) => x.start.getHours()))[0][0] : 0 })).filter((h) => h.n >= minN).sort((a, b) => b.n - a.n);
-  const top = (f) => mode(evs.map(f).filter(Boolean)).slice(0, 4);
+  const top = (f) => mode(evs.map(f).filter(Boolean)).slice(0, 10);
   return { evs, perWeek, byDay: byDay.map((x) => x.length), habits, types: top((x) => tsShort(x.title)), trainers: top((x) => x.trainer), hours: mode(evs.map((x) => x.start.getHours())) };
 }
 const tsWeekKey = (d) => { const t = startOfDay(d); const k = (t.getDay() + 6) % 7; return isoDay(addDays(t, -k)); };
@@ -2950,7 +2950,7 @@ function wBeskeder(size, h = 1, wd = 1) {
   if (shapeKind(wd, h) === 'tiny') { const m = ms[0]; return head + `<button class="msw-tiny" ${m.act} style="--mc:${esc(m.color)}"><i class="${msgLogo(m) ? 'logo' : ''}">${msgLogo(m) || svg(m.icon, 18)}</i><b>${esc(m.title)}</b><small>${esc(m.text)}</small></button>`; }
   return head + `<div class="msw-list">${msgGroups(ms)}</div>`;
 }
-// Vaner-visningen på Træning
+// Vaner-visningen på Træning: periodevalg øverst, nøgletal, holdtyper/trænere/tidspunkt i tre kolonner, træningsdage og kurve sammenlignet med andre år
 function pageTsVaner(seg) {
   TS.loadHistory().then((ch) => { if (ch && ui.page === 'traening') softRender(); });
   const PER = [[30, '1 md.'], [91, '3 mdr.'], [182, '6 mdr.'], [365, '1 år'], [0, 'Alt']];
@@ -2958,33 +2958,51 @@ function pageTsVaner(seg) {
   const perLbl = pd ? 'seneste ' + PER.find((p) => p[0] === pd)[1].replace('1 md.', 'måned').replace('1 år', 'år') : 'hele perioden';
   const pseg = `<div class="seg tv-per">${PER.map(([d, l]) => `<button class="${d === pd ? 'on' : ''}" data-act="tsTrend" data-v="${d}">${l}</button>`).join('')}</div>`;
   const T = tsTrends(pd);
-  if (!T) return `<div class="tp-page"><aside class="card ts-left">${seg}<div class="ts-lsc"><div class="empty">Henter din træningshistorik …</div></div></aside><section class="card"></section></div>`;
-  const WD = [1, 2, 3, 4, 5, 6, 0]; const WL = ['Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør', 'Søn'];
-  const maxD = Math.max(1, ...T.byDay);
-  const days = `<div class="tv-days">${WD.map((wd, i) => { const n = T.byDay[wd]; const hb = T.habits.find((x) => x.wd === wd); return `<div class="tv-d${hb ? ' habit' : ''}"><span class="tv-bar"><i style="height:${((n / maxD) * 100).toFixed(0)}%"></i></span><b>${n}</b><small>${WL[i]}</small>${hb ? `<em>kl. ${hb.hour}</em>` : '<em></em>'}</div>`; }).join('')}</div>`;
-  // Træninger pr. uge (hele historikken, op til 26 uger)
-  const all = (TS.state.history || []).filter((x) => !x.wait && x.start && x.start < new Date());
-  const wk = new Map(); all.forEach((x) => { const k = tsWeekKey(x.start); wk.set(k, (wk.get(k) || 0) + 1); });
-  const nowWk = tsWeekKey(new Date()); const nW = Math.min(52, Math.max(26, Math.ceil((pd || 365) / 7))); const cols = []; for (let i = nW - 1; i >= 0; i--) { const k = tsWeekKey(addDays(new Date(), -7 * i)); cols.push([k, wk.get(k) || 0]); }
-  const firstK = all.length ? tsWeekKey(all.reduce((m, x) => (x.start < m ? x.start : m), all[0].start)) : nowWk;
-  const shown = cols.filter(([k]) => k >= firstK); const maxW = Math.max(3, ...shown.map((c) => c[1]));
-  const cutK = pd ? tsWeekKey(addDays(new Date(), -pd)) : '';
-  const weeks = `<div class="tv-weeks">${shown.map(([k, n]) => { const d = new Date(k + 'T12:00'); return `<div class="tv-w${k >= cutK ? ' recent' : ''}${k === nowWk ? ' now' : ''}" title="Uge med mandag ${d.getDate()}/${d.getMonth() + 1}: ${n}"><span><i style="height:${((n / maxW) * 100).toFixed(0)}%"></i></span><small>${d.getDate() <= 7 ? esc(MONTHS[d.getMonth()].slice(0, 3)) : ''}</small></div>`; }).join('')}</div>`;
-  const bars = (list) => { const mx = Math.max(1, ...list.map((x) => x[1])); return list.map(([l, n]) => `<div class="tv-rank"><span>${esc(l)}</span><i><b style="width:${((n / mx) * 100).toFixed(0)}%"></b></i><em>${n}</em></div>`).join(''); };
+  if (!T) return `<section class="card tv2"><div class="tv2-top">${seg}${pseg}</div><div class="empty">Henter din træningshistorik …</div></section>`;
+  const now = new Date(); const all = (TS.state.history || []).filter((x) => !x.wait && x.start && x.start < now);
+  const cnt = (a, b) => all.filter((x) => x.start >= a && x.start < b).length;
+  // Nøgletal med sammenligning (samme tid i perioden før)
+  const y0 = new Date(now.getFullYear(), 0, 1); const ly0 = new Date(now.getFullYear() - 1, 0, 1); const lyNow = new Date(now); lyNow.setFullYear(now.getFullYear() - 1);
+  const m0 = new Date(now.getFullYear(), now.getMonth(), 1); const lm0 = new Date(now.getFullYear(), now.getMonth() - 1, 1); const lmNow = new Date(Math.min(+new Date(now.getFullYear(), now.getMonth(), 0, 23, 59), +new Date(now.getFullYear(), now.getMonth() - 1, now.getDate(), now.getHours(), now.getMinutes())));
+  const w0 = addDays(startOfDay(now), -((now.getDay() + 6) % 7)); const lw0 = addDays(w0, -7); const lwNow = addDays(now, -7);
+  const st = TS.state.stats || {};
+  const cmp = (a, b, lbl) => { const d = a - b; return `<span class="tv2-cmp ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '▲ +' + d : d < 0 ? '▼ ' + d : '±0'} <small>vs. ${lbl}</small></span>`; };
+  const kpi = (n, lbl, extra = '') => `<div class="tv2-k"><b>${n}</b><small>${lbl}</small>${extra}</div>`;
+  const yN = cnt(y0, now); const mN = cnt(m0, now); const wN = cnt(w0, now);
+  const stats = `<div class="tv2-kpis">
+    ${kpi(T.evs.length, 'træninger · ' + esc(perLbl))}${kpi(tpNum(T.perWeek), 'gns. pr. uge')}${kpi(st.total || all.length, 'i alt hos Claus Sloth')}
+    ${kpi(yN, 'i år', cmp(yN, cnt(ly0, lyNow), 'sidste år'))}${kpi(mN, 'denne måned', cmp(mN, cnt(lm0, lmNow), 'sidste md.'))}${kpi(wN, 'denne uge', cmp(wN, cnt(lw0, lwNow), 'sidste uge'))}</div>`;
+  const bars = (list) => { const mx = Math.max(1, ...list.map((x) => x[1])); return list.length ? list.map(([l, n]) => `<div class="tv-rank"><span>${esc(l)}</span><i><b style="width:${((n / mx) * 100).toFixed(0)}%"></b></i><em>${n}</em></div>`).join('') : '<div class="small muted">Ingen</div>'; };
   const parts = T.hours.slice().sort((x, y) => x[0] - y[0]).map(([h, n]) => [`kl. ${String(h).padStart(2, '0')}`, n]);
-  return `<div class="tp-page">
-    <aside class="card ts-left">${seg}<div class="ts-lsc">
-      <div class="tv-sum"><div><b>${T.evs.length}</b><small>træninger</small></div><div><b>${tpNum(T.perWeek)}</b><small>pr. uge</small></div><div><b>${T.habits.length}</b><small>faste dage</small></div></div>
-      ${TS.state.stats && TS.state.stats.total ? `<div class="tv-life"><div><b>${TS.state.stats.total}</b><small>i alt</small></div><div><b>${TS.state.stats.year ?? '–'}</b><small>i år</small></div><div><b>${TS.state.stats.month ?? '–'}</b><small>denne md.</small></div><div><b>${TS.state.stats.week ?? '–'}</b><small>denne uge</small></div></div>` : ''}
-      <div class="hs-dh">Holdtyper</div>${bars(T.types)}
-      <div class="hs-dh">Trænere</div>${bars(T.trainers.map(([n, c]) => [n.split(' ')[0], c]))}
-      <div class="hs-dh">Tidspunkt</div>${bars(parts)}
-
-    </div></aside>
-    <section class="card tv-main">
-      <div class="tv-top">${pseg}</div><div class="hs-dh">Dine træningsdage · ${esc(perLbl)}</div>${days}
-      <div class="hs-dh">Træninger pr. uge</div>${weeks}
-    </section></div>`;
+  const cols3 = `<div class="tv2-cols"><div class="tv2-col"><div class="hs-dh">Holdtyper</div>${bars(T.types)}</div><div class="tv2-col"><div class="hs-dh">Trænere</div>${bars(T.trainers.map(([n, c]) => [n.split(' ')[0], c]))}</div><div class="tv2-col"><div class="hs-dh">Tidspunkt</div>${bars(parts)}</div></div>`;
+  const WD = [1, 2, 3, 4, 5, 6, 0]; const WL = ['Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør', 'Søn']; const maxD = Math.max(1, ...T.byDay);
+  const days = `<div class="tv-days">${WD.map((wd, i) => { const n = T.byDay[wd]; const hb = T.habits.find((x) => x.wd === wd); return `<div class="tv-d${hb ? ' habit' : ''}"><span class="tv-bar"><i style="height:${((n / maxD) * 100).toFixed(0)}%"></i></span><b>${n}</b><small>${WL[i]}</small>${hb ? `<em>kl. ${hb.hour}</em>` : '<em></em>'}</div>`; }).join('')}</div>`;
+  return `<section class="card tv2"><div class="tv2-top">${seg}${pseg}</div>${stats}${cols3}
+    <div class="tv2-low"><div class="tv2-days"><div class="hs-dh">Dine træningsdage · ${esc(perLbl)}</div>${days}</div><div class="tv2-curve"><div class="hs-dh">${pd ? esc(cap(perLbl)) : 'Hele året'} sammenlignet med andre år</div>${tvCurve(all, pd)}</div></div></section>`;
+}
+// Kurve: træninger lagt sammen gennem perioden – i år og de samme perioder tidligere år
+function tvCurve(all, pd) {
+  const now = new Date(); const COL = ['#EF4444', '#3B82F6', '#94A3B8', '#C4B5FD'];
+  const series = [];
+  const first = all.reduce((m, x) => (x.start < m ? x.start : m), now);
+  for (let k = 0; k < 4; k++) {
+    let a; let b; let lbl;
+    if (pd) { b = new Date(now); b.setFullYear(now.getFullYear() - k); a = addDays(startOfDay(b), -pd); lbl = String(now.getFullYear() - k); }
+    else { a = new Date(now.getFullYear() - k, 0, 1); b = k ? new Date(now.getFullYear() - k + 1, 0, 1) : now; lbl = String(now.getFullYear() - k); }
+    if (b <= first) break;
+    const len = pd || 366; const pts = new Array(len + 1).fill(0);
+    all.filter((x) => x.start >= a && x.start < b).forEach((x) => { const i = Math.floor((x.start - a) / 86400000); if (i >= 0 && i <= len) pts[i]++; });
+    let c = 0; const cum = pts.map((v) => (c += v)); const upto = Math.min(len, Math.floor((b - a) / 86400000));
+    series.push({ lbl, col: COL[k], cum: cum.slice(0, upto + 1), total: c });
+  }
+  if (!series.length) return '<div class="small muted">Ingen data</div>';
+  const W = 800; const H = 220; const L = 34; const R = 12; const Tp = 10; const B = 22; const len = pd || 366;
+  const mx = Math.max(1, ...series.map((s) => s.total)); const X = (i) => L + (i / len) * (W - L - R); const Y = (v) => Tp + (1 - v / mx) * (H - Tp - B);
+  const grid = [0, 0.5, 1].map((f) => `<line x1="${L}" x2="${W - R}" y1="${Y(mx * f).toFixed(1)}" y2="${Y(mx * f).toFixed(1)}"/><text x="${L - 6}" y="${(Y(mx * f) + 4).toFixed(1)}" text-anchor="end">${Math.round(mx * f)}</text>`).join('');
+  const ticks = pd ? [0, 0.5, 1].map((f) => { const d = addDays(startOfDay(now), -pd + Math.round(pd * f)); return `<text x="${X(len * f).toFixed(1)}" y="${H - 4}" text-anchor="${f === 0 ? 'start' : f === 1 ? 'end' : 'middle'}">${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}</text>`; }).join('')
+    : [0, 3, 6, 9].map((m) => `<text x="${X(Math.round(m * 30.5)).toFixed(1)}" y="${H - 4}">${MONTHS[m].slice(0, 3)}</text>`).join('');
+  const lines = series.slice().reverse().map((s) => `<polyline fill="none" stroke="${s.col}" stroke-width="${s === series[0] ? 3.5 : 2}" stroke-linejoin="round" points="${s.cum.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>`).join('');
+  return `<div class="tv2-legend">${series.map((s) => `<span style="--c:${s.col}"><i></i>${s.lbl} · <b>${s.total}</b></span>`).join('')}</div><svg class="tv2-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Træninger gennem perioden sammenlignet med andre år"><g class="gr">${grid}${ticks}</g>${lines}</svg>`;
 }
 /* ---------- Træning: fremskridt (målinger og tests fra TrainSoft) ---------- */
 const TP_MAIN = ['weight', 'fat_percentage', 'muscle_mass', 'fat_mass', 'organ_fat', 'bodyage', 'water_percentage', 'bmi'];
