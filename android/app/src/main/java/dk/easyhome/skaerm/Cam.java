@@ -89,7 +89,8 @@ final class Cam {
                         JSONArray ids = in.optJSONArray("ids");
                         JSONArray names = in.optJSONArray("names");
                         if (ids == null || ids.length() == 0) throw new IllegalArgumentException("Intet kamera valgt");
-                        String q = ids.length() == 1 ? "high" : ids.length() <= 4 ? "medium" : "low";
+                        // Samme kvalitet som i gitteret (den virker på skærmen). Den høje kvalitet gav intet billede på vægskærmen.
+                        String q = ids.length() <= 4 ? "medium" : "low";
                         ArrayList<String> urls = new ArrayList<>(); ArrayList<String> ns = new ArrayList<>(); ArrayList<String> alts = new ArrayList<>();
                         for (int i = 0; i < ids.length(); i++) {
                             urls.add(stream(safeId(ids.optString(i)), q));
