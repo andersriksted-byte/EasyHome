@@ -232,7 +232,11 @@ public class MainActivity extends Activity {
     protected void onStop() {
         super.onStop();
         // Vis knappen, når easyHome ikke længere er fremme (men ikke over easyHomes egne skærme, fx kameraerne)
-        bubbleH.postDelayed(() -> { if (!isFinishing() && !hasWindowFocus() && Bubble.ours == 0) Bubble.show(this); }, 400);
+        // Ikke når skærmen er slukket (sort skærm / afbryderknap) – så ville knappen ligge der, når skærmen tændes igen
+        bubbleH.postDelayed(() -> {
+            boolean screenOn = true; try { screenOn = ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); } catch (Exception ignored) { }
+            if (!isFinishing() && !hasWindowFocus() && Bubble.ours == 0 && screenOn) Bubble.show(this);
+        }, 600);
     }
 
     @Override
