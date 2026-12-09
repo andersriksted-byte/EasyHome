@@ -1,5 +1,5 @@
 {
-  "version": "1.223.1",
+  "version": "1.223.2",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,14 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.223.2",
+      "date": "9. december 2026",
+      "title": "Pære ved Lys",
+      "items": [
+        "Ved WiZ-logoet i menuen sidder en lille pære, der lyser gult, når der er tændt lys et sted i huset."
+      ]
+    },
     {
       "version": "1.223.1",
       "date": "9. december 2026",

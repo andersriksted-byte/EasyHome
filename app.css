@@ -5009,3 +5009,10 @@ html,body{touch-action:manipulation}
 .nav-off.holding{color:#e5484d}
 @property --p{syntax:'<number>';inherits:false;initial-value:0}
 @keyframes offFill{from{--p:0}to{--p:100}}
+
+/* Lys i menuen: lille pære ved WiZ-logoet – gul, når der er tændt et lys */
+.nav-logo .ly-navbulb{position:absolute;right:-7px;bottom:-5px;width:15px;height:15px;border-radius:50%;background:var(--nav);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.ly-navbulb svg{width:13px;height:13px;fill:#8a8f98;stroke:none}
+.ly-navbulb svg .base{fill:none;stroke:#8a8f98;stroke-width:1.8;stroke-linecap:round}
+.ly-navbulb.on svg{fill:#FFC21A;filter:drop-shadow(0 0 3px rgba(255,200,40,.9))}
+.ly-navbulb.on svg .base{stroke:#d9d9d9}

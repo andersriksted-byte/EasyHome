@@ -321,6 +321,7 @@ function renderNav() {
   nav.innerHTML = `<button class="toggle" data-act="toggleNav" aria-expanded="${settings.navOpen}" aria-label="${settings.navOpen ? 'Luk menu' : 'Åbn menu'}">${svg(settings.navOpen ? 'back' : 'menu', 22)}<span class="lbl">Luk menu</span></button>${settings.navOpen ? `<button class="pin" data-act="pinNav" aria-pressed="${!!settings.navPin}" aria-label="${settings.navPin ? 'Lås menuen op' : 'Lås menuen åben'}">${svg('pin', 20)}</button>` : ''}
     ${navPages().map(item).join('')}<div class="sp"></div>
     <div class="nav-foot">${navToolsHtml()}${item({ id: 'indstillinger', label: 'Indstillinger' })}</div>`;
+  lyNavDot();
 }
 
 /* ---------- Hold skærmen tændt (Wake Lock) ---------- */
@@ -4213,7 +4214,11 @@ function lyEmpty() {
 }
 function lyDo(macs, p) { if (!macs.length) return; LY.set(macs, p).catch((e) => { toast(e.message); softRender(); }); }
 // Startes, når tjenesten Lys er slået til (styreskærmen med appen taler med lamperne, de andre skærme følger med via serveren)
-function lyStart() { if (!svcUsed('lys')) return; LY.start({ changed: () => { if (['lys', 'forside', 'indstillinger'].includes(ui.page)) softRender(); }, fast: () => !document.hidden && (ui.page === 'lys' || curLayout().some((x) => x.id === 'lys')) }); }
+// Pæren ved Lys i menuen lyser gult, når der er tændt et lys et sted i huset
+function lyAnyOn() { try { return LY.list().some((l) => l.on); } catch (e) { return false; } }
+function lyBulb() { return `<i class="ly-navbulb${lyAnyOn() ? ' on' : ''}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.6.5.9 1.1.9 1.8v.5h6v-.5c0-.7.3-1.3.9-1.8A6.5 6.5 0 0 0 12 2.5z"/><path class="base" d="M9 18.6h6M10 21h4"/></svg></i>`; }
+function lyNavDot() { const b = document.querySelector('.nav [data-page="lys"] .nav-logo'); if (!b) return; const o = b.querySelector('.ly-navbulb'); const h = lyBulb(); if (!o) b.insertAdjacentHTML('beforeend', h); else if (o.outerHTML !== h) o.outerHTML = h; }
+function lyStart() { if (!svcUsed('lys')) return; LY.start({ changed: () => { lyNavDot(); if (['lys', 'forside', 'indstillinger'].includes(ui.page)) softRender(); }, fast: () => !document.hidden && (ui.page === 'lys' || curLayout().some((x) => x.id === 'lys')) }); }
 const LY_PW = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>';
 const lyStale = () => !LY.isHub() && LY.state.loaded && (!LY.state.hubAt || Date.now() - LY.state.hubAt > 45 * 60000);
 const lyTgl = (act, attrs, on, label) => `<button class="ly-sw${on ? ' on' : ''}" data-act="${act}" ${attrs} role="switch" aria-checked="${!!on}" aria-label="${esc(label)}"><i></i></button>`;
