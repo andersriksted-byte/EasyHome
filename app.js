@@ -3756,7 +3756,7 @@ function pageIndstillinger() {
     traening: () => trainsoftSettings() + (TS.state.connected ? trainsoftPrefs() : ''),
     aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
     forbindelse: () => `
-    <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div><div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
+    <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div>${LY.isHub() ? offRow() : ''}<div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
     ${phSaverCard()}
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
@@ -4336,6 +4336,13 @@ function phInfoHtml(c) {
 }
 // Sort skærm: efter X minutter uden berøring bliver skærmen sort (og appen skruer lyset helt ned). Et tryk vækker den og viser forsiden.
 let BLACK = false;
+// Sort skærm i appen: må appen slukke skærmen helt? (ellers skrues lyset bare ned)
+function offRow() {
+  if (ui.offAdmin === undefined) { ui.offAdmin = null; LY.native('offStatus', {}, 5000).then((r) => { ui.offAdmin = !!r.admin; }).catch(() => { ui.offAdmin = 'old'; }).finally(() => { if (ui.page === 'indstillinger') renderMain(); }); }
+  const st = ui.offAdmin;
+  return `<div class="row" style="justify-content:space-between;align-items:center"><span class="small">Sluk skærmen helt</span>${st === true ? '<b class="small" style="color:var(--good)">✓ Slået til</b>' : st === 'old' ? `<a class="small" href="${LY.APK}">Hent ny app</a>` : st === false ? '<button class="btn line" data-act="offAllow">Tillad</button>' : '<span class="small muted">…</span>'}</div>`;
+}
+window.__easyWake = () => { if (BLACK) blackOff(); if (ui.page === 'indstillinger' && ui.offAdmin !== true) { ui.offAdmin = undefined; renderMain(); } };
 function blackOn() {
   if (BLACK) return; BLACK = true; phSaverClose();
   const el = document.createElement('div'); el.id = 'blackout'; el.className = 'blackout'; document.body.appendChild(el);
@@ -5244,6 +5251,7 @@ const act = {
   phAlbRm: (b) => { const t = b.dataset.t; if (ui.phAlbRm !== t) { ui.phAlbRm = t; renderMain(false); setTimeout(() => { ui.phAlbRm = ''; }, 4000); return; } ui.phAlbRm = ''; const c = phCfg(); settings.photos = { ...c, albums: (c.albums || []).filter((a) => a.t !== t) }; settings.photosRev = Date.now(); save(); PH.state.list = PH.state.list.filter((p) => p.album !== t); renderMain(false); },
   phOwner: (b) => { ui.phOwner = b.dataset.v; renderMain(false); },
   phToggle: (b) => { const c = phCfg(); settings.photos = { ...c, [b.dataset.k]: !c[b.dataset.k] }; save(); renderMain(false); },
+  offAllow: () => { LY.native('offAllow', {}, 5000).catch(() => {}); ui.offAdmin = undefined; setTimeout(() => { ui.offAdmin = undefined; if (ui.page === 'indstillinger') renderMain(); }, 8000); },
   setOff: (b) => { settings.screenOff = +b.dataset.v; save(); renderMain(false); },
   blackNow: () => setTimeout(blackOn, 300),
   phSaverNow: () => { setTimeout(phSaverOpen, 300); },

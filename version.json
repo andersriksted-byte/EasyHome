@@ -1,5 +1,5 @@
 {
-  "version": "1.219.0",
+  "version": "1.220.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.220.0",
+      "date": "9. december 2026",
+      "title": "Skærmen slukker helt",
+      "items": [
+        "Sort skærm kan nu slukke skærmen helt i stedet for at skrue lyset ned – et tryk tænder den igen og viser forsiden.",
+        "Slås til under Indstillinger → Server og skærme → Denne skærm → Sluk skærmen helt (kræver den nye app)."
+      ]
+    },
     {
       "version": "1.219.0",
       "date": "9. december 2026",

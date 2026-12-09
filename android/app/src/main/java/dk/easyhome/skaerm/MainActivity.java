@@ -2,6 +2,8 @@ package dk.easyhome.skaerm;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -104,14 +106,32 @@ public class MainActivity extends Activity {
                         // Kameraer (UniFi Protect) – ellers WiZ-lys
                         org.json.JSONObject in = null;
                         try { in = new org.json.JSONObject(message.getData()); } catch (Exception ignored) { }
-                        // Sort skærm: lyset skrues helt ned (on) eller tilbage til normalt (off)
+                        // Sort skærm: har easyHome lov, slukkes skærmen helt (som afbryderknappen) – ellers skrues lyset helt ned
                         if (in != null && "dim".equals(in.optString("op"))) {
                             final boolean on = in.optBoolean("on"); final Object id = in.opt("id");
                             ui.post(() -> {
+                                boolean off = false;
+                                if (on && canLock()) { try { dpm().lockNow(); off = true; } catch (Exception ignored) { } }
                                 WindowManager.LayoutParams lp = getWindow().getAttributes();
-                                lp.screenBrightness = on ? 0.0f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+                                lp.screenBrightness = on && !off ? 0.0f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
                                 getWindow().setAttributes(lp);
-                                try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true}"); } catch (Exception ignored) { }
+                                try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true,\"off\":" + off + "}"); } catch (Exception ignored) { }
+                            });
+                            return;
+                        }
+                        // Må easyHome slukke skærmen? (status) / bed om lov (åbner Androids side, hvor man siger ja)
+                        if (in != null && ("offStatus".equals(in.optString("op")) || "offAllow".equals(in.optString("op")))) {
+                            final boolean ask = "offAllow".equals(in.optString("op")); final Object id = in.opt("id");
+                            ui.post(() -> {
+                                if (ask && !canLock()) {
+                                    try {
+                                        Intent it = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+                                        it.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, new ComponentName(this, AdminReceiver.class));
+                                        it.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Så kan easyHome slukke skærmen helt, når den ikke bruges. Et tryk tænder den igen.");
+                                        startActivity(it);
+                                    } catch (Exception ignored) { }
+                                }
+                                try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true,\"admin\":" + canLock() + "}"); } catch (Exception ignored) { }
                             });
                             return;
                         }
@@ -145,11 +165,16 @@ public class MainActivity extends Activity {
         web.saveState(out);
     }
 
+    private DevicePolicyManager dpm() { return (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE); }
+    private boolean canLock() { try { return dpm().isAdminActive(new ComponentName(this, AdminReceiver.class)); } catch (Exception e) { return false; } }
+
     @Override
     protected void onResume() {
         super.onResume();
         hideBars();
         web.onResume();
+        // Skærmen er tændt igen (fx med et tryk): siden vågner og viser forsiden
+        if (loadedOnce) web.evaluateJavascript("window.__easyWake && window.__easyWake()", null);
         if (!loadedOnce) web.loadUrl(APP_URL);
     }
 
