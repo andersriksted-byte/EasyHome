@@ -1773,7 +1773,6 @@ function stackBars(labs, rng, unitKr) {
   return bars + `<div class="st-legend">${['c', 'm', 'd'].map((k) => `<span style="--nc:${BC[k]}"><i></i>${BL[k]} · ${Math.round((tot[k] / T) * 100)} %</span>`).join('')}</div>`;
 }
 function elExplorer() {
-  EL.restoreCached(); // det, der er hentet før, vises med det samme
   const v = ui.elView || 'maaned'; const now = new Date();
   // Kroner: præcis pris hvor timepriserne kendes (de seneste ca. 35 dage), ellers et skøn ud fra gennemsnitsprisen
   const unitKr = ui.elUnit === 'kr'; const ap = EL.avgPrice() || 0; const U = unitKr ? 'kr' : 'kWh';

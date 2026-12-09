@@ -1489,6 +1489,23 @@ async function eloCall(env, path, body) {
   if (!r.ok) throw new Error('Eloverblik svarede ' + r.status);
   return r.json();
 }
+// Forbrug fra Eloverblik (gemt i KV: afsluttede perioder længe, perioder der rører i dag kort)
+async function eloUsage(env, from, to, agg) {
+  const ck = 'elo_usage_' + agg + '_' + from + '_' + to; const hit = await env.DASH_KV.get(ck); if (hit) return JSON.parse(hit);
+  const meter = await eloMeter(env);
+  const j = await eloCall(env, `/meterdata/gettimeseries/${from}/${to}/${agg}`, { meteringPoints: { meteringPoint: [meter.id] } });
+  const out = [];
+  (j.result || []).forEach((x) => { const doc = x.MyEnergyData_MarketDocument || {}; (doc.TimeSeries || []).forEach((ts) => (ts.Period || []).forEach((p) => {
+    const start = Date.parse(p.timeInterval && p.timeInterval.start); const res = p.resolution || '';
+    const step = /PT15M/.test(res) ? 900000 : /PT1H/.test(res) ? 3600000 : 0;
+    const at = (n) => { if (step) return new Date(start + n * step); const d = new Date(start + 3 * 3600000); if (/P1M/.test(res)) d.setUTCMonth(d.getUTCMonth() + n); else d.setUTCDate(d.getUTCDate() + n); return d; };
+    (p.Point || []).forEach((pt) => out.push({ t: at(+pt.position - 1).toISOString(), kwh: +pt['out_Quantity.quantity'] || 0 }));
+  })); });
+  const res = { meter: meter.id, points: out };
+  const old = Date.parse(to) < Date.now() - 3 * 86400000;
+  await env.DASH_KV.put(ck, JSON.stringify(res), { expirationTtl: old ? 30 * 86400 : 3 * 3600 });
+  return res;
+}
 async function eloMeter(env) {
   const c = await env.DASH_KV.get('elo_meter'); if (c) return JSON.parse(c);
   const j = await eloCall(env, '/meteringpoints/meteringpoints?includeAll=false');
@@ -1585,22 +1602,29 @@ async function el(req, env, path, ctx) {
     const from = q.get('from'), to = q.get('to');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(from || '') || !/^\d{4}-\d{2}-\d{2}$/.test(to || '')) return json(env, { error: 'Mangler datoer' }, 400);
     const agg = ['Hour', 'Day', 'Month'].includes(q.get('agg')) ? q.get('agg') : 'Hour';
-    const ck = 'elo_usage_' + agg + '_' + from + '_' + to; const hit = await env.DASH_KV.get(ck); if (hit) return json(env, JSON.parse(hit));
-    const meter = await eloMeter(env);
-    const j = await eloCall(env, `/meterdata/gettimeseries/${from}/${to}/${agg}`, { meteringPoints: { meteringPoint: [meter.id] } });
-    const out = [];
-    (j.result || []).forEach((x) => { const doc = x.MyEnergyData_MarketDocument || {}; (doc.TimeSeries || []).forEach((ts) => (ts.Period || []).forEach((p) => {
-      const start = Date.parse(p.timeInterval && p.timeInterval.start); const res = p.resolution || '';
-      // Dag og måned har ikke fast længde; brug periodens start (én periode pr. dag/måned)
-      const step = /PT15M/.test(res) ? 900000 : /PT1H/.test(res) ? 3600000 : 0;
-      const at = (n) => { if (step) return new Date(start + n * step); const d = new Date(start + 3 * 3600000); if (/P1M/.test(res)) d.setUTCMonth(d.getUTCMonth() + n); else d.setUTCDate(d.getUTCDate() + n); return d; };
-      (p.Point || []).forEach((pt) => out.push({ t: at(+pt.position - 1).toISOString(), kwh: +pt['out_Quantity.quantity'] || 0 }));
-    })); });
-    const res = { meter: meter.id, points: out };
-    // Afsluttede perioder ændrer sig ikke: gem dem længe. Perioder, der rører i dag, gemmes kort.
-    const old = Date.parse(to) < Date.now() - 3 * 86400000;
-    await env.DASH_KV.put(ck, JSON.stringify(res), { expirationTtl: old ? 30 * 86400 : 3 * 3600 });
-    return json(env, res);
+    return json(env, await eloUsage(env, from, to, agg));
+  }
+  // Årets forbrug time for time – gemt centralt og bygget op løbende: kun de nyeste dage hentes fra Eloverblik
+  if (path === '/el/yearusage') {
+    const y = +q.get('year') || new Date().getFullYear(); const ck = 'elo_yu_' + y;
+    const cur = (await env.DASH_KV.get(ck, 'json')) || { at: 0, upto: '', pts: [] };
+    if (Date.now() - cur.at < 3 * 3600000 && cur.pts.length && !q.get('fresh')) return json(env, cur);
+    const ymdU = (d) => d.toISOString().slice(0, 10);
+    let from = `${y}-01-01`; if (cur.upto) { const f = new Date(Date.parse(cur.upto) - 2 * 86400000); if (f.getUTCFullYear() === y) from = ymdU(f); }
+    const end = y === new Date().getFullYear() ? ymdU(new Date()) : `${y + 1}-01-01`;
+    try {
+      // Eloverblik i bidder af højst en måned
+      const parts = []; for (let a = new Date(from + 'T00:00:00Z'); ymdU(a) < end; ) { const b = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + 1, 1)); parts.push([ymdU(a), ymdU(b) < end ? ymdU(b) : end]); a = b; }
+      const got = await Promise.all(parts.map(([a, b]) => eloUsage(env, a, b, 'Hour')));
+      const M = new Map(cur.pts); got.forEach((g) => (g.points || []).forEach((p) => { const t = Date.parse(p.t); if (new Date(t).getUTCFullYear() === y || new Date(t + 3600000).getUTCFullYear() === y) M.set(t, Math.round(p.kwh * 1000) / 1000); }));
+      const pts = [...M].sort((a, b) => a[0] - b[0]);
+      // Seneste hele døgn med tal (så næste gang kun hentes fra lidt før)
+      const byDay = new Map(); pts.forEach(([t]) => { const k = ymdU(new Date(t + 3600000)); byDay.set(k, (byDay.get(k) || 0) + 1); });
+      const full = [...byDay].filter(([, n]) => n >= 23).map(([k]) => k).sort(); const upto = full.length ? full[full.length - 1] : cur.upto;
+      const out = { at: Date.now(), upto, pts };
+      await env.DASH_KV.put(ck, JSON.stringify(out), { expirationTtl: 400 * 86400 });
+      return json(env, out);
+    } catch (e) { if (cur.pts.length) return json(env, { ...cur, stale: true, error: e.message }); return json(env, { error: e.message }, 502); }
   }
   if (path === '/el/charges') {
     const hit = await env.DASH_KV.get('elo_charges'); if (hit) return json(env, JSON.parse(hit));
