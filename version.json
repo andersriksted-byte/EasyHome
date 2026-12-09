@@ -1,5 +1,5 @@
 {
-  "version": "1.228.2",
+  "version": "1.229.0",
   "files": [
     "index.html",
     "app.js",
@@ -43,9 +43,19 @@
     "cam.js",
     "photos.js",
     "kamera-logo.png",
-    "lys-logo.png"
+    "lys-logo.png",
+    "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.229.0",
+      "date": "9. december 2026",
+      "title": "Ny vejrside",
+      "items": [
+        "Øverst vejret lige nu og et kort med regnradar og temperaturen på jeres steder.",
+        "De næste 24 timer og de næste 7 dage fylder nu hele bredden."
+      ]
+    },
     {
       "version": "1.228.2",
       "date": "9. december 2026",

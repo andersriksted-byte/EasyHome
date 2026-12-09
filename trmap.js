@@ -4,7 +4,7 @@ import { workerFetch } from './util.js';
 import { KINDS } from './trafik.js';
 
 let loading = null;
-function loadLeaflet() {
+export function loadLeaflet() {
   if (window.L && window.L.map) return Promise.resolve();
   if (!loading) {
     loading = new Promise((resolve, reject) => {
@@ -37,7 +37,7 @@ function workerTiles(kind, opts) {
   return g;
 }
 const flowLayer = () => workerTiles('flow', { opacity: 0.95, minZoom: 5, zIndex: 5 });
-const baseLayer = (dark) => workerTiles(dark ? 'night' : 'base', { zIndex: 1, attribution: '© TomTom · © OpenStreetMap · Vejdirektoratet' });
+export const baseLayer = (dark) => workerTiles(dark ? 'night' : 'base', { zIndex: 1, attribution: '© TomTom · © OpenStreetMap · Vejdirektoratet' });
 
 // Tegner kortet i elementet (eller genbruger det, hvis det allerede står der)
 export async function sync(el, { home, dest, route, items, flow, dark, radius, car }) {

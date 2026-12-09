@@ -22,6 +22,7 @@ import * as SF from './somfy.js';
 import * as TM from './timer.js';
 import * as TR from './trafik.js';
 import * as TRM from './trmap.js';
+import * as WXM from './wxmap.js';
 import * as HS from './holdsport.js';
 import * as TS from './trainsoft.js';
 import * as AU from './aula.js';
@@ -2446,6 +2447,7 @@ function pageVejr() {
           ${stat('Sol', `${hhmm(t0.sunrise)}`, `<small>ned ${hhmm(t0.sunset)}</small>`)}
         </div>
       </section>
+      <section class="card wxmap"><div class="wxmap-h"><b>Regnradar</b><span class="small muted" id="wxRadarT"></span></div><div class="wxmap-box" id="wxMap" data-keep="1"></div></section>
       <section class="card wx24"><div class="wx24head"><b>${dsel ? cap(DAYS_LONG[addDays(startOfDay(new Date()), dsel).getDay()]) + ' ' + addDays(startOfDay(new Date()), dsel).getDate() + '. ' + MONTHS[addDays(startOfDay(new Date()), dsel).getMonth()] : 'De næste 24 timer'}</b>${dsel ? '<button class="linkbtn" data-act="wxDay" data-i="0">Tilbage til i dag</button>' : ''}</div><div class="wxstory">${wxStory(w, dsel).map((x) => `<div class="ws ws-${x.k}"><span aria-hidden="true">${STORY_ICON[x.k]}</span>${esc(cap(x.t))}</div>`).join('')}</div>${hourChart(wxHours(w, dsel), !dsel)}</section>
       <section class="card wx7"><div class="lab">7 dage</div><div class="w7">${w.days.map((d, i) => `<button class="w7r ${i === 0 ? 'today' : ''} ${i === dsel ? 'sel' : ''}" data-act="wxDay" data-i="${i}" aria-pressed="${i === dsel}"><b>${i === 0 ? 'I dag' : cap(DAYS[d.date.getDay()])}</b>${W.weatherIcon(d.code, 1, 28)}
         <span class="w7rain">${d.rain > 0.05 ? num(d.rain) + ' mm' : ''}</span><span class="w7sun">${d.sunH != null && d.sunH >= 0.1 ? '☀ ' + num(d.sunH) + ' t' : ''}</span><span class="w7wind">${d.windDir != null ? `<svg width="12" height="12" viewBox="0 0 24 24" style="transform:rotate(${d.windDir + 180}deg)"><path d="M12 3l6 16-6-4-6 4z" fill="currentColor"/></svg>` : ''}${num(d.wind, 0)}</span><span class="w7min">${fmtTemp(d.min)}</span>
@@ -2456,6 +2458,9 @@ function pageVejr() {
     <div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Kilde</th><th>Nu</th><th class="n">I dag maks/min</th><th class="n">Nedbør i dag</th><th class="n">I morgen maks/min</th><th class="n">Nedbør i morgen</th></tr></thead><tbody>
     ${D.compare.map((r) => r.err ? `<tr><td>${esc(r.name)}</td><td colspan="5" class="err">${esc(r.err)}</td></tr>` : `<tr class="${r.id === settings.weather.model ? 'sel' : ''}"><td>${esc(r.name)}</td><td>${fmtTemp(r.d.now.temp)} ${esc(W.codeText(r.d.now.code).toLowerCase())}</td><td class="n">${fmtTemp(r.d.days[0].max)} / ${fmtTemp(r.d.days[0].min)}</td><td class="n">${num(r.d.days[0].rain)} mm</td><td class="n">${fmtTemp(r.d.days[1].max)} / ${fmtTemp(r.d.days[1].min)}</td><td class="n">${num(r.d.days[1].rain)} mm</td></tr>`).join('')}
     </tbody></table></div></section>` : '';
+  if (w) setTimeout(() => { const el = document.getElementById('wxMap'); if (!el) return;
+    const pls = settings.places.map((p, i) => { const x = D.wx[p.id]; return { lat: p.lat, lon: p.lon, name: placeLabel(p), home: i === 0, temp: x ? x.now.temp : null, icon: x ? W.weatherIcon(x.now.code, x.now.isDay, 22) : '' }; }).filter((p) => p.lat != null);
+    WXM.sync(el, { center: { lat: place.lat, lon: place.lon }, places: pls, dark: document.documentElement.style.colorScheme === 'dark', onTime: (t) => { const e = document.getElementById('wxRadarT'); if (e) e.textContent = t ? 'kl. ' + hhmm(new Date(t)) : ''; } }); }, 0);
   return `<div class="ptitle"><h1>Vejret</h1>${seg}<div class="tools"><button class="btn line" data-act="compare" aria-pressed="${!!D.compare}">${D.compare ? 'Luk sammenligning' : 'Sammenlign kilder'}</button></div></div>
     ${cmp}${body}`;
 }

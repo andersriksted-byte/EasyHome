@@ -5118,3 +5118,31 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 .sfw2-btns .btn{min-height:44px}
 .sfw2-btns .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--onAccent,#fff)}
 .sfw2.busy .sfw2-lbl{animation:pendingPulse 1s ease-in-out infinite}
+
+/* Vejr-siden: øverst nu + regnradar, derunder de næste 24 timer og de 7 dage i hele bredden */
+.main>.wxpage{flex:none;min-height:0}
+.wxpage{grid-template-columns:minmax(320px,1fr) minmax(0,2fr)!important;grid-template-rows:auto auto auto!important}
+.wxpage .wxhero{grid-column:1;grid-row:1}
+.wxpage .wxmap{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:8px;min-height:340px;padding:14px}
+.wxpage .wx24{grid-column:1 / -1;grid-row:2;overflow:visible}
+.wxpage .wx7{grid-column:1 / -1;grid-row:3}
+.wxmap-h{display:flex;justify-content:space-between;align-items:baseline}
+.wxmap-box{flex:1;min-height:280px;border-radius:16px;overflow:hidden;position:relative}
+.wx-leaf{position:absolute;inset:0}
+.wx-pin span{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 5px;border-radius:999px;background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap;font-size:13px;font-weight:700}
+.wx-pin span svg{width:22px;height:22px}
+.wx-pin b{font-size:15px;font-weight:900}.wx-pin small{font-size:11px;color:var(--muted);font-weight:700}
+.wx-pin span.home{outline:2px solid var(--accent)}
+/* 7 dage side om side */
+.wxpage .w7{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:auto!important;gap:10px}
+.wxpage .w7r{display:flex!important;flex-direction:column;align-items:center;gap:6px;padding:14px 8px!important;border:0!important;border-radius:16px;background:var(--bg);min-height:0;text-align:center}
+.wxpage .w7r.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.wxpage .w7r>b{font-size:16px}
+.wxpage .w7r svg{width:38px;height:38px}
+.wxpage .w7r .w7wind svg{width:12px;height:12px}
+.wxpage .w7r .w7max{order:3;font-size:24px;font-weight:900}
+.wxpage .w7r .rng{order:4;width:70%}
+.wxpage .w7r .w7min{order:5;text-align:center;font-size:16px}
+.wxpage .w7r .w7rain{order:6;min-height:16px}.wxpage .w7r .w7sun{order:7;min-height:16px}.wxpage .w7r .w7wind{order:8}
+.wxpage .w7r>b,.wxpage .w7r>svg{order:1}
+@media (max-width:900px){.wxpage{grid-template-columns:1fr!important}.wxpage .wxhero,.wxpage .wxmap{grid-column:1;grid-row:auto}.wxpage .w7{grid-template-columns:repeat(4,minmax(0,1fr))}}
