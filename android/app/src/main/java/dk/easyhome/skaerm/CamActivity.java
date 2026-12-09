@@ -8,7 +8,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
+import android.view.GestureDetector;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -37,6 +39,8 @@ public class CamActivity extends Activity {
     private final ArrayList<View> tiles = new ArrayList<>();
     private GridLayout grid;
     private int solo = -1;
+    private GestureDetector swipe;
+    private boolean swiped = false;
     private final Handler h = new Handler(Looper.getMainLooper());
 
     @Override
@@ -53,7 +57,19 @@ public class CamActivity extends Activity {
         grid = new GridLayout(this);
         root.addView(grid, new FrameLayout.LayoutParams(-1, -1));
         for (int i = 0; i < urls.size(); i++) tiles.add(tile(urls.get(i), names != null && i < names.size() ? names.get(i) : "", i, alts != null && i < alts.size() ? alts.get(i) : ""));
+        int st = getIntent().getIntExtra("start", -1);
+        if (st >= 0 && st < tiles.size() && tiles.size() > 1) solo = st; else if (tiles.size() == 1) solo = -1;
         layoutGrid();
+        // Swipe til siden: næste/forrige kamera (i stor visning)
+        swipe = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override public boolean onFling(MotionEvent a, MotionEvent b, float vx, float vy) {
+                if (a == null || solo < 0 || tiles.size() < 2) return false;
+                float dx = b.getX() - a.getX(), dy = b.getY() - a.getY();
+                if (Math.abs(dx) < dp(80) || Math.abs(dx) < Math.abs(dy) * 1.5f) return false;
+                int n = tiles.size(); solo = ((solo + (dx < 0 ? 1 : -1)) % n + n) % n; swiped = true; layoutGrid();
+                return true;
+            }
+        });
 
         TextView x = new TextView(this);
         x.setText("✕"); x.setTextColor(Color.WHITE); x.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26); x.setGravity(Gravity.CENTER);
@@ -171,6 +187,14 @@ public class CamActivity extends Activity {
         }
         grid.setColumnCount(cols); grid.setRowCount(rows);
         grid.requestLayout();
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent e) {
+        if (swipe != null) swipe.onTouchEvent(e);
+        // Et swipe må ikke samtidig tælle som et tryk (som ville skifte til alle kameraer)
+        if (swiped) { if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) { swiped = false; MotionEvent c = MotionEvent.obtain(e); c.setAction(MotionEvent.ACTION_CANCEL); super.dispatchTouchEvent(c); c.recycle(); return true; } }
+        return super.dispatchTouchEvent(e);
     }
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }

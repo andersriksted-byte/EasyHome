@@ -1,5 +1,5 @@
 {
-  "version": "1.221.3",
+  "version": "1.222.0",
   "files": [
     "index.html",
     "app.js",
@@ -45,6 +45,15 @@
     "kamera-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.222.0",
+      "date": "9. december 2026",
+      "title": "Swipe mellem kameraerne",
+      "items": [
+        "Når et kamera vises i stor, kan I swipe til siden for at se det næste.",
+        "Kræver den nyeste app (Server og skærme → Opdater appen)."
+      ]
+    },
     {
       "version": "1.221.3",
       "date": "9. december 2026",

@@ -106,6 +106,7 @@ final class Cam {
                         it.putStringArrayListExtra("urls", urls);
                         it.putStringArrayListExtra("names", ns);
                         it.putStringArrayListExtra("alts", alts);
+                        it.putExtra("start", in.optInt("start", -1));
                         act.runOnUiThread(() -> act.startActivity(it));
                         break;
                     }

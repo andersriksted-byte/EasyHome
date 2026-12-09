@@ -34,7 +34,7 @@ export async function snap(id, hq = false) {
   finally { inflight[id] = false; }
   return state.snaps[id];
 }
-export function live(ids) {
+export function live(ids, start = -1) {
   const names = ids.map((id) => (state.cams.find((c) => c.id === id) || {}).name || '');
-  return native('camLive', { ids, names }, 20000);
+  return native('camLive', { ids, names, start }, 20000);
 }

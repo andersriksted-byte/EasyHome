@@ -5269,7 +5269,8 @@ const act = {
   blackNow: () => setTimeout(blackOn, 300),
   phSaverNow: () => { setTimeout(phSaverOpen, 300); },
   phRm: async (b) => { const id = b.dataset.id; if (ui.phRmAsk !== id) { ui.phRmAsk = id; renderMain(false); clearTimeout(ui.phRmT); ui.phRmT = setTimeout(() => { ui.phRmAsk = ''; renderMain(false); }, 4000); return; } ui.phRmAsk = ''; try { await PH.remove(id); } catch (e) { toast('Kunne ikke slette: ' + e.message); } renderMain(false); },
-  camLive: (b) => { CM.live([b.dataset.id]).catch((e) => toast('Kamera: ' + e.message)); },
+  // Ét kamera i stor – men alle kameraer sendes med, så man kan swipe mellem dem
+  camLive: (b) => { const ids = CM.state.cams.filter((c) => !c.state || c.state === 'CONNECTED' || c.id === b.dataset.id).map((c) => c.id); const i = ids.indexOf(b.dataset.id); CM.live(i >= 0 ? ids : [b.dataset.id], i >= 0 ? i : 0).catch((e) => toast('Kamera: ' + e.message)); },
   camLiveAll: () => { const ids = CM.state.cams.filter((c) => !c.state || c.state === 'CONNECTED').map((c) => c.id); if (ids.length) CM.live(ids).catch((e) => toast('Kamera: ' + e.message)); },
   camSetup: async () => {
     const host = ($('#camHost') || {}).value || ''; const kEl = $('#camKey'); const key = (kEl && kEl.value) || '';
