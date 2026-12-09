@@ -4410,11 +4410,13 @@ function phHoldStart(x, y) {
 }
 function phHoldStop() { clearTimeout(PHS.holdT); PHS.holdT = 0; if (PHS.holdEl) { PHS.holdEl.remove(); PHS.holdEl = null; } }
 // Slip før tiden: et kort tryk skifter billede; flyttes fingeren meget, sker der ingenting
-['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, (e) => {
+// (Android afbryder nogle gange et langt tryk med pointercancel – det ignoreres, så ringen kan fylde helt op)
+document.addEventListener('pointerup', () => {
   if (!PHS.holdT) return; const short = Date.now() - PHS.holdAt < 1000; phHoldStop();
-  if (ev === 'pointerup' && short && PHS.saver) { PHS.idx++; PHS.at = Date.now(); phPaint(); }
+  if (short && PHS.saver) { PHS.idx++; PHS.at = Date.now(); phPaint(); }
   PHS.swallow = Date.now();
-}, true));
+}, true);
+document.addEventListener('contextmenu', (e) => { if (PHS.saver) e.preventDefault(); }, true);
 document.addEventListener('click', (e) => { if (PHS.swallow && Date.now() - PHS.swallow < 700) { e.preventDefault(); e.stopPropagation(); PHS.swallow = 0; } }, true);
 setInterval(phTick, 1000);
 function phSettings() {

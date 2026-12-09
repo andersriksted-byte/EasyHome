@@ -5036,3 +5036,6 @@ html,body{touch-action:manipulation}
 .ph-hold.go{animation:phHoldFill 1s linear forwards}
 @property --hp{syntax:'<number>';inherits:true;initial-value:0}
 @keyframes phHoldFill{from{--hp:0}to{--hp:100}}
+
+/* Pauseskærmen: ingen scroll/zoom-bevægelser, så et langt tryk ikke bliver afbrudt */
+.ph-saver,.ph-saver *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
