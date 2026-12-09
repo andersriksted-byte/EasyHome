@@ -5039,3 +5039,7 @@ html,body{touch-action:manipulation}
 
 /* Pauseskærmen: ingen scroll/zoom-bevægelser, så et langt tryk ikke bliver afbrudt */
 .ph-saver,.ph-saver *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* Indstillinger: Server og skærme som vandrette rækker; kort alene på en række går hele bredden */
+.form[role=tabpanel]>.card{grid-column:1/-1} /* alle indstillinger som rækker i hele bredden */
+.form>.card.solo{grid-column:1/-1}

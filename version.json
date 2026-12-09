@@ -1,5 +1,5 @@
 {
-  "version": "1.224.5",
+  "version": "1.225.0",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,15 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.225.0",
+      "date": "9. december 2026",
+      "title": "Mere overskuelige indstillinger",
+      "items": [
+        "Fanerne og Tjenester står i alfabetisk rækkefølge.",
+        "Alle indstillinger vises nu som rækker i hele bredden i stedet for kasser to og to."
+      ]
+    },
     {
       "version": "1.224.5",
       "date": "9. december 2026",

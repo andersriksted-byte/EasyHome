@@ -3660,13 +3660,14 @@ function pageIndstillinger() {
   const s = settings;
   const groups = {};
   N.allSources().forEach((src) => { (groups[src.group] = groups[src.group] || []).push(src); });
-  const tabs = SET_TABS.filter((t) => tabOn(t.id));
+  const abc = (p, q) => p.label.localeCompare(q.label, 'da');
+  const tabs = [...SET_TABS.filter((t) => t.g && tabOn(t.id)).sort(abc), ...SET_TABS.filter((t) => !t.g && tabOn(t.id)).sort(abc)];
   const tab = tabs.some((t) => t.id === ui.setTab) ? ui.setTab : 'familie';
   const needsConn = ['nyheder', 'kalender', 'musik', 'aula', 'holdsport', 'kampklar', 'vand', 'lys', 'traening', 'bilen', 'somfy'].includes(tab) && !hasProxy();
   const T = {
     tjenester: () => { const col = (id) => (SET_TABS.find((t) => t.id === id || (id === 'madro' && t.id === 'todo')) || {}).c || '#64748B';
       const SC = { lys: '#F5B400', madro: '#F59E0B', kalender: '#EF4444', vejr: '#0EA5E9', nyheder: '#F97316', musik: '#EC4899', tv: '#3B82F6', somfy: '#14B8A6', el: '#EAB308', fodbold: '#16A34A', trafik: '#F43F5E', holdsport: '#0EA5E9', traening: '#EF4444', aula: '#6366F1', kampklar: '#16A34A', tesla: '#E11D48', bilen: '#E11D48', vand: '#0EA5E9', todo: '#22A35A', stroem: '#EAB308', sport: '#16A34A', forside: '#6E56CF', indstillinger: '#64748B' };
-      const svcs = SERVICES.filter((x) => (x.pages.length || x.id === 'vand') && !SVC_GONE.includes(x.id)); /* vand: fane under Forbrug, kan slås til og fra */ const nav = navAll(); const rows = Math.ceil(nav.length / (innerWidth > 900 ? 4 : 2));
+      const svcs = SERVICES.filter((x) => (x.pages.length || x.id === 'vand') && !SVC_GONE.includes(x.id)).sort((p, q) => p.name.localeCompare(q.name, 'da')); /* vand: fane under Forbrug, kan slås til og fra */ const nav = navAll(); const rows = Math.ceil(nav.length / (innerWidth > 900 ? 4 : 2));
       return `<section class="card wide"><div class="sechead2"><b>Tjenester</b></div><div class="svc2">${svcs.map((x) => { const on = svcOn(x.id); return `<button class="svc2-r${on ? ' on' : ''}" data-act="svcToggle" data-id="${x.id}" role="switch" aria-checked="${on}" style="--tc:${SC[x.id] || col(x.id)}"><i class="tab-ic">${svg(x.icon, 20)}</i><b>${esc(x.name.replace(/ \(.*\)$/, ''))}</b><span class="tgl" aria-hidden="true"><i></i></span></button>`; }).join('')}</div></section>
     <section class="card wide"><div class="sechead2"><b>Sidemenuen · ${esc(meMember() ? meMember().name : 'Familien')}</b></div><div class="navord2" style="grid-template-rows:repeat(${rows},auto)">${nav.map((p, i, all) => { const off = p.id !== 'forside' && navHidden().includes(p.id); return `<div class="navord-r${off ? ' off' : ''}" style="--tc:${SC[p.id] || '#64748B'}">${p.id === 'forside' ? '<span class="navord-n">✓</span>' : `<button class="navord-eye" data-act="navHide" data-id="${p.id}" role="switch" aria-checked="${!off}" aria-label="${off ? 'Vis' : 'Skjul'} ${esc(p.label)} i menuen">${off ? '' : '✓'}</button>`}<i class="tab-ic sm">${svg(p.id, 16)}</i><b>${esc(p.label)}</b><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} op">${svg('up', 16)}</button><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="1" ${i === all.length - 1 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} ned">${svg('down', 16)}</button></div>`; }).join('')}</div></section>`; },
     vejr: () => vejrSettings(),
@@ -3781,7 +3782,7 @@ function pageIndstillinger() {
   <div class="set-wrap"><div class="tabs" role="tablist" aria-label="Indstillinger">${[['gen', 'Generelt'], ['', 'Tjenester']].map(([g, l]) => `<div class="tabs-g">${l}</div>` + tabs.filter((t) => (t.g || '') === g).map((t) => { const sv = svcOfTab(t.id); const st = sv && !t.g ? svcConn(sv.id) : null;
     return `<button role="tab" class="tab" data-act="setTab" data-tab="${t.id}" aria-selected="${t.id === tab}" style="--tc:${t.c}"><i class="tab-ic">${svg(t.ic, 20)}</i><span>${esc(t.label)}</span>${st && st[0] !== 'wait' ? `<em class="tab-dot ${st[0]}" title="${st[1]}"></em>` : ''}</button>`; }).join('')).join('')}</div>
   <div class="set-body">${needsConn ? '<div class="empty">Denne del kræver forbindelsen til jeres server. <button class="btn line" data-act="setTab" data-tab="forbindelse">Gå til Forbindelse</button></div>' : ''}
-  <div class="form" role="tabpanel">${SET_TABS.find((t) => t.id === tab).g ? '' : setHero(SET_TABS.find((t) => t.id === tab))}${T[tab]()}${tab === 'familie' ? accessSettings() : ''}</div></div></div>`;
+  <div class="form" role="tabpanel" data-tab="${tab}">${SET_TABS.find((t) => t.id === tab).g ? '' : setHero(SET_TABS.find((t) => t.id === tab))}${T[tab]()}${tab === 'familie' ? accessSettings() : ''}</div></div></div>`;
 }
 
 const PAGE_RENDER = { kamera: pageKamera, lys: pageLys, bilen: pageBilen, kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
@@ -3795,6 +3796,11 @@ function showMadroFrame(on) {
   if (!f) { f = document.createElement('iframe'); f.id = 'madroFrame'; f.className = 'madroframe'; f.title = 'Madro'; f.src = MD.BASE + (madroSub ? '#' + madroSub : ''); $('#main').after(f); }
   else if (madroSub) { try { f.contentWindow.location.hash = madroSub; } catch (e) { /* ignorer */ } }
   madroSub = ''; f.hidden = false;
+}
+// Indstillinger: et kort, der står alene på sin række, går hele bredden (intet halvt tomt felt)
+function setSolo() {
+  const f = document.querySelector('.form[role=tabpanel]'); if (!f) return; let col = 0; const kids = [...f.children].filter((c) => c.offsetParent !== null || c.classList.contains('card'));
+  kids.forEach((c, i) => { c.classList.remove('solo'); if (c.classList.contains('wide')) { col = 0; return; } if (col === 0) { const nx = kids[i + 1]; if (!nx || nx.classList.contains('wide')) { c.classList.add('solo'); return; } col = 1; } else col = 0; });
 }
 function renderMain(keepScroll = true) {
   queueMicrotask(bindHold);
@@ -3816,6 +3822,7 @@ function renderMain(keepScroll = true) {
   if (m._page === ui.page && m.firstChild) { const tpl = document.createElement('div'); tpl.innerHTML = html; morphKids(m, tpl); } else m.innerHTML = html;
   m._page = ui.page;
   if (ui.page === 'forside') { const g = document.getElementById('grid'); m._rest = (() => { const c = m.cloneNode(true); const gg = c.querySelector('#grid'); if (gg) gg.innerHTML = ''; return c.innerHTML; })(); if (g) [...g.children].forEach((c) => { c._src = stableSrc(c.outerHTML); }); scaleGrid(); fitCards(); trimCards(); seekTick(); }
+  if (ui.page === 'indstillinger') setSolo();
   if (ui.page === 'sport') { spFitNames(); spFitRound(); }
   if (ui.page === 'musik') requestAnimationFrame(fitMusicFavs);
   seekTick(); ipTick(); // afspilningstid udfyldes med det samme (ellers står den tom et øjeblik)

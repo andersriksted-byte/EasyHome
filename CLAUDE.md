@@ -19,7 +19,7 @@ Familie-dashboard (web-app på GitHub Pages) til en touchskærm/iPad på væggen
 - Strenge rammer for udseendet: alle kort bruger `cardHead(titel, højre)` – én linje i fast højde (36px); for lang tekst forkortes med … (aldrig ombrydning, der flytter indholdet). Tekster i kort har fast maks. antal linjer (line-clamp) eller ellipsis, så lange navne aldrig ændrer opsætningen.
 - Tjenester (Indstillinger → Tjenester): en tjeneste, der er slået fra, er helt væk – hverken punkt i sidemenuen, kort på forsiden, fane i Indstillinger eller beskeder (og dens data hentes ikke). Kortene bliver liggende i opsætningen og kommer tilbage, når tjenesten slås til. Hvilke ikoner der vises i sidemenuen, vælger hver bruger selv under Tjenester → Sidemenuen.
 - Ingen forklaringstekster i UI'et (brugeren læser dem ikke). Kun korte etiketter; nødvendige vejledninger gemmes bag et fold-ud-punkt.
-- Indstillinger er kompakte: kort står to og to; kun sektioner med meget indhold er `wide`.
+- Indstillinger vises som vandrette rækker i hele bredden (ét kort pr. række, brugerens ønske). Faner og lister i Indstillinger står i alfabetisk rækkefølge (de generelle faner først).
 
 ## Workeren
 `cloudflare-worker.js` deployes automatisk af Cloudflare Workers Builds ved push til main (opsætning i `wrangler.toml`, `keep_vars = true` bevarer variabler/secrets fra dashboardet). Hvis Builds ikke er forbundet, skal brugeren kopiere filen ind manuelt (Workers & Pages → easyhome → Edit code). Rør ikke KV-id'et i wrangler.toml.
