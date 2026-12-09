@@ -304,11 +304,17 @@ export async function loadYearCost(force = false) {
     const P = new Map(pr.h || []); const days = new Map();
     us.flatMap((u) => u.points || []).forEach((p) => {
       const t = new Date(p.t); if (t.getFullYear() !== y) return;
-      const k = +day0(t); const d = days.get(k) || { kwh: 0, kr: 0, hours: 0, priced: 0 }; days.set(k, d);
+      const k = +day0(t); const d = days.get(k) || { kwh: 0, kr: 0, hours: 0, priced: 0, hs: [] }; days.set(k, d);
       d.kwh += p.kwh; d.hours++;
       const spot = P.get(hkey(t)); if (spot === undefined) return;
-      d.kr += ((spot + (tariffAt(t) || 0)) * 1.25 + terms(t).markup / 100) * p.kwh; d.priced++;
+      const pr = (spot + (tariffAt(t) || 0)) * 1.25 + terms(t).markup / 100;
+      d.kr += pr * p.kwh; d.priced++; d.hs.push([pr, p.kwh]);
     });
+    // Billige / mellem / dyre timer pr. dag (samme regel som ellers: ±10 % af dagens gennemsnitspris)
+    days.forEach((d) => { const b = { c: 0, m: 0, d: 0, kc: 0, km: 0, kd: 0 };
+      if (d.hs.length >= 20) { const avg = d.hs.reduce((a, h) => a + h[0], 0) / d.hs.length; const lo = avg * (1 - BAND), hi = avg * (1 + BAND);
+        d.hs.forEach(([pr, kwh]) => { const c = pr <= lo ? 'c' : pr >= hi ? 'd' : 'm'; b[c] += kwh; b['k' + c] += pr * kwh; }); }
+      d.band = b; delete d.hs; });
     yc.y = y; yc.days = days; yc.at = Date.now(); yc.err = '';
   } catch (e) { yc.err = e.message; yc.at = Date.now() - 2.5 * 3600000; }
   finally { yc.busy = false; }
@@ -325,6 +331,13 @@ function costRange(a, b) {
   subDays.forEach((c, mk) => { const yy = Math.floor(mk / 12), mm = mk % 12; const dim = new Date(yy, mm + 1, 0).getDate(); kr += terms(new Date(yy, mm, 1)).sub * Math.min(1, c / dim); });
   return n ? kr : null;
 }
+// Forbrug (kWh) og pris (kr) i billige, mellem og dyre timer for en periode (kun i år – hvor timepriserne kendes)
+export function bandsRange(a, b) {
+  if (!yc.days.size) return null; const o = { c: 0, m: 0, d: 0, kc: 0, km: 0, kd: 0, n: 0 };
+  for (let t = new Date(a); t < b; t = addD(t, 1)) { const d = ycDay(t); if (!d || !d.band) continue; o.n++; Object.keys(d.band).forEach((k) => { o[k] += d.band[k]; }); }
+  return o.n ? o : null;
+}
+export const bandsYear = () => yc.y;
 export function costMonth(y, m) { return ycOk(y) ? costRange(new Date(y, m, 1), new Date(y, m + 1, 1)) : null; }
 export function costQuarter(y, q) { return ycOk(y) ? costRange(new Date(y, q * 3, 1), new Date(y, q * 3 + 3, 1)) : null; }
 export function costYear(y) { return ycOk(y) ? costRange(new Date(y, 0, 1), new Date(y + 1, 0, 1)) : null; }
