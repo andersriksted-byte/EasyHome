@@ -5146,3 +5146,6 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 .wxpage .w7r .w7rain{order:6;min-height:16px}.wxpage .w7r .w7sun{order:7;min-height:16px}.wxpage .w7r .w7wind{order:8}
 .wxpage .w7r>b,.wxpage .w7r>svg{order:1}
 @media (max-width:900px){.wxpage{grid-template-columns:1fr!important}.wxpage .wxhero,.wxpage .wxmap{grid-column:1;grid-row:auto}.wxpage .w7{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Vejret i menuen: vejrikonet i farver */
+.nav [data-page=vejr] .nav-logo.tile svg{width:26px;height:26px}
