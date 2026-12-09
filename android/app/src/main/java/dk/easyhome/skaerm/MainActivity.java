@@ -181,6 +181,7 @@ public class MainActivity extends Activity {
         super.onResume();
         hideBars();
         web.onResume();
+        bubbleH.removeCallbacksAndMessages(null); Bubble.hide(this);
         // Skærmen er tændt igen (fx med et tryk): siden vågner og viser forsiden
         if (loadedOnce) web.evaluateJavascript("window.__easyWake && window.__easyWake()", null);
         if (!loadedOnce) web.loadUrl(APP_URL);
@@ -189,7 +190,8 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean has) {
         super.onWindowFocusChanged(has);
-        if (has) hideBars();
+        // easyHome er fremme igen (fx efter en Android-dialog): den runde hjem-knap skal væk
+        if (has) { hideBars(); bubbleH.removeCallbacksAndMessages(null); Bubble.hide(this); }
     }
 
     private void hideBars() {
@@ -224,7 +226,7 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onStart() { super.onStart(); Bubble.hide(this); }
+    protected void onStart() { super.onStart(); bubbleH.removeCallbacksAndMessages(null); Bubble.hide(this); }
 
     @Override
     protected void onStop() {
