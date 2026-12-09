@@ -1,5 +1,5 @@
 {
-  "version": "1.223.0",
+  "version": "1.223.1",
   "files": [
     "index.html",
     "app.js",
@@ -42,9 +42,18 @@
     "lys.js",
     "cam.js",
     "photos.js",
-    "kamera-logo.png"
+    "kamera-logo.png",
+    "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.223.1",
+      "date": "9. december 2026",
+      "title": "Nyt lys-ikon",
+      "items": [
+        "Lys har fået WiZ-logoet i menuen."
+      ]
+    },
     {
       "version": "1.223.0",
       "date": "9. december 2026",
