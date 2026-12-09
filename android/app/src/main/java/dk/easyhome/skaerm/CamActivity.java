@@ -104,17 +104,18 @@ public class CamActivity extends Activity {
         h.postDelayed(fallback, 5000);
         pl.addListener(new Player.Listener() {
             @Override public void onPlayerError(PlaybackException e) {
-                // Prøv den krypterede udgave, hvis den ukrypterede ikke virker – ellers vis fejlen og prøv igen om lidt
-                String url = cur[0]; String plain = toRtsp(url);
-                if (!triedTls[0] && !plain.equals(url)) { triedTls[0] = true; play(pl, url); return; }
-                if (!usedAlt[0]) { h.removeCallbacks(fallback); fallback.run(); return; }
-                info.setText("Fejl: " + e.getErrorCodeName());
-                err.setText("Kan ikke vise " + (name.isEmpty() ? "kameraet" : name) + "\n" + e.getErrorCodeName());
-                err.setVisibility(View.VISIBLE);
-                h.postDelayed(() -> { err.setVisibility(View.GONE); triedTls[0] = false; play(pl, plain); }, 8000);
+                if (!shown[0] && !usedAlt[0]) { h.removeCallbacks(fallback); fallback.run(); return; }
+                info.setVisibility(View.VISIBLE); info.setText("Forbindelsen blev afbrudt – forbinder igen … (" + e.getErrorCodeName() + ")");
+                h.postDelayed(() -> { shown[0] = false; play(pl, toRtsp(cur[0])); }, 2000);
             }
-            @Override public void onPlaybackStateChanged(int st) { if (st == Player.STATE_READY) err.setVisibility(View.GONE); }
-            @Override public void onRenderedFirstFrame() { shown[0] = true; h.postDelayed(() -> info.setVisibility(View.GONE), 4000); }
+            @Override public void onPlaybackStateChanged(int st) {
+                if (st == Player.STATE_READY) err.setVisibility(View.GONE);
+                // Strømmen sluttede (NVR'en lukkede den): forbind igen
+                if (st == Player.STATE_ENDED) { info.setVisibility(View.VISIBLE); info.setText("Strømmen stoppede – forbinder igen …"); h.postDelayed(() -> play(pl, toRtsp(cur[0])), 1500); }
+                if (st == Player.STATE_BUFFERING && shown[0]) { info.setVisibility(View.VISIBLE); info.setText("Venter på billede …"); }
+                if (st == Player.STATE_READY && shown[0]) info.setVisibility(View.GONE);
+            }
+            @Override public void onRenderedFirstFrame() { shown[0] = true; info.setText(info.getText() + " ✓"); h.postDelayed(() -> { if (shown[0]) info.setVisibility(View.GONE); }, 4000); }
             @Override public void onVideoSizeChanged(androidx.media3.common.VideoSize v) { if (v.width > 0) info.setText(v.width + "×" + v.height + (usedAlt[0] && alt != null && !alt.isEmpty() ? " · lavere kvalitet" : "")); }
             @Override public void onTracksChanged(androidx.media3.common.Tracks t) {
                 // Kan skærmen ikke afspille videoen (fx for høj opløsning), siges det – og der skiftes til lavere kvalitet

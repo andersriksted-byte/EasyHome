@@ -93,11 +93,13 @@ final class Cam {
                         String q = ids.length() <= 4 ? "medium" : "low";
                         ArrayList<String> urls = new ArrayList<>(); ArrayList<String> ns = new ArrayList<>(); ArrayList<String> alts = new ArrayList<>();
                         for (int i = 0; i < ids.length(); i++) {
-                            urls.add(stream(safeId(ids.optString(i)), q));
-                            // Reserve: kan skærmen ikke vise den høje kvalitet (fx 4K), bruges en lavere
+                            // Begge kvaliteter oprettes i ét hug, FØR afspilningen starter: opretter man en strøm bagefter,
+                            // laver NVR'en nye adresser, og den strøm, der allerede vises, lukkes (billedet blinkede og forsvandt)
                             String lower = q.equals("high") ? "medium" : q.equals("medium") ? "low" : "";
-                            String alt = ""; if (!lower.isEmpty()) { try { alt = stream(safeId(ids.optString(i)), lower); } catch (Exception ignored) { } }
-                            alts.add(alt);
+                            JSONObject st = streams(safeId(ids.optString(i)), lower.isEmpty() ? new String[]{ q } : new String[]{ q, lower });
+                            String u = st.optString(q, ""); if (u.isEmpty() || "null".equals(u)) throw new IllegalStateException("Kameraet gav ingen videostrøm");
+                            urls.add(u);
+                            String alt = lower.isEmpty() ? "" : st.optString(lower, ""); alts.add("null".equals(alt) ? "" : alt);
                             ns.add(names != null ? names.optString(i, "") : "");
                         }
                         Intent it = new Intent(act, CamActivity.class);
@@ -136,21 +138,20 @@ final class Cam {
     }
 
     // Videoadresse: hent eller opret Protects RTSPS-strøm og brug den ukrypterede RTSP-udgave på port 7447 (afspilleren kan ikke RTSPS)
-    private String stream(String id, String q) throws Exception {
+    private JSONObject streams(String id, String[] want) throws Exception {
         JSONObject s = new JSONObject();
         try { s = new JSONObject(new String(http("GET", BASE + "/cameras/" + id + "/rtsps-stream", null), StandardCharsets.UTF_8)); } catch (Exception ignored) { }
-        String url = s.optString(q, "");
-        if (url.isEmpty() || "null".equals(url)) {
-            // Bed om den manglende kvalitet OG behold dem, der allerede findes – ellers lukker NVR'en de andre strømme
-            // (så blev billedet vist et øjeblik og forsvandt, når en anden kvalitet blev oprettet bagefter)
-            JSONArray qs = new JSONArray(); qs.put(q);
-            for (String k : new String[]{ "high", "medium", "low", "package" }) { String u0 = s.optString(k, ""); if (!k.equals(q) && !u0.isEmpty() && !"null".equals(u0)) qs.put(k); }
+        boolean missing = false;
+        for (String q : want) { String u = s.optString(q, ""); if (u.isEmpty() || "null".equals(u)) missing = true; }
+        if (missing) {
+            // Alle ønskede + dem, der allerede findes, i én forespørgsel
+            JSONArray qs = new JSONArray(); java.util.LinkedHashSet<String> all = new java.util.LinkedHashSet<>(java.util.Arrays.asList(want));
+            for (String k : new String[]{ "high", "medium", "low" }) { String u0 = s.optString(k, ""); if (!u0.isEmpty() && !"null".equals(u0)) all.add(k); }
+            for (String k : all) qs.put(k);
             JSONObject body = new JSONObject(); body.put("qualities", qs);
             s = new JSONObject(new String(http("POST", BASE + "/cameras/" + id + "/rtsps-stream", body.toString()), StandardCharsets.UTF_8));
-            url = s.optString(q, "");
         }
-        if (url.isEmpty()) throw new IllegalStateException("Kameraet gav ingen videostrøm");
-        return url;
+        return s;
     }
 
     private byte[] http(String method, String path, String body) throws Exception {
