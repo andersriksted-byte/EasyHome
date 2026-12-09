@@ -1,5 +1,5 @@
 {
-  "version": "1.230.2",
+  "version": "1.230.3",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.230.3",
+      "date": "9. december 2026",
+      "title": "Morgendagens heldagsaktiviteter",
+      "items": [
+        "Når dagens aftaler er overstået, viser kalenderkortene morgendagen – også dens heldagsaktiviteter (fx fødselsdage)."
+      ]
+    },
     {
       "version": "1.230.2",
       "date": "9. december 2026",

@@ -18,6 +18,8 @@ export function expandIcs(text, from, to, meta = {}) {
   const push = (summary, s, e, allDay, location, notes) => {
     const start = s.toJSDate();
     let end = e ? e.toJSDate() : new Date(start.getTime() + (allDay ? 86400000 : 3600000));
+    // Heldagsaftaler uden slutdato (eller med slut = start) varer hele dagen – ellers forsvandt de
+    if (end <= start) end = new Date(start.getTime() + (allDay ? 86400000 : 3600000));
     if (end <= from || start >= to) return;
     out.push({ title: summary || '(uden titel)', start, end, allDay, location: location || '', notes: notes || '', cal: meta.id, color: meta.color, who: meta.name });
   };

@@ -449,7 +449,9 @@ function wUge(size, h = 1, w = 1, x = null) {
   const sorted = (d) => { const now = Date.now(); const l = eventsOn(d).filter((e) => e.allDay || e.end.getTime() > now); /* overståede aftaler forsvinder */ return l.filter((e) => e.allDay).concat(l.filter((e) => !e.allDay)); };
   const list = (d) => { const l = sorted(d); return l.length ? l.map((e) => evRow(e, d)).join('') : '<span class="cw-none">Ingen aftaler</span>'; };
   // Når dagens sidste aftale er overstået, starter kortet med i morgen
-  const start = sorted(today).length ? today : addDays(today, 1);
+  // (heldagsaktiviteter holder ikke dagen fast om aftenen – så vises morgendagen, også dens heldagsaktiviteter)
+  const tl = sorted(today); const timedLeft = tl.some((e) => !e.allDay); const hadTimed = eventsOn(today).some((e) => !e.allDay);
+  const start = timedLeft || (tl.length && !hadTimed && new Date().getHours() < 18) ? today : addDays(today, 1);
   const days = Array.from({ length: n }, (_, i) => addDays(start, i));
   const title = n === 1 ? (start === today ? 'I dag' : 'I morgen') : n === 2 && start === today ? 'I dag og i morgen' : 'Næste ' + n + ' dage';
   const cols = w >= 2 && n > 1 ? Math.min(n, h >= 2 ? Math.ceil(n / h) : w * 2) : 1;
@@ -797,9 +799,13 @@ function wNaeste(size, h = 1, wd = 1, x = null) {
   // En aftale, der er i gang, bliver stående, til den er slut (vises som "I gang – til kl. …")
   const evs = D.cal.events.filter((e) => !e.allDay && e.end.getTime() > now && mineEvent(e) && !(settings.calHidden || []).includes(e.cal)).sort((a, b) => a.start - b.start);
   // Heldagsaktiviteter i dag (fx fødselsdage, ferie, fridage) står som små mærker øverst
-  const ads = eventsOn(new Date()).filter((y) => y.allDay || (y.start <= startOfDay(new Date()) && y.end >= addDays(startOfDay(new Date()), 1)));
+  // – for den dag, kortet viser: er dagens aftaler overstået, er det i morgen (eller den dag, hvor den næste aftale er)
+  const t0 = startOfDay(new Date()); const nxt = evs.find((y) => y.start.getTime() > now) || evs[0];
+  const adDay = evs.some((y) => sameDay(y.start, t0) || y.start.getTime() <= now) ? t0 : nxt ? startOfDay(nxt.start) : addDays(t0, 1);
+  const allDayOn = (d) => eventsOn(d).filter((y) => y.allDay || (y.start <= d && y.end >= addDays(d, 1)));
+  const ads = allDayOn(adDay);
   const adHtml = ads.length ? `<div class="nx-ad">${ads.slice(0, 3).map((y) => `<span class="nx-adc" ${evRef(y)} style="--c:${esc(y.color || 'var(--accent)')}">${esc(y.title)}</span>`).join('')}${ads.length > 3 ? `<span class="nx-adc more">+${ads.length - 3}</span>` : ''}</div>` : '';
-  if (!evs.length) return cardHead('Næste aftale', ads.length ? '<span class="small muted">Hele dagen</span>' : '') + adHtml + (ads.length ? '' : '<div class="empty">Ingen kommende aftaler.</div>');
+  if (!evs.length) return cardHead('Næste aftale', ads.length ? `<span class="small muted">${sameDay(adDay, t0) ? 'I dag' : 'I morgen'} · hele dagen</span>` : '') + adHtml + (ads.length ? '' : '<div class="empty">Ingen kommende aftaler.</div>');
   // En lang aftale i gang (over 2 timer, fx en arbejdsdag) må ikke skygge for de næste: så bliver den kommende aftale den store,
   // og den lange står som en smal "I gang"-linje ovenover
   const isLong = (y) => y.start.getTime() <= now && y.end - y.start > 2 * 3600000;
