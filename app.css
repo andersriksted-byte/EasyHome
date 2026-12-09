@@ -5044,3 +5044,31 @@ html,body{touch-action:manipulation}
 .form[role=tabpanel]>.card{grid-column:1/-1} /* alle indstillinger som rækker i hele bredden */
 .form>.card.solo{grid-column:1/-1}
 .set-body:has(.favorder)>.form>.card,.set-body:has(.favorder)>.form>.card:not(.wide){align-self:stretch;min-width:0;width:auto}
+
+/* Indstillinger → Nedtælling: hver nedtælling som et lille kort med billede, stort tal, navn, dato og hvem */
+.cd2-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
+.cd2{position:relative;display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;padding:12px;border-radius:20px;background:var(--bg);border:1.5px solid transparent;box-shadow:inset 4px 0 0 var(--oc)}
+.cd2.past{opacity:.6}
+.cd2-img{position:relative;width:132px;height:132px;border-radius:16px;border:0;padding:0;cursor:pointer;overflow:hidden;background:linear-gradient(140deg,color-mix(in srgb,var(--oc) 70%,#fff),var(--oc));background-size:cover;background-position:center;color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end}
+.cd2-img.has::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.55))}
+.cd2-n{position:relative;display:flex;align-items:baseline;gap:5px;padding:0 12px 10px;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.cd2-n b{font-size:42px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.cd2-n small{font-size:14px;font-weight:800}
+.cd2-img em{position:absolute;top:8px;left:10px;font-style:normal;font-size:11px;font-weight:800;opacity:.85}
+.cd2-main{min-width:0;display:flex;flex-direction:column;gap:10px;padding:4px 40px 4px 0}
+.cd2-name{font-size:20px;font-weight:800;border:0;background:transparent;padding:4px 0;border-bottom:2px solid transparent;border-radius:0;width:100%}
+.cd2-name:focus{outline:none;border-bottom-color:var(--accent)}
+.cd2-meta{display:flex;flex-wrap:wrap;gap:8px}
+.cd2-date,.cd2-who{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700}
+.cd2-date input,.cd2-who select{border:0;background:transparent;padding:4px;font:inherit;font-weight:700;min-height:0}
+.cd2-who i{width:22px;height:22px;border-radius:50%;background:var(--oc);color:#fff;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center}
+.cd2-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cd2-pill{position:relative;cursor:pointer}
+.cd2-pill input{position:absolute;opacity:0;pointer-events:none}
+.cd2-pill span{display:inline-block;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);font-size:13px;font-weight:800;color:var(--muted)}
+.cd2-pill input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--onAccent,#fff)}
+.cd2-link{border:0;background:none;color:var(--muted);font-weight:700;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
+.cd2-rm{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.cd2-rm:hover,.cd2-rm:active{background:color-mix(in srgb,#E5484D 14%,transparent);color:#E5484D}
+.cd2-add{min-height:156px;border-radius:20px;border:2px dashed var(--line);background:transparent;color:var(--muted);font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+@media (max-width:700px){.cd2-list{grid-template-columns:1fr}.cd2{grid-template-columns:96px minmax(0,1fr)}.cd2-img{width:96px;height:96px}.cd2-n b{font-size:32px}}

@@ -3555,16 +3555,32 @@ function cdFilePicked(f) {
   }).catch((e) => { ui.cdMsg = { err: true, text: 'Billedet kunne ikke gemmes: ' + (e.message || 'ukendt fejl') }; renderMain(false); });
 }
 function cdSection(s) {
+  const today = startOfDay(new Date());
+  const daysTo = (c) => (c.date ? Math.round((new Date(c.date + 'T00:00') - today) / 86400000) : null);
+  // Nærmeste først (overståede og dem uden dato sidst) – indekset i listen bevares, så redigering rammer den rigtige
+  const list = (s.countdowns || []).map((c, i) => ({ c, i, d: daysTo(c) })).sort((a, b) => ((a.d ?? 1e9) < 0) - ((b.d ?? 1e9) < 0) || (a.d ?? 1e9) - (b.d ?? 1e9));
+  const ms = members();
+  const row = ({ c, i, d }) => { const img = cdImage(c); const m = ms.find((x) => x.id === c.owner);
+    const big = d === null ? '–' : d < 0 ? '✓' : d === 0 ? 'I dag' : d; const unit = d === null || d < 0 || d === 0 ? '' : d === 1 ? 'dag' : 'dage';
+    return `<div class="cd2${d !== null && d < 0 ? ' past' : ''}" style="--oc:${esc(m ? m.color : '#64748B')}">
+      <button class="cd2-img${img ? ' has' : ''}" data-act="cdImg" data-i="${i}" aria-label="Vælg billede til ${esc(c.name || 'nedtælling')}" style="${img ? `background-image:url('${img}')` : ''}">
+        <span class="cd2-n"><b>${esc(String(big))}</b>${unit ? `<small>${unit}</small>` : ''}</span>${img ? '' : '<em>+ billede</em>'}</button>
+      <div class="cd2-main">
+        <input class="cd2-name" type="text" data-cd="${i}" data-field="name" value="${esc(c.name)}" placeholder="Hvad tæller I ned til?" aria-label="Navn">
+        <div class="cd2-meta">
+          <label class="cd2-date">${ico('kalender', 16)}<input type="date" data-cd="${i}" data-field="date" value="${esc(c.date)}" aria-label="Dato"></label>
+          <label class="cd2-who"><i>${m ? esc(m.name.slice(0, 1)) : '★'}</i><select data-cd="${i}" data-field="owner" aria-label="Hvis nedtælling"><option value="">Fælles</option>${ms.map((x) => `<option value="${esc(x.id)}"${c.owner === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+        </div>
+        <div class="cd2-opts">
+          <label class="cd2-pill"><input type="checkbox" data-cdshow="${i}" data-k="showCard" ${c.showCard !== false ? 'checked' : ''}><span>På forsiden</span></label>
+          ${settings.cdTop ? `<label class="cd2-pill"><input type="radio" name="cdtop" data-cdtop="${esc(c.id)}" ${settings.cdTop === c.id ? 'checked' : ''}><span>Øverst på skærmen</span></label>` : ''}
+          ${c.imageId || c.photoId ? `<button class="cd2-link" data-act="cdImgRm" data-i="${i}">Fjern billede</button>` : ''}
+        </div>
+      </div>
+      <button class="cd2-rm" data-act="cdRm" data-i="${i}" aria-label="Slet nedtællingen ${esc(c.name)}">${ico('trash', 20)}</button>
+    </div>`; };
   return `<section class="card wide"><div class="sechead2"><b>Nedtællinger</b><button class="svc mini ${settings.cdTop ? 'on' : ''}" data-act="cdTopToggle" role="switch" aria-checked="${!!settings.cdTop}"><span>Vis øverst på skærmen</span><span class="tgl" aria-hidden="true"><i></i></span></button></div>
-      <div class="cdrows">${(s.countdowns || []).map((c, i) => { const img = cdImage(c); return `<div class="cdrow">
-        <button class="cdthumb" data-act="cdImg" data-i="${i}" aria-label="Vælg billede til ${esc(c.name || 'nedtælling')}" style="${img ? `background-image:url('${img}')` : ''}">${img ? '' : '+ billede'}</button>
-        <label class="f">Navn<input type="text" data-cd="${i}" data-field="name" value="${esc(c.name)}" placeholder="Fx Sommerferie"></label>
-        <label class="f">Dato<input type="date" data-cd="${i}" data-field="date" value="${esc(c.date)}"></label>
-        <label class="f">Hvem<select data-cd="${i}" data-field="owner" aria-label="Hvis nedtælling"><option value="">Fælles</option>${members().map((m) => `<option value="${esc(m.id)}"${c.owner === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
-        <span class="cdshow"><label class="check small"><input type="checkbox" data-cdshow="${i}" data-k="showCard" ${c.showCard !== false ? 'checked' : ''}>Vis i kortet på forsiden</label>${settings.cdTop ? `<label class="check small"><input type="radio" name="cdtop" data-cdtop="${esc(c.id)}" ${settings.cdTop === c.id ? 'checked' : ''}>Vis øverst på skærmen</label>` : ''}</span>
-        <span class="row" style="gap:6px">${c.imageId || c.photoId ? `<button class="ibtn" data-act="cdImgRm" data-i="${i}">Fjern billede</button>` : ''}<button class="ibtn danger" data-act="cdRm" data-i="${i}" aria-label="Slet nedtællingen ${esc(c.name)}">Slet</button></span>
-      </div>`; }).join('')}</div>
-      <div><button class="btn primary" data-act="cdAdd">+ Tilføj nedtælling</button></div>
+      <div class="cd2-list">${list.map(row).join('')}<button class="cd2-add" data-act="cdAdd">${ico('plus', 22)}<span>Ny nedtælling</span></button></div>
       ${ui.cdMsg ? `<div class="small ${ui.cdMsg.err ? 'err' : 'muted'}">${esc(ui.cdMsg.text)}</div>` : ''}
     </section>`;
 }

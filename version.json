@@ -1,5 +1,5 @@
 {
-  "version": "1.225.1",
+  "version": "1.226.0",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,15 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.226.0",
+      "date": "9. december 2026",
+      "title": "Nye nedtællings-indstillinger",
+      "items": [
+        "Hver nedtælling vises nu som et lille kort med billede, antal dage, navn, dato og hvem den hører til – den nærmeste først.",
+        "Tryk på billedet for at vælge et nyt, og på skraldespanden for at slette."
+      ]
+    },
     {
       "version": "1.225.1",
       "date": "9. december 2026",
