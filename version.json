@@ -1,5 +1,5 @@
 {
-  "version": "1.223.3",
+  "version": "1.223.4",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,14 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.223.4",
+      "date": "9. december 2026",
+      "title": "Skoleskema fylder kortet",
+      "items": [
+        "Skoleskemaet fordeler nu dagens timer over hele kortets højde."
+      ]
+    },
     {
       "version": "1.223.3",
       "date": "9. december 2026",

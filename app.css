@@ -5021,3 +5021,10 @@ html,body{touch-action:manipulation}
 .trw2-mt span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .trw2-r{max-height:none;align-items:center}
 .trw2-r span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;overflow-wrap:anywhere}
+/* Skoleskema-kortet: dagens timer fordeles over hele kortets højde (intet tomt rum nederst) */
+.auw-tl>.ao-tl{flex:1 1 auto;min-height:0}
+.auw-tl.two{align-content:stretch;grid-auto-rows:minmax(0,1fr)}
+.auw-tl.two>.ao-tl{height:100%}
+.auw-tl .ao-l{flex:1 1 auto}
+.auw-tl .ao-l>div{display:flex;flex-direction:column;justify-content:flex-start}
+.auw-tl .ao-fri{flex:none;align-self:flex-start}
