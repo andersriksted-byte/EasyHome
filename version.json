@@ -1,5 +1,5 @@
 {
-  "version": "1.220.0",
+  "version": "1.220.1",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.220.1",
+      "date": "9. december 2026",
+      "title": "Hent appen",
+      "items": [
+        "easyHome-appen til skærmen ligger nu under Indstillinger → Server og skærme.",
+        "Ny knap: Hent appen – henter den direkte på skærmen. Kopiér-knappen virker nu også."
+      ]
+    },
     {
       "version": "1.220.0",
       "date": "9. december 2026",

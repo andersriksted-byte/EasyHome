@@ -3757,6 +3757,13 @@ function pageIndstillinger() {
     aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
     forbindelse: () => `
     <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div>${LY.isHub() ? offRow() : ''}<div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
+    <section class="card"><b>easyHome-appen til skærmen</b><div class="ly-apk"><input type="text" id="lyApk" readonly value="${esc(LY.APK)}" aria-label="Adresse til appen"><button class="btn line" data-act="copyApk">Kopiér</button></div>
+      <div class="row"><a class="btn primary" href="${esc(LY.APK)}">Hent appen</a></div>
+      <details class="fold"><summary>Sådan installeres den</summary><ol class="small">
+      <li>Tryk <b>Hent appen</b> på skærmen (eller åbn adressen i skærmens browser), og installér.</li>
+      <li>Tillad installation fra browseren, når Android spørger.</li>
+      <li>Åbn easyHome, og log ind som på en ny skærm.</li>
+      <li>Tryk på hjem-knappen, vælg easyHome og <b>Altid</b> – så starter den af sig selv.</li></ol></details></section>
     ${phSaverCard()}
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
@@ -4476,11 +4483,7 @@ function lysSettings() {
       <i class="ly-bulb">${svg('lys', 18)}</i><input type="text" data-lyname="${l.mac}" value="${esc((LYN()[l.mac] || {}).name || '')}" placeholder="${esc(lyName(l))}" aria-label="Navn"><input type="text" list="lyRoomsDl" data-lyroom="${l.mac}" value="${esc((LYN()[l.mac] || {}).room || '')}" placeholder="Rum" aria-label="Rum">
       <button class="btn line" data-act="lyBlink" data-mac="${l.mac}">Blink</button></div>`).join('')}</div>` : `<div class="muted small">${lyEmpty()}</div>`}
     ${LY.state.err ? `<div class="small err">${esc(LY.state.err)}</div>` : ''}
-    <details class="fold"><summary>easyHome-appen til skærmen</summary><ol class="small">
-      <li>Åbn denne adresse på skærmen, og installér:<div class="ly-apk"><input type="text" id="lyApk" readonly value="${esc(LY.APK)}" aria-label="Adresse til appen"><button class="btn primary" data-act="copyApk">Kopiér</button></div></li>
-      <li>Tillad installation fra browseren, når Android spørger.</li>
-      <li>Åbn easyHome, og log ind som på en ny skærm.</li>
-      <li>Tryk på hjem-knappen, vælg easyHome og <b>Altid</b> – så starter den af sig selv.</li></ol></details></section>`;
+</section>`;
 }
 /* ---------- Bilen (Tesla) ---------- */
 const TEC = '#E11D48';
@@ -5774,7 +5777,12 @@ const act = {
     ui.calRmAsk = ''; clearTimeout(ui.calRmT); const i = settings.calendars.findIndex((c) => c.id === id); if (i < 0) return; settings.calendars.splice(i, 1); save(); C.clearCalCache(); renderMain(); loadCal(); },
   tvAdd: () => { settings.tv.channels.push({ name: 'Ny knap', url: 'https://www.dr.dk/drtv' }); save(); renderMain(); },
   tvRm: (b) => { settings.tv.channels.splice(+b.dataset.i, 1); save(); renderMain(); },
-  copyApk: async () => { const el = $('#lyApk'); try { await navigator.clipboard.writeText(LY.APK); toast('Adressen er kopieret'); } catch (e) { try { el.focus(); el.select(); document.execCommand('copy'); toast('Adressen er kopieret'); } catch (e2) { el.select(); toast('Adressen er markeret – kopiér den'); } } },
+  copyApk: async () => {
+    const txt = LY.APK; let ok = false;
+    try { if (navigator.clipboard && window.isSecureContext) { await Promise.race([navigator.clipboard.writeText(txt), new Promise((_, r) => setTimeout(() => r(new Error('tid')), 1500))]); ok = true; } } catch (e) { ok = false; }
+    if (!ok) { const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0;font-size:16px'; document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length); try { ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove(); }
+    if (ok) toast('Adressen er kopieret'); else { const el = $('#lyApk'); if (el) { el.focus(); el.select(); } toast('Kunne ikke kopiere – brug Hent appen'); }
+  },
   copyRedir: async () => { try { await navigator.clipboard.writeText($('#redir').textContent); toast('Adressen er kopieret'); } catch (e) { toast('Markér adressen og kopiér med ⌘C'); } },
 };
 function toggleNews(id) {
