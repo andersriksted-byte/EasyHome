@@ -1,5 +1,5 @@
 {
-  "version": "1.222.1",
+  "version": "1.222.2",
   "files": [
     "index.html",
     "app.js",
@@ -45,6 +45,14 @@
     "kamera-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.222.2",
+      "date": "9. december 2026",
+      "title": "Kameraer sparer på kræfterne",
+      "items": [
+        "Kamera-kortet på forsiden henter nyt billede hvert 10. sekund (Kamera-siden stadig hvert 2. sekund) og holder pause, når skærmen er sort eller viser pauseskærm."
+      ]
+    },
     {
       "version": "1.222.1",
       "date": "9. december 2026",

@@ -4441,8 +4441,11 @@ function camStart() {
   if (camT || !svcUsed('kamera') || !CM.available()) return;
   CM.status().then(() => softRender());
   // Nye stillbilleder hvert andet sekund, mens kameraerne er på skærmen (opdaterer kun billederne – ikke hele siden)
+  let camTick = 0;
   camT = setInterval(() => {
-    if (document.hidden || !CM.state.configured) return;
+    if (document.hidden || !CM.state.configured || BLACK || PHS.saver) return;
+    // Kamera-siden: nyt billede hvert 2. sekund. Kortet på forsiden: hvert 10. sekund (sparer skærmen for arbejde)
+    if (ui.page !== 'kamera' && (camTick = (camTick + 1) % 5)) return;
     const imgs = [...document.querySelectorAll('img[data-cam]')]; const ids = [...new Set(imgs.map((i) => i.dataset.cam))];
     ids.forEach((id) => CM.snap(id, imgs.some((i) => i.dataset.cam === id && i.dataset.hq)).then((src) => { if (!src) return; document.querySelectorAll(`img[data-cam="${id}"]`).forEach((i) => { if (i.getAttribute('src') !== src) i.src = src; i.closest('.cam-t')?.classList.add('ok'); }); }));
   }, 2000);
