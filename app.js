@@ -2050,7 +2050,7 @@ function wScreens(size, h = 1, wd = 1, x = {}) {
   // En screen, der kan trækkes ned (alle screens på én gang), og to knapper: Helt oppe / Helt nede
   {
     const urls = st.devices.map((d) => d.url).join('|'); const cs = st.devices.map((d) => SF.posNow(d)).filter((v) => v !== null && v !== undefined);
-    const v = ui.sfDragV ?? (cs.length ? Math.round(cs.reduce((a, b) => a + +b, 0) / cs.length) : 0); const busy = st.devices.some((d) => st.busy[d.url]);
+    const v = ui.sfDragV ?? (cs.length ? Math.round(cs.reduce((a, b) => a + +b, 0) / cs.length / 5) * 5 : 0); const busy = st.devices.some((d) => st.busy[d.url]);
     const lbl = v <= 2 ? 'Helt oppe' : v >= 98 ? 'Helt nede' : `${v}% nede`;
     return cardHead('Screens', `<span class="small muted">${st.devices.length > 1 ? st.devices.length + ' stk.' : esc(st.devices[0].label)}</span>`) + `<div class="sfw2${busy ? ' busy' : ''}">
       <div class="sfw2-scr" data-sfdrag="1" style="--v:${v}" role="slider" aria-label="Træk screens ned" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}">
@@ -5943,8 +5943,9 @@ setInterval(() => {
   if (!svcUsed('somfy') || ui.sfDragV != null) return; const moving = SF.anyMoving(); const was = ui.sfWasMoving; ui.sfWasMoving = moving;
   if (!moving) { if (was) { SF.state.moving = {}; SF.refresh().then(() => softRender()); } return; }
   const cs = SF.state.devices.map((d) => SF.posNow(d)).filter((x) => x !== null && x !== undefined); if (!cs.length) return;
-  const v = Math.round(cs.reduce((a, b) => a + +b, 0) / cs.length);
-  document.querySelectorAll('.sfw2-scr').forEach((el) => { el.style.setProperty('--v', v); const l = el.querySelector('.sfw2-lbl'); if (l) l.textContent = (v <= 2 ? 'Helt oppe' : v >= 98 ? 'Helt nede' : `${v}% nede`) + ' …'; });
+  // I trin á 5 % (glider ikke – det kunne skærmen ikke følge med til)
+  const v = Math.round(cs.reduce((a, b) => a + +b, 0) / cs.length / 5) * 5;
+  document.querySelectorAll('.sfw2-scr').forEach((el) => { if (+el.style.getPropertyValue('--v') === v) return; el.style.setProperty('--v', v); const l = el.querySelector('.sfw2-lbl'); if (l) l.textContent = (v <= 2 ? 'Helt oppe' : v >= 98 ? 'Helt nede' : `${v}% nede`) + ' …'; });
   if (!ui.sfPollAt || Date.now() - ui.sfPollAt > 4000) { ui.sfPollAt = Date.now(); SF.refresh(); }
 }, 400);
 // Screens-kortet: træk screenen ned (eller op) med fingeren – positionen sendes, når man slipper
