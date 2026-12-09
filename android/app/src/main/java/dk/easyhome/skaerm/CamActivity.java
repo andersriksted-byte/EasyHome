@@ -142,6 +142,18 @@ public class CamActivity extends Activity {
             }
         });
         play(pl, toRtsp(url0));
+        // Vagthund: står billedet stille (ingen fejl, men videoen går ikke videre), forbindes der igen
+        final long[] last = { -1 }; final int[] still = { 0 };
+        h.postDelayed(new Runnable() { @Override public void run() {
+            if (isFinishing()) return;
+            if (f.getVisibility() == View.VISIBLE && pl.getPlayWhenReady() && shown[0]) {
+                long pos = pl.getCurrentPosition();
+                if (pos == last[0]) still[0]++; else still[0] = 0;
+                last[0] = pos;
+                if (still[0] >= 2) { still[0] = 0; last[0] = -1; info.setVisibility(View.VISIBLE); info.setText("Billedet frøs – forbinder igen …"); shown[0] = false; play(pl, toRtsp(cur[0])); }
+            } else { still[0] = 0; last[0] = -1; }
+            h.postDelayed(this, 2500);
+        } }, 4000);
         f.setOnClickListener(v -> { solo = solo == i ? -1 : i; layoutGrid(); });
         return f;
     }
