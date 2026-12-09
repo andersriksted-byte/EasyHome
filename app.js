@@ -2085,16 +2085,14 @@ function wNed(size, h = 1, wd = 1) {
   const k = h === 1 && wd >= 2 ? Math.min(n, wd + (wd >= 3 ? 1 : 0)) : 1;
   if (k > 1) {
     const show = Array.from({ length: k }, (_, i) => list[(idx + i) % n]);
-    const it = (x) => { const dx = new Date(x.date + 'T00:00'); return `<div class="cdm"><div class="cdm-n">${x.days < 0 ? '✓' : x.days}</div><div class="cdm-t"><b>${x.emoji ? esc(x.emoji) + ' ' : ''}${esc(x.name)}</b><span>${x.days === 0 ? 'I dag!' : x.days === 1 ? 'dag' : x.days < 0 ? 'overstået' : 'dage'} · ${dx.getDate()}. ${MONTHS[dx.getMonth()].slice(0, 3)}</span></div></div>`; };
-    return `<div class="cdcard"><div class="cdinner">${cardHead('Nedtælling', k < n ? pageArrows('cd', idx, n, 'nedtælling') : '')}<div class="cdmulti" style="--k:${k}">${show.map(it).join('')}</div></div></div>`;
+    return `<div class="cdcard"><div class="cdinner cd-bare"><div class="cdmulti" style="--k:${k}">${show.map((x) => `<div class="cdm"><div class="cdm-n">${x.days < 0 ? '✓' : x.days}</div><div class="cdl">${cdLabel(x)}</div></div>`).join('')}</div></div></div>`;
   }
-  const d = new Date(c.date + 'T00:00');
   const img = cdImage(c);
-  const label = c.days < 0 ? esc(c.name) + ' er overstået' : c.days === 0 ? 'I dag!' : (c.days === 1 ? 'dag til ' : 'dage til ') + esc(c.name.toLowerCase());
+  // Kun tallet og "dage til …" – intet andet
   return `<div class="cdcard ${img ? 'has-img' : ''}" ${img ? `style="background-image:url('${img}')"` : ''}>
-    <div class="cdinner">${cardHead(c.name, pageArrows('cd', idx, n, 'nedtælling'))}
-    <div class="cdw"><div class="cdn">${c.days < 0 ? '✓' : c.days}</div><div class="cdl">${label}</div><div class="cdd">${cap(DAYS_LONG[d.getDay()])} ${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}</div></div></div></div>`;
+    <div class="cdinner cd-bare"><div class="cdw"><div class="cdn">${c.days < 0 ? '✓' : c.days}</div><div class="cdl">${cdLabel(c)}</div></div></div></div>`;
 }
+const cdLabel = (c) => c.days < 0 ? esc(c.name) + ' er overstået' : c.days === 0 ? esc(c.name) + ' – i dag!' : (c.days === 1 ? 'dag til ' : 'dage til ') + esc(c.name.toLowerCase());
 
 const WRENDER = { billeder: wBilleder, kamera: wKamera, lys: wLys, vits: wVits, viden: wViden, vand: wVand, bilen: wBilen, auskema: wAuSkema, aulektier: wAuLektier, beskeder: wBeskeder, traening: wTraening, holdsport: wHoldsport, trafik: wTrafik, todo: wTodo, vasketid: wVasketid, elpris: wElpris, elforbrug: wElforbrug, stilling: wStilling, fodbold: wFodbold, naeste: wNaeste, dagensret: wDagensRet, nyhed1: wNyhed1, timer: wTimer, screens: wScreens, madplan: wMadplan, indkob: wIndkob, inspiration: wInspiration, uge: wUge, vejr: wVejr, steder: wSteder, nyheder: wNyheder, sonos: wSonos, tv: wTv, nedtaelling: wNed };
 
@@ -3767,6 +3765,12 @@ function renderMain(keepScroll = true) {
   priceGauge.n = 0; // samme id'er ved hver tegning
   if (!pageAllowed(ui.page)) { ui.page = 'forside'; try { history.replaceState(null, '', location.pathname + '#forside'); } catch (e) { /* ignorer */ } }
   const html = PAGE_RENDER[ui.page]();
+  // Forsiden gemmes, når man går til en anden side, og sættes ind igen, når man kommer tilbage – så skal den ikke tegnes og måles forfra (meget langsomt på vægskærmen)
+  if (m._page === 'forside' && ui.page !== 'forside' && !ui.editing && m.firstChild) m._fcache = { nodes: [...m.childNodes], rest: m._rest, sig: fsig(), y: m.scrollTop };
+  else if (ui.page === 'forside' && m._page !== 'forside' && m._fcache) {
+    const fc = m._fcache; m._fcache = null;
+    if (!ui.editing && fc.sig === fsig()) { m.replaceChildren(...fc.nodes); m._page = 'forside'; m._rest = fc.rest; if (patchGrid(m, html)) { seekTick(); ipTick(); m.scrollTop = fc.y; requestAnimationFrame(padBottom); return; } }
+  }
   // Forsiden: tegn kun de kort om, der har ændret sig – ellers blinker billeder og logoer ved hver opdatering
   if (ui.page === 'forside' && patchGrid(m, html)) { seekTick(); ipTick(); if (keepScroll) m.scrollTop = y; return; }
   if (m._page === ui.page && m.firstChild) { const tpl = document.createElement('div'); tpl.innerHTML = html; morphKids(m, tpl); } else m.innerHTML = html;
@@ -3804,6 +3808,8 @@ function morphKids(a, b) {
 }
 // Det, der alligevel opdateres hvert sekund (nedtællinger, fremdriftsbjælker), tæller ikke som en ændring
 const stableSrc = (h) => h.replace(/(<b data-tleft="[^"]*">)[^<]*/g, '$1').replace(/(data-tbar="[^"]*" style=")width:[\d.]+%/g, '$1').replace(/(id="(?:newsBar|n1Bar|inspBar)" style=")width:[\d.e-]+%/g, '$1');
+// Alt, hvad forsidens opstilling afhænger af (skærmstørrelse, antal i bredden)
+const fsig = () => [innerWidth, innerHeight, gcols(), isPhone()].join('|');
 function patchGrid(m, html) {
   const og = document.getElementById('grid'); if (!og || ui.editing) return false;
   const tpl = document.createElement('div'); tpl.innerHTML = html;
@@ -3813,17 +3819,19 @@ function patchGrid(m, html) {
   if (m._rest === undefined || rest(tpl) !== m._rest) return false;
   const oc = [...og.children]; const nc = [...ng.children];
   if (oc.length !== nc.length || oc.some((c, i) => c.dataset.wid !== nc[i].dataset.wid)) return false;
-  let changed = false;
-  nc.forEach((c, i) => { const src = stableSrc(c.outerHTML); if (oc[i]._src === src) return; morph(oc[i], c); oc[i]._src = src; changed = true; });
-  if (changed) { scaleGrid(); fitCards(); trimCards(); }
+  const changed = [];
+  nc.forEach((c, i) => { const src = stableSrc(c.outerHTML); if (oc[i]._src === src) return; morph(oc[i], c); oc[i]._src = src; changed.push(oc[i]); });
+  if (changed.length) { fitCards(changed); trimCards(changed); }
   return true;
 }
 // Sørg for at kort som kalenderen altid viser alt: først kompakt visning, derefter scroll inde i kortet (størrelsen ændres aldrig)
-function fitCards() {
+// Elementer i de valgte kort (eller i alle kort på forsiden)
+const inCards = (cards, sel) => cards ? cards.flatMap((c) => [...c.querySelectorAll(sel)]) : [...document.querySelectorAll('#grid .w ' + sel)];
+function fitCards(cards) {
   const grid = document.getElementById('grid'); if (!grid) return;
   const cell = parseFloat(getComputedStyle(grid).gridAutoRows) || 240;
   const gap = parseFloat(getComputedStyle(grid).rowGap) || 16;
-  grid.querySelectorAll('.w[data-fit]').forEach((card) => {
+  (cards ? cards.filter((c) => c.matches('.w[data-fit]')) : [...grid.querySelectorAll('.w[data-fit]')]).forEach((card) => {
     const base = +card.dataset.h || 1;
     card.style.setProperty('--h', base); card.classList.remove('compact', 'grown', 'scrolly', 'at-end');
     const over = () => card.scrollHeight > card.clientHeight + 2;
@@ -3880,8 +3888,8 @@ function padBottom() {
 }
 // Logo-gitre (Sonos-favoritter) fylder pladsen: vælg det antal kolonner, der giver de største logoer, så alle kan være der.
 // Er der for mange, bruges mindste størrelse, og resten fjernes af data-trim.
-function fitLogos() {
-  document.querySelectorAll('#grid .w .mlogos').forEach((g) => {
+function fitLogos(cards) {
+  inCards(cards, '.mlogos').forEach((g) => {
     g.style.display = ''; const n = g.children.length; if (!n) return;
     const gap = 8; const MIN = 46; const MAX = 150; const W = g.clientWidth; const H = g.clientHeight;
     if (H < MIN || W < MIN) { g.style.display = 'none'; return; } // ingen plads: ingen halve logoer
@@ -3900,8 +3908,8 @@ function fitLogos() {
   });
 }
 // Tekstkort (Dagens viden, Dagens vits): find den største skrift, hvor hele teksten kan være i kortet – også i 1×1
-function fitText() {
-  document.querySelectorAll('#grid .w [data-fit]').forEach((box) => {
+function fitText(cards) {
+  inCards(cards, '[data-fit]').forEach((box) => {
     const HI = Math.min(44, (+box.dataset.fitmax || 40) / gridZoom()); let lo = 8; let hi = HI; const cut = [...box.querySelectorAll('b')]; const fits = () => box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1 && cut.every((b) => b.scrollWidth <= b.clientWidth + 1);
     const search = () => { lo = 8; hi = HI; for (let k = 0; k < 9; k++) { const mid = (lo + hi) / 2; box.style.fontSize = mid + 'px'; if (fits()) lo = mid; else hi = mid; } };
     box.classList.remove('dense'); search();
@@ -3926,8 +3934,8 @@ function fitMusicFavs() {
   box.style.setProperty('--fs', best + 'px');
 }
 // Knapper i kortene: teksten må aldrig gå ud over knappens kant – skriften gøres mindre, til den passer
-function fitButtons() {
-  document.querySelectorAll('#grid .w button').forEach((b) => {
+function fitButtons(cards) {
+  inCards(cards, 'button').forEach((b) => {
     // Kun egentlige knapper med en kort tekst – ikke store klikbare kort-områder
     if (!b.clientWidth || b.querySelector('img, div, ul, ol, section') || !(b.children.length <= 1 || b.matches('.tm-any, .ly-big, .pill, .chip, .btn'))) return;
     b.style.fontSize = ''; let fs = parseFloat(getComputedStyle(b).fontSize) || 14; let guard = 14;
@@ -3935,20 +3943,21 @@ function fitButtons() {
   });
 }
 // Loft over skriftstørrelsen i kortene (målt som den ser ud på skærmen, inkl. zoom): almindelig tekst maks. 24 px, store tal maks. 96 px
-function capFonts() {
+function capFonts(cards) {
   if (ui.editing) return; // i Tilpas forside er det spild af tid
-  const k = gridZoom();
-  document.querySelectorAll('#grid .w *').forEach((el) => {
+  const k = gridZoom(); const todo = [];
+  inCards(cards, '*').forEach((el) => {
     if (el.closest('[data-fit]') || el.matches('svg, svg *, img, canvas')) return;
-    const txt = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim(); if (!txt) return;
+    let txt = ''; for (const n of el.childNodes) if (n.nodeType === 3) txt += n.textContent; txt = txt.trim(); if (!txt) return;
     const num = txt.length <= 10 && /\d/.test(txt);
     const cap = (num ? 96 : 24) / k; const fs = parseFloat(getComputedStyle(el).fontSize) || 0;
-    if (fs > cap + 0.5) el.style.fontSize = cap + 'px';
+    if (fs > cap + 0.5) todo.push([el, cap]);
   });
+  todo.forEach(([el, cap]) => { el.style.fontSize = cap + 'px'; });
 }
-function trimCards() {
-  capFonts(); fitLogos(); fitText(); requestAnimationFrame(fitButtons);
-  document.querySelectorAll('#grid .w [data-trim]').forEach((list) => {
+function trimCards(cards) {
+  capFonts(cards); fitLogos(cards); fitText(cards); requestAnimationFrame(() => fitButtons(cards));
+  inCards(cards, '[data-trim]').forEach((list) => {
     // Hurtigt: mål alle linjer én gang og fjern dem, der ikke kan ses, i ét hug (før: én måling pr. linje – meget langsomt med mange kort)
     if (list.children.length > 1 && list.scrollHeight > list.clientHeight + 1) {
       const lb = list.getBoundingClientRect().bottom + 1; const kids = [...list.children];
@@ -3961,9 +3970,9 @@ function trimCards() {
     while (list.lastElementChild && list.lastElementChild.classList.contains('fb-sub')) list.lastElementChild.remove(); // ingen overskrift uden kampe under
   });
   // Stilling: er der ikke plads til hele klubnavnet, bruges forkortelsen (aldrig halve navne)
-  document.querySelectorAll('#grid .st-wrap').forEach((wrap) => { const bs = [...wrap.querySelectorAll('.st-tm b')]; if (bs.some((b) => b.scrollWidth > b.clientWidth + 1)) bs.forEach((b) => { if (b.dataset.abbr) b.textContent = b.dataset.abbr; }); }); // samme slags navn i hele tabellen
+  (cards ? inCards(cards, '.st-wrap') : [...document.querySelectorAll('#grid .st-wrap')]).forEach((wrap) => { const bs = [...wrap.querySelectorAll('.st-tm b')]; if (bs.some((b) => b.scrollWidth > b.clientWidth + 1)) bs.forEach((b) => { if (b.dataset.abbr) b.textContent = b.dataset.abbr; }); }); // samme slags navn i hele tabellen
   // Lister, der må fylde resten af kortet: fjern de sidste, til hele kortet kan ses
-  document.querySelectorAll('#grid .w [data-trimcard]').forEach((list) => {
+  inCards(cards, '[data-trimcard]').forEach((list) => {
     const card = list.closest('.w'); let guard = 8;
     const bottom = () => card.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(card).paddingBottom) || 0) + 1;
     { const b0 = bottom(); const kids = [...list.children]; const cut = kids.findIndex((c) => c.getBoundingClientRect().bottom > b0); if (cut >= 0) kids.slice(cut).forEach((c) => c.remove()); }

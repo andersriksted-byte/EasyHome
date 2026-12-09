@@ -41,7 +41,7 @@ a{color:var(--accent)}
 .ptitle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ptitle h1{margin:0;font-size:26px;font-weight:800}
 .ptitle .tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-.card{background:color-mix(in srgb,var(--card) calc(var(--cardA,1) * 100%),transparent);-webkit-backdrop-filter:blur(var(--cardBlur,0px));backdrop-filter:blur(var(--cardBlur,0px));border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.card{background:color-mix(in srgb,var(--card) calc(var(--cardA,1) * 100%),transparent);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
 .lab{font-size:14px;font-weight:700;color:var(--muted)}
 .muted{color:var(--muted)}
 .small{font-size:13px}
@@ -4973,3 +4973,17 @@ button.wly-r.sm>svg{flex:none}
 .elstk .elg-b{gap:0}
 .elbandbtn{margin-right:8px}.elbandbtn[aria-pressed=true]{background:#16A34A;color:#fff;border-color:#16A34A}
 .elstk .elg-b{justify-content:flex-end}
+
+/* Sløring bag kortene kun, når den faktisk bruges (ellers gør den hver eneste tegning langsom) */
+.cblur .card{-webkit-backdrop-filter:blur(var(--cardBlur,0px));backdrop-filter:blur(var(--cardBlur,0px))}
+/* Vægskærmen (appen): let grafik – ingen sløring og ingen evige vejr-animationer, så tryk reagerer hurtigt */
+.app-lite *,.app-lite *::before,.app-lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.app-lite.has-bg .card{background:color-mix(in srgb,var(--card) calc(max(var(--cardA,1),.85) * 100%),transparent)}
+.app-lite .wxscene *,.app-lite .wxscene *::before,.app-lite .wxscene *::after{animation:none!important;filter:none!important}
+.app-lite .drop,.app-lite .flake,.app-lite .flash,.app-lite .star{display:none}
+
+/* Nedtælling: kun tallet og "dage til …" */
+.cd-bare{justify-content:center}
+.cd-bare .cdw{align-items:center;text-align:center;gap:6px}
+.cd-bare .cdm{flex-direction:column;justify-content:center;gap:4px;text-align:center}
+.cd-bare .cdm .cdl{font-size:clamp(13px,4cqmin,18px)}

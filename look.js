@@ -36,6 +36,8 @@ export function applyLook() {
   const a = bg ? Math.max(0.3, Math.min(1, (L.alpha ?? 100) / 100)) : 1;
   root.style.setProperty('--cardA', String(a));
   root.style.setProperty('--cardBlur', bg && L.blur !== false && a < 1 ? '14px' : '0px');
+  root.classList.toggle('cblur', !!(bg && L.blur !== false && a < 1));
+  root.classList.toggle('app-lite', /EasyHomeApp/.test(navigator.userAgent));
   // Et billede gemt på en anden skærm: hent det fra workeren
   if (L.bg === 'image' && L.imageId && (!localImg || localImg.id !== L.imageId)) fetchImage(L.imageId);
 }

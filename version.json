@@ -1,5 +1,5 @@
 {
-  "version": "1.217.3",
+  "version": "1.218.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,17 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.218.0",
+      "date": "9. december 2026",
+      "title": "Hurtigere vægskærm",
+      "items": [
+        "Forsiden kommer frem med det samme, når man går tilbage til den fra en anden side.",
+        "Tryk på kortene reagerer hurtigere – kun det kort, der ændrer sig, tegnes om.",
+        "Vægskærmen bruger lettere grafik (ingen sløring og ingen regn- og sky-animationer), så den ikke hakker.",
+        "Nedtælling viser nu kun tallet og \"dage til …\"."
+      ]
+    },
     {
       "version": "1.217.3",
       "date": "9. december 2026",
