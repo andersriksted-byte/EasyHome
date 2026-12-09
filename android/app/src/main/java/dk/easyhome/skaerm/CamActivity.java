@@ -68,10 +68,9 @@ public class CamActivity extends Activity {
 
     private View tile(String url0, String name, int i, String alt) {
         FrameLayout f = new FrameLayout(this);
-        PlayerView pv = new PlayerView(this);
+        PlayerView pv = (PlayerView) getLayoutInflater().inflate(R.layout.cam_player, f, false);
         pv.setUseController(false);
         pv.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
-        pv.setShutterBackgroundColor(Color.BLACK);
         f.addView(pv, new FrameLayout.LayoutParams(-1, -1));
         TextView t = new TextView(this);
         t.setText(name); t.setTextColor(Color.WHITE); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
@@ -79,9 +78,15 @@ public class CamActivity extends Activity {
         GradientDrawable bg = new GradientDrawable(); bg.setCornerRadius(dp(12)); bg.setColor(0x88000000); t.setBackground(bg);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START); lp.setMargins(dp(16), 0, 0, dp(16));
         if (!name.isEmpty()) f.addView(t, lp);
+        TextView info = new TextView(this);
+        info.setTextColor(0xCCFFFFFF); info.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); info.setPadding(dp(12), dp(8), dp(12), dp(8));
+        GradientDrawable ib = new GradientDrawable(); ib.setCornerRadius(dp(10)); ib.setColor(0x66000000); info.setBackground(ib);
+        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START); ilp.setMargins(dp(16), dp(16), 0, 0);
+        info.setText("Forbinder …");
         TextView err = new TextView(this);
         err.setTextColor(0xFFFFB4B4); err.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16); err.setGravity(Gravity.CENTER); err.setVisibility(View.GONE);
         f.addView(err, new FrameLayout.LayoutParams(-1, -1));
+        f.addView(info, ilp);
 
         ExoPlayer pl = new ExoPlayer.Builder(this).build();
         pl.setVolume(0f);
@@ -94,21 +99,29 @@ public class CamActivity extends Activity {
         // Kommer der intet billede (fx fordi skærmen ikke kan afspille kameraets højeste kvalitet), skiftes til en lavere kvalitet
         final Runnable fallback = new Runnable() { @Override public void run() {
             if (shown[0] || usedAlt[0]) return;
-            usedAlt[0] = true; cur[0] = alt; triedTls[0] = false; play(pl, toRtsp(alt));
+            usedAlt[0] = true; cur[0] = alt; triedTls[0] = false; info.setText("Intet billede – prøver lavere kvalitet …"); play(pl, toRtsp(alt));
         } };
-        h.postDelayed(fallback, 7000);
+        h.postDelayed(fallback, 5000);
         pl.addListener(new Player.Listener() {
             @Override public void onPlayerError(PlaybackException e) {
                 // Prøv den krypterede udgave, hvis den ukrypterede ikke virker – ellers vis fejlen og prøv igen om lidt
                 String url = cur[0]; String plain = toRtsp(url);
                 if (!triedTls[0] && !plain.equals(url)) { triedTls[0] = true; play(pl, url); return; }
                 if (!usedAlt[0]) { h.removeCallbacks(fallback); fallback.run(); return; }
+                info.setText("Fejl: " + e.getErrorCodeName());
                 err.setText("Kan ikke vise " + (name.isEmpty() ? "kameraet" : name) + "\n" + e.getErrorCodeName());
                 err.setVisibility(View.VISIBLE);
                 h.postDelayed(() -> { err.setVisibility(View.GONE); triedTls[0] = false; play(pl, plain); }, 8000);
             }
             @Override public void onPlaybackStateChanged(int st) { if (st == Player.STATE_READY) err.setVisibility(View.GONE); }
-            @Override public void onRenderedFirstFrame() { shown[0] = true; }
+            @Override public void onRenderedFirstFrame() { shown[0] = true; h.postDelayed(() -> info.setVisibility(View.GONE), 4000); }
+            @Override public void onVideoSizeChanged(androidx.media3.common.VideoSize v) { if (v.width > 0) info.setText(v.width + "×" + v.height + (usedAlt[0] && alt != null && !alt.isEmpty() ? " · lavere kvalitet" : "")); }
+            @Override public void onTracksChanged(androidx.media3.common.Tracks t) {
+                // Kan skærmen ikke afspille videoen (fx for høj opløsning), siges det – og der skiftes til lavere kvalitet
+                boolean hasVideo = false, playable = false;
+                for (androidx.media3.common.Tracks.Group g : t.getGroups()) if (g.getType() == androidx.media3.common.C.TRACK_TYPE_VIDEO) { hasVideo = true; for (int k = 0; k < g.length; k++) if (g.isTrackSupported(k)) playable = true; }
+                if (hasVideo && !playable) { info.setText("Skærmen kan ikke vise denne kvalitet"); if (!usedAlt[0]) { h.removeCallbacks(fallback); fallback.run(); } }
+            }
         });
         play(pl, toRtsp(url0));
         f.setOnClickListener(v -> { solo = solo == i ? -1 : i; layoutGrid(); });
