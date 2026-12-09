@@ -140,7 +140,11 @@ final class Cam {
         try { s = new JSONObject(new String(http("GET", BASE + "/cameras/" + id + "/rtsps-stream", null), StandardCharsets.UTF_8)); } catch (Exception ignored) { }
         String url = s.optString(q, "");
         if (url.isEmpty() || "null".equals(url)) {
-            JSONObject body = new JSONObject(); body.put("qualities", new JSONArray().put(q));
+            // Bed om den manglende kvalitet OG behold dem, der allerede findes – ellers lukker NVR'en de andre strømme
+            // (så blev billedet vist et øjeblik og forsvandt, når en anden kvalitet blev oprettet bagefter)
+            JSONArray qs = new JSONArray(); qs.put(q);
+            for (String k : new String[]{ "high", "medium", "low", "package" }) { String u0 = s.optString(k, ""); if (!k.equals(q) && !u0.isEmpty() && !"null".equals(u0)) qs.put(k); }
+            JSONObject body = new JSONObject(); body.put("qualities", qs);
             s = new JSONObject(new String(http("POST", BASE + "/cameras/" + id + "/rtsps-stream", body.toString()), StandardCharsets.UTF_8));
             url = s.optString(q, "");
         }
