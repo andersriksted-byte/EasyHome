@@ -1,5 +1,5 @@
 {
-  "version": "1.218.0",
+  "version": "1.218.1",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.218.1",
+      "date": "9. december 2026",
+      "title": "Nedtælling nede i hjørnet",
+      "items": [
+        "Tallet og \"dage til …\" står igen nede i venstre hjørne af nedtællingen."
+      ]
+    },
     {
       "version": "1.218.0",
       "date": "9. december 2026",
