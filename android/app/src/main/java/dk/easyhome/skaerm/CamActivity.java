@@ -118,10 +118,9 @@ public class CamActivity extends Activity {
             if (shown[0] || usedAlt[0]) return;
             usedAlt[0] = true; cur[0] = alt; triedTls[0] = false; info.setText("Intet billede – prøver lavere kvalitet …"); play(pl, toRtsp(alt));
         } };
-        h.postDelayed(fallback, 5000);
+        // Ingen automatisk nedgradering på tid: det tager bare et øjeblik at få forbindelse (især med flere kameraer)
         pl.addListener(new Player.Listener() {
             @Override public void onPlayerError(PlaybackException e) {
-                if (!shown[0] && !usedAlt[0]) { h.removeCallbacks(fallback); fallback.run(); return; }
                 tries[0]++; long wait = Math.min(15000, 1500L * tries[0]);
                 info.setVisibility(View.VISIBLE); info.setText("Afbrudt – forbinder igen (" + tries[0] + ") · " + e.getErrorCodeName() + (e.getCause() != null ? " · " + e.getCause().getClass().getSimpleName() + ": " + e.getCause().getMessage() : ""));
                 h.postDelayed(() -> { shown[0] = false; if (f.getVisibility() == View.VISIBLE) play(pl, toRtsp(cur[0])); }, wait);
