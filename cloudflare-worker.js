@@ -2184,6 +2184,14 @@ async function tesla(req, env, path, ctx) {
 export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(env) });
+    // Lageret (KV) har et dagligt loft for skrivninger. Er det nået, må det ikke vælte alt andet: skrivninger, der fejler, ignoreres
+    // (læsning virker stadig, så tjenesterne kan svare). /kv/ping viser stadig den rigtige fejl.
+    if (env.DASH_KV && !env.__kvSafe && new URL(req.url).pathname !== '/kv/ping') {
+      const kv = env.DASH_KV;
+      env = { ...env, __kvSafe: true, DASH_KV: { get: (...a) => kv.get(...a), list: (...a) => kv.list(...a), getWithMetadata: (...a) => kv.getWithMetadata(...a),
+        put: (...a) => kv.put(...a).catch((e) => { console.log('KV-skrivning fejlede:', e && e.message); }),
+        delete: (...a) => kv.delete(...a).catch((e) => { console.log('KV-sletning fejlede:', e && e.message); }) } };
+    }
     const path = new URL(req.url).pathname;
     try {
       // Fejlsøgning uden nøgle: kan workeren nå Forsyning Online? (prøver et login med en bruger, der ikke findes)
@@ -2315,8 +2323,8 @@ export default {
         const b = await req.json().catch(() => ({})); const add = Array.isArray(b.add) ? b.add.slice(0, 2000) : [];
         const all = (await env.DASH_KV.get('msg_got', 'json')) || {}; const now = Date.now(); let ch = false; const got = {};
         add.forEach((x) => { if (!Array.isArray(x)) return; const k = String(x[0] || '').slice(0, 300); const tt = Math.min(+x[1] || now, now); if (!k) return;
-          if (!all[k] || tt < all[k]) { all[k] = tt; ch = true; } got[k] = all[k]; });
-        const lim = now - 200 * 86400000; Object.keys(all).forEach((k) => { if (all[k] < lim) { delete all[k]; ch = true; } });
+          if (!all[k] || tt < all[k] - 5 * 60000) { all[k] = tt; ch = true; } got[k] = all[k]; });
+        const lim = now - 200 * 86400000; if (ch) Object.keys(all).forEach((k) => { if (all[k] < lim) delete all[k]; });
         if (ch) await env.DASH_KV.put('msg_got', JSON.stringify(all));
         return json(env, { got });
       }
