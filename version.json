@@ -1,5 +1,5 @@
 {
-  "version": "1.229.4",
+  "version": "1.230.0",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,16 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.230.0",
+      "date": "9. december 2026",
+      "title": "Regnradar i bevægelse",
+      "items": [
+        "Regnradaren på vejrsiden afspiller nu de seneste 2 timer i loop, så man kan se, hvordan bygerne bevæger sig.",
+        "Tidspunktet for billedet står over kortet – det nyeste er markeret med \"nu\".",
+        "De næste 24 timer viser regnen time for time i højere søjler med antal mm over hver."
+      ]
+    },
     {
       "version": "1.229.4",
       "date": "9. december 2026",

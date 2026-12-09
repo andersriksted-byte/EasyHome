@@ -5162,3 +5162,13 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 .nav [data-page=vejr] .nav-logo.tile .wicon path:not([stroke]):not([fill]){fill:#F2F5F8;stroke:#B9C3CD}
 .nav [data-page=vejr] .nav-logo.tile .wicon circle[fill="var(--warn)"]{filter:drop-shadow(0 0 2px rgba(255,194,26,.7))}
 .nav [data-page=vejr] .nav-logo.tile .wicon path[stroke="var(--accent)"]{stroke-width:2.2}
+
+/* Regnradar: tidspunktet for billedet, der vises (fremhævet ved det nyeste) */
+#wxRadarT{font-weight:800;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:999px;background:var(--bg)}
+#wxRadarT.now{background:var(--accent);color:var(--onAccent,#fff)}
+
+/* De næste 24 timer: regn time for time med mere højde og mm over hver søjle */
+.mg-rain{height:96px;gap:3px;padding-top:16px}
+.mg-rain i{position:relative;min-height:2px}
+.mg-rain i em{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:2px;font-style:normal;font-size:11px;font-weight:800;color:#4C9BE8;white-space:nowrap;opacity:1}
+.mg-rain i{opacity:1!important;background:color-mix(in srgb,#4C9BE8 calc(35% + var(--r) * 65%),transparent)}
