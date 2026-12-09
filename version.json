@@ -1,5 +1,5 @@
 {
-  "version": "1.224.2",
+  "version": "1.224.3",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,14 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.224.3",
+      "date": "9. december 2026",
+      "title": "Pauseskærm",
+      "items": [
+        "Ringen kommer kun frem, når du holder fingeren nede – ikke ved et almindeligt tryk."
+      ]
+    },
     {
       "version": "1.224.2",
       "date": "9. december 2026",

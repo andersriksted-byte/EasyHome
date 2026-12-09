@@ -4404,11 +4404,13 @@ function phSaverClose() { const el = document.getElementById('phSaver'); PHS.sav
   }
 }, true));
 function phHoldStart(x, y) {
-  phHoldStop(); const r = document.createElement('div'); r.className = 'ph-hold'; r.style.left = x + 'px'; r.style.top = y + 'px';
-  (document.getElementById('phSaver') || document.body).appendChild(r); requestAnimationFrame(() => r.classList.add('go'));
-  PHS.holdEl = r; PHS.holdAt = Date.now(); PHS.holdT = setTimeout(() => { phHoldStop(); phSaverClose(); }, 1000);
+  // Ringen kommer først frem, når fingeren har været nede et øjeblik (et almindeligt tryk viser ingen ring)
+  phHoldStop(); PHS.holdAt = Date.now();
+  PHS.showT = setTimeout(() => { const r = document.createElement('div'); r.className = 'ph-hold go'; r.style.left = x + 'px'; r.style.top = y + 'px';
+    (document.getElementById('phSaver') || document.body).appendChild(r); PHS.holdEl = r; }, 250);
+  PHS.holdT = setTimeout(() => { phHoldStop(); phSaverClose(); }, 1000);
 }
-function phHoldStop() { clearTimeout(PHS.holdT); PHS.holdT = 0; if (PHS.holdEl) { PHS.holdEl.remove(); PHS.holdEl = null; } }
+function phHoldStop() { clearTimeout(PHS.holdT); clearTimeout(PHS.showT); PHS.holdT = 0; if (PHS.holdEl) { PHS.holdEl.remove(); PHS.holdEl = null; } }
 // Slip før tiden: et kort tryk skifter billede; flyttes fingeren meget, sker der ingenting
 // (Android afbryder nogle gange et langt tryk med pointercancel – det ignoreres, så ringen kan fylde helt op)
 document.addEventListener('pointerup', () => {
