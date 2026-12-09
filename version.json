@@ -1,5 +1,5 @@
 {
-  "version": "1.229.3",
+  "version": "1.229.4",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.229.4",
+      "date": "9. december 2026",
+      "title": "Vejrikon i farver",
+      "items": [
+        "Vejrikonet i menuen er nu i farver: gul sol, hvide skyer og blå regn."
+      ]
+    },
     {
       "version": "1.229.3",
       "date": "9. december 2026",

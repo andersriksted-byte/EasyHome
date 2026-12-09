@@ -5157,3 +5157,8 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 .cal-page .tgrid[data-n="5"] .tg-ev time,.cal-page .tgrid[data-n="7"] .tg-ev time{font-size:10.5px}
 .cal-page .tgrid[data-n="5"] .tg-ev .tg-who,.cal-page .tgrid[data-n="7"] .tg-ev .tg-who{font-size:10.5px;-webkit-line-clamp:1;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 .cal-page .tgrid[data-n="5"] .tg-ev.short,.cal-page .tgrid[data-n="7"] .tg-ev.short{padding:1px 6px 1px 12px}
+/* Vejr-ikonet i menuen i farver: gul sol, hvide skyer, blå regn, lys måne */
+.nav [data-page=vejr] .nav-logo.tile{--warn:#FFC21A;--accent:#3D9BFF;--muted:#F3E6A6;--text:#B9C3CD}
+.nav [data-page=vejr] .nav-logo.tile .wicon path:not([stroke]):not([fill]){fill:#F2F5F8;stroke:#B9C3CD}
+.nav [data-page=vejr] .nav-logo.tile .wicon circle[fill="var(--warn)"]{filter:drop-shadow(0 0 2px rgba(255,194,26,.7))}
+.nav [data-page=vejr] .nav-logo.tile .wicon path[stroke="var(--accent)"]{stroke-width:2.2}
