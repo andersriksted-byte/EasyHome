@@ -5043,3 +5043,4 @@ html,body{touch-action:manipulation}
 /* Indstillinger: Server og skærme som vandrette rækker; kort alene på en række går hele bredden */
 .form[role=tabpanel]>.card{grid-column:1/-1} /* alle indstillinger som rækker i hele bredden */
 .form>.card.solo{grid-column:1/-1}
+.set-body:has(.favorder)>.form>.card,.set-body:has(.favorder)>.form>.card:not(.wide){align-self:stretch;min-width:0;width:auto}

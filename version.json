@@ -1,5 +1,5 @@
 {
-  "version": "1.225.0",
+  "version": "1.225.1",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,14 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.225.1",
+      "date": "9. december 2026",
+      "title": "Indstillinger i hele bredden",
+      "items": [
+        "Også Musik-indstillingerne vises nu som rækker i hele bredden."
+      ]
+    },
     {
       "version": "1.225.0",
       "date": "9. december 2026",
