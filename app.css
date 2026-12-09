@@ -5181,3 +5181,5 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 .nx-ad{flex:none;display:flex;gap:6px;overflow:hidden;margin-bottom:6px}
 .nx-adc{flex:0 1 auto;min-width:0;max-width:100%;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,var(--card));color:color-mix(in srgb,var(--c) 55%,var(--text));font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .nx-adc.more{flex:none;background:var(--bg);color:var(--muted)}
+
+#grid .w[data-wid=elpris],#grid .w[data-wid=elforbrug],#grid .w[data-wid=vasketid]{cursor:pointer}

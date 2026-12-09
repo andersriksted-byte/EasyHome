@@ -5984,6 +5984,15 @@ setInterval(() => {
   };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 })();
+// Kort på forsiden, der åbner deres side, når man trykker på dem (et sted uden knap)
+const CARD_NAV = { elpris: ['stroem', ''], elforbrug: ['stroem', ''], vasketid: ['stroem', ''] };
+document.addEventListener('click', (e) => {
+  if (ui.page !== 'forside' || ui.editing || PHS.saver) return;
+  const card = e.target.closest && e.target.closest('#grid .w'); if (!card) return;
+  const to = CARD_NAV[card.dataset.wid]; if (!to) return;
+  if (e.target.closest('button,a,input,select,label,[data-act],[data-sfdrag]')) return;
+  ui.elPage = to[1]; act.nav({ dataset: { page: to[0] } });
+});
 // Øjeblikkelig respons på tryk (før selve klikket): knappen trykkes ned
 document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.editpanel [data-act], #grid [data-act], .shapegrid [data-act]'); if (b) { b.classList.add('tapped'); setTimeout(() => b.classList.remove('tapped'), 350); } }, { passive: true });
 document.addEventListener('input', (e) => {

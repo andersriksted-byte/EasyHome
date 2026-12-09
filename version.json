@@ -1,5 +1,5 @@
 {
-  "version": "1.230.4",
+  "version": "1.230.5",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,15 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.230.5",
+      "date": "9. december 2026",
+      "title": "Elpris-kortet åbner Strøm",
+      "items": [
+        "Tryk på Elpris-kortet (eller Elforbrug/Vasketid) på forsiden for at gå til Strøm-siden.",
+        "Hjem-knappen nede i venstre hjørne kommer ikke længere frem, når skærmen har været slukket (kræver den nye app)."
+      ]
+    },
     {
       "version": "1.230.4",
       "date": "9. december 2026",
