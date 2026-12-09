@@ -3729,7 +3729,7 @@ function pageIndstillinger() {
     traening: () => trainsoftSettings() + (TS.state.connected ? trainsoftPrefs() : ''),
     aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
     forbindelse: () => `
-    <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div></section>
+    <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div><div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
     ${phSaverCard()}
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
@@ -5166,7 +5166,7 @@ function loadAll() { loadVand(); if (svcUsed('billeder')) PH.load().then(() => {
 
 /* ---------- Handlinger ---------- */
 const act = {
-  nav: (b) => { if (b.dataset.page === 'aula' && ui.page !== 'aula') { ui.auSeenShown = undefined; setTimeout(() => loadAula(true), 0); } if (b.dataset.page === 'traening' && ui.page !== 'traening') setTimeout(tsSync, 0); if (b.dataset.page === 'holdsport' && ui.page !== 'holdsport') setTimeout(() => loadHS(true), 0); if (b.dataset.page === 'kampklar' && ui.page !== 'kampklar') { ui.dbSeenShown = DB.seenActs(); ui.dbSeenAt = DB.seenAt(); setTimeout(() => loadDbu(true), 0); } if (settings.navOpen && !settings.navPin) { settings.navOpen = false; save(); } ui.page = b.dataset.page; ui.editing = false; ui.fbDay = null; history.replaceState(null, '', '#' + ui.page); renderNav(); renderMain(false); $('#main').focus({ preventScroll: true }); if (ui.page === 'musik') loadSonos(); if (ui.page === 'sport') { ui.spOff = 0; loadFootball(); spLoad(); } if (ui.page === 'stroem') { loadEl(); EL.loadHistory().then(() => { if (ui.page === 'stroem') softRender(); }); } },
+  nav: (b) => { if (b.dataset.page === 'aula' && ui.page !== 'aula') { ui.auSeenShown = undefined; setTimeout(() => loadAula(true), 0); } if (b.dataset.page === 'traening' && ui.page !== 'traening') setTimeout(tsSync, 0); if (b.dataset.page === 'holdsport' && ui.page !== 'holdsport') setTimeout(() => loadHS(true), 0); if (b.dataset.page === 'kampklar' && ui.page !== 'kampklar') { ui.dbSeenShown = DB.seenActs(); ui.dbSeenAt = DB.seenAt(); setTimeout(() => loadDbu(true), 0); } if (settings.navOpen && !settings.navPin) { settings.navOpen = false; save(); } ui.page = b.dataset.page; ui.editing = false; ui.fbDay = null; history.replaceState(null, '', '#' + ui.page); renderNav(); { const pgNow = ui.page; requestAnimationFrame(() => setTimeout(() => { if (ui.page !== pgNow) return; renderMain(false); $('#main').focus({ preventScroll: true }); }, 0)); } if (ui.page === 'musik') loadSonos(); if (ui.page === 'sport') { ui.spOff = 0; loadFootball(); spLoad(); } if (ui.page === 'stroem') { loadEl(); EL.loadHistory().then(() => { if (ui.page === 'stroem') softRender(); }); } },
   toggleNav: () => { if (settings.navPin) { settings.navPin = false; settings.navOpen = false; } else settings.navOpen = !settings.navOpen; save(); renderNav(); },
   pinNav: () => { settings.navPin = !settings.navPin; settings.navOpen = true; save(); renderNav(); },
   nextTheme: () => { const i = THEME_ORDER.indexOf(ap('theme')); setAp('theme', THEME_ORDER[(i + 1) % THEME_ORDER.length]); applyTheme(); renderHeader(); if (ui.editing || ui.page === 'indstillinger') renderMain(); },
@@ -5768,6 +5768,20 @@ document.addEventListener('click', (e) => {
     act[b.dataset.act](b, e);
   }
 });
+// Hastighedsmåling på denne skærm (vises under Server og skærme): hvor længe går der fra fingeren rammer, til skærmen er tegnet?
+const PERF = { down: 0, log: [] };
+document.addEventListener('pointerdown', (e) => { PERF.down = e.timeStamp || performance.now(); }, { capture: true, passive: true });
+window.addEventListener('click', (e) => {
+  const down = PERF.down; PERF.down = 0; if (!down) return; const t1 = performance.now(); const start = PERF.clickStart || t1; PERF.clickStart = 0;
+  requestAnimationFrame(() => setTimeout(() => { const r = { wait: start - down, js: t1 - start, draw: performance.now() - t1 }; PERF.log.push(r); if (PERF.log.length > 15) PERF.log.shift(); const el = document.getElementById('perfLine'); if (el) el.textContent = perfText(); }, 0));
+});
+document.addEventListener('click', () => { PERF.clickStart = performance.now(); }, { capture: true });
+function perfText() {
+  const L = PERF.log; const wv = (navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1];
+  if (!L.length) return 'Tryk lidt rundt først' + (wv ? ` · WebView ${wv}` : '');
+  const med = (k) => { const v = L.map((x) => x[k]).sort((a, b) => a - b); return Math.round(v[Math.floor(v.length / 2)]); };
+  return `Tryk ${med('wait')} ms · kode ${med('js')} ms · tegning ${med('draw')} ms · ${L.length} tryk${wv ? ` · WebView ${wv}` : ''}`;
+}
 // Øjeblikkelig respons på tryk (før selve klikket): knappen trykkes ned
 document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.editpanel [data-act], #grid [data-act], .shapegrid [data-act]'); if (b) { b.classList.add('tapped'); setTimeout(() => b.classList.remove('tapped'), 350); } }, { passive: true });
 document.addEventListener('input', (e) => {

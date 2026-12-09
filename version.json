@@ -1,5 +1,5 @@
 {
-  "version": "1.218.1",
+  "version": "1.218.2",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,16 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.218.2",
+      "date": "9. december 2026",
+      "title": "Hurtigere tryk overalt",
+      "items": [
+        "Menuen til venstre viser trykket med det samme, og siden kommer lige efter.",
+        "Skærmen venter ikke længere på at se, om man vil dobbelttrykke.",
+        "Under Indstillinger → Server og skærme kan I se, hvor hurtigt denne skærm reagerer."
+      ]
+    },
     {
       "version": "1.218.1",
       "date": "9. december 2026",
