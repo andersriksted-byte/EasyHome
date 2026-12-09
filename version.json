@@ -1,5 +1,5 @@
 {
-  "version": "1.221.1",
+  "version": "1.221.2",
   "files": [
     "index.html",
     "app.js",
@@ -41,9 +41,18 @@
     "viden.js",
     "lys.js",
     "cam.js",
-    "photos.js"
+    "photos.js",
+    "kamera-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.221.2",
+      "date": "9. december 2026",
+      "title": "Nyt kamera-ikon",
+      "items": [
+        "Kameraer har fået ikonet fra kamera-producenten i menuen."
+      ]
+    },
     {
       "version": "1.221.1",
       "date": "9. december 2026",
