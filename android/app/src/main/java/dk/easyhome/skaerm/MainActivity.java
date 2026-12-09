@@ -211,22 +211,26 @@ public class MainActivity extends Activity {
     private final Handler bubbleH = new Handler(Looper.getMainLooper());
     private void closeApp() {
         if (!Bubble.allowed(this)) {
+            leftOnPurpose = true;
             try { startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { openSettings(); return; }
             final long until = System.currentTimeMillis() + 120000;
             bubbleH.postDelayed(new Runnable() { public void run() {
-                if (Bubble.allowed(MainActivity.this)) { Bubble.home(MainActivity.this); return; }
+                if (Bubble.allowed(MainActivity.this)) { leftOnPurpose = true; Bubble.home(MainActivity.this); return; }
                 if (System.currentTimeMillis() < until) bubbleH.postDelayed(this, 600);
             } }, 600);
             return;
         }
         openSettings();
     }
+    // Knappen vises kun, når man selv har forladt easyHome med "Åbn Android-indstillinger" – aldrig når skærmen slukkes eller vækkes
+    private boolean leftOnPurpose = false;
     private void openSettings() {
+        leftOnPurpose = true;
         try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
     }
 
     @Override
-    protected void onStart() { super.onStart(); bubbleH.removeCallbacksAndMessages(null); Bubble.hide(this); }
+    protected void onStart() { super.onStart(); leftOnPurpose = false; bubbleH.removeCallbacksAndMessages(null); Bubble.hide(this); }
 
     @Override
     protected void onStop() {
@@ -235,7 +239,7 @@ public class MainActivity extends Activity {
         // Ikke når skærmen er slukket (sort skærm / afbryderknap) – så ville knappen ligge der, når skærmen tændes igen
         bubbleH.postDelayed(() -> {
             boolean screenOn = true; try { screenOn = ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); } catch (Exception ignored) { }
-            if (!isFinishing() && !hasWindowFocus() && Bubble.ours == 0 && screenOn) Bubble.show(this);
+            if (leftOnPurpose && !isFinishing() && !hasWindowFocus() && Bubble.ours == 0 && screenOn) Bubble.show(this);
         }, 600);
     }
 
