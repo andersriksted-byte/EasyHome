@@ -2251,12 +2251,20 @@ function calTimeGrid(days, today) {
   const body = days.map((d, i) => {
     const s0 = startOfDay(d).getTime();
     const items = timed[i].map((e) => ({ e, a: Math.max(0, (e.start - s0) / 3600000), b: Math.min(24, (e.end - s0) / 3600000) })).sort((x, y) => x.a - y.a || y.b - x.b);
-    // Overlappende aftaler deler bredden
-    let group = [], end = -1; const groups = [];
-    items.forEach((it) => { if (it.a >= end && group.length) { groups.push(group); group = []; } group.push(it); end = Math.max(end, it.b); });
-    if (group.length) groups.push(group);
-    groups.forEach((g) => { const lanes = []; g.forEach((it) => { let k = lanes.findIndex((x) => x <= it.a); if (k < 0) { k = lanes.length; lanes.push(0); } lanes[k] = it.b; it.k = k; }); g.forEach((it) => { it.n = lanes.length; }); });
-    const html = items.map(({ e, a, b, k, n }) => { const h = Math.max(0.5, b - a) * CAL_HH - 2; return `<div class="ev tg-ev${h < 40 ? ' short' : ''}" ${evRef(e)} style="${evStyle(e)};top:${a * CAL_HH}px;height:${h}px;left:calc(${(k / n) * 100}% + 2px);width:calc(${100 / n}% - 4px)" title="${esc(e.title)}"><time>${esc(evTime(e, d))}</time><span>${esc(e.title)}</span>${h >= 70 && (e.who || e.location) ? `<small class="tg-who">${esc([e.who, e.location].filter(Boolean).join(' · '))}</small>` : ''}</div>`; }).join('');
+    // Overlappende aftaler: en aftale, der starter senere, lægges oven på den forrige og rykkes lidt ind (så begge kan læses).
+    // Kun aftaler, der starter på samme tid, står ved siden af hinanden og deler bredden.
+    const IND = 18; const SAME = 10 / 60; const placed = [];
+    for (let x = 0; x < items.length;) {
+      let y = x + 1; while (y < items.length && items[y].a - items[x].a < SAME) y++;
+      const grp = items.slice(x, y); const a0 = grp[0].a;
+      const over = placed.filter((p) => p.b > a0 + 0.01); const par = over.length ? over.reduce((m, p) => (p.a > m.a || (p.a === m.a && p.z > m.z) ? p : m)) : null;
+      const reg = par ? { l: par.rl, w: par.rw, d: Math.min(4, par.rd + 1) } : { l: 0, w: 1, d: 0 };
+      grp.forEach((it, gi) => { const n = grp.length; it.rl = reg.l; it.rw = reg.w; it.rd = reg.d; it.gi = gi; it.gn = n; it.z = placed.length + 1;
+        it.left = `calc(${reg.l * 100}% + ${reg.d * IND + 2}px + ${gi} * (${reg.w * 100}% - ${reg.d * IND}px) / ${n})`;
+        it.width = `calc((${reg.w * 100}% - ${reg.d * IND}px) / ${n} - 4px)`; placed.push(it); });
+      x = y;
+    }
+    const html = items.map(({ e, a, b, left, width, z, rd }) => { const h = Math.max(0.5, b - a) * CAL_HH - 2; return `<div class="ev tg-ev${h < 40 ? ' short' : ''}${rd ? ' ontop' : ''}" ${evRef(e)} style="${evStyle(e)};top:${a * CAL_HH}px;height:${h}px;left:${left};width:${width};z-index:${z}" title="${esc(e.title)}"><time>${esc(evTime(e, d))}</time><span>${esc(e.title)}</span>${h >= 70 && (e.who || e.location) ? `<small class="tg-who">${esc([e.who, e.location].filter(Boolean).join(' · '))}</small>` : ''}</div>`; }).join('');
     const nowLine = sameDay(d, today) ? `<i class="tg-now" style="top:${((now - s0) / 3600000) * CAL_HH}px"></i>` : '';
     return `<div class="tg-day${sameDay(d, today) ? ' today' : ''}">${html}${nowLine}</div>`;
   }).join('');
@@ -3244,17 +3252,19 @@ function pageHoldsport() {
   if (!hasProxy()) return '<div class="empty">Holdsport kræver forbindelsen til jeres server.</div>';
   if (HS.state.connected === false) return '<div class="empty">Holdsport er ikke forbundet. Forbind under Indstillinger → Forbindelse.</div>';
   if (!HS.state.items) { loadHS(); return `<div class="empty">${HS.state.err ? esc(HS.state.err) : 'Henter fra Holdsport …'}</div>`; }
-  const f = ui.hsWho || '';
+  if (ui.hsWho === 'svar') { ui.hsWho = ''; ui.hsAns = 'open'; }
+  const f = ui.hsWho || ''; const ans = ui.hsAns || '';
   const profs = [...new Map(HS.state.items.map((x) => [String(x.pid), x.who])).entries()];
   // Alle kommende aktiviteter (samme periode som kortet på forsiden – før kun 4 uger)
   const base = HS.upcoming(365).filter((x) => !x.end || x.end.getTime() > Date.now());
   const need = base.filter((x) => hsStatus(x) === 0 && x.actions.length);
-  const all = base.filter((x) => (f === 'svar' ? hsStatus(x) === 0 && x.actions.length : !f || String(x.pid) === f));
+  const isOpen = (x) => hsStatus(x) === 0 && x.actions.length;
+  const all = base.filter((x) => (!f || String(x.pid) === f) && (ans === 'open' ? isOpen(x) : ans === 'done' ? hsStatus(x) !== 0 : true));
   const nu = HS.unread(); const view = ui.hsView || 'akt';
   const seg = `<div class="seg hs-view"><button class="${view === 'akt' ? 'on' : ''}" data-act="hsView" data-v="akt">Aktiviteter</button><button class="${view === 'msg' ? 'on' : ''}" data-act="hsView" data-v="msg">Beskeder${nu ? ` <b class="hs-nu">${nu}</b>` : ''}</button></div>`;
   if (view === 'msg') return `<div class="hs-page"><div class="hs-bar">${seg}</div>${hsMessages()}</div>`;
-  const chips = `<div class="hs-bar">${seg}<div class="tr-chips"><button class="chip${!f ? ' accent' : ''}" data-act="hsWho" data-k="">Alle</button>${profs.length > 1 ? profs.map(([pid, nm]) => { const m = memberOf(HS.memberOf(pid)); return `<button class="chip${f === pid ? ' accent' : ''}" data-act="hsWho" data-k="${pid}">${m ? `<span class="tdav" style="--c:${esc(m.color)}">${esc(initials(m.name))}</span>` : ''}${esc(m ? m.name : (nm || '').split(' ')[0])}</button>`; }).join('') : ''}${need.length ? `<button class="chip hs-need${f === 'svar' ? ' accent' : ''}" data-act="hsWho" data-k="svar">● ${need.length} mangler svar</button>` : ''}</div></div>`;
-  if (!all.length) return `<div class="hs-page">${chips}<div class="empty">${f === 'svar' ? 'Alle aktiviteter er besvaret ✓' : 'Ingen kommende aktiviteter.'}</div></div>`;
+  const chips = `<div class="hs-bar">${seg}<div class="tr-chips"><button class="chip${!f ? ' accent' : ''}" data-act="hsWho" data-k="">Alle</button>${profs.length > 1 ? profs.map(([pid, nm]) => { const m = memberOf(HS.memberOf(pid)); return `<button class="chip${f === pid ? ' accent' : ''}" data-act="hsWho" data-k="${pid}">${m ? `<span class="tdav" style="--c:${esc(m.color)}">${esc(initials(m.name))}</span>` : ''}${esc(m ? m.name : (nm || '').split(' ')[0])}</button>`; }).join('') : ''}</div><div class="seg hs-ans">${[['', 'Alle'], ['open', `Ubesvarede${need.length ? ` <b class="hs-nu">${need.length}</b>` : ''}`], ['done', 'Besvarede']].map(([k, l]) => `<button class="${ans === k ? 'on' : ''}" data-act="hsAns" data-k="${k}">${l}</button>`).join('')}</div></div>`;
+  if (!all.length) return `<div class="hs-page">${chips}<div class="empty">${ans === 'open' ? 'Alle aktiviteter er besvaret ✓' : ans === 'done' ? 'Ingen besvarede aktiviteter.' : 'Ingen kommende aktiviteter.'}</div></div>`;
   // Den valgte aktivitet vises stort til venstre (standard: den næste)
   const x = all.find((y) => y.key === ui.hsSel) || all[0]; const st = hsStatus(x);
   const mins = Math.round((x.start - Date.now()) / 60000);
@@ -5638,6 +5648,7 @@ const act = {
   tsDisconnect: async () => { try { await TS.disconnect(); ui.tsSetMsg = null; mergeTS(); } catch (e) { ui.tsSetMsg = { err: true, text: e.message }; } renderMain(false); },
   tsInCal: () => { settings.trainsoft = { ...(settings.trainsoft || {}), inCal: (settings.trainsoft || {}).inCal === false }; save(); mergeTS(); renderMain(false); },
   hsWho: (b) => { ui.hsWho = b.dataset.k; renderMain(false); },
+  hsAns: (b) => { ui.hsAns = b.dataset.k; renderMain(false); },
   hsToggle: (b) => {
     if (ui.hsConfirm !== b.dataset.k) { ui.hsConfirm = b.dataset.k; clearTimeout(ui.hsConfirmT); ui.hsConfirmT = setTimeout(() => { ui.hsConfirm = ''; renderMain(false); refreshEvModal(); }, 4000); renderMain(false); refreshEvModal(); return; }
     ui.hsConfirm = ''; clearTimeout(ui.hsConfirmT); act.hsAnswer(b);

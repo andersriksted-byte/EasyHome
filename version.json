@@ -1,5 +1,5 @@
 {
-  "version": "1.218.4",
+  "version": "1.219.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.219.0",
+      "date": "9. december 2026",
+      "title": "Kalender og Holdsport",
+      "items": [
+        "Kalender: aftaler, der overlapper, lægges oven på hinanden og rykkes lidt ind – så man kan læse dem. Kun aftaler, der starter samtidig, står side om side.",
+        "Holdsport: vælg mellem Alle, Ubesvarede og Besvarede aktiviteter."
+      ]
+    },
     {
       "version": "1.218.4",
       "date": "9. december 2026",
