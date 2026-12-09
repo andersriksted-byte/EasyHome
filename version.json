@@ -1,5 +1,5 @@
 {
-  "version": "1.223.2",
+  "version": "1.223.3",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,14 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.223.3",
+      "date": "9. december 2026",
+      "title": "Trafik kan læses",
+      "items": [
+        "Trafik-kortet viser nu hele teksten (fx hvor på vejen der er spærret) over to-tre linjer i stedet for at skære den af."
+      ]
+    },
     {
       "version": "1.223.2",
       "date": "9. december 2026",

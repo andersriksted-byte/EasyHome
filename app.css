@@ -5016,3 +5016,8 @@ html,body{touch-action:manipulation}
 .ly-navbulb svg .base{fill:none;stroke:#8a8f98;stroke-width:1.8;stroke-linecap:round}
 .ly-navbulb.on svg{fill:#FFC21A;filter:drop-shadow(0 0 3px rgba(255,200,40,.9))}
 .ly-navbulb.on svg .base{stroke:#d9d9d9}
+/* Trafik-kortet: hele teksten kan læses – overskrifter og meldinger brydes over flere linjer i stedet for at blive skåret af med … */
+.trw2-mt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-size:clamp(15px,7cqh,24px)}
+.trw2-mt span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.trw2-r{max-height:none;align-items:center}
+.trw2-r span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;overflow-wrap:anywhere}
