@@ -3757,8 +3757,8 @@ function pageIndstillinger() {
     aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
     forbindelse: () => `
     <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div>${LY.isHub() ? offRow() : ''}<div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
-    <section class="card"><b>easyHome-appen til skærmen</b><div class="ly-apk"><input type="text" id="lyApk" readonly value="${esc(LY.APK)}" aria-label="Adresse til appen"><button class="btn line" data-act="copyApk">Kopiér</button></div>
-      <div class="row"><a class="btn primary" href="${esc(LY.APK)}">Hent appen</a></div>
+    <section class="card"><b>easyHome-appen til skærmen</b>${apkInfo()}<div class="ly-apk"><input type="text" id="lyApk" readonly value="${esc(LY.APK)}" aria-label="Adresse til appen"><button class="btn line" data-act="copyApk">Kopiér</button></div>
+      <div class="row">${LY.isHub() ? `<button class="btn primary" data-act="appUpdate">Opdater appen</button><a class="btn line" href="${esc(LY.APK)}">Hent appen</a>` : `<a class="btn primary" href="${esc(LY.APK)}">Hent appen</a>`}</div>
       <details class="fold"><summary>Sådan installeres den</summary><ol class="small">
       <li>Tryk <b>Hent appen</b> på skærmen (eller åbn adressen i skærmens browser), og installér.</li>
       <li>Tillad installation fra browseren, når Android spørger.</li>
@@ -4343,6 +4343,14 @@ function phInfoHtml(c) {
 }
 // Sort skærm: efter X minutter uden berøring bliver skærmen sort (og appen skruer lyset helt ned). Et tryk vækker den og viser forsiden.
 let BLACK = false;
+// Hvilken udgave af appen er den nyeste, og hvilken kører på denne skærm?
+const appBuild = () => { const m = navigator.userAgent.match(/EasyHomeApp\/\d+\.\d+\.(\d+)/); return m ? +m[1] : 0; };
+function apkInfo() {
+  if (ui.apkLatest === undefined) { ui.apkLatest = null; fetch('https://api.github.com/repos/andersriksted-byte/EasyHome/releases/tags/app').then((r) => r.json()).then((j) => { const m = String(j.name || '').match(/build (\d+)/); ui.apkLatest = m ? +m[1] : 0; }).catch(() => { ui.apkLatest = 0; }).finally(() => { if (ui.page === 'indstillinger') renderMain(); }); }
+  const nw = ui.apkLatest; const me = appBuild();
+  const parts = [nw ? `Nyeste: <b>build ${nw}</b>` : '', me ? `På denne skærm: <b>build ${me}</b>${nw && me >= nw ? ' ✓' : nw ? ' <span class="err">– opdater</span>' : ''}` : ''].filter(Boolean);
+  return parts.length ? `<div class="small">${parts.join(' · ')}</div>` : '';
+}
 // Sort skærm i appen: må appen slukke skærmen helt? (ellers skrues lyset bare ned)
 function offRow() {
   if (ui.offAdmin === undefined) { ui.offAdmin = null; LY.native('offStatus', {}, 5000).then((r) => { ui.offAdmin = !!r.admin; }).catch(() => { ui.offAdmin = 'old'; }).finally(() => { if (ui.page === 'indstillinger') renderMain(); }); }
@@ -5254,6 +5262,7 @@ const act = {
   phAlbRm: (b) => { const t = b.dataset.t; if (ui.phAlbRm !== t) { ui.phAlbRm = t; renderMain(false); setTimeout(() => { ui.phAlbRm = ''; }, 4000); return; } ui.phAlbRm = ''; const c = phCfg(); settings.photos = { ...c, albums: (c.albums || []).filter((a) => a.t !== t) }; settings.photosRev = Date.now(); save(); PH.state.list = PH.state.list.filter((p) => p.album !== t); renderMain(false); },
   phOwner: (b) => { ui.phOwner = b.dataset.v; renderMain(false); },
   phToggle: (b) => { const c = phCfg(); settings.photos = { ...c, [b.dataset.k]: !c[b.dataset.k] }; save(); renderMain(false); },
+  appUpdate: (b) => { b.classList.add('pending'); toast('Henter den nyeste app …'); LY.native('appUpdate', {}, 180000).then((r) => { toast(r.need === 'permission' ? 'Tillad easyHome at installere apps, og tryk Opdater appen igen' : 'Tryk Installér, når Android spørger'); }).catch((e) => toast(/Ukendt/.test(e.message) ? 'Denne app kan ikke opdatere sig selv endnu – brug Hent appen én gang' : 'Opdatering: ' + e.message)).finally(() => b.classList.remove('pending')); },
   offAllow: () => { LY.native('offAllow', {}, 5000).catch(() => {}); ui.offAdmin = undefined; setTimeout(() => { ui.offAdmin = undefined; if (ui.page === 'indstillinger') renderMain(); }, 8000); },
   setOff: (b) => { settings.screenOff = +b.dataset.v; save(); renderMain(false); },
   blackNow: () => setTimeout(blackOn, 300),

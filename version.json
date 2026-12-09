@@ -1,5 +1,5 @@
 {
-  "version": "1.220.1",
+  "version": "1.221.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.221.0",
+      "date": "9. december 2026",
+      "title": "Opdater appen fra skærmen",
+      "items": [
+        "Under Server og skærme står nu, hvilken udgave af appen der er den nyeste, og hvilken skærmen har.",
+        "Ny knap: Opdater appen – skærmen henter og installerer selv den nyeste app (tryk Installér, når Android spørger)."
+      ]
+    },
     {
       "version": "1.220.1",
       "date": "9. december 2026",

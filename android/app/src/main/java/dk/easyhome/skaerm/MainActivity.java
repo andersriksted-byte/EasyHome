@@ -119,6 +119,14 @@ public class MainActivity extends Activity {
                             });
                             return;
                         }
+                        // Opdater appen: hent den nyeste udgave og lad Android installere den
+                        if (in != null && "appUpdate".equals(in.optString("op"))) {
+                            final Object id = in.opt("id");
+                            ui.post(() -> AppUpdate.run(this, out -> ui.post(() -> {
+                                try { org.json.JSONObject o = new org.json.JSONObject(out); o.put("id", id); reply.postMessage(o.toString()); } catch (Exception ignored) { }
+                            })));
+                            return;
+                        }
                         // Må easyHome slukke skærmen? (status) / bed om lov (åbner Androids side, hvor man siger ja)
                         if (in != null && ("offStatus".equals(in.optString("op")) || "offAllow".equals(in.optString("op")))) {
                             final boolean ask = "offAllow".equals(in.optString("op")); final Object id = in.opt("id");
