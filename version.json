@@ -1,5 +1,5 @@
 {
-  "version": "1.230.0",
+  "version": "1.230.1",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.230.1",
+      "date": "9. december 2026",
+      "title": "Temperatur i menuen",
+      "items": [
+        "Vejrikonet i menuen viser nu også temperaturen lige nu."
+      ]
+    },
     {
       "version": "1.230.0",
       "date": "9. december 2026",

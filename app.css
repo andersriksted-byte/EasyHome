@@ -5172,3 +5172,7 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 .mg-rain i{position:relative;min-height:2px}
 .mg-rain i em{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:2px;font-style:normal;font-size:11px;font-weight:800;color:#4C9BE8;white-space:nowrap;opacity:1}
 .mg-rain i{opacity:1!important;background:color-mix(in srgb,#4C9BE8 calc(35% + var(--r) * 65%),transparent)}
+
+/* Vejr i menuen: temperaturen lige nu ved ikonet */
+.nav [data-page=vejr] .nav-logo.tile{position:relative;overflow:visible}
+.nav-wxt{position:absolute;right:-17px;bottom:-9px;min-width:20px;padding:1px 4px;border-radius:8px;background:var(--nav,#15181c);color:#fff;font-size:11px;font-weight:900;line-height:1.2;text-align:center;pointer-events:none;font-variant-numeric:tabular-nums}
