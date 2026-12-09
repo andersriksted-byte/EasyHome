@@ -17,7 +17,6 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
-import android.widget.GridLayout;
 import android.widget.TextView;
 
 import androidx.media3.common.MediaItem;
@@ -37,7 +36,7 @@ import java.util.ArrayList;
 public class CamActivity extends Activity {
     private final ArrayList<ExoPlayer> players = new ArrayList<>();
     private final ArrayList<View> tiles = new ArrayList<>();
-    private GridLayout grid;
+    private FrameLayout grid;
     private int solo = -1;
     private GestureDetector swipe;
     private boolean swiped = false;
@@ -54,8 +53,10 @@ public class CamActivity extends Activity {
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
-        grid = new GridLayout(this);
+        grid = new FrameLayout(this);
         root.addView(grid, new FrameLayout.LayoutParams(-1, -1));
+        // Placeringen regnes ud fra skærmens størrelse (og igen, hvis den ændrer sig)
+        grid.addOnLayoutChangeListener((gv, gl, gt, gr, gb, gol, got, gor, gob) -> { if (gr - gl != gor - gol || gb - gt != gob - got) grid.post(this::layoutGrid); });
         for (int i = 0; i < urls.size(); i++) tiles.add(tile(urls.get(i), names != null && i < names.size() ? names.get(i) : "", i, alts != null && i < alts.size() ? alts.get(i) : ""));
         int st = getIntent().getIntExtra("start", -1);
         if (st >= 0 && st < tiles.size() && tiles.size() > 1) solo = st; else if (tiles.size() == 1) solo = -1;
@@ -145,13 +146,13 @@ public class CamActivity extends Activity {
         // Vagthund: står billedet stille (ingen fejl, men videoen går ikke videre), forbindes der igen
         final long[] last = { -1 }; final int[] still = { 0 };
         h.postDelayed(new Runnable() { @Override public void run() {
-            if (isFinishing()) return;
-            if (f.getVisibility() == View.VISIBLE && pl.getPlayWhenReady() && shown[0]) {
+            if (isFinishing() || isDestroyed()) return;
+            try { if (f.getVisibility() == View.VISIBLE && pl.getPlayWhenReady() && shown[0]) {
                 long pos = pl.getCurrentPosition();
                 if (pos == last[0]) still[0]++; else still[0] = 0;
                 last[0] = pos;
                 if (still[0] >= 2) { still[0] = 0; last[0] = -1; info.setVisibility(View.VISIBLE); info.setText("Billedet frøs – forbinder igen …"); shown[0] = false; play(pl, toRtsp(cur[0])); }
-            } else { still[0] = 0; last[0] = -1; }
+            } else { still[0] = 0; last[0] = -1; } } catch (Exception ignored) { }
             h.postDelayed(this, 2500);
         } }, 4000);
         f.setOnClickListener(v -> { solo = solo == i ? -1 : i; layoutGrid(); });
@@ -176,17 +177,20 @@ public class CamActivity extends Activity {
     // Ét kamera i stor: de andre skjules bare, og det valgte fylder hele skærmen.
     private void layoutGrid() {
         int n = solo >= 0 ? 1 : tiles.size();
-        boolean land = getResources().getDisplayMetrics().widthPixels > getResources().getDisplayMetrics().heightPixels;
+        int W = grid.getWidth(), H = grid.getHeight();
+        if (W == 0 || H == 0) { W = getResources().getDisplayMetrics().widthPixels; H = getResources().getDisplayMetrics().heightPixels; }
+        boolean land = W > H;
         int cols = n == 1 ? 1 : n == 2 ? (land ? 2 : 1) : n <= 4 ? 2 : (land ? 3 : 2);
         int rows = (n + cols - 1) / cols;
+        int m = dp(2); int cw = W / cols, ch = H / rows;
         int k = 0;
         for (int i = 0; i < tiles.size(); i++) {
             View t = tiles.get(i);
             boolean show = solo < 0 || solo == i;
-            GridLayout.LayoutParams lp;
-            if (show) { lp = new GridLayout.LayoutParams(GridLayout.spec(k / cols, 1f), GridLayout.spec(k % cols, 1f)); k++; }
-            else lp = new GridLayout.LayoutParams(GridLayout.spec(0, 1f), GridLayout.spec(0, 1f));
-            lp.width = 0; lp.height = 0; lp.setMargins(dp(2), dp(2), dp(2), dp(2));
+            // Almindelig placering med marginer (ingen gitter-regler, der kan få appen til at gå ned)
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(cw - 2 * m, ch - 2 * m);
+            int pos = show ? k++ : 0;
+            lp.leftMargin = (pos % cols) * cw + m; lp.topMargin = (pos / cols) * ch + m;
             t.setLayoutParams(lp);
             t.setVisibility(show ? View.VISIBLE : View.GONE);
             if (t.getParent() == null) grid.addView(t);
@@ -196,8 +200,6 @@ public class CamActivity extends Activity {
             // Et kamera, der var stoppet, startes forfra (en livestrøm kan ikke fortsætte efter en pause)
             if (pl.getPlaybackState() == Player.STATE_IDLE) pl.prepare();
         }
-        grid.setColumnCount(cols); grid.setRowCount(rows);
-        grid.requestLayout();
     }
 
     @Override
