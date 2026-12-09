@@ -1,5 +1,5 @@
 {
-  "version": "1.222.2",
+  "version": "1.223.0",
   "files": [
     "index.html",
     "app.js",
@@ -45,6 +45,15 @@
     "kamera-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.223.0",
+      "date": "9. december 2026",
+      "title": "Sluk-knap",
+      "items": [
+        "Hold sluk-knappen nederst i menuen nede i 3 sekunder, så slukker skærmen. Et tryk tænder den igen.",
+        "Android-indstillingerne åbnes nu fra Indstillinger → Server og skærme → Denne skærm."
+      ]
+    },
     {
       "version": "1.222.2",
       "date": "9. december 2026",

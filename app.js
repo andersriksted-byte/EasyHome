@@ -360,7 +360,7 @@ function wxChip(w) {
 
 // Værktøjer nederst i menuen (over Indstillinger): lys/mørk skærm, hold skærmen tændt og – på forsiden – tilpas forside
 function navToolsHtml() {
-  return `<div class="nav-tools">${`<button class="nav-tool nav-theme${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}" title="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}">${svg(isDarkTheme(currentThemeId()) ? 'sunon' : 'sunoff', 22)}</button><button class="nav-tool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt – tryk for at lade den slukke' : 'Hold skærmen tændt'}" title="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>`}${ui.page === 'forside' ? `<button class="nav-tool nav-edit${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}<span class="lbl">${ui.editing ? 'Færdig' : 'Tilpas forside'}</span></button>` : ''}${svcUsed('billeder') && PH.shown().length && !isPhone() ? `<button class="nav-tool" data-act="phSaverNow" aria-label="Start pauseskærm" title="Pauseskærm">${svg('billede', 22)}<span class="lbl">Pauseskærm</span></button>` : ''}${LY.isHub() ? `<button class="nav-tool nav-close${ui.closeAsk ? ' ask' : ''}" data-act="closeApp" aria-label="${ui.closeAsk ? 'Tryk igen for at åbne Android' : 'Åbn Android-indstillinger'}" title="Android-indstillinger">${ico('power', 22)}<span class="lbl">${ui.closeAsk ? 'Tryk igen' : 'Android'}</span></button>` : ''}</div>`;
+  return `<div class="nav-tools">${`<button class="nav-tool nav-theme${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}" title="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}">${svg(isDarkTheme(currentThemeId()) ? 'sunon' : 'sunoff', 22)}</button><button class="nav-tool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt – tryk for at lade den slukke' : 'Hold skærmen tændt'}" title="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>`}${ui.page === 'forside' ? `<button class="nav-tool nav-edit${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}<span class="lbl">${ui.editing ? 'Færdig' : 'Tilpas forside'}</span></button>` : ''}${svcUsed('billeder') && PH.shown().length && !isPhone() ? `<button class="nav-tool" data-act="phSaverNow" aria-label="Start pauseskærm" title="Pauseskærm">${svg('billede', 22)}<span class="lbl">Pauseskærm</span></button>` : ''}${LY.isHub() ? `<button class="nav-tool nav-close nav-off" aria-label="Sluk skærmen – hold knappen nede i 3 sekunder" title="Hold nede for at slukke"><i class="off-ring"></i>${ico('power', 22)}<span class="lbl">Sluk</span></button>` : ''}</div>`;
 }
 function renderHeader() {
   const now = new Date();
@@ -3758,7 +3758,7 @@ function pageIndstillinger() {
     traening: () => trainsoftSettings() + (TS.state.connected ? trainsoftPrefs() : ''),
     aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
     forbindelse: () => `
-    <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div>${LY.isHub() ? offRow() : ''}<div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
+    <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div>${LY.isHub() ? offRow() + `<div class="row"><button class="btn line${ui.closeAsk ? ' danger' : ''}" data-act="closeApp">${ui.closeAsk ? 'Tryk igen for at åbne Android' : 'Åbn Android-indstillinger'}</button></div>` : ''}<div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
     <section class="card"><b>easyHome-appen til skærmen</b>${apkInfo()}<div class="ly-apk"><input type="text" id="lyApk" readonly value="${esc(LY.APK)}" aria-label="Adresse til appen"><button class="btn line" data-act="copyApk">Kopiér</button></div>
       <div class="row">${LY.isHub() ? `<button class="btn primary" data-act="appUpdate">Opdater appen</button><a class="btn line" href="${esc(LY.APK)}">Hent appen</a>` : `<a class="btn primary" href="${esc(LY.APK)}">Hent appen</a>`}</div>
       <details class="fold"><summary>Sådan installeres den</summary><ol class="small">
@@ -5293,8 +5293,8 @@ const act = {
   camForget: async () => { if (!ui.camForgetAsk) { ui.camForgetAsk = true; renderMain(false); setTimeout(() => { ui.camForgetAsk = false; }, 4000); return; } ui.camForgetAsk = false; await CM.forget().catch(() => {}); renderMain(false); },
   camRefresh: () => { CM.list().then(() => renderMain(false)).catch(() => renderMain(false)); },
   closeApp: () => {
-    if (!ui.closeAsk) { ui.closeAsk = true; renderNav(); clearTimeout(ui.closeT); ui.closeT = setTimeout(() => { ui.closeAsk = false; renderNav(); }, 4000); return; }
-    ui.closeAsk = false; clearTimeout(ui.closeT); LY.closeApp(); renderNav();
+    if (!ui.closeAsk) { ui.closeAsk = true; renderMain(false); clearTimeout(ui.closeT); ui.closeT = setTimeout(() => { ui.closeAsk = false; if (ui.page === 'indstillinger') renderMain(false); }, 4000); return; }
+    ui.closeAsk = false; clearTimeout(ui.closeT); LY.closeApp(); renderMain(false);
   },
   awake: () => { settings.keepAwake = !settings.keepAwake; save(); applyWakeLock(); renderHeader(); renderNav(); toast(settings.keepAwake ? 'Skærmen holdes tændt – slukker ikke' : 'Skærmen må slukke igen'); },
   favMove: (b) => {
@@ -5848,6 +5848,15 @@ function perfText() {
   const med = (k) => { const v = L.map((x) => x[k]).sort((a, b) => a - b); return Math.round(v[Math.floor(v.length / 2)]); };
   return `Tryk ${med('wait')} ms · kode ${med('js')} ms · tegning ${med('draw')} ms · ${L.length} tryk${wv ? ` · WebView ${wv}` : ''}`;
 }
+// Sluk-knappen i menuen: hold den nede i 3 sekunder, så slukker skærmen (et kort tryk gør ingenting – så slukker den ikke ved et uheld)
+(() => {
+  let t = null; let b = null;
+  const stop = () => { clearTimeout(t); t = null; if (b) b.classList.remove('holding'); b = null; };
+  document.addEventListener('pointerdown', (e) => { const x = e.target.closest && e.target.closest('.nav-off'); if (!x) return; stop(); b = x; b.classList.add('holding');
+    t = setTimeout(() => { stop(); PHS.swallow = Date.now(); blackOn(); }, 3000); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => document.addEventListener(ev, (e) => { if (!b) return; if (ev === 'pointerleave' && e.target !== b) return; if (t && ev === 'pointerup') toast('Hold knappen nede i 3 sekunder for at slukke'); stop(); }, true));
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.nav-off')) e.preventDefault(); });
+})();
 // Øjeblikkelig respons på tryk (før selve klikket): knappen trykkes ned
 document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.editpanel [data-act], #grid [data-act], .shapegrid [data-act]'); if (b) { b.classList.add('tapped'); setTimeout(() => b.classList.remove('tapped'), 350); } }, { passive: true });
 document.addEventListener('input', (e) => {
