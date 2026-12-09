@@ -95,6 +95,7 @@ public class CamActivity extends Activity {
         final String[] cur = { url0 };
         final boolean[] triedTls = { false };
         final boolean[] shown = { false };
+        final int[] tries = { 0 };
         final boolean[] usedAlt = { alt == null || alt.isEmpty() };
         // Kommer der intet billede (fx fordi skærmen ikke kan afspille kameraets højeste kvalitet), skiftes til en lavere kvalitet
         final Runnable fallback = new Runnable() { @Override public void run() {
@@ -105,8 +106,9 @@ public class CamActivity extends Activity {
         pl.addListener(new Player.Listener() {
             @Override public void onPlayerError(PlaybackException e) {
                 if (!shown[0] && !usedAlt[0]) { h.removeCallbacks(fallback); fallback.run(); return; }
-                info.setVisibility(View.VISIBLE); info.setText("Forbindelsen blev afbrudt – forbinder igen … (" + e.getErrorCodeName() + ")");
-                h.postDelayed(() -> { shown[0] = false; play(pl, toRtsp(cur[0])); }, 2000);
+                tries[0]++; long wait = Math.min(15000, 1500L * tries[0]);
+                info.setVisibility(View.VISIBLE); info.setText("Afbrudt – forbinder igen (" + tries[0] + ") · " + e.getErrorCodeName() + (e.getCause() != null ? " · " + e.getCause().getClass().getSimpleName() + ": " + e.getCause().getMessage() : ""));
+                h.postDelayed(() -> { shown[0] = false; if (f.getVisibility() == View.VISIBLE) play(pl, toRtsp(cur[0])); }, wait);
             }
             @Override public void onPlaybackStateChanged(int st) {
                 if (st == Player.STATE_READY) err.setVisibility(View.GONE);
@@ -130,7 +132,9 @@ public class CamActivity extends Activity {
     }
 
     private void play(ExoPlayer pl, String u) {
-        pl.setMediaSource(new RtspMediaSource.Factory().setForceUseRtpTcp(true).setTimeoutMs(8000).createMediaSource(MediaItem.fromUri(Uri.parse(u))));
+        // TCP gennem RTSP-forbindelsen (mest stabilt med UniFi), længere ventetid, og ingen lyd (lydsporet gav afbrydelser)
+        pl.setTrackSelectionParameters(pl.getTrackSelectionParameters().buildUpon().setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_AUDIO, true).build());
+        pl.setMediaSource(new RtspMediaSource.Factory().setForceUseRtpTcp(true).setTimeoutMs(20000).createMediaSource(MediaItem.fromUri(Uri.parse(u))));
         pl.prepare();
         pl.setPlayWhenReady(true);
     }
@@ -160,9 +164,10 @@ public class CamActivity extends Activity {
             t.setVisibility(show ? View.VISIBLE : View.GONE);
             if (t.getParent() == null) grid.addView(t);
             ExoPlayer pl = players.get(i);
+            if (!show) { pl.stop(); continue; }
             pl.setPlayWhenReady(true);
-            // Et kamera, der var sat på pause, startes forfra (en livestrøm kan ikke fortsætte efter en pause)
-            if (show && pl.getPlaybackState() == Player.STATE_IDLE) pl.prepare();
+            // Et kamera, der var stoppet, startes forfra (en livestrøm kan ikke fortsætte efter en pause)
+            if (pl.getPlaybackState() == Player.STATE_IDLE) pl.prepare();
         }
         grid.setColumnCount(cols); grid.setRowCount(rows);
         grid.requestLayout();
