@@ -1,5 +1,5 @@
 {
-  "version": "1.221.0",
+  "version": "1.221.1",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,14 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.221.1",
+      "date": "9. december 2026",
+      "title": "Hold skærmen tændt",
+      "items": [
+        "Tryk på øjet i menuen, så slukker skærmen ikke – heller ikke efter tiden under Sort skærm. Tryk igen for at slå det fra."
+      ]
+    },
     {
       "version": "1.221.0",
       "date": "9. december 2026",

@@ -4304,7 +4304,8 @@ function phTick() {
   else if (nPh && document.querySelector('[data-ph]:not([data-cur])')) phPaint();
   // Miniaturer i Indstillinger
   document.querySelectorAll('img[data-pht]:not([src])').forEach((i) => { const id = i.dataset.pht; i.setAttribute('src', PH.cached(id, true) || 'data:,'); PH.url(id, true).then((u) => { i.src = u; }).catch(() => {}); });
-  if (settings.screenOff && !BLACK && !ui.editing && now - PHS.last > settings.screenOff * 60000) blackOn();
+  // Øjet i menuen (hold skærmen tændt) gælder også Sort skærm: så slukker den ikke
+  if (settings.screenOff && !settings.keepAwake && !BLACK && !ui.editing && now - PHS.last > settings.screenOff * 60000) blackOn();
   // Pauseskærm: efter X minutter uden berøring (ikke på telefoner og ikke mens forsiden tilpasses)
   if (c.saver && !PHS.saver && nPh && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
   // Mod indbrænding: ur, nyheder og kasserne flytter sig lidt hvert minut (op til ca. 30 px i hver retning)
@@ -5284,7 +5285,7 @@ const act = {
     if (!ui.closeAsk) { ui.closeAsk = true; renderNav(); clearTimeout(ui.closeT); ui.closeT = setTimeout(() => { ui.closeAsk = false; renderNav(); }, 4000); return; }
     ui.closeAsk = false; clearTimeout(ui.closeT); LY.closeApp(); renderNav();
   },
-  awake: () => { settings.keepAwake = !settings.keepAwake; save(); applyWakeLock(); renderHeader(); renderNav(); toast(settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke igen'); },
+  awake: () => { settings.keepAwake = !settings.keepAwake; save(); applyWakeLock(); renderHeader(); renderNav(); toast(settings.keepAwake ? 'Skærmen holdes tændt – slukker ikke' : 'Skærmen må slukke igen'); },
   favMove: (b) => {
     const ids = S.favorites(true).map((f) => f.id); const i = ids.indexOf(b.dataset.id); const j = i + +b.dataset.d;
     if (i < 0 || j < 0 || j >= ids.length) return;
