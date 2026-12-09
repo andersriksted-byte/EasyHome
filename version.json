@@ -1,5 +1,5 @@
 {
-  "version": "1.222.0",
+  "version": "1.222.1",
   "files": [
     "index.html",
     "app.js",
@@ -45,6 +45,14 @@
     "kamera-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.222.1",
+      "date": "9. december 2026",
+      "title": "Besked om ny app",
+      "items": [
+        "Kommer der en ny udgave af appen til vægskærmen, står det under klokken – tryk på beskeden for at opdatere."
+      ]
+    },
     {
       "version": "1.222.0",
       "date": "9. december 2026",

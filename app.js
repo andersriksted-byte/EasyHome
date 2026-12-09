@@ -2885,6 +2885,8 @@ function allMessages() {
     AU.state.events.filter((x) => x.response === 'waiting' && x.start && x.start > new Date() && mine(x.kids)).forEach((x) => out.push({ key: 'ae:' + x.id, app: 'aula', color: AULA_C, icon: 'aula', title: 'Svar på: ' + x.title, text: `${tsDayLbl(x.start)}${x.allDay ? '' : ' kl. ' + hhmm(x.start)} · ${aulaKids(x.kids).map((k) => k.name.split(' ')[0]).join(', ')}`, at: x.start, urgent: x.start < addDays(new Date(), 3), act: 'data-act="msgAula"' }));
   }
   // Tjenester, der ikke virker
+  // Ny udgave af appen på vægskærmen: tryk for at opdatere
+  if (LY.isHub()) { apkCheck(); const me = appBuild(); if (ui.apkLatest && me && me < ui.apkLatest) out.push({ key: 'app:' + ui.apkLatest, app: 'system', color: '#64748B', icon: 'indstillinger', title: `Ny app til skærmen: build ${ui.apkLatest}`, text: `Skærmen har build ${me} · tryk for at opdatere`, at: new Date(), act: 'data-act="appUpdate"' }); }
   svcProblems().forEach((p) => out.push({ key: 'sv:' + p.id + ':' + p.text, app: 'system', page: ((SERVICES.find((x) => x.id === p.id) || {}).pages || [])[0] || '', color: '#64748B', icon: (SERVICES.find((x) => x.id === p.id) || {}).icon || 'indstillinger', title: `${p.name} virker ikke`, text: `${p.text} · siden ${hhmm(new Date(p.since))}`, at: new Date(p.since), urgent: p.id === 'server', act: p.page ? `data-act="nav" data-page="${p.page}"` : `data-act="setTabGo" data-tab="${tabOfSvc(p.id)}"` }));
   // Hvornår kom beskeden? Beskeder og opslag har selv et tidspunkt – ellers det øjeblik, skærmen første gang så den
   const ARRIVE = /^(hm|dm|at|ap|sv):/;
@@ -4346,6 +4348,11 @@ function phInfoHtml(c) {
 let BLACK = false;
 // Hvilken udgave af appen er den nyeste, og hvilken kører på denne skærm?
 const appBuild = () => { const m = navigator.userAgent.match(/EasyHomeApp\/\d+\.\d+\.(\d+)/); return m ? +m[1] : 0; };
+// Tjek højst hver halve time, om der er en nyere app
+function apkCheck() {
+  if (ui.apkBusy || (ui.apkAt && Date.now() - ui.apkAt < 30 * 60000)) return; ui.apkBusy = true; ui.apkAt = Date.now();
+  fetch('https://api.github.com/repos/andersriksted-byte/EasyHome/releases/tags/app').then((r) => r.json()).then((j) => { const m = String(j.name || '').match(/build (\d+)/); if (m) ui.apkLatest = +m[1]; }).catch(() => {}).finally(() => { ui.apkBusy = false; bellRefresh(); });
+}
 function apkInfo() {
   if (ui.apkLatest === undefined) { ui.apkLatest = null; fetch('https://api.github.com/repos/andersriksted-byte/EasyHome/releases/tags/app').then((r) => r.json()).then((j) => { const m = String(j.name || '').match(/build (\d+)/); ui.apkLatest = m ? +m[1] : 0; }).catch(() => { ui.apkLatest = 0; }).finally(() => { if (ui.page === 'indstillinger') renderMain(); }); }
   const nw = ui.apkLatest; const me = appBuild();
