@@ -2047,6 +2047,17 @@ function wScreens(size, h = 1, wd = 1, x = {}) {
   if (st.configured === false) return cardHead('Screens') + '<div class="empty">Somfy er ikke sat op endnu (Indstillinger → Forbindelse).</div>';
   if (st.error && !st.devices.length) return cardHead('Screens') + `<div class="empty">${esc(st.error)}</div>`;
   if (!st.devices.length) return cardHead('Screens') + '<div class="empty">Ingen screens fundet i Somfy.</div>';
+  // En screen, der kan trækkes ned (alle screens på én gang), og to knapper: Helt oppe / Helt nede
+  {
+    const urls = st.devices.map((d) => d.url).join('|'); const cs = st.devices.map((d) => d.closure).filter((v) => v !== null && v !== undefined);
+    const v = ui.sfDragV ?? (cs.length ? Math.round(cs.reduce((a, b) => a + +b, 0) / cs.length) : 0); const busy = st.devices.some((d) => st.busy[d.url]);
+    const lbl = v <= 2 ? 'Helt oppe' : v >= 98 ? 'Helt nede' : `${v}% nede`;
+    return cardHead('Screens', `<span class="small muted">${st.devices.length > 1 ? st.devices.length + ' stk.' : esc(st.devices[0].label)}</span>`) + `<div class="sfw2${busy ? ' busy' : ''}">
+      <div class="sfw2-scr" data-sfdrag="1" style="--v:${v}" role="slider" aria-label="Træk screens ned" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}">
+        <span class="sfw2-box"></span><span class="sfw2-win"><span class="sfw2-fab"><i class="sfw2-bar"></i></span></span><b class="sfw2-lbl">${esc(lbl)}</b></div>
+      <div class="sfw2-btns"><button class="btn line" data-act="sfPreset" data-urls="${esc(urls)}" data-v="0" aria-pressed="${v <= 2}">Helt oppe</button><button class="btn line" data-act="sfPreset" data-urls="${esc(urls)}" data-v="100" aria-pressed="${v >= 98}">Helt nede</button></div></div>`;
+  }
+  // eslint-disable-next-line no-unreachable
   const presets = (settings.somfyPresets && settings.somfyPresets.length ? settings.somfyPresets : SF.DEFAULT_PRESETS);
   const btns = (urls, d, all = false) => {
     const k = urls.join('|'); const busy = urls.some((u) => st.busy[u]);
@@ -5926,6 +5937,19 @@ function perfText() {
     t = setTimeout(() => { stop(); PHS.swallow = Date.now(); blackOn(); }, 3000); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => document.addEventListener(ev, (e) => { if (!b) return; if (ev === 'pointerleave' && e.target !== b) return; if (t && ev === 'pointerup') toast('Hold knappen nede i 3 sekunder for at slukke'); stop(); }, true));
   document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.nav-off')) e.preventDefault(); });
+})();
+// Screens-kortet: træk screenen ned (eller op) med fingeren – positionen sendes, når man slipper
+(() => {
+  let el = null;
+  const val = (e) => { const w = el.querySelector('.sfw2-win').getBoundingClientRect(); return Math.max(0, Math.min(100, Math.round(((e.clientY - w.top) / w.height) * 20) * 5)); };
+  const show = (v) => { el.style.setProperty('--v', v); const l = el.querySelector('.sfw2-lbl'); if (l) l.textContent = v <= 2 ? 'Helt oppe' : v >= 98 ? 'Helt nede' : `${v}% nede`; ui.sfDragV = v; };
+  document.addEventListener('pointerdown', (e) => { const x = e.target.closest && e.target.closest('[data-sfdrag]'); if (!x || ui.editing) return; el = x; el.classList.add('drag'); show(val(e)); try { el.setPointerCapture(e.pointerId); } catch (er) { /* */ } });
+  document.addEventListener('pointermove', (e) => { if (el) show(val(e)); });
+  const end = () => { if (!el) return; const v = ui.sfDragV; el.classList.remove('drag'); el = null;
+    const devs = SF.state.devices; devs.forEach((d) => { if (!d.rts && d.closure !== null && d.closure !== undefined) d.closure = v; });
+    SF.preset(devs, v).then((skip) => { if (skip) toast(skip === 1 ? 'Én screen kan ikke stille sig på en mellemstilling' : skip + ' screens kan ikke stille sig på en mellemstilling'); }).catch((er) => toast('Somfy: ' + er.message)).finally(() => { ui.sfDragV = null; });
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 })();
 // Øjeblikkelig respons på tryk (før selve klikket): knappen trykkes ned
 document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.editpanel [data-act], #grid [data-act], .shapegrid [data-act]'); if (b) { b.classList.add('tapped'); setTimeout(() => b.classList.remove('tapped'), 350); } }, { passive: true });

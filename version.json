@@ -1,5 +1,5 @@
 {
-  "version": "1.227.1",
+  "version": "1.228.0",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,15 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.228.0",
+      "date": "9. december 2026",
+      "title": "Nyt Screens-kort",
+      "items": [
+        "Screens-kortet viser en screen, som du kan trække ned med fingeren, så langt du vil have den.",
+        "Under screenen er der to knapper: Helt oppe og Helt nede."
+      ]
+    },
     {
       "version": "1.227.1",
       "date": "9. december 2026",
