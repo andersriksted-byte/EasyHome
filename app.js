@@ -4281,7 +4281,7 @@ async function phPaint(force) {
     const p = get(b.dataset.src || phCfg().src || 'all'); if (!p) continue;
     if (p.video) hold = Date.now() + 30000;
     if (!force && b.dataset.cur === p.id) continue;
-    let u; try { u = await PH.url(p.id); } catch (e) { continue; }
+    let u; try { u = await PH.url(p.id); } catch (e) { PHS.at = 0; continue; } // kunne ikke hentes: prøv det næste billede med det samme
     const ls = b.querySelectorAll('.ph-l'); const on = b.querySelector('.ph-l.on'); const nx = on === ls[0] ? ls[1] : ls[0];
     const img = nx.querySelector('img.ph-fg'); const bg = nx.querySelector('img.ph-bg'); const vid = nx.querySelector('video');
     const go = () => { nx.classList.add('on'); if (on && on !== nx) { on.classList.remove('on'); const ov = on.querySelector('video'); if (ov) setTimeout(() => { ov.pause(); ov.removeAttribute('src'); ov.load(); }, 1300); } b.dataset.cur = p.id; };
@@ -4294,7 +4294,10 @@ async function phPaint(force) {
       vid.play().catch(() => {}); if (vid.readyState >= 2) go(); else vid.onloadeddata = go;
     } else {
       vid.hidden = true; vid.pause(); vid.removeAttribute('src'); img.hidden = false;
-      img.src = u; bg.src = u; if (img.complete) go(); else img.onload = go;
+      // Kan billedet ikke hentes (fx et iCloud-link, der er udløbet), springes det over, og listen hentes på ny
+      img.onerror = () => { PHS.fail = (PHS.fail || 0) + 1; PHS.at = 0; if (PHS.fail >= 3 && !PH.state.loading) { PHS.fail = 0; PH.load(true, true).then(() => phPaint(true)); } };
+      img.onload = () => { PHS.fail = 0; go(); };
+      img.src = u; bg.src = u; if (img.complete && img.naturalWidth) { PHS.fail = 0; go(); }
     }
   }
   PHS.hold = hold;

@@ -1,5 +1,5 @@
 {
-  "version": "1.223.4",
+  "version": "1.223.5",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,14 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.223.5",
+      "date": "9. december 2026",
+      "title": "Pauseskærm springer over",
+      "items": [
+        "Kan et billede ikke hentes, springer pauseskærmen videre til det næste og henter listen på ny – i stedet for at stå sort."
+      ]
+    },
     {
       "version": "1.223.4",
       "date": "9. december 2026",
