@@ -36,6 +36,7 @@ import java.util.ArrayList;
 public class CamActivity extends Activity {
     private final ArrayList<ExoPlayer> players = new ArrayList<>();
     private final ArrayList<View> tiles = new ArrayList<>();
+    private final ArrayList<Runnable> restarts = new ArrayList<>();
     private FrameLayout grid;
     private int solo = -1;
     private GestureDetector swipe;
@@ -144,7 +145,7 @@ public class CamActivity extends Activity {
         });
         play(pl, toRtsp(url0));
         // Vagthund: står billedet stille (ingen fejl, men videoen går ikke videre), forbindes der igen
-        final long[] last = { -1 }; final int[] still = { 0 };
+        final long[] last = { -1 }; final int[] still = { 0 }; final long[] waitSince = { System.currentTimeMillis() };
         h.postDelayed(new Runnable() { @Override public void run() {
             if (isFinishing() || isDestroyed()) return;
             try { if (f.getVisibility() == View.VISIBLE && pl.getPlayWhenReady() && shown[0]) {
@@ -152,9 +153,13 @@ public class CamActivity extends Activity {
                 if (pos == last[0]) still[0]++; else still[0] = 0;
                 last[0] = pos;
                 if (still[0] >= 2) { still[0] = 0; last[0] = -1; info.setVisibility(View.VISIBLE); info.setText("Billedet frøs – forbinder igen …"); shown[0] = false; play(pl, toRtsp(cur[0])); }
+            } else if (f.getVisibility() == View.VISIBLE && !shown[0] && System.currentTimeMillis() - waitSince[0] > 12000) {
+                waitSince[0] = System.currentTimeMillis(); info.setVisibility(View.VISIBLE); info.setText("Intet billede – forbinder igen …"); play(pl, toRtsp(cur[0]));
             } else { still[0] = 0; last[0] = -1; } } catch (Exception ignored) { }
             h.postDelayed(this, 2500);
         } }, 4000);
+        // Start forfra med en helt ny forbindelse (bruges når kameraet vises igen efter et swipe)
+        restarts.add(() -> { shown[0] = false; still[0] = 0; last[0] = -1; waitSince[0] = System.currentTimeMillis(); info.setVisibility(View.VISIBLE); info.setText("Forbinder …"); play(pl, toRtsp(cur[0])); });
         f.setOnClickListener(v -> { solo = solo == i ? -1 : i; layoutGrid(); });
         return f;
     }
@@ -195,10 +200,11 @@ public class CamActivity extends Activity {
             t.setVisibility(show ? View.VISIBLE : View.GONE);
             if (t.getParent() == null) grid.addView(t);
             ExoPlayer pl = players.get(i);
-            if (!show) { pl.stop(); continue; }
+            // Skjulte kameraer lukkes helt (forbindelsen til NVR'en frigives – ellers løb den tør efter nogle swipes)
+            if (!show) { if (pl.getPlaybackState() != Player.STATE_IDLE || pl.getMediaItemCount() > 0) { pl.stop(); pl.clearMediaItems(); } continue; }
             pl.setPlayWhenReady(true);
-            // Et kamera, der var stoppet, startes forfra (en livestrøm kan ikke fortsætte efter en pause)
-            if (pl.getPlaybackState() == Player.STATE_IDLE) pl.prepare();
+            // Et kamera, der var lukket, startes med en ny forbindelse
+            if (pl.getMediaItemCount() == 0 && i < restarts.size()) restarts.get(i).run();
         }
     }
 
