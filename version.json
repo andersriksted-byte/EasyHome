@@ -1,5 +1,5 @@
 {
-  "version": "1.224.4",
+  "version": "1.224.5",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,14 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.224.5",
+      "date": "9. december 2026",
+      "title": "DR TV fjernet",
+      "items": [
+        "DR TV er fjernet fra easyHome – også fra Tjenester, menuen og forsiden."
+      ]
+    },
     {
       "version": "1.224.4",
       "date": "9. december 2026",

@@ -165,7 +165,9 @@ const SERVICES = [
   { id: 'todo', name: 'To do', icon: 'todo', desc: 'Gøremål og faste pligter på skift.', pages: ['todo'], widgets: ['todo'], tabs: ['todo'] },
   { id: 'nedtaelling', name: 'Nedtællinger', icon: 'cd', desc: 'Dage til juleaften, ferie og fødselsdage.', pages: [], widgets: ['nedtaelling'], tabs: [] }
 ];
-const svcOn = (id) => !settings.services || settings.services[id] !== false;
+// Tjenester, der er fjernet helt (vises ikke under Tjenester og er altid slået fra)
+const SVC_GONE = ['tv'];
+const svcOn = (id) => !SVC_GONE.includes(id) && (!settings.services || settings.services[id] !== false);
 const pageOn = (p) => SERVICES.every((x) => !x.pages.includes(p) || svcOn(x.id));
 // En tjeneste, der er slået fra, er helt væk: hverken side i menuen, kort på forsiden eller beskeder.
 // Kortene bliver liggende i opsætningen og kommer tilbage, når tjenesten slås til igen.
@@ -3664,7 +3666,7 @@ function pageIndstillinger() {
   const T = {
     tjenester: () => { const col = (id) => (SET_TABS.find((t) => t.id === id || (id === 'madro' && t.id === 'todo')) || {}).c || '#64748B';
       const SC = { lys: '#F5B400', madro: '#F59E0B', kalender: '#EF4444', vejr: '#0EA5E9', nyheder: '#F97316', musik: '#EC4899', tv: '#3B82F6', somfy: '#14B8A6', el: '#EAB308', fodbold: '#16A34A', trafik: '#F43F5E', holdsport: '#0EA5E9', traening: '#EF4444', aula: '#6366F1', kampklar: '#16A34A', tesla: '#E11D48', bilen: '#E11D48', vand: '#0EA5E9', todo: '#22A35A', stroem: '#EAB308', sport: '#16A34A', forside: '#6E56CF', indstillinger: '#64748B' };
-      const svcs = SERVICES.filter((x) => x.pages.length || x.id === 'vand'); /* vand: fane under Forbrug, kan slås til og fra */ const nav = navAll(); const rows = Math.ceil(nav.length / (innerWidth > 900 ? 4 : 2));
+      const svcs = SERVICES.filter((x) => (x.pages.length || x.id === 'vand') && !SVC_GONE.includes(x.id)); /* vand: fane under Forbrug, kan slås til og fra */ const nav = navAll(); const rows = Math.ceil(nav.length / (innerWidth > 900 ? 4 : 2));
       return `<section class="card wide"><div class="sechead2"><b>Tjenester</b></div><div class="svc2">${svcs.map((x) => { const on = svcOn(x.id); return `<button class="svc2-r${on ? ' on' : ''}" data-act="svcToggle" data-id="${x.id}" role="switch" aria-checked="${on}" style="--tc:${SC[x.id] || col(x.id)}"><i class="tab-ic">${svg(x.icon, 20)}</i><b>${esc(x.name.replace(/ \(.*\)$/, ''))}</b><span class="tgl" aria-hidden="true"><i></i></span></button>`; }).join('')}</div></section>
     <section class="card wide"><div class="sechead2"><b>Sidemenuen · ${esc(meMember() ? meMember().name : 'Familien')}</b></div><div class="navord2" style="grid-template-rows:repeat(${rows},auto)">${nav.map((p, i, all) => { const off = p.id !== 'forside' && navHidden().includes(p.id); return `<div class="navord-r${off ? ' off' : ''}" style="--tc:${SC[p.id] || '#64748B'}">${p.id === 'forside' ? '<span class="navord-n">✓</span>' : `<button class="navord-eye" data-act="navHide" data-id="${p.id}" role="switch" aria-checked="${!off}" aria-label="${off ? 'Vis' : 'Skjul'} ${esc(p.label)} i menuen">${off ? '' : '✓'}</button>`}<i class="tab-ic sm">${svg(p.id, 16)}</i><b>${esc(p.label)}</b><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} op">${svg('up', 16)}</button><button class="fobtn" data-act="navMove" data-id="${p.id}" data-d="1" ${i === all.length - 1 ? 'disabled' : ''} aria-label="Flyt ${esc(p.label)} ned">${svg('down', 16)}</button></div>`; }).join('')}</div></section>`; },
     vejr: () => vejrSettings(),
