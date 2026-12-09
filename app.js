@@ -4408,16 +4408,19 @@ function phHoldStart(x, y) {
   phHoldStop(); PHS.holdAt = Date.now();
   PHS.showT = setTimeout(() => { const r = document.createElement('div'); r.className = 'ph-hold go'; r.style.left = x + 'px'; r.style.top = y + 'px';
     (document.getElementById('phSaver') || document.body).appendChild(r); PHS.holdEl = r; }, 250);
-  PHS.holdT = setTimeout(() => { phHoldStop(); phSaverClose(); }, 1000);
+  PHS.holdT = setTimeout(() => { phHoldStop(); phSaverClose(); }, 1500);
 }
 function phHoldStop() { clearTimeout(PHS.holdT); clearTimeout(PHS.showT); PHS.holdT = 0; if (PHS.holdEl) { PHS.holdEl.remove(); PHS.holdEl = null; } }
 // Slip før tiden: et kort tryk skifter billede; flyttes fingeren meget, sker der ingenting
 // (Android afbryder nogle gange et langt tryk med pointercancel – det ignoreres, så ringen kan fylde helt op)
-document.addEventListener('pointerup', () => {
-  if (!PHS.holdT) return; const short = Date.now() - PHS.holdAt < 1000; phHoldStop();
+const phLift = () => {
+  if (!PHS.holdT) return; const short = Date.now() - PHS.holdAt < 250; phHoldStop();
   if (short && PHS.saver) { PHS.idx++; PHS.at = Date.now(); phPaint(); }
   PHS.swallow = Date.now();
-}, true);
+};
+// Fingeren løftes: ringen forsvinder (touchend kommer også, selv hvis Android har afbrudt trykket undervejs)
+document.addEventListener('pointerup', phLift, true);
+document.addEventListener('touchend', phLift, true);
 document.addEventListener('contextmenu', (e) => { if (PHS.saver) e.preventDefault(); }, true);
 document.addEventListener('click', (e) => { if (PHS.swallow && Date.now() - PHS.swallow < 700) { e.preventDefault(); e.stopPropagation(); PHS.swallow = 0; } }, true);
 setInterval(phTick, 1000);

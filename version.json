@@ -1,5 +1,5 @@
 {
-  "version": "1.224.3",
+  "version": "1.224.4",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,14 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.224.4",
+      "date": "9. december 2026",
+      "title": "Pauseskærm",
+      "items": [
+        "Hold fingeren nede i 1,5 sekund for at lukke pauseskærmen. Slipper du før, forsvinder ringen igen."
+      ]
+    },
     {
       "version": "1.224.3",
       "date": "9. december 2026",
