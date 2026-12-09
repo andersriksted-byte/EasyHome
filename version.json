@@ -1,5 +1,5 @@
 {
-  "version": "1.227.0",
+  "version": "1.227.1",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,14 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.227.1",
+      "date": "9. december 2026",
+      "title": "Pænere felter",
+      "items": [
+        "Felterne under Indstillinger → Claus Sloth står nu på linje, og talfelter ser ud som de andre felter."
+      ]
+    },
     {
       "version": "1.227.0",
       "date": "9. december 2026",

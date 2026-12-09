@@ -3161,7 +3161,7 @@ function trainsoftPrefs() {
   const centers = ((TS.state.filters && TS.state.filters.centers) || []).filter((x) => x.value !== null);
   return `<section class="card"><b>Claus Sloth</b>
     <div class="hs-map"><label class="f">Hører til<select data-tsset="member"><option value="">Ingen</option>${members().map((m) => `<option value="${m.id}"${t.member === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
-    <label class="f">Bookinger pr. måned i abonnement<input type="number" min="0" max="99" data-tsset="quota" value="${esc(t.quota || 12)}"></label>
+    <label class="f">Bookinger pr. måned<input type="number" min="0" max="99" data-tsset="quota" value="${esc(t.quota || 12)}"></label>
     <label class="f">Kan booke dage frem<input type="number" min="1" max="90" data-tsset="days" value="${esc(t.days || 30)}"></label>
     ${centers.length ? `<label class="f">Foretrukket center<select data-tsset="center"><option value="">Alle centre</option>${centers.map((x) => `<option value="${x.value}"${String(t.center) === String(x.value) ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}</div>
     <button class="svc2-r${t.inCal !== false ? ' on' : ''}" data-act="tsInCal" role="switch" aria-checked="${t.inCal !== false}" style="--tc:#EF4444"><i class="tab-ic">${svg('kalender', 18)}</i><b>Vis mine hold i kalenderen</b><span class="tgl" aria-hidden="true"><i></i></span></button>

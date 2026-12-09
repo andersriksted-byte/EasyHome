@@ -5095,3 +5095,11 @@ html,body{touch-action:manipulation}
 .tv2-svg .gr line{stroke:var(--line);stroke-width:1}.tv2-svg .gr text{fill:var(--muted);font-size:12px;font-weight:700}
 @media (max-width:1100px){.tv2-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:900px){.tv2{overflow:visible}.tv2-cols,.tv2-low{grid-template-columns:1fr}.tv2-cols{flex:none}.tv2-low{flex:none}.tv2-svg{min-height:200px}}
+
+/* Felter side om side (fx Claus Sloth): etiketten på én linje, så felterne står lige */
+.hs-map{align-items:end}
+.hs-map label.f{justify-content:flex-end;min-width:0}
+.hs-map label.f>:is(input,select){width:100%;height:48px;box-sizing:border-box}
+.hs-map label.f{white-space:nowrap}
+/* Talfelter ser ud som de andre felter */
+input[type=number],input[type=search],input[type=email],input[type=time]{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px;font-weight:700;color:var(--text);width:100%;box-sizing:border-box}
