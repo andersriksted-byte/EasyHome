@@ -1,5 +1,5 @@
 {
-  "version": "1.217.0",
+  "version": "1.217.1",
   "files": [
     "index.html",
     "app.js",
@@ -45,12 +45,12 @@
   ],
   "notes": [
     {
-      "version": "1.217.0",
+      "version": "1.217.1",
       "date": "9. december 2026",
       "title": "Strøm: billige og dyre timer",
       "items": [
-        "Ny visning \"Billig/dyr\" på Strømforbrug: stablede søjler for dag, måned, kvartal og år, der viser hvor meget strøm der er købt i billige, mellem og dyre timer.",
-        "Kan vises i både kWh og kr."
+        "Ny knap \"Billige / dyre timer\" på Strømforbrug: søjlerne for dag, måned, kvartal og år deles op i strøm købt i billige, mellem og dyre timer.",
+        "Virker i både kWh og kr."
       ]
     },
     {

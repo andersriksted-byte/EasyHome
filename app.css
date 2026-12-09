@@ -4971,3 +4971,5 @@ button.wly-r.sm>svg{flex:none}
 .elstk-col i em{font-style:normal;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap}
 .elstk-t{font-size:12px;font-weight:800;margin-bottom:3px;order:-1}
 .elstk .elg-b{gap:0}
+.elbandbtn{margin-right:8px}.elbandbtn[aria-pressed=true]{background:#16A34A;color:#fff;border-color:#16A34A}
+.elstk .elg-b{justify-content:flex-end}

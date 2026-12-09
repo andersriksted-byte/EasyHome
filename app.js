@@ -1758,14 +1758,28 @@ function lineChart(series, xmax, ticks) {
   const lines = series.map((x) => `<polyline fill="none" stroke="${x.color}" stroke-width="${x.faded ? 2 : 3.5}" stroke-linejoin="round" ${x.faded ? 'opacity=".7"' : ''} points="${x.points.map((p) => `${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ')}"/>`).join('');
   return `<svg class="elline" viewBox="0 0 ${W} ${H}" role="img" aria-label="Akkumuleret forbrug">${grid}${tk}${lines}</svg>`;
 }
+// Stablede søjler: forbrug (eller kr) i billige, mellem og dyre timer – én søjle pr. periode
+function stackBars(labs, rng, unitKr) {
+  const rows = rng.map(([a, b]) => EL.bandsRange(a, b));
+  const val = (r, k) => (r ? (unitKr ? r['k' + k] : r[k]) : 0);
+  const max = Math.max(0.001, ...rows.map((r) => (r ? val(r, 'c') + val(r, 'm') + val(r, 'd') : 0))) * 1.08;
+  const BC = { c: '#16A34A', m: '#F59E0B', d: '#E5484D' }; const BL = { c: 'Billige timer', m: 'Mellem', d: 'Dyre timer' };
+  const fmt = (x) => (x >= 100 ? kr(x, 0) : kr(x, 1));
+  const many = labs.length > 16;
+  const bars = `<div class="elg elstk${many ? ' dense' : ''}">${labs.map((lab, i) => { const r = rows[i]; const t = r ? val(r, 'c') + val(r, 'm') + val(r, 'd') : 0;
+    return `<div class="elg-c"><div class="elg-b">${t && !many ? `<span class="elstk-t">${fmt(t)}</span>` : ''}<div class="elstk-col" style="height:${t ? Math.max(1.5, (t / max) * 100) : 0}%">${['d', 'm', 'c'].map((k) => { const x = val(r, k); return x > 0 ? `<i style="flex:${x};background:${BC[k]}">${!many && x / max > 0.06 ? `<em>${fmt(x)}</em>` : ''}</i>` : ''; }).join('')}</div></div><span class="elg-l">${many && i % 2 ? '' : esc(lab)}</span></div>`; }).join('')}</div>`;
+  const tot = rows.reduce((o, r) => { if (r) ['c', 'm', 'd'].forEach((k) => { o[k] += val(r, k); }); return o; }, { c: 0, m: 0, d: 0 }); const T = tot.c + tot.m + tot.d;
+  if (!T) return `<div class="empty">${EL.bandsYear() ? 'Billige og dyre timer kan kun vises for i år.' : 'Henter timepriser og forbrug for i år …'}</div>`;
+  return bars + `<div class="st-legend">${['c', 'm', 'd'].map((k) => `<span style="--nc:${BC[k]}"><i></i>${BL[k]} · ${Math.round((tot[k] / T) * 100)} %</span>`).join('')}</div>`;
+}
 function elExplorer() {
   const v = ui.elView || 'maaned'; const now = new Date();
   // Kroner: præcis pris hvor timepriserne kendes (de seneste ca. 35 dage), ellers et skøn ud fra gennemsnitsprisen
   const unitKr = ui.elUnit === 'kr'; const ap = EL.avgPrice() || 0; const U = unitKr ? 'kr' : 'kWh';
   const conv = (v) => (v === null || v === undefined ? null : unitKr ? v * ap : v);
   const ys = EL.years(); const ref = ui.elRef ? new Date(ui.elRef) : now;
-  const views = [['time', 'Time'], ['dag', 'Dag'], ['maaned', 'Måned'], ['kvartal', 'Kvartal'], ['aar', 'År'], ['akk', 'Akkumuleret'], ['band', 'Billig/dyr']];
-  const seg = `<div class="seg">${views.map(([id, l]) => `<button data-act="elView" data-v="${id}" aria-pressed="${v === id}">${l}</button>`).join('')}</div><div class="seg"><button data-act="elUnit" data-v="kwh" aria-pressed="${!unitKr}">kWh</button><button data-act="elUnit" data-v="kr" aria-pressed="${unitKr}">kr</button></div>`;
+  const views = [['time', 'Time'], ['dag', 'Dag'], ['maaned', 'Måned'], ['kvartal', 'Kvartal'], ['aar', 'År'], ['akk', 'Akkumuleret']];
+  const seg = `<div class="seg">${views.map(([id, l]) => `<button data-act="elView" data-v="${id}" aria-pressed="${v === id}">${l}</button>`).join('')}</div>${['dag', 'maaned', 'kvartal', 'aar'].includes(v) ? `<button class="pill elbandbtn" data-act="elStack" aria-pressed="${!!ui.elStack}">${ui.elStack ? '✓ ' : ''}Billige / dyre timer</button>` : ''}<div class="seg"><button data-act="elUnit" data-v="kwh" aria-pressed="${!unitKr}">kWh</button><button data-act="elUnit" data-v="kr" aria-pressed="${unitKr}">kr</button></div>`;
   // Vælg selv, hvilke år der sammenlignes med (tryk på årstallene)
   const refY = v === 'time' ? now.getFullYear() : ref.getFullYear(); const picked = ui.elYears || [];
   const cmpYears = ys.filter((y) => y !== refY);
@@ -1804,7 +1818,7 @@ function elExplorer() {
     head = nav(`${cap(MONTHS[m])} ${y}`);
     const mk = (yy, i) => ({ name: String(yy), color: YEAR_COL[i], faded: i > 0, values: Array.from({ length: dim }, (_, k) => K(EL.dayKwh(yy, m, k + 1), () => EL.costDay(yy, m, k + 1))) });
     const ser = [mk(y, 0)].concat(prevYears(y).reverse().map((yy, i) => mk(yy, i + 1)));
-    body = groupBars(Array.from({ length: dim }, (_, k) => String(k + 1)), ser, { dense: true, showLab: (l, i) => (i % 2 === 0 ? l : '') }) + legend(ser) + `<div class="eltots">${(() => { const curM = y === now.getFullYear() && m === now.getMonth(); const upto = (yy) => { let t = 0; for (let k = 1; k <= (curM ? dim : dim); k++) { const v = EL.dayKwh(yy, m, k); if (v !== null && (!curM || EL.dayKwh(y, m, k) !== null)) t += v; } return t; };
+    body = (ui.elStack ? stackBars(Array.from({ length: dim }, (_, k) => String(k + 1)), Array.from({ length: dim }, (_, k) => [new Date(y, m, k + 1), new Date(y, m, k + 2)]), unitKr) : groupBars(Array.from({ length: dim }, (_, k) => String(k + 1)), ser, { dense: true, showLab: (l, i) => (i % 2 === 0 ? l : '') }) + legend(ser)) + `<div class="eltots">${(() => { const curM = y === now.getFullYear() && m === now.getMonth(); const upto = (yy) => { let t = 0; for (let k = 1; k <= (curM ? dim : dim); k++) { const v = EL.dayKwh(yy, m, k); if (v !== null && (!curM || EL.dayKwh(y, m, k) !== null)) t += v; } return t; };
       // Indeværende måned sammenlignes med de samme dage i de tidligere år (ikke hele måneden)
       return tot(EL.monthKwh(y, m), curM ? 'Indtil nu' : 'I alt', EL.costMonth(y, m)) + ser.slice(1).map((x) => diff(upto(y), upto(+x.name), x.name + (curM ? ' (samme dage)' : ''))).join(''); })()}</div>`;
   } else if (v === 'maaned' || v === 'kvartal') {
@@ -1819,30 +1833,10 @@ function elExplorer() {
     const ser = [mk(y, 0)].concat(prevYears(y).reverse().map((yy, i) => mk(yy, i + 1)));
     const pName = curK >= 0 ? (v === 'maaned' ? cap(MONTHS[curK]) : (curK + 1) + '. kvartal') + ` til d. ${last.getDate()}. ${MONTHS[last.getMonth()].slice(0, 3)}.` : '';
     const curCmp = curK >= 0 && ser.length > 1 ? `<div class="small muted">${esc(pName)} sammenlignes med samme dage i ${esc(ser.slice(1).map((x) => x.name).join(', '))}</div>` + ser.slice(1).map((x) => diff(ser[0].values[curK], x.values[curK], `${x.name} · ${pName}`)).join('') : '';
-    body = groupBars(labs, ser) + legend(ser) + `<div class="eltots">${curCmp}${tot(EL.yearKwh(y), cur ? 'I år indtil nu' : 'Hele året', EL.costYear(y))}${ser.slice(1).map((x) => diff(cur ? EL.ytd(y) : EL.yearKwh(y), cur ? EL.ytd(+x.name) : EL.yearKwh(+x.name), x.name + (cur ? ' (samme dato)' : ''))).join('')}</div>`;
+    body = (ui.elStack ? stackBars(labs, labs.map((_, k) => (v === 'maaned' ? [new Date(y, k, 1), new Date(y, k + 1, 1)] : [new Date(y, k * 3, 1), new Date(y, k * 3 + 3, 1)])), unitKr) : groupBars(labs, ser) + legend(ser)) + `<div class="eltots">${curCmp}${tot(EL.yearKwh(y), cur ? 'I år indtil nu' : 'Hele året', EL.costYear(y))}${ser.slice(1).map((x) => diff(cur ? EL.ytd(y) : EL.yearKwh(y), cur ? EL.ytd(+x.name) : EL.yearKwh(+x.name), x.name + (cur ? ' (samme dato)' : ''))).join('')}</div>`;
   } else if (v === 'aar') {
     const ser = [{ name: 'Hele året', color: YEAR_COL[0], values: ys.map((y) => K(EL.yearKwh(y), () => EL.costYear(y))) }, { name: 'Til samme dato', color: YEAR_COL[1], faded: true, values: ys.map((y) => K(EL.ytd(y), () => EL.costYear(y))) }];
-    body = groupBars(ys.map(String), ser) + legend(ser) + `<div class="eltots">${ys.slice(-2).length === 2 ? diff(EL.ytd(ys[ys.length - 1]), EL.ytd(ys[ys.length - 2]), ys[ys.length - 2] + ' (samme dato)') : ''}</div>`;
-  } else if (v === 'band') {
-    // Stablede søjler: hvor meget af strømmen er brugt i billige, mellem og dyre timer (ud fra dagens gennemsnitspris ±10 %)
-    const sub = ui.elBand || 'maaned'; const y = EL.bandsYear() || now.getFullYear();
-    const segB = `<div class="seg">${[['dag', 'Dag'], ['maaned', 'Måned'], ['kvartal', 'Kvartal'], ['aar', 'År']].map(([id, l]) => `<button data-act="elBand" data-v="${id}" aria-pressed="${sub === id}">${l}</button>`).join('')}</div>`;
-    let labs = [], rng = [];
-    if (sub === 'dag') { const r0 = ui.elRef ? ref : now; const yy = r0.getFullYear(), m = r0.getMonth(); const dim = new Date(yy, m + 1, 0).getDate(); head = nav(`${cap(MONTHS[m])} ${yy}`); labs = Array.from({ length: dim }, (_, k) => String(k + 1)); rng = labs.map((_, k) => [new Date(yy, m, k + 1), new Date(yy, m, k + 2)]); }
-    else if (sub === 'maaned') { labs = MONTHS.map((x) => cap(x).slice(0, 3)); rng = labs.map((_, k) => [new Date(y, k, 1), new Date(y, k + 1, 1)]); }
-    else if (sub === 'kvartal') { labs = ['1. kvt', '2. kvt', '3. kvt', '4. kvt']; rng = labs.map((_, k) => [new Date(y, k * 3, 1), new Date(y, k * 3 + 3, 1)]); }
-    else { labs = [String(y)]; rng = [[new Date(y, 0, 1), new Date(y + 1, 0, 1)]]; }
-    const rows = rng.map(([a, b]) => EL.bandsRange(a, b));
-    const val = (r, k) => (r ? (unitKr ? r['k' + k] : r[k]) : 0);
-    const max = Math.max(0.001, ...rows.map((r) => (r ? val(r, 'c') + val(r, 'm') + val(r, 'd') : 0))) * 1.08;
-    const BC = { c: '#16A34A', m: '#F59E0B', d: '#E5484D' }; const BL = { c: 'Billige timer', m: 'Mellem', d: 'Dyre timer' };
-    const fmt = (x) => (x >= 100 ? kr(x, 0) : kr(x, 1));
-    const bars = `<div class="elg elstk${labs.length > 16 ? ' dense vert' : ''}">${labs.map((lab, i) => { const r = rows[i]; const t = r ? val(r, 'c') + val(r, 'm') + val(r, 'd') : 0;
-      return `<div class="elg-c"><div class="elg-b"><div class="elstk-col" style="height:${t ? Math.max(1.5, (t / max) * 100) : 0}%" title="${esc(lab)}">${['d', 'm', 'c'].map((k) => { const x = val(r, k); return x > 0 ? `<i style="flex:${x};background:${BC[k]}">${labs.length <= 12 && x / max > 0.06 ? `<em>${fmt(x)}</em>` : ''}</i>` : ''; }).join('')}</div>${t && labs.length <= 16 ? `<span class="elstk-t">${fmt(t)}</span>` : ''}</div><span class="elg-l">${labs.length > 16 && i % 2 ? '' : esc(lab)}</span></div>`; }).join('')}</div>`;
-    const tot0 = rows.reduce((o, r) => { if (r) ['c', 'm', 'd'].forEach((k) => { o[k] += val(r, k); }); return o; }, { c: 0, m: 0, d: 0 }); const T = tot0.c + tot0.m + tot0.d;
-    const leg = `<div class="st-legend">${['c', 'm', 'd'].map((k) => `<span style="--nc:${BC[k]}"><i></i>${BL[k]}${T ? ` · ${Math.round((tot0[k] / T) * 100)} %` : ''}</span>`).join('')}</div>`;
-    const busy = !EL.bandsYear() && !rows.some(Boolean);
-    body = `<div class="elakk-sub">${segB}</div>` + (busy ? `<div class="empty">${EL.yc && EL.yc.err ? esc(EL.yc.err) : 'Henter timepriser og forbrug for i år …'}</div>` : bars + leg + `<div class="eltots"><div class="eltot"><span>${sub === 'dag' ? 'Hele måneden' : 'I år'}</span><b>${fmt(T)} ${U}</b></div>${T ? `<div class="eltot"><span>Købt i billige timer</span><b class="down">${Math.round((tot0.c / T) * 100)} %</b></div><div class="eltot"><span>Købt i dyre timer</span><b class="up">${Math.round((tot0.d / T) * 100)} %</b></div>` : ''}</div>`);
+    body = (ui.elStack ? stackBars(ys.map(String), ys.map((y) => [new Date(y, 0, 1), new Date(y + 1, 0, 1)]), unitKr) : groupBars(ys.map(String), ser) + legend(ser)) + `<div class="eltots">${ys.slice(-2).length === 2 ? diff(EL.ytd(ys[ys.length - 1]), EL.ytd(ys[ys.length - 2]), ys[ys.length - 2] + ' (samme dato)') : ''}</div>`;
   } else {
     // Akkumuleret i søjler: hver søjle er summen fra 1. januar til og med periodens slutning (dag, måned, kvartal eller år)
     const y = now.getFullYear(); const sub = ui.elAkk || 'maaned';
@@ -5709,7 +5703,7 @@ const act = {
   elDistDay: (b) => { const last = EL.state.usage.length ? startOfDay(EL.state.usage[EL.state.usage.length - 1].t) : startOfDay(new Date()); const d = ui.elDistDay ? new Date(ui.elDistDay) : last; const n = addDays(d, +b.dataset.d); if (+n > +last) return; ui.elDistDay = +n; renderMain(false); },
   elHistPer: (b) => { ui.elHistPer = +b.dataset.v; renderMain(false); },
   elAkk: (b) => { ui.elAkk = b.dataset.v; ui.elRef = null; renderMain(); },
-  elBand: (b) => { ui.elBand = b.dataset.v; ui.elRef = null; renderMain(); },
+  elStack: () => { ui.elStack = !ui.elStack; renderMain(); },
   elView: (b) => { ui.elView = b.dataset.v; ui.elRef = null; renderMain(); },
   elUnit: (b) => { ui.elUnit = b.dataset.v; renderMain(); },
   elYear: (b) => { const y = +b.dataset.y; let p = ui.elYears || []; if (!p.length && ui.elView === 'akk') { const cy = new Date().getFullYear(); p = EL.years().filter((x) => x < cy).slice(-3); } ui.elYears = p.includes(y) ? p.filter((x) => x !== y) : p.concat(y); renderMain(); },
