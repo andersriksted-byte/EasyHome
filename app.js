@@ -4401,7 +4401,8 @@ function phTick() {
 function phSaverCard() {
   if (!svcUsed('billeder')) return '';
   const c = phCfg(); const L = PH.shown(); const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="phSet" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${l}</button>`).join('')}</div>`;
-  return `<section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="ph-tg">${[['clock', 'Ur'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos'], ['news', 'Nyheder']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length ? '' : 'disabled'}>Vis nu</button></div></section>
+  if (c.holdMs === undefined) c.holdMs = 1000;
+  return `<section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="small muted">Hold fingeren nede for at lukke</div>${seg('holdMs', [[500, '½ sek.'], [1000, '1 sek.'], [1500, '1½ sek.'], [2000, '2 sek.'], [3000, '3 sek.']])}<div class="ph-tg">${[['clock', 'Ur'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos'], ['news', 'Nyheder']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length ? '' : 'disabled'}>Vis nu</button></div></section>
 <section class="card"><div class="sechead2"><b>Billeder på pauseskærmen</b></div>${seg('src', [['all', 'Begge'], ['up', 'Uploadede'], ['album', 'iCloud-album']])}<div class="ph-tg">${(() => { const on = c.video !== false; return `<button class="chip${on ? ' on' : ''}" data-act="phToggle" data-k="video" aria-pressed="${on}">${on ? '✓ ' : ''}Videoer fra album</button>`; })()}</div><div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>`;
 }
 // Pauseskærmens tilvalg: næste aftale, beskeder (klokken) og hvad der spiller på Sonos
@@ -4481,15 +4482,16 @@ function phSaverClose() { const el = document.getElementById('phSaver'); PHS.sav
 function phHoldStart(x, y) {
   // Ringen kommer først frem, når fingeren har været nede et øjeblik (et almindeligt tryk viser ingen ring)
   phHoldStop(); PHS.holdAt = Date.now();
-  PHS.showT = setTimeout(() => { const r = document.createElement('div'); r.className = 'ph-hold go'; r.style.left = x + 'px'; r.style.top = y + 'px';
-    (document.getElementById('phSaver') || document.body).appendChild(r); PHS.holdEl = r; }, 250);
-  PHS.holdT = setTimeout(() => { phHoldStop(); phSaverClose(); }, 1500);
+  const hold = +(phCfg().holdMs || 1000); const pre = Math.min(250, hold / 4);
+  PHS.showT = setTimeout(() => { const r = document.createElement('div'); r.className = 'ph-hold go'; r.style.left = x + 'px'; r.style.top = y + 'px'; r.style.setProperty('--hold', hold + 'ms'); r.style.setProperty('--pre', '-' + pre + 'ms');
+    (document.getElementById('phSaver') || document.body).appendChild(r); PHS.holdEl = r; }, pre);
+  PHS.holdT = setTimeout(() => { phHoldStop(); phSaverClose(); }, hold);
 }
 function phHoldStop() { clearTimeout(PHS.holdT); clearTimeout(PHS.showT); PHS.holdT = 0; if (PHS.holdEl) { PHS.holdEl.remove(); PHS.holdEl = null; } }
 // Slip før tiden: et kort tryk skifter billede; flyttes fingeren meget, sker der ingenting
 // (Android afbryder nogle gange et langt tryk med pointercancel – det ignoreres, så ringen kan fylde helt op)
 const phLift = () => {
-  if (!PHS.holdT) return; const short = Date.now() - PHS.holdAt < 250; phHoldStop();
+  if (!PHS.holdT) return; const short = Date.now() - PHS.holdAt < Math.min(250, +(phCfg().holdMs || 1000) / 4); phHoldStop();
   if (short && PHS.saver) { PHS.idx++; PHS.at = Date.now(); phPaint(); }
   PHS.swallow = Date.now();
 };

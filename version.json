@@ -1,5 +1,5 @@
 {
-  "version": "1.230.3",
+  "version": "1.230.4",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,15 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.230.4",
+      "date": "9. december 2026",
+      "title": "Luk pauseskærmen",
+      "items": [
+        "Pauseskærmen lukker igen efter 1 sekunds tryk.",
+        "Under Server og skærme → Pauseskærm kan I selv vælge, hvor længe fingeren skal holdes nede."
+      ]
+    },
     {
       "version": "1.230.3",
       "date": "9. december 2026",

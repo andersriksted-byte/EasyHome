@@ -5033,7 +5033,7 @@ html,body{touch-action:manipulation}
 .ph-hold{position:fixed;z-index:10;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;pointer-events:none;background:rgba(0,0,0,.25);
   --hp:0;-webkit-mask:radial-gradient(circle,transparent 46px,#000 47px);mask:radial-gradient(circle,transparent 46px,#000 47px)}
 .ph-hold::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fff calc(var(--hp) * 1%),rgba(255,255,255,.25) 0)}
-.ph-hold.go{animation:phHoldFill 1.5s linear -.25s forwards}
+.ph-hold.go{animation:phHoldFill var(--hold,1s) linear var(--pre,-.25s) forwards}
 @property --hp{syntax:'<number>';inherits:true;initial-value:0}
 @keyframes phHoldFill{from{--hp:0}to{--hp:100}}
 
