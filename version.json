@@ -1,5 +1,5 @@
 {
-  "version": "1.228.0",
+  "version": "1.228.1",
   "files": [
     "index.html",
     "app.js",
@@ -46,6 +46,14 @@
     "lys-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.228.1",
+      "date": "9. december 2026",
+      "title": "Screens kører på kortet",
+      "items": [
+        "Når screens kører op eller ned, følger tegningen på Screens-kortet med, til de er på plads."
+      ]
+    },
     {
       "version": "1.228.0",
       "date": "9. december 2026",

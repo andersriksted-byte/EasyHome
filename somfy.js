@@ -1,7 +1,16 @@
 // easyHome – Somfy (Connexoon/TaHoma). Styres via jeres worker, som logger ind hos Somfy med TaHoma-login'et.
 import { hasProxy, settings } from './util.js';
 
-export const state = { checked: false, configured: null, devices: [], error: '', busy: {} };
+export const state = { checked: false, configured: null, devices: [], error: '', busy: {}, moving: {} };
+// Hvor lang tid en screen er om at køre helt op eller ned (ms) – bruges til at vise, hvor den er undervejs
+export const TRAVEL = 45000;
+// Hvor står screenen lige nu? Under kørsel regnes stillingen ud fra start, mål og tid (Somfy melder først stillingen, når den er færdig)
+export function posNow(d) {
+  const m = state.moving[d.url]; if (!m) return d.closure;
+  const t = Math.min(1, (Date.now() - m.at) / Math.max(1500, (Math.abs(m.to - m.from) / 100) * TRAVEL));
+  if (t >= 1) return m.to; return m.from + (m.to - m.from) * t;
+}
+export const anyMoving = () => Object.values(state.moving).some((m) => Date.now() - m.at < Math.max(1500, (Math.abs(m.to - m.from) / 100) * TRAVEL) + 2000);
 let onChange = () => {};
 export function onSomfyChange(fn) { onChange = fn; }
 
@@ -40,6 +49,8 @@ export async function preset(devs, v) {
   devs.forEach((d) => {
     if (v === 'my') return add('my', undefined, d.url);
     const n = Math.max(0, Math.min(100, +v));
+    // Husk start og mål, så kortet kan vise screenen køre (kun motorer, der kender deres stilling)
+    if (d.closure !== null && d.closure !== undefined && (n === 0 || n === 100 || !d.rts)) { const from = posNow(d); if (Math.abs(from - n) > 1) state.moving[d.url] = { from, to: n, at: Date.now() }; }
     if (isAwning(d)) {
       if (n === 0) add('close', undefined, d.url); else if (n === 100) add('open', undefined, d.url);
       else if (!d.rts && d.commands.includes('setDeployment')) add('setDeployment', n, d.url); else skipped++;
