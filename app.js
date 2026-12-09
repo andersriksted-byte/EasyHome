@@ -2885,9 +2885,26 @@ function allMessages() {
   msgGotPrune(res);
   return res.sort((a, b) => (b.urgent - a.urgent) || (a.at - b.at));
 }
-let MSG_GOT = null;
+let MSG_GOT = null; const MSG_C = {}; let msgCT = null; let msgCAt = 0;
 function msgGot(k) { if (!MSG_GOT) { try { MSG_GOT = JSON.parse(localStorage.getItem('easyhome.msgGot') || '{}'); } catch (e) { MSG_GOT = {}; } }
-  if (!MSG_GOT[k]) { MSG_GOT[k] = Date.now(); try { localStorage.setItem('easyhome.msgGot', JSON.stringify(MSG_GOT)); } catch (e) { /* fuld */ } } return new Date(MSG_GOT[k]); }
+  if (!MSG_GOT[k]) { MSG_GOT[k] = Date.now(); try { localStorage.setItem('easyhome.msgGot', JSON.stringify(MSG_GOT)); } catch (e) { /* fuld */ } }
+  if (!(k in MSG_C)) msgCentral(); // ny besked: spørg serveren, hvornår den første skærm så den
+  return new Date(Math.min(MSG_GOT[k], MSG_C[k] || Infinity)); }
+// Hvornår en besked kom, er fælles for alle skærme (gemt i workeren: den skærm, der så den først, bestemmer) – så står beskederne i samme rækkefølge overalt
+function msgCentral(force = false) {
+  if (!hasProxy() || msgCT) return; if (!force && Date.now() - msgCAt < 20000) { msgCT = setTimeout(() => { msgCT = null; msgCentral(true); }, 20000); return; }
+  msgCT = setTimeout(async () => {
+    msgCT = null; msgCAt = Date.now(); if (!MSG_GOT) return;
+    const add = Object.entries(MSG_GOT).filter(([, t]) => t > Date.now() - 180 * 86400000).map(([k, t]) => [k, t]);
+    try {
+      const r = await (await workerFetch('/msggot', { method: 'POST', body: JSON.stringify({ add }) })).json();
+      let ch = false; Object.entries((r && r.got) || {}).forEach(([k, t]) => { if (MSG_C[k] !== t) { MSG_C[k] = t; ch = true; } });
+      add.forEach(([k]) => { if (!(k in MSG_C)) MSG_C[k] = 0; }); // ingen fælles tid (ældre worker): brug skærmens egen
+      if (ch) { bellRefresh(); if (ui.page === 'forside') softRender(); }
+    } catch (e) { add.forEach(([k]) => { if (!(k in MSG_C)) MSG_C[k] = 0; }); }
+  }, 1500);
+}
+setInterval(() => msgCentral(true), 5 * 60000);
 function msgGotPrune(list) { if (!MSG_GOT) return; const keep = new Set(list.map((m) => m.key)); const lim = Date.now() - 60 * 86400000; let ch = false;
   Object.keys(MSG_GOT).forEach((k) => { if (!keep.has(k) && MSG_GOT[k] < lim) { delete MSG_GOT[k]; ch = true; } }); if (ch) try { localStorage.setItem('easyhome.msgGot', JSON.stringify(MSG_GOT)); } catch (e) { /* */ } }
 // Hvornår kom den (lille, grå) – og hvilken dag handler den om (fed)

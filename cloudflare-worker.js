@@ -2309,6 +2309,17 @@ export default {
         return json(env, raw ? JSON.parse(raw) : { id: '', data: '' });
       }
       // Skærm-profiler: hver skærms egne valg (hvem bruger den, kortstørrelse, lys/mørk …), så en skærm kan sættes op igen efter sletning
+      // Hvornår kom en besked første gang (fælles for alle skærme, så beskederne står i samme rækkefølge overalt)
+      if (path === '/msggot' && req.method === 'POST') {
+        if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
+        const b = await req.json().catch(() => ({})); const add = Array.isArray(b.add) ? b.add.slice(0, 2000) : [];
+        const all = (await env.DASH_KV.get('msg_got', 'json')) || {}; const now = Date.now(); let ch = false; const got = {};
+        add.forEach((x) => { if (!Array.isArray(x)) return; const k = String(x[0] || '').slice(0, 300); const tt = Math.min(+x[1] || now, now); if (!k) return;
+          if (!all[k] || tt < all[k]) { all[k] = tt; ch = true; } got[k] = all[k]; });
+        const lim = now - 200 * 86400000; Object.keys(all).forEach((k) => { if (all[k] < lim) { delete all[k]; ch = true; } });
+        if (ch) await env.DASH_KV.put('msg_got', JSON.stringify(all));
+        return json(env, { got });
+      }
       if (path === '/screens') {
         if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
         const all = (await env.DASH_KV.get('screens', 'json')) || {};
