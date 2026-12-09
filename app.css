@@ -5149,3 +5149,11 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 
 /* Vejret i menuen: vejrikonet i farver */
 .nav [data-page=vejr] .nav-logo.tile svg{width:26px;height:26px}
+
+/* Uge- og arbejdsugevisning: mindre skrift, så der er plads til flere aftaler */
+.cal-page .tgrid[data-n="5"] .tg-ev,.cal-page .tgrid[data-n="7"] .tg-ev{font-size:12px;padding:4px 6px 4px 12px;gap:1px}
+.cal-page .tgrid[data-n="5"] .tg-ev::before,.cal-page .tgrid[data-n="7"] .tg-ev::before{left:4px;top:4px;bottom:4px;width:3px}
+.cal-page .tgrid[data-n="5"] .tg-ev span,.cal-page .tgrid[data-n="7"] .tg-ev span{font-size:12.5px;line-height:1.15;-webkit-line-clamp:2}
+.cal-page .tgrid[data-n="5"] .tg-ev time,.cal-page .tgrid[data-n="7"] .tg-ev time{font-size:10.5px}
+.cal-page .tgrid[data-n="5"] .tg-ev .tg-who,.cal-page .tgrid[data-n="7"] .tg-ev .tg-who{font-size:10.5px;-webkit-line-clamp:1;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.cal-page .tgrid[data-n="5"] .tg-ev.short,.cal-page .tgrid[data-n="7"] .tg-ev.short{padding:1px 6px 1px 12px}

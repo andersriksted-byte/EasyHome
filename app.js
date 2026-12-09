@@ -2291,7 +2291,7 @@ function calTimeGrid(days, today) {
   const tds = settings.calTodo ? days.map((d) => todoEvents(startOfDay(d), addDays(startOfDay(d), 1))) : [];
   const todoRow = tds.some((l) => l.length) ? `<div class="tg-row tg-todo" style="${cols}"><span class="tg-lab">To do</span>${tds.map((l) => `<div>${l.map((e) => `<div class="ev tdev${e.done ? ' done' : ''}" ${evRef(e)} style="${evStyle(e)}">${esc(e.title)}</div>`).join('')}</div>`).join('')}</div>` : '';
   requestAnimationFrame(calScroll);
-  return `<div class="tgrid" data-swipe="cal">${head}${ad}<div class="tg-body" id="tgBody"><div class="tg-inner" style="${cols};height:${24 * CAL_HH}px;--hh:${CAL_HH}px"><div class="tg-hours">${hours}</div>${body}</div></div>${todoRow}${menu}</div>`;
+  return `<div class="tgrid" data-swipe="cal" data-n="${days.length}">${head}${ad}<div class="tg-body" id="tgBody"><div class="tg-inner" style="${cols};height:${24 * CAL_HH}px;--hh:${CAL_HH}px"><div class="tg-hours">${hours}</div>${body}</div></div>${todoRow}${menu}</div>`;
 }
 // Info om en aftale
 // Holdsport i kalenderens begivenhedsvindue: status og hvem der kommer. Til- og afmelding sker kun på Holdsport-siden (mindre risiko for fejltryk)

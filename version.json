@@ -1,5 +1,5 @@
 {
-  "version": "1.229.1",
+  "version": "1.229.2",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.229.2",
+      "date": "9. december 2026",
+      "title": "Mindre skrift i ugekalenderen",
+      "items": [
+        "Aftalerne i uge- og 5-dagesvisningen har fået mindre skrift, så der er plads til mere."
+      ]
+    },
     {
       "version": "1.229.1",
       "date": "9. december 2026",
