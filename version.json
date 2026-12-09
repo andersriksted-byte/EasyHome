@@ -1,5 +1,5 @@
 {
-  "version": "1.218.2",
+  "version": "1.218.3",
   "files": [
     "index.html",
     "app.js",
@@ -44,6 +44,15 @@
     "photos.js"
   ],
   "notes": [
+    {
+      "version": "1.218.3",
+      "date": "9. december 2026",
+      "title": "Scroll med det samme",
+      "items": [
+        "Lister kan scrolles med det samme – også mens siden stadig tegnes (fx aktiviteterne i Holdsport).",
+        "Holdsports lange liste tegnes hurtigere."
+      ]
+    },
     {
       "version": "1.218.2",
       "date": "9. december 2026",

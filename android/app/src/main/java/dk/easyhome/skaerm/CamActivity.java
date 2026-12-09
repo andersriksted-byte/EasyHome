@@ -45,13 +45,14 @@ public class CamActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         ArrayList<String> urls = getIntent().getStringArrayListExtra("urls");
         ArrayList<String> names = getIntent().getStringArrayListExtra("names");
+        ArrayList<String> alts = getIntent().getStringArrayListExtra("alts");
         if (urls == null || urls.isEmpty()) { finish(); return; }
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
         grid = new GridLayout(this);
         root.addView(grid, new FrameLayout.LayoutParams(-1, -1));
-        for (int i = 0; i < urls.size(); i++) tiles.add(tile(urls.get(i), names != null && i < names.size() ? names.get(i) : "", i));
+        for (int i = 0; i < urls.size(); i++) tiles.add(tile(urls.get(i), names != null && i < names.size() ? names.get(i) : "", i, alts != null && i < alts.size() ? alts.get(i) : ""));
         layoutGrid();
 
         TextView x = new TextView(this);
@@ -65,7 +66,7 @@ public class CamActivity extends Activity {
         h.postDelayed(this::finish, 10 * 60_000);
     }
 
-    private View tile(String url, String name, int i) {
+    private View tile(String url0, String name, int i, String alt) {
         FrameLayout f = new FrameLayout(this);
         PlayerView pv = new PlayerView(this);
         pv.setUseController(false);
@@ -86,19 +87,30 @@ public class CamActivity extends Activity {
         pl.setVolume(0f);
         pv.setPlayer(pl);
         players.add(pl);
-        String plain = toRtsp(url);
+        final String[] cur = { url0 };
         final boolean[] triedTls = { false };
+        final boolean[] shown = { false };
+        final boolean[] usedAlt = { alt == null || alt.isEmpty() };
+        // Kommer der intet billede (fx fordi skærmen ikke kan afspille kameraets højeste kvalitet), skiftes til en lavere kvalitet
+        final Runnable fallback = new Runnable() { @Override public void run() {
+            if (shown[0] || usedAlt[0]) return;
+            usedAlt[0] = true; cur[0] = alt; triedTls[0] = false; play(pl, toRtsp(alt));
+        } };
+        h.postDelayed(fallback, 7000);
         pl.addListener(new Player.Listener() {
             @Override public void onPlayerError(PlaybackException e) {
                 // Prøv den krypterede udgave, hvis den ukrypterede ikke virker – ellers vis fejlen og prøv igen om lidt
+                String url = cur[0]; String plain = toRtsp(url);
                 if (!triedTls[0] && !plain.equals(url)) { triedTls[0] = true; play(pl, url); return; }
+                if (!usedAlt[0]) { h.removeCallbacks(fallback); fallback.run(); return; }
                 err.setText("Kan ikke vise " + (name.isEmpty() ? "kameraet" : name) + "\n" + e.getErrorCodeName());
                 err.setVisibility(View.VISIBLE);
                 h.postDelayed(() -> { err.setVisibility(View.GONE); triedTls[0] = false; play(pl, plain); }, 8000);
             }
             @Override public void onPlaybackStateChanged(int st) { if (st == Player.STATE_READY) err.setVisibility(View.GONE); }
+            @Override public void onRenderedFirstFrame() { shown[0] = true; }
         });
-        play(pl, plain);
+        play(pl, toRtsp(url0));
         f.setOnClickListener(v -> { solo = solo == i ? -1 : i; layoutGrid(); });
         return f;
     }
@@ -115,23 +127,31 @@ public class CamActivity extends Activity {
         return "rtsp://" + u.substring(8).replaceFirst(":7441/", ":7447/").replaceFirst("\\?enableSrtp$", "");
     }
 
+    // Videovisningerne bliver hængende i gitteret hele tiden (bliver de taget ud og sat ind igen, mister de billedet og bliver sorte).
+    // Ét kamera i stor: de andre skjules bare, og det valgte fylder hele skærmen.
     private void layoutGrid() {
-        grid.removeAllViews();
         int n = solo >= 0 ? 1 : tiles.size();
         boolean land = getResources().getDisplayMetrics().widthPixels > getResources().getDisplayMetrics().heightPixels;
         int cols = n == 1 ? 1 : n == 2 ? (land ? 2 : 1) : n <= 4 ? 2 : (land ? 3 : 2);
         int rows = (n + cols - 1) / cols;
-        grid.setColumnCount(cols); grid.setRowCount(rows);
+        int k = 0;
         for (int i = 0; i < tiles.size(); i++) {
-            boolean show = solo < 0 || solo == i;
-            players.get(i).setPlayWhenReady(show);
-            if (!show) continue;
             View t = tiles.get(i);
-            if (t.getParent() != null) ((ViewGroup) t.getParent()).removeView(t);
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED, 1f), GridLayout.spec(GridLayout.UNDEFINED, 1f));
+            boolean show = solo < 0 || solo == i;
+            GridLayout.LayoutParams lp;
+            if (show) { lp = new GridLayout.LayoutParams(GridLayout.spec(k / cols, 1f), GridLayout.spec(k % cols, 1f)); k++; }
+            else lp = new GridLayout.LayoutParams(GridLayout.spec(0, 1f), GridLayout.spec(0, 1f));
             lp.width = 0; lp.height = 0; lp.setMargins(dp(2), dp(2), dp(2), dp(2));
-            grid.addView(t, lp);
+            t.setLayoutParams(lp);
+            t.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (t.getParent() == null) grid.addView(t);
+            ExoPlayer pl = players.get(i);
+            pl.setPlayWhenReady(true);
+            // Et kamera, der var sat på pause, startes forfra (en livestrøm kan ikke fortsætte efter en pause)
+            if (show && pl.getPlaybackState() == Player.STATE_IDLE) pl.prepare();
         }
+        grid.setColumnCount(cols); grid.setRowCount(rows);
+        grid.requestLayout();
     }
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }

@@ -90,14 +90,19 @@ final class Cam {
                         JSONArray names = in.optJSONArray("names");
                         if (ids == null || ids.length() == 0) throw new IllegalArgumentException("Intet kamera valgt");
                         String q = ids.length() == 1 ? "high" : ids.length() <= 4 ? "medium" : "low";
-                        ArrayList<String> urls = new ArrayList<>(); ArrayList<String> ns = new ArrayList<>();
+                        ArrayList<String> urls = new ArrayList<>(); ArrayList<String> ns = new ArrayList<>(); ArrayList<String> alts = new ArrayList<>();
                         for (int i = 0; i < ids.length(); i++) {
                             urls.add(stream(safeId(ids.optString(i)), q));
+                            // Reserve: kan skærmen ikke vise den høje kvalitet (fx 4K), bruges en lavere
+                            String lower = q.equals("high") ? "medium" : q.equals("medium") ? "low" : "";
+                            String alt = ""; if (!lower.isEmpty()) { try { alt = stream(safeId(ids.optString(i)), lower); } catch (Exception ignored) { } }
+                            alts.add(alt);
                             ns.add(names != null ? names.optString(i, "") : "");
                         }
                         Intent it = new Intent(act, CamActivity.class);
                         it.putStringArrayListExtra("urls", urls);
                         it.putStringArrayListExtra("names", ns);
+                        it.putStringArrayListExtra("alts", alts);
                         act.runOnUiThread(() -> act.startActivity(it));
                         break;
                     }

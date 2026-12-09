@@ -3758,6 +3758,7 @@ function showMadroFrame(on) {
   madroSub = ''; f.hidden = false;
 }
 function renderMain(keepScroll = true) {
+  queueMicrotask(bindHold);
   requestAnimationFrame(padBottom);
   const m = $('#main'); const y = m.scrollTop;
   if (ui.hdrPage !== ui.page) { ui.hdrPage = ui.page; renderHeader(); }
@@ -4864,7 +4865,7 @@ const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [setting
     // Træk mod tavlens øverste/nederste kant: den scroller med (men ikke når man er ved skraldespanden)
     const sc = st.w.closest('.au-notes'); if (sc && !hot) { const r = sc.getBoundingClientRect(); if (e.clientY > r.bottom - 40 && e.clientX < r.right - 140) sc.scrollTop += 12; else if (e.clientY < r.top + 40) sc.scrollTop -= 12; }
   });
-  document.addEventListener('touchmove', (e) => { if (st && st.on) e.preventDefault(); }, { passive: false }); // mens man trækker, må siden ikke scrolle
+  window.__auHold = (e) => { if (st && st.on) e.preventDefault(); }; // mens man trækker, må siden ikke scrolle (sættes kun på opslagstavlen – se bindHold)
   document.addEventListener('pointerup', (e) => { if (!st || e.pointerId !== st.pid) return; end(st.on ? binAt(e.clientX, e.clientY) : null); });
   document.addEventListener('pointercancel', () => { if (st && !st.on) { clearTimeout(st.t); st = null; } else end(null); });
   document.addEventListener('click', (e) => { if (skipClick && e.target.closest && e.target.closest('.au-nw')) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -5979,7 +5980,14 @@ document.addEventListener('pointermove', (e) => {
   moveGhost(); reorderAt(e.clientX, e.clientY);
 });
 // Hold siden stille, mens et kort trækkes med fingeren
-document.addEventListener('touchmove', (e) => { if (drag && drag.active) e.preventDefault(); }, { passive: false });
+const gridHold = (e) => { if (drag && drag.active) e.preventDefault(); };
+// Touch-lyttere, der kan stoppe scroll, sættes KUN på de felter, hvor man trækker (gitteret i Tilpas forside, Aula-tavlen).
+// Sad de på hele siden, ville al scroll på skærmen vente på, at appen var færdig med at tegne.
+function bindHold() {
+  const g = document.getElementById('grid');
+  if (g) { if (ui.editing && !g._hold) { g.addEventListener('touchmove', gridHold, { passive: false }); g._hold = true; } else if (!ui.editing && g._hold) { g.removeEventListener('touchmove', gridHold); g._hold = false; } }
+  if (window.__auHold) document.querySelectorAll('.au-notes').forEach((n) => { if (!n._hold) { n._hold = true; n.addEventListener('touchmove', window.__auHold, { passive: false }); } });
+}
 const endDrag = () => {
   const d = drag; if (!d) return;
   clearTimeout(d.timer); drag = null;

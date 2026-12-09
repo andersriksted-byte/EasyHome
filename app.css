@@ -4995,3 +4995,6 @@ html,body{touch-action:manipulation}
 
 /* Synligt tryk med det samme (før siden er tegnet) */
 .nav button:active,.nav a:active{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+
+/* Holdsport: lange lister tegnes kun der, hvor man kigger – så kan man scrolle med det samme */
+.hs-dgrp{content-visibility:auto;contain-intrinsic-size:auto 220px}
