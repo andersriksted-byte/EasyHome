@@ -1,5 +1,5 @@
 {
-  "version": "1.232.3",
+  "version": "1.232.4",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.232.4",
+      "date": "10. december 2026",
+      "title": "Venteliste tæller med",
+      "items": [
+        "Claus Sloth: når du står på venteliste, tæller det nu med i dine hold for måneden – ligesom hos Claus Sloth. Kommer du ikke med, frigives det, når holdet starter."
+      ]
+    },
     {
       "version": "1.232.3",
       "date": "10. december 2026",

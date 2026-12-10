@@ -2686,9 +2686,11 @@ function tsUsedParts(d) {
   if (!TS.state.history && TS.state.connected) TS.loadHistory().then((ch) => { if (ch) softRender(); });
   const k = tsMonthKey(d); const now = new Date(); const ids = new Set(); let up = 0, done = 0;
   // Kommende bookinger (kun dem, der ikke er startet endnu – startede hold tælles fra historikken)
-  tsMineNow().forEach((x) => { if (x.booked && !tsBig(x) && x.start && x.start >= now && tsMonthKey(x.start) === k && !ids.has(String(x.id))) { up++; ids.add(String(x.id)); } });
+  // Venteliste tæller også som en booking (Claus Sloths regel) – indtil holdet er gået i gang uden at man kom med; så frigives den
+  let wait = 0;
+  tsMineNow().forEach((x) => { if ((x.booked || x.onWait) && !tsBig(x) && x.start && x.start >= now && tsMonthKey(x.start) === k && !ids.has(String(x.id))) { if (x.onWait) wait++; else up++; ids.add(String(x.id)); } });
   (TS.state.history || []).forEach((x) => { if (!x.wait && !tsBig(x) && x.start && x.start < now && tsMonthKey(x.start) === k && !ids.has(String(x.id))) { done++; ids.add(String(x.id)); } });
-  return { up, done, n: up + done };
+  return { up, done, wait, n: up + done + wait };
 }
 function tsUsed(d) { return tsUsedParts(d).n; }
 // Koster det ekstra at booke dette hold? Afgøres af vores optælling af månedens bookinger
@@ -3198,8 +3200,8 @@ function pageTraening() {
   // Abonnement: bookinger brugt i den valgte dags måned
   const q = tsQuota(); const used = tsUsed(new Date(date + 'T12:00')); const leftQ = Math.max(0, q - used);
   const qM = MONTHS[new Date(date + 'T12:00').getMonth()]; const qP = tsUsedParts(new Date(date + 'T12:00'));
-  const quota = leftQ > 0 ? `<div class="ts-qtop free"><span class="ts-qok">✓</span><span><b>${leftQ} ${leftQ === 1 ? 'hold' : 'hold'} mere</b> i ${esc(qM)} uden ekstra betaling<small>${used} af ${q} brugt · ${qP.done} trænet + ${qP.up} kommende</small></span></div>`
-    : `<div class="ts-qtop over"><span class="ts-qok">!</span><span><b>Alle ${q} hold brugt</b> i ${esc(qM)}<small>${qP.done} trænet + ${qP.up} kommende · næste koster ekstra</small></span></div>`;
+  const quota = leftQ > 0 ? `<div class="ts-qtop free"><span class="ts-qok">✓</span><span><b>${leftQ} ${leftQ === 1 ? 'hold' : 'hold'} mere</b> i ${esc(qM)} uden ekstra betaling<small>${used} af ${q} brugt · ${qP.done} trænet + ${qP.up} kommende${qP.wait ? ` + ${qP.wait} på venteliste` : ''}</small></span></div>`
+    : `<div class="ts-qtop over"><span class="ts-qok">!</span><span><b>Alle ${q} hold brugt</b> i ${esc(qM)}<small>${qP.done} trænet + ${qP.up} kommende${qP.wait ? ` + ${qP.wait} på venteliste` : ''} · næste koster ekstra</small></span></div>`;
   const evs = D2 ? D2.events.filter((x) => x.start && (!x.end || x.end > new Date()) && (!span || isoDay(x.start) <= horizon)).sort((a, b) => a.start - b.start) : null;
   const hits = span && evs ? [...new Set(evs.map((x) => isoDay(x.start)))] : null;
   // Del dagen i morgen / formiddag / eftermiddag / aften
@@ -3238,7 +3240,7 @@ function pageTraening() {
       <div class="ts-list">${body}${D2 && D2.err ? `<div class="small err">${esc(D2.err)}</div>` : ''}${ui.tsMsg ? `<div class="small ${ui.tsMsg.err ? 'err' : 'muted'}">${esc(ui.tsMsg.text)}</div>` : ''}</div>
       </section>
       <aside class="card ts-bk-side"><div class="ts-mine"><div class="hs-dh">Mine hold (${mine.length})</div>${mine.map((x) => `<button class="ts-mi${isoDay(x.start) === date ? ' on' : ''}" data-act="tsDate" data-v="${isoDay(x.start)}"><b>${esc(tsDayLbl(x.start))} ${hhmm(x.start)}</b><span>${x.onWait ? '⏳ ' : ''}${esc(tsShort(x.title))}</span></button>`).join('') || '<div class="small muted">Ingen hold booket</div>'}</div>
-        <div class="ts-quota"><div class="hs-dh">Bookinger pr. måned</div>${[...new Set([0, 1, 2].map((k) => { const m = new Date(new Date().getFullYear(), new Date().getMonth() + k, 1); return m <= addDays(new Date(), +((settings.trainsoft || {}).days) || 30) ? +m : null; }).filter(Boolean))].map((t) => { const m = new Date(t); const P = tsUsedParts(m); const u = P.n; const q = tsQuota(); return `<div class="ts-q${u >= q ? ' over' : u >= q - 2 ? ' low' : ''}"><span>${esc(cap(MONTHS[m.getMonth()]))}</span><span class="ts-bar"><i style="width:${Math.min(100, (u / q) * 100).toFixed(0)}%"></i></span><b>${u}/${q}</b><small class="ts-qd">${P.done ? P.done + ' trænet · ' : ''}${P.up} booket${q - u > 0 ? ` · ${q - u} ledige` : ''}</small></div>`; }).join('')}<small>Big Group tæller ikke med.</small></div>
+        <div class="ts-quota"><div class="hs-dh">Bookinger pr. måned</div>${[...new Set([0, 1, 2].map((k) => { const m = new Date(new Date().getFullYear(), new Date().getMonth() + k, 1); return m <= addDays(new Date(), +((settings.trainsoft || {}).days) || 30) ? +m : null; }).filter(Boolean))].map((t) => { const m = new Date(t); const P = tsUsedParts(m); const u = P.n; const q = tsQuota(); return `<div class="ts-q${u >= q ? ' over' : u >= q - 2 ? ' low' : ''}"><span>${esc(cap(MONTHS[m.getMonth()]))}</span><span class="ts-bar"><i style="width:${Math.min(100, (u / q) * 100).toFixed(0)}%"></i></span><b>${u}/${q}</b><small class="ts-qd">${P.done ? P.done + ' trænet · ' : ''}${P.up} booket${P.wait ? ` · ${P.wait} venteliste` : ''}${q - u > 0 ? ` · ${q - u} ledige` : ''}</small></div>`; }).join('')}<small>Big Group tæller ikke med. Venteliste tæller, til holdet starter.</small></div>
         ${canc}</aside>
     </div>
   </div>`;
