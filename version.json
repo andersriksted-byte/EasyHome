@@ -1,5 +1,5 @@
 {
-  "version": "1.232.7",
+  "version": "1.232.8",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.232.8",
+      "date": "10. december 2026",
+      "title": "Din plads på ventelisten",
+      "items": [
+        "Claus Sloth: under Mine hold står nu, hvilket nummer du er på ventelisten."
+      ]
+    },
     {
       "version": "1.232.7",
       "date": "10. december 2026",

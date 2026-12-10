@@ -704,6 +704,8 @@ function tsEvent(e, base) {
     center: e.center || '', room: e.resources || '', max: e.max_participants || 0,
     count: people.filter((p) => !p.waiting_list).length, waiting: people.filter((p) => p.waiting_list).length,
     people: people.map((p) => ({ n: p.name, w: !!p.waiting_list, me: !!p.me })),
+    // Nummer på ventelisten: TrainSofts eget felt, hvis det findes – ellers ens plads blandt dem på venteliste (i listens rækkefølge)
+    waitPos: (() => { const b = e.booking || {}; const n = +(b.waiting_list_position || b.waiting_list_number || b.position || 0); if (n > 0) return n; const w = people.filter((p) => p.waiting_list); const i = w.findIndex((p) => p.me); return i >= 0 ? i + 1 : 0; })(),
     // En afmeldt booking kan stadig ligge på holdet med en markering – den tæller ikke som booket
     booked: tsActive(e.booking) && !e.booking.waiting_list, onWait: tsActive(e.booking) && !!e.booking.waiting_list, price: e.price || 0,
     waitList: !!meta.has_waiting_list, inSpan: meta.is_in_time_span !== false, access: e.customer_can_access !== false, cancelLate: !!meta.cancellation_overdue,
