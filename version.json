@@ -1,5 +1,5 @@
 {
-  "version": "1.232.5",
+  "version": "1.232.6",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.232.6",
+      "date": "10. december 2026",
+      "title": "Venteliste tjekkes sjældnere",
+      "items": [
+        "Claus Sloth: står du på venteliste, tjekker easyHome nu hvert 15. minut i stedet for hvert 2. minut."
+      ]
+    },
     {
       "version": "1.232.5",
       "date": "10. december 2026",
