@@ -164,18 +164,15 @@ async function loadHistoryNow(force) {
   if (!state.status || !state.status.configured) return;
   if (!force && state.daily.length && Date.now() - state.dailyAt < 6 * 3600000) return;
   if (!force && !state.daily.length && Date.now() - state.dailyAt < 2 * 60000) return; // fejlede for nylig: prøv igen om lidt
-  const y = new Date().getFullYear(); const errs = [];
-  // Alle år hentes samtidig (Eloverblik kan være langsom); ældre år findes måske ikke (nyt hus, ny måler)
-  const res = await Promise.all([y - 4, y - 3, y - 2, y - 1, y].map(async (yr) => {
-    const to = yr === y ? ymd(new Date()) : `${yr + 1}-01-01`;
-    try { const j = await (await workerFetch(`/el/usage?agg=Day&from=${yr}-01-01&to=${to}`)).json(); if (j.error) throw new Error(j.error); return j.points || []; }
-    catch (e) { if (yr >= y - 1) errs.push(e.message); return []; }
-  }));
-  const seen = new Map(); res.flat().forEach((p) => { const d = { t: day0(new Date(p.t)), kwh: p.kwh }; seen.set(+d.t, d); });
+  // Hele historikken ligger ét sted på serveren (dag for dag) – ét kald, og kun de nyeste dage hentes fra Eloverblik
+  let res = []; let err = '';
+  try { const j = await (await workerFetch('/el/alldays')).json(); if (j.error && !(j.pts || []).length) throw new Error(j.error); res = (j.pts || []).map(([d, kwh]) => ({ t: d + 'T12:00:00', kwh })); }
+  catch (e) { err = e.message; }
+  const seen = new Map(); res.forEach((p) => { const d = { t: day0(new Date(p.t)), kwh: p.kwh }; seen.set(+d.t, d); });
   // Reserve: mangler dagstal, bruges de seneste ca. 30 dage time for time lagt sammen pr. dag
   days(40).forEach((d) => { if (!seen.has(+d.t)) seen.set(+d.t, { t: d.t, kwh: d.kwh }); });
   state.daily = [...seen.values()].sort((a, b) => a.t - b.t); state.dailyAt = Date.now();
-  state.histError = res.flat().length ? '' : errs[0] || 'Eloverblik sendte ingen dagstal';
+  state.histError = res.length ? '' : err || 'Eloverblik sendte ingen dagstal';
 }
 export const years = () => [...new Set(state.daily.map((d) => d.t.getFullYear()))].sort();
 const sum = (l) => l.reduce((s, d) => s + d.kwh, 0);
@@ -268,25 +265,23 @@ export const hourCost = (u) => { const p = priceAtHour(u.t); return p === null ?
 
 // Elprisens udvikling: gennemsnitlig spotpris pr. dag op til 3 år tilbage (Energi Data Service via workeren).
 // Gamle år (til 30/9-2025) ændrer sig aldrig og hentes kun én gang; de nyeste hentes højst hver 6. time. Dagsgennemsnittene gemmes på skærmen.
-export const hist = { days: null, err: '', busy: false };
-const HKEY = (ar) => 'easyhome.elhist2.' + ar;
+export const hist = { days: null, err: '', busy: false, at: 0, ar: '' };
 export async function loadPriceHistory(force = false) {
+  // Gemmes ét sted på serveren (gamle priser for altid, de nye højst 6 timer gamle) – her kun i hukommelsen
   const ar = area(); if (hist.busy) return false;
-  let saved = null; try { saved = JSON.parse(localStorage.getItem(HKEY(ar)) || 'null'); } catch (e) { /* ignorer */ }
-  saved = saved || { old: [], oldAt: 0, neu: [], neuAt: 0 };
-  const merge = () => { hist.days = saved.old.concat(saved.neu).sort((a, b) => (a.d < b.d ? -1 : 1)); };
-  if (!hist.days && (saved.old.length || saved.neu.length)) merge();
-  const needOld = !saved.old.length && Date.now() - saved.oldAt > 10 * 60000; const needNew = force || Date.now() - saved.neuAt > 6 * 3600000;
-  if (!needOld && !needNew) return false;
+  if (!force && hist.days && hist.ar === ar && Date.now() - hist.at < 6 * 3600000) return false;
   hist.busy = true; let err = '';
   try {
-    if (needNew) { try { const j = await (await workerFetch(`/el/history?area=${ar}&part=new`)).json(); if (j.days && j.days.length) saved.neu = j.days; err = j.error || ''; } catch (e) { err = e.message; } saved.neuAt = Date.now(); }
-    if (needOld) { try { const j = await (await workerFetch(`/el/history?area=${ar}&part=old`)).json(); if (j.days && j.days.length) saved.old = j.days; else err = err || j.error || ''; } catch (e) { err = err || e.message; } saved.oldAt = Date.now(); }
-    try { localStorage.setItem(HKEY(ar), JSON.stringify(saved)); } catch (e) { /* fuld */ }
-    merge(); hist.err = err;
+    const [o, n] = await Promise.all(['old', 'new'].map((part) => workerFetch(`/el/history?area=${ar}&part=${part}`).then((r) => r.json()).catch((e) => ({ error: e.message, days: [] }))));
+    err = (!(n.days || []).length && n.error) || (!(o.days || []).length && o.error) || '';
+    const all = (o.days || []).concat(n.days || []).sort((a, b) => (a.d < b.d ? -1 : 1));
+    if (all.length) { hist.days = all; hist.ar = ar; hist.at = Date.now(); } else hist.at = Date.now() - 6 * 3600000 + 2 * 60000;
+    hist.err = err;
   } finally { hist.busy = false; }
   return true;
 }
+// Rester af de gamle lokale kopier af prishistorikken ryddes væk
+try { Object.keys(localStorage).filter((k) => /^easyhome.elhist2./.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignorer */ }
 
 // ---------- Årets faktiske strømudgift: forbrug time for time × timens pris (spot + nettarif, moms, tillæg) + abonnement ----------
 // Kun indeværende år. Forbruget hentes som afsluttede måneder (gemmes længe på serveren) + den igangværende måned.

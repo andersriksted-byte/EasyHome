@@ -1503,7 +1503,7 @@ async function eloUsage(env, from, to, agg) {
   })); });
   const res = { meter: meter.id, points: out };
   const old = Date.parse(to) < Date.now() - 3 * 86400000;
-  await env.DASH_KV.put(ck, JSON.stringify(res), { expirationTtl: old ? 30 * 86400 : 3 * 3600 });
+  await env.DASH_KV.put(ck, JSON.stringify(res), { expirationTtl: old ? 400 * 86400 : 3 * 3600 });
   return res;
 }
 async function eloMeter(env) {
@@ -1522,22 +1522,23 @@ async function el(req, env, path, ctx) {
   // part=old: Elspotprices (timepriser, 3 år tilbage til 30/9-2025 – ændrer sig aldrig, gemmes 30 dage); part=new: DayAheadPrices (kvarterpriser fra 1/10-2025, gemmes 6 timer)
   if (path === '/el/history') {
     const area = q.get('area') === 'DK2' ? 'DK2' : 'DK1'; const part = q.get('part') === 'old' ? 'old' : 'new';
-    const ck = new Request('https://cache.local/el-history/' + area + '/' + part);
-    const hit = await caches.default.match(ck); if (hit) return json(env, await hit.json());
+    const kk = 'el_hist_' + area + '_' + part;
+    const kv = await env.DASH_KV.get(kk, 'json');
+    if (kv && kv.days && kv.days.length && (part === 'old' || Date.now() - kv.at < 6 * 3600000)) return json(env, kv);
     const f = encodeURIComponent(JSON.stringify({ PriceArea: [area] }));
     const from = new Date(Date.now() - 3 * 366 * 86400000).toISOString().slice(0, 10);
     const u = part === 'old' ? `https://api.energidataservice.dk/dataset/Elspotprices?start=${from}&end=2025-10-01&filter=${f}&columns=HourDK,SpotPriceDKK&limit=0`
       : `https://api.energidataservice.dk/dataset/DayAheadPrices?start=2025-10-01&end=now%2BP2D&filter=${f}&columns=TimeDK,DayAheadPriceDKK&limit=0`;
     try {
       const r = await fetch(u, { signal: AbortSignal.timeout(25000) });
-      if (!r.ok) return json(env, { error: r.status === 429 ? 'Energi Data Service har travlt – prøver igen senere' : 'Energi Data Service svarede ' + r.status, days: [] }, 502);
+      if (!r.ok) { if (kv && kv.days) return json(env, { ...kv, stale: true }); return json(env, { error: r.status === 429 ? 'Energi Data Service har travlt – prøver igen senere' : 'Energi Data Service svarede ' + r.status, days: [] }, 502); }
       const recs = (await r.json()).records || []; const tk = part === 'old' ? 'HourDK' : 'TimeDK'; const vk = part === 'old' ? 'SpotPriceDKK' : 'DayAheadPriceDKK';
       const sums = {}; for (const x of recs) { const v = x[vk]; if (typeof v !== 'number') continue; const d = x[tk].slice(0, 10); const o = sums[d] || (sums[d] = [0, 0, Infinity, -Infinity]); o[0] += v; o[1]++; if (v < o[2]) o[2] = v; if (v > o[3]) o[3] = v; }
       const days = Object.keys(sums).sort().map((d) => { const o = sums[d]; return { d, v: Math.round(o[0] / o[1]) / 1000, lo: Math.round(o[2]) / 1000, hi: Math.round(o[3]) / 1000 }; });
       const out = { area, part, days, at: Date.now() };
-      ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=' + (part === 'old' ? 30 * 86400 : 21600) } })));
+      if (days.length) await env.DASH_KV.put(kk, JSON.stringify(out));
       return json(env, out);
-    } catch (e) { return json(env, { error: e.message, days: [] }, 502); }
+    } catch (e) { if (kv && kv.days) return json(env, { ...kv, stale: true }); return json(env, { error: e.message, days: [] }, 502); }
   }
   if (path === '/el/yearhours') {
     // Timepriser (spot, kr/kWh uden moms) for et helt år – til at regne årets faktiske strømudgift ud time for time
@@ -1603,6 +1604,27 @@ async function el(req, env, path, ctx) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(from || '') || !/^\d{4}-\d{2}-\d{2}$/.test(to || '')) return json(env, { error: 'Mangler datoer' }, 400);
     const agg = ['Hour', 'Day', 'Month'].includes(q.get('agg')) ? q.get('agg') : 'Hour';
     return json(env, await eloUsage(env, from, to, agg));
+  }
+  // Hele forbrugshistorikken dag for dag (op til 5 år tilbage) – gemt ét sted og bygget op løbende: kun de nyeste dage hentes fra Eloverblik
+  if (path === '/el/alldays') {
+    const ck = 'elo_days_all'; const cur = (await env.DASH_KV.get(ck, 'json')) || { at: 0, upto: '', pts: [] };
+    if (Date.now() - cur.at < 3 * 3600000 && cur.pts.length && !q.get('fresh')) return json(env, cur);
+    const ymdU = (d) => d.toISOString().slice(0, 10); const y = new Date().getFullYear(); const today = ymdU(new Date());
+    const parts = [];
+    if (cur.upto) { const f = ymdU(new Date(Date.parse(cur.upto) - 3 * 86400000)); parts.push([f, today]); }
+    else for (let yr = y - 4; yr <= y; yr++) parts.push([`${yr}-01-01`, yr === y ? today : `${yr + 1}-01-01`]);
+    try {
+      const got = await Promise.all(parts.map(([a, b]) => eloUsage(env, a, b, 'Day').catch((e) => ({ points: [], error: e.message }))));
+      const M = new Map(cur.pts);
+      got.forEach((g) => (g.points || []).forEach((p) => { const d = new Date(Date.parse(p.t) + 3 * 3600000); M.set(ymdU(d), Math.round(p.kwh * 1000) / 1000); }));
+      const pts = [...M].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+      if (!pts.length) { const er = got.map((g) => g.error).find(Boolean); return json(env, { error: er || 'Eloverblik sendte ingen dagstal', pts: [] }, 502); }
+      // Senest afsluttede dag med tal (de sidste dage kan mangle hos Eloverblik i et døgn eller to)
+      const upto = pts[pts.length - 1][0];
+      const out = { at: Date.now(), upto, pts };
+      await env.DASH_KV.put(ck, JSON.stringify(out));
+      return json(env, out);
+    } catch (e) { if (cur.pts.length) return json(env, { ...cur, stale: true, error: e.message }); return json(env, { error: e.message, pts: [] }, 502); }
   }
   // Årets forbrug time for time – gemt centralt og bygget op løbende: kun de nyeste dage hentes fra Eloverblik
   if (path === '/el/yearusage') {
