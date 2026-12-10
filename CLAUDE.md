@@ -10,6 +10,7 @@ Familie-dashboard (web-app på GitHub Pages) til en touchskærm/iPad på væggen
 4. Commit og push til `main`. Fortæl brugeren i chatten: der kommer en besked "Ny opdatering klar" på skærmen inden for 2 minutter → tryk **Opdater** → "Det er nyt" viser ændringerne.
 
 ## Designregler fra brugeren
+- **Kort (widgets): oplæg før upload.** Når et kort laves eller ændres, gennemgås ALLE størrelser (mindst 1×1, 2×1, 1×2, 2×2, 3×1, 3×2 og de største, kortet kan få – dvs. alle fire former tiny/wide/tall/big), og hver størrelse får sin bedst mulige opstilling. Før der pushes, vises brugeren et oplæg: skærmbilleder af kortet i alle størrelserne (gerne samlet på ét billede), så brugeren kan justere. Først når brugeren siger god for det, pushes ændringen.
 - Ændringer af indstillinger (steder, kilder, kalendere, forbindelser osv.) sker KUN under Indstillinger. Forsiden og de andre sider viser og styrer (fx afspil, skift sted med pile) – de har ingen "tilføj"- eller opsætningsknapper.
 - Undtagelse (brugerens ønske): på Sport kan ligaer og sportsgrene vælges til og fra direkte på siden ("✎ Ligaer") – det er valgmuligheder for visningen, samme valg som under Indstillinger → Sport.
 - Indstillinger er delt i faner efter emne (`SET_TABS` i app.js). Nye indstillinger lægges i den fane, de hører til.
