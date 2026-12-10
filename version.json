@@ -1,5 +1,5 @@
 {
-  "version": "1.232.1",
+  "version": "1.232.2",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.232.2",
+      "date": "10. december 2026",
+      "title": "Rigtig pris på holdene",
+      "items": [
+        "Claus Sloth: holdene viser kun en pris, når månedens hold er brugt – ikke længere holdets listepris på alle hold."
+      ]
+    },
     {
       "version": "1.232.1",
       "date": "10. december 2026",
