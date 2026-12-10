@@ -5210,3 +5210,24 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 .tl-day{flex:none;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 0 -22px;padding-left:22px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .tl-day em{font-style:normal;text-transform:none;letter-spacing:0;padding:2px 8px;border-radius:99px;background:var(--l);color:#201E1B;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tl-none{font-size:13px;color:var(--muted);padding:4px 0}
+
+/* Kalender → Dag (i dag): tidslinjen i større udgave */
+.cal-tl{flex:none;overflow:visible;gap:8px;padding-left:28px}
+.cal-tl::before{left:10px}
+.cal-tl .tl-now{margin-left:-28px}
+.cal-tl .tl-now i{width:20px;height:20px}
+.cal-tl .tl-ev{padding:10px 14px}
+.cal-tl .tl-ev::before{left:-24px}
+.cal-tl .tl-ev time{font-size:14px}
+.cal-tl .tl-ev b{font-size:18px}
+.cal-tl .tl-ev small{font-size:14px}
+.cal-tl .tl-ev.done{opacity:.4;padding:6px 14px}
+.cal-tl .tl-ev.done b{font-size:15px}
+.cal-tl .tl-ev.on b{font-size:16px}
+.cal-tl .tl-ev.next{padding:16px 18px}
+.cal-tl .tl-ev.next time{font-size:20px}
+.cal-tl .tl-ev.next b{font-size:32px}
+.cal-tl .tl-ev.next small{font-size:16px}
+.cal-tl .tl-ev.next::before{left:-27px;width:18px;height:18px;margin-top:-9px}
+.cal-tl .tl-ev.later b{font-size:calc(16px + var(--s) * 8px)}
+.cal-tl .tl-ev.later time{font-size:calc(13px + var(--s) * 3px)}

@@ -2262,7 +2262,17 @@ function pageKalender() {
   const timed = evs.filter((e) => !allDay.includes(e));
   const parts = [['Morgen', 0, 12], ['Middag', 12, 17], ['Aften', 17, 24]];
   const row = (e) => `<div class="cal-row${e.end < now ? ' past' : ''}${e.start <= now && e.end > now ? ' now' : ''}" ${evRef(e)} style="--c:${esc(e.color || '#888')}"><span class="ts-rt"><b>${e.start < day ? 'Fortsat' : hhmm(e.start)}</b><small>${e.end > addDays(day, 1) ? '' : hhmm(e.end)}</small></span><span class="ts-rm"><b>${esc(e.title)}</b><small>${esc([e.who, e.location].filter(Boolean).join(' · '))}</small></span></div>`;
-  const list = timed.length ? parts.map(([l, a, b]) => { const xs = timed.filter((e) => { const h = e.start < day ? 0 : e.start.getHours(); return h >= a && h < b; }); return xs.length ? `<div class="ts-part"><div class="hs-dh">${l}</div>${xs.map(row).join('')}</div>` : ''; }).join('') : '';
+  // I dag: tidslinje som på kalenderkortet (overståede små og blege, i gang toner ud, "nu", den næste størst, senere vokser, når de nærmer sig)
+  const tlRow = (e, cls, style) => `<div class="tl-ev ${cls}" ${evRef(e)} style="--c:${esc(e.color || 'var(--accent)')};${style}"><time>${e.start < day ? 'Fortsat' : hhmm(e.start)}${e.end > addDays(day, 1) ? '' : '–' + hhmm(e.end)}</time><b>${esc(e.title)}</b>${(e.location || e.who) ? `<small>${esc([e.location ? e.location.split(/\n|,/)[0] : '', e.who].filter(Boolean).join(' · '))}</small>` : ''}</div>`;
+  const dayTl = () => {
+    const nowMs = now.getTime(); const done = timed.filter((e) => e.end.getTime() <= nowMs); const on = timed.filter((e) => e.start.getTime() <= nowMs && e.end.getTime() > nowMs); const up = timed.filter((e) => e.start.getTime() > nowMs);
+    let h = done.map((e) => tlRow(e, 'done', '')).join('');
+    h += on.map((e) => tlRow(e, 'on', `--o:${(0.3 + 0.7 * Math.max(0, Math.min(1, (e.end - nowMs) / Math.max(1, e.end - e.start)))).toFixed(2)}`)).join('');
+    h += `<div class="tl-now"><i></i><b>${hhmm(now)}</b></div>`;
+    h += up.map((e, i) => (i === 0 ? tlRow(e, 'next', '') : tlRow(e, 'later', `--s:${Math.max(0, Math.min(1, 1 - (e.start.getTime() - nowMs) / 3600000 / 12)).toFixed(2)}`))).join('') || '<div class="tl-none">Ingen flere aftaler i dag</div>';
+    return `<div class="tl-list cal-tl">${h}</div>`;
+  };
+  const list = timed.length && sameDay(day, today) ? dayTl() : timed.length ? parts.map(([l, a, b]) => { const xs = timed.filter((e) => { const h = e.start < day ? 0 : e.start.getHours(); return h >= a && h < b; }); return xs.length ? `<div class="ts-part"><div class="hs-dh">${l}</div>${xs.map(row).join('')}</div>` : ''; }).join('') : '';
   const tds = settings.calTodo ? todoEvents(day, addDays(day, 1)) : [];
   const menu = settings.calMenu === false ? '' : dayMenu(day);
   const dayTitle = sameDay(day, today) ? 'I dag' : sameDay(day, addDays(today, 1)) ? 'I morgen' : sameDay(day, addDays(today, -1)) ? 'I går' : cap(DAYS_LONG[day.getDay()]);
