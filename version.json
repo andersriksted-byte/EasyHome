@@ -1,5 +1,5 @@
 {
-  "version": "1.231.2",
+  "version": "1.231.3",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.231.3",
+      "date": "10. december 2026",
+      "title": "Større ikoner i menuen",
+      "items": [
+        "Ikonerne i menuen til venstre er blevet lidt større og står præcis i midten af den sorte bjælke."
+      ]
+    },
     {
       "version": "1.231.2",
       "date": "10. december 2026",

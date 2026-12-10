@@ -3568,6 +3568,11 @@ nav button.logo .lbl{}
 /* Ingen tekst under logoerne (navnet står i menuen) */
 .nav-logo small{display:none}
 .nav-logo.tile svg{display:block;width:24px;height:24px}
+/* Menuen: lidt større ikoner (30 px), præcis centreret i den sorte bjælke (88 px bred: 12 + 17 + 30 + 17 + 12) */
+.nav button{padding:0 17px;min-height:58px}
+.nav button>svg{width:30px!important;height:30px!important;flex:none}
+.nav .nav-logo,.nav .nav-logo img,.nav .nav-logo.tile svg{width:30px!important;height:30px!important}
+.nav .nav-logo img{border-radius:8px}
 /* Forbrug time for time + strømprisen som linje */
 .elpwrap{position:relative;padding-right:46px}
 .elpo{position:absolute;left:0;right:46px;top:28px;bottom:38px;pointer-events:none}
