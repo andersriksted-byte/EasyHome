@@ -5374,8 +5374,8 @@ function mergeTS() {
   D.cal = { ...D.cal, events: other.concat(ev, past).sort((a, b) => a.start - b.start) };
 }
 function tsSync() { TS.refreshAll(); loadTS(true); Object.keys(TS.state.days).forEach((k) => { const [d, c, fr, ty, tr] = JSON.parse(k); TS.loadDay(d, { center: c, free: !!fr, type: ty, trainer: tr }, true).then((ch) => { if (ch && ui.page === 'traening') softRender(); }); }); }
-// Står man på venteliste, spørges der hvert 15. minut (på alle sider)
-setInterval(() => { if (document.hidden || !svcUsed('traening')) return; if ((TS.state.mine || []).some((x) => x.onWait && x.start > new Date())) loadTS(true); }, 15 * 60000);
+// Står man på venteliste, spørges der én gang i timen (på alle sider)
+setInterval(() => { if (document.hidden || !svcUsed('traening')) return; if ((TS.state.mine || []).some((x) => x.onWait && x.start > new Date())) loadTS(true); }, 60 * 60000);
 // Venteliste → booket: besked under klokken (og et lille pop-up), så man ved, at man er kommet med
 function tsPromo() { try { return JSON.parse(localStorage.getItem('easyhome.tsPromo') || '{}'); } catch (e) { return {}; } }
 function tsCheckPromo(prev) {
