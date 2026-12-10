@@ -827,6 +827,7 @@ function wNaeste(size, h = 1, wd = 1, x = null) {
   // Kun aftaler, der ikke er begyndt endnu – en aftale i gang springes over
   // En aftale, der er i gang, bliver stående, til den er slut (vises som "I gang – til kl. …")
   const evs = D.cal.events.filter((e) => !e.allDay && e.end.getTime() > now && mineEvent(e) && !(settings.calHidden || []).includes(e.cal)).sort((a, b) => a.start - b.start);
+  const evs0 = evs.slice(); // alle (før lange aftaler i gang sorteres fra) – til tidslinjen
   // Heldagsaktiviteter i dag (fx fødselsdage, ferie, fridage) står som små mærker øverst
   // – for den dag, kortet viser: er dagens aftaler overstået, er det i morgen (eller den dag, hvor den næste aftale er)
   const t0 = startOfDay(new Date()); const nxt = evs.find((y) => y.start.getTime() > now) || evs[0];
@@ -865,11 +866,43 @@ function wNaeste(size, h = 1, wd = 1, x = null) {
     drive = `<div class="nx2-drive ${cls}"><b>${lm <= 0 ? 'Kør nu!' : 'Kør kl. ' + hhmm(leave)}</b><span>${[warn, traf, durTxt(rt.min) + ' i bil'].filter(Boolean).join(' · ')}</span></div>`;
   }
   const until = running ? `I gang – til ${hhmm(e.end)}` : mins < 60 ? `om ${Math.max(1, mins)} min` : sameDay(e.start, new Date()) ? `om ${durTxt(mins)}` : day.toLowerCase();
-  return cardHead('Næste aftale', `<span class="small muted">${day}</span>`) + adHtml + ongoing + `<button class="nx2" data-act="nav" data-page="kalender" style="--c:${esc(e.color || 'var(--accent)')}">
-    <span class="nx2-time"><b>${hhmm(e.start)}</b><span class="${!running && mins <= 15 ? 'soon' : ''}">${esc(until)}</span></span>
-    <span class="nx2-title">${esc(e.title)}</span>
-    ${drive || (e.who ? `<span class="nx2-who">${esc(e.who)}</span>` : '')}
-  </button>${later(evs, e, x)}`;
+  // Tidslinje: aftaler i gang over "nu" (toner ud), den næste størst, de senere mindre (vokser, når de nærmer sig)
+  const kindT = shapeKind(wd, h);
+  const on = evs0.filter((y) => y.start.getTime() <= now && !ads.includes(y));
+  const up = evs0.filter((y) => y.start.getTime() > now);
+  const nx = up[0] || e; const nxRun = nx.start.getTime() <= now; const nmins = Math.round((nx.start.getTime() - now) / 60000);
+  const nUntil = nxRun ? `I gang – til ${hhmm(nx.end)}` : nmins < 60 ? `om ${Math.max(1, nmins)} min` : sameDay(nx.start, new Date()) ? `om ${durTxt(nmins)}` : (sameDay(nx.start, addDays(new Date(), 1)) ? 'i morgen' : DAYS_LONG[nx.start.getDay()]);
+  const rtN = !nxRun ? routeFor(nx) : null; let driveN = '';
+  if (rtN && rtN.found && rtN.min >= 3) { const leave = new Date(rtN.departAt ? Date.parse(rtN.departAt) - 5 * 60000 : nx.start.getTime() - (rtN.min + 5) * 60000); const lm = Math.round((leave - now) / 60000); driveN = `<span class="tln-drive ${lm <= 0 ? 'go' : lm <= 15 ? 'soon' : ''}">${lm <= 0 ? 'Kør nu!' : 'Kør kl. ' + hhmm(leave)} · ${durTxt(rtN.min)} i bil</span>`; }
+  const sub = [nx.location ? nx.location.split(/\n|,/)[0] : '', nx.who].filter(Boolean).join(' · ');
+  const nextHtml = `<div class="tl-ev next tln-next" ${evRef(nx)} style="--c:${esc(nx.color || 'var(--accent)')}"><time><b>${hhmm(nx.start)}</b><span class="${!nxRun && nmins <= 15 ? 'soon' : ''}">${esc(nUntil)}</span></time><b>${esc(nx.title)}</b>${driveN || (sub ? `<small>${esc(sub)}</small>` : '')}</div>`;
+  const onHtml = on.filter((y) => y !== nx).map((y) => { const left = Math.max(0, Math.min(1, (y.end - now) / Math.max(1, y.end - y.start))); return `<div class="tl-ev on" ${evRef(y)} style="--c:${esc(y.color || 'var(--accent)')};--o:${(0.3 + 0.7 * left).toFixed(2)}"><time>${hhmm(y.start)}–${hhmm(y.end)}</time><b>${esc(y.title)}</b></div>`; }).join('');
+  const nowHtml = `<div class="tl-now"><i></i><b>${hhmm(new Date())}</b></div>`;
+  let lastD = startOfDay(nx.start); let laterHtml = '';
+  up.filter((y) => y !== nx).slice(0, 8).forEach((y) => {
+    const d0 = startOfDay(y.start); if (!sameDay(d0, lastD)) { laterHtml += `<div class="tl-day"><span>${esc(sameDay(d0, addDays(startOfDay(new Date()), 1)) ? 'I morgen' : cap(DAYS_LONG[d0.getDay()]) + ' ' + d0.getDate() + '.')}</span></div>`; lastD = d0; }
+    const near = Math.max(0, Math.min(1, 1 - (y.start.getTime() - now) / 3600000 / 12));
+    laterHtml += `<div class="tl-ev later" ${evRef(y)} style="--c:${esc(y.color || 'var(--accent)')};--s:${near.toFixed(2)}"><time>${hhmm(y.start)}</time><b>${esc(y.title)}</b></div>`;
+  });
+  const head = cardHead('Næste aftale', `<span class="small muted">${day}</span>`);
+  if (kindT === 'tiny') return head + `<div class="tln tln-tiny">${adHtml}<div class="tl-list">${nextHtml}</div></div>`;
+  const rest = laterHtml || '<div class="tl-none">Ingen flere aftaler</div>';
+  // Lav og bred: den næste stor til venstre; i gang og de senere til højre
+  if (kindT === 'wide') {
+    // Vandret tidslinje: fra en time siden og 10–14 timer frem, med "nu" som rød streg; den næste aftale står stort ovenover
+    const span = (wd >= 3 ? 14 : 10) * 3600000; const a0 = now - 3600000; const a1 = a0 + span; const X = (t) => Math.max(0, Math.min(100, ((t - a0) / span) * 100));
+    const inWin = evs0.filter((y) => y.end.getTime() > a0 && y.start.getTime() < a1);
+    const lanes = []; const placed = inWin.map((y) => { let l = lanes.findIndex((end) => end <= y.start.getTime()); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = y.end.getTime(); return { y, l }; }).filter((p) => p.l < 2);
+    const nl = Math.max(1, Math.min(2, lanes.length));
+    const ticks = []; for (let t = Math.ceil(a0 / 3600000) * 3600000; t < a1; t += 3600000) { const hh = new Date(t).getHours(); ticks.push(`<i style="left:${X(t).toFixed(2)}%"${hh % (wd >= 3 ? 2 : 2) ? ' class="m"' : ''}>${hh % 2 ? '' : `<span>${pad(hh)}</span>`}</i>`); }
+    const bars = placed.map(({ y, l }) => { const left = X(y.start.getTime()); const w = Math.max(1.5, X(y.end.getTime()) - left); const cls = y === nx ? ' next' : y.end.getTime() <= now ? ' done' : y.start.getTime() <= now ? ' on' : '';
+      return `<div class="htl-bar${cls}" ${evRef(y)} style="--c:${esc(y.color || 'var(--accent)')};left:${left.toFixed(2)}%;width:${w.toFixed(2)}%;top:calc(${l} * (100% / ${nl}));height:calc(100% / ${nl} - 4px)"><b>${esc(y.title)}</b></div>`; }).join('');
+    const nowX = X(now);
+    return head + `<div class="htl"><div class="htl-track"><div class="htl-lanes">${bars}</div><div class="htl-now" style="left:${nowX.toFixed(2)}%"><span>${hhmm(new Date())}</span></div><div class="htl-axis">${ticks.join('')}</div></div><div class="htl-top"><div class="htl-next" ${evRef(nx)} style="--c:${esc(nx.color || 'var(--accent)')}"><b>${hhmm(nx.start)}</b><span class="htl-u${!nxRun && nmins <= 15 ? ' soon' : ''}">${esc(nUntil)}</span><span class="htl-t">${esc(nx.title)}</span>${driveN}</div>${adHtml}</div></div>`;
+  }
+  // Stor og bred (3 eller flere i bredden): tidslinjen med "nu" og den næste til venstre, de senere til højre
+  if (wd >= 3) return head + `<div class="tln">${adHtml}<div class="tln-cols"><div class="tl-list" data-trim>${onHtml}${nowHtml}${nextHtml}</div><div class="tl-list tln-later" data-trim>${rest}</div></div></div>`;
+  return head + `<div class="tln">${adHtml}<div class="tl-list" data-trim>${onHtml}${nowHtml}${nextHtml}${laterHtml}</div></div>`;
 }
 // Flere af dagens aftaler under den næste – antallet vælges under Tilpas forside
 function later(evs, e, x) {
@@ -4109,6 +4142,8 @@ function trimCards(cards) {
       const lb = list.getBoundingClientRect().bottom + 1; const kids = [...list.children];
       const cut = kids.findIndex((c, i) => i > 0 && c.getBoundingClientRect().bottom > lb);
       if (cut > 0) kids.slice(cut).forEach((c) => c.remove());
+      // En dags-overskrift må ikke stå alene nederst
+      while (list.lastElementChild && list.lastElementChild.classList.contains('tl-day') && list.children.length > 1) list.lastElementChild.remove();
     }
     let guard = 8;
     while (guard-- > 0 && list.children.length > 1 && list.scrollHeight > list.clientHeight + 1) list.lastElementChild.remove();

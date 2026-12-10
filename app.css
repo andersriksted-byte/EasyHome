@@ -5236,3 +5236,56 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 .cal-tl .tl-ev.next::before{left:-27px;width:18px;height:18px;margin-top:-9px}
 .cal-tl .tl-ev.later b{font-size:calc(16px + var(--s) * 8px)}
 .cal-tl .tl-ev.later time{font-size:calc(13px + var(--s) * 3px)}
+
+/* Næste aftale som tidslinje */
+.tln{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.tln .nx-ad{margin:0}
+.tln-cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.tln-next time{display:flex;align-items:baseline;gap:8px;color:inherit}
+.tln-next time b{font-size:28px;font-weight:900;color:var(--text);letter-spacing:-.02em;line-height:1}
+.tln-next time span{font-size:14px;font-weight:800;color:var(--muted)}
+.tln-next time span.soon{color:var(--c)}
+.tln-next>b{font-size:24px!important;margin-top:2px}
+.tln-drive{font-size:13px;font-weight:800;color:var(--muted)}.tln-drive.soon{color:#E8890C}.tln-drive.go{color:#E5484D}
+.tln-tiny .tl-list{padding-left:0}.tln-tiny .tl-list::before{display:none}.tln-tiny .tl-ev::before{display:none}
+.tln-tiny .tln-next{flex:1;justify-content:center}
+.tln-tiny .tln-next time b{font-size:clamp(22px,14cqmin,34px)}
+.tln-tiny .tln-next>b{font-size:18px!important}
+.tln-later{padding-left:0}.tln-later::before{display:none}.tln-later .tl-ev::before{display:none}.tln-later .tl-day{margin-left:0;padding-left:0}
+
+.tln-tiny .nx-ad{flex-wrap:nowrap}.tln-tiny .nx-adc:nth-child(n+2){display:none}
+.tln-tiny .tln-next small,.tln-tiny .tln-next .tln-drive{display:none}
+.tln-l .tln-next{flex:1;justify-content:center}
+.tln-later .tl-ev.on{padding:4px 10px}
+.tln-wide .tln-next time b{font-size:clamp(24px,16cqh,36px)}
+
+.tln-wide .tln-next small,.tln-wide .tln-next .tln-drive{display:none}
+.tln-l{padding-left:0}.tln-l::before{display:none}.tln-l .tl-ev::before{display:none}
+
+/* Næste aftale, lav og bred: vandret tidslinje */
+.htl{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.htl .nx-ad{margin:0}
+.htl-next{flex:none;display:flex;align-items:baseline;gap:10px;min-width:0;cursor:pointer}
+.htl-next>b{font-size:clamp(22px,13cqh,32px);font-weight:900;letter-spacing:-.02em;line-height:1;color:var(--text)}
+.htl-u{flex:none;font-size:13px;font-weight:800;color:var(--muted)}.htl-u.soon{color:var(--c)}
+.htl-t{min-width:0;font-size:clamp(16px,10cqh,22px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htl-next .tln-drive{flex:none;margin-left:auto}
+.htl-track{position:relative;flex:1;min-height:44px;display:flex;flex-direction:column}
+.htl-lanes{position:relative;flex:1;min-height:0}
+.htl-bar{position:absolute;display:flex;align-items:center;padding:0 8px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,var(--card));box-shadow:inset 3px 0 0 var(--c);overflow:hidden;cursor:pointer;min-width:6px}
+.htl-bar b{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htl-bar.next{background:color-mix(in srgb,var(--c) 40%,var(--card));z-index:2}
+.htl-bar.on{opacity:.6}.htl-bar.done{opacity:.35}
+.htl-axis{position:relative;flex:none;height:16px;border-top:1.5px solid color-mix(in srgb,var(--text) 18%,transparent)}
+.htl-axis i{position:absolute;top:-1px;width:1.5px;height:6px;background:color-mix(in srgb,var(--text) 30%,transparent)}
+.htl-axis i.m{height:4px}
+.htl-axis i span{position:absolute;top:5px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10.5px;font-weight:800;color:var(--muted)}
+.htl-now{position:absolute;top:-4px;bottom:0;width:2px;margin-left:-1px;background:#E5484D;z-index:3}
+.htl-now::before{content:'';position:absolute;top:-2px;left:-4px;width:10px;height:10px;border-radius:50%;background:#E5484D}
+.htl-now span{position:absolute;bottom:-1px;left:5px;padding:0 3px;border-radius:4px;background:var(--card);font-size:10.5px;font-weight:900;color:#E5484D}
+
+.htl-top{flex:none;display:flex;align-items:center;gap:12px;min-width:0}
+.htl-top .htl-next{flex:1}
+.htl-top .nx-ad{flex:0 1 auto;max-width:45%;flex-wrap:nowrap}
+.htl-track{min-height:64px}
+.htl-bar b{font-size:13px}

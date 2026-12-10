@@ -1,5 +1,5 @@
 {
-  "version": "1.231.3",
+  "version": "1.232.0",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,16 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.232.0",
+      "date": "10. december 2026",
+      "title": "Næste aftale som tidslinje",
+      "items": [
+        "Kortet Næste aftale viser nu dagen som en tidslinje med \"nu\": aftaler i gang toner ud, den næste er størst, og de senere står nedenunder.",
+        "På lave, brede kort løber tidslinjen vandret øverst med aftalerne som blokke, og den næste aftale står under.",
+        "Heldagsaktiviteter står stadig som mærker."
+      ]
+    },
     {
       "version": "1.231.3",
       "date": "10. december 2026",
