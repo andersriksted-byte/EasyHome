@@ -1,5 +1,5 @@
 {
-  "version": "1.231.1",
+  "version": "1.231.2",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.231.2",
+      "date": "10. december 2026",
+      "title": "Kalenderkortet som tidslinje",
+      "items": [
+        "Kalenderkortet på forsiden vises nu som tidslinje i alle størrelser – også når det er bredt."
+      ]
+    },
     {
       "version": "1.231.1",
       "date": "10. december 2026",

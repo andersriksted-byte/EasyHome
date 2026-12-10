@@ -455,7 +455,8 @@ function wUge(size, h = 1, w = 1, x = null) {
   const days = Array.from({ length: n }, (_, i) => addDays(start, i));
   const title = n === 1 ? (start === today ? 'I dag' : 'I morgen') : n === 2 && start === today ? 'I dag og i morgen' : 'Næste ' + n + ' dage';
   const cols = w >= 2 && n > 1 ? Math.min(n, h >= 2 ? Math.ceil(n / h) : w * 2) : 1;
-  if (cols === 1) return cardHead(title, demo) + calTimeline(days, today);
+  // Altid som tidslinje (uanset kortets bredde)
+  return cardHead(title, demo) + calTimeline(days, today);
   if (cols === 1) {
     return `${cardHead(title, demo)}<div class="cw-list${h === 1 ? ' cw-low' : ''}">${days.map((d) => `<div class="cw-row${sameDay(d, today) ? ' today' : ''}"><div class="cw-date"><b>${d.getDate()}</b><span>${esc(tag(d))}</span></div><div class="cw-evs">${list(d)}</div></div>`).join('')}</div>`;
   }
