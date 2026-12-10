@@ -5289,3 +5289,7 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 .htl-top .nx-ad{flex:0 1 auto;max-width:45%;flex-wrap:nowrap}
 .htl-track{min-height:64px}
 .htl-bar b{font-size:13px}
+
+/* Mine hold: venteliste tydeligt markeret */
+.ts-mi.wait{box-shadow:inset 3px 0 0 #E8A10C;background:color-mix(in srgb,#E8A10C 14%,var(--bg))}
+.ts-mw{font-style:normal;font-size:11px;font-weight:900;color:#E8A10C;white-space:nowrap}

@@ -2992,6 +2992,7 @@ function allMessages() {
   // Tjenester, der ikke virker
   // Ny udgave af appen på vægskærmen: tryk for at opdatere
   if (LY.isHub()) { apkCheck(); const me = appBuild(); if (ui.apkLatest && me && me < ui.apkLatest) out.push({ key: 'app:' + ui.apkLatest, app: 'system', color: '#64748B', icon: 'indstillinger', title: `Ny app til skærmen: build ${ui.apkLatest}`, text: `Skærmen har build ${me} · tryk for at opdatere`, at: new Date(), act: 'data-act="appUpdate"' }); }
+  if (svcUsed('traening')) Object.entries(tsPromo()).forEach(([id, p]) => out.push({ key: 'tsup:' + id, app: 'traening', color: '#16A34A', icon: 'traening', title: `Du er kommet med på ${p.title}`, text: `Fra ventelisten · ${tsDayLbl(new Date(p.start))} kl. ${hhmm(new Date(p.start))}`, at: new Date(p.t), act: 'data-act="nav" data-page="traening"' }));
   svcProblems().forEach((p) => out.push({ key: 'sv:' + p.id + ':' + p.text, app: 'system', page: ((SERVICES.find((x) => x.id === p.id) || {}).pages || [])[0] || '', color: '#64748B', icon: (SERVICES.find((x) => x.id === p.id) || {}).icon || 'indstillinger', title: `${p.name} virker ikke`, text: `${p.text} · siden ${hhmm(new Date(p.since))}`, at: new Date(p.since), urgent: p.id === 'server', act: p.page ? `data-act="nav" data-page="${p.page}"` : `data-act="setTabGo" data-tab="${tabOfSvc(p.id)}"` }));
   // Hvornår kom beskeden? Beskeder og opslag har selv et tidspunkt – ellers det øjeblik, skærmen første gang så den
   const ARRIVE = /^(hm|dm|at|ap|sv):/;
@@ -3239,7 +3240,7 @@ function pageTraening() {
       <div class="ts-rh">${span ? `<b>${esc(trainer ? ((trainers.find((x) => String(x.value) === String(trainer)) || {}).label || 'Træner').replace(/\s+/g, ' ') : tsShort((types.find((x) => String(x.value) === String(type)) || {}).label || 'Holdtype'))}${evs ? ` <small class="ts-cnt">${evs.filter(inPart).length} hold</small>` : ''}</b>` : `<b>${esc(cap(DAYS_LONG[dt.getDay()]))} ${dt.getDate()}. ${esc(MONTHS[dt.getMonth()])}</b>`}${type || trainer ? `<div class="seg ts-span"><button class="${span ? 'on' : ''}" data-act="tsSpan" data-v="all">Alle dage</button><button class="${span ? '' : 'on'}" data-act="tsSpan" data-v="day">Valgt dag</button></div>` : ''}</div>
       <div class="ts-list">${body}${D2 && D2.err ? `<div class="small err">${esc(D2.err)}</div>` : ''}${ui.tsMsg ? `<div class="small ${ui.tsMsg.err ? 'err' : 'muted'}">${esc(ui.tsMsg.text)}</div>` : ''}</div>
       </section>
-      <aside class="card ts-bk-side"><div class="ts-mine"><div class="hs-dh">Mine hold (${mine.length})</div>${mine.map((x) => `<button class="ts-mi${isoDay(x.start) === date ? ' on' : ''}" data-act="tsDate" data-v="${isoDay(x.start)}"><b>${esc(tsDayLbl(x.start))} ${hhmm(x.start)}</b><span>${x.onWait ? '⏳ ' : ''}${esc(tsShort(x.title))}</span></button>`).join('') || '<div class="small muted">Ingen hold booket</div>'}</div>
+      <aside class="card ts-bk-side"><div class="ts-mine"><div class="hs-dh">Mine hold (${mine.length})</div>${mine.map((x) => `<button class="ts-mi${isoDay(x.start) === date ? ' on' : ''}${x.onWait ? ' wait' : ''}" data-act="tsDate" data-v="${isoDay(x.start)}"><b>${esc(tsDayLbl(x.start))} ${hhmm(x.start)}</b><span>${esc(tsShort(x.title))}</span>${x.onWait ? '<em class="ts-mw">⏳ Venteliste</em>' : ''}</button>`).join('') || '<div class="small muted">Ingen hold booket</div>'}</div>
         <div class="ts-quota"><div class="hs-dh">Bookinger pr. måned</div>${[...new Set([0, 1, 2].map((k) => { const m = new Date(new Date().getFullYear(), new Date().getMonth() + k, 1); return m <= addDays(new Date(), +((settings.trainsoft || {}).days) || 30) ? +m : null; }).filter(Boolean))].map((t) => { const m = new Date(t); const P = tsUsedParts(m); const u = P.n; const q = tsQuota(); return `<div class="ts-q${u >= q ? ' over' : u >= q - 2 ? ' low' : ''}"><span>${esc(cap(MONTHS[m.getMonth()]))}</span><span class="ts-bar"><i style="width:${Math.min(100, (u / q) * 100).toFixed(0)}%"></i></span><b>${u}/${q}</b><small class="ts-qd">${P.done ? P.done + ' trænet · ' : ''}${P.up} booket${P.wait ? ` · ${P.wait} venteliste` : ''}${q - u > 0 ? ` · ${q - u} ledige` : ''}</small></div>`; }).join('')}<small>Big Group tæller ikke med. Venteliste tæller, til holdet starter.</small></div>
         ${canc}</aside>
     </div>
@@ -5373,9 +5374,20 @@ function mergeTS() {
   D.cal = { ...D.cal, events: other.concat(ev, past).sort((a, b) => a.start - b.start) };
 }
 function tsSync() { TS.refreshAll(); loadTS(true); Object.keys(TS.state.days).forEach((k) => { const [d, c, fr, ty, tr] = JSON.parse(k); TS.loadDay(d, { center: c, free: !!fr, type: ty, trainer: tr }, true).then((ch) => { if (ch && ui.page === 'traening') softRender(); }); }); }
+// Står man på venteliste, spørges der hvert 2. minut (på alle sider), så en statusændring ses med det samme
+setInterval(() => { if (document.hidden || !svcUsed('traening')) return; if ((TS.state.mine || []).some((x) => x.onWait && x.start > new Date())) loadTS(true); }, 2 * 60000);
+// Venteliste → booket: besked under klokken (og et lille pop-up), så man ved, at man er kommet med
+function tsPromo() { try { return JSON.parse(localStorage.getItem('easyhome.tsPromo') || '{}'); } catch (e) { return {}; } }
+function tsCheckPromo(prev) {
+  const now = TS.state.mine || []; const P = tsPromo(); let ch = false;
+  now.forEach((x) => { if (x.booked && prev.has(String(x.id))) { P[x.id] = { t: Date.now(), title: tsShort(x.title), start: +x.start }; ch = true; toast(`Du er kommet med på ${tsShort(x.title)} ${tsDayLbl(x.start).toLowerCase()} kl. ${hhmm(x.start)}`); } });
+  Object.keys(P).forEach((k) => { if (Date.now() - P[k].t > 24 * 3600000) { delete P[k]; ch = true; } });
+  if (ch) { try { localStorage.setItem('easyhome.tsPromo', JSON.stringify(P)); } catch (e) { /* */ } bellRefresh(); }
+}
 function loadTS(force = false) {
   if (!svcUsed('traening') || !hasProxy()) return;
-  TS.loadMine(force).then((ch) => { if (!ch) return; mergeTS(); if (['traening', 'forside', 'kalender'].includes(ui.page)) softRender(); });
+  const prevWait = new Set((TS.state.mine || []).filter((x) => x.onWait).map((x) => String(x.id)));
+  TS.loadMine(force).then((ch) => { if (!ch) return; tsCheckPromo(prevWait); mergeTS(); if (['traening', 'forside', 'kalender'].includes(ui.page)) softRender(); });
   if ((settings.trainsoft || {}).inCal !== false) TS.loadHistory().then((ch) => { if (!ch) return; mergeTS(); if (ui.page === 'kalender') softRender(); });
 }
 function loadHS(force = false) {

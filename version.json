@@ -1,5 +1,5 @@
 {
-  "version": "1.232.4",
+  "version": "1.232.5",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,15 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.232.5",
+      "date": "10. december 2026",
+      "title": "Venteliste i Mine hold",
+      "items": [
+        "Claus Sloth: hold, hvor du står på venteliste, er tydeligt markeret med \"Venteliste\" under Mine hold.",
+        "Står du på venteliste, tjekker easyHome hvert 2. minut – kommer du med, får du besked med det samme."
+      ]
+    },
     {
       "version": "1.232.4",
       "date": "10. december 2026",
