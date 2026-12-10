@@ -2694,9 +2694,9 @@ function tsUsed(d) { return tsUsedParts(d).n; }
 // Koster det ekstra at booke dette hold? Afgøres af vores optælling af månedens bookinger
 // TrainSoft angiver prisen i øre (6900 = 69,00 kr)
 const tsKr = (ore) => (ore / 100).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' kr';
-// Prisen fra TrainSoft er holdets listepris (står på alle hold) – den betyder IKKE, at netop du skal betale.
-// Ekstra betaling vises kun, når månedens bookinger er brugt (så med listeprisen som beløb).
-function tsExtra(x) { if (x.start && !tsBig(x) && tsUsed(x.start) >= tsQuota()) return { price: x.price || 0, text: `Over dine ${tsQuota()} bookinger i ${MONTHS[x.start.getMonth()]} – ekstra betaling${x.price > 0 ? ' ' + tsKr(x.price) : ''}` }; return null; }
+// TrainSoft sender kun en pris på hold, der koster ekstra for dig (fx hold i et andet center end dit abonnement dækker) – den går forud.
+// Ellers afgør vores optælling af månedens bookinger, om du er over dine hold i måneden.
+function tsExtra(x) { if (x.price > 0) return { price: x.price, text: `Ikke med i dit abonnement – ${tsKr(x.price)}` }; if (x.start && !tsBig(x) && tsUsed(x.start) >= tsQuota()) return { price: 0, text: `Over dine ${tsQuota()} bookinger i ${MONTHS[x.start.getMonth()]} – ekstra betaling` }; return null; }
 function tsBtn(x) {
   const busy = TS.state.pending[x.id]; const ask = ui.tsConfirm === x.id;
   if (busy) return `<button class="ts-btn wait" disabled>${busy === 'book' ? 'Booker …' : 'Afmelder …'}</button>`;
