@@ -1,5 +1,5 @@
 {
-  "version": "1.230.5",
+  "version": "1.231.0",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,16 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.231.0",
+      "date": "10. december 2026",
+      "title": "Kalenderkortet som tidslinje",
+      "items": [
+        "Kalenderkortet har fået en tidslinje i venstre side med en rød prik for \"nu\".",
+        "Den næste aftale er størst; aftaler i gang står over \"nu\" og toner ud, og senere aftaler bliver større, jo nærmere de kommer.",
+        "Heldagsaktiviteter står stadig øverst."
+      ]
+    },
     {
       "version": "1.230.5",
       "date": "9. december 2026",

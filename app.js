@@ -455,10 +455,38 @@ function wUge(size, h = 1, w = 1, x = null) {
   const days = Array.from({ length: n }, (_, i) => addDays(start, i));
   const title = n === 1 ? (start === today ? 'I dag' : 'I morgen') : n === 2 && start === today ? 'I dag og i morgen' : 'Næste ' + n + ' dage';
   const cols = w >= 2 && n > 1 ? Math.min(n, h >= 2 ? Math.ceil(n / h) : w * 2) : 1;
+  if (cols === 1) return cardHead(title, demo) + calTimeline(days, today);
   if (cols === 1) {
     return `${cardHead(title, demo)}<div class="cw-list${h === 1 ? ' cw-low' : ''}">${days.map((d) => `<div class="cw-row${sameDay(d, today) ? ' today' : ''}"><div class="cw-date"><b>${d.getDate()}</b><span>${esc(tag(d))}</span></div><div class="cw-evs">${list(d)}</div></div>`).join('')}</div>`;
   }
   return `${cardHead(title, demo)}<div class="cw-cols days${h === 1 ? ' cw-low' : ''}" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:minmax(0,1fr)">${days.map((d) => `<div class="cw-day${sameDay(d, today) ? ' today' : ''}"><div class="cw-dh"><span>${esc(tag(d))}</span><b>${d.getDate()}.</b></div><div class="cw-evs">${list(d)}</div></div>`).join('')}</div>`;
+}
+// Kalenderkortet som tidslinje: heldagsaktiviteter øverst; til venstre en tidslinje med "nu".
+// Aftaler i gang står over "nu" og toner ud, efterhånden som de er ved at være slut. Den næste aftale er størst,
+// og de senere bliver større, jo nærmere de kommer.
+function calTimeline(days, today) {
+  const now = Date.now(); const first = days[0]; const lastEnd = addDays(days[days.length - 1], 1);
+  const allDayOn = (d) => eventsOn(d).filter((e) => e.allDay || (e.start <= d && e.end >= addDays(d, 1)));
+  const ad = allDayOn(first);
+  const seen = new Set(); const evs = [];
+  days.forEach((d) => eventsOn(d).forEach((e) => { if (seen.has(e) || ad.includes(e) || e.allDay || (e.start <= d && e.end >= addDays(d, 1)) || e.end.getTime() <= now || e.start >= lastEnd) return; seen.add(e); evs.push(e); }));
+  evs.sort((a, b) => a.start - b.start);
+  const on = evs.filter((e) => e.start.getTime() <= now); const up = evs.filter((e) => e.start.getTime() > now);
+  const chips = ad.length ? `<div class="tl-ad">${ad.map((e) => `<span class="cw-ad" ${evRef(e)} style="--c:${esc(e.color || '#888')};--l:${lighten(e.color)}">${esc(e.title)}</span>`).join('')}</div>` : '';
+  const dlabel = (d) => (sameDay(d, today) ? 'I dag' : sameDay(d, addDays(today, 1)) ? 'I morgen' : cap(DAYS_LONG[d.getDay()]) + ' ' + d.getDate() + '.');
+  const row = (e, cls, style) => `<div class="tl-ev ${cls}" ${evRef(e)} style="--c:${esc(e.color || 'var(--accent)')};${style}"><time>${hhmm(e.start)}${cls === 'on' ? '–' + hhmm(e.end) : ''}</time><b>${esc(e.title)}</b>${cls === 'next' && e.location ? `<small>${esc(e.location.split(/\n|,/)[0])}</small>` : ''}</div>`;
+  let html = '';
+  on.forEach((e) => { const left = Math.max(0, Math.min(1, (e.end - now) / Math.max(1, e.end - e.start))); html += row(e, 'on', `--o:${(0.25 + 0.75 * left).toFixed(2)}`); });
+  html += `<div class="tl-now"><i></i><b>${hhmm(new Date())}</b></div>`;
+  let lastDay = startOfDay(new Date());
+  up.forEach((e, i) => {
+    const d0 = startOfDay(e.start);
+    if (!sameDay(d0, lastDay)) { const dad = allDayOn(d0).filter((x) => !ad.includes(x)); html += `<div class="tl-day"><span>${esc(dlabel(d0))}</span>${dad.map((x) => `<em style="--l:${lighten(x.color)}">${esc(x.title)}</em>`).join('')}</div>`; lastDay = d0; }
+    const hrs = (e.start.getTime() - now) / 3600000; const near = Math.max(0, Math.min(1, 1 - hrs / 36));
+    html += i === 0 ? row(e, 'next', '') : row(e, 'later', `--s:${near.toFixed(2)}`);
+  });
+  if (!up.length) html += '<div class="tl-none">Ingen flere aftaler</div>';
+  return `<div class="tl">${chips}<div class="tl-list" data-trim>${html}</div></div>`;
 }
 const i0 = (d, today) => (sameDay(d, today) ? 'I dag' : sameDay(d, addDays(today, 1)) ? 'I morgen' : cap(DAYS_LONG[d.getDay()]) + ' ' + d.getDate() + '.');
 function pageArrows(scope, idx, n, what) {
