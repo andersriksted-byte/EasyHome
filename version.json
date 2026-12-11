@@ -1,5 +1,5 @@
 {
-  "version": "1.234.3",
+  "version": "1.234.4",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,15 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.234.4",
+      "date": "11. december 2026",
+      "title": "Lamper forsvinder ikke længere",
+      "items": [
+        "Lys: skærmen husker nu alle lamper, så ingen forsvinder fra styringen, når skærmen genstarter eller opdateres.",
+        "Skærmen søger efter lamper flere gange lige efter start, så en langsom lampe også bliver fundet."
+      ]
+    },
     {
       "version": "1.234.3",
       "date": "11. december 2026",

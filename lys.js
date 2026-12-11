@@ -39,7 +39,12 @@ function norm(x, old = {}) {
 const compact = () => Object.values(state.lamps).map((l) => ({ mac: l.mac, on: l.on, dim: l.dim, temp: l.temp, rgb: l.rgb, scene: l.scene, module: l.module, color: l.color, white: l.white, dimm: l.dimm, gone: Date.now() - l.seen > 10 * 60000 }));
 export const list = () => Object.values(state.lamps).sort((a, b) => a.mac.localeCompare(b.mac));
 
-function merge(arr) { (arr || []).forEach((x) => { const o = state.lamps[String(x.mac || '').toLowerCase()]; const n = norm(x, o); if (n.mac) state.lamps[n.mac] = n; }); state.at = Date.now(); state.loaded = true; }
+function merge(arr) { (arr || []).forEach((x) => { const o = state.lamps[String(x.mac || '').toLowerCase()]; const n = norm(x, o); if (n.mac) state.lamps[n.mac] = n; }); state.at = Date.now(); state.loaded = true; saveKnown(); }
+// Styreskærmen husker alle lamper, den har fundet (MAC, IP og sidste tilstand). Ellers forsvinder en lampe,
+// der ikke svarer på søgningen lige når skærmen genstarter (fx efter en opdatering), indtil næste søgning.
+const KNOWN = 'easyhome.lyKnown';
+function saveKnown() { if (!NB) return; try { localStorage.setItem(KNOWN, JSON.stringify(Object.values(state.lamps).map((l) => ({ mac: l.mac, ip: l.ip, module: l.module, state: l.on, dimming: l.dim, temp: l.temp, ...(l.rgb ? { r: l.rgb[0], g: l.rgb[1], b: l.rgb[2] } : {}) })))); } catch (e) { /* fuld */ } }
+function loadKnown() { try { (JSON.parse(localStorage.getItem(KNOWN) || '[]') || []).forEach((x) => { const n = norm(x); if (n.mac && n.ip && !state.lamps[n.mac]) state.lamps[n.mac] = n; }); if (Object.keys(state.lamps).length) state.loaded = true; } catch (e) { /* intet */ } }
 
 // Styreskærmen: del tilstanden med de andre skærme (kun når den har ændret sig – sparer på serverens skrivninger)
 function pushSoon() {
@@ -115,7 +120,10 @@ export function start(opts) {
   if (NB) {
     listen();
     nat('hello').then((r) => { state.app = r.app || ''; }).catch(() => {});
+    loadKnown(); if (list().length) { changed(); refreshHub(); }
     discover();
+    // Søg igen kort efter start – en lampe kan være for langsom til at svare første gang
+    setTimeout(discover, 20000); setTimeout(discover, 90000);
     setInterval(discover, 10 * 60000);
     let n = 0; setInterval(() => { n++; if (fast() || n % 4 === 0) refreshHub(); }, 4000);
     setInterval(pollCmds, 4000);
