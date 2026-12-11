@@ -1,5 +1,5 @@
 {
-  "version": "1.233.1",
+  "version": "1.233.2",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.233.2",
+      "date": "11. december 2026",
+      "title": "Telefonen passer i bredden",
+      "items": [
+        "På iPhone løb kortene ud over højre kant – nu passer de i bredden med luft på begge sider."
+      ]
+    },
     {
       "version": "1.233.1",
       "date": "11. december 2026",
