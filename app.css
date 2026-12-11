@@ -5590,3 +5590,15 @@ html body .ly-l.on{background:var(--bg);border-color:transparent}
 .hp-l.so .hp-dot{fill:var(--card)}.hp-l.so.on .hp-dot{fill:#8B5CF6;stroke:#fff}.hp-l.so.on .hp-ic{stroke:#fff}
 .hp-l.so.on .hp-ring{stroke:#8B5CF6;opacity:.5}
 .hp-chip i svg{display:block}
+
+/* Regnradar: tidslinje over kortet – kører af sig selv, kan styres med fingeren */
+.wx-tl{position:absolute;left:12px;right:12px;top:12px;z-index:500;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:16px;background:color-mix(in srgb,var(--card) 92%,transparent);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.wx-pp{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:var(--accent);color:var(--onAccent,#fff);display:grid;place-items:center;cursor:pointer}
+.wx-tr{position:relative;flex:1;height:44px;touch-action:none;cursor:pointer}
+.wx-tr::before{content:'';position:absolute;left:0;right:0;top:14px;height:6px;border-radius:3px;background:var(--line)}
+.wx-tk{position:absolute;top:12px;width:2px;height:10px;margin-left:-1px;background:var(--muted);opacity:.5;font-style:normal}
+.wx-tk.hr{height:14px;opacity:.9}
+.wx-tk small{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.wx-kn{position:absolute;top:7px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .3s linear}
+.wx-tl.paused .wx-kn{transition:none}
+.wx-tt{flex:none;min-width:52px;text-align:right;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}

@@ -1,5 +1,5 @@
 {
-  "version": "1.240.0",
+  "version": "1.240.1",
   "files": [
     "index.html",
     "app.js",
@@ -48,6 +48,15 @@
     "plan.js"
   ],
   "notes": [
+    {
+      "version": "1.240.1",
+      "date": "12. december 2026",
+      "title": "Tidslinje på regnradaren",
+      "items": [
+        "Vejret: regnradaren har fået en tidslinje over kortet, der kører af sig selv.",
+        "Træk eller tryk på tidslinjen for selv at vælge tidspunkt – ▶ starter igen, og efter 20 sekunder kører den selv videre."
+      ]
+    },
     {
       "version": "1.240.0",
       "date": "11. december 2026",
