@@ -1,5 +1,5 @@
 {
-  "version": "1.238.2",
+  "version": "1.238.3",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.238.3",
+      "date": "11. december 2026",
+      "title": "Kortere skyder til lyset",
+      "items": [
+        "Lys: skyderen til lysstyrken er nu kun så høj som farverne ved siden af."
+      ]
+    },
     {
       "version": "1.238.2",
       "date": "11. december 2026",
