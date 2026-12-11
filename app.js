@@ -36,6 +36,7 @@ import * as PH from './photos.js';
 import * as HS2 from './house.js';
 import * as FA from './fbauth.js';
 import { onAuthLost } from './util.js';
+import * as PL from './plan.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 
@@ -88,6 +89,7 @@ const ICON = {
   vand: 'M12 3s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11zM9 14.5a3 3 0 0 0 3 3',
   billede: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 16l5-5 4 4 3-3 6 6M15.5 9.5a1.5 1.5 0 1 0 0-.01',
   kamera: 'M3 8a2 2 0 0 1 2-2h3l1.5-2h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  huset: 'M3 3h18v18H3zM3 11h7M10 3v8M14 11h7M14 11v10M3 16h4',
   lys: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z',
   bilen: 'M5 17h14M6 17v2M18 17v2M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5.5v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01M12 2.5l-1.5 2.5h3L12 7.5',
   bil: 'M5 17h14M6 17v2M18 17v2M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5.5v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01M12 2.5l-1.5 2.5h3L12 7.5',
@@ -138,7 +140,7 @@ const GRIP = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"
 
 const PAGES = [
   { id: 'forside', label: 'Forside' }, { id: 'kalender', label: 'Kalender' }, { id: 'todo', label: 'To do' }, { id: 'madro', label: 'Madro' }, { id: 'vejr', label: 'Vejret' },
-  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'kamera', label: 'Kameraer' }, { id: 'stroem', label: 'Forbrug' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'holdsport', label: 'Holdsport' }, { id: 'traening', label: 'Claus Sloth' }, { id: 'aula', label: 'Aula' }, { id: 'kampklar', label: 'KampKlar' }, { id: 'bilen', label: 'Bilen' }, { id: 'lys', label: 'Lys' }, { id: 'tv', label: 'DR TV' }
+  { id: 'nyheder', label: 'Nyheder' }, { id: 'musik', label: 'Musik' }, { id: 'somfy', label: 'Screens' }, { id: 'kamera', label: 'Kameraer' }, { id: 'stroem', label: 'Forbrug' }, { id: 'sport', label: 'Sport' }, { id: 'trafik', label: 'Trafik' }, { id: 'holdsport', label: 'Holdsport' }, { id: 'traening', label: 'Claus Sloth' }, { id: 'aula', label: 'Aula' }, { id: 'kampklar', label: 'KampKlar' }, { id: 'bilen', label: 'Bilen' }, { id: 'lys', label: 'Lys' }, { id: 'huset', label: 'Huset' }, { id: 'tv', label: 'DR TV' }
 ];
 // Tjenester ("app store"): hver tjeneste kan slås til og fra under Indstillinger → Tjenester.
 // Slås en tjeneste fra, skjules kun dens side i menuen. Kort og indstillinger er der stadig.
@@ -159,6 +161,7 @@ const SERVICES = [
   { id: 'kampklar', name: 'KampKlar (DBU)', icon: 'kampklar', desc: 'Fodbold fra DBU: holdets kampe og træning – tilmeld og frameld.', pages: ['kampklar'], widgets: [] },
   { id: 'billeder', name: 'Billeder', icon: 'billede', desc: 'Familiens billeder fra telefonerne – som kort og pauseskærm.', pages: [], widgets: ['billeder'], tabs: ['billeder'] },
   { id: 'kamera', name: 'Kameraer', icon: 'kamera', desc: 'UniFi Protect-kameraer: billeder og livevideo på skærmen med easyHome-appen.', pages: ['kamera'], widgets: ['kamera'], tabs: ['kamera'] },
+  { id: 'huset', name: 'Huset (plantegning)', icon: 'huset', desc: 'Plantegning af huset med lamperne, hvor de hænger – tryk og styr.', pages: ['huset'], widgets: [], tabs: ['plan'] },
   { id: 'lys', name: 'Lys', icon: 'lys', desc: 'Styr WiZ-lamperne: tænd, sluk, dæmp og farver.', pages: ['lys'], widgets: ['lys'] },
   { id: 'vand', name: 'Vand', icon: 'vand', desc: 'Husets vandforbrug fra vandværkets portal (Forsyning Online) – som fane under Forbrug.', pages: [], widgets: ['vand'] },
   { id: 'tesla', name: 'Bilen (Tesla)', icon: 'bil', desc: 'Batteri og opladning fra jeres Tesla – start og stop.', pages: ['bilen'], widgets: ['bilen'] },
@@ -3776,7 +3779,7 @@ function lookSettings() {
 const SET_TABS = [
   { id: 'familie', g: 'gen', label: 'Familie', ic: 'people', c: '#E5484D' }, { id: 'tjenester', g: 'gen', label: 'Tjenester', ic: 'store', c: '#6E56CF' }, { id: 'udseende', g: 'gen', label: 'Udseende', ic: 'palette', c: '#8B5CF6' }, { id: 'forbindelse', g: 'gen', label: 'Server og skærme', ic: 'link', c: '#64748B' },
   { id: 'kalender', label: 'Kalender', ic: 'kalender', c: '#EF4444' }, { id: 'todo', label: 'To do', ic: 'todo', c: '#22A35A' }, { id: 'madro', label: 'Madro', ic: 'madro', c: '#F59E0B' }, { id: 'vejr', label: 'Vejret', ic: 'vejr', c: '#0EA5E9' }, { id: 'nyheder', label: 'Nyheder', ic: 'nyheder', c: '#F97316' },
-  { id: 'musik', label: 'Musik', ic: 'musik', c: '#EC4899' }, { id: 'tv', label: 'DR TV', ic: 'tv', c: '#3B82F6' }, { id: 'lys', label: 'Lys', ic: 'lys', c: '#F5B400' }, { id: 'kamera', label: 'Kameraer', ic: 'kamera', c: '#0F766E' }, { id: 'billeder', label: 'Billeder', ic: 'billede', c: '#DB2777' }, { id: 'somfy', label: 'Somfy', ic: 'blinds', c: '#14B8A6' }, { id: 'el', label: 'Strøm', ic: 'stik', c: '#EAB308' }, { id: 'vand', label: 'Vand', ic: 'vand', c: '#0EA5E9' }, { id: 'bilen', label: 'Bilen', ic: 'bil', c: '#E11D48' },
+  { id: 'musik', label: 'Musik', ic: 'musik', c: '#EC4899' }, { id: 'tv', label: 'DR TV', ic: 'tv', c: '#3B82F6' }, { id: 'lys', label: 'Lys', ic: 'lys', c: '#F5B400' }, { id: 'plan', label: 'Plantegning', ic: 'huset', c: '#0EA5E9' }, { id: 'kamera', label: 'Kameraer', ic: 'kamera', c: '#0F766E' }, { id: 'billeder', label: 'Billeder', ic: 'billede', c: '#DB2777' }, { id: 'somfy', label: 'Somfy', ic: 'blinds', c: '#14B8A6' }, { id: 'el', label: 'Strøm', ic: 'stik', c: '#EAB308' }, { id: 'vand', label: 'Vand', ic: 'vand', c: '#0EA5E9' }, { id: 'bilen', label: 'Bilen', ic: 'bil', c: '#E11D48' },
   { id: 'trafik', label: 'Trafik', ic: 'trafik', c: '#F43F5E' }, { id: 'fodbold', label: 'Sport', ic: 'sport', c: '#16A34A' }, { id: 'traening', label: 'Claus Sloth', ic: 'traening', c: '#EF4444' }, { id: 'holdsport', label: 'Holdsport', ic: 'holdsport', c: '#0EA5E9' }, { id: 'kampklar', label: 'KampKlar', ic: 'kampklar', c: '#16A34A' }, { id: 'aula', label: 'Aula', ic: 'aula', c: '#6366F1' },
   { id: 'nedtaelling', label: 'Nedtælling', ic: 'timer', c: '#D946EF' }, { id: 'vits', label: 'Dagens vits', ic: 'smil', c: '#EAB308' }
 ];
@@ -3900,7 +3903,7 @@ function pageIndstillinger() {
       </div>
     </section>`; },
     traening: () => trainsoftSettings() + (TS.state.connected ? trainsoftPrefs() : ''),
-    aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
+    aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), plan: () => planSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
     forbindelse: () => `
     <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div>${LY.isHub() ? offRow() + `<div class="row"><button class="btn line${ui.closeAsk ? ' danger' : ''}" data-act="closeApp">${ui.closeAsk ? 'Tryk igen for at åbne Android' : 'Åbn Android-indstillinger'}</button><button class="btn line" data-act="openDesktop">Andre apps</button></div>` : ''}<div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
     <section class="card"><b>easyHome-appen til skærmen</b>${apkInfo()}<div class="ly-apk"><input type="text" id="lyApk" readonly value="${esc(LY.APK)}" aria-label="Adresse til appen"><button class="btn line" data-act="copyApk">Kopiér</button></div>
@@ -3925,7 +3928,7 @@ function pageIndstillinger() {
   <div class="form" role="tabpanel" data-tab="${tab}">${SET_TABS.find((t) => t.id === tab).g ? '' : setHero(SET_TABS.find((t) => t.id === tab))}${T[tab]()}${tab === 'familie' ? accessSettings() : ''}</div></div></div>`;
 }
 
-const PAGE_RENDER = { kamera: pageKamera, lys: pageLys, bilen: pageBilen, kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
+const PAGE_RENDER = { kamera: pageKamera, lys: pageLys, huset: pageHuset, bilen: pageBilen, kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
 
 // Madro vises som hele appen i en ramme, der bliver liggende (så den ikke genindlæses ved hver opdatering)
 let madroSub = '';
@@ -4457,6 +4460,61 @@ function pageLys() {
   const ctl = `<aside class="card lyx-c" style="--rc:${(c && lyCol(c)) || '#F5B400'}"><div class="lyx-ch"><span><b>${esc(name)}</b><small>${ls.length > 1 ? ls.length + ' lamper · ' : ''}${lyStat(ls)}</small></span><button class="lyx-big${n ? ' on' : ''}" ${tog} aria-pressed="${!!n}">${LY_PW}<b>${n ? 'Sluk' : 'Tænd'}</b></button></div>${lyPanel(key) || '<div class="lyx-only">Kun tænd og sluk</div>'}</aside>`;
   return top + (lyStale() ? '<div class="small err ly-warn">Skærmen med easyHome-appen svarer ikke</div>' : '') + `<div class="lyx">${zones}${ctl}</div>`;
 }
+
+// ===== Huset: plantegning med lamperne, hvor de hænger =====
+const planCfg = () => settings.plan || {};
+const planName = (r) => ((planCfg().names || {})[r[0]] || r[1]);
+const planPos = () => planCfg().pos || {};
+function planSvg(mode) {
+  const pos = planPos(); const V = PL.VIEW; const SL = ui.huSels || [];
+  // Let 3D: husets skygge under det hele, gulve med lys fra oven, og vægge med højde (mørk side + lys top)
+  const pts = (r, dx = 0, dy = 0) => (Array.isArray(r[0]) ? r : r[2]).map((q) => (q[0] + dx) + ',' + (q[1] + dy)).join(' ');
+  const defs = `<defs><linearGradient id="hpFloor" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="380" y2="1050"><stop offset="0" class="hp-f1"/><stop offset="1" class="hp-f2"/></linearGradient></defs>`;
+  const shadow = PL.WALLS.map((r) => `<polygon class="hp-sh" points="${pts(r, 18, 26)}"/>`).join('');
+  const floors = PL.ROOMS.map((r) => `<polygon class="hp-room" points="${pts(r)}"${mode === 'page' ? ` data-act="huRoom" data-id="${r[0]}"` : ''}/>`).join('');
+  // Væggene bygges op i lag (nederst mørke, øverst lyse) – så står de med højde, som en model set skråt oppefra
+  const H = [0, 6, 12, 18, 24];
+  const wallSide = H.slice(0, -1).map((h, i) => PL.WALLS.map((r) => `<polygon class="hp-ws w${i}" points="${pts(r, 0, -h)}"/>`).join('')).join('');
+  const wallTop = PL.WALLS.map((r) => `<polygon class="hp-wt" points="${pts(r, 0, -H[H.length - 1])}"/>`).join('');
+  const rooms = defs + shadow + floors + wallSide + wallTop;
+  const lbls = PL.ROOMS.map((r) => { const [x, y] = PL.center(r); return `<text class="hp-lbl" x="${x}" y="${y}" text-anchor="middle">${esc(planName(r))}</text>`; }).join('');
+  const lamps = LY.list().filter((l) => pos[l.mac]).map((l) => { const [x, y] = pos[l.mac]; const c = l.on ? lyCol(l) || '#FFD27A' : '';
+    return `<g class="hp-l${l.on ? ' on' : ''}${SL.includes(l.mac) || ui.huPlace === l.mac ? ' sel' : ''}${lyGone(l) ? ' gone' : ''}" data-act="${mode === 'page' ? 'huLamp' : 'huPick'}" data-k="${l.mac}" transform="translate(${x} ${y})"${c ? ` style="--c:${c}"` : ''}><circle class="hp-ring" r="34"/><circle class="hp-dot" r="24"/><path class="hp-ic" transform="translate(-12 -12)" d="${ICON.lys}"/>${mode === 'set' ? `<text class="hp-n" y="50" text-anchor="middle">${esc(lyName(l))}</text>` : ''}</g>`; }).join('');
+  return `<svg class="hp-svg${mode === 'set' ? ' set' : ''}" viewBox="${V.join(' ')}" preserveAspectRatio="xMidYMid meet">${rooms}${lbls}${lamps}</svg>`;
+}
+function pageHuset() {
+  const top = `<div class="ptitle"><h1>Huset</h1></div>`;
+  const SL = (ui.huSels || []).filter((m) => LY.state.lamps[m]); ui.huSels = SL;
+  const key = !SL.length ? 'all' : SL.length === 1 ? SL[0] : 'sel:' + SL.join('|');
+  const ls = lyMacs(key).map((m) => LY.state.lamps[m]).filter(Boolean); const n = ls.filter((l) => l.on).length; const c = ls.find((l) => l.on);
+  const name = key === 'all' ? 'Hele huset' : SL.length <= 3 ? SL.map((m) => lyName(LY.state.lamps[m])).join(' + ') : SL.length + ' valgt';
+  const tog = SL.length === 1 ? `data-act="lyTog" data-mac="${esc(key)}"` : `data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}"`;
+  const ctl = !LY.list().length ? `<section class="card"><div class="empty">${lyEmpty()}</div></section>` : `<aside class="card lyx-c hu-c" style="--rc:${(c && lyCol(c)) || '#F5B400'}"><div class="lyx-ch"><span><b>${esc(name)}</b><small>${ls.length > 1 ? ls.length + ' lamper · ' : ''}${lyStat(ls)}</small></span>${SL.length ? `<button class="lyx-big" data-act="huClear">Hele huset</button>` : ''}<button class="lyx-big${n ? ' on' : ''}" ${tog} aria-pressed="${!!n}">${LY_PW}<b>${n ? 'Sluk' : 'Tænd'}</b></button></div>${lyPanel(key) || '<div class="lyx-only">Kun tænd og sluk</div>'}</aside>`;
+  return top + `<div class="hu"><div class="hu-plan card">${planSvg('page')}</div>${ctl}</div>`;
+}
+function planSettings() {
+  const pos = planPos(); const all = LY.list().slice().sort((a, b) => lyName(a).localeCompare(lyName(b), 'da'));
+  return `<section class="card wide"><div class="sechead2"><b>Lamper på tegningen</b>${ui.huPlace ? `<span class="small">${esc(lyName(LY.state.lamps[ui.huPlace] || { mac: '' }))} · tryk på tegningen</span>` : ''}</div>
+    <div class="hp-set"><div class="hu-plan set">${planSvg('set')}</div>
+    <div class="hp-list">${all.map((l) => `<button class="hp-chip${ui.huPlace === l.mac ? ' on' : ''}${pos[l.mac] ? ' placed' : ''}" data-act="huPick" data-k="${l.mac}"><i>${pos[l.mac] ? '✓' : '+'}</i><b>${esc(lyName(l))}</b><small>${esc(lyRoomOf(l))}</small></button>`).join('')}
+      ${ui.huPlace && pos[ui.huPlace] ? `<button class="btn line" data-act="huUnplace">Fjern fra tegningen</button>` : ''}</div></div>
+  </section>
+  <section class="card wide"><div class="sechead2"><b>Rummenes navne</b></div><div class="hp-names">${PL.ROOMS.map((r) => `<input type="text" data-hroom="${r[0]}" value="${esc(planName(r))}" aria-label="Navn på rum">`).join('')}</div></section>`;
+}
+// Placér/flyt lamper på tegningen (Indstillinger → Plantegning): vælg en lampe, tryk på tegningen – eller træk en lampe, der allerede er placeret
+(() => {
+  let drag = null;
+  const pt = (svgEl, e) => { const m = svgEl.getScreenCTM(); if (!m) return null; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return [Math.round(p.x), Math.round(p.y)]; };
+  const setPos = (mac, xy) => { const P = { ...(settings.plan || {}) }; P.pos = { ...(P.pos || {}) }; if (xy) P.pos[mac] = xy; else delete P.pos[mac]; settings.plan = P; save(); };
+  document.addEventListener('pointerdown', (e) => { const svgEl = e.target.closest && e.target.closest('.hp-svg.set'); if (!svgEl) return; const g = e.target.closest('.hp-l');
+    if (g) { e.preventDefault(); drag = { svgEl, g, mac: g.dataset.k, moved: false }; try { svgEl.setPointerCapture(e.pointerId); } catch (x) { /* */ } return; }
+    if (ui.huPlace) { const xy = pt(svgEl, e); if (xy) { setPos(ui.huPlace, xy); ui.huPlace = null; renderMain(false); } } }, true);
+  document.addEventListener('pointermove', (e) => { if (!drag) return; const xy = pt(drag.svgEl, e); if (!xy) return; drag.moved = true; drag.xy = xy; drag.g.setAttribute('transform', `translate(${xy[0]} ${xy[1]})`); }, true);
+  const end = () => { if (!drag) return; const d = drag; drag = null; if (d.moved && d.xy) { setPos(d.mac, d.xy); PHS.swallow = Date.now(); ui.huPlace = null; setTimeout(() => renderMain(false), 0); } };
+  document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+  window.__planSetPos = setPos;
+})();
+
 function wLys(size, h = 1, wd = 1) {
   // Samme knapper som på Lys-siden: gule "Tænd"-knapper, mørke "Sluk"-knapper, og rummets pære lyser i lampens farve
   const all0 = LY.list(); const k = shapeKind(wd, h);
@@ -5939,6 +5997,11 @@ const act = {
   lyRoom: (b) => lyDo(lyMacs(b.dataset.k), { state: b.dataset.v === '1' }),
   lyAll: (b) => lyDo(lyMacs('all'), { state: b.dataset.v === '1' }),
   lyExp: (b) => { const o = ui.lyOpen || (ui.lyOpen = {}); o[b.dataset.k] = !o[b.dataset.k]; if (!o[b.dataset.k]) ui.lySels = lySels().filter((m) => !(LY.state.lamps[m] && lyRoomOf(LY.state.lamps[m]) === b.dataset.k)); renderMain(); },
+  huLamp: (b) => { const k = b.dataset.k; const L = (ui.huSels || []); ui.huSels = L.includes(k) ? L.filter((x) => x !== k) : [...L, k]; renderMain(); },
+  huRoom: (b) => { const r = PL.ROOMS.find((x) => x[0] === b.dataset.id); if (!r) return; const pos = planPos(); const ms = LY.list().filter((l) => pos[l.mac] && PL.inside(pos[l.mac], r[2])).map((l) => l.mac); if (!ms.length) return; const L = ui.huSels || []; ui.huSels = ms.every((m) => L.includes(m)) ? L.filter((m) => !ms.includes(m)) : [...new Set([...L, ...ms])]; renderMain(); },
+  huClear: () => { ui.huSels = []; renderMain(); },
+  huPick: (b) => { if (PHS.swallow && Date.now() - PHS.swallow < 400) return; ui.huPlace = ui.huPlace === b.dataset.k ? null : b.dataset.k; renderMain(false); },
+  huUnplace: () => { if (ui.huPlace) window.__planSetPos(ui.huPlace, null); ui.huPlace = null; renderMain(false); },
   lyPick: (b) => { const k = b.dataset.k; if (k === 'all') ui.lySels = []; else { const L = lySels(); ui.lySels = L.includes(k) ? L.filter((x) => x !== k) : [...L, k]; } renderMain(); },
   lySel: (b) => { ui.lySel = ui.lySel === b.dataset.k ? '' : b.dataset.k; renderMain(); },
   lyTemp: (b) => { const t = +b.dataset.v; const ls = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).white); const cur = LY.state.lamps[ls[0]] || {};
@@ -6266,6 +6329,7 @@ document.addEventListener('change', (e) => {
   }
   else if (t.dataset.tsf !== undefined) { if (t.dataset.tsf === 'type') ui.tsType = t.value; else ui.tsTrainer = t.value; ui.tsSpan = ''; renderMain(false); }
   else if (t.dataset.lyname !== undefined || t.dataset.lyroom !== undefined) { const mac = t.dataset.lyname || t.dataset.lyroom; const N = { ...LYN() }; N[mac] = { ...(N[mac] || {}), [t.dataset.lyname !== undefined ? 'name' : 'room']: t.value.trim() }; settings.lys = { ...(settings.lys || {}), names: N }; delete settings.lys.list; save(); renderMain(false); }
+  else if (t.dataset.hroom !== undefined) { const P = { ...(settings.plan || {}) }; P.names = { ...(P.names || {}), [t.dataset.hroom]: t.value.trim() }; if (!P.names[t.dataset.hroom]) delete P.names[t.dataset.hroom]; settings.plan = P; save(); }
   else if (t.dataset.lyscn !== undefined) { settings.lyScenes = lyScenes().map((x) => (x.id === t.dataset.lyscn ? { ...x, name: t.value.trim() || x.name } : x)); save(); }
   else if (t.dataset.lycal !== undefined) { const [m, k] = t.dataset.lycal.split('|'); const C = { ...(settings.lyCal || {}) }; C[m] = { ...(C[m] || {}), [k]: +t.value }; settings.lyCal = C; save(); const c = lyWarmRgb(+t.value); const l = LY.state.lamps[m] || {}; lyDo([m], { state: true, r: c[0], g: c[1], b: c[2], dimming: l.dim || 100 }); renderMain(false); }
   else if (t.dataset.lyhue !== undefined) { const c = lyHueRgb(+t.value); const ms = lyMacs(t.dataset.lyhue).filter((m) => (LY.state.lamps[m] || {}).color); const cur = LY.state.lamps[ms[0]] || {}; lyDo(ms, { state: true, r: c[0], g: c[1], b: c[2], dimming: cur.dim || 100 }); }

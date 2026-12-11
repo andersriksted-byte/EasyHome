@@ -1,5 +1,5 @@
 {
-  "version": "1.238.7",
+  "version": "1.239.0",
   "files": [
     "index.html",
     "app.js",
@@ -44,9 +44,19 @@
     "photos.js",
     "kamera-logo.png",
     "lys-logo.png",
-    "wxmap.js"
+    "wxmap.js",
+    "plan.js"
   ],
   "notes": [
+    {
+      "version": "1.239.0",
+      "date": "11. december 2026",
+      "title": "Huset – plantegning med lamperne",
+      "items": [
+        "Ny side Huset: plantegningen af huset i let 3D med lamperne, hvor de hænger. Tryk på lamper eller rum, og styr dem nederst.",
+        "Placér lamperne under Indstillinger → Plantegning: vælg en lampe og tryk på tegningen – træk for at flytte."
+      ]
+    },
     {
       "version": "1.238.7",
       "date": "11. december 2026",
