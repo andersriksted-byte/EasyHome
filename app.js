@@ -4378,12 +4378,13 @@ const LY_PW = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" strok
 const lyStale = () => !LY.isHub() && LY.state.loaded && (!LY.state.hubAt || Date.now() - LY.state.hubAt > 45 * 60000);
 const lyTgl = (act, attrs, on, label) => `<button class="ly-sw${on ? ' on' : ''}" data-act="${act}" ${attrs} role="switch" aria-checked="${!!on}" aria-label="${esc(label)}"><i></i></button>`;
 const lyTile = (l) => `<div class="ly-l${l.on ? ' on' : ''}${lyGone(l) ? ' gone' : ''}${ui.lySel === l.mac ? ' sel' : ''}" style="--lc:${lyCol(l) || 'transparent'}">
-  <button class="ly-lt" data-act="lyTog" data-mac="${l.mac}" aria-pressed="${l.on}"><i class="ly-bulb">${svg('lys', 22)}</i><b>${esc(lyName(l))}</b><small>${lyGone(l) ? 'Svarer ikke' : l.on ? l.dim + ' %' : 'Slukket'}</small></button>
-  <input class="ly-ldim" style="--v:${l.on ? l.dim : 0}%" type="range" min="10" max="100" step="5" value="${l.dim || 100}" data-lydim="${l.mac}" aria-label="Lysstyrke for ${esc(lyName(l))}">
-  <button class="ly-more" data-act="lySel" data-k="${l.mac}" aria-label="Lysstyrke og farve for ${esc(lyName(l))}">${svg('palette', 16)}</button></div>`;
+  <button class="ly-lt" data-act="lyTog" data-mac="${l.mac}" aria-pressed="${l.on}"><i class="ly-bulb">${svg('lys', 22)}</i><b>${esc(lyName(l))}</b><small>${lyGone(l) ? 'Svarer ikke' : l.on ? (l.dimm === false ? 'Tændt' : l.dim + ' %') : 'Slukket'}</small></button>
+  ${l.dimm === false ? '' : `<input class="ly-ldim" style="--v:${l.on ? l.dim : 0}%" type="range" min="10" max="100" step="5" value="${l.dim || 100}" data-lydim="${l.mac}" aria-label="Lysstyrke for ${esc(lyName(l))}">
+  <button class="ly-more" data-act="lySel" data-k="${l.mac}" aria-label="Lysstyrke og farve for ${esc(lyName(l))}">${svg('palette', 16)}</button>`}</div>`;
 function lyPanel(key) {
   const ls = lyMacs(key).map((m) => LY.state.lamps[m]).filter(Boolean); if (!ls.length) return '';
-  const cur = ls.find((l) => l.on) || ls[0]; const dim = cur.on ? cur.dim : 0;
+  const dl = ls.filter((l) => l.dimm !== false); if (!dl.length) return '';
+  const cur = dl.find((l) => l.on) || dl[0]; const dim = cur.on ? cur.dim : 0;
   return `<div class="ly-pan"><label class="ly-dim" style="--v:${dim}%"><input type="range" min="10" max="100" step="5" value="${cur.dim || 100}" data-lydim="${esc(key)}" aria-label="Lysstyrke"><span class="ly-dimv">${svg('lys', 18)}<b>${cur.on ? cur.dim + ' %' : 'Slukket'}</b></span></label>
     ${ls.some((l) => l.white) ? `<div class="ly-cs">${LY_WHITE.filter(([t]) => ls.some((l) => l.white && (l.tmin || 2200) <= t)).map(([t, n]) => `<button class="ly-c${cur.on && cur.temp === t ? ' on' : ''}" data-act="lyTemp" data-k="${esc(key)}" data-v="${t}" style="--k:${lyTempCol(t)}"><i></i><span>${n}</span></button>`).join('')}</div>` : ''}
     ${ls.some((l) => l.color) ? `<div class="ly-cs dots">${LY_COLS.map(([h, n]) => `<button class="ly-c dot${cur.on && cur.rgb && '#' + cur.rgb.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase() === h ? ' on' : ''}" data-act="lyRgb" data-k="${esc(key)}" data-v="${h}" style="--k:${h}" aria-label="${n}"><i></i></button>`).join('')}</div>` : ''}</div>`;
@@ -5854,7 +5855,7 @@ const act = {
     Object.entries(g).forEach(([k, ms]) => lyDo(ms, { state: true, temp: +k, dimming: cur.dim || 100 })); },
   // Scener: faste indstillinger af lyset (gemmes under Indstillinger → Lys, bruges på Lys-siden)
   lyScene: (b) => { const sc = lyScenes().find((x) => x.id === b.dataset.id); if (!sc) return; const g = {};
-    Object.entries(sc.lamps).forEach(([m, v]) => { if (!LY.state.lamps[m]) return; const p = !v.on ? { state: false } : v.rgb ? { state: true, dimming: v.dim, r: v.rgb[0], g: v.rgb[1], b: v.rgb[2] } : v.temp ? { state: true, dimming: v.dim, temp: v.temp } : { state: true, dimming: v.dim };
+    Object.entries(sc.lamps).forEach(([m, v]) => { if (!LY.state.lamps[m]) return; const p = !v.on ? { state: false } : LY.state.lamps[m].dimm === false ? { state: true } : v.rgb ? { state: true, dimming: v.dim, r: v.rgb[0], g: v.rgb[1], b: v.rgb[2] } : v.temp ? { state: true, dimming: v.dim, temp: v.temp } : { state: true, dimming: v.dim };
       const k = JSON.stringify(p); (g[k] = g[k] || []).push(m); });
     Object.entries(g).forEach(([k, ms]) => lyDo(ms, JSON.parse(k))); toast(sc.name || 'Scene'); },
   lyScSave: (b) => { const L = lyScenes().slice(); const id = b.dataset.id; const snap = lySnap();
@@ -6165,7 +6166,7 @@ document.addEventListener('change', (e) => {
   else if (t.dataset.tsf !== undefined) { if (t.dataset.tsf === 'type') ui.tsType = t.value; else ui.tsTrainer = t.value; ui.tsSpan = ''; renderMain(false); }
   else if (t.dataset.lyname !== undefined || t.dataset.lyroom !== undefined) { const mac = t.dataset.lyname || t.dataset.lyroom; const N = { ...LYN() }; N[mac] = { ...(N[mac] || {}), [t.dataset.lyname !== undefined ? 'name' : 'room']: t.value.trim() }; settings.lys = { ...(settings.lys || {}), names: N }; delete settings.lys.list; save(); renderMain(false); }
   else if (t.dataset.lyscn !== undefined) { settings.lyScenes = lyScenes().map((x) => (x.id === t.dataset.lyscn ? { ...x, name: t.value.trim() || x.name } : x)); save(); }
-  else if (t.dataset.lydim !== undefined) { lyDo(lyMacs(t.dataset.lydim), { state: true, dimming: +t.value }); }
+  else if (t.dataset.lydim !== undefined) { lyDo(lyMacs(t.dataset.lydim).filter((m) => (LY.state.lamps[m] || {}).dimm !== false), { state: true, dimming: +t.value }); }
   else if (t.dataset.tsset !== undefined) { settings.trainsoft = { ...(settings.trainsoft || {}), [t.dataset.tsset]: t.value }; save(); mergeTS(); renderMain(false); }
   else if (t.dataset.abs !== undefined && ui.abs) { const A = ui.abs; const k = t.dataset.abs;
     if (k === 'pick') { if (t.value) { A.from = t.value; A.to = ''; A.lessons = []; renderMain(false); } }

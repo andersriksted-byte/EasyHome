@@ -32,9 +32,11 @@ function norm(x, old = {}) {
   return { mac: String(x.mac || old.mac || '').toLowerCase(), ip: x.ip || old.ip, on: !!x.state, dim: x.dimming ?? old.dim ?? 100, temp: x.temp || 0, rgb, scene: x.sceneId || 0, module: mod,
     color: !mod || /RGB/i.test(mod), white: !mod || /RGB|TW/i.test(mod),
     // Laveste farvetemperatur: farvepærer kan gå ned til 2200 K (Hygge), rent hvide (TW) kun til 2700 K
-    tmin: !mod || /RGB/i.test(mod) ? 2200 : 2700, seen: Date.now() };
+    tmin: !mod || /RGB/i.test(mod) ? 2200 : 2700,
+    // Stikkontakter (WiZ Smart Plug) kan kun tænde og slukke – ingen lysstyrke
+    dimm: !/SOCKET|PLUG/i.test(mod), seen: Date.now() };
 }
-const compact = () => Object.values(state.lamps).map((l) => ({ mac: l.mac, on: l.on, dim: l.dim, temp: l.temp, rgb: l.rgb, scene: l.scene, module: l.module, color: l.color, white: l.white, gone: Date.now() - l.seen > 10 * 60000 }));
+const compact = () => Object.values(state.lamps).map((l) => ({ mac: l.mac, on: l.on, dim: l.dim, temp: l.temp, rgb: l.rgb, scene: l.scene, module: l.module, color: l.color, white: l.white, dimm: l.dimm, gone: Date.now() - l.seen > 10 * 60000 }));
 export const list = () => Object.values(state.lamps).sort((a, b) => a.mac.localeCompare(b.mac));
 
 function merge(arr) { (arr || []).forEach((x) => { const o = state.lamps[String(x.mac || '').toLowerCase()]; const n = norm(x, o); if (n.mac) state.lamps[n.mac] = n; }); state.at = Date.now(); state.loaded = true; }

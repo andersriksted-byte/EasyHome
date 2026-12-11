@@ -1,5 +1,5 @@
 {
-  "version": "1.234.0",
+  "version": "1.234.1",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.234.1",
+      "date": "11. december 2026",
+      "title": "Lamper uden lysstyrke",
+      "items": [
+        "Lys: lamper og stikkontakter, der kun kan tænde og slukke, viser nu kun tænd/sluk – ingen skyder eller farver."
+      ]
+    },
     {
       "version": "1.234.0",
       "date": "11. december 2026",
