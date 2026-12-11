@@ -56,6 +56,7 @@ public class MainActivity extends Activity {
         cam = new Cam(this);
         web = new WebView(this);
         setContentView(web);
+        applyRender();
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -147,6 +148,16 @@ public class MainActivity extends Activity {
                             });
                             return;
                         }
+                        // Tegning uden grafikkort (forsøg mod fejlprikker): gemmes på skærmen og bruges straks
+                        if (in != null && "render".equals(in.optString("op"))) {
+                            final Object id = in.opt("id"); final boolean set = in.has("sw"); final boolean sw = in.optBoolean("sw");
+                            ui.post(() -> {
+                                android.content.SharedPreferences sp = getSharedPreferences("app", MODE_PRIVATE);
+                                if (set) { sp.edit().putBoolean("sw", sw).apply(); applyRender(); }
+                                try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true,\"sw\":" + sp.getBoolean("sw", false) + "}"); } catch (Exception ignored) { }
+                            });
+                            return;
+                        }
                         if (in != null && Cam.isCam(in.optString("op"))) {
                             cam.handle(in, out -> ui.post(() -> { try { reply.postMessage(out); } catch (Exception ignored) { } }));
                             return;
@@ -178,6 +189,7 @@ public class MainActivity extends Activity {
     }
 
     private DevicePolicyManager dpm() { return (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE); }
+    private void applyRender() { boolean sw = getSharedPreferences("app", MODE_PRIVATE).getBoolean("sw", false); web.setLayerType(sw ? View.LAYER_TYPE_SOFTWARE : View.LAYER_TYPE_HARDWARE, null); }
     private boolean canLock() { try { return dpm().isAdminActive(new ComponentName(this, AdminReceiver.class)); } catch (Exception e) { return false; } }
 
     @Override

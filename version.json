@@ -1,5 +1,5 @@
 {
-  "version": "1.239.1",
+  "version": "1.240.0",
   "files": [
     "index.html",
     "app.js",
@@ -48,6 +48,15 @@
     "plan.js"
   ],
   "notes": [
+    {
+      "version": "1.240.0",
+      "date": "11. december 2026",
+      "title": "Kameraer og Sonos på plantegningen",
+      "items": [
+        "Huset: kameraer og Sonos-højttalere kan nu også placeres under Indstillinger → Plantegning. Tryk på et kamera for at se det live, og på en højttaler for at starte eller stoppe musikken.",
+        "Server og skærme: ny indstilling Tegning – prøv Uden grafikkort, hvis der kommer fejlprikker på skærmen (kræver den nye app)."
+      ]
+    },
     {
       "version": "1.239.1",
       "date": "11. december 2026",

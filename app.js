@@ -3905,7 +3905,7 @@ function pageIndstillinger() {
     traening: () => trainsoftSettings() + (TS.state.connected ? trainsoftPrefs() : ''),
     aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), plan: () => planSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
     forbindelse: () => `
-    <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div>${LY.isHub() ? offRow() + `<div class="row"><button class="btn line${ui.closeAsk ? ' danger' : ''}" data-act="closeApp">${ui.closeAsk ? 'Tryk igen for at åbne Android' : 'Åbn Android-indstillinger'}</button><button class="btn line" data-act="openDesktop">Andre apps</button></div>` : ''}<div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
+    <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div>${LY.isHub() ? offRow() + renderRow() + `<div class="row"><button class="btn line${ui.closeAsk ? ' danger' : ''}" data-act="closeApp">${ui.closeAsk ? 'Tryk igen for at åbne Android' : 'Åbn Android-indstillinger'}</button><button class="btn line" data-act="openDesktop">Andre apps</button></div>` : ''}<div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
     <section class="card"><b>easyHome-appen til skærmen</b>${apkInfo()}<div class="ly-apk"><input type="text" id="lyApk" readonly value="${esc(LY.APK)}" aria-label="Adresse til appen"><button class="btn line" data-act="copyApk">Kopiér</button></div>
       <div class="row">${LY.isHub() ? `<button class="btn primary" data-act="appUpdate">Opdater appen</button><a class="btn line" href="${esc(LY.APK)}">Hent appen</a>` : `<a class="btn primary" href="${esc(LY.APK)}">Hent appen</a>`}</div>
       <details class="fold"><summary>Sådan installeres den</summary><ol class="small">
@@ -4467,6 +4467,15 @@ if (settings.plan && settings.plan.pos && !settings.plan.r180) { const P = { ...
 const planCfg = () => settings.plan || {};
 const planName = (r) => ((planCfg().names || {})[r[0]] || r[1]);
 const planPos = () => planCfg().pos || {};
+// Det, der kan placeres på tegningen: lamper (nøgle = MAC), kameraer (cam:id) og Sonos-højttalere (so:id)
+function planItems() {
+  const out = LY.list().map((l) => ({ k: l.mac, t: 'ly', o: l, name: lyName(l), sub: lyRoomOf(l) }));
+  if (svcUsed('kamera')) (CM.state.cams || []).forEach((c) => out.push({ k: 'cam:' + c.id, t: 'cam', o: c, name: c.name, sub: 'Kamera' }));
+  if (svcUsed('musik')) (S.state.players || []).forEach((p) => out.push({ k: 'so:' + p.id, t: 'so', o: p, name: p.name, sub: 'Sonos' }));
+  return out;
+}
+const soGroupOf = (pid) => (S.state.groups || []).find((g) => (g.playerIds || []).includes(pid));
+const soPlaying = (pid) => { const g = soGroupOf(pid); return !!g && /PLAYING/.test(g.playbackState || ''); };
 function planSvg(mode) {
   const pos = planPos(); const V = PL.VIEW; const SL = ui.huSels || [];
   // Let 3D: husets skygge under det hele, gulve med lys fra oven, og vægge med højde (mørk side + lys top)
@@ -4480,8 +4489,11 @@ function planSvg(mode) {
   const wallTop = PL.WALLS.map((r) => `<polygon class="hp-wt" points="${pts(r, 0, -H[H.length - 1])}"/>`).join('');
   const rooms = defs + shadow + floors + wallSide + wallTop;
   const lbls = PL.ROOMS.map((r) => { const [x, y] = PL.center(r); return `<text class="hp-lbl" x="${x}" y="${y}" text-anchor="middle">${esc(planName(r))}</text>`; }).join('');
-  const lamps = LY.list().filter((l) => pos[l.mac]).map((l) => { const [x, y] = pos[l.mac]; const c = l.on ? lyCol(l) || '#FFD27A' : '';
-    return `<g class="hp-l${l.on ? ' on' : ''}${SL.includes(l.mac) || ui.huPlace === l.mac ? ' sel' : ''}${lyGone(l) ? ' gone' : ''}" data-act="${mode === 'page' ? 'huLamp' : 'huPick'}" data-k="${l.mac}" transform="translate(${x} ${y})"${c ? ` style="--c:${c}"` : ''}><circle class="hp-ring" r="34"/><circle class="hp-dot" r="24"/><path class="hp-ic" transform="translate(-12 -12)" d="${ICON.lys}"/>${mode === 'set' ? `<text class="hp-n" y="50" text-anchor="middle">${esc(lyName(l))}</text>` : ''}</g>`; }).join('');
+  const mk = (k, x, y, cls, ic, act, c, name) => `<g class="hp-l ${cls}${ui.huPlace === k ? ' sel' : ''}" data-act="${mode === 'page' ? act : 'huPick'}" data-k="${esc(k)}"${act === 'camLive' && mode === 'page' ? ` data-id="${esc(k.slice(4))}"` : ''} transform="translate(${x} ${y})"${c ? ` style="--c:${c}"` : ''}><circle class="hp-ring" r="34"/><circle class="hp-dot" r="24"/><path class="hp-ic" transform="translate(-12 -12)" d="${ICON[ic]}"/>${mode === 'set' ? `<text class="hp-n" y="50" text-anchor="middle">${esc(name)}</text>` : ''}</g>`;
+  const lamps = planItems().filter((it) => pos[it.k]).map((it) => { const [x, y] = pos[it.k];
+    if (it.t === 'ly') { const l = it.o; return mk(it.k, x, y, `${l.on ? 'on' : ''}${SL.includes(l.mac) ? ' sel' : ''}${lyGone(l) ? ' gone' : ''}`, 'lys', 'huLamp', l.on ? lyCol(l) || '#FFD27A' : '', it.name); }
+    if (it.t === 'cam') return mk(it.k, x, y, 'cam', 'kamera', 'camLive', '', it.name);
+    const pl = soPlaying(it.o.id); return mk(it.k, x, y, `so${pl ? ' on' : ''}`, 'musik', 'huSo', pl ? '#8B5CF6' : '', it.name); }).join('');
   return `<svg class="hp-svg${mode === 'set' ? ' set' : ''}" viewBox="${V.join(' ')}" preserveAspectRatio="xMidYMid meet">${rooms}${lbls}${lamps}</svg>`;
 }
 function pageHuset() {
@@ -4496,9 +4508,9 @@ function pageHuset() {
 }
 function planSettings() {
   const pos = planPos(); const all = LY.list().slice().sort((a, b) => lyName(a).localeCompare(lyName(b), 'da'));
-  return `<section class="card wide"><div class="sechead2"><b>Lamper på tegningen</b>${ui.huPlace ? `<span class="small">${esc(lyName(LY.state.lamps[ui.huPlace] || { mac: '' }))} · tryk på tegningen</span>` : ''}</div>
+  return `<section class="card wide"><div class="sechead2"><b>Tegningen</b>${ui.huPlace ? `<span class="small">${esc((planItems().find((x) => x.k === ui.huPlace) || {}).name || '')} · tryk på tegningen</span>` : ''}</div>
     <div class="hp-set"><div class="hu-plan set">${planSvg('set')}</div>
-    <div class="hp-list">${all.map((l) => `<button class="hp-chip${ui.huPlace === l.mac ? ' on' : ''}${pos[l.mac] ? ' placed' : ''}" data-act="huPick" data-k="${l.mac}"><i>${pos[l.mac] ? '✓' : '+'}</i><b>${esc(lyName(l))}</b><small>${esc(lyRoomOf(l))}</small></button>`).join('')}
+    <div class="hp-list">${planItems().sort((a, b) => (a.t !== b.t ? ['ly', 'cam', 'so'].indexOf(a.t) - ['ly', 'cam', 'so'].indexOf(b.t) : a.name.localeCompare(b.name, 'da'))).map((it) => `<button class="hp-chip ${it.t}${ui.huPlace === it.k ? ' on' : ''}${pos[it.k] ? ' placed' : ''}" data-act="huPick" data-k="${esc(it.k)}"><i>${pos[it.k] ? '✓' : svg(it.t === 'ly' ? 'lys' : it.t === 'cam' ? 'kamera' : 'musik', 16)}</i><b>${esc(it.name)}</b><small>${esc(it.sub)}</small></button>`).join('')}
       ${ui.huPlace && pos[ui.huPlace] ? `<button class="btn line" data-act="huUnplace">Fjern fra tegningen</button>` : ''}</div></div>
   </section>
   <section class="card wide"><div class="sechead2"><b>Rummenes navne</b></div><div class="hp-names">${PL.ROOMS.map((r) => `<input type="text" data-hroom="${r[0]}" value="${esc(planName(r))}" aria-label="Navn på rum">`).join('')}</div></section>`;
@@ -4653,6 +4665,12 @@ function resyncSoon() { resyncT.forEach(clearTimeout); resyncT = [3000, 15000].m
 window.addEventListener('online', resyncSoon);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) resyncSoon(); });
 window.__easyWake = () => { resyncSoon(); if (BLACK) blackOff(); if (ui.page === 'indstillinger' && ui.offAdmin !== true) { ui.offAdmin = undefined; renderMain(); } };
+// Tegning med eller uden grafikkort (kun skærmen med appen) – forsøg mod fejlprikker på skærmen
+function renderRow() {
+  if (ui.swRender === undefined) { ui.swRender = null; LY.native('render', {}, 4000).then((r) => { ui.swRender = !!r.sw; }).catch(() => { ui.swRender = 'old'; }).finally(() => { if (ui.page === 'indstillinger') renderMain(false); }); }
+  if (ui.swRender === null || ui.swRender === 'old') return '';
+  return `<div class="small muted">Tegning</div><div class="seg"><button class="${!ui.swRender ? 'on' : ''}" data-act="swRender" data-v="0">Grafikkort</button><button class="${ui.swRender ? 'on' : ''}" data-act="swRender" data-v="1">Uden grafikkort</button></div>`;
+}
 function blackOn() {
   if (BLACK) return; BLACK = true; phSaverClose();
   const el = document.createElement('div'); el.id = 'blackout'; el.className = 'blackout'; document.body.appendChild(el);
@@ -5648,6 +5666,7 @@ const act = {
   },
   camForget: async () => { if (!ui.camForgetAsk) { ui.camForgetAsk = true; renderMain(false); setTimeout(() => { ui.camForgetAsk = false; }, 4000); return; } ui.camForgetAsk = false; await CM.forget().catch(() => {}); renderMain(false); },
   camRefresh: () => { CM.list().then(() => renderMain(false)).catch(() => renderMain(false)); },
+  swRender: (b) => { const sw = b.dataset.v === '1'; LY.native('render', { sw }, 4000).then((r) => { ui.swRender = !!r.sw; renderMain(false); toast(r.sw ? 'Tegner uden grafikkort' : 'Tegner med grafikkort'); }).catch(() => toast('Kræver den nyeste app')); },
   openDesktop: () => LY.openDesktop(),
   closeApp: () => {
     if (!ui.closeAsk) { ui.closeAsk = true; renderMain(false); clearTimeout(ui.closeT); ui.closeT = setTimeout(() => { ui.closeAsk = false; if (ui.page === 'indstillinger') renderMain(false); }, 4000); return; }
@@ -6001,6 +6020,7 @@ const act = {
   lyExp: (b) => { const o = ui.lyOpen || (ui.lyOpen = {}); o[b.dataset.k] = !o[b.dataset.k]; if (!o[b.dataset.k]) ui.lySels = lySels().filter((m) => !(LY.state.lamps[m] && lyRoomOf(LY.state.lamps[m]) === b.dataset.k)); renderMain(); },
   huLamp: (b) => { const k = b.dataset.k; const L = (ui.huSels || []); ui.huSels = L.includes(k) ? L.filter((x) => x !== k) : [...L, k]; renderMain(); },
   huRoom: (b) => { const r = PL.ROOMS.find((x) => x[0] === b.dataset.id); if (!r) return; const pos = planPos(); const ms = LY.list().filter((l) => pos[l.mac] && PL.inside(pos[l.mac], r[2])).map((l) => l.mac); if (!ms.length) return; const L = ui.huSels || []; ui.huSels = ms.every((m) => L.includes(m)) ? L.filter((m) => !ms.includes(m)) : [...new Set([...L, ...ms])]; renderMain(); },
+  huSo: (b) => { const g = soGroupOf(b.dataset.k.slice(3)); if (!g) return toast('Højttaleren svarer ikke'); sonosDo(() => S.toggleGroupPlay(g.id)); },
   huClear: () => { ui.huSels = []; renderMain(); },
   huPick: (b) => { if (PHS.swallow && Date.now() - PHS.swallow < 400) return; ui.huPlace = ui.huPlace === b.dataset.k ? null : b.dataset.k; renderMain(false); },
   huUnplace: () => { if (ui.huPlace) window.__planSetPos(ui.huPlace, null); ui.huPlace = null; renderMain(false); },
