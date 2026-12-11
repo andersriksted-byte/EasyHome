@@ -4365,7 +4365,7 @@ function lyEmpty() {
   return LY.state.loaded ? 'Ingen lamper endnu' : 'Henter …';
 }
 // Laveste hvide farvetemperatur pr. lampe: lampens type giver et gæt, og svarer lampen med en højere temperatur end den fik besked på, huskes det (fx WiZ LED-strips: 2700 K)
-const lyTmin = (m) => { const l = LY.state.lamps[m] || {}; return Math.max(l.tmin || 2200, ((settings.lyTmin || {})[m]) || 0); };
+const lyTmin = (m) => { const l = LY.state.lamps[m] || {}; return Math.min(2700, Math.max(l.tmin || 2200, ((settings.lyTmin || {})[m]) || 0)); }; // aldrig over 2700 K – alle WiZ-lamper kan mindst gå ned til Varm
 // Hygge på farvelamper, der ikke kan gå så lavt i hvidt: vises som en varm orange farve i stedet
 // Lamper med varmt hvidt LED (fx WiZ LED-strips) blandes med lidt rød/orange – så bliver det lige så varmt og blødt som Hygge på pærerne
 const LY_HYG = [255, 110, 10];
@@ -5874,7 +5874,7 @@ const act = {
       const rest = ms.filter((m) => !LY.state.lamps[m].rgb); if (rest.length) lyDo(rest, { state: true, temp: T, dimming: cur.dim || 100 }); });
     // Lær lampens grænse: svarer den med en højere temperatur, end den fik, kan den ikke gå lavere – næste gang bruges den varme farve i stedet
     const sent = (g[String(t)] || []).slice(); if (sent.length) setTimeout(() => { const T = { ...(settings.lyTmin || {}) }; let ch = false;
-      sent.forEach((m) => { const l = LY.state.lamps[m]; if (l && l.on && !l.rgb && l.temp > t + 100 && T[m] !== l.temp) { T[m] = l.temp; ch = true; } });
+      sent.forEach((m) => { const l = LY.state.lamps[m]; if (l && l.on && !l.rgb && l.temp > t + 100 && l.temp <= 2700 && T[m] !== l.temp) { T[m] = l.temp; ch = true; } });
       if (ch) { settings.lyTmin = T; save();  softRender(); } }, 10000); },
   // Scener: faste indstillinger af lyset (gemmes under Indstillinger → Lys, bruges på Lys-siden)
   lyScene: (b) => { const sc = lyScenes().find((x) => x.id === b.dataset.id); if (!sc) return; const g = {};

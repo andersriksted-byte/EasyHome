@@ -1,5 +1,5 @@
 {
-  "version": "1.235.2",
+  "version": "1.235.3",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.235.3",
+      "date": "11. december 2026",
+      "title": "Varm og Hygge virker igen på LED-strips",
+      "items": [
+        "Lys: Varm og Hygge virker igen på LED-strips i køkkenet."
+      ]
+    },
     {
       "version": "1.235.2",
       "date": "11. december 2026",
