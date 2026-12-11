@@ -1,5 +1,5 @@
 {
-  "version": "1.238.0",
+  "version": "1.238.1",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.238.1",
+      "date": "11. december 2026",
+      "title": "Sluk-knappen slukker igen",
+      "items": [
+        "Skærmens app: når Sluk-knappen holdes nede i 3 sekunder, slukker skærmen nu helt i stedet for bare at blinke (kræver den nye app fra klokken)."
+      ]
+    },
     {
       "version": "1.238.0",
       "date": "11. december 2026",

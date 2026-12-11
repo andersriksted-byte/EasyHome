@@ -113,7 +113,8 @@ public class MainActivity extends Activity {
                             final boolean on = in.optBoolean("on"); final Object id = in.opt("id");
                             ui.post(() -> {
                                 boolean off = false;
-                                if (on && canLock()) { try { dpm().lockNow(); off = true; } catch (Exception ignored) { } }
+                                // "Tænd skærmen, når appen vises" skal slås fra først – ellers tænder Android skærmen igen med det samme (skærmen blinkede bare)
+                                if (on && canLock()) { try { setTurnScreenOn(false); getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON); dpm().lockNow(); off = true; } catch (Exception ignored) { } }
                                 WindowManager.LayoutParams lp = getWindow().getAttributes();
                                 lp.screenBrightness = on && !off ? 0.0f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
                                 getWindow().setAttributes(lp);
@@ -181,6 +182,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // Skærmen er tændt igen: easyHome må igen selv tænde skærmen (fx efter strømsvigt)
+        try { if (((android.os.PowerManager) getSystemService(POWER_SERVICE)).isInteractive()) { setTurnScreenOn(true); getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON); } } catch (Exception ignored) { }
         hideBars();
         web.onResume();
         bubbleH.removeCallbacksAndMessages(null); Bubble.hide(this);
