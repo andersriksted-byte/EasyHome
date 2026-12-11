@@ -4367,12 +4367,18 @@ function lyEmpty() {
 // Laveste hvide farvetemperatur pr. lampe: lampens type giver et gæt, og svarer lampen med en højere temperatur end den fik besked på, huskes det (fx WiZ LED-strips: 2700 K)
 const lyTmin = (m) => { const l = LY.state.lamps[m] || {}; return Math.max(l.tmin || 2200, ((settings.lyTmin || {})[m]) || 0); };
 // Hygge på farvelamper, der ikke kan gå så lavt i hvidt: vises som en varm orange farve i stedet
-const LY_HYG = [255, 138, 36];
-const lyHygRgb = (l) => !!l && !!l.rgb && Math.abs(l.rgb[0] - 255) < 8 && Math.abs(l.rgb[1] - 138) < 10 && Math.abs(l.rgb[2] - 36) < 10;
+// Lamper med varmt hvidt LED (fx WiZ LED-strips) blandes med lidt rød/orange – så bliver det lige så varmt og blødt som Hygge på pærerne
+const LY_HYG = [255, 110, 10];
+const LY_HYGP = (dim) => ({ state: true, r: LY_HYG[0], g: LY_HYG[1], b: LY_HYG[2], w: 255, c: 0, dimming: dim || 100 });
+const lyHygRgb = (l) => !!l && !!l.rgb && Math.abs(l.rgb[0] - LY_HYG[0]) < 8 && Math.abs(l.rgb[1] - LY_HYG[1]) < 12 && Math.abs(l.rgb[2] - LY_HYG[2]) < 12;
 // Skydernes viste position (værdi 10–100 → 0–100 %)
 const lyPos = (d) => Math.max(0, Math.min(100, ((+d || 10) - 10) / 90 * 100));
 // Skyderne tegnes som almindelige felter (selve skyderen er usynlig ovenpå) – den indbyggede, farvede skyder gav sorte prikker på vægskærmen
 document.addEventListener('input', (e) => { const t = e.target; if (t && t.dataset && t.dataset.lydim !== undefined) { const l = t.closest('label'); if (l) l.style.setProperty('--v', lyPos(t.value) + '%'); } }, true);
+// Farvehjul: farvetone 0–359 → rgb (fuld mætning) og tilbage
+const lyHueRgb = (h) => { const f = (n) => { const k = (n + h / 60) % 6; return Math.round(255 * (1 - Math.max(0, Math.min(k, 4 - k, 1)))); }; return [f(5), f(3), f(1)]; };
+const lyHue = (c) => { const [r, g, b] = c.map((x) => x / 255); const M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m; if (!d) return 0; let h = M === r ? ((g - b) / d) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return h < 0 ? h + 360 : h; };
+document.addEventListener('input', (e) => { const t = e.target; if (t && t.dataset && t.dataset.lyhue !== undefined) { const l = t.closest('label'); if (l) l.style.setProperty('--v', (+t.value / 3.6) + '%'); } }, true);
 const lyScenes = () => (Array.isArray(settings.lyScenes) ? settings.lyScenes : []);
 const lySnap = () => { const o = {}; LY.list().filter((l) => !lyGone(l)).forEach((l) => { o[l.mac] = { on: !!l.on, dim: l.dim || 100, temp: l.temp || 0, rgb: l.rgb || null }; }); return o; };
 const lyScOn = (sc) => { const e = Object.entries(sc.lamps).filter(([m]) => LY.state.lamps[m]); return e.length > 0 && e.every(([m, v]) => { const l = LY.state.lamps[m]; if (!v.on) return !l.on; if (!l.on || Math.abs((l.dim || 0) - v.dim) > 5) return false; if (v.rgb) return !!l.rgb && l.rgb.every((c, i) => Math.abs(c - v.rgb[i]) < 12); return !v.temp || Math.abs((l.temp || 0) - v.temp) < 150; }); };
@@ -4396,7 +4402,8 @@ function lyPanel(key) {
   const cur = dl.find((l) => l.on) || dl[0]; const dim = cur.on ? cur.dim : 0;
   return `<div class="ly-pan"><label class="ly-dim" style="--v:${cur.on ? lyPos(cur.dim) : 0}%"><i class="ly-fill"></i><b class="ly-knob"></b><input type="range" min="10" max="100" step="5" value="${cur.dim || 100}" data-lydim="${esc(key)}" aria-label="Lysstyrke"><span class="ly-dimv">${svg('lys', 18)}<b>${cur.on ? cur.dim + ' %' : 'Slukket'}</b></span></label>
     ${ls.some((l) => l.white) ? `<div class="ly-cs">${LY_WHITE.filter(([t]) => ls.some((l) => l.white && (lyTmin(l.mac) <= t || l.color))).map(([t, n]) => `<button class="ly-c${cur.on && (cur.temp === t || (t === 2200 && lyHygRgb(cur))) ? ' on' : ''}" data-act="lyTemp" data-k="${esc(key)}" data-v="${t}" style="--k:${lyTempCol(t)}"><i></i><span>${n}</span></button>`).join('')}</div>` : ''}
-    ${ls.some((l) => l.color) ? `<div class="ly-cs dots">${LY_COLS.map(([h, n]) => `<button class="ly-c dot${cur.on && cur.rgb && '#' + cur.rgb.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase() === h ? ' on' : ''}" data-act="lyRgb" data-k="${esc(key)}" data-v="${h}" style="--k:${h}" aria-label="${n}"><i></i></button>`).join('')}</div>` : ''}</div>`;
+    ${ls.some((l) => l.color) ? `<div class="ly-cs dots">${LY_COLS.map(([h, n]) => `<button class="ly-c dot${cur.on && cur.rgb && '#' + cur.rgb.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase() === h ? ' on' : ''}" data-act="lyRgb" data-k="${esc(key)}" data-v="${h}" style="--k:${h}" aria-label="${n}"><i></i></button>`).join('')}</div>` : ''}
+    ${ls.some((l) => l.color) ? `<label class="ly-hue" style="--v:${cur.on && cur.rgb ? lyHue(cur.rgb) / 3.6 : 0}%"><b></b><input type="range" min="0" max="359" step="1" value="${cur.on && cur.rgb ? Math.round(lyHue(cur.rgb)) : 0}" data-lyhue="${esc(key)}" aria-label="Farve"></label>` : ''}</div>`;
 }
 function lyRoomCard(r) {
   const on = r.lamps.filter((l) => l.on).length; const key = 'room:' + r.name; const selLamp = r.lamps.find((l) => l.mac === ui.lySel);
@@ -5860,12 +5867,15 @@ const act = {
   lyAll: (b) => lyDo(lyMacs('all'), { state: b.dataset.v === '1' }),
   lySel: (b) => { ui.lySel = ui.lySel === b.dataset.k ? '' : b.dataset.k; renderMain(); },
   lyTemp: (b) => { const t = +b.dataset.v; const ls = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).white); const cur = LY.state.lamps[ls[0]] || {};
-    const g = {}; ls.forEach((m) => { const L = LY.state.lamps[m]; const k = t <= 2200 && L.color ? 'hyg' : t >= lyTmin(m) ? String(t) : String(lyTmin(m)); (g[k] = g[k] || []).push(m); });
-    Object.entries(g).forEach(([k, ms]) => lyDo(ms, k === 'hyg' ? { state: true, r: LY_HYG[0], g: LY_HYG[1], b: LY_HYG[2], dimming: cur.dim || 100 } : { state: true, temp: +k, dimming: cur.dim || 100 }));
+    const g = {}; ls.forEach((m) => { const L = LY.state.lamps[m]; const k = t >= lyTmin(m) ? String(t) : L.color ? 'hyg' : String(lyTmin(m)); (g[k] = g[k] || []).push(m); });
+    Object.entries(g).forEach(([k, ms]) => { if (k === 'hyg') return lyDo(ms, LY_HYGP(cur.dim));
+      // Står lampen i farve, skifter nogle lamper (fx LED-strips) ikke til hvidt, hvis temperaturen er den samme som sidst: send først en nabo-værdi, så den rigtige
+      const col = ms.filter((m) => LY.state.lamps[m].rgb); const T = +k; if (col.length) { lyDo(col, { state: true, temp: T >= 6400 ? T - 200 : T + 200, dimming: cur.dim || 100 }); setTimeout(() => lyDo(col, { state: true, temp: T, dimming: cur.dim || 100 }), 700); }
+      const rest = ms.filter((m) => !LY.state.lamps[m].rgb); if (rest.length) lyDo(rest, { state: true, temp: T, dimming: cur.dim || 100 }); });
     // Lær lampens grænse: svarer den med en højere temperatur, end den fik, kan den ikke gå lavere – næste gang bruges den varme farve i stedet
     const sent = (g[String(t)] || []).slice(); if (sent.length) setTimeout(() => { const T = { ...(settings.lyTmin || {}) }; let ch = false;
       sent.forEach((m) => { const l = LY.state.lamps[m]; if (l && l.on && !l.rgb && l.temp > t + 100 && T[m] !== l.temp) { T[m] = l.temp; ch = true; } });
-      if (ch) { settings.lyTmin = T; save(); const cs = sent.filter((m) => LY.state.lamps[m].color && lyTmin(m) > t); if (cs.length) lyDo(cs, { state: true, r: LY_HYG[0], g: LY_HYG[1], b: LY_HYG[2], dimming: cur.dim || 100 }); softRender(); } }, 6000); },
+      if (ch) { settings.lyTmin = T; save(); const cs = sent.filter((m) => LY.state.lamps[m].color && lyTmin(m) > t); if (cs.length) lyDo(cs, LY_HYGP(cur.dim)); softRender(); } }, 10000); },
   // Scener: faste indstillinger af lyset (gemmes under Indstillinger → Lys, bruges på Lys-siden)
   lyScene: (b) => { const sc = lyScenes().find((x) => x.id === b.dataset.id); if (!sc) return; const g = {};
     Object.entries(sc.lamps).forEach(([m, v]) => { if (!LY.state.lamps[m]) return; const p = !v.on ? { state: false } : LY.state.lamps[m].dimm === false ? { state: true } : v.rgb ? { state: true, dimming: v.dim, r: v.rgb[0], g: v.rgb[1], b: v.rgb[2] } : v.temp ? { state: true, dimming: v.dim, temp: v.temp } : { state: true, dimming: v.dim };
@@ -6179,6 +6189,7 @@ document.addEventListener('change', (e) => {
   else if (t.dataset.tsf !== undefined) { if (t.dataset.tsf === 'type') ui.tsType = t.value; else ui.tsTrainer = t.value; ui.tsSpan = ''; renderMain(false); }
   else if (t.dataset.lyname !== undefined || t.dataset.lyroom !== undefined) { const mac = t.dataset.lyname || t.dataset.lyroom; const N = { ...LYN() }; N[mac] = { ...(N[mac] || {}), [t.dataset.lyname !== undefined ? 'name' : 'room']: t.value.trim() }; settings.lys = { ...(settings.lys || {}), names: N }; delete settings.lys.list; save(); renderMain(false); }
   else if (t.dataset.lyscn !== undefined) { settings.lyScenes = lyScenes().map((x) => (x.id === t.dataset.lyscn ? { ...x, name: t.value.trim() || x.name } : x)); save(); }
+  else if (t.dataset.lyhue !== undefined) { const c = lyHueRgb(+t.value); const ms = lyMacs(t.dataset.lyhue).filter((m) => (LY.state.lamps[m] || {}).color); const cur = LY.state.lamps[ms[0]] || {}; lyDo(ms, { state: true, r: c[0], g: c[1], b: c[2], dimming: cur.dim || 100 }); }
   else if (t.dataset.lydim !== undefined) { lyDo(lyMacs(t.dataset.lydim).filter((m) => (LY.state.lamps[m] || {}).dimm !== false), { state: true, dimming: +t.value }); }
   else if (t.dataset.tsset !== undefined) { settings.trainsoft = { ...(settings.trainsoft || {}), [t.dataset.tsset]: t.value }; save(); mergeTS(); renderMain(false); }
   else if (t.dataset.abs !== undefined && ui.abs) { const A = ui.abs; const k = t.dataset.abs;

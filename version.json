@@ -1,5 +1,5 @@
 {
-  "version": "1.234.6",
+  "version": "1.235.0",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,16 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.235.0",
+      "date": "11. december 2026",
+      "title": "Alle farver og bedre Hygge",
+      "items": [
+        "Lys: træk i regnbuebjælken under farverne for at vælge præcis den farve, du vil have.",
+        "Hygge er igen ægte varmt hvidt på pærerne, og LED-strips får et blødt, varmt lys i stedet for orange.",
+        "Det virker igen at skifte fra en farve tilbage til Varm og de andre hvide."
+      ]
+    },
     {
       "version": "1.234.6",
       "date": "11. december 2026",
