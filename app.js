@@ -4377,6 +4377,16 @@ const lyHygRgb = (l) => !!l && !!l.rgb && Math.abs(l.rgb[0] - LY_HYG[0]) < 8 && 
 const lyPos = (d) => Math.max(0, Math.min(100, ((+d || 10) - 10) / 90 * 100));
 // Skyderne tegnes som almindelige felter (selve skyderen er usynlig ovenpå) – den indbyggede, farvede skyder gav sorte prikker på vægskærmen
 document.addEventListener('input', (e) => { const t = e.target; if (t && t.dataset && t.dataset.lydim !== undefined) { const l = t.closest('label'); if (l) l.style.setProperty('--v', lyPos(t.value) + '%'); } }, true);
+// Den lodrette skyder på Lys-siden styres med egne berøringer (den indbyggede lodrette skyder virkede ikke på skærmen – stod fast på samme værdi)
+(() => {
+  let st = null;
+  const val = (e) => { const r = st.el.getBoundingClientRect(); const f = 1 - Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); return Math.round((10 + f * 90) / 5) * 5; };
+  const show = (v) => { st.v = v; st.el.style.setProperty('--v', lyPos(v) + '%'); const b = st.el.querySelector('.ly-dimv b'); if (b) b.textContent = v + ' %'; };
+  document.addEventListener('pointerdown', (e) => { const el = e.target.closest && e.target.closest('.lyx-c .ly-dim'); if (!el) return; const inp = el.querySelector('input[data-lydim]'); if (!inp) return; e.preventDefault(); st = { el, key: inp.dataset.lydim, v: +inp.value }; try { el.setPointerCapture(e.pointerId); } catch (x) { /* */ } show(val(e)); }, true);
+  document.addEventListener('pointermove', (e) => { if (st) { e.preventDefault(); show(val(e)); } }, { capture: true, passive: false });
+  const end = () => { if (!st) return; const { key, v } = st; st = null; lyDo(lyMacs(key).filter((m) => (LY.state.lamps[m] || {}).dimm !== false), { state: true, dimming: v }); };
+  document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+})();
 // Farvehjul: farvetone 0–359 → rgb (fuld mætning) og tilbage
 const lyHueRgb = (h) => { const f = (n) => { const k = (n + h / 60) % 6; return Math.round(255 * (1 - Math.max(0, Math.min(k, 4 - k, 1)))); }; return [f(5), f(3), f(1)]; };
 const lyHue = (c) => { const [r, g, b] = c.map((x) => x / 255); const M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m; if (!d) return 0; let h = M === r ? ((g - b) / d) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return h < 0 ? h + 360 : h; };

@@ -1,5 +1,5 @@
 {
-  "version": "1.238.5",
+  "version": "1.238.6",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.238.6",
+      "date": "11. december 2026",
+      "title": "Lysskyderen virker",
+      "items": [
+        "Lys: den lodrette skyder følger nu fingeren og sætter lysstyrken, hvor du slipper."
+      ]
+    },
     {
       "version": "1.238.5",
       "date": "11. december 2026",

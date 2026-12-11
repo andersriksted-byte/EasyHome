@@ -5512,3 +5512,7 @@ html body .ly-l.on{background:var(--bg);border-color:transparent}
 .lyx-c{align-self:start}
 .lyx-c .ly-pan{grid-template-rows:auto auto auto!important;flex:none!important;align-content:start!important}
 .lyx-c .ly-pan>.ly-dim{min-height:0!important;height:auto!important;align-self:stretch}
+
+/* Lodret skyder: egne berøringer – den usynlige skyder tager ikke imod tryk */
+.lyx-c .ly-dim{touch-action:none;cursor:pointer}
+.lyx-c .ly-dim input{pointer-events:none}
