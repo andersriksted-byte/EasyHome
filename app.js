@@ -3902,7 +3902,7 @@ function pageIndstillinger() {
     traening: () => trainsoftSettings() + (TS.state.connected ? trainsoftPrefs() : ''),
     aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
     forbindelse: () => `
-    <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div>${LY.isHub() ? offRow() + `<div class="row"><button class="btn line${ui.closeAsk ? ' danger' : ''}" data-act="closeApp">${ui.closeAsk ? 'Tryk igen for at åbne Android' : 'Åbn Android-indstillinger'}</button></div>` : ''}<div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
+    <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div>${LY.isHub() ? offRow() + `<div class="row"><button class="btn line${ui.closeAsk ? ' danger' : ''}" data-act="closeApp">${ui.closeAsk ? 'Tryk igen for at åbne Android' : 'Åbn Android-indstillinger'}</button><button class="btn line" data-act="openDesktop">Andre apps</button></div>` : ''}<div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
     <section class="card"><b>easyHome-appen til skærmen</b>${apkInfo()}<div class="ly-apk"><input type="text" id="lyApk" readonly value="${esc(LY.APK)}" aria-label="Adresse til appen"><button class="btn line" data-act="copyApk">Kopiér</button></div>
       <div class="row">${LY.isHub() ? `<button class="btn primary" data-act="appUpdate">Opdater appen</button><a class="btn line" href="${esc(LY.APK)}">Hent appen</a>` : `<a class="btn primary" href="${esc(LY.APK)}">Hent appen</a>`}</div>
       <details class="fold"><summary>Sådan installeres den</summary><ol class="small">
@@ -5573,6 +5573,7 @@ const act = {
   },
   camForget: async () => { if (!ui.camForgetAsk) { ui.camForgetAsk = true; renderMain(false); setTimeout(() => { ui.camForgetAsk = false; }, 4000); return; } ui.camForgetAsk = false; await CM.forget().catch(() => {}); renderMain(false); },
   camRefresh: () => { CM.list().then(() => renderMain(false)).catch(() => renderMain(false)); },
+  openDesktop: () => LY.openDesktop(),
   closeApp: () => {
     if (!ui.closeAsk) { ui.closeAsk = true; renderMain(false); clearTimeout(ui.closeT); ui.closeT = setTimeout(() => { ui.closeAsk = false; if (ui.page === 'indstillinger') renderMain(false); }, 4000); return; }
     ui.closeAsk = false; clearTimeout(ui.closeT); LY.closeApp(); renderMain(false);

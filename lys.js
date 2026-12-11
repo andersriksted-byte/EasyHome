@@ -6,6 +6,7 @@ import { workerFetch, hasProxy } from './util.js';
 const NB = typeof window !== 'undefined' ? window.EasyHomeNative : null;
 export const isHub = () => !!NB;
 // Luk easyHome-appen (Android)
+export function openDesktop() { try { NB && NB.postMessage(JSON.stringify({ id: 0, op: 'desktop' })); } catch (e) { /* intet */ } }
 export function closeApp() { try { NB && NB.postMessage(JSON.stringify({ id: 0, op: 'close' })); } catch (e) { /* intet */ } }
 export const state = { lamps: {}, at: 0, hubAt: 0, err: '', app: '', searching: false, loaded: false };
 export const APK = 'https://github.com/andersriksted-byte/EasyHome/releases/download/app/easyHome.apk';

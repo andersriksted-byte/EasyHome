@@ -1,5 +1,5 @@
 {
-  "version": "1.238.4",
+  "version": "1.238.5",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.238.5",
+      "date": "11. december 2026",
+      "title": "Andre apps",
+      "items": [
+        "Server og skærme: knappen Andre apps åbner skærmens skrivebord med de andre apps – den runde easyHome-knap fører tilbage (kræver den nye app fra klokken)."
+      ]
+    },
     {
       "version": "1.238.4",
       "date": "11. december 2026",

@@ -105,6 +105,7 @@ public class MainActivity extends Activity {
                     (view, message, origin, isMainFrame, reply) -> {
                         if (!isMainFrame || message.getData() == null) return;
                         if (message.getData().contains("\"op\":\"close\"")) { ui.post(this::closeApp); return; }
+                        if (message.getData().contains("\"op\":\"desktop\"")) { ui.post(this::openDesktop); return; }
                         // Kameraer (UniFi Protect) – ellers WiZ-lys
                         org.json.JSONObject in = null;
                         try { in = new org.json.JSONObject(message.getData()); } catch (Exception ignored) { }
@@ -229,6 +230,22 @@ public class MainActivity extends Activity {
     }
     // Knappen vises kun, når man selv har forladt easyHome med "Åbn Android-indstillinger" – aldrig når skærmen slukkes eller vækkes
     private boolean leftOnPurpose = false;
+    // "Andre apps": åbner skærmens egen startskærm (skrivebordet med de andre apps). easyHome-knappen svæver i hjørnet, så man kan komme tilbage.
+    private void openDesktop() {
+        if (!Bubble.allowed(this)) { closeApp(); return; }
+        try {
+            Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            for (android.content.pm.ResolveInfo ri : getPackageManager().queryIntentActivities(home, 0)) {
+                if (ri.activityInfo == null || getPackageName().equals(ri.activityInfo.packageName)) continue;
+                if ("com.android.settings".equals(ri.activityInfo.packageName)) continue; // "FallbackHome" er ikke et skrivebord
+                leftOnPurpose = true;
+                startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                        .setComponent(new ComponentName(ri.activityInfo.packageName, ri.activityInfo.name)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return;
+            }
+        } catch (Exception ignored) { }
+        openSettings(); // intet andet skrivebord fundet: Androids indstillinger
+    }
     private void openSettings() {
         leftOnPurpose = true;
         try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
