@@ -5856,7 +5856,7 @@ const act = {
   lyAll: (b) => lyDo(lyMacs('all'), { state: b.dataset.v === '1' }),
   lySel: (b) => { ui.lySel = ui.lySel === b.dataset.k ? '' : b.dataset.k; renderMain(); },
   lyTemp: (b) => { const t = +b.dataset.v; const ls = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).white); const cur = LY.state.lamps[ls[0]] || {};
-    const g = {}; ls.forEach((m) => { const L = LY.state.lamps[m]; const k = t >= lyTmin(m) ? String(t) : L.color ? 'hyg' : String(lyTmin(m)); (g[k] = g[k] || []).push(m); });
+    const g = {}; ls.forEach((m) => { const L = LY.state.lamps[m]; const k = t <= 2200 && L.color ? 'hyg' : t >= lyTmin(m) ? String(t) : String(lyTmin(m)); (g[k] = g[k] || []).push(m); });
     Object.entries(g).forEach(([k, ms]) => lyDo(ms, k === 'hyg' ? { state: true, r: LY_HYG[0], g: LY_HYG[1], b: LY_HYG[2], dimming: cur.dim || 100 } : { state: true, temp: +k, dimming: cur.dim || 100 }));
     // Lær lampens grænse: svarer den med en højere temperatur, end den fik, kan den ikke gå lavere – næste gang bruges den varme farve i stedet
     const sent = (g[String(t)] || []).slice(); if (sent.length) setTimeout(() => { const T = { ...(settings.lyTmin || {}) }; let ch = false;

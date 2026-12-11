@@ -1,5 +1,5 @@
 {
-  "version": "1.234.4",
+  "version": "1.234.5",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.234.5",
+      "date": "11. december 2026",
+      "title": "Hygge virker med det samme",
+      "items": [
+        "Lys: Hygge på farvelamper og LED-strips giver nu straks et varmt, gyldent lys – også i køkkenet."
+      ]
+    },
     {
       "version": "1.234.4",
       "date": "11. december 2026",
