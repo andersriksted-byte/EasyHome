@@ -5503,3 +5503,8 @@ html body .ly-l.on{background:var(--bg);border-color:transparent}
 .lyx-lb>span>b{font-size:16px}.lyx-lb>span>small{font-size:13px}
 .lyx-l{padding:4px 6px 4px 12px}
 .lyx-lp{width:44px;height:44px}
+
+.ly-ord{display:flex;flex-direction:column;gap:6px}
+.ly-ordr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+.ly-ordr:last-child{border-bottom:0}
+.ly-ordr .btn.sm{min-width:48px;font-size:18px}
