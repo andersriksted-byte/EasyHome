@@ -30,7 +30,9 @@ function norm(x, old = {}) {
   const mod = x.module || old.module || '';
   const rgb = x.r !== undefined && !x.temp && (x.r || x.g || x.b) ? [x.r, x.g, x.b] : null;
   return { mac: String(x.mac || old.mac || '').toLowerCase(), ip: x.ip || old.ip, on: !!x.state, dim: x.dimming ?? old.dim ?? 100, temp: x.temp || 0, rgb, scene: x.sceneId || 0, module: mod,
-    color: !mod || /RGB/i.test(mod), white: !mod || /RGB|TW/i.test(mod), seen: Date.now() };
+    color: !mod || /RGB/i.test(mod), white: !mod || /RGB|TW/i.test(mod),
+    // Laveste farvetemperatur: farvepærer kan gå ned til 2200 K (Hygge), rent hvide (TW) kun til 2700 K
+    tmin: !mod || /RGB/i.test(mod) ? 2200 : 2700, seen: Date.now() };
 }
 const compact = () => Object.values(state.lamps).map((l) => ({ mac: l.mac, on: l.on, dim: l.dim, temp: l.temp, rgb: l.rgb, scene: l.scene, module: l.module, color: l.color, white: l.white, gone: Date.now() - l.seen > 10 * 60000 }));
 export const list = () => Object.values(state.lamps).sort((a, b) => a.mac.localeCompare(b.mac));

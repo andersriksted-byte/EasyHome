@@ -1,5 +1,5 @@
 {
-  "version": "1.233.4",
+  "version": "1.234.0",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,16 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.234.0",
+      "date": "11. december 2026",
+      "title": "Scener til lyset",
+      "items": [
+        "Lys: gem lyset, som det står, som en scene under Indstillinger → Lys → Scener – og tænd den med ét tryk øverst på Lys-siden.",
+        "Hygge vises kun ved lamper, der kan lyse så varmt.",
+        "Lys-siden er gjort enklere, så der ikke kommer mørke streger, når man skruer op og ned."
+      ]
+    },
     {
       "version": "1.233.4",
       "date": "11. december 2026",

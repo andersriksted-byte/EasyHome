@@ -5294,3 +5294,26 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 /* Mine hold: venteliste tydeligt markeret */
 .ts-mi.wait{box-shadow:inset 3px 0 0 #E8A10C;background:color-mix(in srgb,#E8A10C 14%,var(--bg))}
 .ts-mw{font-style:normal;font-size:11px;font-weight:900;color:#E8A10C;white-space:nowrap}
+
+/* Lys: scener */
+.ly-scenes{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px}
+.ly-scn{display:flex;align-items:center;gap:10px;height:60px;padding:0 22px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:18px;cursor:pointer;transition:transform .12s,background .2s}
+.ly-scn:active{transform:scale(.96)}
+.ly-scn svg{color:var(--muted)}
+.ly-scn.on{background:color-mix(in srgb,#FFC65A 22%,var(--card));border-color:color-mix(in srgb,#FFC65A 60%,var(--line))}.ly-scn.on svg{color:#E8A10C}
+.ly-scrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:6px 0}
+.ly-scrow input{min-width:0}
+
+/* Lys-siden: færre effekter, der får skærmens browser til at efterlade mørke streger, når der tegnes om (store slørede glød-skygger, lag med overgange) */
+.ly-r,.ly-house{isolation:auto}
+.ly-r::before,.ly-house::before{transition:none;z-index:0;pointer-events:none}
+.ly-r>*,.ly-house>*{position:relative;z-index:1}
+.ly-rbulb{transition:background .3s,color .3s}
+.ly-r.on .ly-rbulb{box-shadow:0 0 0 6px color-mix(in srgb,var(--rc) 22%,transparent)}
+.ly-house.on .ly-hic{box-shadow:0 0 0 6px rgba(255,190,70,.22)}
+.ly-c.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--k)}
+.ly-r,.ly-l,.ly-hb{transition:none}
+.ly-dim input::-webkit-slider-thumb,.ly-ldim::-webkit-slider-thumb{box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.ly-bulb{transition:background .25s,color .25s}
+.ly-hb.lit{box-shadow:none}
+.ly-l.on .ly-bulb,.ly-srow.on .ly-bulb{box-shadow:none}

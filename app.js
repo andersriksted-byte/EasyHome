@@ -4364,6 +4364,9 @@ function lyEmpty() {
   if (!hasProxy()) return 'Kræver forbindelsen til serveren';
   return LY.state.loaded ? 'Ingen lamper endnu' : 'Henter …';
 }
+const lyScenes = () => (Array.isArray(settings.lyScenes) ? settings.lyScenes : []);
+const lySnap = () => { const o = {}; LY.list().filter((l) => !lyGone(l)).forEach((l) => { o[l.mac] = { on: !!l.on, dim: l.dim || 100, temp: l.temp || 0, rgb: l.rgb || null }; }); return o; };
+const lyScOn = (sc) => { const e = Object.entries(sc.lamps).filter(([m]) => LY.state.lamps[m]); return e.length > 0 && e.every(([m, v]) => { const l = LY.state.lamps[m]; if (!v.on) return !l.on; if (!l.on || Math.abs((l.dim || 0) - v.dim) > 5) return false; if (v.rgb) return !!l.rgb && l.rgb.every((c, i) => Math.abs(c - v.rgb[i]) < 12); return !v.temp || Math.abs((l.temp || 0) - v.temp) < 150; }); };
 function lyDo(macs, p) { if (!macs.length) return; LY.set(macs, p).catch((e) => { toast(e.message); softRender(); }); }
 // Startes, når tjenesten Lys er slået til (styreskærmen med appen taler med lamperne, de andre skærme følger med via serveren)
 // Pæren ved Lys i menuen lyser gult, når der er tændt et lys et sted i huset
@@ -4382,7 +4385,7 @@ function lyPanel(key) {
   const ls = lyMacs(key).map((m) => LY.state.lamps[m]).filter(Boolean); if (!ls.length) return '';
   const cur = ls.find((l) => l.on) || ls[0]; const dim = cur.on ? cur.dim : 0;
   return `<div class="ly-pan"><label class="ly-dim" style="--v:${dim}%"><input type="range" min="10" max="100" step="5" value="${cur.dim || 100}" data-lydim="${esc(key)}" aria-label="Lysstyrke"><span class="ly-dimv">${svg('lys', 18)}<b>${cur.on ? cur.dim + ' %' : 'Slukket'}</b></span></label>
-    ${ls.some((l) => l.white) ? `<div class="ly-cs">${LY_WHITE.map(([t, n]) => `<button class="ly-c${cur.on && cur.temp === t ? ' on' : ''}" data-act="lyTemp" data-k="${esc(key)}" data-v="${t}" style="--k:${lyTempCol(t)}"><i></i><span>${n}</span></button>`).join('')}</div>` : ''}
+    ${ls.some((l) => l.white) ? `<div class="ly-cs">${LY_WHITE.filter(([t]) => ls.some((l) => l.white && (l.tmin || 2200) <= t)).map(([t, n]) => `<button class="ly-c${cur.on && cur.temp === t ? ' on' : ''}" data-act="lyTemp" data-k="${esc(key)}" data-v="${t}" style="--k:${lyTempCol(t)}"><i></i><span>${n}</span></button>`).join('')}</div>` : ''}
     ${ls.some((l) => l.color) ? `<div class="ly-cs dots">${LY_COLS.map(([h, n]) => `<button class="ly-c dot${cur.on && cur.rgb && '#' + cur.rgb.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase() === h ? ' on' : ''}" data-act="lyRgb" data-k="${esc(key)}" data-v="${h}" style="--k:${h}" aria-label="${n}"><i></i></button>`).join('')}</div>` : ''}</div>`;
 }
 function lyRoomCard(r) {
@@ -4397,7 +4400,7 @@ function pageLys() {
   const house = `<section class="card ly-house${on ? ' on' : ''}"><i class="ly-hic">${svg('forside', 30)}</i><span><b>Hele huset</b><small>${on ? `${on} af ${all.length} lamper tændt` : 'Alt er slukket'}</small></span>
     <div class="ly-hbtns"><button class="ly-hb lit${on === all.length ? ' cur' : ''}" data-act="lyAll" data-v="1">${svg('lys', 26)}<b>Tænd alt</b></button><button class="ly-hb dark${!on ? ' cur' : ''}" data-act="lyAll" data-v="0">${LY_PW}<b>Sluk alt</b></button></div></section>`;
   if (!all.length) return top + `<section class="card"><div class="empty">${lyEmpty()}</div></section>`;
-  return top + (lyStale() ? '<div class="small err ly-warn">Skærmen med easyHome-appen svarer ikke</div>' : '') + house + `<div class="ly-rooms">${lyRooms().map(lyRoomCard).join('')}</div>`;
+  return top + (lyStale() ? '<div class="small err ly-warn">Skærmen med easyHome-appen svarer ikke</div>' : '') + house + (lyScenes().length ? `<div class="ly-scenes">${lyScenes().map((sc) => `<button class="ly-scn${lyScOn(sc) ? ' on' : ''}" data-act="lyScene" data-id="${esc(sc.id)}">${svg('lys', 20)}<b>${esc(sc.name)}</b></button>`).join('')}</div>` : '') + `<div class="ly-rooms">${lyRooms().map(lyRoomCard).join('')}</div>`;
 }
 function wLys(size, h = 1, wd = 1) {
   // Samme knapper som på Lys-siden: gule "Tænd"-knapper, mørke "Sluk"-knapper, og rummets pære lyser i lampens farve
@@ -4691,6 +4694,10 @@ function lysSettings() {
       <i class="ly-bulb">${svg('lys', 18)}</i><input type="text" data-lyname="${l.mac}" value="${esc((LYN()[l.mac] || {}).name || '')}" placeholder="${esc(lyName(l))}" aria-label="Navn"><input type="text" list="lyRoomsDl" data-lyroom="${l.mac}" value="${esc((LYN()[l.mac] || {}).room || '')}" placeholder="Rum" aria-label="Rum">
       <button class="btn line" data-act="lyBlink" data-mac="${l.mac}">Blink</button></div>`).join('')}</div>` : `<div class="muted small">${lyEmpty()}</div>`}
     ${LY.state.err ? `<div class="small err">${esc(LY.state.err)}</div>` : ''}
+</section>
+<section class="card wide"><div class="sechead2"><b>Scener</b></div>
+  ${lyScenes().map((sc) => `<div class="ly-scrow"><input type="text" data-lyscn="${esc(sc.id)}" value="${esc(sc.name)}" aria-label="Navn"><span class="small muted">${Object.values(sc.lamps).filter((v) => v.on).length} af ${Object.keys(sc.lamps).length} tændt</span><button class="btn line" data-act="lyScSave" data-id="${esc(sc.id)}">Gem lyset nu</button><button class="btn line" data-act="lyScDel" data-id="${esc(sc.id)}">Slet</button></div>`).join('')}
+  ${all.length ? `<div class="ly-scrow"><input type="text" id="lyScNew" placeholder="Ny scene, fx Aftenhygge" aria-label="Navn på ny scene"><span></span><button class="btn" data-act="lyScSave">Gem lyset, som det er nu</button></div>` : ''}
 </section>`;
 }
 /* ---------- Bilen (Tesla) ---------- */
@@ -5842,7 +5849,19 @@ const act = {
   lyRoom: (b) => lyDo(lyMacs(b.dataset.k), { state: b.dataset.v === '1' }),
   lyAll: (b) => lyDo(lyMacs('all'), { state: b.dataset.v === '1' }),
   lySel: (b) => { ui.lySel = ui.lySel === b.dataset.k ? '' : b.dataset.k; renderMain(); },
-  lyTemp: (b) => { const ls = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).white); const cur = LY.state.lamps[ls[0]] || {}; lyDo(ls, { state: true, temp: +b.dataset.v, dimming: cur.dim || 100 }); },
+  lyTemp: (b) => { const t = +b.dataset.v; const ls = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).white); const cur = LY.state.lamps[ls[0]] || {};
+    const g = {}; ls.forEach((m) => { const k = Math.max(t, LY.state.lamps[m].tmin || 2200); (g[k] = g[k] || []).push(m); });
+    Object.entries(g).forEach(([k, ms]) => lyDo(ms, { state: true, temp: +k, dimming: cur.dim || 100 })); },
+  // Scener: faste indstillinger af lyset (gemmes under Indstillinger → Lys, bruges på Lys-siden)
+  lyScene: (b) => { const sc = lyScenes().find((x) => x.id === b.dataset.id); if (!sc) return; const g = {};
+    Object.entries(sc.lamps).forEach(([m, v]) => { if (!LY.state.lamps[m]) return; const p = !v.on ? { state: false } : v.rgb ? { state: true, dimming: v.dim, r: v.rgb[0], g: v.rgb[1], b: v.rgb[2] } : v.temp ? { state: true, dimming: v.dim, temp: v.temp } : { state: true, dimming: v.dim };
+      const k = JSON.stringify(p); (g[k] = g[k] || []).push(m); });
+    Object.entries(g).forEach(([k, ms]) => lyDo(ms, JSON.parse(k))); toast(sc.name || 'Scene'); },
+  lyScSave: (b) => { const L = lyScenes().slice(); const id = b.dataset.id; const snap = lySnap();
+    if (id) { const i = L.findIndex((x) => x.id === id); if (i >= 0) L[i] = { ...L[i], lamps: snap }; toast('Scenen er gemt med lyset, som det er nu'); }
+    else { const inp = document.getElementById('lyScNew'); const name = (inp && inp.value.trim()) || `Scene ${L.length + 1}`; L.push({ id: Date.now().toString(36), name, lamps: snap }); }
+    settings.lyScenes = L; save(); renderMain(false); },
+  lyScDel: (b) => { settings.lyScenes = lyScenes().filter((x) => x.id !== b.dataset.id); save(); renderMain(false); },
   lyRgb: (b) => { const h = b.dataset.v; const ls = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).color); const cur = LY.state.lamps[ls[0]] || {}; lyDo(ls, { state: true, r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16), dimming: cur.dim || 100 }); },
   lySearch: () => { LY.discover().catch((e) => toast(e.message)); toast('Søger efter lamper …'); renderMain(); },
   lyBlink: async (b) => { const l = LY.state.lamps[b.dataset.mac]; if (!l) return; const was = l.on;
@@ -6145,6 +6164,7 @@ document.addEventListener('change', (e) => {
   }
   else if (t.dataset.tsf !== undefined) { if (t.dataset.tsf === 'type') ui.tsType = t.value; else ui.tsTrainer = t.value; ui.tsSpan = ''; renderMain(false); }
   else if (t.dataset.lyname !== undefined || t.dataset.lyroom !== undefined) { const mac = t.dataset.lyname || t.dataset.lyroom; const N = { ...LYN() }; N[mac] = { ...(N[mac] || {}), [t.dataset.lyname !== undefined ? 'name' : 'room']: t.value.trim() }; settings.lys = { ...(settings.lys || {}), names: N }; delete settings.lys.list; save(); renderMain(false); }
+  else if (t.dataset.lyscn !== undefined) { settings.lyScenes = lyScenes().map((x) => (x.id === t.dataset.lyscn ? { ...x, name: t.value.trim() || x.name } : x)); save(); }
   else if (t.dataset.lydim !== undefined) { lyDo(lyMacs(t.dataset.lydim), { state: true, dimming: +t.value }); }
   else if (t.dataset.tsset !== undefined) { settings.trainsoft = { ...(settings.trainsoft || {}), [t.dataset.tsset]: t.value }; save(); mergeTS(); renderMain(false); }
   else if (t.dataset.abs !== undefined && ui.abs) { const A = ui.abs; const k = t.dataset.abs;
