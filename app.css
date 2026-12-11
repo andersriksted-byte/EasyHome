@@ -5010,11 +5010,11 @@ html,body{touch-action:manipulation}
 
 /* Sluk-knap: en ring fyldes op, mens man holder (3 sek.) */
 .nav-off{position:relative;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.nav-off .off-ring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-28px 0 0 -20px;border-radius:50%;pointer-events:none;opacity:0;background:conic-gradient(#e5484d calc(var(--p,0) * 1%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 16px,#000 17px);mask:radial-gradient(circle,transparent 16px,#000 17px)}
+.nav-off .off-ring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-28px 0 0 -20px;border-radius:50%;pointer-events:none;opacity:0;background:conic-gradient(#e5484d calc(var(--offp,0) * 1%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 16px,#000 17px);mask:radial-gradient(circle,transparent 16px,#000 17px)}
 .nav-off.holding .off-ring{opacity:1;animation:offFill 3s linear forwards}
 .nav-off.holding{color:#e5484d}
-@property --p{syntax:'<number>';inherits:false;initial-value:0}
-@keyframes offFill{from{--p:0}to{--p:100}}
+@property --offp{syntax:'<number>';inherits:false;initial-value:0}
+@keyframes offFill{from{--offp:0}to{--offp:100}}
 
 /* Lys i menuen: lille pære ved WiZ-logoet – gul, når der er tændt et lys */
 .nav-logo .ly-navbulb{position:absolute;right:-7px;bottom:-5px;width:15px;height:15px;border-radius:50%;background:var(--nav);display:flex;align-items:center;justify-content:center;pointer-events:none}

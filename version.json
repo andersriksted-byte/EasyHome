@@ -1,5 +1,5 @@
 {
-  "version": "1.237.1",
+  "version": "1.237.2",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.237.2",
+      "date": "11. december 2026",
+      "title": "Opslagstavlen har farver igen",
+      "items": [
+        "Aula: sedlerne på opslagstavlen er igen farvede papirlapper, og et åbnet opslag er ikke længere gennemsigtigt."
+      ]
+    },
     {
       "version": "1.237.1",
       "date": "11. december 2026",
