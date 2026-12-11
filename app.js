@@ -4417,13 +4417,29 @@ function lyRoomCard(r) {
   return `<section class="card ly-r${on ? ' on' : ''}" style="--rc:${rc || '#9aa0a6'}"><div class="ly-rh"><button class="ly-rbulb" data-act="lyRoom" data-k="${esc(key)}" data-v="${on ? 0 : 1}" aria-label="${on ? 'Sluk' : 'Tænd'} ${esc(r.name)}">${svg('lys', 28)}</button><span><b>${esc(r.name)}</b><small>${on ? (on === r.lamps.length ? (r.lamps.length > 1 ? 'Alle tændt' : 'Tændt') : on + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span><button class="ly-pw${on ? ' on' : ''}" data-act="lyRoom" data-k="${esc(key)}" data-v="${on ? 0 : 1}" aria-pressed="${!!on}">${LY_PW}<b>${on ? 'Sluk' : 'Tænd'}</b></button></div>
     ${lyPanel(key)}<div class="ly-ls">${r.lamps.map(lyTile).join('')}</div>${selLamp ? `<div class="ly-one"><div class="ly-selh">${esc(lyName(selLamp))}</div>${lyPanel(selLamp.mac)}</div>` : ''}</section>`;
 }
+// Lys-siden: alle zoner til venstre (vælg hele huset, et rum eller en lampe) – ét fælles styrepanel til højre
+const lySelKey = () => { const k = ui.lySel || 'all'; if (k === 'all') return k; if (k.startsWith('room:')) return lyRooms().some((r) => 'room:' + r.name === k) ? k : 'all'; return LY.state.lamps[k] ? k : 'all'; };
+const lyStat = (ls) => { const n = ls.filter((l) => l.on).length; return n ? (n === ls.length ? (ls.length > 1 ? 'Alle tændt' : (ls[0].dimm === false ? 'Tændt' : ls[0].dim + ' %')) : n + ' af ' + ls.length + ' tændt') : 'Slukket'; };
 function pageLys() {
   const all = LY.list(); const on = all.filter((l) => l.on).length;
   const top = `<div class="ptitle"><h1>Lys</h1></div>`;
-  const house = `<section class="card ly-house${on ? ' on' : ''}"><i class="ly-hic">${svg('forside', 30)}</i><span><b>Hele huset</b><small>${on ? `${on} af ${all.length} lamper tændt` : 'Alt er slukket'}</small></span>
-    <div class="ly-hbtns"><button class="ly-hb lit${on === all.length ? ' cur' : ''}" data-act="lyAll" data-v="1">${svg('lys', 26)}<b>Tænd alt</b></button><button class="ly-hb dark${!on ? ' cur' : ''}" data-act="lyAll" data-v="0">${LY_PW}<b>Sluk alt</b></button></div>${all.length ? `<div class="ly-hpan" style="--rc:${(all.find((l) => l.on) && lyCol(all.find((l) => l.on))) || '#F5B400'}">${lyPanel('all')}</div>` : ''}</section>`;
   if (!all.length) return top + `<section class="card"><div class="empty">${lyEmpty()}</div></section>`;
-  return top + (lyStale() ? '<div class="small err ly-warn">Skærmen med easyHome-appen svarer ikke</div>' : '') + house + (lyScenes().length ? `<div class="ly-scenes">${lyScenes().map((sc) => `<button class="ly-scn${lyScOn(sc) ? ' on' : ''}" data-act="lyScene" data-id="${esc(sc.id)}">${svg('lys', 20)}<b>${esc(sc.name)}</b></button>`).join('')}</div>` : '') + `<div class="ly-rooms">${lyRooms().map(lyRoomCard).join('')}</div>`;
+  const key = lySelKey(); const R = lyRooms();
+  const chip = (l) => `<div class="lyx-l${l.on ? ' on' : ''}${key === l.mac ? ' sel' : ''}${lyGone(l) ? ' gone' : ''}"><button class="lyx-lb" data-act="lyPick" data-k="${l.mac}"><i style="--c:${l.on ? lyCol(l) || '#FFD27A' : 'transparent'}"></i><span><b>${esc(lyName(l))}</b><small>${lyGone(l) ? 'Svarer ikke' : lyStat([l])}</small></span></button><button class="lyx-lp${l.on ? ' on' : ''}" data-act="lyTog" data-mac="${l.mac}" aria-pressed="${l.on}" aria-label="${l.on ? 'Sluk' : 'Tænd'} ${esc(lyName(l))}">${LY_PW}</button></div>`;
+  // Grupperne er klappet sammen – pilen folder lamperne ud (er en lampe valgt, er dens gruppe foldet ud)
+  const open = ui.lyOpen || (ui.lyOpen = {});
+  const room = (r) => { const k = 'room:' + r.name; const n = r.lamps.filter((l) => l.on).length; const c = r.lamps.find((l) => l.on); const ex = !!open[r.name] || r.lamps.some((l) => l.mac === key);
+    return `<div class="lyx-r${n ? ' on' : ''}${key === k ? ' sel' : ''}${ex ? ' ex' : ''}"><div class="lyx-rh"><button class="lyx-rn" data-act="lyPick" data-k="${esc(k)}"><i style="--c:${c ? lyCol(c) || '#FFD27A' : 'transparent'}">${svg('lys', 20)}</i><span><b>${esc(r.name)}</b><small>${r.lamps.length > 1 ? r.lamps.length + ' lamper · ' : ''}${lyStat(r.lamps)}</small></span></button>${r.lamps.length > 1 ? `<button class="lyx-ex" data-act="lyExp" data-k="${esc(r.name)}" aria-expanded="${ex}" aria-label="${ex ? 'Fold sammen' : 'Vis lamperne'}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${ex ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'}"/></svg></button>` : ''}<button class="lyx-pw${n ? ' on' : ''}" data-act="lyRoom" data-k="${esc(k)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}" aria-label="${n ? 'Sluk' : 'Tænd'} ${esc(r.name)}">${LY_PW}</button></div>${ex && r.lamps.length > 1 ? `<div class="lyx-ls">${r.lamps.map(chip).join('')}</div>` : ''}</div>`; };
+  const zones = `<div class="lyx-z"><div class="lyx-top"><button class="lyx-house${key === 'all' ? ' sel' : ''}${on ? ' on' : ''}" data-act="lyPick" data-k="all"><i>${svg('forside', 22)}</i><span><b>Hele huset</b><small>${on ? on + ' af ' + all.length + ' tændt' : 'Alt er slukket'}</small></span></button><button class="ly-hb lit${on === all.length ? ' cur' : ''}" data-act="lyAll" data-v="1">${svg('lys', 22)}<b>Tænd alt</b></button><button class="ly-hb dark${!on ? ' cur' : ''}" data-act="lyAll" data-v="0">${LY_PW}<b>Sluk alt</b></button></div>
+    ${lyScenes().length ? `<div class="lyx-scn">${lyScenes().map((sc) => `<button class="ly-scn${lyScOn(sc) ? ' on' : ''}" data-act="lyScene" data-id="${esc(sc.id)}">${svg('lys', 18)}<b>${esc(sc.name)}</b></button>`).join('')}</div>` : ''}
+    <div class="lyx-rooms" style="--n:${R.length}">${R.map(room).join('')}</div></div>`;
+  // Styrepanelet for det valgte
+  const ls = lyMacs(key).map((m) => LY.state.lamps[m]).filter(Boolean); const n = ls.filter((l) => l.on).length;
+  const name = key === 'all' ? 'Hele huset' : key.startsWith('room:') ? key.slice(5) : lyName(ls[0]);
+  const c = ls.find((l) => l.on);
+  const tog = key === 'all' || key.startsWith('room:') ? `data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}"` : `data-act="lyTog" data-mac="${esc(key)}"`;
+  const ctl = `<aside class="card lyx-c" style="--rc:${(c && lyCol(c)) || '#F5B400'}"><div class="lyx-ch"><span><b>${esc(name)}</b><small>${ls.length > 1 ? ls.length + ' lamper · ' : ''}${lyStat(ls)}</small></span><button class="lyx-big${n ? ' on' : ''}" ${tog} aria-pressed="${!!n}">${LY_PW}<b>${n ? 'Sluk' : 'Tænd'}</b></button></div>${lyPanel(key) || '<div class="lyx-only">Kun tænd og sluk</div>'}</aside>`;
+  return top + (lyStale() ? '<div class="small err ly-warn">Skærmen med easyHome-appen svarer ikke</div>' : '') + `<div class="lyx">${zones}${ctl}</div>`;
 }
 function wLys(size, h = 1, wd = 1) {
   // Samme knapper som på Lys-siden: gule "Tænd"-knapper, mørke "Sluk"-knapper, og rummets pære lyser i lampens farve
@@ -5897,6 +5913,8 @@ const act = {
   lyTog: (b) => { const l = LY.state.lamps[b.dataset.mac]; if (l) lyDo([l.mac], { state: !l.on }); },
   lyRoom: (b) => lyDo(lyMacs(b.dataset.k), { state: b.dataset.v === '1' }),
   lyAll: (b) => lyDo(lyMacs('all'), { state: b.dataset.v === '1' }),
+  lyExp: (b) => { const o = ui.lyOpen || (ui.lyOpen = {}); o[b.dataset.k] = !o[b.dataset.k]; if (!o[b.dataset.k] && LY.state.lamps[ui.lySel] && lyRoomOf(LY.state.lamps[ui.lySel]) === b.dataset.k) ui.lySel = 'room:' + b.dataset.k; renderMain(); },
+  lyPick: (b) => { ui.lySel = b.dataset.k; renderMain(); },
   lySel: (b) => { ui.lySel = ui.lySel === b.dataset.k ? '' : b.dataset.k; renderMain(); },
   lyTemp: (b) => { const t = +b.dataset.v; const ls = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).white); const cur = LY.state.lamps[ls[0]] || {};
     const g = {}; ls.forEach((m) => { const L = LY.state.lamps[m]; const ck = lyCalKey(t); const cv = ck && L.color ? lyCal(m, ck) : null; const k = cv !== null ? 'cal:' + cv : String(Math.max(t, lyTmin(m))); (g[k] = g[k] || []).push(m); }); // kan lampen ikke gå så lavt, bruges dens varmeste hvide;

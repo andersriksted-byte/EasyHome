@@ -1,5 +1,5 @@
 {
-  "version": "1.237.2",
+  "version": "1.238.0",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,15 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.238.0",
+      "date": "11. december 2026",
+      "title": "Ny Lys-side",
+      "items": [
+        "Lys: alle grupper står til venstre – klappet sammen, og pilen folder lamperne ud.",
+        "Tryk på hele huset, en gruppe eller en lampe, og styr den med den fælles styring til højre: stor lodret skyder, hvide toner og farver."
+      ]
+    },
     {
       "version": "1.237.2",
       "date": "11. december 2026",

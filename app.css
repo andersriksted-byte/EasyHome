@@ -5359,3 +5359,147 @@ html body .ly-l.on{background:var(--bg);border-color:transparent}
 
 .pip-pdf{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;overflow:auto;height:100%}
 .pip-pdf canvas{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);max-width:100%}
+
+/* ===== Lys-siden (ny): zoner til venstre, fælles styrepanel til højre – alt uden at scrolle ===== */
+.main:has(.lyx){overflow:hidden}
+.lyx{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr);gap:18px}
+.lyx-z{min-height:0;display:flex;flex-direction:column;gap:12px}
+.lyx-top{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr 1fr;gap:12px}
+.lyx-top .ly-hb{height:auto;min-height:64px}
+.lyx-house,.lyx-rn,.lyx-lb{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;min-width:0}
+.lyx-house{padding:12px 16px;border-radius:18px;background:var(--card);border:2px solid var(--line)}
+.lyx-house>i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--bg);flex:none}
+.lyx-house.on>i{background:#FFD27A;color:#3A2A00}
+.lyx-house span,.lyx-rn span{display:flex;flex-direction:column;min-width:0}
+.lyx-house b,.lyx-rn b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyx-house small,.lyx-rn small,.lyx-lb small{color:var(--muted);font-size:13px;white-space:nowrap}
+.sel.lyx-house,.lyx-r.sel,.lyx-l.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.lyx-scn{display:flex;gap:10px;flex-wrap:wrap}
+.lyx-scn .ly-scn{height:48px;font-size:15px;padding:0 16px}
+.lyx-rooms{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));grid-auto-rows:minmax(0,1fr);gap:12px;align-content:stretch}
+.lyx-r{min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:var(--card);border:2px solid var(--line);overflow:hidden}
+.lyx-rh{display:flex;align-items:center;gap:8px}
+.lyx-rn{flex:1;padding:2px}
+.lyx-rn>i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--bg);color:var(--muted)}
+.lyx-r.on .lyx-rn>i{background:var(--c);color:#3A2A00}
+.lyx-pw,.lyx-lp{flex:none;display:grid;place-items:center;border-radius:14px;border:0;background:var(--bg);color:var(--muted);cursor:pointer}
+.lyx-pw{width:52px;height:52px}
+.lyx-pw.on,.lyx-lp.on{background:#FFD27A;color:#3A2A00}
+.lyx-ls{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start;overflow:hidden}
+.lyx-l{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 8px;border-radius:14px;background:var(--bg);border:2px solid transparent;min-width:0}
+.lyx-l.gone{opacity:.5}
+.lyx-lb{flex:1;gap:8px;padding:4px 0}
+.lyx-lb>i{width:14px;height:14px;border-radius:50%;flex:none;background:var(--c);box-shadow:inset 0 0 0 2px var(--line)}
+.lyx-lb>b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.lyx-lb>small{font-size:12px}
+.lyx-lp{width:38px;height:38px;border-radius:11px}
+.lyx-lp svg{width:18px;height:18px}
+.lyx-c{min-height:0;display:flex;flex-direction:column;gap:18px;padding:20px;overflow:hidden}
+.lyx-ch{display:flex;align-items:center;gap:14px}
+.lyx-ch span{flex:1;display:flex;flex-direction:column;min-width:0}
+.lyx-ch b{font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyx-ch small{color:var(--muted);font-size:15px}
+.lyx-big{display:flex;align-items:center;gap:10px;height:60px;padding:0 22px;border-radius:18px;border:0;background:var(--bg);color:var(--text);font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.lyx-big.on{background:#FFD27A;color:#3A2A00}
+.lyx-c .ly-pan{display:flex;flex-direction:column;gap:18px;background:none;padding:0}
+.lyx-c .ly-dim{height:72px;flex:none}
+.lyx-c .ly-cs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lyx-c .ly-cs.dots{grid-template-columns:repeat(8,1fr)}
+.lyx-c .ly-hue{flex:none;height:52px}
+.lyx-only{color:var(--muted);font-size:16px;margin:auto}
+@media (max-width:900px){.main:has(.lyx){overflow-y:auto}.lyx{grid-template-columns:1fr}.lyx-rooms{grid-auto-rows:auto}.lyx-c{order:-1}.lyx-top{grid-template-columns:1fr 1fr}.lyx-house{grid-column:1/-1}}
+/* Rummene pakkes i spalter efter deres naturlige højde, så alle lamper kan ses */
+.lyx-rooms{display:block;columns:270px;column-gap:12px;overflow:hidden}
+.lyx-r{break-inside:avoid;margin:0 0 12px;min-height:0;overflow:visible}
+.lyx-ls{overflow:visible;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.lyx-rn>i{width:36px;height:36px}
+.lyx-pw{width:46px;height:46px}
+/* Rum i et gitter (naturlig højde); bliver der for lidt plads, kan kun rum-feltet rulles */
+.lyx-rooms{display:grid;columns:auto;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start;align-content:start;gap:12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lyx-r{margin:0}
+.lyx-ls{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.lyx-lb{flex-direction:row;align-items:center}
+.lyx-lb>span{display:flex;flex-direction:column;min-width:0;flex:1}
+.lyx-lb>span>b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyx-lb>span>small{font-size:12px;color:var(--muted)}
+/* Styrepanelet fylder hele højden */
+.lyx-c .ly-pan{flex:1;justify-content:space-evenly}
+.lyx-c .ly-dim{height:96px}
+.lyx-c .ly-dimv b{font-size:20px}
+.lyx-c .ly-c i{width:56px;height:56px}
+.lyx-c .ly-c span{font-size:15px}
+.lyx-c .ly-cs.dots .ly-c i{width:48px;height:48px}
+.lyx-c .ly-hue{height:64px}
+/* Spalter i naturlig højde (ingen tomme huller); er pladsen for lille, ruller kun zone-feltet */
+.lyx-z{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lyx-rooms{display:block;columns:300px;column-gap:12px;flex:none;height:auto;overflow:visible;grid-auto-rows:auto}
+.lyx-r{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 12px;overflow:visible;min-height:auto}
+.lyx-l{padding:2px 4px 2px 8px}
+.lyx-lb{padding:3px 0}
+/* Skærm på højkant: zonerne øverst, styrepanelet fast nederst */
+@media (orientation:portrait) and (min-width:901px){
+  .lyx{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .lyx-c{gap:14px;padding:18px 20px}
+  .lyx-c .ly-pan{flex:none;gap:14px}
+  .lyx-c .ly-dim{height:80px}
+  .lyx-c .ly-c i{width:52px;height:52px}
+  .lyx-c .ly-cs.dots .ly-c i{width:46px;height:46px}
+  .lyx-c .ly-hue{height:56px}
+  .lyx-rooms{columns:280px}
+}
+@media (orientation:portrait) and (min-width:901px){
+  .lyx-rooms{columns:2;column-gap:16px}
+  .lyx-r{padding:16px;margin-bottom:16px;gap:10px}
+  .lyx-rn>i{width:48px;height:48px}
+  .lyx-rn b{font-size:22px}.lyx-rn small{font-size:15px}
+  .lyx-pw{width:58px;height:58px}
+  .lyx-ls{grid-template-columns:1fr 1fr;gap:10px}
+  .lyx-l{padding:6px 6px 6px 12px}
+  .lyx-lb>span>b{font-size:17px}.lyx-lb>span>small{font-size:14px}
+  .lyx-lb>i{width:18px;height:18px}
+  .lyx-lp{width:46px;height:46px}
+  .lyx-top .ly-hb,.lyx-house{min-height:76px}
+  .lyx-scn .ly-scn{height:56px;font-size:17px}
+}
+@media (orientation:portrait) and (min-width:901px){.lyx-ls{grid-template-columns:1fr}.lyx-c .ly-dim{height:96px}.lyx-c .ly-c i{width:60px;height:60px}.lyx-c .ly-cs.dots .ly-c i{width:54px;height:54px}.lyx-c .ly-hue{height:68px}.lyx-c{gap:20px;padding:22px 24px}.lyx-c .ly-pan{gap:20px}}
+
+/* ===== Lys-siden v3: grupper (klappet sammen) til venstre, fælles styring til højre – også på højkant ===== */
+.lyx{grid-template-columns:minmax(0,1fr) minmax(400px,.9fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.lyx-rooms{display:flex!important;flex-direction:column;gap:10px;columns:auto!important}
+.lyx-r{margin:0!important;padding:10px 12px!important}
+.lyx-ex{flex:none;width:52px;height:52px;border-radius:14px;border:0;background:var(--bg);color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.lyx-ex svg{transition:transform .2s}.lyx-r.ex .lyx-ex svg{transform:rotate(180deg)}
+.lyx-r.ex .lyx-ex{color:var(--text)}
+.lyx-ls{grid-template-columns:1fr 1fr!important;gap:8px!important;padding-top:4px}
+/* Styrepanelet: lodret lysstyrke til venstre, hvide og farver til højre */
+.lyx-c .ly-pan{display:grid!important;grid-template-columns:120px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:18px 18px!important;flex:1;min-height:0;align-content:stretch}
+.lyx-c .ly-dim{grid-row:1/4;height:auto!important;min-height:300px;border-radius:24px}
+.lyx-c .ly-dim .ly-fill{top:auto;bottom:0;left:0;right:0;width:auto;height:var(--v)}
+.lyx-c .ly-dim .ly-knob{top:auto;left:14px;right:14px;width:auto;height:8px;bottom:clamp(6px,calc(var(--v) - 4px),calc(100% - 14px))}
+.lyx-c .ly-dim input{writing-mode:vertical-lr;direction:rtl;-webkit-appearance:slider-vertical}
+.lyx-c .ly-dim .ly-dimv{position:absolute;left:0;right:0;top:14px;transform:none;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.lyx-c .ly-cs{grid-template-columns:repeat(2,1fr)!important;gap:14px!important}
+.lyx-c .ly-cs.dots{grid-template-columns:repeat(4,1fr)!important}
+.lyx-c .ly-hue{grid-column:2;align-self:start;height:64px!important}
+.lyx-c .ly-c i{width:60px!important;height:60px!important}
+.lyx-c .ly-cs.dots .ly-c i{width:52px!important;height:52px!important}
+@media (max-width:900px){.lyx{grid-template-columns:1fr!important;grid-template-rows:auto!important}.lyx-c .ly-pan{grid-template-columns:90px minmax(0,1fr)}.lyx-c .ly-dim{min-height:240px}}
+.lyx-rooms{align-items:stretch!important}
+.lyx-top{grid-template-columns:1fr 1fr!important}
+.lyx-top .lyx-house{grid-column:1/-1}
+.lyx-c .ly-pan>.ly-cs{grid-column:2;min-width:0;margin:0!important;padding:0!important;border:0!important;display:grid!important;justify-items:center}
+.lyx-c .ly-pan>.ly-cs:not(.dots){grid-row:1}
+.lyx-c .ly-pan>.ly-cs.dots{grid-row:2}
+.lyx-c .ly-pan>.ly-hue{grid-row:3;grid-column:2;width:100%}
+.lyx-c .ly-c{min-width:0!important}
+.lyx-c .ly-dim{grid-column:1}
+.lyx-c .ly-pan>.ly-dim{width:auto!important;min-width:0!important;flex:none!important}
+.lyx-r.ex .lyx-ex svg{transform:none}
+.lyx-ls{grid-template-columns:1fr!important}
+.lyx-r{padding:12px 14px!important}
+.lyx-rn b{font-size:20px}.lyx-rn small{font-size:14px}
+.lyx-rn>i{width:44px;height:44px}
+.lyx-pw,.lyx-ex{width:56px!important;height:56px!important}
+.lyx-lb>span>b{font-size:16px}.lyx-lb>span>small{font-size:13px}
+.lyx-l{padding:4px 6px 4px 12px}
+.lyx-lp{width:44px;height:44px}
