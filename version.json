@@ -1,5 +1,5 @@
 {
-  "version": "1.233.0",
+  "version": "1.233.1",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.233.1",
+      "date": "11. december 2026",
+      "title": "Mere luft på telefonen",
+      "items": [
+        "På telefonen er der mere luft ud til kanterne, mellem kortene og inde i kortene."
+      ]
+    },
     {
       "version": "1.233.0",
       "date": "11. december 2026",
