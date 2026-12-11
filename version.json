@@ -1,5 +1,5 @@
 {
-  "version": "1.236.0",
+  "version": "1.237.0",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,15 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.237.0",
+      "date": "11. december 2026",
+      "title": "Din egen Hygge og Varm pr. lampe",
+      "items": [
+        "Lys: under Indstillinger → Lys kan du for hver farvelampe (fx LED-strips) selv vælge, hvordan Hygge og Varm skal se ud – lampen viser farven, mens du justerer.",
+        "Kortene på Lys-siden er nu neutrale, kun pæren viser lysets farve."
+      ]
+    },
     {
       "version": "1.236.0",
       "date": "11. december 2026",

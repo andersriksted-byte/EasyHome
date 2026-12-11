@@ -5345,3 +5345,14 @@ html body .ly-house.ly-house.card.on{background:color-mix(in srgb,#FFC65A 10%,va
 .ly-hpan:empty{display:none}
 .ly-hpan .ly-pan{background:transparent;padding:0;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px 22px}
 .ly-hpan .ly-dim{height:52px}
+
+/* Indstillinger → Lys: egen Hygge/Varm pr. farvelampe */
+.ly-cal{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:4px 4px 2px}
+.ly-wbar{position:relative;display:block;height:34px;border-radius:12px;background:linear-gradient(90deg,rgb(255,95,5),rgb(255,160,60) 50%,rgb(255,222,185));box-shadow:inset 0 0 0 1px var(--line)}
+.ly-wbar.std{opacity:.55}
+.ly-wbar input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;-webkit-appearance:none;appearance:none;cursor:pointer}
+.ly-wbar>b{position:absolute;top:4px;bottom:4px;width:10px;border-radius:5px;background:#fff;border:2px solid rgba(0,0,0,.35);left:clamp(2px,calc(var(--v) - 5px),calc(100% - 12px));pointer-events:none}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:13px}
+/* Forsøg: neutrale kort på Lys-siden (kun pære-ikonet viser farven) */
+html body .ly-r.ly-r.card.on,html body .ly-house.ly-house.card.on{background:var(--card);border-color:var(--line)}
+html body .ly-l.on{background:var(--bg);border-color:transparent}
