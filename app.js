@@ -4459,13 +4459,15 @@ function pageLys() {
 }
 function wLys(size, h = 1, wd = 1) {
   // Samme knapper som på Lys-siden: gule "Tænd"-knapper, mørke "Sluk"-knapper, og rummets pære lyser i lampens farve
-  const all = LY.list(); const on = all.filter((l) => l.on).length; const k = shapeKind(wd, h);
-  const head = cardHead('Lys', all.length ? (on ? on + ' tændt' : 'Slukket') : '');
-  if (!all.length) return head + `<div class="empty small">${lyEmpty()}</div>`;
-  const house = `<div class="wly-h"><button class="ly-hb lit${on === all.length ? ' cur' : ''}" data-act="lyAll" data-v="1">${svg('lys', 22)}<b>Tænd alt</b></button><button class="ly-hb dark${!on ? ' cur' : ''}" data-act="lyAll" data-v="0">${LY_PW}<b>Sluk alt</b></button></div>`;
-  const R = lyRooms();
+  const all0 = LY.list(); const k = shapeKind(wd, h);
+  if (!all0.length) return cardHead('Lys', '') + `<div class="empty small">${lyEmpty()}</div>`;
+  // Kun de grupper, der er valgt under Indstillinger → Lys → Kortet på forsiden (ingen valgt = alle)
+  const wr = (settings.lys || {}).wRooms; const R = lyRooms().filter((r) => !Array.isArray(wr) || !wr.length || wr.includes(r.name));
+  const all = R.flatMap((r) => r.lamps); const on = all.filter((l) => l.on).length; const hk = R.length === lyRooms().length ? 'all' : 'sel:' + R.map((r) => 'room:' + r.name).join('|');
+  const head = cardHead('Lys', on ? on + ' tændt' : 'Slukket');
+  const house = `<div class="wly-h"><button class="ly-hb lit${on === all.length ? ' cur' : ''}" data-act="lyRoom" data-k="${esc(hk)}" data-v="1">${svg('lys', 22)}<b>Tænd alt</b></button><button class="ly-hb dark${!on ? ' cur' : ''}" data-act="lyRoom" data-k="${esc(hk)}" data-v="0">${LY_PW}<b>Sluk alt</b></button></div>`;
   // Små kort: rummene (grupperne) først – hele rækken er en tænd/sluk-knap. Tænd/Sluk alt kun på store kort (mindst 2×2)
-  if (k === 'tiny' || wd < 2 || h < 2) return head + `<div class="wly-rs sm${wd >= 2 && h === 1 ? ' two' : ''}" data-trim>${R.map((r) => { const n = r.lamps.filter((l) => l.on).length; const c = r.lamps.find((l) => l.on);
+  if (k === 'tiny' || wd < 2 || h < 2) return head + `<div class="wly-rs sm${wd >= 2 && h === 1 ? ' two' : ''}"${wd >= 2 && h === 1 ? ` style="grid-template-columns:repeat(${Math.max(1, Math.min(wd, R.length))},minmax(0,1fr))"` : ''} data-trim>${R.map((r) => { const n = r.lamps.filter((l) => l.on).length; const c = r.lamps.find((l) => l.on);
     return `<button class="wly-r sm${n ? ' on' : ''}" style="--rc:${c ? lyCol(c) : '#9aa0a6'}" data-act="lyRoom" data-k="${esc('room:' + r.name)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}" aria-label="${n ? 'Sluk' : 'Tænd'} ${esc(r.name)}"><i class="ly-rbulb">${svg('lys', 20)}</i><span><b>${esc(r.name)}</b><small>${n ? (n === r.lamps.length ? c.dim + ' %' : n + ' af ' + r.lamps.length) : 'Slukket'}</small></span>${LY_PW}</button>`; }).join('')}</div>`;
   return head + `<div class="wly">${house}<div class="wly-rs${wd >= 3 ? ' two' : ''}" data-trim>${R.map((r) => { const n = r.lamps.filter((l) => l.on).length; const c = r.lamps.find((l) => l.on); const key = 'room:' + r.name;
     return `<div class="wly-r${n ? ' on' : ''}" style="--rc:${c ? lyCol(c) : '#9aa0a6'}"><button class="ly-rbulb" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-label="${n ? 'Sluk' : 'Tænd'} ${esc(r.name)}">${svg('lys', 22)}</button><span><b>${esc(r.name)}</b><small>${n ? (n === r.lamps.length ? c.dim + ' %' : n + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span><button class="ly-pw${n ? ' on' : ''}" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}">${LY_PW}<b>${n ? 'Sluk' : 'Tænd'}</b></button></div>`; }).join('')}</div></div>`;
@@ -4749,6 +4751,9 @@ function lysSettings() {
       <i class="ly-bulb">${svg('lys', 18)}</i><input type="text" data-lyname="${l.mac}" value="${esc((LYN()[l.mac] || {}).name || '')}" placeholder="${esc(lyName(l))}" aria-label="Navn"><input type="text" list="lyRoomsDl" data-lyroom="${l.mac}" value="${esc((LYN()[l.mac] || {}).room || '')}" placeholder="Rum" aria-label="Rum">
       <button class="btn line" data-act="lyBlink" data-mac="${l.mac}">Blink</button>${l.color ? `<div class="ly-cal">${[['hyg', 'Hygge'], ['varm', 'Varm']].map(([k, n]) => { const v = lyCal(l.mac, k); return `<span class="small">${n}</span><label class="ly-wbar${v === null ? ' std' : ''}" style="--v:${v === null ? 50 : v}%"><b></b><input type="range" min="0" max="100" step="2" value="${v === null ? 50 : v}" data-lycal="${l.mac}|${k}" aria-label="${n} for ${esc(lyName(l))}"></label><button class="btn line sm" data-act="lyCalStd" data-k="${l.mac}|${k}" ${v === null ? 'disabled' : ''}>Standard</button>`; }).join('')}</div>` : ''}</div>`).join('')}</div>` : `<div class="muted small">${lyEmpty()}</div>`}
     ${LY.state.err ? `<div class="small err">${esc(LY.state.err)}</div>` : ''}
+</section>
+<section class="card wide"><div class="sechead2"><b>Kortet på forsiden</b></div>
+  <div class="choices">${lyRooms().map((r) => { const wr = (settings.lys || {}).wRooms; const on = !Array.isArray(wr) || !wr.length || wr.includes(r.name); return `<button class="pill${on ? ' on' : ''}" data-act="lyWRoom" data-k="${esc(r.name)}" aria-pressed="${on}">${esc(r.name)}</button>`; }).join('')}</div>
 </section>
 <section class="card wide"><div class="sechead2"><b>Rækkefølge</b></div>
   <div class="ly-ord">${lyRooms().map((r, i, A) => `<div class="ly-ordr"><b>${esc(r.name)}</b><span class="small muted">${r.lamps.length} ${r.lamps.length === 1 ? 'lampe' : 'lamper'}</span><button class="btn line sm" data-act="lyOrd" data-k="${esc(r.name)}" data-v="-1" ${i ? '' : 'disabled'} aria-label="Flyt ${esc(r.name)} op">↑</button><button class="btn line sm" data-act="lyOrd" data-k="${esc(r.name)}" data-v="1" ${i < A.length - 1 ? '' : 'disabled'} aria-label="Flyt ${esc(r.name)} ned">↓</button></div>`).join('')}</div>
@@ -5956,6 +5961,7 @@ const act = {
     else { const inp = document.getElementById('lyScNew'); const name = (inp && inp.value.trim()) || `Scene ${L.length + 1}`; L.push({ id: Date.now().toString(36), name, lamps: snap }); }
     settings.lyScenes = L; save(); renderMain(false); },
   lyCalStd: (b) => { const [m, k] = b.dataset.k.split('|'); const C = { ...(settings.lyCal || {}) }; if (C[m]) { C[m] = { ...C[m] }; delete C[m][k]; } settings.lyCal = C; save(); renderMain(false); },
+  lyWRoom: (b) => { const all = lyRooms().map((r) => r.name); const wr = (settings.lys || {}).wRooms; let L = Array.isArray(wr) && wr.length ? wr.filter((n) => all.includes(n)) : all.slice(); L = L.includes(b.dataset.k) ? L.filter((n) => n !== b.dataset.k) : [...L, b.dataset.k]; if (!L.length) return toast('Mindst én gruppe skal vises'); settings.lys = { ...(settings.lys || {}), wRooms: L.length === all.length ? null : L }; save(); renderMain(false); },
   lyOrd: (b) => { const L = lyRooms().map((r) => r.name); const i = L.indexOf(b.dataset.k); const k = i + +b.dataset.v; if (i < 0 || k < 0 || k >= L.length) return; [L[i], L[k]] = [L[k], L[i]]; settings.lys = { ...(settings.lys || {}), roomOrder: L }; save(); renderMain(false); },
   lyScDel: (b) => { settings.lyScenes = lyScenes().filter((x) => x.id !== b.dataset.id); save(); renderMain(false); },
   lyRgb: (b) => { const h = b.dataset.v; const ls = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).color); const cur = LY.state.lamps[ls[0]] || {}; lyDo(ls, { state: true, r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16), dimming: cur.dim || 100 }); },

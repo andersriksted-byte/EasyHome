@@ -1,5 +1,5 @@
 {
-  "version": "1.238.6",
+  "version": "1.238.7",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,15 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.238.7",
+      "date": "11. december 2026",
+      "title": "Vælg grupperne på Lys-kortet",
+      "items": [
+        "Lys-kortet på forsiden viser nu kun de grupper, du vælger under Indstillinger → Lys → Kortet på forsiden.",
+        "Tænd alt og Sluk alt på kortet gælder de valgte grupper."
+      ]
+    },
     {
       "version": "1.238.6",
       "date": "11. december 2026",
