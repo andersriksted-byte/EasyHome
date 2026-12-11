@@ -1,5 +1,5 @@
 {
-  "version": "1.235.0",
+  "version": "1.235.1",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.235.1",
+      "date": "11. december 2026",
+      "title": "Hygge på LED-strips",
+      "items": [
+        "Lys: Hygge på LED-strips giver nu deres varmeste hvide lys i stedet for en blandet farve."
+      ]
+    },
     {
       "version": "1.235.0",
       "date": "11. december 2026",

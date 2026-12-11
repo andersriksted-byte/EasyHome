@@ -5867,7 +5867,7 @@ const act = {
   lyAll: (b) => lyDo(lyMacs('all'), { state: b.dataset.v === '1' }),
   lySel: (b) => { ui.lySel = ui.lySel === b.dataset.k ? '' : b.dataset.k; renderMain(); },
   lyTemp: (b) => { const t = +b.dataset.v; const ls = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).white); const cur = LY.state.lamps[ls[0]] || {};
-    const g = {}; ls.forEach((m) => { const L = LY.state.lamps[m]; const k = String(Math.max(t, lyTmin(m))); // kan lampen ikke gå så lavt, bruges dens varmeste hvide (g[k] = g[k] || []).push(m); });
+    const g = {}; ls.forEach((m) => { const L = LY.state.lamps[m]; const k = String(Math.max(t, lyTmin(m))); (g[k] = g[k] || []).push(m); }); // kan lampen ikke gå så lavt, bruges dens varmeste hvide;
     Object.entries(g).forEach(([k, ms]) => { if (k === 'hyg') return lyDo(ms, LY_HYGP(cur.dim));
       // Står lampen i farve, skifter nogle lamper (fx LED-strips) ikke til hvidt, hvis temperaturen er den samme som sidst: send først en nabo-værdi, så den rigtige
       const col = ms.filter((m) => LY.state.lamps[m].rgb); const T = +k; if (col.length) { lyDo(col, { state: true, temp: T >= 6400 ? T - 200 : T + 200, dimming: cur.dim || 100 }); setTimeout(() => lyDo(col, { state: true, temp: T, dimming: cur.dim || 100 }), 700); }
