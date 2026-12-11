@@ -4415,7 +4415,7 @@ function pageLys() {
   const all = LY.list(); const on = all.filter((l) => l.on).length;
   const top = `<div class="ptitle"><h1>Lys</h1></div>`;
   const house = `<section class="card ly-house${on ? ' on' : ''}"><i class="ly-hic">${svg('forside', 30)}</i><span><b>Hele huset</b><small>${on ? `${on} af ${all.length} lamper tændt` : 'Alt er slukket'}</small></span>
-    <div class="ly-hbtns"><button class="ly-hb lit${on === all.length ? ' cur' : ''}" data-act="lyAll" data-v="1">${svg('lys', 26)}<b>Tænd alt</b></button><button class="ly-hb dark${!on ? ' cur' : ''}" data-act="lyAll" data-v="0">${LY_PW}<b>Sluk alt</b></button></div></section>`;
+    <div class="ly-hbtns"><button class="ly-hb lit${on === all.length ? ' cur' : ''}" data-act="lyAll" data-v="1">${svg('lys', 26)}<b>Tænd alt</b></button><button class="ly-hb dark${!on ? ' cur' : ''}" data-act="lyAll" data-v="0">${LY_PW}<b>Sluk alt</b></button></div>${all.length ? `<div class="ly-hpan" style="--rc:${(all.find((l) => l.on) && lyCol(all.find((l) => l.on))) || '#F5B400'}">${lyPanel('all')}</div>` : ''}</section>`;
   if (!all.length) return top + `<section class="card"><div class="empty">${lyEmpty()}</div></section>`;
   return top + (lyStale() ? '<div class="small err ly-warn">Skærmen med easyHome-appen svarer ikke</div>' : '') + house + (lyScenes().length ? `<div class="ly-scenes">${lyScenes().map((sc) => `<button class="ly-scn${lyScOn(sc) ? ' on' : ''}" data-act="lyScene" data-id="${esc(sc.id)}">${svg('lys', 20)}<b>${esc(sc.name)}</b></button>`).join('')}</div>` : '') + `<div class="ly-rooms">${lyRooms().map(lyRoomCard).join('')}</div>`;
 }

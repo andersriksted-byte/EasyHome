@@ -1,5 +1,5 @@
 {
-  "version": "1.235.3",
+  "version": "1.236.0",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.236.0",
+      "date": "11. december 2026",
+      "title": "Styr hele huset på én gang",
+      "items": [
+        "Lys: under Hele huset er der nu én skyder til lysstyrken og fælles knapper til Hygge, Varm, Neutral, Dagslys og farver for alle lamper på én gang."
+      ]
+    },
     {
       "version": "1.235.3",
       "date": "11. december 2026",

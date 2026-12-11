@@ -5338,3 +5338,10 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 html body .ly-r.ly-r.card,html body .ly-house.ly-house.card{background:var(--card)}
 html body .ly-r.ly-r.card.on{background:color-mix(in srgb,var(--rc) 10%,var(--card))}
 html body .ly-house.ly-house.card.on{background:color-mix(in srgb,#FFC65A 10%,var(--card))}
+
+/* Hele huset: fælles lysstyrke, hvide og farver for alle lamper */
+.ly-house{flex-wrap:wrap}
+.ly-hpan{flex:1 1 100%;min-width:0}
+.ly-hpan:empty{display:none}
+.ly-hpan .ly-pan{background:transparent;padding:0;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.ly-hpan .ly-dim{height:52px}
