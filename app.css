@@ -5304,16 +5304,16 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 .ly-scrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:6px 0}
 .ly-scrow input{min-width:0}
 
-/* Lys-siden: færre effekter, der får skærmens browser til at efterlade mørke streger, når der tegnes om (store slørede glød-skygger, lag med overgange) */
-.ly-r,.ly-house{isolation:auto}
-.ly-r::before,.ly-house::before{transition:none;z-index:0;pointer-events:none}
-.ly-r>*,.ly-house>*{position:relative;z-index:1}
-.ly-rbulb{transition:background .3s,color .3s}
-.ly-r.on .ly-rbulb{box-shadow:0 0 0 6px color-mix(in srgb,var(--rc) 22%,transparent)}
-.ly-house.on .ly-hic{box-shadow:0 0 0 6px rgba(255,190,70,.22)}
-.ly-c.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--k)}
-.ly-r,.ly-l,.ly-hb{transition:none}
-.ly-dim input::-webkit-slider-thumb,.ly-ldim::-webkit-slider-thumb{box-shadow:0 0 0 1px rgba(0,0,0,.25)}
-.ly-bulb{transition:background .25s,color .25s}
+
+/* Lys-siden tegnes fladt: ingen ekstra lag (::before-glød, isolation, slørede skygger, overgange).
+   Skærmens grafikkort laver sorte/farvede firkanter, når de lag tegnes om, mens lyset justeres. */
+.ly-r,.ly-house{isolation:auto;overflow:visible;transition:none}
+.ly-r::before,.ly-house::before{display:none}
+.ly-r.on{background:color-mix(in srgb,var(--rc) 10%,var(--card))}
+.ly-house.on{background:color-mix(in srgb,#FFC65A 10%,var(--card))}
+.ly-rbulb,.ly-bulb,.ly-hic,.ly-hb,.ly-l,.ly-c i{transition:none}
+.ly-r.on .ly-rbulb,.ly-house.on .ly-hic{box-shadow:none}
+.on>.ly-lt .ly-bulb{box-shadow:none}
 .ly-hb.lit{box-shadow:none}
-.ly-l.on .ly-bulb,.ly-srow.on .ly-bulb{box-shadow:none}
+.ly-c.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--k)}
+.ly-dim input::-webkit-slider-thumb,.ly-ldim::-webkit-slider-thumb{box-shadow:none;border:1px solid rgba(0,0,0,.3)}

@@ -1,5 +1,5 @@
 {
-  "version": "1.234.2",
+  "version": "1.234.3",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.234.3",
+      "date": "11. december 2026",
+      "title": "Lys-siden uden prikker",
+      "items": [
+        "Lys-siden tegnes nu helt enkelt uden glød og skygger, så skærmen ikke laver prikker og firkanter, når lyset justeres."
+      ]
+    },
     {
       "version": "1.234.2",
       "date": "11. december 2026",
