@@ -5356,3 +5356,6 @@ html body .ly-house.ly-house.card.on{background:color-mix(in srgb,#FFC65A 10%,va
 /* Forsøg: neutrale kort på Lys-siden (kun pære-ikonet viser farven) */
 html body .ly-r.ly-r.card.on,html body .ly-house.ly-house.card.on{background:var(--card);border-color:var(--line)}
 html body .ly-l.on{background:var(--bg);border-color:transparent}
+
+.pip-pdf{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;overflow:auto;height:100%}
+.pip-pdf canvas{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);max-width:100%}

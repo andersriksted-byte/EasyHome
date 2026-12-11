@@ -1,5 +1,5 @@
 {
-  "version": "1.237.0",
+  "version": "1.237.1",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,15 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.237.1",
+      "date": "11. december 2026",
+      "title": "PDF'er åbner i easyHome",
+      "items": [
+        "Aula: PDF-filer vises nu direkte i easyHome i stedet for at åbne en browser.",
+        "Skærmens app: åbner en fil alligevel i en anden app, kommer easyHome-knappen frem, så man altid kan komme tilbage."
+      ]
+    },
     {
       "version": "1.237.0",
       "date": "11. december 2026",

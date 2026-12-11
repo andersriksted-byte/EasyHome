@@ -72,6 +72,7 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 String sch = r.getUrl().getScheme();
                 if ("http".equals(sch) || "https".equals(sch)) return false;
+                leftOnPurpose = true; // så kommer easyHome-knappen frem, og man kan komme tilbage
                 try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception ignored) { }
                 return true;
             }
@@ -95,6 +96,7 @@ public class MainActivity extends Activity {
             }
         });
         web.setDownloadListener((url, ua, cd, mime, len) -> {
+            leftOnPurpose = true; // en fil åbnes i en anden app: vis easyHome-knappen, så man kan komme tilbage
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
         });
 

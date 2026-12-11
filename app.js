@@ -5290,14 +5290,40 @@ async function pipDocx(body, f) {
     await window.docx.renderAsync(blob, body.firstChild, null, { inWrapper: true, ignoreWidth: false, breakPages: true, className: 'docx' });
   } catch (e) { body.innerHTML = `<div class="empty">${esc(e.message)}<br><a class="ext" href="${esc(f.url)}" target="_blank" rel="noopener">Åbn i ny fane</a></div>`; }
 }
+// PDF tegnes med pdf.js direkte i easyHome – skærmens app kan ikke vise PDF selv og sendte den videre til en browser
+const IN_APP = /EasyHomeApp/.test(navigator.userAgent);
+let pdfLibP = null;
+function pdfLib() { if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib); if (pdfLibP) return pdfLibP;
+  pdfLibP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+    sc.onload = () => { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'; } catch (e) { /* */ } res(window.pdfjsLib); };
+    sc.onerror = () => { pdfLibP = null; rej(new Error('Kunne ikke hente PDF-fremviseren')); }; document.head.appendChild(sc); });
+  return pdfLibP; }
+async function pipPdf(body, f) {
+  body.innerHTML = '<div class="empty">Henter dokumentet …</div>';
+  try {
+    const lib = await pdfLib();
+    const r = await workerFetch('/aula/file?u=' + encodeURIComponent(f.url));
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Aula svarede ' + r.status); }
+    const data = new Uint8Array(await r.arrayBuffer());
+    const doc = await lib.getDocument({ data }).promise;
+    body.innerHTML = '<div class="pip-pdf"></div>'; const box = body.firstChild;
+    const W = Math.max(300, body.clientWidth - 16); const dpr = Math.min(2, window.devicePixelRatio || 1);
+    for (let n = 1; n <= doc.numPages; n++) {
+      if (!PIP || PIP.f !== f) return; // vinduet er lukket
+      const pg = await doc.getPage(n); const v1 = pg.getViewport({ scale: 1 }); const vp = pg.getViewport({ scale: (W / v1.width) * dpr });
+      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.style.width = W + 'px'; box.appendChild(c);
+      await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    }
+  } catch (e) { body.innerHTML = `<div class="empty">${esc(e.message)}${IN_APP ? '' : `<br><a class="ext" href="${esc(f.url)}" target="_blank" rel="noopener">Åbn i ny fane</a>`}</div>`; }
+}
 function pipOpen(f) {
   pipClose();
   const el = document.createElement('div'); el.className = 'pip'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', f.name);
-  el.innerHTML = `<div class="pip-h"><span class="pip-grip" aria-hidden="true">⋮⋮</span><b>${esc(f.name)}</b><button class="pip-b" data-pip="max" aria-label="Større/mindre">⤢</button><a class="pip-b ext" href="${esc(f.url)}" target="_blank" rel="noopener" aria-label="Åbn i ny fane">↗</a><button class="pip-b" data-pip="close" aria-label="Luk">×</button></div><div class="pip-body"></div>`;
+  el.innerHTML = `<div class="pip-h"><span class="pip-grip" aria-hidden="true">⋮⋮</span><b>${esc(f.name)}</b><button class="pip-b" data-pip="max" aria-label="Større/mindre">⤢</button>${IN_APP ? '' : `<a class="pip-b ext" href="${esc(f.url)}" target="_blank" rel="noopener" aria-label="Åbn i ny fane">↗</a>`}<button class="pip-b" data-pip="close" aria-label="Luk">×</button></div><div class="pip-body"></div>`;
   document.body.appendChild(el); PIP = { el, f };
   const body = el.querySelector('.pip-body');
   if (f.type === 'img') body.innerHTML = `<img src="${esc(f.url)}" alt="${esc(f.name)}">`;
-  else if (f.type === 'pdf') body.innerHTML = `<iframe src="${esc(f.url)}#view=FitH" title="${esc(f.name)}"></iframe>`;
+  else if (f.type === 'pdf') pipPdf(body, f);
   else if (f.type === 'docx') pipDocx(body, f);
   else body.innerHTML = `<div class="empty">Filen kan ikke vises her.<br><a class="ext" href="${esc(f.url)}" target="_blank" rel="noopener">Åbn den i ny fane</a></div>`;
   el.addEventListener('click', (e) => { const b = e.target.closest('[data-pip]'); if (!b) return; if (b.dataset.pip === 'close') pipClose(); else el.classList.toggle('big'); });
