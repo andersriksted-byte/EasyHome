@@ -4546,6 +4546,8 @@ function blackOff() {
   if (ui.page !== 'forside' && !ui.editing) act.nav({ dataset: { page: 'forside' } });
 }
 function phSaverOpen() {
+  // Nyt tilfældigt billede hver gang pauseskærmen tændes (ikke det, der stod sidst)
+  PHS.idx++; PHS.at = Date.now();
   PHS.saver = true; const el = document.createElement('div'); el.id = 'phSaver'; el.className = 'ph-saver';
   el.innerHTML = phBox('full') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '') + '<div class="ph-info" id="phInfo"></div><div class="ph-news" id="phNews"></div>';
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('show')); phPaint(true); phTick();

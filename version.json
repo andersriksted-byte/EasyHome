@@ -1,5 +1,5 @@
 {
-  "version": "1.233.3",
+  "version": "1.233.4",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.233.4",
+      "date": "11. december 2026",
+      "title": "Pauseskærmen starter et nyt sted",
+      "items": [
+        "Hver gang pauseskærmen tændes, starter den med et nyt, tilfældigt billede."
+      ]
+    },
     {
       "version": "1.233.3",
       "date": "11. december 2026",
