@@ -1,5 +1,5 @@
 {
-  "version": "1.240.1",
+  "version": "1.240.2",
   "files": [
     "index.html",
     "app.js",
@@ -48,6 +48,14 @@
     "plan.js"
   ],
   "notes": [
+    {
+      "version": "1.240.2",
+      "date": "12. december 2026",
+      "title": "Regnen de næste 3 timer",
+      "items": [
+        "Vejret: tidslinjen på kortet kigger nu fremad – først radaren lige nu, derefter regnprognosen kvarter for kvarter de næste 3 timer."
+      ]
+    },
     {
       "version": "1.240.1",
       "date": "12. december 2026",

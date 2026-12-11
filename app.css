@@ -5602,3 +5602,4 @@ html body .ly-l.on{background:var(--bg);border-color:transparent}
 .wx-kn{position:absolute;top:7px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .3s linear}
 .wx-tl.paused .wx-kn{transition:none}
 .wx-tt{flex:none;min-width:52px;text-align:right;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.wx-fc{image-rendering:auto;filter:none}
