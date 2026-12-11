@@ -213,12 +213,15 @@ function lighten(hex, amt = 0.72) {
 }
 const evStyle = (e) => `background:${lighten(e.color)};border-left-color:${esc(e.color || '#888')};--c:${esc(e.color || '#888')}`;
 // Forsiden pr. person: har den valgte person sin egen forside, vises den – ellers familiens
-const curLayout = () => { const own = settings.me && settings.layouts && settings.layouts[settings.me]; return own || settings.layout; };
+// iPhone: én fælles telefon-forside (settings.phoneLayout) – vægskærmen og Mac'en læser den aldrig.
+// Indtil telefonen er tilpasset første gang, vises en kopi af familiens forside (kun læst, aldrig ændret herfra).
+const curLayout = () => { if (isPhone()) return settings.phoneLayout || settings.layout; const own = settings.me && settings.layouts && settings.layouts[settings.me]; return own || settings.layout; };
 // Tilpasses forsiden, mens en person er valgt, får personen sin egen forside (kopi af familiens første gang)
 // Kortstørrelse (Store/Mellem/Små) pr. profil – og pr. skærm, da iPad og Mac er forskellige
 // Store = 3, Mellem = 4, Små = 5 kort i bredden (et gammelt valg på 6 bliver til 5)
 const gcols = () => Math.max(3, Math.min(5, (settings.gridColsBy || {})[settings.me || ''] || settings.gridCols || 4));
 function editLayout() {
+  if (isPhone()) { if (!settings.phoneLayout) settings.phoneLayout = JSON.parse(JSON.stringify(settings.layout)); return settings.phoneLayout; }
   if (!settings.me || !members().some((m) => m.id === settings.me)) return settings.layout;
   settings.layouts = settings.layouts || {};
   if (!settings.layouts[settings.me]) settings.layouts[settings.me] = JSON.parse(JSON.stringify(settings.layout));
@@ -2187,7 +2190,7 @@ const WRENDER = { billeder: wBilleder, kamera: wKamera, lys: wLys, vits: wVits, 
 function pageForside() {
   const inLayout = (id) => curLayout().some((x) => x.id === id);
   const edit = ui.editing ? `<section class="card editpanel">
-      <div class="row" style="justify-content:space-between"><span class="lab">${meMember() ? `${esc(gen(meMember().name))} forside${settings.layouts && settings.layouts[settings.me] ? ` · <button class="linkbtn" data-act="resetMyLayout">brug familiens forside</button>` : ''}` : 'Familiens forside'}</span><span class="wopt" role="group" aria-label="Størrelse på kortene">${[[3, 'Store'], [4, 'Mellem'], [5, 'Små']].map(([v, l]) => `<button data-act="gridCols" data-v="${v}" aria-pressed="${gcols() === v}">${l}</button>`).join('')}</span></div>
+      <div class="row" style="justify-content:space-between"><span class="lab">${isPhone() ? `Telefonens forside${settings.phoneLayout ? ` · <button class="linkbtn" data-act="resetMyLayout">start forfra</button>` : ''}` : meMember() ? `${esc(gen(meMember().name))} forside${settings.layouts && settings.layouts[settings.me] ? ` · <button class="linkbtn" data-act="resetMyLayout">brug familiens forside</button>` : ''}` : 'Familiens forside'}</span><span class="wopt" role="group" aria-label="Størrelse på kortene">${[[3, 'Store'], [4, 'Mellem'], [5, 'Små']].map(([v, l]) => `<button data-act="gridCols" data-v="${v}" aria-pressed="${gcols() === v}">${l}</button>`).join('')}</span></div>
       <div class="choices">${Object.entries(WIDGETS).filter(([id]) => widgetOn(id)).map(([id, name]) => `<button class="pill" data-act="toggleW" data-id="${id}" aria-pressed="${inLayout(id)}">${inLayout(id) ? '✓' : '+'} ${esc(name)}</button>`).join('')}</div>
     </section>` : '';
   const cards = curLayout().filter((x) => WIDGETS[x.id] && widgetOn(x.id)).map((x) => {
@@ -5432,9 +5435,9 @@ const act = {
     if (i < 0) requestAnimationFrame(() => { const el = [...document.querySelectorAll(`#grid .w[data-wid="${id}"]`)].pop(); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('w-new'); setTimeout(() => el.classList.remove('w-new'), 2200); } else toast((WIDGETS[id] || 'Kortet') + ' er tilføjet nederst'); });
   },
   sizeFor: (b) => { ui.sizeFor = ui.sizeFor === b.dataset.id ? null : b.dataset.id; renderMain(); },
-  resetMyLayout: () => { if (settings.layouts) delete settings.layouts[settings.me]; save(); renderMain(); },
+  resetMyLayout: () => { if (isPhone()) { settings.phoneLayout = null; save(); renderMain(); return; } if (settings.layouts) delete settings.layouts[settings.me]; save(); renderMain(); },
   gridCols: (b) => { settings.gridColsBy = { ...(settings.gridColsBy || {}), [settings.me || '']: +b.dataset.v }; save(); renderMain(); },
-  auWKid: (b) => { const x = curLayout().find((y) => y.id === b.dataset.id); if (x) { x.kid = b.dataset.v; save(); renderMain(); } },
+  auWKid: (b) => { const x = editLayout().find((y) => y.id === b.dataset.id); if (x) { x.kid = b.dataset.v; save(); renderMain(); } },
   wOpt: (b) => { const x = editLayout().find((y) => y.id === b.dataset.id); if (x) { x[b.dataset.k] = +b.dataset.v; save(); renderMain(); } },
   shape: (b) => { const x = editLayout().find((y) => y.id === b.dataset.id); if (x && isPhone()) { x.pw = +b.dataset.w; x.ph = +b.dataset.h; ui.sizeFor = null; save(); renderMain(); return; } if (x) { x.w = +b.dataset.w; x.h = +b.dataset.h; delete x.size; ui.sizeFor = null; save(); renderMain(); } },
   calPrev: () => { ui.calWeek--; calWkSync(-1); renderMain(); }, calNext: () => { ui.calWeek++; calWkSync(1); renderMain(); }, calToday: () => { ui.calWeek = 0; ui.calDay = ''; renderMain(); },
