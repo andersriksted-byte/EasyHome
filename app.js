@@ -5867,7 +5867,7 @@ const act = {
   lyAll: (b) => lyDo(lyMacs('all'), { state: b.dataset.v === '1' }),
   lySel: (b) => { ui.lySel = ui.lySel === b.dataset.k ? '' : b.dataset.k; renderMain(); },
   lyTemp: (b) => { const t = +b.dataset.v; const ls = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).white); const cur = LY.state.lamps[ls[0]] || {};
-    const g = {}; ls.forEach((m) => { const L = LY.state.lamps[m]; const k = t >= lyTmin(m) ? String(t) : L.color ? 'hyg' : String(lyTmin(m)); (g[k] = g[k] || []).push(m); });
+    const g = {}; ls.forEach((m) => { const L = LY.state.lamps[m]; const k = String(Math.max(t, lyTmin(m))); // kan lampen ikke gå så lavt, bruges dens varmeste hvide (g[k] = g[k] || []).push(m); });
     Object.entries(g).forEach(([k, ms]) => { if (k === 'hyg') return lyDo(ms, LY_HYGP(cur.dim));
       // Står lampen i farve, skifter nogle lamper (fx LED-strips) ikke til hvidt, hvis temperaturen er den samme som sidst: send først en nabo-værdi, så den rigtige
       const col = ms.filter((m) => LY.state.lamps[m].rgb); const T = +k; if (col.length) { lyDo(col, { state: true, temp: T >= 6400 ? T - 200 : T + 200, dimming: cur.dim || 100 }); setTimeout(() => lyDo(col, { state: true, temp: T, dimming: cur.dim || 100 }), 700); }
@@ -5875,7 +5875,7 @@ const act = {
     // Lær lampens grænse: svarer den med en højere temperatur, end den fik, kan den ikke gå lavere – næste gang bruges den varme farve i stedet
     const sent = (g[String(t)] || []).slice(); if (sent.length) setTimeout(() => { const T = { ...(settings.lyTmin || {}) }; let ch = false;
       sent.forEach((m) => { const l = LY.state.lamps[m]; if (l && l.on && !l.rgb && l.temp > t + 100 && T[m] !== l.temp) { T[m] = l.temp; ch = true; } });
-      if (ch) { settings.lyTmin = T; save(); const cs = sent.filter((m) => LY.state.lamps[m].color && lyTmin(m) > t); if (cs.length) lyDo(cs, LY_HYGP(cur.dim)); softRender(); } }, 10000); },
+      if (ch) { settings.lyTmin = T; save();  softRender(); } }, 10000); },
   // Scener: faste indstillinger af lyset (gemmes under Indstillinger → Lys, bruges på Lys-siden)
   lyScene: (b) => { const sc = lyScenes().find((x) => x.id === b.dataset.id); if (!sc) return; const g = {};
     Object.entries(sc.lamps).forEach(([m, v]) => { if (!LY.state.lamps[m]) return; const p = !v.on ? { state: false } : LY.state.lamps[m].dimm === false ? { state: true } : v.rgb ? { state: true, dimming: v.dim, r: v.rgb[0], g: v.rgb[1], b: v.rgb[2] } : v.temp ? { state: true, dimming: v.dim, temp: v.temp } : { state: true, dimming: v.dim };
