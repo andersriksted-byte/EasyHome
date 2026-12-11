@@ -5317,3 +5317,14 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 .ly-hb.lit{box-shadow:none}
 .ly-c.on i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--k)}
 .ly-dim input::-webkit-slider-thumb,.ly-ldim::-webkit-slider-thumb{box-shadow:none;border:1px solid rgba(0,0,0,.3)}
+
+/* Lys-skydere: usynlig skyder ovenpå enkle felter (ingen farvelagt indbygget skyder) */
+.ly-dim input,.ly-lbar input{opacity:0;background:none!important;box-shadow:none!important}
+.ly-dim{border-radius:18px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.ly-fill{position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--rc,#F5B400);pointer-events:none}
+.ly-knob{position:absolute;top:9px;bottom:9px;width:8px;border-radius:4px;background:#fff;left:clamp(6px,calc(var(--v) - 4px),calc(100% - 14px));pointer-events:none}
+.ly-lbar{position:relative;display:block;height:30px;margin:2px 14px 10px}
+.ly-lbar input{position:absolute;inset:0;width:100%;height:100%;margin:0;-webkit-appearance:none;appearance:none;cursor:pointer}
+.ly-lbar>i{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px;background:var(--line);pointer-events:none}
+.ly-lbar>i::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--v);border-radius:4px;background:var(--lc)}
+.ly-lbar>b{position:absolute;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;left:clamp(0px,calc(var(--v) - 11px),calc(100% - 22px));pointer-events:none}

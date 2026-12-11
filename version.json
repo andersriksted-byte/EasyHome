@@ -1,5 +1,5 @@
 {
-  "version": "1.234.5",
+  "version": "1.234.6",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.234.6",
+      "date": "11. december 2026",
+      "title": "Nye skydere til lyset",
+      "items": [
+        "Lys: skyderne til lysstyrke er lavet om, så de ikke længere giver prikker på skærmen."
+      ]
+    },
     {
       "version": "1.234.5",
       "date": "11. december 2026",

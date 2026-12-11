@@ -4369,6 +4369,10 @@ const lyTmin = (m) => { const l = LY.state.lamps[m] || {}; return Math.max(l.tmi
 // Hygge på farvelamper, der ikke kan gå så lavt i hvidt: vises som en varm orange farve i stedet
 const LY_HYG = [255, 138, 36];
 const lyHygRgb = (l) => !!l && !!l.rgb && Math.abs(l.rgb[0] - 255) < 8 && Math.abs(l.rgb[1] - 138) < 10 && Math.abs(l.rgb[2] - 36) < 10;
+// Skydernes viste position (værdi 10–100 → 0–100 %)
+const lyPos = (d) => Math.max(0, Math.min(100, ((+d || 10) - 10) / 90 * 100));
+// Skyderne tegnes som almindelige felter (selve skyderen er usynlig ovenpå) – den indbyggede, farvede skyder gav sorte prikker på vægskærmen
+document.addEventListener('input', (e) => { const t = e.target; if (t && t.dataset && t.dataset.lydim !== undefined) { const l = t.closest('label'); if (l) l.style.setProperty('--v', lyPos(t.value) + '%'); } }, true);
 const lyScenes = () => (Array.isArray(settings.lyScenes) ? settings.lyScenes : []);
 const lySnap = () => { const o = {}; LY.list().filter((l) => !lyGone(l)).forEach((l) => { o[l.mac] = { on: !!l.on, dim: l.dim || 100, temp: l.temp || 0, rgb: l.rgb || null }; }); return o; };
 const lyScOn = (sc) => { const e = Object.entries(sc.lamps).filter(([m]) => LY.state.lamps[m]); return e.length > 0 && e.every(([m, v]) => { const l = LY.state.lamps[m]; if (!v.on) return !l.on; if (!l.on || Math.abs((l.dim || 0) - v.dim) > 5) return false; if (v.rgb) return !!l.rgb && l.rgb.every((c, i) => Math.abs(c - v.rgb[i]) < 12); return !v.temp || Math.abs((l.temp || 0) - v.temp) < 150; }); };
@@ -4384,13 +4388,13 @@ const lyStale = () => !LY.isHub() && LY.state.loaded && (!LY.state.hubAt || Date
 const lyTgl = (act, attrs, on, label) => `<button class="ly-sw${on ? ' on' : ''}" data-act="${act}" ${attrs} role="switch" aria-checked="${!!on}" aria-label="${esc(label)}"><i></i></button>`;
 const lyTile = (l) => `<div class="ly-l${l.on ? ' on' : ''}${lyGone(l) ? ' gone' : ''}${ui.lySel === l.mac ? ' sel' : ''}" style="--lc:${lyCol(l) || 'transparent'}">
   <button class="ly-lt" data-act="lyTog" data-mac="${l.mac}" aria-pressed="${l.on}"><i class="ly-bulb">${svg('lys', 22)}</i><b>${esc(lyName(l))}</b><small>${lyGone(l) ? 'Svarer ikke' : l.on ? (l.dimm === false ? 'Tændt' : l.dim + ' %') : 'Slukket'}</small></button>
-  ${l.dimm === false ? '' : `<input class="ly-ldim" style="--v:${l.on ? l.dim : 0}%" type="range" min="10" max="100" step="5" value="${l.dim || 100}" data-lydim="${l.mac}" aria-label="Lysstyrke for ${esc(lyName(l))}">
+  ${l.dimm === false ? '' : `<label class="ly-lbar" style="--v:${l.on ? lyPos(l.dim) : 0}%"><i></i><b></b><input class="ly-ldim" type="range" min="10" max="100" step="5" value="${l.dim || 100}" data-lydim="${l.mac}" aria-label="Lysstyrke for ${esc(lyName(l))}"></label>
   <button class="ly-more" data-act="lySel" data-k="${l.mac}" aria-label="Lysstyrke og farve for ${esc(lyName(l))}">${svg('palette', 16)}</button>`}</div>`;
 function lyPanel(key) {
   const ls = lyMacs(key).map((m) => LY.state.lamps[m]).filter(Boolean); if (!ls.length) return '';
   const dl = ls.filter((l) => l.dimm !== false); if (!dl.length) return '';
   const cur = dl.find((l) => l.on) || dl[0]; const dim = cur.on ? cur.dim : 0;
-  return `<div class="ly-pan"><label class="ly-dim" style="--v:${dim}%"><input type="range" min="10" max="100" step="5" value="${cur.dim || 100}" data-lydim="${esc(key)}" aria-label="Lysstyrke"><span class="ly-dimv">${svg('lys', 18)}<b>${cur.on ? cur.dim + ' %' : 'Slukket'}</b></span></label>
+  return `<div class="ly-pan"><label class="ly-dim" style="--v:${cur.on ? lyPos(cur.dim) : 0}%"><i class="ly-fill"></i><b class="ly-knob"></b><input type="range" min="10" max="100" step="5" value="${cur.dim || 100}" data-lydim="${esc(key)}" aria-label="Lysstyrke"><span class="ly-dimv">${svg('lys', 18)}<b>${cur.on ? cur.dim + ' %' : 'Slukket'}</b></span></label>
     ${ls.some((l) => l.white) ? `<div class="ly-cs">${LY_WHITE.filter(([t]) => ls.some((l) => l.white && (lyTmin(l.mac) <= t || l.color))).map(([t, n]) => `<button class="ly-c${cur.on && (cur.temp === t || (t === 2200 && lyHygRgb(cur))) ? ' on' : ''}" data-act="lyTemp" data-k="${esc(key)}" data-v="${t}" style="--k:${lyTempCol(t)}"><i></i><span>${n}</span></button>`).join('')}</div>` : ''}
     ${ls.some((l) => l.color) ? `<div class="ly-cs dots">${LY_COLS.map(([h, n]) => `<button class="ly-c dot${cur.on && cur.rgb && '#' + cur.rgb.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase() === h ? ' on' : ''}" data-act="lyRgb" data-k="${esc(key)}" data-v="${h}" style="--k:${h}" aria-label="${n}"><i></i></button>`).join('')}</div>` : ''}</div>`;
 }
