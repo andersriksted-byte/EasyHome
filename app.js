@@ -4427,7 +4427,7 @@ const PHS = { idx: 0, at: 0, shown: '', last: Date.now(), saver: false, rev: set
 async function phPaint(force) {
   const boxes = [...document.querySelectorAll('[data-ph]')]; if (!boxes.length) return;
   // Hver kilde (pauseskærmens valg, kortets valg) har sin egen liste – samme fælles ur
-  const pick = {}; const get = (src) => { if (!(src in pick)) { const L = PH.order(src); pick[src] = L.length ? L[PHS.idx % L.length] : null; if (L.length > 1) PH.url(L[(PHS.idx + 1) % L.length].id).catch(() => {}); } return pick[src]; };
+  const pick = {}; const get = (src) => { if (!(src in pick)) { const w = PH.pickAt(src, PHS.idx); pick[src] = w.cur; if (w.nxt && w.nxt !== w.cur) PH.url(w.nxt.id).catch(() => {}); } return pick[src]; };
   let hold = 0;
   for (const b of boxes) {
     const p = get(b.dataset.src || phCfg().src || 'all'); if (!p) continue;

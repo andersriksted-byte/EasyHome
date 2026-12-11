@@ -67,21 +67,19 @@ export async function remove(id) {
   state.list = state.list.filter((p) => p.id !== id);
 }
 
-// Rækkefølge til diasshow: blandet, men samme rækkefølge på alle skærme i løbet af en dag
 // Hvilke billeder vises: 'all' (begge), 'up' (kun uploadede) eller 'album' (kun fra delte album)
 export function shown(src0) { const c = settings.photos || {}; const src = src0 || c.src || 'all'; return state.list.filter((p) => (src === 'all' || (src === 'me' ? !!p.by && p.by === settings.me : src === 'up' ? !p.url : !!p.url)) && (c.video !== false || !p.video)); }
-// Tilfældig rækkefølge (rigtig blanding): blandes på ny, når billederne ændrer sig, og ellers hver 3. time
-const mix = new Map();
-export function order(src) {
-  const L = shown(src); const key = (src || '') + '|' + L.map((p) => p.id).join(',');
-  const m = mix.get(src || ''); if (m && m.key === key && Date.now() - m.at < 3 * 3600000) return m.list;
-  const shuf = (x) => { const a = x.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
-  // Begge kilder: uploadede og album-billeder skiftes til (så de få uploadede ikke drukner blandt hundredvis af album-billeder)
-  const up = shuf(L.filter((p) => !p.url)); const al = shuf(L.filter((p) => !!p.url));
-  let a;
-  if (!up.length || !al.length) a = shuf(L);
-  else { a = []; const n = Math.max(up.length, al.length); for (let k = 0; k < n; k++) a.push(up[k % up.length], al[k % al.length]); }
-  mix.set(src || '', { key, at: Date.now(), list: a }); return a;
+// Fuld tilfældighed: hver gang der skiftes billede, trækkes et nyt blandt ALLE billeder (som at dreje et hjul).
+// Eneste regel: samme billede kommer ikke to gange lige efter hinanden. Det næste billede trækkes på forhånd, så det kan hentes i forvejen.
+const wheel = new Map();
+const spin = (L, not) => { if (L.length < 2) return L[0] || null; let p; do { p = L[Math.floor(Math.random() * L.length)]; } while (not && p.id === not.id); return p; };
+export function pickAt(src, idx) {
+  const L = shown(src); if (!L.length) return { cur: null, nxt: null };
+  const ok = (p) => p && L.some((x) => x.id === p.id);
+  const w = wheel.get(src || '');
+  if (w && w.i === idx && ok(w.cur)) return w;
+  const cur = w && w.i === idx - 1 && ok(w.nxt) ? w.nxt : spin(L, w && w.cur);
+  const r = { i: idx, cur, nxt: spin(L, cur) }; wheel.set(src || '', r); return r;
 }
 
 // Flyt et uploadet billede til en anden profil ('' = fælles)

@@ -1,5 +1,5 @@
 {
-  "version": "1.233.2",
+  "version": "1.233.3",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,15 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.233.3",
+      "date": "11. december 2026",
+      "title": "Billederne vælges helt tilfældigt",
+      "items": [
+        "Pauseskærm og billedkort: hvert nyt billede trækkes helt tilfældigt blandt alle billederne – som at dreje et hjul.",
+        "Det samme billede kommer aldrig to gange lige efter hinanden."
+      ]
+    },
     {
       "version": "1.233.2",
       "date": "11. december 2026",
