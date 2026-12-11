@@ -1,5 +1,5 @@
 {
-  "version": "1.238.3",
+  "version": "1.238.4",
   "files": [
     "index.html",
     "app.js",
@@ -47,6 +47,14 @@
     "wxmap.js"
   ],
   "notes": [
+    {
+      "version": "1.238.4",
+      "date": "11. december 2026",
+      "title": "Styr flere grupper på én gang",
+      "items": [
+        "Lys: tryk på flere grupper eller lamper for at vælge dem alle – styringen til højre styrer dem samlet. Tryk igen for at fravælge, eller tryk Hele huset."
+      ]
+    },
     {
       "version": "1.238.3",
       "date": "11. december 2026",
