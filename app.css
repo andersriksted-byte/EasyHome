@@ -5333,3 +5333,8 @@ input[type=number],input[type=search],input[type=email],input[type=time]{min-hei
 .ly-hue{position:relative;display:block;flex:1 1 100%;height:44px;border-radius:14px;background:linear-gradient(90deg,#f00,#ff0 16.7%,#0f0 33.3%,#0ff 50%,#00f 66.7%,#f0f 83.3%,#f00);box-shadow:inset 0 0 0 1px var(--line)}
 .ly-hue input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;-webkit-appearance:none;appearance:none;cursor:pointer}
 .ly-hue>b{position:absolute;top:5px;bottom:5px;width:10px;border-radius:5px;background:#fff;border:2px solid rgba(0,0,0,.35);left:clamp(2px,calc(var(--v) - 5px),calc(100% - 12px));pointer-events:none}
+
+/* Lys-siden med baggrundsbillede: helt tætte kort (gennemsigtige kort oven på baggrunden gav huller/streger, når de blev tegnet om) */
+html body .ly-r.ly-r.card,html body .ly-house.ly-house.card{background:var(--card)}
+html body .ly-r.ly-r.card.on{background:color-mix(in srgb,var(--rc) 10%,var(--card))}
+html body .ly-house.ly-house.card.on{background:color-mix(in srgb,#FFC65A 10%,var(--card))}
