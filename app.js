@@ -4462,6 +4462,8 @@ function pageLys() {
 }
 
 // ===== Huset: plantegning med lamperne, hvor de hænger =====
+// Tegningen blev vendt 180°: lamper, der allerede var placeret, flyttes med (én gang)
+if (settings.plan && settings.plan.pos && !settings.plan.r180) { const P = { ...settings.plan, r180: true, pos: {} }; Object.entries(settings.plan.pos).forEach(([k, q]) => { P.pos[k] = [985 - q[0], 1035 - q[1]]; }); settings.plan = P; save(); }
 const planCfg = () => settings.plan || {};
 const planName = (r) => ((planCfg().names || {})[r[0]] || r[1]);
 const planPos = () => planCfg().pos || {};
@@ -4505,7 +4507,7 @@ function planSettings() {
 (() => {
   let drag = null;
   const pt = (svgEl, e) => { const m = svgEl.getScreenCTM(); if (!m) return null; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return [Math.round(p.x), Math.round(p.y)]; };
-  const setPos = (mac, xy) => { const P = { ...(settings.plan || {}) }; P.pos = { ...(P.pos || {}) }; if (xy) P.pos[mac] = xy; else delete P.pos[mac]; settings.plan = P; save(); };
+  const setPos = (mac, xy) => { const P = { ...(settings.plan || {}), r180: true }; P.pos = { ...(P.pos || {}) }; if (xy) P.pos[mac] = xy; else delete P.pos[mac]; settings.plan = P; save(); };
   document.addEventListener('pointerdown', (e) => { const svgEl = e.target.closest && e.target.closest('.hp-svg.set'); if (!svgEl) return; const g = e.target.closest('.hp-l');
     if (g) { e.preventDefault(); drag = { svgEl, g, mac: g.dataset.k, moved: false }; try { svgEl.setPointerCapture(e.pointerId); } catch (x) { /* */ } return; }
     if (ui.huPlace) { const xy = pt(svgEl, e); if (xy) { setPos(ui.huPlace, xy); ui.huPlace = null; renderMain(false); } } }, true);

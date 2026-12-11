@@ -1,5 +1,5 @@
 {
-  "version": "1.239.0",
+  "version": "1.239.1",
   "files": [
     "index.html",
     "app.js",
@@ -48,6 +48,14 @@
     "plan.js"
   ],
   "notes": [
+    {
+      "version": "1.239.1",
+      "date": "11. december 2026",
+      "title": "Plantegningen vendt",
+      "items": [
+        "Huset: plantegningen er vendt 180°. Lamper, der allerede er placeret, er flyttet med."
+      ]
+    },
     {
       "version": "1.239.0",
       "date": "11. december 2026",
