@@ -4882,22 +4882,16 @@ function animIcon(code, isDay, size = 140) {
   }[k] || cloud();
   return `<svg class="ai ai-${k}" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`;
 }
-// Vejret i øverste højre hjørne af billed-pauseskærmen: ingen boks – levende ikon, temperatur og en linje om det næste skift
+// Vejret i øverste højre hjørne af billed-pauseskærmen: ingen boks – levende ikon, temperatur og vejrtype (højrestillet)
 function wxcPaint() {
   const ui0 = document.getElementById('wxcUi'); if (!ui0) return;
   const pl = wxsPlace(); const w = pl && D.wx[pl.id];
   PHS.wxMin = Math.floor(Date.now() / 60000); PHS.wxData = w ? w.fetched : null;
   if (!w) { ui0.innerHTML = ''; return; }
-  const hrs = wxsHours(w); const d0 = w.days[0] || {};
-  // Det næste skift: regn den næste tid går forud – ellers første time med en anden slags vejr
-  const qs = (w.quarters || []).filter((q) => q.time.getTime() > Date.now() - 15 * 60000).slice(0, 9); const wet = (q) => q.rain >= 0.05; let next = '';
-  if (qs.length) { const i = qs.findIndex(wet); if (i === 0) { const j = qs.findIndex((q) => !wet(q)); if (j > 0) next = `tørt fra ca. kl. ${hhmm(qs[j].time)}`; } else if (i > 0) next = `regn om ca. ${Math.max(5, Math.round((qs[i].time - Date.now()) / 300000) * 5)} min`; }
-  if (!next) { const kNow = W.kindOf(w.now.code, 1); const h = hrs.slice(1).find((x) => W.kindOf(x.code, 1) !== kNow); if (h) next = `${W.codeText(h.code).toLowerCase()} fra kl. ${pad(h.time.getHours())}`; }
   const sig = [w.now.code, w.now.isDay].join('|'); const keepIcon = ui0.dataset.sig === sig && ui0.querySelector('.ai');
-  const line = `Føles som ${fmtTemp(w.now.feels)} · ↑ ${fmtTemp(d0.max)} ↓ ${fmtTemp(d0.min)}${next ? ' · ' + esc(next) : ''}`;
-  if (keepIcon) { ui0.querySelector('.wxc-t').textContent = fmtTemp(w.now.temp); ui0.querySelector('.wxc-c').textContent = W.codeText(w.now.code); ui0.querySelector('.wxc-l').innerHTML = line; return; } // ikonet får lov at køre videre uden at starte forfra
+  if (keepIcon) { ui0.querySelector('.wxc-t').textContent = fmtTemp(w.now.temp); ui0.querySelector('.wxc-c').textContent = W.codeText(w.now.code); return; } // ikonet får lov at køre videre uden at starte forfra
   ui0.dataset.sig = sig;
-  ui0.innerHTML = `<div class="wxc-a">${animIcon(w.now.code, w.now.isDay, 150)}<div><b class="wxc-t">${fmtTemp(w.now.temp)}</b><span class="wxc-c">${esc(W.codeText(w.now.code))}</span></div></div><div class="wxc-l">${line}</div>`;
+  ui0.innerHTML = `<div class="wxc-a">${animIcon(w.now.code, w.now.isDay, 150)}<div><b class="wxc-t">${fmtTemp(w.now.temp)}</b><span class="wxc-c">${esc(W.codeText(w.now.code))}</span></div></div>`;
 }
 function wxsPaint(restart) {
   const ui0 = document.getElementById('wxsUi'); const cvEl = document.querySelector('#wxs .wxs-cv'); if (!ui0 || !cvEl) return;

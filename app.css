@@ -5722,10 +5722,10 @@ button.sm-b{text-align:left;font:inherit;color:var(--text);cursor:pointer;width:
 .wxc{position:absolute;top:clamp(20px,3vmin,48px);right:clamp(24px,3.4vmin,56px);z-index:1;color:#fff;transition:opacity .6s;text-shadow:0 2px 16px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.4)}
 .wxc::before{content:'';position:absolute;inset:-120px -140px -100px -160px;background:radial-gradient(closest-side,rgba(0,0,0,.32),rgba(0,0,0,0));z-index:-1;pointer-events:none}
 .ph-saver.wx-on .wxc{opacity:0}
-.wxc-ui{display:flex;flex-direction:column;gap:10px}
+.wxc-ui{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .wxc-a{display:flex;align-items:center;gap:clamp(14px,2vmin,28px)}
 .wxc-a .ai{width:clamp(110px,14vmin,170px);height:auto;flex:none;filter:drop-shadow(0 3px 10px rgba(0,0,0,.35))}
-.wxc-a>div{display:flex;flex-direction:column;line-height:1}
+.wxc-a>div{display:flex;flex-direction:column;align-items:flex-end;text-align:right;line-height:1}
 .wxc-t{font-size:clamp(84px,11vmin,140px);font-weight:800;letter-spacing:-.03em}
 .wxc-c{font-size:clamp(26px,3.4vmin,42px);font-weight:700;margin-top:6px;white-space:nowrap}
 .wxc-l{font-size:clamp(18px,2.3vmin,28px);font-weight:700;max-width:min(860px,80vw)}

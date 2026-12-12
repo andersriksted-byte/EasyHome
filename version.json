@@ -1,5 +1,5 @@
 {
-  "version": "1.245.2",
+  "version": "1.245.3",
   "files": [
     "index.html",
     "app.js",
@@ -50,6 +50,14 @@
     "wxsaver.js"
   ],
   "notes": [
+    {
+      "version": "1.245.3",
+      "date": "12. december 2026",
+      "title": "Vejret på pauseskærmen er strammet op",
+      "items": [
+        "Vejret står nu højrestillet i hjørnet med kun ikon, temperatur og vejrtype"
+      ]
+    },
     {
       "version": "1.245.2",
       "date": "12. december 2026",
