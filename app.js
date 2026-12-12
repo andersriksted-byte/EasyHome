@@ -4838,11 +4838,11 @@ function wxsTick(now) {
   const show = phMode() === 'weather' || !!PHS.wxBig;
   if (show !== !!PHS.wxOn) {
     box.classList.toggle('wx-on', show); PHS.wxOn = show; PHS.wxSel = -1;
-    if (show) wxsPaint(true); else if (corner) wxcPaint(true); else WXS.stop();
+    if (show) wxsPaint(true); else { WXS.stop(); PHS.wxAnim = 0; if (corner) wxcPaint(); }
     return;
   }
   const m = Math.floor(now / 60000); const pl = wxsPlace(); const w = pl && D.wx[pl.id];
-  if (!show) { if (corner && (!PHS.wxAnim || m !== PHS.wxMin || (w && w.fetched !== PHS.wxData))) wxcPaint(!PHS.wxAnim); return; }
+  if (!show) { if (corner && (m !== PHS.wxMin || (w && w.fetched !== PHS.wxData))) wxcPaint(); return; }
   if (PHS.wxSel >= 0 && now - PHS.wxSelAt > 15000) { PHS.wxSel = -1; wxsPaint(); return; }
   if (m !== PHS.wxMin || (w && w.fetched !== PHS.wxData)) wxsPaint();
 }
@@ -4858,20 +4858,46 @@ function wxsTap(el) {
   if (PHS.wxSel >= 0) { PHS.wxSel = -1; wxsPaint(); }
   return true;
 }
-// Vejret i øverste højre hjørne af billed-pauseskærmen: lille levende himmel, temperatur og de næste timer
-function wxcPaint(restart) {
-  const ui0 = document.getElementById('wxcUi'); const cvEl = document.querySelector('#wxc .wxc-cv'); if (!ui0 || !cvEl) return;
+// Levende vejrikon (SVG + CSS-animation): solens stråler drejer, skyer driver, regn og sne falder, lyn blinker, stjerner blinker
+let AI_N = 0;
+function animIcon(code, isDay, size = 140) {
+  const k = W.kindOf(code, isDay); const id = 'ai' + (++AI_N);
+  const CL = 'M20 50h28a10 10 0 0 0 0-20 14 14 0 0 0-26.6 4.5A8 8 0 0 0 20 50z';
+  const sun = (cx, cy, r) => `<g class="ai-sun"><g class="ai-rays" style="transform-origin:${cx}px ${cy}px">${Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; const r1 = r + 4; const r2 = r + 9; return `<line x1="${(cx + Math.cos(a) * r1).toFixed(1)}" y1="${(cy + Math.sin(a) * r1).toFixed(1)}" x2="${(cx + Math.cos(a) * r2).toFixed(1)}" y2="${(cy + Math.sin(a) * r2).toFixed(1)}"/>`; }).join('')}</g><circle class="ai-core" cx="${cx}" cy="${cy}" r="${r}" style="transform-origin:${cx}px ${cy}px"/></g>`;
+  const moon = (cx, cy, r, glow) => `<g class="ai-moon${glow ? ' glow' : ''}"><path d="M${cx + r * 0.9} ${cy + r * 0.45}A${r} ${r} 0 1 1 ${cx - r * 0.2} ${cy - r}A${r * 0.8} ${r * 0.8} 0 0 0 ${cx + r * 0.9} ${cy + r * 0.45}z"/></g>`;
+  const stars = `<g class="ai-stars"><path d="M52 10l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z"/><path d="M42 4l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" style="animation-delay:-1.2s"/><path d="M58 24l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" style="animation-delay:-2.1s"/></g>`;
+  const cloud = (dy = 0, sc = 1) => `<g class="ai-cloud"><path d="${CL}" transform="translate(${32 - 32 * sc} ${dy + 40 - 40 * sc}) scale(${sc})"/></g>`;
+  const mask = (dy = 0, sc = 1) => `<mask id="${id}"><rect width="64" height="64" fill="#fff"/><path d="${CL}" transform="translate(${32 - 32 * sc} ${dy + 40 - 40 * sc}) scale(${sc})" fill="#000" stroke="#000" stroke-width="6"/></mask>`;
+  const drops = (n, cls) => Array.from({ length: n }, (_, i) => `<line class="${cls}" x1="${24 + i * 8}" y1="50" x2="${22 + i * 8}" y2="56" style="animation-delay:${(-i * 0.37).toFixed(2)}s"/>`).join('');
+  const flakes = Array.from({ length: 4 }, (_, i) => `<circle class="ai-flake" cx="${22 + i * 7}" cy="50" r="1.8" style="animation-delay:${(-i * 0.8).toFixed(1)}s"/>`).join('');
+  const body = {
+    sun: sun(32, 32, 12), moon: moon(30, 34, 15, true) + stars,
+    partly: `<defs>${mask(6, 0.9)}</defs><g mask="url(#${id})">${sun(22, 20, 9)}</g>${cloud(6, 0.9)}`,
+    partlyNight: `<defs>${mask(6, 0.9)}</defs><g mask="url(#${id})">${moon(22, 22, 11)}</g>${stars}${cloud(6, 0.9)}`,
+    cloud: `<g class="ai-cloud2"><path d="${CL}" transform="translate(-12 -14) scale(.7)"/></g>${cloud(2)}`,
+    fog: `${cloud(-8)}<g class="ai-fog"><line x1="12" y1="50" x2="46" y2="50"/><line x1="18" y1="56" x2="52" y2="56" style="animation-delay:-1.5s"/></g>`,
+    drizzle: cloud(-8) + drops(3, 'ai-drop slow'), rain: cloud(-8) + drops(4, 'ai-drop'),
+    snow: cloud(-8) + flakes,
+    thunder: cloud(-8) + drops(3, 'ai-drop') + '<path class="ai-bolt" d="M34 42l-6 10h6l-4 9 10-13h-6l4-6z"/>'
+  }[k] || cloud();
+  return `<svg class="ai ai-${k}" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`;
+}
+// Vejret i øverste højre hjørne af billed-pauseskærmen: ingen boks – levende ikon, temperatur og en linje om det næste skift
+function wxcPaint() {
+  const ui0 = document.getElementById('wxcUi'); if (!ui0) return;
   const pl = wxsPlace(); const w = pl && D.wx[pl.id];
   PHS.wxMin = Math.floor(Date.now() / 60000); PHS.wxData = w ? w.fetched : null;
   if (!w) { ui0.innerHTML = ''; return; }
   const hrs = wxsHours(w); const d0 = w.days[0] || {};
-  const params = { kind: W.kindOf(w.now.code, w.now.isDay), isDay: w.now.isDay, cloud: (hrs[0] || {}).cloud == null ? 60 : hrs[0].cloud, rain: w.now.rain || 0, wind: w.now.wind || 0, windDir: w.now.windDir, sunrise: d0.sunrise, sunset: d0.sunset };
-  if (restart || !PHS.wxAnim) { WXS.start(cvEl, params); PHS.wxAnim = 1; } else WXS.set(params);
-  const qs = (w.quarters || []).filter((q) => q.time.getTime() > Date.now() - 15 * 60000).slice(0, 9); const wet = (q) => q.rain >= 0.05; let rain = '';
-  if (qs.length) { const i = qs.findIndex(wet); if (i === 0) { const j = qs.findIndex((q) => !wet(q)); rain = j > 0 ? `Tørt fra ca. ${hhmm(qs[j].time)}` : 'Regn de næste timer'; } else if (i > 0) rain = `Regn om ca. ${Math.max(5, Math.round((qs[i].time - Date.now()) / 300000) * 5)} min`; }
-  ui0.innerHTML = `<div class="wxc-a">${W.weatherIcon(w.now.code, w.now.isDay, 64)}<b>${fmtTemp(w.now.temp)}</b><div><span>${esc(W.codeText(w.now.code))}</span><small>${esc(placeLabel(pl))} · ↑${fmtTemp(d0.max)} ↓${fmtTemp(d0.min)}</small></div></div>
-  ${rain ? `<div class="wxc-r">${esc(rain)}</div>` : ''}
-  <div class="wxc-h">${hrs.slice(1, 7).map((h) => `<div><span>${pad(h.time.getHours())}</span>${W.weatherIcon(h.code, h.isDay, 26)}<b>${fmtTemp(h.temp)}</b></div>`).join('')}</div>`;
+  // Det næste skift: regn den næste tid går forud – ellers første time med en anden slags vejr
+  const qs = (w.quarters || []).filter((q) => q.time.getTime() > Date.now() - 15 * 60000).slice(0, 9); const wet = (q) => q.rain >= 0.05; let next = '';
+  if (qs.length) { const i = qs.findIndex(wet); if (i === 0) { const j = qs.findIndex((q) => !wet(q)); if (j > 0) next = `tørt fra ca. kl. ${hhmm(qs[j].time)}`; } else if (i > 0) next = `regn om ca. ${Math.max(5, Math.round((qs[i].time - Date.now()) / 300000) * 5)} min`; }
+  if (!next) { const kNow = W.kindOf(w.now.code, 1); const h = hrs.slice(1).find((x) => W.kindOf(x.code, 1) !== kNow); if (h) next = `${W.codeText(h.code).toLowerCase()} fra kl. ${pad(h.time.getHours())}`; }
+  const sig = [w.now.code, w.now.isDay].join('|'); const keepIcon = ui0.dataset.sig === sig && ui0.querySelector('.ai');
+  const line = `Føles som ${fmtTemp(w.now.feels)} · ↑ ${fmtTemp(d0.max)} ↓ ${fmtTemp(d0.min)}${next ? ' · ' + esc(next) : ''}`;
+  if (keepIcon) { ui0.querySelector('.wxc-t').textContent = fmtTemp(w.now.temp); ui0.querySelector('.wxc-c').textContent = W.codeText(w.now.code); ui0.querySelector('.wxc-l').innerHTML = line; return; } // ikonet får lov at køre videre uden at starte forfra
+  ui0.dataset.sig = sig;
+  ui0.innerHTML = `<div class="wxc-a">${animIcon(w.now.code, w.now.isDay, 150)}<div><b class="wxc-t">${fmtTemp(w.now.temp)}</b><span class="wxc-c">${esc(W.codeText(w.now.code))}</span></div></div><div class="wxc-l">${line}</div>`;
 }
 function wxsPaint(restart) {
   const ui0 = document.getElementById('wxsUi'); const cvEl = document.querySelector('#wxs .wxs-cv'); if (!ui0 || !cvEl) return;
@@ -4912,7 +4938,7 @@ function wxsPaint(restart) {
   ].join('');
   const days = w.days.slice(1, 4).map((d, i) => `<div class="wxs-d"><b>${i === 0 ? 'I morgen' : esc(cap(DAYS_LONG[d.date.getDay()]))}</b>${W.weatherIcon(d.code, 1, 34)}<span>${fmtTemp(d.min)} / <b>${fmtTemp(d.max)}</b></span><em>${d.rain >= 0.1 ? num(d.rain) + ' mm' : ''}</em></div>`).join('');
   ui0.innerHTML = `<div class="wxs-top">${placeBtn}${clock}</div>
-  <div class="wxs-main"><div class="wxs-when">${sel ? `Kl. ${pad(sel.time.getHours())}` : 'Lige nu'}</div><div class="wxs-big">${W.weatherIcon(cur.code, cur.isDay, 150)}<b>${fmtTemp(cur.temp)}</b></div>
+  <div class="wxs-main"><div class="wxs-when">${sel ? `Kl. ${pad(sel.time.getHours())}` : 'Lige nu'}</div><div class="wxs-big">${animIcon(cur.code, cur.isDay, 220)}<b>${fmtTemp(cur.temp)}</b></div>
     <div class="wxs-txt">${esc(W.codeText(cur.code))}</div><div class="wxs-hl">↑ ${fmtTemp(dd.max)}&nbsp;&nbsp;↓ ${fmtTemp(dd.min)}</div>
     ${rainTxt ? `<div class="wxs-rain">${esc(rainTxt)}${rainBars}</div>` : ''}</div>
   <div class="wxs-tiles">${tiles}</div>
@@ -4924,7 +4950,7 @@ function phSaverOpen() {
   PHS.idx++; PHS.at = Date.now();
   PHS.saver = true; const el = document.createElement('div'); el.id = 'phSaver'; el.className = 'ph-saver';
   const md = phMode(); const corner = md === 'photos' && phCfg().wx; PHS.wxSel = -1; PHS.wxOn = false; PHS.wxBig = false; PHS.wxAnim = 0;
-  el.innerHTML = (md !== 'weather' ? phBox('full') : '') + (corner ? '<div class="wxc" id="wxc" data-wxc><canvas class="wxc-cv"></canvas><div class="wxc-ui" id="wxcUi"></div></div>' : '') + (md === 'weather' || corner ? '<div class="wxs" id="wxs"><canvas class="wxs-cv"></canvas><div class="wxs-ui" id="wxsUi"></div></div>' : '') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '') + '<div class="ph-info" id="phInfo"></div><div class="ph-news" id="phNews"></div>';
+  el.innerHTML = (md !== 'weather' ? phBox('full') : '') + (corner ? '<div class="wxc" id="wxc" data-wxc><div class="wxc-ui" id="wxcUi"></div></div>' : '') + (md === 'weather' || corner ? '<div class="wxs" id="wxs"><canvas class="wxs-cv"></canvas><div class="wxs-ui" id="wxsUi"></div></div>' : '') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '') + '<div class="ph-info" id="phInfo"></div><div class="ph-news" id="phNews"></div>';
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('show')); phPaint(true); phTick();
 }
 function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }

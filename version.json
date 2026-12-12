@@ -1,5 +1,5 @@
 {
-  "version": "1.245.1",
+  "version": "1.245.2",
   "files": [
     "index.html",
     "app.js",
@@ -50,6 +50,16 @@
     "wxsaver.js"
   ],
   "notes": [
+    {
+      "version": "1.245.2",
+      "date": "12. december 2026",
+      "title": "Levende vejr på pauseskærmen",
+      "items": [
+        "Vejret ligger nu direkte på billederne uden boks",
+        "Ikonet lever: solens stråler drejer, skyerne driver, og regn og sne falder",
+        "Under temperaturen står, hvad det føles som, og hvornår vejret skifter"
+      ]
+    },
     {
       "version": "1.245.1",
       "date": "12. december 2026",
