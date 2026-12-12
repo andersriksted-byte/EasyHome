@@ -340,6 +340,7 @@ function renderNav() {
 /* ---------- Hold skærmen tændt (Wake Lock) ---------- */
 let wakeLock = null;
 async function applyWakeLock() {
+  if (LY.isHub()) { LY.native('keepOn', { on: !!settings.keepAwake }, 4000).catch(() => {}); return; } // appen: øjet styrer, om Android må slukke skærmen
   try {
     if (settings.keepAwake && !document.hidden) {
       if (!('wakeLock' in navigator)) { toast('Denne skærm kan ikke holdes tændt fra appen – slå automatisk lås fra i enhedens indstillinger'); return; }
@@ -4045,7 +4046,7 @@ function pageIndstillinger() {
     aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), plan: () => planSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
     brug: () => { if (ui.smOpen === undefined) ui.smOpen = true; if (ui.usOpen === undefined) { ui.usOpen = true; US.all(true).then(usRender); } if (ui.tlOpen === undefined) ui.tlOpen = true; return timelineView() + usageView() + sysMap(); },
     forbindelse: () => `
-    <section class="card"><b>Denne skærm</b>${LY.isHub() ? offRow() + renderRow() + `<div class="row"><button class="btn line${ui.closeAsk ? ' danger' : ''}" data-act="closeApp">${ui.closeAsk ? 'Tryk igen for at åbne Android' : 'Åbn Android-indstillinger'}</button><button class="btn line" data-act="openDesktop">Andre apps</button></div>` : ''}<div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
+    <section class="card"><b>Denne skærm</b>${LY.isHub() ? offRow() + `<div class="row"><button class="btn line" data-act="displaySettings">Slukketid (Android)</button></div>` + renderRow() + `<div class="row"><button class="btn line${ui.closeAsk ? ' danger' : ''}" data-act="closeApp">${ui.closeAsk ? 'Tryk igen for at åbne Android' : 'Åbn Android-indstillinger'}</button><button class="btn line" data-act="openDesktop">Andre apps</button></div>` : ''}<div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
     <section class="card"><b>easyHome-appen til skærmen</b>${apkInfo()}<div class="ly-apk"><input type="text" id="lyApk" readonly value="${esc(LY.APK)}" aria-label="Adresse til appen"><button class="btn line" data-act="copyApk">Kopiér</button></div>
       <div class="row">${LY.isHub() ? `<button class="btn primary" data-act="appUpdate">Opdater appen</button><a class="btn line" href="${esc(LY.APK)}">Hent appen</a>` : `<a class="btn primary" href="${esc(LY.APK)}">Hent appen</a>`}</div>
       <details class="fold"><summary>Sådan installeres den</summary><ol class="small">
@@ -5858,6 +5859,7 @@ const act = {
   pinNav: () => { settings.navPin = !settings.navPin; settings.navOpen = true; save(); renderNav(); },
   nextTheme: () => { const i = THEME_ORDER.indexOf(ap('theme')); setAp('theme', THEME_ORDER[(i + 1) % THEME_ORDER.length]); applyTheme(); renderHeader(); if (ui.editing || ui.page === 'indstillinger') renderMain(); },
   apOwn: (b) => { apMakeOwn(b.dataset.v === '1'); applyTheme(); L.applyLook(); renderHeader(); renderMain(); },
+  displaySettings: () => { LY.native('displaySettings', {}, 4000).catch(() => toast('Opdater appen først (klokken → Opdater appen)')); },
   setTheme: (b) => { setAp('theme', b.dataset.theme); applyTheme(); renderHeader(); renderMain(); },
   edit: () => { ui.editing = !ui.editing; renderHeader(); renderNav(); renderMain(); },
   toggleW: (b) => {
@@ -6816,7 +6818,7 @@ function boot() {
   M.onMediaLoaded(() => softRender());
   TM.onTimerChange(() => { renderHeader(); if (ui.page === 'forside') softRender(); });
   setInterval(timerTick, 1000);
-  applyWakeLock(); document.addEventListener('pointerdown', () => { if (settings.keepAwake && !wakeLock) applyWakeLock(); }, { passive: true });
+  applyWakeLock(); document.addEventListener('pointerdown', () => { if (settings.keepAwake && !wakeLock && !LY.isHub()) applyWakeLock(); }, { passive: true });
   MD.onMadroChange(() => { if (['forside', 'kalender', 'indstillinger'].includes(ui.page)) softRender(); });
   SF.onSomfyChange(() => { if (ui.page === 'somfy' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'screens'))) softRender(); });
   setInterval(() => { if (svcUsed('somfy') && !document.hidden && (ui.page === 'somfy' || curLayout().some((x) => x.id === 'screens'))) SF.refresh(); }, ui.page === 'somfy' ? 20000 : 60000);
@@ -6838,7 +6840,7 @@ function boot() {
   startUpdater();
   // Ny skærm (fx efter web-appen er slettet og sat op igen): tilbyd at hente opsætningen fra en tidligere skærm
   SY.onFirstSync(() => { if (SY.askRestore()) SY.listScreens().then((l) => { if (l.length) { ui.scrList = l; showScreenAsk(); } else SY.doneAsking(); }).catch(() => {}); });
-  if (settings.screenOff) { delete settings.screenOff; save(); } // "Sort skærm efter X min" er fjernet
+  if (settings.screenOff) { delete settings.screenOff; save(); } // easyHomes egen "sort skærm" er fjernet – Androids slukketid bruges
   US.startUsage(() => ({ black: BLACK, saver: PHS.saver, last: PHS.last }));
   startSync(() => { if (settings.personal) FA.resync(); C.clearCalCache(); N.clearNewsCache(); D.wx = {}; D.compare = null; renderAll(); loadAll(); });
   setInterval(() => { const c = $('#clk'); const n = new Date(); if (c) c.textContent = hhmm(n); if (n.getSeconds() === 0) { renderHeader(); applyTheme(); } }, 1000);

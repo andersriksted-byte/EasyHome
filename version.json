@@ -1,5 +1,5 @@
 {
-  "version": "1.245.4",
+  "version": "1.245.5",
   "files": [
     "index.html",
     "app.js",
@@ -50,6 +50,16 @@
     "wxsaver.js"
   ],
   "notes": [
+    {
+      "version": "1.245.5",
+      "date": "12. december 2026",
+      "title": "Skærmen slukker selv igen",
+      "items": [
+        "Den store skærm slukker nu efter skærmens egen slukketid (kræver den nye app fra klokken)",
+        "Vælg slukketiden med knappen \"Slukketid (Android)\" under Indstillinger → Server og skærme",
+        "Øjet i menuen holder stadig skærmen tændt"
+      ]
+    },
     {
       "version": "1.245.4",
       "date": "12. december 2026",

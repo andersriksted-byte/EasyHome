@@ -46,9 +46,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-                | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+        // Skærmen slukker efter Androids egen slukketid – kun når øjet i easyHome er slået til, holdes den tændt
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
                 | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        applyKeepOn();
         setShowWhenLocked(true);
         setTurnScreenOn(true);
 
@@ -148,6 +149,25 @@ public class MainActivity extends Activity {
                             });
                             return;
                         }
+                        // Øjet i easyHome: hold skærmen tændt (ellers bruges Androids egen slukketid)
+                        if (in != null && "keepOn".equals(in.optString("op"))) {
+                            final Object id = in.opt("id"); final boolean on = in.optBoolean("on");
+                            ui.post(() -> {
+                                getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean("keepOn", on).apply(); applyKeepOn();
+                                try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true}"); } catch (Exception ignored) { }
+                            });
+                            return;
+                        }
+                        // Androids skærmindstillinger (her vælges slukketiden)
+                        if (in != null && "displaySettings".equals(in.optString("op"))) {
+                            final Object id = in.opt("id");
+                            ui.post(() -> {
+                                leftOnPurpose = true;
+                                try { startActivity(new Intent(android.provider.Settings.ACTION_DISPLAY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { openSettings(); }
+                                try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true}"); } catch (Exception ignored) { }
+                            });
+                            return;
+                        }
                         // Tegning uden grafikkort (forsøg mod fejlprikker): gemmes på skærmen og bruges straks
                         if (in != null && "render".equals(in.optString("op"))) {
                             final Object id = in.opt("id"); final boolean set = in.has("sw"); final boolean sw = in.optBoolean("sw");
@@ -189,6 +209,10 @@ public class MainActivity extends Activity {
     }
 
     private DevicePolicyManager dpm() { return (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE); }
+    private void applyKeepOn() {
+        if (getSharedPreferences("app", MODE_PRIVATE).getBoolean("keepOn", false)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
     private void applyRender() { boolean sw = getSharedPreferences("app", MODE_PRIVATE).getBoolean("sw", false); web.setLayerType(sw ? View.LAYER_TYPE_SOFTWARE : View.LAYER_TYPE_HARDWARE, null); }
     private boolean canLock() { try { return dpm().isAdminActive(new ComponentName(this, AdminReceiver.class)); } catch (Exception e) { return false; } }
 
