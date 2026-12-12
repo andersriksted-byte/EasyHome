@@ -1,5 +1,5 @@
 {
-  "version": "1.245.7",
+  "version": "1.245.8",
   "files": [
     "index.html",
     "app.js",
@@ -47,9 +47,19 @@
     "wxmap.js",
     "plan.js",
     "usage.js",
-    "wxsaver.js"
+    "wxsaver.js",
+    "sonos-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.245.8",
+      "date": "12. december 2026",
+      "title": "Sonos-logo og lys-kortet",
+      "items": [
+        "Musik har fået Sonos-logoet i menuen",
+        "\"Grupper på lys-kortet\" ligger nu øverst under Indstillinger → Lys"
+      ]
+    },
     {
       "version": "1.245.7",
       "date": "12. december 2026",
