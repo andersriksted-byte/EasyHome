@@ -1,5 +1,5 @@
 {
-  "version": "1.242.0",
+  "version": "1.243.0",
   "files": [
     "index.html",
     "app.js",
@@ -45,9 +45,20 @@
     "kamera-logo.png",
     "lys-logo.png",
     "wxmap.js",
-    "plan.js"
+    "plan.js",
+    "usage.js"
   ],
   "notes": [
+    {
+      "version": "1.243.0",
+      "date": "12. december 2026",
+      "title": "Se hvordan easyHome bliver brugt",
+      "items": [
+        "Ny oversigt under Indstillinger → Server og skærme → Brug",
+        "Se hvornår på dagen skærmene bruges, hvilke sider og kort der trykkes mest på – og hvem",
+        "Skærmene begynder at tælle nu, så oversigten bliver bedre for hver dag"
+      ]
+    },
     {
       "version": "1.242.0",
       "date": "12. december 2026",

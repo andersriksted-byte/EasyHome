@@ -37,6 +37,7 @@ import * as HS2 from './house.js';
 import * as FA from './fbauth.js';
 import { onAuthLost } from './util.js';
 import * as PL from './plan.js';
+import * as US from './usage.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 
@@ -2936,6 +2937,62 @@ function smInfo(k) {
   if (k === 'radar') return `<b>Regnradar</b>${row('Kilde', 'RainViewer (nu) + Open-Meteo (prognose)')}${row('Henter', 'kun når Vejret vises · prognose højst hver halve time')}`;
   return '';
 }
+/* ---------- Brug: hvornår, hvilke skærme og hvem ---------- */
+function usRender() { if (!ui.usOpen || ui.page !== 'indstillinger') return; const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; renderMain(false); }
+function usageView() {
+  if (!ui.usOpen) return `<details class="card sm us"><summary data-act="usOpen"><b>Brug</b></summary></details>`;
+  const all = US.cached(); if (!all) { US.all().then(usRender); }
+  const data = all || US.local(); const ids = Object.keys(data).sort((a, b) => (data[b].me ? 1 : 0) - (data[a].me ? 1 : 0) || String(data[a].name).localeCompare(String(data[b].name)));
+  const N = ui.usN || 7; const scr = ui.usScr && data[ui.usScr] ? ui.usScr : ''; const who = ui.usWho || '';
+  const keys = []; for (let i = N - 1; i >= 0; i--) keys.push(US.dayKey(addDays(new Date(), -i)));
+  const tk = US.dayKey(); const use = scr ? [scr] : ids;
+  const day = (id, k) => ((data[id] || {}).days || {})[k];
+  const act = (d) => { if (!d) return null; if (!who) return d.a || []; const w = (d.w || {})[who] || {}; return Array.from({ length: 24 }, (_, h) => w[h] || 0); };
+  // Aktive minutter pr. dag og time (summeret over de valgte skærme)
+  const grid = keys.map((k) => { const r = new Array(24).fill(0); use.forEach((id) => { const a = act(day(id, k)); if (a) a.forEach((v, h) => { r[h] += v || 0; }); }); return r; });
+  const sum = (a) => a.reduce((x, y) => x + y, 0); const perDay = grid.map(sum);
+  const hrs = new Array(24).fill(0); grid.forEach((r) => r.forEach((v, h) => { hrs[h] += v; }));
+  const withData = perDay.filter((v) => v > 0).length;
+  const mins = (m) => (m >= 60 ? `${Math.floor(m / 60)} t ${pad(Math.round(m % 60))} min` : `${Math.round(m)} min`);
+  const busiest = sum(hrs) ? hrs.indexOf(Math.max(...hrs)) : -1;
+  // Stille tidsrum: længste række af timer (rundt om midnat) helt uden brug
+  let quiet = null; if (withData >= 3) { let best = [0, 0]; for (let st = 0; st < 24; st++) { let n = 0; while (n < 24 && hrs[(st + n) % 24] === 0) n++; if (n > best[1]) best = [st, n]; } if (best[1] >= 3 && best[1] < 24) quiet = `${pad(best[0])}–${pad((best[0] + best[1]) % 24)}`; }
+  const kpi = (l, v) => `<div class="us-k"><small>${l}</small><b>${v}</b></div>`;
+  // Varmekort: 7 dage = hver dag; 28 dage = gennemsnit pr. ugedag
+  let rows;
+  if (N === 7) rows = keys.map((k, i) => [DAYS[new Date(k + 'T12:00').getDay()], grid[i]]);
+  else { const wd = [1, 2, 3, 4, 5, 6, 0]; rows = wd.map((d) => { const r = new Array(24).fill(0); let c = 0; keys.forEach((k, i) => { if (new Date(k + 'T12:00').getDay() === d) { c++; grid[i].forEach((v, h) => { r[h] += v; }); } }); return [DAYS[d], r.map((v) => (c ? v / c : 0))]; }); }
+  const mx = Math.max(1, ...rows.map((r) => Math.max(...r[1])));
+  const lvl = (v) => (v <= 0 ? 0 : Math.min(4, 1 + Math.floor((v / mx) * 3.999)));
+  const heat = `<div class="us-hm">${rows.map(([l, r]) => `<span>${esc(cap(l))}</span>${r.map((v, h) => `<i class="l${lvl(v)}" title="${esc(cap(l))} kl. ${pad(h)}: ${Math.round(v)} min"></i>`).join('')}`).join('')}<span></span>${[0, 6, 12, 18].map((h) => `<em style="grid-column:span 6">${pad(h)}</em>`).join('')}</div>`;
+  // I dag pr. skærm: hver time farves efter det, skærmen mest lavede
+  const stOf = (d, h) => { if (!d) return ''; const c = [['a', d.a[h]], ['i', d.i[h]], ['s', d.s[h]], ['d', d.d[h]]].sort((x, y) => y[1] - x[1])[0]; return c[1] > 0 ? c[0] : ''; };
+  const nowH = new Date().getHours();
+  const tl = ids.filter((id) => !scr || id === scr).map((id) => { const d = day(id, tk); return `<div class="us-tl"><span>${esc(String(data[id].name || 'Skærm').replace(/ \d+×\d+/, '').replace(/ · .*/, ''))}${data[id].me ? ' (denne)' : ''}</span><div>${Array.from({ length: 24 }, (_, h) => `<i class="${stOf(d, h)}${h === nowH ? ' now' : ''}"></i>`).join('')}</div><small>${data[id].me ? 'nu' : data[id].at ? hhmm(new Date(data[id].at)) : ''}</small></div>`; }).join('');
+  // Sider og kort
+  const cnt = (f) => { const o = {}; use.forEach((id) => keys.forEach((k) => { const d = day(id, k); if (d && d[f]) Object.entries(d[f]).forEach(([x, n]) => { o[x] = (o[x] || 0) + n; }); })); return o; };
+  const bars = (o, label, max = 8) => { const e = Object.entries(o).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, max); const top = Math.max(1, ...e.map((x) => x[1])); return e.length ? e.map(([k, n]) => `<div class="us-bar"><span>${esc(label(k))}</span><div><i style="width:${(n / top) * 100}%"></i></div><b>${n}</b></div>`).join('') : '<div class="small muted">Ingen endnu</div>'; };
+  const pages = cnt('p'); const cards = cnt('c');
+  const placed = [...new Set((curLayout() || []).map((x) => x.id || x))].filter((id) => WIDGETS[id] && !cards[id]);
+  // Hvem
+  const wsum = {}; use.forEach((id) => keys.forEach((k) => { const d = day(id, k); if (d && d.w) Object.entries(d.w).forEach(([m, hs]) => { wsum[m] = (wsum[m] || 0) + sum(Object.values(hs)); }); }));
+  const wTot = sum(Object.values(wsum)); const COLS = ['#2F7BE0', '#F47230', '#00A884', '#E8A10C', '#E2558B', '#6A4CE2', '#13A10E', '#E5484D'];
+  const mName = (m) => (m === '_' ? 'Fælles' : ((members().find((x) => x.id === m) || {}).name || 'Tidligere profil'));
+  const mCol = (m) => (m === '_' ? '#8A8F98' : (members().find((x) => x.id === m) || {}).color || COLS[Object.keys(wsum).indexOf(m) % COLS.length]);
+  const whoE = Object.entries(wsum).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const pill = (actn, v, cur, l) => `<button class="pill" data-act="${actn}" data-v="${esc(v)}" aria-pressed="${cur === v}">${esc(l)}</button>`;
+  return `<details class="card sm us" open><summary data-act="usOpen"><b>Brug</b><span class="small muted">${all ? '' : 'Henter …'}</span></summary>
+  <div class="us-f">${pill('usN', '7', String(N), '7 dage')}${pill('usN', '28', String(N), '4 uger')}<i></i>${pill('usScr', '', scr, 'Alle skærme')}${ids.map((id) => pill('usScr', id, scr, String(data[id].name || 'Skærm').replace(/ \d+×\d+/, '').replace(/ · .*/, '') + (data[id].me ? ' (denne)' : ''))).join('')}</div>
+  <div class="us-f">${pill('usWho', '', who, 'Alle')}${members().map((m) => pill('usWho', m.id, who, m.name)).join('')}${pill('usWho', '_', who, 'Fælles')}</div>
+  <div class="us-ks">${kpi('Aktiv i dag', mins(perDay[perDay.length - 1]))}${kpi('Gns. pr. dag', withData ? mins(sum(perDay) / withData) : '–')}${kpi('Travleste time', busiest < 0 ? '–' : `${pad(busiest)}–${pad((busiest + 1) % 24)}`)}${kpi('Stille tidsrum', quiet || '–')}</div>
+  <div class="us-h">${N === 7 ? 'Ugen time for time' : 'Gennemsnit pr. ugedag'}</div>${heat}
+  <div class="us-h">I dag</div>${tl}
+  <div class="us-lg"><span><i class="a"></i>I brug</span><span><i class="i"></i>Tændt</span><span><i class="s"></i>Pauseskærm</span><span><i class="d"></i>Sort</span></div>
+  <div class="us-2"><div><div class="us-h">Sider</div>${bars(pages, (k) => (PAGES.find((x) => x.id === k) || {}).label || k)}</div>
+  <div><div class="us-h">Kort på forsiden</div>${bars(cards, (k) => WIDGETS[k] || k)}${placed.length && withData >= 7 ? `<div class="us-h">Ikke trykket på</div><div class="us-chips">${placed.map((id) => `<span>${esc(WIDGETS[id])}</span>`).join('')}</div>` : ''}</div></div>
+  <div class="us-h">Hvem</div>${wTot ? `<div class="us-who">${whoE.map(([m, v]) => `<i style="flex:${v};background:${esc(mCol(m))}"></i>`).join('')}</div><div class="us-lg">${whoE.map(([m, v]) => `<span><i style="background:${esc(mCol(m))}"></i>${esc(mName(m))} ${Math.round((v / wTot) * 100)}%</span>`).join('')}</div>` : '<div class="small muted">Ingen endnu</div>'}
+  </details>`;
+}
 function sysMap() {
   svcProblems();
   const st = (c) => { if (!c.on) return ''; let bad = '', good = false; try { bad = c.bad(); good = c.good(); } catch (e) { /* */ } return bad ? 'bad' : good ? 'ok' : 'wait'; };
@@ -3964,7 +4021,7 @@ function pageIndstillinger() {
       <label class="f">Nøgle (DASH_KEY)<input type="password" data-set="proxy.key" value="${esc(s.proxy.key)}" autocomplete="off"></label></div>
       <div class="row"><button class="btn primary" data-act="testConn">Test forbindelse</button><span class="small" id="connMsg">${esc(ui.connMsg)}</span></div>
       ${hasProxy() ? `<div class="small ${syncState.ok === false ? 'err' : 'muted'}"><b>Deling mellem skærme:</b> ${syncState.ok === false ? esc(syncState.msg) : syncState.last ? 'aktiv ✓ – senest ' + hhmm(syncState.last) : 'starter …'}</div>` : ''}
-</section>` + screenSettings() + sysMap()
+</section>` + screenSettings() + sysMap() + usageView()
   };
   return `<div class="ptitle"><h1>Indstillinger</h1></div>
   <div class="set-wrap"><div class="tabs" role="tablist" aria-label="Indstillinger">${[['gen', 'Generelt'], ['', 'Tjenester']].map(([g, l]) => `<div class="tabs-g">${l}</div>` + tabs.filter((t) => (t.g || '') === g).map((t) => { const sv = svcOfTab(t.id); const st = sv && !t.g ? svcConn(sv.id) : null;
@@ -5646,7 +5703,7 @@ function loadAll() { loadVand(); if (svcUsed('billeder')) PH.load().then(() => {
 
 /* ---------- Handlinger ---------- */
 const act = {
-  nav: (b) => { if (b.dataset.page === 'aula' && ui.page !== 'aula') { ui.auSeenShown = undefined; setTimeout(() => loadAula(true), 0); } if (b.dataset.page === 'traening' && ui.page !== 'traening') setTimeout(tsSync, 0); if (b.dataset.page === 'holdsport' && ui.page !== 'holdsport') setTimeout(() => loadHS(true), 0); if (b.dataset.page === 'kampklar' && ui.page !== 'kampklar') { ui.dbSeenShown = DB.seenActs(); ui.dbSeenAt = DB.seenAt(); setTimeout(() => loadDbu(true), 0); } if (settings.navOpen && !settings.navPin) { settings.navOpen = false; save(); } ui.page = b.dataset.page; ui.editing = false; ui.fbDay = null; history.replaceState(null, '', '#' + ui.page); renderNav(); { const pgNow = ui.page; requestAnimationFrame(() => setTimeout(() => { if (ui.page !== pgNow) return; renderMain(false); $('#main').focus({ preventScroll: true }); }, 0)); } if (ui.page === 'musik') loadSonos(); if (ui.page === 'sport') { ui.spOff = 0; loadFootball(); spLoad(); } if (ui.page === 'stroem') { loadEl(); EL.loadHistory().then(() => { if (ui.page === 'stroem') softRender(); }); } },
+  nav: (b) => { if (b.dataset.page === 'aula' && ui.page !== 'aula') { ui.auSeenShown = undefined; setTimeout(() => loadAula(true), 0); } if (b.dataset.page === 'traening' && ui.page !== 'traening') setTimeout(tsSync, 0); if (b.dataset.page === 'holdsport' && ui.page !== 'holdsport') setTimeout(() => loadHS(true), 0); if (b.dataset.page === 'kampklar' && ui.page !== 'kampklar') { ui.dbSeenShown = DB.seenActs(); ui.dbSeenAt = DB.seenAt(); setTimeout(() => loadDbu(true), 0); } if (settings.navOpen && !settings.navPin) { settings.navOpen = false; save(); } ui.page = b.dataset.page; US.page(ui.page); ui.editing = false; ui.fbDay = null; history.replaceState(null, '', '#' + ui.page); renderNav(); { const pgNow = ui.page; requestAnimationFrame(() => setTimeout(() => { if (ui.page !== pgNow) return; renderMain(false); $('#main').focus({ preventScroll: true }); }, 0)); } if (ui.page === 'musik') loadSonos(); if (ui.page === 'sport') { ui.spOff = 0; loadFootball(); spLoad(); } if (ui.page === 'stroem') { loadEl(); EL.loadHistory().then(() => { if (ui.page === 'stroem') softRender(); }); } },
   toggleNav: () => { if (settings.navPin) { settings.navPin = false; settings.navOpen = false; } else settings.navOpen = !settings.navOpen; save(); renderNav(); },
   pinNav: () => { settings.navPin = !settings.navPin; settings.navOpen = true; save(); renderNav(); },
   nextTheme: () => { const i = THEME_ORDER.indexOf(ap('theme')); setAp('theme', THEME_ORDER[(i + 1) % THEME_ORDER.length]); applyTheme(); renderHeader(); if (ui.editing || ui.page === 'indstillinger') renderMain(); },
@@ -5717,6 +5774,10 @@ const act = {
   camRefresh: () => { CM.list().then(() => renderMain(false)).catch(() => renderMain(false)); },
   swRender: (b) => { const sw = b.dataset.v === '1'; LY.native('render', { sw }, 4000).then((r) => { ui.swRender = !!r.sw; renderMain(false); toast(r.sw ? 'Tegner uden grafikkort' : 'Tegner med grafikkort'); }).catch(() => toast('Kræver den nyeste app')); },
   smOpen: () => { ui.smOpen = !ui.smOpen; renderMain(false); },
+  usOpen: () => { ui.usOpen = !ui.usOpen; if (ui.usOpen) US.all(true).then(usRender); renderMain(false); },
+  usN: (b) => { ui.usN = +b.dataset.v; renderMain(false); },
+  usScr: (b) => { ui.usScr = b.dataset.v; renderMain(false); },
+  usWho: (b) => { ui.usWho = b.dataset.v; renderMain(false); },
   smSel: (b) => { ui.smSel = ui.smSel === b.dataset.k ? '' : b.dataset.k; renderMain(false); },
   openDesktop: () => LY.openDesktop(),
   closeApp: () => {
@@ -6293,6 +6354,7 @@ document.addEventListener('click', (e) => {
 });
 // Hastighedsmåling på denne skærm (vises under Server og skærme): hvor længe går der fra fingeren rammer, til skærmen er tegnet?
 const PERF = { down: 0, log: [] };
+document.addEventListener('pointerdown', (e) => { const w = !ui.editing && e.target.closest && e.target.closest('#grid .w[data-wid]'); if (w) US.card(w.dataset.wid); }, { capture: true, passive: true });
 document.addEventListener('pointerdown', (e) => { PERF.down = e.timeStamp || performance.now(); }, { capture: true, passive: true });
 window.addEventListener('click', (e) => {
   const down = PERF.down; PERF.down = 0; if (!down) return; const t1 = performance.now(); const start = PERF.clickStart || t1; PERF.clickStart = 0;
@@ -6626,6 +6688,7 @@ function boot() {
   startUpdater();
   // Ny skærm (fx efter web-appen er slettet og sat op igen): tilbyd at hente opsætningen fra en tidligere skærm
   SY.onFirstSync(() => { if (SY.askRestore()) SY.listScreens().then((l) => { if (l.length) { ui.scrList = l; showScreenAsk(); } else SY.doneAsking(); }).catch(() => {}); });
+  US.startUsage(() => ({ black: BLACK, saver: PHS.saver, last: PHS.last }));
   startSync(() => { if (settings.personal) FA.resync(); C.clearCalCache(); N.clearNewsCache(); D.wx = {}; D.compare = null; renderAll(); loadAll(); });
   setInterval(() => { const c = $('#clk'); const n = new Date(); if (c) c.textContent = hhmm(n); if (n.getSeconds() === 0) { renderHeader(); applyTheme(); } }, 1000);
   setInterval(() => { ui.tick++; renderFooter(); bellRefresh(); lyStart(); }, 8000);

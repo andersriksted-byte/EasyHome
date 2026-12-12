@@ -2371,6 +2371,26 @@ const APP = {
         if (ch) await env.DASH_KV.put('msg_got', JSON.stringify(all));
         return json(env, { got });
       }
+      if (path === '/usage') {
+        // Brug pr. skærm: tal pr. time/dag (ingen indhold). Én nøgle pr. skærm + en lille liste over skærmene; 8 uger gemmes.
+        if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
+        const ids = (await env.DASH_KV.get('usage_ids', 'json')) || {};
+        if (req.method === 'POST') {
+          const raw = await req.text(); if (raw.length > 60000) return json(env, { error: 'For stor' }, 413);
+          const b = JSON.parse(raw || '{}'); const id = String(b.id || '').slice(0, 40);
+          if (!/^[a-z0-9-]{8,40}$/.test(id)) return json(env, { error: 'Ugyldig skærm' }, 400);
+          const cur = (await env.DASH_KV.get('usage_' + id, 'json')) || { days: {} };
+          Object.entries(b.days || {}).forEach(([k, v]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === 'object') cur.days[k] = v; });
+          const ks = Object.keys(cur.days).sort(); ks.slice(0, Math.max(0, ks.length - 56)).forEach((k) => delete cur.days[k]);
+          cur.name = String(b.name || 'Skærm').slice(0, 60); cur.at = Date.now();
+          await env.DASH_KV.put('usage_' + id, JSON.stringify(cur));
+          if (ids[id] !== cur.name) { ids[id] = cur.name; const all = Object.keys(ids); all.slice(0, Math.max(0, all.length - 30)).forEach((k) => delete ids[k]); await env.DASH_KV.put('usage_ids', JSON.stringify(ids)); }
+          return json(env, { ok: true });
+        }
+        const screens = {};
+        await Promise.all(Object.keys(ids).map(async (id) => { const v = await env.DASH_KV.get('usage_' + id, 'json'); if (v) screens[id] = v; }));
+        return json(env, { screens });
+      }
       if (path === '/screens') {
         if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
         const all = (await env.DASH_KV.get('screens', 'json')) || {};
