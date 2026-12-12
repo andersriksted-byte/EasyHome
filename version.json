@@ -1,5 +1,5 @@
 {
-  "version": "1.245.3",
+  "version": "1.245.4",
   "files": [
     "index.html",
     "app.js",
@@ -50,6 +50,15 @@
     "wxsaver.js"
   ],
   "notes": [
+    {
+      "version": "1.245.4",
+      "date": "12. december 2026",
+      "title": "Enklere indstillinger",
+      "items": [
+        "\"Sort skærm efter\" er fjernet – skærmen bliver ikke længere sort af sig selv",
+        "Sluk-knappen i menuen virker som før"
+      ]
+    },
     {
       "version": "1.245.3",
       "date": "12. december 2026",
