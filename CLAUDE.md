@@ -9,6 +9,10 @@ Familie-dashboard (web-app på GitHub Pages) til en touchskærm/iPad på væggen
 3. Er der kommet en ny fil, så tilføj den til `"files"` i `version.json`.
 4. Commit og push til `main`. Fortæl brugeren i chatten: der kommer en besked "Ny opdatering klar" på skærmen inden for 2 minutter → tryk **Opdater** → "Det er nyt" viser ændringerne.
 
+## Prioritering (brugerens ønske)
+- **Den store skærm går forud for alt andet.** Vægskærmen (Android-appen, styreskærmen) skal altid køre hurtigt og stabilt. Telefoner og Mac'er er sekundære: hellere langsommere eller færre funktioner på dem end noget, der belaster eller forsinker den store skærm.
+- Hold serverens forbrug (Cloudflare KV, gratis grænse 100.000 læsninger/1.000 skrivninger om dagen) lavt, så den store skærm aldrig rammer loftet. Ingen hyppig polling; skjulte faner spørger ikke.
+
 ## Designregler fra brugeren
 - **Kort (widgets): oplæg før upload.** Når et kort laves eller ændres, gennemgås ALLE størrelser (mindst 1×1, 2×1, 1×2, 2×2, 3×1, 3×2 og de største, kortet kan få – dvs. alle fire former tiny/wide/tall/big), og hver størrelse får sin bedst mulige opstilling. Før der pushes, vises brugeren et oplæg: skærmbilleder af kortet i alle størrelserne (gerne samlet på ét billede), så brugeren kan justere. Først når brugeren siger god for det, pushes ændringen.
 - Ændringer af indstillinger (steder, kilder, kalendere, forbindelser osv.) sker KUN under Indstillinger. Forsiden og de andre sider viser og styrer (fx afspil, skift sted med pile) – de har ingen "tilføj"- eller opsætningsknapper.

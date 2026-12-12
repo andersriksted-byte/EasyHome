@@ -1,5 +1,5 @@
 {
-  "version": "1.240.5",
+  "version": "1.240.6",
   "files": [
     "index.html",
     "app.js",
@@ -48,6 +48,14 @@
     "plan.js"
   ],
   "notes": [
+    {
+      "version": "1.240.6",
+      "date": "12. december 2026",
+      "title": "Den store skærm kommer først",
+      "items": [
+        "Fremover prioriteres den store skærm altid foran telefoner og Mac'er."
+      ]
+    },
     {
       "version": "1.240.5",
       "date": "12. december 2026",
