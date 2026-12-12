@@ -1,5 +1,5 @@
 {
-  "version": "1.243.0",
+  "version": "1.243.1",
   "files": [
     "index.html",
     "app.js",
@@ -49,6 +49,14 @@
     "usage.js"
   ],
   "notes": [
+    {
+      "version": "1.243.1",
+      "date": "12. december 2026",
+      "title": "Forbrug har fået sin egen plads",
+      "items": [
+        "\"Sådan hænger det sammen\" og \"Brug\" ligger nu under Indstillinger → Generelt → Forbrug"
+      ]
+    },
     {
       "version": "1.243.0",
       "date": "12. december 2026",
