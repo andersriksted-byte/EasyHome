@@ -2205,21 +2205,40 @@ async function tesla(req, env, path, ctx) {
   return json(env, { error: 'Ukendt' }, 404);
 }
 
-export default {
+const KV_MEM = new Map(); // se fetch: små nøgler huskes i hukommelsen
+const APP = {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(env) });
     // Lageret (KV) har et dagligt loft for skrivninger. Er det nået, må det ikke vælte alt andet: skrivninger, der fejler, ignoreres
     // (læsning virker stadig, så tjenesterne kan svare). /kv/ping viser stadig den rigtige fejl.
     if (env.DASH_KV && !env.__kvSafe && new URL(req.url).pathname !== '/kv/ping') {
       const kv = env.DASH_KV;
-      env = { ...env, __kvSafe: true, DASH_KV: { get: (...a) => kv.get(...a), list: (...a) => kv.list(...a), getWithMetadata: (...a) => kv.getWithMetadata(...a),
-        put: (...a) => kv.put(...a).catch((e) => { console.log('KV-skrivning fejlede:', e && e.message); }),
-        delete: (...a) => kv.delete(...a).catch((e) => { console.log('KV-sletning fejlede:', e && e.message); }) } };
+      // Små nøgler, der læses ved næsten hver forespørgsel (login-oplysninger og opsætning), huskes i hukommelsen i 5 minutter
+      // – det sparer tusindvis af KV-læsninger om dagen. Skriver/sletter workeren nøglen, glemmes kopien med det samme.
+      const hot = (k) => typeof k === 'string' && /(_cred|^tesla_app|^tesla_key|^auth_family|^auth_fb_fid|^elo_meter)$/.test(k); // kun nøgler, der sjældent skifter (ikke tokens, der fornyes)
+      const memGet = (k, t) => { const e = KV_MEM.get(k + '|' + (t || '')); return e && Date.now() - e.at < 5 * 60000 ? e : null; };
+      const forget = (k) => { for (const key of [...KV_MEM.keys()]) if (key.startsWith(k + '|')) KV_MEM.delete(key); };
+      env = { ...env, __kvSafe: true, DASH_KV: {
+        get: async (k, o) => { const t = typeof o === 'string' ? o : (o && o.type) || ''; if (!hot(k) || (t && t !== 'json' && t !== 'text')) return kv.get(k, o);
+          const m = memGet(k, t); if (m) return t === 'json' && m.v ? JSON.parse(JSON.stringify(m.v)) : m.v; const v = await kv.get(k, o); KV_MEM.set(k + '|' + t, { v, at: Date.now() }); return t === 'json' && v ? JSON.parse(JSON.stringify(v)) : v; },
+        list: (...a) => kv.list(...a), getWithMetadata: (...a) => kv.getWithMetadata(...a),
+        put: (k, ...a) => { forget(k); return kv.put(k, ...a).catch((e) => { console.log('KV-skrivning fejlede:', e && e.message); }); },
+        delete: (k, ...a) => { forget(k); return kv.delete(k, ...a).catch((e) => { console.log('KV-sletning fejlede:', e && e.message); }); } } };
     }
     const path = new URL(req.url).pathname;
     try {
       // Fejlsøgning uden nøgle: kan workeren nå Forsyning Online? (prøver et login med en bruger, der ikke findes)
       // Kan lageret (KV) læses og skrives lige nu? (ingen data ud – kun ok/fejl, til fejlsøgning)
+      // Samlet hentning: skærmen beder om flere GET-adresser på én gang (Aula, Holdsport, Claus Sloth, DBU) – én forespørgsel i stedet for fire
+      if (path === '/batch' && req.method === 'POST') {
+        if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401);
+        const b = await req.json().catch(() => ({})); const base = new URL(req.url).origin;
+        const paths = (Array.isArray(b.paths) ? b.paths : []).filter((x) => typeof x === 'string' && /^\/(aula|holdsport|trainsoft|dbu)\//.test(x)).slice(0, 8);
+        const hdr = new Headers(); for (const k of ['X-Dash-Key', 'Authorization']) { const v = req.headers.get(k); if (v) hdr.set(k, v); }
+        const out = {};
+        await Promise.all(paths.map(async (x) => { try { const r = await APP.fetch(new Request(base + x, { headers: hdr }), env, ctx); out[x] = { status: r.status, body: await r.text() }; } catch (e) { out[x] = { status: 500, body: JSON.stringify({ error: e.message }) }; } }));
+        return json(env, { results: out });
+      }
       if (path === '/kv/ping') { const out = {}; try { await env.DASH_KV.get('auth_epoch'); out.read = 'ok'; } catch (e) { out.read = String(e.message).slice(0, 160); }
         try { await env.DASH_KV.put('kv_ping', String(Date.now())); out.write = 'ok'; } catch (e) { out.write = String(e.message).slice(0, 160); } return json(env, out); }
       if (path === '/vand/ping') { try { const c = foClient(); const r = await c.call('/auth/token', { username: 'easyhome-test-' + Date.now(), password: 'x' }); return json(env, { status: r.status, svar: typeof r.j === 'string' ? r.j.slice(0, 80) : r.j }); } catch (e) { return json(env, { fejl: e.message }, 502); } }
@@ -2392,3 +2411,4 @@ export default {
     }
   }
 };
+export default APP;

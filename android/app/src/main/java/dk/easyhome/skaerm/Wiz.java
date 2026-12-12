@@ -62,6 +62,12 @@ final class Wiz {
                     case "set":
                         out.put("done", set(ips(in), in.optJSONObject("params")));
                         break;
+                    case "sonosFind":
+                        out.put("players", SonosLocal.find(ctx, in.optInt("ms", 2500)));
+                        break;
+                    case "sonosSoap":
+                        out.put("xml", SonosLocal.soap(in.optString("ip"), in.optString("path"), in.optString("svc"), in.optString("action"), in.optJSONObject("args")));
+                        break;
                     default:
                         throw new IllegalArgumentException("Ukendt: " + op);
                 }

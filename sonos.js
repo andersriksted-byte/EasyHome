@@ -1,5 +1,42 @@
 // Sonos via Sonos' officielle Control API (cloud). Workeren holder login-nøglerne, så de aldrig ligger i browseren.
 import { workerFetch, hasProxy, settings, save } from './util.js';
+import { native as nat, isHub } from './lys.js';
+
+// ---- Lokalt (kun vægskærmen med appen): status og styring direkte på husets net via UPnP – ingen trafik til serveren.
+// Sonos' cloud bruges stadig til favoritter, grupper og coverbilleder, men meget sjældnere.
+const LOC = { ips: {}, at: 0, finding: null, title: '', metaAt: 0 };
+function locFind() {
+  if (!isHub() || LOC.finding || (Date.now() - LOC.at < (Object.keys(LOC.ips).length ? 15 * 60000 : 2 * 60000))) return LOC.finding;
+  LOC.finding = nat('sonosFind', { ms: 2500 }, 9000).then((r) => { const m = {}; (r.players || []).forEach((p) => { m[p.id] = p.ip; }); if (Object.keys(m).length) LOC.ips = m; })
+    .catch(() => {}).finally(() => { LOC.at = Date.now(); LOC.finding = null; });
+  return LOC.finding;
+}
+const locIp = () => { if (!isHub()) return ''; const g = currentGroup(); return (g && (LOC.ips[g.coordinatorId] || (g.playerIds || []).map((p) => LOC.ips[p]).find(Boolean))) || ''; };
+export const localSonos = () => !!locIp();
+const AVT = ['/MediaRenderer/AVTransport/Control', 'AVTransport'], GRC = ['/MediaRenderer/GroupRenderingControl/Control', 'GroupRenderingControl'];
+const soap = async (ip, [path, svc], action, args) => (await nat('sonosSoap', { ip, path, svc, action, args }, 5000)).xml || '';
+const xv = (x, t) => { const m = new RegExp('<' + t + '>([^<]*)</' + t + '>').exec(x || ''); return m ? m[1] : ''; };
+const unesc = (v) => String(v || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+const PB = { PLAYING: 'PLAYBACK_STATE_PLAYING', TRANSITIONING: 'PLAYBACK_STATE_BUFFERING', PAUSED_PLAYBACK: 'PLAYBACK_STATE_PAUSED', STOPPED: 'PLAYBACK_STATE_IDLE' };
+async function locPoll(ip) {
+  const [ti, pi, gv] = await Promise.all([soap(ip, AVT, 'GetTransportInfo', { InstanceID: 0 }), soap(ip, AVT, 'GetPositionInfo', { InstanceID: 0 }), soap(ip, GRC, 'GetGroupVolume', { InstanceID: 0 })]);
+  const meta = unesc(xv(pi, 'TrackMetaData')); const title = unesc((/<dc:title>([^<]*)/.exec(meta) || [])[1] || '') + '|' + unesc((/<dc:creator>([^<]*)/.exec(meta) || [])[1] || '');
+  const t = xv(pi, 'RelTime').split(':').map(Number); const pos = t.length === 3 && t.every((n) => !isNaN(n)) ? ((t[0] * 60 + t[1]) * 60 + t[2]) * 1000 : null;
+  return { st: PB[xv(ti, 'CurrentTransportState')] || 'PLAYBACK_STATE_IDLE', title, vol: +xv(gv, 'CurrentVolume'), pos };
+}
+// Kommandoer lokalt; lykkes det ikke, bruges cloud som før
+async function locCmd(kind, v) {
+  const ip = locIp(); if (!ip) return false;
+  try {
+    const pb = state.playback || {}; const playing = /PLAYING|BUFFERING/.test(pb.playbackState || '');
+    if (kind === 'toggle') { await soap(ip, AVT, playing ? 'Pause' : 'Play', playing ? { InstanceID: 0 } : { InstanceID: 0, Speed: 1 }); state.playback = { ...pb, playbackState: playing ? 'PLAYBACK_STATE_PAUSED' : 'PLAYBACK_STATE_PLAYING' }; }
+    else if (kind === 'next') await soap(ip, AVT, 'Next', { InstanceID: 0 });
+    else if (kind === 'prev') await soap(ip, AVT, 'Previous', { InstanceID: 0 });
+    else if (kind === 'vol') { await soap(ip, GRC, 'SetGroupVolume', { InstanceID: 0, DesiredVolume: v }); state.volume = { ...(state.volume || {}), volume: v }; }
+    if (kind === 'next' || kind === 'prev') LOC.metaAt = 0;
+    return true;
+  } catch (e) { LOC.at = 0; return false; } // adressen kan have skiftet: søg igen
+}
 
 const rawApi = async (path, method = 'GET', body) => {
   const res = await workerFetch('/sonos/api' + path, { method, body: body ? JSON.stringify(body) : undefined });
@@ -106,17 +143,26 @@ export async function refresh(detail = true) {
     if (!state.household) await loadHousehold();
     const gid = curGid();
     if (!gid) return state;
-    const [meta, pb, vol] = await Promise.all([
-      api(`/groups/${gid}/playbackMetadata`), api(`/groups/${gid}/playback`), api(`/groups/${gid}/groupVolume`)
-    ]);
-    state.meta = meta; state.playback = pb; state.pbAt = Date.now(); state.volume = vol; state.error = null;
+    locFind();
+    const ip = locIp(); let pb;
+    let lp = null; if (ip) { try { lp = await locPoll(ip); } catch (e) { LOC.at = 0; } }
+    if (lp) {
+      // Lokalt: tilstand, position og lydstyrke hver gang – titel/cover fra cloud kun når nummeret skifter (eller hvert 3. minut)
+      pb = { ...(state.playback || {}), playbackState: lp.st, positionMillis: lp.pos }; state.playback = pb; state.pbAt = Date.now(); state.volume = { ...(state.volume || {}), volume: lp.vol }; state.error = null;
+      if (lp.title !== LOC.title || Date.now() - LOC.metaAt > 3 * 60000 || !state.meta) { LOC.title = lp.title; LOC.metaAt = Date.now(); state.meta = await api(`/groups/${gid}/playbackMetadata`); }
+    } else {
+      const [meta, pb0, vol] = await Promise.all([
+        api(`/groups/${gid}/playbackMetadata`), api(`/groups/${gid}/playback`), api(`/groups/${gid}/groupVolume`)
+      ]);
+      pb = pb0; state.meta = meta; state.playback = pb; state.pbAt = Date.now(); state.volume = vol; state.error = null;
+    }
     const g = currentGroup();
     if (g && detail) {
       const vols = await Promise.all((g.playerIds || []).map((pid) => api(`/players/${pid}/playerVolume`).then((v) => [pid, v.volume]).catch(() => [pid, null])));
       state.playerVol = Object.fromEntries(vols);
     }
     // De andre grupper (fx kontoret, der spiller sit eget): hvad spiller de? Hentes hvert 10. sekund og lige efter hvert tryk.
-    if (Date.now() - state.groupsAt > (detail ? 15000 : 45000)) {
+    if (Date.now() - state.groupsAt > (detail ? 15000 : lp ? 5 * 60000 : 45000)) {
       state.groupsAt = Date.now();
       const gg = await api(`/households/${state.household}/groups`);
       state.groups = gg.groups || state.groups; state.players = gg.players || state.players;
@@ -159,10 +205,10 @@ export function nowPlaying() {
 }
 
 const gid = () => curGid();
-export const togglePlay = () => api(`/groups/${gid()}/playback/togglePlayPause`, 'POST', {});
-export const next = () => api(`/groups/${gid()}/playback/skipToNextTrack`, 'POST', {});
-export const prev = () => api(`/groups/${gid()}/playback/skipToPreviousTrack`, 'POST', {});
-export const setVolume = (v) => api(`/groups/${gid()}/groupVolume`, 'POST', { volume: Math.max(0, Math.min(100, Math.round(v))) });
+export const togglePlay = async () => (await locCmd('toggle')) || api(`/groups/${gid()}/playback/togglePlayPause`, 'POST', {});
+export const next = async () => (await locCmd('next')) || api(`/groups/${gid()}/playback/skipToNextTrack`, 'POST', {});
+export const prev = async () => (await locCmd('prev')) || api(`/groups/${gid()}/playback/skipToPreviousTrack`, 'POST', {});
+export const setVolume = async (v) => { const n = Math.max(0, Math.min(100, Math.round(v))); return (await locCmd('vol', n)) || api(`/groups/${gid()}/groupVolume`, 'POST', { volume: n }); };
 // REPLACE: favoritten erstatter køen (standard hos Sonos er at lægge den bagest, så det gamle i køen bliver ved med at spille)
 export const playFavorite = (id) => api(`/groups/${gid()}/favorites`, 'POST', { favoriteId: id, action: 'REPLACE', playOnCompletion: true });
 // Podcast-serier: Sonos kan ikke starte en hel serie fra en favorit, så workeren finder seriens afsnit

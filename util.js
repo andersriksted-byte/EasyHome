@@ -120,8 +120,20 @@ const base = () => settings.proxy.url.replace(/\/+$/, '');
 // Kalder Cloudflare-workeren (proxy + Sonos). Nøglen sendes i en header.
 // Trafik til serveren fra denne skærm, talt pr. område (fx /aula, /settings) – vises under Indstillinger → Server og skærme
 export const traffic = { since: Date.now(), by: {}, n: 0, bytes: 0 };
+// Samlet hentning: GET-adresser til Aula, Holdsport, Claus Sloth og DBU huskes, og prefetchBatch() henter dem alle i én forespørgsel
+// lige før de skal bruges. Svarene ligger klar i 30 sek. og bruges i stedet for en ny forespørgsel.
+const BATCH_RE = /^\/(aula|holdsport|trainsoft|dbu)\//; const seenPaths = new Map(); const pre = new Map();
+export async function prefetchBatch() {
+  if (!hasProxy()) return; const now = Date.now();
+  const paths = [...seenPaths.entries()].filter(([, t]) => now - t < 12 * 60000).map(([p]) => p).filter((p) => !/force=1/.test(p)).slice(0, 8);
+  if (paths.length < 2) return;
+  try { const r = await workerFetch('/batch', { method: 'POST', body: JSON.stringify({ paths }) }); const j = await r.json();
+    Object.entries(j.results || {}).forEach(([p, v]) => pre.set(p, { ...v, at: Date.now() })); } catch (e) { /* så henter hver for sig som før */ }
+}
 export async function workerFetch(path, opts = {}) {
   if (!hasProxy()) throw new Error('NO_PROXY');
+  if (!opts.method && BATCH_RE.test(path)) { seenPaths.set(path, Date.now()); const h = pre.get(path); if (h && Date.now() - h.at < 30000) { pre.delete(path);
+    if (h.status === 200) { traffic.by['/batch-hit'] = (traffic.by['/batch-hit'] || 0) + 1; return new Response(h.body, { status: 200, headers: { 'Content-Type': 'application/json' } }); } } }
   { const k = '/' + String(path).split(/[/?]/)[1]; traffic.by[k] = (traffic.by[k] || 0) + 1; traffic.n++; }
   const res = await fetch(base() + path, {
     ...opts,

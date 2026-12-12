@@ -50,7 +50,8 @@ export function startSync(onChange) {
   onSaved(() => { clearTimeout(pushTimer); pushTimer = setTimeout(push, 1500); pushScreen(); });
   syncNow().then(() => { pushScreen(); onFirst(); });
   // Hvert minut – men ikke når siden ligger skjult i baggrunden (fx en fane på Mac'en); den henter med det samme, når den vises igen
-  setInterval(() => { if (!document.hidden) syncNow(); }, 60000);
+  // Om natten (se app.js) kun hvert 10. minut
+  let nn = 0; setInterval(() => { if (document.hidden) return; nn++; if (window.__ehNight && window.__ehNight() && nn % 10) return; syncNow(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
 }
 

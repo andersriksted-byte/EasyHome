@@ -1,5 +1,5 @@
 {
-  "version": "1.241.0",
+  "version": "1.242.0",
   "files": [
     "index.html",
     "app.js",
@@ -48,6 +48,16 @@
     "plan.js"
   ],
   "notes": [
+    {
+      "version": "1.242.0",
+      "date": "12. december 2026",
+      "title": "Hurtigere og lettere for serveren",
+      "items": [
+        "Den store skærm styrer Sonos direkte i huset – hurtigere svar, når du trykker afspil, skifter nummer eller skruer op (kræver den nye app fra klokken)",
+        "Skærmen starter med det samme efter en genstart og viser vejr, nyheder og kalender, mens resten hentes",
+        "Om natten spørger skærmene sjældnere, og skole, sport og Aula hentes samlet – så serveren holder sig langt under loftet"
+      ]
+    },
     {
       "version": "1.241.0",
       "date": "12. december 2026",

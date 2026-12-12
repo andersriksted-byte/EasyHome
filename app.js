@@ -1,5 +1,5 @@
 // easyHome – hovedprogram
-import { esc, pad, DAYS, DAYS_LONG, MONTHS, cap, hhmm, startOfDay, addDays, sameDay, longDate, relTime, uid, settings, save, setPath, replaceSettings, hasProxy, workerFetch, traffic, ap, setAp, apOwn, apMakeOwn } from './util.js';
+import { esc, pad, DAYS, DAYS_LONG, MONTHS, cap, hhmm, startOfDay, addDays, sameDay, longDate, relTime, uid, settings, save, setPath, replaceSettings, hasProxy, workerFetch, traffic, prefetchBatch, ap, setAp, apOwn, apMakeOwn } from './util.js';
 import * as W from './weather.js';
 import * as N from './news.js';
 import * as C from './calendar.js';
@@ -3071,7 +3071,7 @@ function msgCentral(force = false) {
     } catch (e) { add.forEach(([k]) => { if (!(k in MSG_C)) MSG_C[k] = 0; }); }
   }, 1500);
 }
-setInterval(() => msgCentral(true), 5 * 60000);
+setInterval(() => { if (!(window.__ehNight && window.__ehNight())) msgCentral(true); }, 5 * 60000);
 function msgGotPrune(list) { if (!MSG_GOT) return; const keep = new Set(list.map((m) => m.key)); const lim = Date.now() - 60 * 86400000; let ch = false;
   Object.keys(MSG_GOT).forEach((k) => { if (!keep.has(k) && MSG_GOT[k] < lim) { delete MSG_GOT[k]; ch = true; } }); if (ch) try { localStorage.setItem('easyhome.msgGot', JSON.stringify(MSG_GOT)); } catch (e) { /* */ } }
 // Hvornår kom den (lille, grå) – og hvilken dag handler den om (fed)
@@ -4716,6 +4716,10 @@ function renderRow() {
   if (ui.swRender === null || ui.swRender === 'old') return '';
   return `<div class="small muted">Tegning</div><div class="seg"><button class="${!ui.swRender ? 'on' : ''}" data-act="swRender" data-v="0">Grafikkort</button><button class="${ui.swRender ? 'on' : ''}" data-act="swRender" data-v="1">Uden grafikkort</button></div>`;
 }
+// Nattilstand: kl. 00–06, når ingen har rørt skærmen i 10 minutter, hentes der meget sjældnere (mindre trafik, køligere skærm)
+const quietNight = () => { const h = new Date().getHours(); return h < 6 && Date.now() - (PHS.last || 0) > 10 * 60000; };
+const nightly = (fn, nightMs) => { let last = 0; return (...a) => { if (quietNight() && Date.now() - last < nightMs) return; last = Date.now(); return fn(...a); }; };
+window.__ehNight = quietNight;
 function blackOn() {
   if (BLACK) return; BLACK = true; phSaverClose();
   const el = document.createElement('div'); el.id = 'blackout'; el.className = 'blackout'; document.body.appendChild(el);
@@ -6567,7 +6571,20 @@ document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
 
 /* ---------- Start ---------- */
+// Lynstart: de seneste data (vejr, kalender, nyheder) gemmes lokalt og vises med det samme ved næste start, mens det nye hentes
+const SNAP_KEY = 'easyhome.snap';
+const isoRe = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/;
+function snapLoad() {
+  try { const j = JSON.parse(localStorage.getItem(SNAP_KEY) || 'null', (k, v) => (typeof v === 'string' && isoRe.test(v) ? new Date(v) : v)); if (!j || Date.now() - j.at > 12 * 3600000) return;
+    ['wx', 'weather', 'news', 'cal'].forEach((k) => { if (j[k] && !D[k]) D[k] = j[k]; }); if (j.wx && (!D.wx || !Object.keys(D.wx).length)) D.wx = j.wx; } catch (e) { /* intet gemt */ }
+}
+function snapSave() {
+  try { const news = D.news ? { ...D.news, items: (D.news.items || []).slice(0, 40) } : null;
+    localStorage.setItem(SNAP_KEY, JSON.stringify({ at: Date.now(), wx: D.wx, weather: D.weather, news, cal: D.cal })); } catch (e) { /* fuldt */ }
+}
+setInterval(snapSave, 3 * 60000); document.addEventListener('visibilitychange', () => { if (document.hidden) snapSave(); }); window.addEventListener('pagehide', snapSave);
 function boot() {
+  snapLoad();
   // Åbnet fra en QR-kode: forbind skærmen og fjern koden fra adressen
   const pm = /^#pair=([A-Z0-9]+)/i.exec(location.hash);
   if (pm) {
@@ -6614,7 +6631,7 @@ function boot() {
   setInterval(() => { ui.tick++; renderFooter(); bellRefresh(); lyStart(); }, 8000);
   lyStart();
   setInterval(loadWeather, 15 * 60000);
-  setInterval(() => { if (!document.hidden) { loadHS(); loadTS(); loadAula(); loadDbu(); } }, 3 * 60000);
+  setInterval(nightly(async () => { if (!document.hidden) { await prefetchBatch(); loadHS(); loadTS(); loadAula(); loadDbu(); } }, 60 * 60000), 3 * 60000);
   // Bookinger lavet andre steder (i TrainSofts egen app/browser, i Holdsport-appen) kommer med: hvert minut, mens siden er åben,
   // og med det samme, når skærmen vækkes eller siden åbnes
   setInterval(() => { if (document.hidden) return; if (ui.page === 'traening') tsSync(); if (ui.page === 'holdsport') loadHS(true); if (ui.page === 'kampklar') loadDbu(true); if (ui.page === 'bilen' || ui.page === 'trafik' || curLayout().some((x) => x.id === 'bilen')) loadTesla(); if ((ui.page === 'stroem' && ui.elPage === 'vand') || curLayout().some((x) => x.id === 'vand')) loadVand(); }, 60000);
@@ -6654,15 +6671,15 @@ function boot() {
   setInterval(() => { if (ui.fpPlace !== 0 && Date.now() - ui.fpTouched > 3 * 60000) { ui.fpPlace = 0; softRender(); } }, 30000);
   setInterval(() => { if (ui.stIdx && Date.now() - (ui.stTouched || 0) > 45000) { ui.stIdx = 0; softRender(); } }, 15000); // stilling: tilbage til den foretrukne liga
   setInterval(() => { if (ui.fbDay && Date.now() - (ui.fbTouched || 0) > 45000) { ui.fbDay = null; softRender(); } }, 15000); // i dag er altid standard: tilbage efter under et minut
-  setInterval(loadNews, 5 * 60000);
-  setInterval(() => { if (!document.hidden) loadFootball(); }, 60000);
+  setInterval(nightly(loadNews, 60 * 60000), 5 * 60000);
+  setInterval(nightly(() => { if (!document.hidden) loadFootball(); }, 30 * 60000), 60000);
   setInterval(() => { if (document.hidden || ui.page !== 'sport') return; if (Date.now() - (ui.spTouched || 0) > 3 * 60000 && !document.getElementById('spModal')) { ui.spOff = 0; ui.spRd = {}; } spLoad(); softRender(); }, 60000); // Sport: i dag er standard, og dagen hentes igen under kampe
   setInterval(() => { if (!document.hidden && document.getElementById('spModal')) spModalRefresh(true); }, 30000); // åben kamp: nyt hvert halve minut, mens den spilles
-  setInterval(() => { if (!document.hidden) loadEl(); }, 5 * 60000); // priserne skifter hvert kvarter; nye priser for i morgen kommer ved 13-tiden // FB.load bestemmer selv: hvert minut under kampe, ellers hvert 10. minut
-  setInterval(loadCal, 5 * 60000); // kalenderen hentes hvert 5. minut (og med Opdater-knappen på Kalender-siden)
+  setInterval(nightly(() => { if (!document.hidden) loadEl(); }, 60 * 60000), 5 * 60000); // priserne skifter hvert kvarter; nye priser for i morgen kommer ved 13-tiden // FB.load bestemmer selv: hvert minut under kampe, ellers hvert 10. minut
+  setInterval(nightly(loadCal, 60 * 60000), 5 * 60000); // kalenderen hentes hvert 5. minut (og med Opdater-knappen på Kalender-siden)
   // Sonos har en kvote: hvert 8. sek. på Musik-siden, hvert 20. sek. når der spiller musik, ellers hvert minut
   setInterval(() => { if (!S.state.connected || document.hidden) return; const playing = /PLAYING|BUFFERING/.test((S.state.playback && S.state.playback.playbackState) || '');
-    const every = ui.page === 'musik' ? 8000 : playing ? 20000 : 60000; if (Date.now() - (ui.sonosAt || 0) < every - 500) return; ui.sonosAt = Date.now(); loadSonos(); }, 4000);
+    const every = S.localSonos() ? (playing || ui.page === 'musik' ? 5000 : 30000) : ui.page === 'musik' ? 8000 : playing ? 20000 : 60000; /* lokalt på vægskærmen: hurtigere og uden servertrafik */ if (Date.now() - (ui.sonosAt || 0) < every - 500) return; ui.sonosAt = Date.now(); loadSonos(); }, 4000);
   // Opdater dag-visninger ved midnat
   setInterval(() => { const n = new Date(); if (n.getHours() === 0 && n.getMinutes() === 0 && n.getSeconds() < 2) softRender(); }, 1000);
 }
