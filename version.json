@@ -1,5 +1,5 @@
 {
-  "version": "1.244.0",
+  "version": "1.245.0",
   "files": [
     "index.html",
     "app.js",
@@ -46,9 +46,20 @@
     "lys-logo.png",
     "wxmap.js",
     "plan.js",
-    "usage.js"
+    "usage.js",
+    "wxsaver.js"
   ],
   "notes": [
+    {
+      "version": "1.245.0",
+      "date": "12. december 2026",
+      "title": "Vejret på pauseskærmen",
+      "items": [
+        "Pauseskærmen kan nu vise vejret lige nu med en levende himmel – regn, sne, skyer, sol og stjerner",
+        "Tryk på en time for at se vejret til den tid, og tryk på stedet for at skifte by",
+        "Vælg Billeder, Vejret eller Skiftevis under Indstillinger → Server og skærme → Pauseskærm"
+      ]
+    },
     {
       "version": "1.244.0",
       "date": "12. december 2026",

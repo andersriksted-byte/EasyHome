@@ -38,6 +38,7 @@ import * as FA from './fbauth.js';
 import { onAuthLost } from './util.js';
 import * as PL from './plan.js';
 import * as US from './usage.js';
+import * as WXS from './wxsaver.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 
@@ -4684,6 +4685,7 @@ function wLys(size, h = 1, wd = 1) {
     return `<div class="wly-r${n ? ' on' : ''}" style="--rc:${c ? lyCol(c) : '#9aa0a6'}"><button class="ly-rbulb" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-label="${n ? 'Sluk' : 'Tænd'} ${esc(r.name)}">${svg('lys', 22)}</button><span><b>${esc(r.name)}</b><small>${n ? (n === r.lamps.length ? c.dim + ' %' : n + ' af ' + r.lamps.length + ' tændt') : 'Slukket'}</small></span><button class="ly-pw${n ? ' on' : ''}" data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}">${LY_PW}<b>${n ? 'Sluk' : 'Tænd'}</b></button></div>`; }).join('')}</div></div>`;
 }
 /* ---------- Familiens billeder: kort og pauseskærm ---------- */
+const phMode = () => (svcUsed('billeder') ? (phCfg().mode || 'photos') : 'weather');
 const phCfg = () => ({ src: 'all', video: true, sec: 15, saver: 0, clock: true, cal: false, bell: false, music: false, news: false, ...(settings.photos || {}) });
 const phLayer = () => `<div class="ph-l"><img class="ph-bg" alt=""><img class="ph-fg" alt=""><video class="ph-fg ph-v" muted playsinline preload="auto" hidden></video></div>`;
 const phBox = (cls = '', src = '') => `<div class="ph-box ${cls}" data-ph${src ? ` data-src="${src}"` : ''}>${phLayer()}${phLayer()}</div>`;
@@ -4727,20 +4729,21 @@ async function phPaint(force) {
 }
 function phTick() {
   const c = phCfg(); const now = Date.now();
+  if (PHS.saver) wxsTick(now);
   // Nye billeder fra en anden skærm/telefon: hent listen med det samme – og ellers hvert 5. minut
   if (svcUsed('billeder') && hasProxy() && ((settings.photosRev && settings.photosRev !== PHS.rev) || now - PH.state.at > 5 * 60000) && !PH.state.loading) {
     const fresh = settings.photosRev && settings.photosRev !== PHS.rev; PHS.rev = settings.photosRev;
     PH.load(true, !!fresh).then(() => { renderNav(); if (ui.page === 'indstillinger' || document.querySelector('.ph-w, [data-ph]') || !PH.state.list.length) softRender(); });
   }
   const nPh = PH.state.list.length;
-  if (nPh && now - PHS.at >= c.sec * 1000 && !(PHS.hold && now < PHS.hold)) { PHS.hold = 0; PHS.idx++; PHS.at = now; phPaint(); }
+  if (nPh && now - PHS.at >= (PHS.wxOn && phMode() === 'mix' ? Math.max(30, c.sec) : c.sec) * 1000 && !(PHS.hold && now < PHS.hold)) { PHS.hold = 0; PHS.idx++; PHS.at = now; phPaint(); }
   else if (nPh && document.querySelector('[data-ph]:not([data-cur])')) phPaint();
   // Miniaturer i Indstillinger
   document.querySelectorAll('img[data-pht]:not([src])').forEach((i) => { const id = i.dataset.pht; i.setAttribute('src', PH.cached(id, true) || 'data:,'); PH.url(id, true).then((u) => { i.src = u; }).catch(() => {}); });
   // Øjet i menuen (hold skærmen tændt) gælder også Sort skærm: så slukker den ikke
   if (settings.screenOff && !settings.keepAwake && !BLACK && !ui.editing && now - PHS.last > settings.screenOff * 60000) blackOn();
   // Pauseskærm: efter X minutter uden berøring (ikke på telefoner og ikke mens forsiden tilpasses)
-  if (c.saver && !PHS.saver && nPh && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
+  if (c.saver && !PHS.saver && (nPh || phMode() === 'weather') && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
   // Mod indbrænding: ur, nyheder og kasserne flytter sig lidt hvert minut (op til ca. 30 px i hver retning)
   const sv = document.getElementById('phSaver'); const mi = Math.floor(now / 60000);
   if (sv && sv._mi !== mi) { sv._mi = mi; const r = (k) => Math.round(Math.sin(mi * 12.9898 + k * 78.233) * 43758.5453 % 1 * 30); sv.style.setProperty('--sx', r(1) + 'px'); sv.style.setProperty('--sy', r(2) + 'px'); sv.style.setProperty('--sx2', r(3) + 'px'); sv.style.setProperty('--sy2', r(4) + 'px'); }
@@ -4753,11 +4756,10 @@ function phTick() {
 }
 // Pauseskærm – vises under Indstillinger → Server og skærme
 function phSaverCard() {
-  if (!svcUsed('billeder')) return '';
-  const c = phCfg(); const L = PH.shown(); const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="phSet" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${l}</button>`).join('')}</div>`;
+  const c = phCfg(); const L = svcUsed('billeder') ? PH.shown() : []; const pics = svcUsed('billeder'); const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="phSet" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${l}</button>`).join('')}</div>`;
   if (c.holdMs === undefined) c.holdMs = 1000;
-  return `<section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="small muted">Hold fingeren nede for at lukke</div>${seg('holdMs', [[500, '½ sek.'], [1000, '1 sek.'], [1500, '1½ sek.'], [2000, '2 sek.'], [3000, '3 sek.']])}<div class="ph-tg">${[['clock', 'Ur'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos'], ['news', 'Nyheder']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length ? '' : 'disabled'}>Vis nu</button></div></section>
-<section class="card"><div class="sechead2"><b>Billeder på pauseskærmen</b></div>${seg('src', [['all', 'Begge'], ['up', 'Uploadede'], ['album', 'iCloud-album']])}<div class="ph-tg">${(() => { const on = c.video !== false; return `<button class="chip${on ? ' on' : ''}" data-act="phToggle" data-k="video" aria-pressed="${on}">${on ? '✓ ' : ''}Videoer fra album</button>`; })()}</div><div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>`;
+  return `<section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${pics ? seg('mode', [['photos', 'Billeder'], ['weather', 'Vejret'], ['mix', 'Skiftevis']]) : ''}${seg('saver', [[0, 'Fra'], [1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="small muted">Hold fingeren nede for at lukke</div>${seg('holdMs', [[500, '½ sek.'], [1000, '1 sek.'], [1500, '1½ sek.'], [2000, '2 sek.'], [3000, '3 sek.']])}<div class="ph-tg">${[['clock', 'Ur'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos'], ['news', 'Nyheder']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length || phMode() === 'weather' ? '' : 'disabled'}>Vis nu</button></div></section>
+${pics ? `<section class="card"><div class="sechead2"><b>Billeder på pauseskærmen</b></div>${seg('src', [['all', 'Begge'], ['up', 'Uploadede'], ['album', 'iCloud-album']])}<div class="ph-tg">${(() => { const on = c.video !== false; return `<button class="chip${on ? ' on' : ''}" data-act="phToggle" data-k="video" aria-pressed="${on}">${on ? '✓ ' : ''}Videoer fra album</button>`; })()}</div><div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>` : ''}`;
 }
 // Pauseskærmens tilvalg: næste aftale, beskeder (klokken) og hvad der spiller på Sonos
 function phInfoHtml(c) {
@@ -4826,14 +4828,85 @@ function blackOff() {
   const el = document.getElementById('blackout'); if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }
   if (ui.page !== 'forside' && !ui.editing) act.nav({ dataset: { page: 'forside' } });
 }
+/* ---------- Vejret på pauseskærmen: levende himmel + vejret lige nu, de næste timer og regn den næste tid ---------- */
+const wxsPlace = () => { const n = settings.places.length; if (!n) return null; return settings.places[(((PHS.wxPlace || 0) % n) + n) % n]; };
+const wxsHours = (w) => { const now = Date.now(); return w.hours.filter((h) => h.time.getTime() > now - 3600000).slice(0, 13); };
+function wxsTick(now) {
+  const box = document.getElementById('phSaver'); const wx = document.getElementById('wxs'); if (!box || !wx) return;
+  const md = phMode(); const show = md === 'weather' || (md === 'mix' && PHS.idx % 5 === 4);
+  if (show !== !!PHS.wxOn) {
+    box.classList.toggle('wx-on', show); PHS.wxOn = show;
+    if (show) { PHS.wxSel = -1; wxsPaint(true); } else WXS.stop();
+    return;
+  }
+  if (!show) return;
+  if (PHS.wxSel >= 0 && now - PHS.wxSelAt > 15000) { PHS.wxSel = -1; wxsPaint(); return; }
+  const m = Math.floor(now / 60000); const pl = wxsPlace(); const w = pl && D.wx[pl.id];
+  if (m !== PHS.wxMin || (w && w.fetched !== PHS.wxData)) wxsPaint();
+}
+function wxsTap(el) {
+  if (!el || !el.closest) return false;
+  const h = el.closest('[data-wxh]'); const p = el.closest('[data-wxp]');
+  if (h) { const i = +h.dataset.wxh; PHS.wxSel = PHS.wxSel === i ? -1 : i; PHS.wxSelAt = Date.now(); wxsPaint(); return true; }
+  if (p) { PHS.wxPlace = (PHS.wxPlace || 0) + 1; PHS.wxSel = -1; wxsPaint(); return true; }
+  if (phMode() === 'weather') { if (PHS.wxSel >= 0) { PHS.wxSel = -1; wxsPaint(); } return true; }
+  return false; // skiftevis: et tryk går videre til næste billede
+}
+function wxsPaint(restart) {
+  const ui0 = document.getElementById('wxsUi'); const cvEl = document.querySelector('#wxs .wxs-cv'); if (!ui0 || !cvEl) return;
+  const pl = wxsPlace(); const w = pl && D.wx[pl.id]; const now = new Date();
+  PHS.wxMin = Math.floor(Date.now() / 60000); PHS.wxData = w ? w.fetched : null;
+  const clock = phCfg().clock ? `<div class="wxs-clock"><b>${hhmm(now)}</b><span>${esc(cap(DAYS_LONG[now.getDay()]))} ${now.getDate()}. ${esc(MONTHS[now.getMonth()])}</span></div>` : '';
+  const placeBtn = pl ? `<div class="wxs-place" data-wxp>${svg('vejr', 26)}<b>${esc(placeLabel(pl))}</b>${settings.places.length > 1 ? '<i>›</i>' : ''}</div>` : '';
+  if (!w) { ui0.innerHTML = `<div class="wxs-top">${placeBtn}${clock}</div><div class="wxs-main"><div class="wxs-txt">Henter vejret …</div></div>`; if (restart || !PHS.wxAnim) { WXS.start(cvEl, { kind: 'cloud', isDay: 1, cloud: 50 }); PHS.wxAnim = 1; } return; }
+  const hrs = wxsHours(w); const sel = PHS.wxSel >= 0 ? hrs[PHS.wxSel] : null; const day0 = w.days[0] || {};
+  const dayOf = (t) => w.days.find((d) => sameDay(d.date, t)) || day0;
+  const cur = sel ? { temp: sel.temp, code: sel.code, isDay: sel.isDay, wind: sel.wind, windDir: sel.windDir, rain: sel.rain, cloud: sel.cloud, gust: sel.gust, prob: sel.prob }
+    : { ...w.now, cloud: (hrs[0] || {}).cloud, gust: (hrs[0] || {}).gust, prob: (hrs[0] || {}).prob };
+  const dd = sel ? dayOf(sel.time) : day0;
+  const params = { kind: W.kindOf(cur.code, cur.isDay), isDay: cur.isDay, cloud: cur.cloud == null ? (cur.code >= 3 ? 90 : cur.code === 2 ? 50 : 10) : cur.cloud, rain: cur.rain || 0, wind: cur.wind || 0, windDir: cur.windDir, sunrise: dd.sunrise, sunset: dd.sunset, at: sel ? sel.time.getTime() : Date.now() };
+  if (restart || !PHS.wxAnim || !cvEl.width) { WXS.start(cvEl, params); PHS.wxAnim = 1; } else WXS.set(params);
+  // Regn den næste tid (kvarterer)
+  const qs = (w.quarters || []).filter((q) => q.time.getTime() > Date.now() - 15 * 60000).slice(0, 9); let rainTxt = '';
+  if (!sel && qs.length) {
+    const wet = (q) => q.rain >= 0.05; const i = qs.findIndex(wet);
+    if (wet(qs[0])) { const j = qs.findIndex((q) => !wet(q)); rainTxt = j > 0 ? `Regn nu – holder op ca. kl. ${hhmm(qs[j].time)}` : 'Regn de næste par timer'; }
+    else if (i > 0) { const mins = Math.max(5, Math.round((qs[i].time - Date.now()) / 60000 / 5) * 5); rainTxt = `Regn om ca. ${mins} min`; }
+    else rainTxt = 'Tørvejr de næste 2 timer';
+  }
+  const rainBars = !sel && qs.some((q) => q.rain >= 0.05) ? `<div class="wxs-rb">${qs.map((q) => `<i style="height:${Math.min(100, 8 + q.rain * 70)}%" class="${q.rain >= 0.05 ? 'on' : ''}"></i>`).join('')}</div>` : '';
+  // De næste 12 timer med temperaturkurve
+  const temps = hrs.map((h) => h.temp); const lo = Math.min(...temps); const hi = Math.max(...temps); const rng = Math.max(3, hi - lo);
+  const N = hrs.length; const X = (i) => ((i + 0.5) / N) * 1000; const Y = (t) => 92 - ((t - lo) / rng) * 64;
+  const pts = hrs.map((h, i) => `${X(i).toFixed(1)},${Y(h.temp).toFixed(1)}`).join(' ');
+  const curve = `<svg class="wxs-cu" viewBox="0 0 1000 110" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  const chips = hrs.map((h, i) => `<button class="wxs-h${i === PHS.wxSel ? ' on' : ''}" data-wxh="${i}"><span>${i === 0 ? 'Nu' : pad(h.time.getHours())}</span>${W.weatherIcon(h.code, h.isDay, 34)}<b>${fmtTemp(h.temp)}</b><em>${h.rain >= 0.1 ? num(h.rain) : h.prob >= 30 ? h.prob + '%' : ''}</em></button>`).join('');
+  const arrow = cur.windDir == null ? '' : `<i class="wxs-ar" style="transform:rotate(${Math.round(cur.windDir + 180)}deg)">↑</i>`;
+  const tile = (l, v, sub) => `<div class="wxs-tile"><small>${l}</small><b>${v}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
+  const tiles = [
+    sel ? tile('Regn', cur.rain >= 0.1 ? `${num(cur.rain)} mm` : '0 mm', cur.prob != null ? `${cur.prob}% risiko` : '') : tile('Føles som', fmtTemp(w.now.feels), `Fugt ${Math.round(w.now.humidity || 0)}%`),
+    tile('Vind', `${arrow}${num(cur.wind, 0)} m/s`, `${cur.windDir != null ? 'Fra ' + W.windDirText(cur.windDir) : ''}${cur.gust ? ` · stød ${num(cur.gust, 0)}` : ''}`),
+    tile(sel ? 'Skyer' : 'Regn i dag', sel ? `${Math.round(cur.cloud || 0)}%` : `${num(day0.rain || 0)} mm`, sel ? '' : day0.prob != null ? `${day0.prob}% risiko` : ''),
+    tile(dd.sunrise && Date.now() < +dd.sunrise ? 'Solopgang' : 'Solnedgang', dd.sunrise ? hhmm(Date.now() < +dd.sunrise ? dd.sunrise : dd.sunset) : '–', dd.sunH != null ? `${num(dd.sunH)} t sol` : '')
+  ].join('');
+  const days = w.days.slice(1, 4).map((d, i) => `<div class="wxs-d"><b>${i === 0 ? 'I morgen' : esc(cap(DAYS_LONG[d.date.getDay()]))}</b>${W.weatherIcon(d.code, 1, 34)}<span>${fmtTemp(d.min)} / <b>${fmtTemp(d.max)}</b></span><em>${d.rain >= 0.1 ? num(d.rain) + ' mm' : ''}</em></div>`).join('');
+  ui0.innerHTML = `<div class="wxs-top">${placeBtn}${clock}</div>
+  <div class="wxs-main"><div class="wxs-when">${sel ? `Kl. ${pad(sel.time.getHours())}` : 'Lige nu'}</div><div class="wxs-big">${W.weatherIcon(cur.code, cur.isDay, 150)}<b>${fmtTemp(cur.temp)}</b></div>
+    <div class="wxs-txt">${esc(W.codeText(cur.code))}</div><div class="wxs-hl">↑ ${fmtTemp(dd.max)}&nbsp;&nbsp;↓ ${fmtTemp(dd.min)}</div>
+    ${rainTxt ? `<div class="wxs-rain">${esc(rainTxt)}${rainBars}</div>` : ''}</div>
+  <div class="wxs-tiles">${tiles}</div>
+  <div class="wxs-hours" style="--n:${N}">${curve}<div class="wxs-hr">${chips}</div></div>
+  <div class="wxs-days">${days}</div>`;
+}
 function phSaverOpen() {
   // Nyt tilfældigt billede hver gang pauseskærmen tændes (ikke det, der stod sidst)
   PHS.idx++; PHS.at = Date.now();
   PHS.saver = true; const el = document.createElement('div'); el.id = 'phSaver'; el.className = 'ph-saver';
-  el.innerHTML = phBox('full') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '') + '<div class="ph-info" id="phInfo"></div><div class="ph-news" id="phNews"></div>';
+  const md = phMode(); PHS.wxSel = -1; PHS.wxOn = false;
+  el.innerHTML = (md !== 'weather' ? phBox('full') : '') + (md !== 'photos' ? '<div class="wxs" id="wxs"><canvas class="wxs-cv"></canvas><div class="wxs-ui" id="wxsUi"></div></div>' : '') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '') + '<div class="ph-info" id="phInfo"></div><div class="ph-news" id="phNews"></div>';
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('show')); phPaint(true); phTick();
 }
-function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
+function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
@@ -4842,7 +4915,7 @@ function phSaverClose() { const el = document.getElementById('phSaver'); PHS.sav
   if (PHS.saver) {
     e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now();
     if (e.type !== 'pointerdown') { phSaverClose(); return; }
-    phHoldStart(e.clientX, e.clientY);
+    PHS.downEl = e.target; phHoldStart(e.clientX, e.clientY);
   }
 }, true));
 function phHoldStart(x, y) {
@@ -4858,7 +4931,8 @@ function phHoldStop() { clearTimeout(PHS.holdT); clearTimeout(PHS.showT); PHS.ho
 // (Android afbryder nogle gange et langt tryk med pointercancel – det ignoreres, så ringen kan fylde helt op)
 const phLift = () => {
   if (!PHS.holdT) return; const short = Date.now() - PHS.holdAt < Math.min(250, +(phCfg().holdMs || 1000) / 4); phHoldStop();
-  if (short && PHS.saver) { PHS.idx++; PHS.at = Date.now(); phPaint(); }
+  if (short && PHS.saver && PHS.wxOn && wxsTap(PHS.downEl)) { /* vejret håndterede trykket */ }
+  else if (short && PHS.saver) { PHS.idx++; PHS.at = Date.now(); phPaint(); }
   PHS.swallow = Date.now();
 };
 // Fingeren løftes: ringen forsvinder (touchend kommer også, selv hvis Android har afbrudt trykket undervejs)
