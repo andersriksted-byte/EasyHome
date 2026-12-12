@@ -4332,11 +4332,11 @@ function softRender() {
   clearTimeout(softT); softT = setTimeout(softGo, ui.editing ? 700 : 60);
 }
 // Mens man ruller eller har fingeren på skærmen, ventes der med at tegne om – ellers stopper rulningen (fx i Musik-favoritterne)
-let softT = null; let SCROLL_AT = 0; let PTR_DOWN = false;
-function softGo() { if (PTR_DOWN || Date.now() - SCROLL_AT < 900) { softT = setTimeout(softGo, 400); return; } renderMain(); }
+let softT = null; let SCROLL_AT = 0; let PTR_DOWN = false; let PTR_AT = 0;
+function softGo() { if ((PTR_DOWN && Date.now() - PTR_AT < 5000) || Date.now() - SCROLL_AT < 900) { softT = setTimeout(softGo, 400); return; } renderMain(); }
 document.addEventListener('scroll', () => { SCROLL_AT = Date.now(); }, { capture: true, passive: true });
-document.addEventListener('pointerdown', () => { PTR_DOWN = true; }, { capture: true, passive: true });
-['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => { PTR_DOWN = false; SCROLL_AT = Math.max(SCROLL_AT, Date.now() - 500); }, { capture: true, passive: true }));
+document.addEventListener('pointerdown', () => { PTR_DOWN = true; PTR_AT = Date.now(); }, { capture: true, passive: true });
+['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => { PTR_DOWN = false; }, { capture: true, passive: true }));
 function renderAll() { applyTheme(); renderNav(); renderHeader(); renderMain(false); renderFooter(); }
 
 /* ---------- Data ---------- */
@@ -6502,7 +6502,7 @@ function toggleNews(id) {
   save(); N.clearNewsCache(); loadNews();
 }
 let volTimer = null;
-async function sonosDo(fn) { try { await fn(); S.state.groupsAt = 0; setTimeout(() => loadSonos(), 400); } catch (e) { toast('Sonos: ' + e.message); } }
+async function sonosDo(fn) { try { await fn(); S.state.groupsAt = 0; S.justChanged(); [400, 1500, 3500].forEach((ms) => setTimeout(() => loadSonos(), ms)); } catch (e) { toast('Sonos: ' + e.message); } }
 
 document.addEventListener('click', (e) => {
   const link = e.target.closest('[data-noread]') ? null : e.target.closest('a[data-read]');

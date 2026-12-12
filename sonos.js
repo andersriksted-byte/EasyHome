@@ -4,7 +4,9 @@ import { native as nat, isHub } from './lys.js';
 
 // ---- Lokalt (kun vægskærmen med appen): status og styring direkte på husets net via UPnP – ingen trafik til serveren.
 // Sonos' cloud bruges stadig til favoritter, grupper og coverbilleder, men meget sjældnere.
-const LOC = { ips: {}, at: 0, finding: null, title: '', metaAt: 0 };
+const LOC = { ips: {}, at: 0, finding: null, title: '', metaAt: 0, force: 0 };
+// Efter et tryk (favorit, playliste …): hent titel og cover ved hver opdatering de næste 15 sek., så skiftet vises med det samme
+export function justChanged() { LOC.force = Date.now() + 15000; LOC.metaAt = 0; }
 function locFind() {
   if (!isHub() || LOC.finding || (Date.now() - LOC.at < (Object.keys(LOC.ips).length ? 15 * 60000 : 2 * 60000))) return LOC.finding;
   LOC.finding = nat('sonosFind', { ms: 2500 }, 9000).then((r) => { const m = {}; (r.players || []).forEach((p) => { m[p.id] = p.ip; }); if (Object.keys(m).length) LOC.ips = m; })
@@ -156,7 +158,7 @@ export async function refresh(detail = true) {
     if (lp) {
       // Lokalt: tilstand, position og lydstyrke hver gang – titel/cover fra cloud kun når nummeret skifter (eller hvert 3. minut)
       pb = { ...(state.playback || {}), playbackState: lp.st, positionMillis: lp.pos }; state.playback = pb; state.pbAt = Date.now(); state.volume = { ...(state.volume || {}), volume: lp.vol }; state.error = null;
-      if (lp.title !== LOC.title || Date.now() - LOC.metaAt > 3 * 60000 || !state.meta) { LOC.title = lp.title; LOC.metaAt = Date.now(); state.meta = await api(`/groups/${gid}/playbackMetadata`); }
+      if (lp.title !== LOC.title || Date.now() < LOC.force || Date.now() - LOC.metaAt > 3 * 60000 || !state.meta) { LOC.title = lp.title; LOC.metaAt = Date.now(); state.meta = await api(`/groups/${gid}/playbackMetadata`); }
     } else {
       const [meta, pb0, vol] = await Promise.all([
         api(`/groups/${gid}/playbackMetadata`), api(`/groups/${gid}/playback`), api(`/groups/${gid}/groupVolume`)

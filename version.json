@@ -1,5 +1,5 @@
 {
-  "version": "1.246.0",
+  "version": "1.246.1",
   "files": [
     "index.html",
     "app.js",
@@ -52,6 +52,14 @@
     "sonos-logo-hvid.png"
   ],
   "notes": [
+    {
+      "version": "1.246.1",
+      "date": "12. december 2026",
+      "title": "Musik skifter hurtigere",
+      "items": [
+        "Når du vælger en playliste eller favorit, vises det nye nummer nu med det samme – du skal ikke trykke flere gange"
+      ]
+    },
     {
       "version": "1.246.0",
       "date": "12. december 2026",
