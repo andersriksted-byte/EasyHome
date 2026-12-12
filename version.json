@@ -1,5 +1,5 @@
 {
-  "version": "1.240.7",
+  "version": "1.241.0",
   "files": [
     "index.html",
     "app.js",
@@ -48,6 +48,15 @@
     "plan.js"
   ],
   "notes": [
+    {
+      "version": "1.241.0",
+      "date": "12. december 2026",
+      "title": "Sådan hænger det sammen",
+      "items": [
+        "Server og skærme: nyt fold-ud-punkt viser, hvordan easyHome hænger sammen – vægskærmen, serveren og alle tjenesterne med en grøn, gul eller rød prik.",
+        "Tryk på en boks eller tjeneste for at se status, hvor ofte den henter, og hvor mange forespørgsler skærmen har sendt."
+      ]
+    },
     {
       "version": "1.240.7",
       "date": "12. december 2026",

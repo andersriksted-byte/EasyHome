@@ -118,8 +118,11 @@ export const hasProxy = () => !!(settings.proxy.url && settings.proxy.key);
 const base = () => settings.proxy.url.replace(/\/+$/, '');
 
 // Kalder Cloudflare-workeren (proxy + Sonos). Nøglen sendes i en header.
+// Trafik til serveren fra denne skærm, talt pr. område (fx /aula, /settings) – vises under Indstillinger → Server og skærme
+export const traffic = { since: Date.now(), by: {}, n: 0, bytes: 0 };
 export async function workerFetch(path, opts = {}) {
   if (!hasProxy()) throw new Error('NO_PROXY');
+  { const k = '/' + String(path).split(/[/?]/)[1]; traffic.by[k] = (traffic.by[k] || 0) + 1; traffic.n++; }
   const res = await fetch(base() + path, {
     ...opts,
     headers: { 'X-Dash-Key': settings.proxy.key, ...(opts.body ? { 'Content-Type': 'application/json' } : {}), ...(opts.headers || {}) }

@@ -1,11 +1,11 @@
 // easyHome – hovedprogram
-import { esc, pad, DAYS, DAYS_LONG, MONTHS, cap, hhmm, startOfDay, addDays, sameDay, longDate, relTime, uid, settings, save, setPath, replaceSettings, hasProxy, workerFetch, ap, setAp, apOwn, apMakeOwn } from './util.js';
+import { esc, pad, DAYS, DAYS_LONG, MONTHS, cap, hhmm, startOfDay, addDays, sameDay, longDate, relTime, uid, settings, save, setPath, replaceSettings, hasProxy, workerFetch, traffic, ap, setAp, apOwn, apMakeOwn } from './util.js';
 import * as W from './weather.js';
 import * as N from './news.js';
 import * as C from './calendar.js';
 C.onOld(() => { if (ui.page === 'kalender' || ui.page === 'forside') softRender(); });
 import * as S from './sonos.js';
-import { startUpdater } from './updater.js';
+import { startUpdater, APP_VERSION } from './updater.js';
 import { startSync, syncNow, syncState } from './sync.js';
 import * as SY from './sync.js';
 import * as R from './reader.js';
@@ -2914,6 +2914,50 @@ function syncHomeworkTodos() {
 const SVC_OK_KEY = 'easyhome.svcOk';
 const svcOkSet = () => { try { return new Set(JSON.parse(localStorage.getItem(SVC_OK_KEY) || '[]')); } catch (e) { return new Set(); } };
 const svcDownSince = {};
+let SVC_LAST = [];
+// Indstillinger → Server og skærme: kort over, hvordan easyHome hænger sammen. Tryk på en boks for status og trafik.
+const SM_PFX = { aula: '/aula', holdsport: '/holdsport', kampklar: '/dbu', traening: '/trainsoft', tesla: '/tesla', musik: '/sonos', somfy: '/somfy', kalender: '/proxy', el: '/el', vand: '/vand', madro: '' };
+const SM_EVERY = { aula: 'hvert 3. minut', holdsport: 'hvert 3. minut', kampklar: 'hvert 3. minut', traening: 'hvert 3. minut', tesla: 'når siden eller kortet vises', musik: 'hvert par sekunder, mens der spilles', somfy: 'hvert minut, når gardinerne vises', kalender: 'hvert 5. minut', el: 'hvert 5. minut', vejr: 'hvert 15. minut', madro: 'når siden vises', vand: 'hver time' };
+function smInfo(k) {
+  const mins = Math.max(1, (Date.now() - traffic.since) / 60000); const rate = (n) => (mins < 10 ? '–' : (n / mins * 60).toFixed(n / mins * 60 < 10 ? 1 : 0));
+  const row = (a, b) => `<div class="sm-ir"><span>${a}</span><b>${b}</b></div>`;
+  const ls = LY.list(); const svc = SVC_LAST.find((c) => c.id === k);
+  if (svc) { let bad = '', good = false; try { bad = svc.bad(); good = svc.good(); } catch (e) { /* */ } const px = SM_PFX[k]; const n = px ? traffic.by[px] || 0 : 0;
+    return `<b>${esc(svc.name)}</b>${row('Status', bad ? esc(bad) : good ? 'Forbundet ✓' : 'Venter …')}${row('Henter', SM_EVERY[k] || '–')}${px ? row('Forespørgsler fra denne skærm', `${n} (≈ ${rate(n)} i timen)`) : row('Vej', 'Direkte fra skærmen')}`; }
+  if (k === 'wall') return `<b>Vægskærmen</b>${row('Udgave', APP_VERSION + (LY.state.app ? ' · app ' + esc(LY.state.app) : ''))}${row('Lys', `${ls.length} lamper styres direkte på husets net`)}${row('Kameraer', `${(CM.state.cams || []).length} vises direkte på husets net`)}${row('Spørger serveren', 'indstillinger hvert minut · lys fra telefoner hvert 30. sek.')}`;
+  if (k === 'wiz') return `<b>WiZ-lamper</b>${row('Lamper', ls.length)}${row('Tændt', ls.filter((l) => l.on).length)}${row('Svarer ikke', ls.filter(lyGone).length)}${row('Vej', 'Vægskærmen ↔ lamperne på husets net')}`;
+  if (k === 'cam') return `<b>Kameraer</b>${row('Kameraer', (CM.state.cams || []).length)}${row('Vej', 'Vægskærmen ↔ UniFi på husets net')}`;
+  if (k === 'dev') return `<b>Mac og telefoner</b>${row('Denne skærm', LY.isHub() ? 'Vægskærmen' : 'Browser')}${row('Prioritet', 'Sekundære – vægskærmen går forud')}${row('Skjult fane', 'Spørger ikke serveren')}`;
+  if (k === 'worker') { const top = Object.entries(traffic.by).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    return `<b>Cloudflare Worker</b>${row('Forbindelse', syncState.ok === false ? esc(syncState.msg || 'Ingen forbindelse') : 'OK ✓')}${row('Fra denne skærm', `${traffic.n} forespørgsler på ${Math.round(mins)} min (≈ ${rate(traffic.n)} i timen)`)}<div class="sm-tr">${top.map(([p, n]) => `<div class="sm-ur"><span>${esc(p.slice(1) || '–')}</span><div class="sm-bar"><i style="width:${Math.max(3, (n / top[0][1]) * 100)}%"></i></div><span class="small muted">${n}</span></div>`).join('')}</div>`; }
+  if (k === 'kv') return `<b>Cloudflare KV</b>${row('Gemmer', 'fælles indstillinger, login-nøgler, cache')}${row('Læsninger', '≈ 9.000 af 100.000 om dagen (skøn)')}${row('Skrivninger', '≈ 300 af 1.000 om dagen (skøn)')}${row('Senest delt', syncState.last ? relTime(new Date(syncState.last)) : '–')}`;
+  if (k === 'pages') return `<b>GitHub Pages</b>${row('Leverer', 'appens filer til alle skærme')}${row('Udgave', APP_VERSION)}`;
+  if (k === 'actions') return `<b>GitHub Actions</b>${row('Bygger', 'vægskærmens Android-app, når den ændres')}${row('Tid', 'ca. 1 minut pr. udgave')}`;
+  if (k === 'radar') return `<b>Regnradar</b>${row('Kilde', 'RainViewer (nu) + Open-Meteo (prognose)')}${row('Henter', 'kun når Vejret vises · prognose højst hver halve time')}`;
+  return '';
+}
+function sysMap() {
+  svcProblems();
+  const st = (c) => { if (!c.on) return ''; let bad = '', good = false; try { bad = c.bad(); good = c.good(); } catch (e) { /* */ } return bad ? 'bad' : good ? 'ok' : 'wait'; };
+  const via = SVC_LAST.filter((c) => c.on && !['server', 'el', 'vejr', 'madro'].includes(c.id));
+  const direct = SVC_LAST.filter((c) => c.on && ['el', 'vejr', 'madro'].includes(c.id));
+  const sel = ui.smSel || '';
+  const box = (k, cls, t, sub) => `<button class="sm-b ${cls}${sel === k ? ' on' : ''}" data-act="smSel" data-k="${k}"><b>${t}</b><small>${sub}</small></button>`;
+  const item = (c) => `<li><button class="sm-li sm-${st(c)}${sel === c.id ? ' on' : ''}" data-act="smSel" data-k="${c.id}"><i></i>${esc(c.name)}</button></li>`;
+  const U = [['Cloudflare Worker', 15, '~15.000 / 100.000 dagl.'], ['Cloudflare KV – læsninger', 9, '~9.000 / 100.000 dagl.'], ['Cloudflare KV – skrivninger', 30, '~300 / 1.000 dagl.'], ['Open-Meteo (vejr)', 12, '~1.200 / 10.000 dagl.'], ['GitHub Actions', 3, '~60 / 2.000 min/md.'], ['GitHub Pages', 2, '~2 / 100 GB/md.']];
+  const info = sel ? smInfo(sel) : '';
+  return `<details class="card sm"${ui.smOpen ? ' open' : ''}><summary data-act="smOpen"><b>Sådan hænger det sammen</b></summary>
+  <div class="sm-g">
+    <div class="sm-col"><div class="sm-h">Hjemme</div>${box('wall', 'wall', 'Vægskærmen', 'Android-app · prioritet 1')}<div class="sm-row">${box('wiz', '', 'WiZ-lamper', 'Lokalt net')}${box('cam', '', 'Kameraer', 'Lokalt net')}</div>${box('dev', '', 'Mac og telefoner', 'Sekundære')}</div>
+    <div class="sm-ar">→</div>
+    <div class="sm-col"><div class="sm-h">Server</div>${box('worker', 'cf', 'Cloudflare Worker', 'Mellemmand · login-nøgler')}${box('kv', 'cf', 'Cloudflare KV', 'Fælles indstillinger · cache')}<div class="sm-row">${box('pages', '', 'GitHub Pages', 'Appens filer')}${box('actions', '', 'GitHub Actions', 'Bygger appen')}</div></div>
+    <div class="sm-ar">→</div>
+    <div class="sm-col"><div class="sm-h">Tjenester</div><div class="sm-b sm-list"><b>Via serveren</b><ul>${via.map(item).join('') || '<li>–</li>'}</ul></div><div class="sm-b sm-list"><b>Direkte fra skærmen</b><ul>${direct.map(item).join('')}<li><button class="sm-li sm-ok${sel === 'radar' ? ' on' : ''}" data-act="smSel" data-k="radar"><i></i>Regnradar</button></li></ul></div></div>
+  </div>
+  ${info ? `<div class="sm-info">${info}</div>` : ''}
+  <div class="sm-u"><div class="sm-h">Forbrug af de gratis grænser <span class="small muted">· skøn</span></div>${U.map(([n, p, t]) => `<div class="sm-ur"><span>${n}</span><div class="sm-bar"><i class="${p >= 25 ? 'w' : ''}" style="width:${Math.max(2, p)}%"></i></div><span class="small muted">${t}</span></div>`).join('')}</div>
+</details>`;
+}
 function svcProblems() {
   const C = [
     { id: 'server', name: 'Forbindelsen til serveren', page: 'indstillinger', on: hasProxy(), bad: () => (syncState.ok === false ? syncState.msg || 'Ingen forbindelse' : ''), good: () => syncState.ok === true },
@@ -2929,6 +2973,7 @@ function svcProblems() {
     { id: 'el', name: 'Strøm', page: 'stroem', on: svcUsed('el'), bad: () => EL.state.error || '', good: () => EL.state.prices.length > 0 && !EL.state.error },
     { id: 'vejr', name: 'Vejret', page: 'vejr', on: svcUsed('vejr'), bad: () => D.weatherErr || '', good: () => !!D.weather && !D.weatherErr }
   ];
+  SVC_LAST = C;
   const okSet = svcOkSet(); let changed = false; const now = Date.now(); const out = [];
   C.forEach((c) => {
     if (!c.on) { delete svcDownSince[c.id]; return; }
@@ -3919,7 +3964,7 @@ function pageIndstillinger() {
       <label class="f">Nøgle (DASH_KEY)<input type="password" data-set="proxy.key" value="${esc(s.proxy.key)}" autocomplete="off"></label></div>
       <div class="row"><button class="btn primary" data-act="testConn">Test forbindelse</button><span class="small" id="connMsg">${esc(ui.connMsg)}</span></div>
       ${hasProxy() ? `<div class="small ${syncState.ok === false ? 'err' : 'muted'}"><b>Deling mellem skærme:</b> ${syncState.ok === false ? esc(syncState.msg) : syncState.last ? 'aktiv ✓ – senest ' + hhmm(syncState.last) : 'starter …'}</div>` : ''}
-</section>` + screenSettings()
+</section>` + screenSettings() + sysMap()
   };
   return `<div class="ptitle"><h1>Indstillinger</h1></div>
   <div class="set-wrap"><div class="tabs" role="tablist" aria-label="Indstillinger">${[['gen', 'Generelt'], ['', 'Tjenester']].map(([g, l]) => `<div class="tabs-g">${l}</div>` + tabs.filter((t) => (t.g || '') === g).map((t) => { const sv = svcOfTab(t.id); const st = sv && !t.g ? svcConn(sv.id) : null;
@@ -5667,6 +5712,8 @@ const act = {
   camForget: async () => { if (!ui.camForgetAsk) { ui.camForgetAsk = true; renderMain(false); setTimeout(() => { ui.camForgetAsk = false; }, 4000); return; } ui.camForgetAsk = false; await CM.forget().catch(() => {}); renderMain(false); },
   camRefresh: () => { CM.list().then(() => renderMain(false)).catch(() => renderMain(false)); },
   swRender: (b) => { const sw = b.dataset.v === '1'; LY.native('render', { sw }, 4000).then((r) => { ui.swRender = !!r.sw; renderMain(false); toast(r.sw ? 'Tegner uden grafikkort' : 'Tegner med grafikkort'); }).catch(() => toast('Kræver den nyeste app')); },
+  smOpen: () => { ui.smOpen = !ui.smOpen; renderMain(false); },
+  smSel: (b) => { ui.smSel = ui.smSel === b.dataset.k ? '' : b.dataset.k; renderMain(false); },
   openDesktop: () => LY.openDesktop(),
   closeApp: () => {
     if (!ui.closeAsk) { ui.closeAsk = true; renderMain(false); clearTimeout(ui.closeT); ui.closeT = setTimeout(() => { ui.closeAsk = false; if (ui.page === 'indstillinger') renderMain(false); }, 4000); return; }
