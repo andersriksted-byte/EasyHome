@@ -1,5 +1,5 @@
 {
-  "version": "1.245.6",
+  "version": "1.245.7",
   "files": [
     "index.html",
     "app.js",
@@ -50,6 +50,15 @@
     "wxsaver.js"
   ],
   "notes": [
+    {
+      "version": "1.245.7",
+      "date": "12. december 2026",
+      "title": "Rettelse i Lys-indstillinger",
+      "items": [
+        "Lamperne bliver nu stående, mens du omdøber dem – og det, du skriver, havner ikke længere på den næste lampe",
+        "Rækkefølgen sorteres først, når du forlader fanen"
+      ]
+    },
     {
       "version": "1.245.6",
       "date": "12. december 2026",

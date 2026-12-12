@@ -4119,6 +4119,8 @@ window.__badImg = (el) => { BAD_IMG.add(el.getAttribute('src')); el.remove(); };
 function morph(a, b) {
   if (a.nodeType === 3 || a.nodeType === 8) { if (a.data !== b.data) a.data = b.data; return; }
   if (a.hasAttribute && a.hasAttribute('data-keep') && b.hasAttribute('data-keep')) return; // fx trafikkortet: tegnes af Leaflet, ikke af appen
+  // Et felt, man skriver i, der nu hører til noget andet (fx en anden lampe): slip det, så teksten ikke havner det forkerte sted
+  if (a === document.activeElement && /^(INPUT|TEXTAREA)$/.test(a.tagName) && [...a.attributes, ...b.attributes].some((at) => at.name.startsWith('data-') && a.getAttribute(at.name) !== b.getAttribute(at.name))) a.blur();
   for (const at of b.attributes) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
   for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
   const focused = a === document.activeElement;
@@ -5081,7 +5083,12 @@ function camSettings() {
   <section class="card"><div class="sechead2"><b>Kameraer</b>${st.configured ? '<button class="btn line" data-act="camRefresh">Opdater</button>' : ''}</div>${st.cams.length ? `<div class="cam-set">${st.cams.map((c) => `<div class="cam-srow"><i class="cam-dot${c.state && c.state !== 'CONNECTED' ? ' off' : ''}"></i><b>${esc(c.name)}</b><span class="small muted">${esc(c.model || '')}</span></div>`).join('')}</div>` : `<div class="muted small">${st.configured ? 'Ingen kameraer fundet' : 'Ikke forbundet'}</div>`}</section>`;
 }
 function lysSettings() {
-  const all = LY.list().slice().sort((a, b) => lyRoomOf(a).localeCompare(lyRoomOf(b), 'da') || lyName(a).localeCompare(lyName(b), 'da'));
+  // Rækkefølgen ligger fast, mens man er på fanen – ellers hopper en lampe, når den omdøbes, og næste række fik det, man skrev
+  const sorted = LY.list().slice().sort((a, b) => lyRoomOf(a).localeCompare(lyRoomOf(b), 'da') || lyName(a).localeCompare(lyName(b), 'da'));
+  const known = new Set(sorted.map((l) => l.mac));
+  if (!ui.lySetOrder || ui.lySetOrder.some((m) => !known.has(m))) ui.lySetOrder = sorted.map((l) => l.mac);
+  sorted.forEach((l) => { if (!ui.lySetOrder.includes(l.mac)) ui.lySetOrder.push(l.mac); });
+  const byMac = Object.fromEntries(sorted.map((l) => [l.mac, l])); const all = ui.lySetOrder.map((m) => byMac[m]).filter(Boolean);
   const rooms = [...new Set(Object.values(LYN()).map((x) => (x.room || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'da'));
   const hub = LY.isHub();
   const status = hub ? `Denne skærm styrer lyset${LY.state.app ? ' · app ' + esc(LY.state.app) : ''}` : LY.state.hubAt ? `Styres af skærmen med appen · ${esc(relTime(new Date(LY.state.hubAt)))}` : 'Ingen skærm med appen endnu';
@@ -5858,7 +5865,7 @@ function loadAll() { loadVand(); if (svcUsed('billeder')) PH.load().then(() => {
 
 /* ---------- Handlinger ---------- */
 const act = {
-  nav: (b) => { if (b.dataset.page === 'aula' && ui.page !== 'aula') { ui.auSeenShown = undefined; setTimeout(() => loadAula(true), 0); } if (b.dataset.page === 'traening' && ui.page !== 'traening') setTimeout(tsSync, 0); if (b.dataset.page === 'holdsport' && ui.page !== 'holdsport') setTimeout(() => loadHS(true), 0); if (b.dataset.page === 'kampklar' && ui.page !== 'kampklar') { ui.dbSeenShown = DB.seenActs(); ui.dbSeenAt = DB.seenAt(); setTimeout(() => loadDbu(true), 0); } if (settings.navOpen && !settings.navPin) { settings.navOpen = false; save(); } ui.page = b.dataset.page; US.page(ui.page); ui.editing = false; ui.fbDay = null; history.replaceState(null, '', '#' + ui.page); renderNav(); { const pgNow = ui.page; requestAnimationFrame(() => setTimeout(() => { if (ui.page !== pgNow) return; renderMain(false); $('#main').focus({ preventScroll: true }); }, 0)); } if (ui.page === 'musik') loadSonos(); if (ui.page === 'sport') { ui.spOff = 0; loadFootball(); spLoad(); } if (ui.page === 'stroem') { loadEl(); EL.loadHistory().then(() => { if (ui.page === 'stroem') softRender(); }); } },
+  nav: (b) => { ui.lySetOrder = null; if (b.dataset.page === 'aula' && ui.page !== 'aula') { ui.auSeenShown = undefined; setTimeout(() => loadAula(true), 0); } if (b.dataset.page === 'traening' && ui.page !== 'traening') setTimeout(tsSync, 0); if (b.dataset.page === 'holdsport' && ui.page !== 'holdsport') setTimeout(() => loadHS(true), 0); if (b.dataset.page === 'kampklar' && ui.page !== 'kampklar') { ui.dbSeenShown = DB.seenActs(); ui.dbSeenAt = DB.seenAt(); setTimeout(() => loadDbu(true), 0); } if (settings.navOpen && !settings.navPin) { settings.navOpen = false; save(); } ui.page = b.dataset.page; US.page(ui.page); ui.editing = false; ui.fbDay = null; history.replaceState(null, '', '#' + ui.page); renderNav(); { const pgNow = ui.page; requestAnimationFrame(() => setTimeout(() => { if (ui.page !== pgNow) return; renderMain(false); $('#main').focus({ preventScroll: true }); }, 0)); } if (ui.page === 'musik') loadSonos(); if (ui.page === 'sport') { ui.spOff = 0; loadFootball(); spLoad(); } if (ui.page === 'stroem') { loadEl(); EL.loadHistory().then(() => { if (ui.page === 'stroem') softRender(); }); } },
   toggleNav: () => { if (settings.navPin) { settings.navPin = false; settings.navOpen = false; } else settings.navOpen = !settings.navOpen; save(); renderNav(); },
   pinNav: () => { settings.navPin = !settings.navPin; settings.navOpen = true; save(); renderNav(); },
   nextTheme: () => { const i = THEME_ORDER.indexOf(ap('theme')); setAp('theme', THEME_ORDER[(i + 1) % THEME_ORDER.length]); applyTheme(); renderHeader(); if (ui.editing || ui.page === 'indstillinger') renderMain(); },
@@ -6130,7 +6137,7 @@ const act = {
   placeRm: (b) => { ui.fpPlace = 0; const [p] = settings.places.splice(+b.dataset.i, 1); delete D.wx[p.id]; if (ui.wPlace === p.id) ui.wPlace = null; save(); renderMain(); loadWeather(); },
   addPlace: () => { ui.setTab = 'vejr'; ui.page = 'indstillinger'; history.replaceState(null, '', '#indstillinger'); renderNav(); renderMain(false); setTimeout(() => { const q = $('#geoQ'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus(); } }, 50); },
   openSet: (b) => { ui.setTab = b.dataset.tab; act.nav({ dataset: { page: 'indstillinger' } }); },
-  setTab: (b) => { ui.setTab = b.dataset.tab; ui.geo = null; renderMain(false); },
+  setTab: (b) => { ui.setTab = b.dataset.tab; ui.geo = null; ui.lySetOrder = null; renderMain(false); },
   setTabGo: (b) => { ui.setTab = b.dataset.tab; act.nav({ dataset: { page: 'indstillinger' } }); },
   wStep: (b) => {
     const n = settings.places.length; const dir = +b.dataset.dir;
