@@ -7,7 +7,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 // Tidslinjen kigger fremad: først radaren lige nu (RainViewer), derefter regnprognosen kvarter for kvarter de næste 3 timer
 // (Open-Meteo: DMI's og andre modellers nedbør i et gitter over kortet – tegnes som et blødt lag oven på kortet).
 // RainViewer har ikke længere prognose-billeder, kun de seneste 2 timer.
-const GX = 16, GY = 12, DLAT = 1.5, DLON = 2.6, STEPS = 12;
+// Open-Meteo tæller hvert gitterpunkt som et opslag (gratis grænse 10.000 om dagen): 10×8 punkter, hentes højst hver halve time
+const GX = 10, GY = 8, DLAT = 1.5, DLON = 2.6, STEPS = 12;
 async function radarNow() {
   if (M.radar && Date.now() - M.radarAt < 5 * 60000) return M.radar;
   const j = await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json();
@@ -19,7 +20,7 @@ const rainCol = (mmh) => { if (mmh < 0.1) return null; const S = [[0.1, [120, 19
   for (let i = S.length - 1; i >= 0; i--) if (mmh >= S[i][0]) { if (i === S.length - 1) return S[i][1]; const [a, ca] = S[i], [b, cb] = S[i + 1]; const f = Math.min(1, (mmh - a) / (b - a)); return ca.map((x, k) => Math.round(x + (cb[k] - x) * f)); } return null; };
 async function forecast(center) {
   const ck = center.lat.toFixed(2) + ',' + center.lon.toFixed(2);
-  if (M.fc && M.fcKey === ck && Date.now() - M.fcAt < 10 * 60000) return M.fc;
+  if (M.fc && M.fcKey === ck && Date.now() - M.fcAt < 30 * 60000) return M.fc;
   const lats = [], lons = [];
   for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) { lats.push((center.lat + DLAT - (2 * DLAT * y) / (GY - 1)).toFixed(3)); lons.push((center.lon - DLON + (2 * DLON * x) / (GX - 1)).toFixed(3)); }
   const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats.join(',')}&longitude=${lons.join(',')}&minutely_15=precipitation&forecast_minutely_15=16&past_minutely_15=1&timezone=UTC`);

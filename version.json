@@ -1,5 +1,5 @@
 {
-  "version": "1.240.6",
+  "version": "1.240.7",
   "files": [
     "index.html",
     "app.js",
@@ -48,6 +48,14 @@
     "plan.js"
   ],
   "notes": [
+    {
+      "version": "1.240.7",
+      "date": "12. december 2026",
+      "title": "Regnprognosen bruger færre opslag",
+      "items": [
+        "Vejret: regnprognosen på kortet hentes nu højst hver halve time, så vi holder os langt under vejrtjenestens gratis grænse."
+      ]
+    },
     {
       "version": "1.240.6",
       "date": "12. december 2026",
