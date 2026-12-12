@@ -2376,12 +2376,12 @@ const APP = {
         if (!env.DASH_KV) return json(env, { error: 'DASH_KV mangler' }, 501);
         const ids = (await env.DASH_KV.get('usage_ids', 'json')) || {};
         if (req.method === 'POST') {
-          const raw = await req.text(); if (raw.length > 60000) return json(env, { error: 'For stor' }, 413);
+          const raw = await req.text(); if (raw.length > 120000) return json(env, { error: 'For stor' }, 413);
           const b = JSON.parse(raw || '{}'); const id = String(b.id || '').slice(0, 40);
           if (!/^[a-z0-9-]{8,40}$/.test(id)) return json(env, { error: 'Ugyldig skærm' }, 400);
           const cur = (await env.DASH_KV.get('usage_' + id, 'json')) || { days: {} };
           Object.entries(b.days || {}).forEach(([k, v]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === 'object') cur.days[k] = v; });
-          const ks = Object.keys(cur.days).sort(); ks.slice(0, Math.max(0, ks.length - 56)).forEach((k) => delete cur.days[k]);
+          const ks = Object.keys(cur.days).sort(); ks.slice(0, Math.max(0, ks.length - 56)).forEach((k) => delete cur.days[k]); ks.slice(0, Math.max(0, ks.length - 14)).forEach((k) => { if (cur.days[k]) delete cur.days[k].e; }); // tidslinjen gemmes 14 dage
           cur.name = String(b.name || 'Skærm').slice(0, 60); cur.at = Date.now();
           await env.DASH_KV.put('usage_' + id, JSON.stringify(cur));
           if (ids[id] !== cur.name) { ids[id] = cur.name; const all = Object.keys(ids); all.slice(0, Math.max(0, all.length - 30)).forEach((k) => delete ids[k]); await env.DASH_KV.put('usage_ids', JSON.stringify(ids)); }

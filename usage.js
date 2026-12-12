@@ -8,31 +8,46 @@ const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { r
 const pad = (n) => String(n).padStart(2, '0');
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const z24 = () => new Array(24).fill(0);
-const blank = () => ({ a: z24(), i: z24(), s: z24(), d: z24(), p: {}, c: {}, w: {} });
+const blank = () => ({ a: z24(), i: z24(), s: z24(), d: z24(), p: {}, c: {}, w: {}, e: [] });
+const mod = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
 
 let U = (() => { try { return JSON.parse(ls.get(KEY) || 'null') || { days: {}, sent: 0, dirty: [] }; } catch (e) { return { days: {}, sent: 0, dirty: [] }; } })();
 if (!U.dirty) U.dirty = [];
 const persist = () => { const ks = Object.keys(U.days).sort(); ks.slice(0, Math.max(0, ks.length - KEEP)).forEach((k) => delete U.days[k]); ls.set(KEY, JSON.stringify(U)); };
-const today = () => { const k = dayKey(); if (!U.days[k]) U.days[k] = blank(); if (!U.dirty.includes(k)) U.dirty.push(k); return U.days[k]; };
+const today = () => { const k = dayKey(); if (!U.days[k]) { U.days[k] = blank(); last = { s: '', w: null }; } if (!U.dirty.includes(k)) U.dirty.push(k); const t = U.days[k]; if (!t.e) t.e = []; return t; };
+// Tidslinje: hændelser i løbet af dagen [minut, type, værdi] – s = tilstand (a i brug, i tændt, s pauseskærm, d sort, o slukket/skjult), p = side, w = hvem
+let last = { s: '', w: null };
+function ev(type, val) {
+  const t = today(); if (t.e.length >= 800) return;
+  if (type === 's') { if (last.s === val) return; last.s = val; }
+  if (type === 'w') { if (last.w === val) return; last.w = val; }
+  t.e.push([mod(), type, val]);
+}
 
 let getState = () => ({});
 export function startUsage(fn) {
   getState = fn;
   setInterval(tick, 60000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { ev('s', 'o'); persist(); } else tick(true); });
+  setTimeout(() => tick(true), 3000);
   setTimeout(send, 2 * 60000);
   setInterval(() => { if (Date.now() - (U.sent || 0) > SEND_EVERY) send(); }, 10 * 60000);
 }
 // Hvert minut: hvad lavede skærmen? Skjult fane/app = slukket (tælles ikke)
-function tick() {
+function tick(only) {
   if (document.hidden) return;
   const st = getState(); const h = new Date().getHours(); const t = today();
-  if (st.black) t.d[h]++;
-  else if (st.saver) t.s[h]++;
-  else if (Date.now() - (st.last || 0) < 90000) { t.a[h]++; const who = settings.me || '_'; const w = t.w[who] || (t.w[who] = {}); w[h] = (w[h] || 0) + 1; }
-  else t.i[h]++;
+  const code = st.black ? 'd' : st.saver ? 's' : Date.now() - (st.last || 0) < 90000 ? 'a' : 'i';
+  ev('w', settings.me || '_'); ev('s', code);
+  if (only !== true) {
+    t[code][h]++;
+    if (code === 'a') { const who = settings.me || '_'; const w = t.w[who] || (t.w[who] = {}); w[h] = (w[h] || 0) + 1; }
+  }
   persist();
 }
-export function page(id) { if (!id) return; const t = today(); t.p[id] = (t.p[id] || 0) + 1; persist(); }
+// Et tryk skal straks vise "i brug" på tidslinjen (ikke først ved næste minut)
+export function touch() { if (last.s !== 'a') { ev('w', settings.me || '_'); ev('s', 'a'); persist(); } }
+export function page(id) { if (!id) return; const t = today(); t.p[id] = (t.p[id] || 0) + 1; ev('w', settings.me || '_'); ev('p', id); persist(); }
 const lastCard = {};
 export function card(id) { if (!id || Date.now() - (lastCard[id] || 0) < 5000) return; lastCard[id] = Date.now(); const t = today(); t.c[id] = (t.c[id] || 0) + 1; persist(); }
 

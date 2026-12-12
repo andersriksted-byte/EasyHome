@@ -2937,6 +2937,42 @@ function smInfo(k) {
   if (k === 'radar') return `<b>Regnradar</b>${row('Kilde', 'RainViewer (nu) + Open-Meteo (prognose)')}${row('Henter', 'kun når Vejret vises · prognose højst hver halve time')}`;
   return '';
 }
+/* ---------- Tidslinje: dagen minut for minut pr. skærm, og hvem der brugte hvad ---------- */
+function timelineView() {
+  if (!ui.tlOpen) return `<details class="card sm us"><summary data-act="tlOpen"><b>Tidslinje</b></summary></details>`;
+  const data = US.cached() || US.local(); if (!US.cached()) US.all().then(usRender);
+  const off = ui.tlDay || 0; const dt = addDays(new Date(), -off); const k = US.dayKey(dt);
+  const ids = Object.keys(data).filter((id) => ((data[id].days || {})[k] || {}).e).sort((a, b) => (data[b].me ? 1 : 0) - (data[a].me ? 1 : 0) || String(data[a].name).localeCompare(String(data[b].name)));
+  const who = ui.usWho || '';
+  const nm = (id) => String(data[id].name || 'Skærm').replace(/ \d+×\d+/, '').replace(/ · .*/, '') + (data[id].me ? ' (denne)' : '');
+  const mName = (m) => (m === '_' ? 'Fælles' : ((members().find((x) => x.id === m) || {}).name || 'Tidligere profil'));
+  const pName = (p) => (PAGES.find((x) => x.id === p) || {}).label || p;
+  const end = off === 0 ? (new Date().getHours() * 60 + new Date().getMinutes()) : 1440;
+  // Fra hændelser til stykker [fra, til, tilstand] og "sessioner" (sammenhængende brug, pauser under 5 min lægges sammen)
+  const sessions = []; const lanes = ids.map((id) => {
+    const e = data[id].days[k].e; const seg = []; let cur = { t: 0, s: 'o' }; let w = '_';
+    let ss = null; const flush = () => { if (ss) { sessions.push(ss); ss = null; } };
+    e.forEach(([t, ty, v]) => {
+      if (ty === 'w') { w = v; if (ss && !ss.who.includes(v)) ss.who.push(v); }
+      else if (ty === 's') { if (t > cur.t) seg.push([cur.t, t, cur.s]); cur = { t, s: v }; if (v === 'a') { if (ss && t - ss.to <= 5) ss.to = t; else { flush(); ss = { id, from: t, to: t, who: [w], pages: [] }; } } else if (ss) ss.to = t; }
+      else if (ty === 'p') { if (!ss) ss = { id, from: t, to: t, who: [w], pages: [] }; ss.to = Math.max(ss.to, t); if (ss.pages[ss.pages.length - 1] !== v) ss.pages.push(v); }
+    });
+    if (end > cur.t) seg.push([cur.t, end, cur.s]); if (ss && cur.s === 'a') ss.to = end; flush();
+    const pg = e.filter((x) => x[1] === 'p');
+    return `<div class="tl-l"><span>${esc(nm(id))}</span><div class="tl-bar">${seg.filter((x) => x[2] !== 'o').map(([a, b, st]) => `<i class="${st}" style="left:${(a / 14.4).toFixed(2)}%;width:${Math.max(0.15, (b - a) / 14.4).toFixed(2)}%"></i>`).join('')}${pg.map(([t, , v]) => `<b style="left:${(t / 14.4).toFixed(2)}%" title="${pad(Math.floor(t / 60))}:${pad(t % 60)} ${esc(pName(v))}"></b>`).join('')}${off === 0 ? `<em style="left:${(end / 14.4).toFixed(2)}%"></em>` : ''}</div></div>`;
+  }).join('');
+  const hm = (t) => `${pad(Math.floor(t / 60))}:${pad(t % 60)}`;
+  const list = sessions.filter((x) => (x.to - x.from >= 1 || x.pages.length) && (!who || x.who.includes(who))).sort((a, b) => b.from - a.from).slice(0, 80);
+  const dayLbl = off === 0 ? 'I dag' : off === 1 ? 'I går' : cap(DAYS_LONG[dt.getDay()]) + ' ' + dt.getDate() + '/' + (dt.getMonth() + 1);
+  const pill = (v, l) => `<button class="pill" data-act="usWho" data-v="${esc(v)}" aria-pressed="${who === v}">${esc(l)}</button>`;
+  return `<details class="card sm us" open><summary data-act="tlOpen"><b>Tidslinje</b></summary>
+  <div class="us-f"><button class="pill" data-act="tlDay" data-v="1" aria-label="Dagen før"${off >= 13 ? ' disabled' : ''}>‹</button><b class="tl-d">${esc(dayLbl)}</b><button class="pill" data-act="tlDay" data-v="-1" aria-label="Dagen efter"${off === 0 ? ' disabled' : ''}>›</button><i></i>${pill('', 'Alle')}${members().map((m) => pill(m.id, m.name)).join('')}${pill('_', 'Fælles')}</div>
+  ${ids.length ? `<div class="tl-ax"><span></span><div>${[0, 3, 6, 9, 12, 15, 18, 21].map((h) => `<em style="left:${h / 0.24}%">${pad(h)}</em>`).join('')}</div></div>${lanes}
+  <div class="us-lg"><span><i class="a"></i>I brug</span><span><i class="i"></i>Tændt</span><span><i class="s"></i>Pauseskærm</span><span><i class="d"></i>Sort</span><span><i class="pg"></i>Side åbnet</span></div>
+  <div class="us-h">Forløb</div>${list.length ? `<div class="tl-list">${list.map((x) => `<div class="tl-r"><b>${hm(x.from)}${x.to - x.from >= 1 ? '–' + hm(x.to) : ''}</b><span>${esc(nm(x.id))}</span><span class="tl-who">${x.who.map((m) => `<i style="background:${esc(m === '_' ? '#8A8F98' : ((members().find((y) => y.id === m) || {}).color || '#8A8F98'))}"></i>${esc(mName(m))}`).join(' ')}</span><span class="tl-pg">${esc(x.pages.map(pName).join(' → ') || 'Forsiden')}</span></div>`).join('')}</div>` : '<div class="small muted">Ingen endnu</div>'}`
+  : `<div class="small muted" style="margin-top:12px">Ingen tidslinje for ${esc(dayLbl.toLowerCase())} endnu</div>`}
+  </details>`;
+}
 /* ---------- Brug: hvornår, hvilke skærme og hvem ---------- */
 function usRender() { if (!ui.usOpen || ui.page !== 'indstillinger') return; const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; renderMain(false); }
 function usageView() {
@@ -4006,7 +4042,7 @@ function pageIndstillinger() {
     </section>`; },
     traening: () => trainsoftSettings() + (TS.state.connected ? trainsoftPrefs() : ''),
     aula: () => aulaSettings(), holdsport: () => holdsportSettings(), kampklar: () => dbuSettings(), vand: () => vandSettings(), lys: () => lysSettings(), plan: () => planSettings(), kamera: () => camSettings(), billeder: () => phSettings(), madro: () => madroSettings(), bilen: () => teslaSettings(),
-    brug: () => { if (ui.smOpen === undefined) ui.smOpen = true; if (ui.usOpen === undefined) { ui.usOpen = true; US.all(true).then(usRender); } return sysMap() + usageView(); },
+    brug: () => { if (ui.smOpen === undefined) ui.smOpen = true; if (ui.usOpen === undefined) { ui.usOpen = true; US.all(true).then(usRender); } if (ui.tlOpen === undefined) ui.tlOpen = true; return timelineView() + usageView() + sysMap(); },
     forbindelse: () => `
     <section class="card"><b>Denne skærm</b><div class="small muted">Sort skærm efter</div><div class="seg">${[[0, 'Aldrig'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 time']].map(([v, l]) => `<button data-act="setOff" data-v="${v}" aria-pressed="${(s.screenOff || 0) === v}">${l}</button>`).join('')}</div><div class="row"><button class="btn line" data-act="blackNow" ${s.screenOff ? '' : 'disabled'}>Prøv nu</button></div>${LY.isHub() ? offRow() + renderRow() + `<div class="row"><button class="btn line${ui.closeAsk ? ' danger' : ''}" data-act="closeApp">${ui.closeAsk ? 'Tryk igen for at åbne Android' : 'Åbn Android-indstillinger'}</button><button class="btn line" data-act="openDesktop">Andre apps</button></div>` : ''}<div class="small muted">Hastighed</div><div class="small" id="perfLine">${perfText()}</div></section>
     <section class="card"><b>easyHome-appen til skærmen</b>${apkInfo()}<div class="ly-apk"><input type="text" id="lyApk" readonly value="${esc(LY.APK)}" aria-label="Adresse til appen"><button class="btn line" data-act="copyApk">Kopiér</button></div>
@@ -4799,7 +4835,7 @@ function phSaverOpen() {
 }
 function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
-  PHS.last = Date.now();
+  PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
   // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
   // Trykket når aldrig det, der ligger bagved
@@ -5776,6 +5812,8 @@ const act = {
   swRender: (b) => { const sw = b.dataset.v === '1'; LY.native('render', { sw }, 4000).then((r) => { ui.swRender = !!r.sw; renderMain(false); toast(r.sw ? 'Tegner uden grafikkort' : 'Tegner med grafikkort'); }).catch(() => toast('Kræver den nyeste app')); },
   smOpen: () => { ui.smOpen = !ui.smOpen; renderMain(false); },
   usOpen: () => { ui.usOpen = !ui.usOpen; if (ui.usOpen) US.all(true).then(usRender); renderMain(false); },
+  tlOpen: () => { ui.tlOpen = !ui.tlOpen; renderMain(false); },
+  tlDay: (b) => { ui.tlDay = Math.max(0, Math.min(13, (ui.tlDay || 0) + +b.dataset.v)); renderMain(false); },
   usN: (b) => { ui.usN = +b.dataset.v; renderMain(false); },
   usScr: (b) => { ui.usScr = b.dataset.v; renderMain(false); },
   usWho: (b) => { ui.usWho = b.dataset.v; renderMain(false); },

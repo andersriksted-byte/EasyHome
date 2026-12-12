@@ -1,5 +1,5 @@
 {
-  "version": "1.243.1",
+  "version": "1.244.0",
   "files": [
     "index.html",
     "app.js",
@@ -49,6 +49,16 @@
     "usage.js"
   ],
   "notes": [
+    {
+      "version": "1.244.0",
+      "date": "12. december 2026",
+      "title": "Tidslinje over dagen",
+      "items": [
+        "Under Indstillinger → Forbrug → Tidslinje ses dagen minut for minut for hver skærm",
+        "Forløbet viser, hvornår skærmene blev brugt, af hvem og hvilke sider der blev åbnet",
+        "Bladr tilbage til de seneste 14 dage, og vælg en person"
+      ]
+    },
     {
       "version": "1.243.1",
       "date": "12. december 2026",
