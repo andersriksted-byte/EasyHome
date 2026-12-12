@@ -1,5 +1,5 @@
 {
-  "version": "1.245.0",
+  "version": "1.245.1",
   "files": [
     "index.html",
     "app.js",
@@ -50,6 +50,15 @@
     "wxsaver.js"
   ],
   "notes": [
+    {
+      "version": "1.245.1",
+      "date": "12. december 2026",
+      "title": "Vejret i hjørnet af pauseskærmen",
+      "items": [
+        "Vejret ligger nu diskret øverst til højre på billederne – slå \"Vejret\" til under Pauseskærm",
+        "Tryk på vejret for at se det stort, og tryk ved siden af for at komme tilbage til billederne"
+      ]
+    },
     {
       "version": "1.245.0",
       "date": "12. december 2026",

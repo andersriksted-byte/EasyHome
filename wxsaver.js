@@ -137,11 +137,12 @@ function draw(time, dt) {
       x.fillStyle = fg; x.fillRect(off - W * 0.1, y - H * 0.12, W * 1.2, H * 0.24); }
   }
   // Regn
-  const want = Math.round(S.rain * 260);
-  while (drops.length < want) drops.push({ x: Math.random() * W * 1.3 - W * 0.15, y: Math.random() * -H, v: 0.8 + Math.random() * 0.5, l: 6 + Math.random() * 9 });
+  const AF = Math.max(0.12, Math.min(1, (W * H) / (540 * 960))); const LF = Math.max(0.35, Math.min(1, H / 700)); // lille hjørne: færre og kortere dråber
+  const want = Math.round(S.rain * 260 * AF);
+  while (drops.length < want) drops.push({ x: Math.random() * W * 1.3 - W * 0.15, y: Math.random() * -H, v: 0.8 + Math.random() * 0.5, l: (6 + Math.random() * 9) * LF });
   if (drops.length > want) drops.length = want;
   if (drops.length) {
-    const vx = S.wind * 7; const vy = H * 1.1; x.strokeStyle = 'rgba(210,225,245,0.55)'; x.lineWidth = 1; x.beginPath();
+    const vx = S.wind * 7 * LF; const vy = H * 1.1; x.strokeStyle = `rgba(210,225,245,${0.3 + 0.25 * LF})`; x.lineWidth = 1; x.beginPath();
     for (const d of drops) {
       d.x += vx * dt * d.v; d.y += vy * dt * d.v;
       if (d.y > H) { d.y = -d.l - Math.random() * 40; d.x = Math.random() * W * 1.3 - W * 0.15; }
@@ -150,7 +151,7 @@ function draw(time, dt) {
     x.stroke();
   }
   // Sne
-  const wantS = Math.round(S.snow * 170);
+  const wantS = Math.round(S.snow * 170 * AF);
   while (flakes.length < wantS) flakes.push({ x: Math.random() * W, y: Math.random() * -H, r: 0.8 + Math.random() * 1.8, v: 0.5 + Math.random() * 0.6, p: Math.random() * 6 });
   if (flakes.length > wantS) flakes.length = wantS;
   if (flakes.length) {
