@@ -129,8 +129,8 @@ export function start(opts) {
     setTimeout(discover, 20000); setTimeout(discover, 90000);
     setInterval(discover, 10 * 60000);
     let n = 0; setInterval(() => { n++; if (fast() || n % 4 === 0) refreshHub(); }, 4000);
-    // Kommandoer fra telefoner/andre skærme: hvert 8. sek. – og hvert 2. sek. i 2 minutter efter en kommando (sparer serverens læsninger)
-    const loop = async () => { const got = await pollCmds(); if (got) hotUntil = Date.now() + 120000; setTimeout(loop, Date.now() < hotUntil ? 2000 : 8000); }; loop();
+    // Kommandoer fra telefoner/andre skærme: hvert 30. sek. – og hvert 2. sek. i 2 minutter efter en kommando (den store skærm er det vigtigste; sparer serverens læsninger)
+    const loop = async () => { const got = await pollCmds(); if (got) hotUntil = Date.now() + 120000; setTimeout(loop, Date.now() < hotUntil ? 2000 : 30000); }; loop();
   } else {
     refreshRemote();
     let n = 0; setInterval(() => { n++; if (document.hidden) return; if (Date.now() < fastUntil ? n % 1 === 0 : fast() ? n % 3 === 0 : n % 30 === 0) refreshRemote(); }, 2000);

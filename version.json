@@ -1,5 +1,5 @@
 {
-  "version": "1.240.3",
+  "version": "1.240.4",
   "files": [
     "index.html",
     "app.js",
@@ -48,6 +48,14 @@
     "plan.js"
   ],
   "notes": [
+    {
+      "version": "1.240.4",
+      "date": "12. december 2026",
+      "title": "Endnu færre opslag på serveren",
+      "items": [
+        "Lys: den store skærm spørger nu kun hvert 30. sekund efter kommandoer fra telefonerne."
+      ]
+    },
     {
       "version": "1.240.3",
       "date": "12. december 2026",
