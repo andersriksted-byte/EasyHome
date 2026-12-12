@@ -1,5 +1,5 @@
 {
-  "version": "1.240.4",
+  "version": "1.240.5",
   "files": [
     "index.html",
     "app.js",
@@ -48,6 +48,14 @@
     "plan.js"
   ],
   "notes": [
+    {
+      "version": "1.240.5",
+      "date": "12. december 2026",
+      "title": "Skjulte skærme spørger ikke",
+      "items": [
+        "easyHome spørger ikke længere serveren, mens den ligger skjult i baggrunden på en Mac eller telefon – den henter det nyeste, så snart den vises igen."
+      ]
+    },
     {
       "version": "1.240.4",
       "date": "12. december 2026",
