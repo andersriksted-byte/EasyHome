@@ -1,5 +1,5 @@
 {
-  "version": "1.245.5",
+  "version": "1.245.6",
   "files": [
     "index.html",
     "app.js",
@@ -51,12 +51,12 @@
   ],
   "notes": [
     {
-      "version": "1.245.5",
+      "version": "1.245.6",
       "date": "12. december 2026",
-      "title": "Skærmen slukker selv igen",
+      "title": "Skærmen slukker helt",
       "items": [
-        "Den store skærm slukker nu efter skærmens egen slukketid (kræver den nye app fra klokken)",
-        "Vælg slukketiden med knappen \"Slukketid (Android)\" under Indstillinger → Server og skærme",
+        "Vælg \"Sluk skærmen efter\" under Indstillinger → Server og skærme – skærmen slukker helt, i stedet for kun at skrue ned for lyset",
+        "Kræver den nye app fra klokken og at \"Sluk skærmen helt\" er tilladt",
         "Øjet i menuen holder stadig skærmen tændt"
       ]
     },

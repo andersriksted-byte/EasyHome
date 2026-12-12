@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        // Skærmen slukker efter Androids egen slukketid – kun når øjet i easyHome er slået til, holdes den tændt
+        // easyHome styrer selv, hvornår skærmen slukker helt (Indstillinger → Sluk skærmen efter) – Android må ikke slukke den før
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
                 | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         applyKeepOn();
@@ -119,7 +119,7 @@ public class MainActivity extends Activity {
                                 // "Tænd skærmen, når appen vises" skal slås fra først – ellers tænder Android skærmen igen med det samme (skærmen blinkede bare)
                                 if (on && canLock()) { try { setTurnScreenOn(false); getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON); dpm().lockNow(); off = true; } catch (Exception ignored) { } }
                                 WindowManager.LayoutParams lp = getWindow().getAttributes();
-                                lp.screenBrightness = on && !off ? 0.0f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+                                lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE; // ingen "dæmpet" skærm – kun helt slukket
                                 getWindow().setAttributes(lp);
                                 try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true,\"off\":" + off + "}"); } catch (Exception ignored) { }
                             });
@@ -210,7 +210,7 @@ public class MainActivity extends Activity {
 
     private DevicePolicyManager dpm() { return (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE); }
     private void applyKeepOn() {
-        if (getSharedPreferences("app", MODE_PRIVATE).getBoolean("keepOn", false)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (getSharedPreferences("app", MODE_PRIVATE).getBoolean("keepOn", true)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
     private void applyRender() { boolean sw = getSharedPreferences("app", MODE_PRIVATE).getBoolean("sw", false); web.setLayerType(sw ? View.LAYER_TYPE_SOFTWARE : View.LAYER_TYPE_HARDWARE, null); }
