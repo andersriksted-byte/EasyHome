@@ -1,5 +1,5 @@
 {
-  "version": "1.245.8",
+  "version": "1.245.9",
   "files": [
     "index.html",
     "app.js",
@@ -48,9 +48,18 @@
     "plan.js",
     "usage.js",
     "wxsaver.js",
-    "sonos-logo.png"
+    "sonos-logo.png",
+    "sonos-logo-hvid.png"
   ],
   "notes": [
+    {
+      "version": "1.245.9",
+      "date": "12. december 2026",
+      "title": "Sonos-logo på mørk skærm",
+      "items": [
+        "På mørk skærm vises Sonos-logoet nu med sort skrift på hvid bund"
+      ]
+    },
     {
       "version": "1.245.8",
       "date": "12. december 2026",
