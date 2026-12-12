@@ -130,7 +130,14 @@ export async function loadHousehold() {
     const playing = state.groups.find((x) => x.playbackState === 'PLAYBACK_STATE_PLAYING');
     const g = old || playing || state.groups[0]; if (g) setAnchor(g.coordinatorId || (g.playerIds || [])[0], true);
   }
-  // Favoritter og playlister: fejler et hent, beholdes den sidst kendte liste (gemt på skærmen), så de ikke forsvinder
+  await loadLib();
+}
+// Favoritter og playlister: fejler et hent, beholdes den sidst kendte liste (gemt på skærmen), så de ikke forsvinder.
+// Hentes igen, når Musik åbnes (højst hvert 5. minut) og ellers hver halve time – så nye favoritter fra Sonos-appen kommer med.
+let libAt = 0;
+export async function maybeLib(maxAge) { if (!state.connected || !state.household || Date.now() - libAt < maxAge) return false; await loadLib(); return true; }
+async function loadLib() {
+  libAt = Date.now();
   try { const f = await api(`/households/${state.household}/favorites`); if ((f.items || []).length || !state.favorites.length) { state.favorites = f.items || []; keep('fav', state.favorites); } } catch (e) { /* behold */ }
   try { const pl = await api(`/households/${state.household}/playlists`); if ((pl.playlists || []).length || !state.playlists.length) { state.playlists = pl.playlists || []; keep('pl', state.playlists); } } catch (e) { /* behold */ }
 }

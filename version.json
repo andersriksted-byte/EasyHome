@@ -1,5 +1,5 @@
 {
-  "version": "1.245.9",
+  "version": "1.246.0",
   "files": [
     "index.html",
     "app.js",
@@ -52,6 +52,16 @@
     "sonos-logo-hvid.png"
   ],
   "notes": [
+    {
+      "version": "1.246.0",
+      "date": "12. december 2026",
+      "title": "Musik: nye favoritter og bedre rulning",
+      "items": [
+        "Nye favoritter fra Sonos-appen kommer med, når du åbner Musik (højst 5 minutter gamle) – eller med det samme med ↻ ved Favoritter",
+        "Rulning i favoritterne bliver ikke længere afbrudt, mens musikken opdateres",
+        "Er der mange favoritter, bliver de i en læsbar størrelse og kan rulles"
+      ]
+    },
     {
       "version": "1.245.9",
       "date": "12. december 2026",

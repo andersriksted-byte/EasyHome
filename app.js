@@ -4258,15 +4258,17 @@ function fitText(cards) {
 function fitMusicFavs() {
   const box = document.querySelector('.music>.mfavs .mfavsecs'); if (!box) return;
   const secs = [...box.querySelectorAll('.mgrp-sec')]; if (!secs.length) return;
-  box.style.overflow = 'hidden'; const W = box.clientWidth; const H = box.clientHeight; if (!W || !H) return;
+  box.style.overflowY = 'hidden'; const W = box.clientWidth; const H = box.clientHeight; if (!W || !H) return;
   const gap = 10; const secGap = 12; const headH = 26;
   const ns = secs.map((sc) => sc.querySelectorAll('.mlogo').length);
-  let best = 44;
-  for (let sz = 170; sz >= 44; sz -= 2) {
+  let best = 0;
+  for (let sz = 170; sz >= 76; sz -= 2) {
     const cols = Math.max(1, Math.floor((W + gap) / (sz + gap)));
     const tot = ns.reduce((a, n) => a + headH + Math.ceil(n / cols) * (sz + gap) - gap, 0) + (secs.length - 1) * secGap;
     if (tot <= H) { best = sz; break; }
   }
+  // Kan de ikke være der i en læsbar størrelse, ruller favoritterne i stedet (med fingeren)
+  if (!best) { best = 96; box.style.setProperty('overflow-y', 'auto', 'important'); box.style.touchAction = 'pan-y'; box.style.overscrollBehavior = 'contain'; }
   box.style.setProperty('--fs', best + 'px');
 }
 // Knapper i kortene: teksten må aldrig gå ud over knappens kant – skriften gøres mindre, til den passer
@@ -4327,9 +4329,14 @@ function softRender() {
   if (ui.page === 'indstillinger' || drag || ui.noteDrag) return;
   const ae = document.activeElement; if (ae && ae.closest && ae.closest('#main') && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; // man skriver
   // Mange data kommer ind lige efter hinanden: saml dem til én opdatering (især i Tilpas forside, hvor det ellers hakker)
-  clearTimeout(softT); softT = setTimeout(() => renderMain(), ui.editing ? 700 : 60);
+  clearTimeout(softT); softT = setTimeout(softGo, ui.editing ? 700 : 60);
 }
-let softT = null;
+// Mens man ruller eller har fingeren på skærmen, ventes der med at tegne om – ellers stopper rulningen (fx i Musik-favoritterne)
+let softT = null; let SCROLL_AT = 0; let PTR_DOWN = false;
+function softGo() { if (PTR_DOWN || Date.now() - SCROLL_AT < 900) { softT = setTimeout(softGo, 400); return; } renderMain(); }
+document.addEventListener('scroll', () => { SCROLL_AT = Date.now(); }, { capture: true, passive: true });
+document.addEventListener('pointerdown', () => { PTR_DOWN = true; }, { capture: true, passive: true });
+['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => { PTR_DOWN = false; SCROLL_AT = Math.max(SCROLL_AT, Date.now() - 500); }, { capture: true, passive: true }));
 function renderAll() { applyTheme(); renderNav(); renderHeader(); renderMain(false); renderFooter(); }
 
 /* ---------- Data ---------- */
@@ -5846,7 +5853,7 @@ function loadHS(force = false) {
 }
 async function loadSonos(full = false) {
   if (full || !S.state.checked) await S.status();
-  if (S.state.connected) { if (full) S.state.household = null; await S.refresh(ui.page === 'musik'); }
+  if (S.state.connected) { if (full) S.state.household = null; await S.refresh(ui.page === 'musik'); await S.maybeLib(ui.page === 'musik' ? 5 * 60000 : 30 * 60000); }
   renderFooter();
   if (ui.page === 'musik' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'sonos'))) softRender();
 }
