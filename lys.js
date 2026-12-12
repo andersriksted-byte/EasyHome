@@ -81,11 +81,13 @@ async function refreshRemote() {
 }
 const pick = (l) => ({ on: l.on, dim: l.dim, temp: l.temp, rgb: l.rgb });
 let pendingUntil = 0;
+let hotUntil = 0;
 async function pollCmds() {
-  if (!hasProxy()) return;
+  if (!hasProxy()) return false;
   try { const j = await (await workerFetch('/lys/poll')).json();
-    for (const c of j.cmds || []) { if (c.op === 'discover') await discover(); else if (c.macs && c.params) await set(c.macs, c.params, true); } }
-  catch (e) { /* prøver igen om lidt */ }
+    for (const c of j.cmds || []) { if (c.op === 'discover') await discover(); else if (c.macs && c.params) await set(c.macs, c.params, true); }
+    return !!(j.cmds && j.cmds.length); }
+  catch (e) { return false; /* prøver igen om lidt */ }
 }
 
 function optimistic(macs, p) {
@@ -127,7 +129,8 @@ export function start(opts) {
     setTimeout(discover, 20000); setTimeout(discover, 90000);
     setInterval(discover, 10 * 60000);
     let n = 0; setInterval(() => { n++; if (fast() || n % 4 === 0) refreshHub(); }, 4000);
-    setInterval(pollCmds, 4000);
+    // Kommandoer fra telefoner/andre skærme: hvert 8. sek. – og hvert 2. sek. i 2 minutter efter en kommando (sparer serverens læsninger)
+    const loop = async () => { const got = await pollCmds(); if (got) hotUntil = Date.now() + 120000; setTimeout(loop, Date.now() < hotUntil ? 2000 : 8000); }; loop();
   } else {
     refreshRemote();
     let n = 0; setInterval(() => { n++; if (document.hidden) return; if (Date.now() < fastUntil ? n % 1 === 0 : fast() ? n % 3 === 0 : n % 30 === 0) refreshRemote(); }, 2000);

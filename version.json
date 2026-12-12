@@ -1,5 +1,5 @@
 {
-  "version": "1.240.2",
+  "version": "1.240.3",
   "files": [
     "index.html",
     "app.js",
@@ -48,6 +48,14 @@
     "plan.js"
   ],
   "notes": [
+    {
+      "version": "1.240.3",
+      "date": "12. december 2026",
+      "title": "Færre opslag på serveren",
+      "items": [
+        "Lys: skærmen spørger sjældnere serveren efter kommandoer fra telefonerne, når ingen bruger dem – så holder vi os under den gratis grænse."
+      ]
+    },
     {
       "version": "1.240.2",
       "date": "12. december 2026",
