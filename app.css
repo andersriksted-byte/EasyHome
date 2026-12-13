@@ -6177,3 +6177,15 @@ button.sm-b{text-align:left;font:inherit;color:var(--text);cursor:pointer;width:
 :root.ds2 #grid .w[data-wid=bilen] .tb-tiny .tb-ph{flex:1 1 0;align-self:stretch;min-height:0;margin:-6px -10px -6px 0;background-position:center}
 :root.ds2 #grid .w[data-wid=bilen] .tb-tiny .tb-ph::after{bottom:8%}
 .tb-tiny .tb-pct{flex:none}
+/* 1×1 v2: kun batteri */
+:root.ds2 #grid .w[data-wid=bilen] .tb-tiny .tb-ph{flex:1 1 0;min-height:0;margin:-8px -12px -2px;align-self:stretch}
+.tb-tiny .tb-pct small{display:inline}
+:root.ds2 #grid .w[data-wid=bilen] .tb-tiny .tb-pct b{font-size:clamp(34px,min(30cqh,30cqw),84px)}
+.tb-tiny.nophoto .tb-pct{margin-top:auto}
+/* Vægskærmen går forud: vejrikonet på forsiden står stille og uden filtre (animationen kører kun på pauseskærmen) */
+:root.hub #grid .ai,:root.hub #grid .ai *{animation:none!important;filter:none!important}
+:root.hub #grid .tb-chip.good .tb-dot{animation:none}
+:root.ds2 #grid .w[data-wid=bilen] .tb-tiny .tb-ph{flex:.75 1 0;margin:-6px 10% 0}
+:root.ds2 #grid .w[data-wid=bilen] .tb-tiny .tb-pct b{font-size:clamp(44px,min(46cqh,40cqw),140px);line-height:.9}
+:root.ds2 #grid .w[data-wid=bilen] .tb-tiny .tb-pct i{font-size:clamp(20px,min(18cqh,14cqw),48px)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-tiny .tb-pct small{font-size:clamp(13px,min(10cqh,9cqw),22px)}

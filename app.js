@@ -85,6 +85,7 @@ function applyTheme() {
   document.documentElement.style.colorScheme = isDarkTheme(currentThemeId()) ? 'dark' : 'light';
   document.documentElement.classList.toggle('ds2', NEW_THEMES.includes(currentThemeId()));
   document.documentElement.classList.toggle('dark', isDarkTheme(currentThemeId()));
+  document.documentElement.classList.toggle('hub', !!LY.isHub()); // vægskærmen: ingen tunge effekter på forsiden
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = T.nav;
   L.applyLook();
 }
@@ -5198,7 +5199,7 @@ function wBilen(size, h = 1, wd = 1) {
   const photo = (settings.tesla || {}).photo; if (photo) setTimeout(carPhotoFix, 0);
   // Uden eget billede vises intet billede – kortet bruger pladsen til tallet i stedet
   const ph = photo ? `<button class="tb-ph" data-act="nav" data-page="bilen" aria-label="Åbn Bilen" style="background-image:url('${photo}')"></button>` : '';
-  const pct = `<span class="tb-pct"><b>${c.level ?? '–'}</b><i>%</i>${c.range ? `<small>${c.range} km</small>` : ''}</span>`;
+  const pct = `<span class="tb-pct"><b data-nocap>${c.level ?? '–'}</b><i>%</i>${c.range ? `<small>${c.range} km</small>` : ''}</span>`;
   const lockAct = lk.locked === false ? `data-act="teCmd" data-v="lock"` : ui.teConfirm === 'unlock' ? `data-act="teCmd" data-v="unlock"` : `data-act="teAsk" data-v="unlock"`;
   const lockLbl = lk.locked === false ? 'Lås' : ui.teConfirm === 'unlock' ? 'Lås op?' : 'Lås op';
   const lockB = (ic) => `<button class="tb-b${ui.teConfirm === 'unlock' ? ' danger' : ''}${ic ? ' ic' : ''}" ${lockAct}${busy} aria-label="${lockLbl}">${lk.locked === false ? TI.lock : TI.unlock}${ic ? '' : `<span>${lockLbl}</span>`}</button>`;
@@ -5206,7 +5207,8 @@ function wBilen(size, h = 1, wd = 1) {
   const line = `<span class="tb-line">${c.limit ? `<b>Lad til ${c.limit} %</b>` : ''}${charging || plugged ? `${c.limit ? ' · ' : ''}${esc(teslaLine(car))}` : ''}</span>`;
   const err = ui.teErr ? `<span class="te-sub err">${esc(ui.teErr)}</span>` : '';
   const head = cardHead('Bilen', kind === 'tiny' ? '' : lockChip);
-  if (kind === 'tiny') return head + `<div class="tb tb-tiny${charging ? ' on' : ''}"><div class="tb-row tb-trow">${pct}${ph}</div>${teslaBar(c)}<div class="tb-btns ic">${lockB(true)}${climB(true)}</div></div>`;
+  // 1×1: kun batteriet – bil, tal og bjælke (et tryk åbner Bilen)
+  if (kind === 'tiny') return head + `<div class="tb tb-tiny${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}${pct}${teslaBar(c)}</div>`;
   if (kind === 'wide') return head + `<div class="tb tb-wide${charging ? ' on' : ''}${photo ? '' : ' nophoto'}" style="--pw:${wd >= 3 ? 34 : 38}%">${ph}<div class="tb-col"><div class="tb-row">${pct}<span class="tb-icbs">${lockB(true)}${climB(true)}</span></div>${teslaBar(c)}<div class="tb-row tb-chips">${plugChip}${wd >= 3 ? line : ''}</div></div></div>`;
   if (kind === 'tall') return head + `<div class="tb tb-tall${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}${pct}${plugChip}${teslaBar(c)}<div class="tb-btns tbt">${lockB(true)}${climB()}</div>${err}</div>`;
   return head + `<div class="tb tb-big${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}<div class="tb-row">${pct}${plugChip}</div>${teslaBar(c)}${line}<div class="tb-btns">${lockB()}${climB()}</div>${err}</div>`;
