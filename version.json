@@ -1,5 +1,5 @@
 {
-  "version": "1.247.1",
+  "version": "1.248.0",
   "files": [
     "index.html",
     "app.js",
@@ -52,6 +52,17 @@
     "sonos-logo-hvid.png"
   ],
   "notes": [
+    {
+      "version": "1.248.0",
+      "date": "13. december 2026",
+      "title": "Nyt bil-kort og mere liv i designet",
+      "items": [
+        "Bil-kortet viser nu et billede af bilen, batteri, rækkevidde, om alt er låst og lukket, og om kablet sidder i",
+        "Læg jeres eget billede af bilen ind under Indstillinger → Bilen",
+        "Musik-kortet har fået det nye udseende",
+        "Tændte lys, knapper og ladebjælken lyser nu blødt"
+      ]
+    },
     {
       "version": "1.247.1",
       "date": "13. december 2026",

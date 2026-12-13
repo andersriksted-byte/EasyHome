@@ -49,9 +49,9 @@ const THEMES = {
   skov: { label: 'Skov', bg: '#EEF0E8', card: '#FFFFFF', text: '#1C2418', text2: '#38432F', muted: '#56614A', accent: '#3F7A3A', onAccent: '#FFFFFF', good: '#3F7A3A', line: '#DDE2D2', track: '#E1E5D8', warn: '#C2662D', hot: '#A8431C', nav: '#22301F', navFg: '#CBD5C2', navSoft: '#2F4029', badge: '#E6B36A', inv: '#22301F', invFg: '#EEF0E8', invSoft: '#3A4C33', dayBg: '#F7F8F3' },
   terracotta: { label: 'Terracotta', bg: '#FFF6EC', card: '#FFFFFF', text: '#2A211C', text2: '#4A3D34', muted: '#6B5D53', accent: '#B83A24', onAccent: '#FFFFFF', good: '#2E7D5B', line: '#F0E2D2', track: '#F2E6D8', warn: '#E08A2E', hot: '#B23A12', nav: '#2A211C', navFg: '#E8DCCF', navSoft: '#3A2E27', badge: '#F2B48A', inv: '#2A211C', invFg: '#FFF6EC', invSoft: '#4A3D34', dayBg: '#FFFBF6' },
   // Nyt udtryk (luftig mosaik): Lys, Mørk og Blå – samme kort og knapper, kun farverne skifter
-  luft: { label: 'Lys', bg: '#ECEDEF', card: '#FFFFFF', text: '#16171A', text2: '#33363C', muted: '#5F636B', accent: '#16171A', onAccent: '#FFFFFF', good: '#1E8A5A', line: '#E1E3E7', track: '#F1F2F4', warn: '#D9822B', hot: '#C2410C', nav: '#ECEDEF', navFg: '#5F636B', navSoft: '#FFFFFF', badge: '#C9F3DE', inv: '#16171A', invFg: '#FFFFFF', invSoft: '#2A2C31', dayBg: '#F1F2F4', cardLine: 'transparent', pastel1: '#EEF7A8', pastel2: '#C9F3DE', pastel3: '#E3DDFB', line2: '#C9CCD2', navCur: '#16171A', navCurFg: '#FFFFFF' },
-  nat: { label: 'Mørk', bg: '#0E1014', card: '#191C22', text: '#EEF0F3', text2: '#C9CDD4', muted: '#9AA0AA', accent: '#C9F3DE', onAccent: '#0E3B27', good: '#7FD3AC', line: '#2A2E35', track: '#262A31', warn: '#F6B48A', hot: '#FF8A65', nav: '#0E1014', navFg: '#9AA0AA', navSoft: '#191C22', badge: '#C9F3DE', inv: '#262A31', invFg: '#EEF0F3', invSoft: '#33373F', dayBg: '#15181D', cardLine: 'rgba(255,255,255,.06)', pastel1: '#EEF7A8', pastel2: '#C9F3DE', pastel3: '#E3DDFB', line2: 'rgba(238,240,243,.35)', navCur: '#EEF0F3', navCurFg: '#0E1014' },
-  blaa: { label: 'Blå', bg: '#0A1426', card: '#111E36', text: '#EAF0FA', text2: '#C6D2E8', muted: '#8FA2C4', accent: '#3D7BFF', onAccent: '#FFFFFF', good: '#6FD6B0', line: '#1F2F50', track: '#1B2C4D', warn: '#F6B87E', hot: '#FF8A65', nav: '#0A1426', navFg: '#8FA2C4', navSoft: '#111E36', badge: '#FFD88A', inv: '#1B2C4D', invFg: '#EAF0FA', invSoft: '#24375C', dayBg: '#0E1A30', cardLine: 'rgba(140,175,255,.12)', pastel1: '#FFD88A', pastel2: '#8FB8FF', pastel3: '#C7D5F0', line2: 'rgba(234,240,250,.4)', navCur: '#3D7BFF', navCurFg: '#FFFFFF' },
+  luft: { label: 'Lys', bg: '#ECEDEF', card: '#FFFFFF', text: '#16171A', text2: '#33363C', muted: '#5F636B', accent: '#16171A', onAccent: '#FFFFFF', good: '#1E8A5A', line: '#E1E3E7', track: '#F1F2F4', warn: '#D9822B', hot: '#C2410C', nav: '#ECEDEF', navFg: '#5F636B', navSoft: '#FFFFFF', badge: '#C9F3DE', inv: '#16171A', invFg: '#FFFFFF', invSoft: '#2A2C31', dayBg: '#F1F2F4', cardLine: 'transparent', pastel1: '#EEF7A8', pastel2: '#C9F3DE', pastel3: '#E3DDFB', line2: '#C9CCD2', navCur: '#16171A', navCurFg: '#FFFFFF', batt: '#16171A', musBg: '#16171A', musFg: '#FFFFFF', musMuted: '#A9ADB5', musSoft: '#2A2C31', musBtn: '#C9F3DE', musBtnFg: '#0E3B27' },
+  nat: { label: 'Mørk', bg: '#0E1014', card: '#191C22', text: '#EEF0F3', text2: '#C9CDD4', muted: '#9AA0AA', accent: '#C9F3DE', onAccent: '#0E3B27', good: '#7FD3AC', line: '#2A2E35', track: '#262A31', warn: '#F6B48A', hot: '#FF8A65', nav: '#0E1014', navFg: '#9AA0AA', navSoft: '#191C22', badge: '#C9F3DE', inv: '#262A31', invFg: '#EEF0F3', invSoft: '#33373F', dayBg: '#15181D', cardLine: 'rgba(255,255,255,.06)', pastel1: '#EEF7A8', pastel2: '#C9F3DE', pastel3: '#E3DDFB', line2: 'rgba(238,240,243,.35)', navCur: '#EEF0F3', navCurFg: '#0E1014', batt: '#F3C36A', musBg: '#C9F3DE', musFg: '#0E3B27', musMuted: '#2F6A50', musSoft: '#B3E8CE', musBtn: '#0E3B27', musBtnFg: '#C9F3DE' },
+  blaa: { label: 'Blå', bg: '#0A1426', card: '#111E36', text: '#EAF0FA', text2: '#C6D2E8', muted: '#8FA2C4', accent: '#3D7BFF', onAccent: '#FFFFFF', good: '#6FD6B0', line: '#1F2F50', track: '#1B2C4D', warn: '#F6B87E', hot: '#FF8A65', nav: '#0A1426', navFg: '#8FA2C4', navSoft: '#111E36', badge: '#FFD88A', inv: '#1B2C4D', invFg: '#EAF0FA', invSoft: '#24375C', dayBg: '#0E1A30', cardLine: 'rgba(140,175,255,.12)', pastel1: '#FFD88A', pastel2: '#8FB8FF', pastel3: '#C7D5F0', line2: 'rgba(234,240,250,.4)', navCur: '#3D7BFF', navCurFg: '#FFFFFF', batt: '#F3C36A', musBg: '#1B2C4D', musFg: '#EAF0FA', musMuted: '#8FA2C4', musSoft: '#24375C', musBtn: '#FFFFFF', musBtnFg: '#0A1426' },
   aften: { label: 'Aften', bg: '#121417', card: '#1C1F24', text: '#ECEDEE', text2: '#C4C8CE', muted: '#9AA1AB', accent: '#7CC4FF', onAccent: '#0B0D10', good: '#6FD3A0', line: '#2A2F37', track: '#2A2F37', warn: '#FFB454', hot: '#FF8A65', nav: '#0B0D10', navFg: '#A7ADB6', navSoft: '#1C1F24', badge: '#FFB454', inv: '#0B0D10', invFg: '#ECEDEE', invSoft: '#2A2F37', dayBg: '#181B20' }
 };
 const THEME_ORDER = ['auto', 'luft', 'nat', 'blaa'];
@@ -84,6 +84,7 @@ function applyTheme() {
   for (const [k, v] of Object.entries(T)) if (k !== 'label') r.setProperty('--' + k, v);
   document.documentElement.style.colorScheme = isDarkTheme(currentThemeId()) ? 'dark' : 'light';
   document.documentElement.classList.toggle('ds2', NEW_THEMES.includes(currentThemeId()));
+  document.documentElement.classList.toggle('dark', isDarkTheme(currentThemeId()));
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = T.nav;
   L.applyLook();
 }
@@ -5160,16 +5161,32 @@ function wBilen(size, h = 1, wd = 1) {
   const c = car.charge || {}; const sess = TE.session(); const cost = teslaCost(sess); const charging = c.state === 'Charging';
   const lk = car.lock || {}; const cl = car.climate || {}; const tiny = false; const busy = TE.state.cmdBusy ? ' disabled' : ''; // størrelsen styres af kortets faktiske mål i CSS (container queries);
   // Lås: låst → "Lås op" kræver et ekstra tryk; ulåst → ét tryk låser
-  const lock = lk.locked === false ? `<button class="te-wb warn" data-act="teCmd" data-v="lock"${busy}><i>🔓</i><span class="lbl">Lås</span></button>`
-    : ui.teConfirm === 'unlock' ? `<button class="te-wb danger" data-act="teCmd" data-v="unlock"${busy}><i>🔓</i><span class="lbl">Lås op?</span></button>`
-      : `<button class="te-wb" data-act="teAsk" data-v="unlock"${busy}><i>🔒</i><span class="lbl">Lås op</span></button>`;
+  const lock = lk.locked === false ? `<button class="te-wb warn" data-act="teCmd" data-v="lock"${busy}><i>${TI.unlock}</i><span class="lbl">Lås</span></button>`
+    : ui.teConfirm === 'unlock' ? `<button class="te-wb danger" data-act="teCmd" data-v="unlock"${busy}><i>${TI.unlock}</i><span class="lbl">Lås op?</span></button>`
+      : `<button class="te-wb" data-act="teAsk" data-v="unlock"${busy}><i>${TI.lock}</i><span class="lbl">Lås op</span></button>`;
   const tIn = cl.inside != null ? Math.round(cl.inside) + '°' : ''; const tSet = cl.set != null ? Math.round(cl.set) + '°' : '';
-  const clim = `<button class="te-wb${cl.on ? ' on' : ''}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>❄️</i><span class="te-wbt"><span class="lbl">${cl.on ? 'Sluk klima' : 'Start klima'}</span>${tIn ? `<small class="lg">Inde ${tIn}${tSet ? ' · mål ' + tSet : ''}</small><small class="sm">${tIn}</small>` : ''}</span></button>`;
-  return cardHead(car.name || 'Bilen', TE.state.dataAt ? `<span class="small muted">${hhmm(new Date(TE.state.dataAt))}</span>` : '') + `<div class="te-w${tiny ? ' tiny' : ''}${charging ? ' on' : ''}">
-    <button class="te-wtop" data-act="nav" data-page="bilen"><span class="te-pct"><b>${c.level ?? '–'}</b><small>%</small></span>${!tiny && c.range ? `<span class="te-km">${c.range} km</span>` : ''}</button>${teslaBar(c)}
-    ${tiny ? '' : `<span class="te-st">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</span>`}
-    ${!tiny && h > 1 && sess && sess.kwh ? `<span class="te-sub">${esc(kwhTxt(sess.kwh))} · ${esc(teKr(cost))}</span>` : ''}
-    <div class="te-wbs">${lock}${clim}</div>${ui.teErr && !tiny ? `<span class="te-sub err">${esc(ui.teErr)}</span>` : ''}</div>`;
+  const clim = `<button class="te-wb${cl.on ? ' on' : ''}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>${TI.fan}</i><span class="te-wbt"><span class="lbl">${cl.on ? 'Sluk klima' : 'Start klima'}</span>${tIn ? `<small class="lg">Inde ${tIn}${tSet ? ' · mål ' + tSet : ''}</small><small class="sm">${tIn}</small>` : ''}</span></button>`;
+  // Nyt bil-kort (inspireret af jeres udklip): billede af bilen, stort batteri-tal, rækkevidde, status for lås/døre og kabel, Lås op + Start klima
+  const kind = shapeKind(wd, h); const plugged = !!c.state && c.state !== 'Disconnected';
+  const shut = lk.open ? 'dør/klap åben' : lk.windows ? 'vindue åbent' : 'alt lukket';
+  const lockTxt = lk.locked === false ? 'Ulåst' : lk.locked ? 'Låst' : '';
+  const lockChip = `<span class="tb-chip${lk.locked === false || lk.open || lk.windows ? ' warn' : lk.locked ? ' ok' : ''}"><i class="tb-dot"></i>${lockTxt ? esc(lockTxt) + ' · ' : ''}${esc(shut)}</span>`;
+  const plugChip = `<span class="tb-chip${charging ? ' good' : plugged ? ' ok' : ''}"><i class="tb-dot"></i>${charging ? `Lader ${(+c.kw || 0).toLocaleString('da-DK')} kW` : plugged ? 'Tilsluttet' : 'Ikke tilsluttet'}</span>`;
+  const photo = (settings.tesla || {}).photo;
+  // Uden eget billede vises intet billede – kortet bruger pladsen til tallet i stedet
+  const ph = photo ? `<button class="tb-ph" data-act="nav" data-page="bilen" aria-label="Åbn Bilen" style="background-image:url('${photo}')"></button>` : '';
+  const pct = `<span class="tb-pct"><b>${c.level ?? '–'}</b><i>%</i>${c.range ? `<small>${c.range} km</small>` : ''}</span>`;
+  const lockAct = lk.locked === false ? `data-act="teCmd" data-v="lock"` : ui.teConfirm === 'unlock' ? `data-act="teCmd" data-v="unlock"` : `data-act="teAsk" data-v="unlock"`;
+  const lockLbl = lk.locked === false ? 'Lås' : ui.teConfirm === 'unlock' ? 'Lås op?' : 'Lås op';
+  const lockB = (ic) => `<button class="tb-b${ui.teConfirm === 'unlock' ? ' danger' : ''}${ic ? ' ic' : ''}" ${lockAct}${busy} aria-label="${lockLbl}">${lk.locked === false ? TI.lock : TI.unlock}${ic ? '' : `<span>${lockLbl}</span>`}</button>`;
+  const climB = (ic) => `<button class="tb-b gold${cl.on ? ' on' : ''}${ic ? ' ic' : ''}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy} aria-label="${cl.on ? 'Sluk klima' : 'Start klima'}">${TI.fan}${ic ? '' : `<span>${cl.on ? 'Sluk klima' : 'Start klima'}${tIn && !cl.on ? '' : tIn ? ` · ${tIn}` : ''}</span>`}</button>`;
+  const line = `<span class="tb-line">${c.limit ? `<b>Lad til ${c.limit} %</b>` : ''}${charging || plugged ? `${c.limit ? ' · ' : ''}${esc(teslaLine(car))}` : ''}</span>`;
+  const err = ui.teErr ? `<span class="te-sub err">${esc(ui.teErr)}</span>` : '';
+  const head = cardHead('Bilen', kind === 'tiny' ? '' : lockChip);
+  if (kind === 'tiny') return head + `<div class="tb tb-tiny${charging ? ' on' : ''}"><div class="tb-row">${pct}</div>${teslaBar(c)}<div class="tb-btns ic">${lockB(true)}${climB(true)}</div></div>`;
+  if (kind === 'wide') return head + `<div class="tb tb-wide${charging ? ' on' : ''}${photo ? '' : ' nophoto'}" style="--pw:${wd >= 3 ? 34 : 38}%">${ph}<div class="tb-col"><div class="tb-row">${pct}<span class="tb-icbs">${lockB(true)}${climB(true)}</span></div>${teslaBar(c)}<div class="tb-row tb-chips">${plugChip}${wd >= 3 ? line : ''}</div></div></div>`;
+  if (kind === 'tall') return head + `<div class="tb tb-tall${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}${pct}${plugChip}${teslaBar(c)}<div class="tb-btns tbt">${lockB(true)}${climB()}</div>${err}</div>`;
+  return head + `<div class="tb tb-big${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}<div class="tb-row">${pct}${plugChip}</div>${teslaBar(c)}${line}<div class="tb-btns">${lockB()}${climB()}</div>${err}</div>`;
 }
 // Batteriring: procent i midten, grøn bue, streg ved ladegrænsen
 function teslaRing(c, charging) {
@@ -5180,7 +5197,7 @@ function teslaRing(c, charging) {
     <circle cx="100" cy="100" r="${R}" class="tp-ring-fg" style="stroke:${col};stroke-dasharray:${(lv / 100) * C} ${C}" transform="rotate(-90 100 100)"/>
     ${lim ? `<line x1="${100 + Math.cos(la) * (R - 14)}" y1="${100 + Math.sin(la) * (R - 14)}" x2="${lx + Math.cos(la) * 6}" y2="${ly + Math.sin(la) * 6}" class="tp-ring-lim"/>` : ''}</svg>`;
 }
-const TI = {lock: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', unlock: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/></svg>', fan: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c0-3 1.5-7 4.5-7S20 8 17 10.5 12 12 12 12z"/><path d="M12 12c3 0 7 1.5 7 4.5S16 20 13.5 17 12 12 12 12z"/><path d="M12 12c0 3-1.5 7-4.5 7S4 16 7 13.5 12 12 12 12z"/><path d="M12 12c-3 0-7-1.5-7-4.5S8 4 10.5 7 12 12 12 12z"/></svg>', flash: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>', horn: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h3l6 4V6L6 10H3z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>', wake: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4 2.5 6.5M19 4l2.5 2.5"/></svg>'};
+const TI = {car: '<svg viewBox="0 0 64 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20c0-3 1-5 4-6l9-1c4-5 9-7 16-7 7 0 12 2 17 7l7 1c2 1 3 3 3 6"/><path d="M4 20h6m14 0h16m14 0h4"/><circle cx="17" cy="20" r="5"/><circle cx="47" cy="20" r="5"/><path d="M22 13h22"/></svg>', lock: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', unlock: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/></svg>', fan: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c0-3 1.5-7 4.5-7S20 8 17 10.5 12 12 12 12z"/><path d="M12 12c3 0 7 1.5 7 4.5S16 20 13.5 17 12 12 12 12z"/><path d="M12 12c0 3-1.5 7-4.5 7S4 16 7 13.5 12 12 12 12z"/><path d="M12 12c-3 0-7-1.5-7-4.5S8 4 10.5 7 12 12 12 12z"/></svg>', flash: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>', horn: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h3l6 4V6L6 10H3z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>', wake: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4 2.5 6.5M19 4l2.5 2.5"/></svg>'};
 function pageBilen() {
   const st = TE.state.status; const car = TE.state.car;
   const head = (right = '') => `<div class="ptitle"><h1>${esc((car && car.name) || 'Bilen')}</h1>${right}</div>`;
@@ -5300,7 +5317,10 @@ function teslaSettings() {
     <div class="row"><button class="btn primary" data-act="teLogin">Log ind med Tesla</button><button class="btn line" data-act="teReset">Ny Client ID</button></div>${msg}</section>`;
   const t = settings.tesla || {};
   return `<section class="card"><div class="sechead2"><b>Bilen (Tesla) ✓</b><button class="btn line" data-act="teLogout">Afbryd</button></div>
-    <div class="form"><label class="f">Pris pr. kWh<input type="text" inputmode="decimal" data-set="tesla.price" value="${esc(t.price || '')}" placeholder="Timepris fra Strøm"></label></div>${msg}</section>`;
+    <div class="form"><label class="f">Pris pr. kWh<input type="text" inputmode="decimal" data-set="tesla.price" value="${esc(t.price || '')}" placeholder="Timepris fra Strøm"></label></div>${msg}</section>
+  <section class="card"><div class="sechead2"><b>Billede af bilen</b>${t.photo ? '<button class="btn line" data-act="tePhotoDel">Fjern</button>' : ''}</div>
+    <div class="te-phset">${t.photo ? `<span class="te-phprev" style="background-image:url('${t.photo}')"></span>` : ''}<label class="btn line">${t.photo ? 'Skift billede' : 'Vælg billede'}<input type="file" id="tePhoto" accept="image/*" hidden></label></div>
+    <details class="howto"><summary>Tip</summary><div class="note">Et billede af bilen uden baggrund (PNG) ser bedst ud.</div></details></section>`;
 }
 /* ---------- Børnenes adgang ---------- */
 function accessSettings() {
@@ -6092,6 +6112,7 @@ const act = {
   },
   cdImgRm: (b) => { const c = settings.countdowns[+b.dataset.i]; if (c) { if (c.imageId) M.removeImage(c.imageId); c.imageId = ''; c.photoId = ''; save(); renderMain(); } },
   bgPick: (b) => { ui.bgMsg = null; L.setLook({ bg: b.dataset.id }); renderMain(); },
+  tePhotoDel: () => { const T = { ...(settings.tesla || {}) }; delete T.photo; settings.tesla = T; save(); renderMain(); },
   bgFile: () => { const f = $('#bgFileInput'); if (f) f.click(); },
   bgUrl: () => {
     const u = ($('#bgUrl') || {}).value || '';
@@ -6643,6 +6664,12 @@ document.addEventListener('change', (e) => {
     if (t.dataset.set.endsWith('Theme')) { applyTheme(); renderHeader(); }
   } else if (t.dataset.news) { toggleNews(t.dataset.news); }
   else if (t.dataset.cal !== undefined) { settings.calendars[+t.dataset.cal][t.dataset.field] = t.value.trim(); if (t.dataset.field === 'url' && t.value.trim()) ui.calEdit = null; save(); C.clearCalCache(); loadCal(); if (t.dataset.field !== 'name') renderMain(); }
+  else if (t.id === 'tePhoto' && t.files && t.files[0]) {
+    // Billede af bilen: gemmes formindsket i indstillingerne (deles med de andre skærme). PNG beholder gennemsigtig baggrund.
+    const f = t.files[0]; const img = new Image(); img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)); const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(img.src);
+      const data = /png|webp|gif/.test(f.type) ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.85); settings.tesla = { ...(settings.tesla || {}), photo: data }; save(); renderMain(); toast('Billedet af bilen er gemt'); };
+    img.onerror = () => toast('Billedet kunne ikke læses'); img.src = URL.createObjectURL(f);
+  }
   else if (t.id === 'bgFileInput' && t.files && t.files[0]) {
     ui.bgMsg = { err: false, text: 'Gemmer billedet …' }; renderMain();
     L.uploadImage(t.files[0]).then((r) => { ui.bgMsg = { err: false, text: r.shared ? 'Billedet er gemt og deles med jeres andre skærme ✓' : 'Billedet er gemt på denne skærm.' }; renderMain(); })
