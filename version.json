@@ -1,5 +1,5 @@
 {
-  "version": "1.246.1",
+  "version": "1.246.2",
   "files": [
     "index.html",
     "app.js",
@@ -52,6 +52,15 @@
     "sonos-logo-hvid.png"
   ],
   "notes": [
+    {
+      "version": "1.246.2",
+      "date": "13. december 2026",
+      "title": "Sluk-knappen virker i første forsøg",
+      "items": [
+        "Hold Sluk-knappen i 3 sekunder og slip – så slukker skærmen og bliver slukket",
+        "Rettet en fejl, der fik skærmen til at tænde igen efter første tryk"
+      ]
+    },
     {
       "version": "1.246.1",
       "date": "12. december 2026",

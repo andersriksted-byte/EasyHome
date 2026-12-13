@@ -4831,7 +4831,8 @@ const nightly = (fn, nightMs) => { let last = 0; return (...a) => { if (quietNig
 window.__ehNight = quietNight;
 function blackOn() {
   if (BLACK) return;
-  if (LY.isHub()) { offFetch(); if (ui.offAdmin !== true) { toast('Slå "Sluk skærmen helt" til under Indstillinger → Server og skærme'); return; } } // aldrig bare dæmpet lys BLACK = true; phSaverClose();
+  if (LY.isHub()) { offFetch(); if (ui.offAdmin !== true) { toast('Slå "Sluk skærmen helt" til under Indstillinger → Server og skærme'); return; } } /* aldrig bare dæmpet lys */
+  BLACK = true; phSaverClose();
   const el = document.createElement('div'); el.id = 'blackout'; el.className = 'blackout'; document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('show'));
   if (LY.isHub()) LY.native('dim', { on: true }).catch(() => {});
@@ -6541,11 +6542,14 @@ function perfText() {
 }
 // Sluk-knappen i menuen: hold den nede i 3 sekunder, så slukker skærmen (et kort tryk gør ingenting – så slukker den ikke ved et uheld)
 (() => {
-  let t = null; let b = null;
-  const stop = () => { clearTimeout(t); t = null; if (b) b.classList.remove('holding'); b = null; };
+  // Efter 3 sek. slukkes skærmen, når fingeren slippes – slukkes den, mens fingeren stadig er på, vækker berøringsskærmen den igen
+  let t = null; let b = null; let ready = false;
+  const stop = () => { clearTimeout(t); t = null; if (b) b.classList.remove('holding', 'ready'); b = null; ready = false; };
   document.addEventListener('pointerdown', (e) => { const x = e.target.closest && e.target.closest('.nav-off'); if (!x) return; stop(); b = x; b.classList.add('holding');
-    t = setTimeout(() => { stop(); PHS.swallow = Date.now(); blackOn(); }, 3000); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => document.addEventListener(ev, (e) => { if (!b) return; if (ev === 'pointerleave' && e.target !== b) return; if (t && ev === 'pointerup') toast('Hold knappen nede i 3 sekunder for at slukke'); stop(); }, true));
+    t = setTimeout(() => { t = null; ready = true; if (b) b.classList.add('ready'); }, 3000); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => document.addEventListener(ev, (e) => { if (!b) return; if (ev === 'pointerleave' && e.target !== b) return;
+    if (ready) { stop(); PHS.swallow = Date.now(); setTimeout(blackOn, 400); return; }
+    if (t && ev === 'pointerup') toast('Hold knappen nede i 3 sekunder for at slukke'); stop(); }, true));
   document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.nav-off')) e.preventDefault(); });
 })();
 // Mens screens kører: kortet følger med (stillingen regnes ud undervejs), og Somfy spørges hvert 4. sekund
