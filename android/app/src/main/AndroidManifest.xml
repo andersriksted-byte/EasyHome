@@ -57,6 +57,12 @@
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
         </receiver>
+        <!-- Efter en opdatering af appen: åbn easyHome igen (ellers står Android på den side, man sidst var på) -->
+        <receiver android:name=".UpdatedReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <!-- Opdatering af appen fra skærmen selv -->
         <receiver android:name=".AppUpdate$Receiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">

@@ -1,5 +1,5 @@
 {
-  "version": "1.246.3",
+  "version": "1.246.4",
   "files": [
     "index.html",
     "app.js",
@@ -52,6 +52,14 @@
     "sonos-logo-hvid.png"
   ],
   "notes": [
+    {
+      "version": "1.246.4",
+      "date": "13. december 2026",
+      "title": "easyHome åbner selv efter en app-opdatering",
+      "items": [
+        "Når appen er opdateret, kommer easyHome frem igen af sig selv – i stedet for Androids indstillinger"
+      ]
+    },
     {
       "version": "1.246.3",
       "date": "13. december 2026",
