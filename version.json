@@ -1,5 +1,5 @@
 {
-  "version": "1.246.4",
+  "version": "1.246.5",
   "files": [
     "index.html",
     "app.js",
@@ -52,6 +52,14 @@
     "sonos-logo-hvid.png"
   ],
   "notes": [
+    {
+      "version": "1.246.5",
+      "date": "13. december 2026",
+      "title": "Musik viser, hvad der spiller",
+      "items": [
+        "Rettet: Musik kunne vise \"Intet spiller\" og intet cover, selvom der spillede musik – fx når musikken var startet fra Sonos-appen"
+      ]
+    },
     {
       "version": "1.246.4",
       "date": "13. december 2026",
