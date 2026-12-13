@@ -679,6 +679,7 @@ function progRing() {
 }
 function ringTick() {
   const p = S.position();
+  document.querySelectorAll('.ex-prog').forEach((el) => { const i = el.firstElementChild; if (!i) return; el.classList.toggle('live', !p); i.style.width = p ? ((p.pos / p.dur) * 100).toFixed(1) + '%' : '100%'; });
   document.querySelectorAll('.mwring').forEach((el) => {
     const c = el.querySelector('[data-ringp]'); const t = el.querySelector('[data-ringt]');
     if (p) { c.setAttribute('stroke-dashoffset', (RING_C * (1 - p.pos / p.dur)).toFixed(1)); t.textContent = '−' + fmtMs(p.dur - p.pos); el.classList.remove('live'); el.classList.toggle('long', p.dur - p.pos >= 3600000); }
@@ -755,6 +756,22 @@ function wSonos(size, h = 1, wd = 1, x = {}) {
   if (x.room) { const key = (settings.me || '') + '|' + x.room; if (ui.sonosApplied !== key) { ui.sonosApplied = key; const g = S.groupOfPlayer(x.room); if (g && (!S.currentGroup() || S.currentGroup().id !== g.id)) { S.anchorTo(x.room); S.refresh().then(() => { renderFooter(); softRender(); }).catch(() => {}); } } }
   const np = S.nowPlaying();
   const kind = shapeKind(wd, h);
+  if (document.documentElement.classList.contains('ds2') && !(ipSkin(x) && (kind === 'tall' || kind === 'big'))) { // Mockup E: cover, titel, kunstner, afspil + fremdrift
+    const p0 = S.position(); const cov = np.image ? `background-image:url('${esc(np.image)}')` : '';
+    const play = `<button class="ex-play" data-act="sPlay" aria-label="${np.playing ? 'Pause' : 'Afspil'}">${fillSvg(np.playing ? 'pause' : 'play', 18)}</button>`;
+    const nx = `<button class="ex-nx" data-act="sPrev" aria-label="Forrige">${fillSvg('prev', 14)}</button>`; const nn = `<button class="ex-nx" data-act="sNext" aria-label="Næste">${fillSvg('next', 14)}</button>`;
+    const prog = `<div class="ex-prog${p0 ? '' : ' live'}"><i style="width:${p0 ? ((p0.pos / p0.dur) * 100).toFixed(1) : 100}%"></i></div>`;
+    const txt = `<div class="ex-mt"><b>${esc(np.title || 'Intet spiller')}</b><span>${esc(np.artist || '')}</span></div>`;
+    const bar = `<div class="ex-mbar">${play}${prog}${wd >= 2 ? nx + nn : ''}</div>`;
+    const fl = S.favorites().filter((f) => !x.fav || S.favKind(f) === x.fav);
+    const favs = fl.length && (h >= 3 || (kind === 'wide' && wd >= 3) || (kind === 'big' && wd >= 3)) ? `<div class="ex-favs mlogos" data-trim>${fl.map((f) => favLogo('sFav', f.id, f.name, S.art(f), S.favKind(f), f.id === S.playingFavId())).join('')}</div>` : '';
+    const head = cardHead('Musik' + (np.group ? ' · ' + np.group : ''));
+    const cover = `<button class="ex-cov${cov ? '' : ' none'}" data-act="nav" data-page="musik" aria-label="Åbn Musik" style="${cov}">${cov ? '' : svg('musik', 28)}</button>`;
+    if (kind === 'big' && wd > h) return head + `<div class="ex-mus ex-mw ex-mbig">${cover}<div class="ex-mr">${txt}${bar}${favs}</div></div>`;
+    if (kind === 'wide') return head + `<div class="ex-mus ex-mw">${cover}<div class="ex-mr">${txt}${bar}</div>${favs ? `<div class="ex-mf">${favs}</div>` : ''}</div>`;
+    if (kind === 'tiny') return head + `<div class="ex-mus ex-mtiny">${txt}${bar}</div>`;
+    return head + `<div class="ex-mus ex-mtall">${cover}${txt}${bar}${favs}</div>`;
+  }
   const art = np.image ? `background-image:url('${esc(np.image)}')` : '';
   const ctl = `<div class="mwctl"><button class="mwb" data-act="sPrev" aria-label="Forrige">${fillSvg('prev', 16)}</button><button class="mwb main" data-act="sPlay" aria-label="${np.playing ? 'Pause' : 'Afspil'}">${fillSvg(np.playing ? 'pause' : 'play', 20)}</button><button class="mwb" data-act="sNext" aria-label="Næste">${fillSvg('next', 16)}</button></div>`;
   const ctlR = `<div class="mwctlrow">${ctl}${progRing()}</div>`;
@@ -868,6 +885,16 @@ const durTxt = (min) => (min >= 60 ? `${Math.floor(min / 60)} t${min % 60 ? ' ' 
 function wNaeste(size, h = 1, wd = 1, x = null) {
   if (!D.cal) return cardHead('Næste') + '<div class="empty">Henter kalender …</div>';
   const now = Date.now();
+  if (document.documentElement.classList.contains('ds2')) { // Mockup E "Kommende": tid, titel, dag · hvem – den næste i lavendel
+    const t0 = startOfDay(new Date()); const lim = addDays(t0, 14).getTime();
+    const L = D.cal.events.filter((e) => e.end.getTime() > now && e.start.getTime() < lim && mineEvent(e) && !(settings.calHidden || []).includes(e.cal)).sort((a, b) => (a.allDay - b.allDay) || (a.start - b.start)).sort((a, b) => startOfDay(a.start) - startOfDay(b.start));
+    if (!L.length) return cardHead('Kommende') + '<div class="empty">Ingen kommende aftaler.</div>';
+    const dl = (d) => (sameDay(d, t0) ? 'I dag' : sameDay(d, addDays(t0, 1)) ? 'I morgen' : cap(DAYS[d.getDay()]));
+    const cols = h === 1 ? Math.min(wd, 3) : wd >= 3 ? 2 : 1;
+    const first = L.findIndex((e) => !e.allDay);
+    return cardHead('Kommende') + `<div class="ex-cal" style="--c:${cols}" data-trim>${L.map((e, i) => { const sd = e.allDay ? startOfDay(e.start) : e.start; const run = !e.allDay && e.start.getTime() <= now;
+      return `<div class="ex-ev${i === (first < 0 ? 0 : first) ? ' ex-evn' : ''}" ${evRef(e)}><b class="num">${e.allDay ? 'Hele' : run ? 'Nu' : hhmm(e.start)}</b><span><b>${esc(e.title)}</b><small>${esc([dl(sd < t0 ? t0 : sd), e.who].filter(Boolean).join(' · '))}</small></span></div>`; }).join('')}</div>`;
+  }
   // Kun aftaler, der ikke er begyndt endnu – en aftale i gang springes over
   // En aftale, der er i gang, bliver stående, til den er slut (vises som "I gang – til kl. …")
   const evs = D.cal.events.filter((e) => !e.allDay && e.end.getTime() > now && mineEvent(e) && !(settings.calHidden || []).includes(e.cal)).sort((a, b) => a.start - b.start);
@@ -2220,6 +2247,8 @@ function wNed(size, h = 1, wd = 1) {
     return `<div class="cdcard"><div class="cdinner cd-bare"><div class="cdmulti" style="--k:${k}">${show.map((x) => `<div class="cdm"><div class="cdm-n">${x.days < 0 ? '✓' : x.days}</div><div class="cdl">${cdLabel(x)}</div></div>`).join('')}</div></div></div>`;
   }
   const img = cdImage(c);
+  if (document.documentElement.classList.contains('ds2') && !img) // Mockup E: hele kortet i pastel – navnet øverst, tallet stort, "dage" under
+    return `<div class="ex-cd"><span class="ex-cdl">${esc(c.name)}</span><div><b class="ex-cdn">${c.days < 0 ? '✓' : c.days}</b><span class="ex-cdu">${c.days < 0 ? 'overstået' : c.days === 0 ? 'i dag!' : c.days === 1 ? 'dag' : 'dage'}</span></div></div>`;
   // Kun tallet og "dage til …" – intet andet
   return `<div class="cdcard ${img ? 'has-img' : ''}" ${img ? `style="background-image:url('${img}')"` : ''}>
     <div class="cdinner cd-bare"><div class="cdw"><div class="cdn">${c.days < 0 ? '✓' : c.days}</div><div class="cdl">${cdLabel(c)}</div></div></div></div>`;
@@ -2249,6 +2278,7 @@ function pageForside() {
         ${x.id === 'billeder' ? `<select class="wsel" data-wsel="billeder" data-k="src" aria-label="Billeder">${[['', 'Alle billeder'], ['me', meMember() ? meMember().name + 's billeder' : 'Profilens billeder'], ['up', 'Uploadede'], ['album', 'iCloud-album']].map(([v, l]) => `<option value="${v}"${(x.src || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'kamera' && CM.state.cams.length ? `<select class="wsel" data-wsel="kamera" data-k="cam" aria-label="Kamera">${[['', 'Alle kameraer'], ...CM.state.cams.map((c) => [c.id, c.name])].map(([v, l]) => `<option value="${esc(v)}"${(x.cam || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
         ${x.id === 'sonos' ? `<select class="wsel" data-wsel="sonos" data-k="skin" aria-label="Udseende">${[['', 'Udseende: som i Indstillinger'], ['std', 'Sonos-afspiller'], ['wheel', 'iPod-afspiller']].map(([v, l]) => `<option value="${v}"${(x.skin || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
+        ${x.id === 'lys' && LY.list().length ? `<select class="wsel" data-wsel="lys" data-k="room" aria-label="Rum"><option value="">Alle rum</option>${lyRooms().map((r) => `<option value="${esc(r.name)}"${(x.room || '') === r.name ? ' selected' : ''}>${esc(r.name)} (hjul)</option>`).join('')}</select>` : ''}
         ${x.id === 'sonos' ? `<select class="wsel" data-wsel="sonos" data-k="fav" aria-label="Favoritter">${[['', 'Alle favoritter'], ['radio', 'Kun radio'], ['playlist', 'Kun playlister'], ['podcast', 'Kun podcasts']].map(([v, l]) => `<option value="${v}"${(x.fav || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'todo' ? `<select class="wsel" data-wsel="todo" data-k="who" aria-label="Hvis opgaver">${[['', 'Hele familien'], ['me', 'Den valgte på skærmen'], ...members().map((m) => [m.id, m.name])].map(([v, l]) => `<option value="${esc(v)}"${(x.who || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
         ${x.id === 'fodbold' ? `<select class="wsel" data-wsel="fodbold" data-k="show" aria-label="Vis">${[['', 'Dagens kampe'], ...((settings.football || {}).teams || []).map((t) => ['t:' + t.id, 'Næste kamp: ' + t.name]), ...((settings.football || {}).leagues || []).map((lg) => ['r:' + lg, 'Næste runde: ' + ((FB.LEAGUES.find((L) => L.id === lg) || {}).name || lg)])].map(([v, l]) => `<option value="${esc(v)}"${(x.show || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
@@ -4716,13 +4746,33 @@ function planSettings() {
   window.__planSetPos = setPos;
 })();
 
-function wLys(size, h = 1, wd = 1) {
+// Mockup E-blå "Lys · Køkken": ét rum med farvet ring (lysstyrke), stemninger og skyder; tænd/sluk i hjørnet
+function lyWheel(r, h, wd) {
+  const key = 'room:' + r.name; const on = r.lamps.filter((l) => l.on).length; const cur = r.lamps.find((l) => l.on && l.dimm !== false) || r.lamps.find((l) => l.on) || r.lamps[0];
+  const dim = on ? (cur.dim || 100) : 0; const white = r.lamps.some((l) => l.white);
+  const pw = `<button class="ex-pw ex-pwa${on ? ' on' : ''}" data-act="lyRoom" data-k="${esc(key)}" data-v="${on ? 0 : 1}" aria-label="${on ? 'Sluk' : 'Tænd'} ${esc(r.name)}">${LY_PW}</button>`;
+  const ring = `<div class="ex-ring${on ? '' : ' off'}" style="--p:${dim}"><div class="ex-ringc"><small>Lysstyrke</small><b class="num" data-nocap>${on ? dim + '%' : 'Slukket'}</b></div></div>`;
+  const scn = white ? `<div class="ex-scn">${LY_WHITE.map(([t, n]) => `<button class="${on && cur.temp === t ? 'on' : ''}" data-act="lyTemp" data-k="${esc(key)}" data-v="${t}">${n}</button>`).join('')}</div>` : '';
+  const sl = r.lamps.some((l) => l.dimm !== false) ? `<label class="ex-sl" style="--v:${on ? dim : 0}%"><i></i><input type="range" min="10" max="100" step="5" value="${cur.dim || 100}" data-lydim="${esc(key)}" aria-label="Lysstyrke"></label>` : '';
+  const compact = h === 1;
+  return cardHead('Lys · ' + r.name, pw) + `<div class="ex-wh${compact ? ' low' : ''}${wd === 1 ? ' one' : ''}"><div class="ex-whm">${ring}${compact && wd === 1 ? '' : scn}</div>${compact ? '' : sl}</div>`;
+}
+function wLys(size, h = 1, wd = 1, x = {}) {
   // Samme knapper som på Lys-siden: gule "Tænd"-knapper, mørke "Sluk"-knapper, og rummets pære lyser i lampens farve
   const all0 = LY.list(); const k = shapeKind(wd, h);
   if (!all0.length) return cardHead('Lys', '') + `<div class="empty small">${lyEmpty()}</div>`;
   // Kun de grupper, der er valgt under Indstillinger → Lys → Kortet på forsiden (ingen valgt = alle)
   const wr = (settings.lys || {}).wRooms; const R = lyRooms().filter((r) => !Array.isArray(wr) || !wr.length || wr.includes(r.name));
   const all = R.flatMap((r) => r.lamps); const on = all.filter((l) => l.on).length; const hk = R.length === lyRooms().length ? 'all' : 'sel:' + R.map((r) => 'room:' + r.name).join('|');
+  if (document.documentElement.classList.contains('ds2') && x && x.room) { const rr = lyRooms().find((r) => r.name === x.room); if (rr) return lyWheel(rr, h, wd); }
+  if (document.documentElement.classList.contains('ds2')) { // Mockup E: rummene som pastel-felter; hele feltet tænder/slukker. Tænd/sluk alt i hjørnet.
+    const n0 = R.length; const cols = wd === 1 ? 1 : h === 1 ? Math.min(n0, wd * 2) : wd <= 2 ? Math.min(n0, 2) : n0 <= 4 ? n0 : 3;
+    const rows = h === 1 ? (wd === 1 ? Math.min(n0, 2) : 1) : Math.ceil(n0 / cols);
+    const tiles = R.map((r) => { const n = r.lamps.filter((l) => l.on).length; const c = r.lamps.find((l) => l.on);
+      return `<button class="ex-ly${n ? ' on' : ''}" style="--rc:${c ? lyCol(c) : '#9aa0a6'}" data-act="lyRoom" data-k="${esc('room:' + r.name)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}"><i>${svg('lys', 20)}</i><b>${esc(r.name)}</b><small>${n ? (n === r.lamps.length ? (r.lamps.length > 1 ? 'Alle tændt' : c.dim + ' %') : n + ' tændt') : 'Slukket'}</small></button>`; }).join('');
+    const allBtn = `<button class="ex-pw${on ? ' on' : ''}" data-act="lyRoom" data-k="${esc(hk)}" data-v="${on ? 0 : 1}" aria-label="${on ? 'Sluk alt' : 'Tænd alt'}">${LY_PW}</button>`;
+    return cardHead('Lys', `<span class="ex-cnt">${on} af ${all.length}</span>${allBtn}`) + `<div class="ex-lys${h === 1 ? ' low' : ''}${wd > 1 && (h === 1 || rows <= 2) ? ' tall' : ''}" style="--c:${cols};--r:${rows}" data-trim>${tiles}</div>`;
+  }
   const head = cardHead('Lys', on ? on + ' tændt' : 'Slukket');
   const house = `<div class="wly-h"><button class="ly-hb lit${on === all.length ? ' cur' : ''}" data-act="lyRoom" data-k="${esc(hk)}" data-v="1">${svg('lys', 22)}<b>Tænd alt</b></button><button class="ly-hb dark${!on ? ' cur' : ''}" data-act="lyRoom" data-k="${esc(hk)}" data-v="0">${LY_PW}<b>Sluk alt</b></button></div>`;
   // Små kort: rummene (grupperne) først – hele rækken er en tænd/sluk-knap. Tænd/Sluk alt kun på store kort (mindst 2×2)
@@ -5199,7 +5249,8 @@ function wBilen(size, h = 1, wd = 1) {
   const photo = (settings.tesla || {}).photo; if (photo) setTimeout(carPhotoFix, 0);
   // Uden eget billede vises intet billede – kortet bruger pladsen til tallet i stedet
   const ph = photo ? `<button class="tb-ph" data-act="nav" data-page="bilen" aria-label="Åbn Bilen" style="background-image:url('${photo}')"></button>` : '';
-  const pct = `<span class="tb-pct"><b data-nocap>${c.level ?? '–'}</b><i>%</i>${c.range ? `<small>${c.range} km</small>` : ''}</span>`;
+  const plugTxt = charging ? `lader ${(+c.kw || 0).toLocaleString('da-DK')} kW` : plugged ? 'tilsluttet' : 'ikke tilsluttet';
+  const pct = `<span class="tb-pct"><b data-nocap>${c.level ?? '–'}</b><i>%</i>${c.range ? `<small>${c.range} km${kind === 'tiny' ? '' : ' · ' + plugTxt}</small>` : ''}</span>`;
   const lockAct = lk.locked === false ? `data-act="teCmd" data-v="lock"` : ui.teConfirm === 'unlock' ? `data-act="teCmd" data-v="unlock"` : `data-act="teAsk" data-v="unlock"`;
   const lockLbl = lk.locked === false ? 'Lås' : ui.teConfirm === 'unlock' ? 'Lås op?' : 'Lås op';
   const lockB = (ic) => `<button class="tb-b${ui.teConfirm === 'unlock' ? ' danger' : ''}${ic ? ' ic' : ''}" ${lockAct}${busy} aria-label="${lockLbl}">${lk.locked === false ? TI.lock : TI.unlock}${ic ? '' : `<span>${lockLbl}</span>`}</button>`;
@@ -5209,9 +5260,9 @@ function wBilen(size, h = 1, wd = 1) {
   const head = cardHead('Bilen', kind === 'tiny' ? '' : lockChip);
   // 1×1: kun batteriet – bil, tal og bjælke (et tryk åbner Bilen)
   if (kind === 'tiny') return head + `<div class="tb tb-tiny${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}${pct}${teslaBar(c)}</div>`;
-  if (kind === 'wide') return head + `<div class="tb tb-wide${charging ? ' on' : ''}${photo ? '' : ' nophoto'}" style="--pw:${wd >= 3 ? 34 : 38}%">${ph}<div class="tb-col"><div class="tb-row">${pct}<span class="tb-icbs">${lockB(true)}${climB(true)}</span></div>${teslaBar(c)}<div class="tb-row tb-chips">${plugChip}${wd >= 3 ? line : ''}</div></div></div>`;
-  if (kind === 'tall') return head + `<div class="tb tb-tall${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}${pct}${plugChip}${teslaBar(c)}<div class="tb-btns tbt">${lockB(true)}${climB()}</div>${err}</div>`;
-  return head + `<div class="tb tb-big${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}<div class="tb-row">${pct}${plugChip}</div>${teslaBar(c)}${line}<div class="tb-btns">${lockB()}${climB()}</div>${err}</div>`;
+  if (kind === 'wide') return head + `<div class="tb tb-wide${charging ? ' on' : ''}${photo ? '' : ' nophoto'}" style="--pw:${wd >= 3 ? 34 : 38}%">${ph}<div class="tb-col"><div class="tb-row">${pct}<span class="tb-icbs">${lockB(true)}${climB(true)}</span></div>${teslaBar(c)}</div></div>`;
+  if (kind === 'tall') return head + `<div class="tb tb-tall${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}${pct}${teslaBar(c)}<div class="tb-btns tbt">${lockB(true)}${climB()}</div>${err}</div>`;
+  return head + `<div class="tb tb-big${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}<div class="tb-row">${pct}</div>${teslaBar(c)}<div class="tb-btns">${lockB()}${climB()}</div>${err}</div>`;
 }
 // Billede af bilen: tom (gennemsigtig) kant skæres væk, så bilen fylder sin plads på kortet; formindskes til højst 900 px
 function carPhotoData(img, alpha) {
@@ -6925,6 +6976,13 @@ function boot() {
   SF.onSomfyChange(() => { if (ui.page === 'somfy' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'screens'))) softRender(); });
   setInterval(() => { if (svcUsed('somfy') && !document.hidden && (ui.page === 'somfy' || curLayout().some((x) => x.id === 'screens'))) SF.refresh(); }, ui.page === 'somfy' ? 20000 : 60000);
   // Madplan og indkøbsliste på forsiden – brugeren bad selv om dem (én gang)
+  // Mosaikken fra mockup E (brugerens valg dec. 2026): 4 i bredden og mockuppens størrelser – én gang; den gamle opsætning gemmes i layoutPreE
+  if (!settings.layoutE) { const E = { lys: [2, 2], bilen: [1, 1], nedtaelling: [1, 1], elpris: [2, 1], vasketid: [2, 1], vejr: [2, 1], steder: [2, 1], sonos: [2, 2], naeste: [2, 2], uge: [2, 2], todo: [2, 1], nyheder: [2, 1], nyhed1: [2, 1], kamera: [1, 1], billeder: [2, 2], auskema: [2, 2], aulektier: [2, 2], timer: [1, 1], madplan: [2, 1], indkob: [2, 1], beskeder: [2, 1], fodbold: [2, 1], trafik: [2, 1], screens: [1, 1], dagensret: [2, 1], vits: [2, 1], viden: [2, 1] };
+    settings.layoutPreE = { layout: JSON.parse(JSON.stringify(settings.layout || [])), cols: settings.gridCols, colsBy: { ...(settings.gridColsBy || {}) } };
+    const toE = (L) => (L || []).map((x) => { const e = E[x.id]; return e ? { ...x, w: e[0], h: e[1] } : { ...x, w: Math.min(x.w || 1, 2), h: Math.min(x.h || 1, 2) }; });
+    settings.layoutPreE.layouts = JSON.parse(JSON.stringify(settings.layouts || {}));
+    settings.layout = toE(settings.layout); if (settings.layouts) settings.layouts = Object.fromEntries(Object.entries(settings.layouts).map(([k, v]) => [k, toE(v)]));
+    settings.gridCols = 4; settings.gridColsBy = Object.fromEntries(Object.keys(settings.gridColsBy || {}).map((k) => [k, 4])); settings.layoutE = 1; save(); }
   if ((settings.layoutRev || 1) < 3) { const have = new Set(settings.layout.map((x) => x.id)); settings.layout = [{ id: 'madplan', w: 4, h: 1 }, { id: 'indkob', w: 2, h: 1 }].filter((x) => !have.has(x.id)).concat(settings.layout); settings.layoutRev = 3; save(); }
   S.onArtLoaded(() => { renderFooter(); if (['forside', 'musik'].includes(ui.page)) softRender(); });
   if (settings.layout.some((x) => !x.w)) { settings.layout = settings.layout.map((x) => { const [w, h] = shapeOf(x); return { id: x.id, w, h }; }); save(); }
