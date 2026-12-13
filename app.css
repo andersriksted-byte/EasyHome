@@ -5920,3 +5920,260 @@ button.sm-b{text-align:left;font:inherit;color:var(--text);cursor:pointer;width:
 /* Lys-kortet: gløden holdes inde i rækken (listen klipper alt udenfor, så stor udvendig glød blev en firkantet dis på skærmen) */
 :root.ds2 .ly-hb.lit,:root.ds2 .wly-r.on,:root.ds2:not(.dark) .ly-hb.lit,:root.ds2:not(.dark) .wly-r.on{background:radial-gradient(90% 160% at 0% 50%,color-mix(in srgb,var(--rc,#FFC24A) 34%,#FFF8D8) 0%,color-mix(in srgb,var(--pastel1) 75%,#fff) 38%,var(--pastel1) 70%,color-mix(in srgb,var(--pastel1) 90%,#B9A800) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -10px 18px -10px rgba(150,120,0,.25)}
 :root.ds2 .wly-r.on .ly-rbulb{box-shadow:0 0 0 3px rgba(255,255,255,.5),0 0 10px 2px color-mix(in srgb,var(--rc,#FFC24A) 80%,transparent)}
+/* ===== Vejr-kortet (nye temaer): himmelkort ===== */
+:root.ds2 #grid .w.card[data-wid=vejr]{background:#5B8FD6;color:#fff;border-color:transparent;position:relative;overflow:hidden;isolation:isolate}
+:root.ds2 #grid .w[data-wid=vejr] .whead .lab,:root.ds2 #grid .w[data-wid=vejr] .whead{color:#fff}
+:root.ds2 #grid .w[data-wid=vejr] .parrows .arr{background:rgba(255,255,255,.18);color:#fff;border:0}
+:root.ds2 #grid .w[data-wid=vejr] .parrows .dots i{background:rgba(255,255,255,.45)}
+:root.ds2 #grid .w[data-wid=vejr] .parrows .dots i.on{background:#fff}
+:root.ds2 #grid .w[data-wid=vejr] .empty{background:rgba(255,255,255,.14);color:#fff}
+.vx-sky{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--s1),var(--s2))}
+.vx-sky::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 12% 8%,var(--sg,transparent),transparent 70%)}
+.vx-sky.k-sun{--s1:#3E86E0;--s2:#86BDF0;--sg:rgba(255,214,120,.55)}
+.vx-sky.k-partly{--s1:#4F86CC;--s2:#97BCE4;--sg:rgba(255,214,120,.35)}
+.vx-sky.k-cloud{--s1:#6C7E98;--s2:#9AA9BE}
+.vx-sky.k-fog{--s1:#7F8A9A;--s2:#AEB7C3}
+.vx-sky.k-drizzle,.vx-sky.k-rain{--s1:#455A78;--s2:#71839E;--sg:rgba(140,203,255,.18)}
+.vx-sky.k-thunder{--s1:#2F3749;--s2:#545D72;--sg:rgba(255,201,74,.16)}
+.vx-sky.k-snow{--s1:#7F98B8;--s2:#BFCDE0}
+.vx-sky.night,.vx-sky.k-moon{--s1:#0E1634;--s2:#27346A;--sg:rgba(200,215,255,.22)}
+.vx-sky.night.k-cloud,.vx-sky.night.k-partlyNight{--s1:#1A2340;--s2:#3A4767}
+.vx-sky.night.k-rain,.vx-sky.night.k-drizzle,.vx-sky.night.k-thunder{--s1:#151C2E;--s2:#344058}
+.vx{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(8px,2.4cqh,16px);min-width:0;color:#fff;container-type:size}
+.vx .wicon{color:#fff}
+.vx-now{display:flex;align-items:center;gap:clamp(6px,2cqmin,16px);min-width:0}
+.vx-now .ai{width:clamp(56px,min(30cqh,24cqw),130px);height:auto;aspect-ratio:1;flex:none;filter:drop-shadow(0 6px 18px rgba(0,0,0,.18))}
+.vx-tw{display:flex;flex-direction:column;min-width:0}
+.vx-t{font-size:clamp(40px,min(26cqh,20cqw),96px);font-weight:500;line-height:.92;letter-spacing:-.04em;text-shadow:0 2px 24px rgba(255,255,255,.25)}
+.vx-c{font-size:clamp(13px,min(6cqh,5cqw),20px);font-weight:500;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vx-sum{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+.vx-sum span{font-size:13px;font-weight:600;padding:.35em .8em;border-radius:99px;background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);white-space:nowrap}
+.vx-hours{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;flex:none}
+.vx-h{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border-radius:16px;font-size:12px;font-weight:500;min-width:0}
+.vx-h span{opacity:.8}
+.vx-h b{font-size:15px;font-weight:600}
+.vx-h .wicon{width:24px;height:24px}
+.vx-h.cur{background:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 1px rgba(255,255,255,.25),0 6px 20px rgba(255,255,255,.12)}
+.vx-h.cur span{opacity:1;font-weight:700}
+.vx-r{display:flex;align-items:flex-end;width:6px;height:14px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.vx-r i{display:block;width:100%;background:#9FD4FF;border-radius:3px;box-shadow:0 0 8px rgba(159,212,255,.9)}
+.vx-days{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-around;background:rgba(255,255,255,.1);border-radius:20px;padding:4px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.vx-d{display:grid;grid-template-columns:3.4em 26px 2.6em minmax(30px,1fr) 2.6em;align-items:center;gap:8px;min-height:34px;flex:1;max-height:52px;font-size:15px;border-bottom:1px solid rgba(255,255,255,.12)}
+.vx-d:last-child{border-bottom:0}
+.vx-d b{font-weight:600}
+.vx-d .wicon{width:24px;height:24px}
+.vx-lo{opacity:.7;text-align:right}
+.vx-hi{font-weight:600}
+.vx-bar{position:relative;height:6px;border-radius:3px;background:rgba(0,0,0,.18)}
+.vx-bar>i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#8FD0FF,#C9E8A0 50%,#FFD27A);background-size:calc(100% * 100 / max(1, var(--b) - var(--a)));box-shadow:0 0 10px rgba(255,230,160,.55)}
+.vx-bar>em{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.25),0 0 10px rgba(255,255,255,.95)}
+.vx-tiny{justify-content:space-between}
+.vx-tiny .vx-now{flex:1;min-height:0}
+.vx-tiny .vx-h:nth-child(n+4){display:none}
+.vx-tiny .vx-hours{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vx-tiny .vx-r{display:none}
+.vx-wide{flex-direction:row;align-items:stretch;gap:clamp(10px,3cqw,24px)}
+.vx-wide .vx-l{flex:0 0 auto;max-width:42%;display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}
+.vx-wide .vx-rt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.vx-wide .vx-h{padding:10px 2px 8px}
+.vx-tall .vx-hours .vx-h:nth-child(n+5){display:none}
+.vx-tall .vx-hours{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vx-tall .vx-d{grid-template-columns:2.8em 22px 2.2em minmax(16px,1fr) 2.2em;gap:5px;font-size:13px}
+.vx-big{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(12px,3cqw,24px)}
+.vx-big .vx-l{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:0;min-width:0}
+.vx-big .vx-rt{display:flex;flex-direction:column;min-height:0}
+.vx-big .vx-hours .vx-h:nth-child(n+6){display:none}
+.vx-big .vx-hours{grid-template-columns:repeat(5,minmax(0,1fr))}
+.vx .wicon{stroke-width:1.8}
+.vx-now .ai{width:clamp(56px,min(34cqh,26cqw),200px)}
+.vx-t{font-size:clamp(40px,min(30cqh,22cqw),96px)}
+.vx-big .vx-now{flex:1;min-height:0}
+.vx-big .vx-now .ai{width:clamp(80px,min(36cqh,24cqw),200px)}
+.vx-tiny .vx-c{display:none}
+.vx-tiny .vx-now .ai{width:clamp(44px,40cqh,90px)}
+.vx-big .vx-now .ai{width:clamp(80px,min(30cqh,18cqw),150px)}
+/* Vejr v2: enklere og mere luftigt – stort tal, få elementer, dybere himmel */
+.vx-sky{background:radial-gradient(120% 80% at 85% 0%,var(--s3,rgba(255,255,255,.18)),transparent 60%),linear-gradient(165deg,var(--s1),var(--s2))}
+.vx-sky.k-sun{--s1:#2F7BE0;--s2:#7FC0F5;--sg:rgba(255,206,110,.6)}
+.vx-sky.k-partly{--s1:#3D79C9;--s2:#8DBDEB;--sg:rgba(255,206,110,.4)}
+.vx-sky.k-cloud{--s1:#56708F;--s2:#93A6BF}
+.vx-sky.k-drizzle,.vx-sky.k-rain{--s1:#2D4467;--s2:#5D7598;--s3:rgba(150,200,255,.22)}
+.vx-sky.night,.vx-sky.k-moon{--s1:#0B1230;--s2:#2A3A78;--s3:rgba(150,170,255,.28)}
+.vx-sky.night.k-rain,.vx-sky.night.k-drizzle{--s1:#101830;--s2:#33476E;--s3:rgba(140,190,255,.22)}
+.vx-sky.night.k-cloud,.vx-sky.night.k-partlyNight{--s1:#141C38;--s2:#3A4A72}
+.vx-now{justify-content:space-between}
+.vx-t{font-size:clamp(48px,min(42cqh,30cqw),96px);font-weight:400;letter-spacing:-.05em}
+.vx-c{font-size:clamp(14px,min(7cqh,5.5cqw),22px);opacity:.9;margin-top:.15em}
+.vx-now .ai{width:clamp(56px,min(36cqh,26cqw),150px)}
+.vx-sum{display:block;font-size:clamp(13px,min(5cqh,4.5cqw),17px);font-weight:500;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vx-h{font-size:13px;gap:5px;padding:10px 2px 8px}
+.vx-h b{font-size:clamp(15px,4cqmin,20px)}
+.vx-h .wicon{width:26px;height:26px}
+.vx-r{width:5px;height:12px}
+.vx-days{background:none;box-shadow:none;padding:0;border-radius:0}
+.vx-d{border-bottom-color:rgba(255,255,255,.14);font-size:clamp(14px,3.6cqmin,18px)}
+.vx-tiny .vx-now .ai{width:clamp(44px,46cqh,96px)}
+.vx-tiny .vx-t{font-size:clamp(40px,46cqh,80px)}
+.vx-big .vx-now{flex:1}
+.vx-big .vx-now .ai{width:clamp(80px,min(40cqh,20cqw),170px)}
+.vx-big .vx-t{font-size:clamp(56px,min(40cqh,22cqw),96px)}
+.vx-wide .vx-l{max-width:46%}
+.vx-wide .vx-now{gap:14px}
+.vx-tall .vx-hours{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vx-big .vx-hours{grid-template-columns:repeat(5,minmax(0,1fr))}
+.vx-big .vx-hours .vx-h:nth-child(n+6){display:flex}
+.vx-now .ai{width:clamp(56px,min(36cqh,26cqw),120px)}
+.vx-big .vx-now .ai{width:clamp(80px,min(40cqh,20cqw),130px)}
+.vx-tiny{justify-content:center;gap:4px}
+.vx-tiny .vx-now{flex:none}
+.vx-tiny .vx-c{display:block}
+.vx-tiny .vx-now .ai{width:clamp(44px,40cqh,84px)}
+.vx-t{font-size:clamp(48px,min(44cqh,30cqw),150px);font-weight:300;letter-spacing:-.06em;line-height:.85}
+.vx-tiny .vx-t{font-size:clamp(44px,min(46cqh,40cqw),110px)}
+.vx-big .vx-t{font-size:clamp(64px,min(40cqh,24cqw),190px)}
+.vx-big .vx-now{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;position:relative}
+.vx-big .vx-now .ai{position:absolute;right:0;top:50%;transform:translateY(-62%);width:clamp(80px,min(34cqh,18cqw),170px)}
+.vx-big .vx-c{font-size:clamp(16px,min(6cqh,3.6cqw),26px)}
+.vx-tiny .vx-t{font-size:clamp(44px,min(62cqh,40cqw),130px)}
+.vx-wide.low .vx-t{font-size:clamp(48px,min(78cqh,14cqw),150px)}
+.vx-wide.low .vx-now .ai{width:clamp(48px,min(60cqh,10cqw),120px)}
+.vx-tall .vx-t{font-size:clamp(56px,min(22cqh,44cqw),150px)}
+.vx-big .vx-t{font-size:clamp(64px,min(54cqh,22cqw),200px)}
+/* Større vejrikon (brugerens ønske) */
+.vx-now .ai{width:clamp(70px,min(50cqh,34cqw),190px)}
+.vx-tiny .vx-now .ai{width:clamp(56px,min(62cqh,44cqw),130px)}
+.vx-wide.low .vx-now .ai{width:clamp(64px,min(90cqh,14cqw),170px)}
+.vx-tall .vx-now .ai{width:clamp(80px,min(24cqh,48cqw),200px)}
+.vx-big .vx-now .ai{width:clamp(110px,min(56cqh,24cqw),280px);transform:translateY(-58%)}
+
+/* ===================== Regelsæt: Bil og Vejr i temaets farver (kun farverne skifter mellem Lys, Mørk og Blå) ===================== */
+:root.ds2{--strong:var(--text);--onStrong:var(--bg)}
+/* Bil */
+:root.ds2 #grid .w.card[data-wid=bilen]{background:var(--card);color:var(--text);border:1px solid var(--cardLine,transparent);--tbm:var(--muted)}
+:root.ds2 #grid .w[data-wid=bilen] .whead .lab{font-size:inherit;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-ph{background-color:var(--track);border-radius:16px;position:relative;background-size:auto 82%;background-position:center 46%}
+:root.ds2 #grid .w[data-wid=bilen] .tb-ph::after{content:"";position:absolute;left:18%;right:18%;bottom:10%;height:8%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--text) 22%,transparent),transparent);z-index:-1}
+:root.ds2 #grid .w[data-wid=bilen] .tb-big .tb-ph{margin:0}
+:root.ds2 #grid .w[data-wid=bilen] .tb-chip{background:var(--track);border:0;box-shadow:none;color:var(--text)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-dot{background:var(--muted);box-shadow:none}
+:root.ds2 #grid .w[data-wid=bilen] .tb-chip.ok .tb-dot,:root.ds2 #grid .w[data-wid=bilen] .tb-chip.good .tb-dot{background:var(--good);box-shadow:0 0 6px color-mix(in srgb,var(--good) 70%,transparent)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-chip.warn .tb-dot{background:var(--warn);box-shadow:0 0 6px color-mix(in srgb,var(--warn) 70%,transparent)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-pct b{color:var(--text);text-shadow:none;font-weight:500}
+:root.ds2 #grid .w[data-wid=bilen] .tb-pct i{color:var(--muted);text-shadow:none;font-weight:500}
+:root.ds2 #grid .w[data-wid=bilen] .tb-pct small{color:var(--muted)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-line{color:var(--muted)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-line b{color:var(--text)}
+:root.ds2 #grid .w[data-wid=bilen] .tb .te-bar{background:var(--track);box-shadow:none}
+:root.ds2 #grid .w[data-wid=bilen] .tb .te-bar>i{background:var(--batt);box-shadow:0 0 8px color-mix(in srgb,var(--batt) 45%,transparent)}
+:root.ds2 #grid .w[data-wid=bilen] .tb .te-bar>i::after{display:none}
+:root.ds2 #grid .w[data-wid=bilen] .tb.on .te-bar>i{background:linear-gradient(90deg,var(--batt) 0 40%,color-mix(in srgb,var(--batt) 55%,#fff) 50%,var(--batt) 60% 100%);background-size:200% 100%;animation:tbFlow 2.4s linear infinite}
+:root.ds2 #grid .w[data-wid=bilen] .tb .te-bar>b{background:var(--muted);box-shadow:none}
+:root.ds2 #grid .w[data-wid=bilen] .tb-b{background:var(--track);border:0;color:var(--text);box-shadow:none}
+:root.ds2 #grid .w[data-wid=bilen] .tb-b.gold{background:var(--strong);color:var(--onStrong);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--strong) var(--gk),transparent)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-b.gold::before{display:none}
+:root.ds2 #grid .w[data-wid=bilen] .tb-b.gold.on{background:var(--pastel2);color:#0E3B27;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--pastel2) 80%,transparent)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-b.danger{background:var(--hot);color:#fff}
+/* Vejr */
+:root.ds2 #grid .w.card[data-wid=vejr]{background:var(--card);color:var(--text);border:1px solid var(--cardLine,transparent)}
+:root.ds2 #grid .w[data-wid=vejr] .whead,:root.ds2 #grid .w[data-wid=vejr] .whead .lab{color:var(--text)}
+:root.ds2 #grid .w[data-wid=vejr] .parrows .arr{background:var(--track);color:var(--text)}
+:root.ds2 #grid .w[data-wid=vejr] .parrows .dots i{background:var(--line2,var(--line))}
+:root.ds2 #grid .w[data-wid=vejr] .parrows .dots i.on{background:var(--text)}
+:root.ds2 #grid .w[data-wid=vejr] .empty{background:var(--track);color:var(--text)}
+:root.ds2 .vx-sky{display:none}
+:root.ds2 .vx,:root.ds2 .vx .wicon{color:var(--text)}
+:root.ds2 .vx-t{text-shadow:none;font-weight:400}
+:root.ds2 .vx-c,:root.ds2 .vx-sum,:root.ds2 .vx-h span,:root.ds2 .vx-lo{color:var(--muted);opacity:1}
+:root.ds2 .vx-now .ai{filter:none}
+:root.ds2 .vx .ai-cloud path,:root.ds2 .vx .ai-cloud2 path{stroke:var(--text);fill:var(--card)}
+:root.ds2 .vx .ai-moon path{fill:var(--text)}
+:root.ds2 .vx .ai-moon.glow path{filter:none}
+:root.ds2 .vx .ai-stars path,:root.ds2 .vx .ai-flake{fill:var(--text)}
+:root.ds2 .vx .ai-fog line{stroke:var(--text)}
+:root.ds2 .vx .ai-drop{stroke:var(--muted)}
+:root.ds2 .vx .ai-rays line{stroke:var(--warn)}
+:root.ds2 .vx .ai-core,:root.ds2 .vx .ai-bolt{fill:var(--warn)}
+:root.ds2 .vx-h.cur{background:var(--track);box-shadow:none}
+:root.ds2 .vx-r{background:var(--track)}
+:root.ds2 .vx-r i{background:var(--muted);box-shadow:none}
+:root.ds2 .vx-d{border-bottom-color:var(--line)}
+:root.ds2 .vx-bar{background:var(--track)}
+:root.ds2 .vx-bar>i{background:var(--text);box-shadow:none}
+:root.ds2 .vx-bar>em{background:var(--card);box-shadow:0 0 0 2px var(--text)}
+:root.ds2 .vx-big{grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr)}
+:root.ds2 .vx-d{grid-template-columns:2.7em 22px 2.1em minmax(36px,1fr) 2.1em;gap:6px}
+:root.ds2 .vx-big .vx-now{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+:root.ds2 .vx-big .vx-now .ai{position:static;transform:none;width:clamp(64px,42%,230px)}
+:root.ds2 .vx-big .vx-tw{min-width:0}
+:root.ds2 .vx-big .vx-t{font-size:clamp(56px,min(48cqh,15cqw),200px)}
+:root.ds2 .vx-tall.w2 .vx-t{font-size:clamp(56px,min(26cqh,26cqw),170px)}
+:root.ds2 .vx-tall.w2 .vx-now .ai{width:clamp(70px,min(26cqh,30cqw),200px)}
+:root.ds2 .vx-tall.w2 .vx-hours,:root.ds2 .vx-tall.w2 .vx-hours .vx-h{display:grid}
+:root.ds2 .vx-tall.w2 .vx-hours{grid-template-columns:repeat(5,minmax(0,1fr))}
+:root.ds2 .vx-tall.w2 .vx-hours .vx-h{display:flex}
+:root.ds2 .vx-tall.w2 .vx-d{grid-template-columns:3em 24px 2.4em minmax(40px,1fr) 2.4em;gap:8px;font-size:clamp(14px,3.4cqmin,18px)}
+/* ===================== Regelsæt: glød (ændret dec. 2026) – blød lysende glød i elementets egen temafarve ===================== */
+:root.ds2{--gk:40%;--gk2:20%}
+:root.ds2.dark{--gk:60%;--gk2:30%}
+/* Bil */
+:root.ds2 #grid .w[data-wid=bilen] .tb .te-bar>i{background:linear-gradient(90deg,color-mix(in srgb,var(--batt) 80%,var(--card)),var(--batt));box-shadow:0 0 10px color-mix(in srgb,var(--batt) var(--gk),transparent)}
+:root.ds2 #grid .w[data-wid=bilen] .tb .te-bar>i::after{display:block;content:"";position:absolute;right:-3px;top:50%;width:12px;height:12px;transform:translateY(-50%);border-radius:50%;max-width:none;background:radial-gradient(circle,color-mix(in srgb,var(--batt) 30%,#fff) 0 32%,transparent 72%)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-pct b{text-shadow:0 0 22px color-mix(in srgb,var(--text) var(--gk2),transparent)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-b.gold{box-shadow:0 6px 18px -4px color-mix(in srgb,var(--strong) var(--gk),transparent),inset 0 1px 0 rgba(255,255,255,.18)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-b.gold.on{box-shadow:0 6px 18px -4px color-mix(in srgb,var(--pastel2) 70%,transparent)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-chip.ok .tb-dot,:root.ds2 #grid .w[data-wid=bilen] .tb-chip.good .tb-dot{box-shadow:0 0 6px 1px color-mix(in srgb,var(--good) 80%,transparent)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-chip.warn .tb-dot{box-shadow:0 0 6px 1px color-mix(in srgb,var(--warn) 80%,transparent)}
+/* Vejr */
+:root.ds2 .vx-h.cur{box-shadow:0 4px 14px -4px color-mix(in srgb,var(--text) var(--gk2),transparent),inset 0 1px 0 color-mix(in srgb,var(--card) 60%,#fff 40%)}
+:root.ds2 .vx-bar>i{background:linear-gradient(90deg,color-mix(in srgb,var(--text) 55%,var(--card)),var(--text));box-shadow:0 0 8px color-mix(in srgb,var(--text) var(--gk2),transparent)}
+:root.ds2 .vx-bar>em{box-shadow:0 0 0 2px var(--text),0 0 8px color-mix(in srgb,var(--text) var(--gk),transparent)}
+:root.ds2 .vx .ai-rays line{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--warn) 70%,transparent))}
+:root.ds2 .vx .ai-core{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--warn) 70%,transparent))}
+/* Fælles: valgte knapper, faner, menupunkt, afspil */
+:root.ds2 .btn.primary,:root.ds2 .btn.on,:root.ds2 .btn.dark{box-shadow:0 6px 18px -4px color-mix(in srgb,var(--text) var(--gk),transparent),inset 0 1px 0 rgba(255,255,255,.14)}
+:root.ds2 .nav button[aria-current=page]{box-shadow:0 6px 18px -4px color-mix(in srgb,var(--navCur) var(--gk),transparent),inset 0 1px 0 rgba(255,255,255,.16)}
+:root.ds2 #grid .w[data-wid=sonos] .mwb.main{box-shadow:0 6px 18px -4px color-mix(in srgb,var(--musBtn) 70%,transparent),0 0 0 1px color-mix(in srgb,var(--musBtn) 50%,#fff) inset}
+/* ===================== Regelsæt: kortets egen farve (--ca) – ét lys pr. kort: tal, bjælke, primærknap og glød ===================== */
+:root.ds2 #grid .w[data-wid=lys]{--ca:var(--pastel1)}
+:root.ds2 #grid .w[data-wid=bilen]{--ca:var(--pastel4)}
+:root.ds2 #grid .w[data-wid=vejr]{--ca:var(--pastel5)}
+:root.ds2 #grid .w[data-wid=uge],:root.ds2 #grid .w[data-wid=naeste]{--ca:var(--pastel3)}
+/* Dybde: et blødt spotlys i kortets farve bag hovedmotivet */
+:root.ds2 #grid .w.card[data-wid=bilen],:root.ds2 #grid .w.card[data-wid=vejr]{background:radial-gradient(ellipse 75% 50% at 50% 30%,color-mix(in srgb,var(--ca) 20%,transparent),transparent 72%),var(--card)}
+:root.ds2.dark #grid .w.card[data-wid=bilen],:root.ds2.dark #grid .w.card[data-wid=vejr]{background:radial-gradient(ellipse 75% 50% at 50% 28%,color-mix(in srgb,var(--ca) 14%,transparent),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--card) 88%,#fff 4%),var(--card))}
+/* Bil: bilen svæver frit med skygge (ingen boks) */
+:root.ds2 #grid .w[data-wid=bilen] .tb-ph{background-color:transparent;border-radius:0;background-size:contain;background-position:center 55%}
+:root.ds2 #grid .w[data-wid=bilen] .tb-ph::after{left:14%;right:14%;bottom:4%;height:12%;background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent)}
+:root.ds2:not(.dark) #grid .w[data-wid=bilen] .tb-ph::after{background:radial-gradient(closest-side,rgba(0,0,0,.18),transparent)}
+/* Det store tal i kortets farve (mørke temaer); i Lys står tallet i tekstfarve, % i kortets farve-tone */
+:root.ds2.dark #grid .w[data-wid=bilen] .tb-pct b,:root.ds2.dark #grid .w[data-wid=bilen] .tb-pct i{color:var(--ca);text-shadow:0 0 28px color-mix(in srgb,var(--ca) 35%,transparent)}
+:root.ds2.dark .vx-t{color:var(--ca);text-shadow:0 0 28px color-mix(in srgb,var(--ca) 30%,transparent)}
+/* Bjælker: kortets farve med lysende spids */
+:root.ds2 #grid .w[data-wid=bilen] .tb .te-bar>i{background:linear-gradient(90deg,color-mix(in srgb,var(--ca) 65%,#8a5a10),var(--ca) 75%,color-mix(in srgb,var(--ca) 55%,#fff));box-shadow:0 0 10px color-mix(in srgb,var(--ca) var(--gk),transparent),0 0 22px color-mix(in srgb,var(--ca) var(--gk2),transparent)}
+:root.ds2 #grid .w[data-wid=bilen] .tb .te-bar>i::after{background:radial-gradient(circle,#fff 0 30%,color-mix(in srgb,var(--ca) 40%,transparent) 55%,transparent 72%)}
+:root.ds2 #grid .w[data-wid=bilen] .tb.on .te-bar>i{background:linear-gradient(90deg,var(--ca) 0 40%,color-mix(in srgb,var(--ca) 45%,#fff) 50%,var(--ca) 60% 100%);background-size:200% 100%}
+:root.ds2 #grid .w[data-wid=bilen] .tb .te-bar>b{background:var(--text);box-shadow:0 0 6px color-mix(in srgb,var(--text) 50%,transparent)}
+:root.ds2:not(.dark) #grid .w[data-wid=bilen] .tb .te-bar>i{background:linear-gradient(90deg,color-mix(in srgb,var(--ca) 60%,#B07018),color-mix(in srgb,var(--ca) 80%,#D99A3A))}
+/* Primærknap: kortets farve som blank knap med glød */
+:root.ds2 #grid .w[data-wid=bilen] .tb-b.gold{background:linear-gradient(180deg,color-mix(in srgb,var(--ca) 70%,#fff),var(--ca) 55%,color-mix(in srgb,var(--ca) 85%,#9a6418));color:#24170A;box-shadow:0 0 0 1px color-mix(in srgb,var(--ca) 60%,#fff) inset,0 8px 22px -6px color-mix(in srgb,var(--ca) 75%,transparent),0 0 30px color-mix(in srgb,var(--ca) var(--gk2),transparent)}
+:root.ds2 #grid .w[data-wid=bilen] .tb-b.gold::before{display:block}
+/* Sekundærknap og mærker: glas */
+:root.ds2.dark #grid .w[data-wid=bilen] .tb-b:not(.gold):not(.danger),:root.ds2.dark #grid .w[data-wid=bilen] .tb-chip{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.12)}
+:root.ds2:not(.dark) #grid .w[data-wid=bilen] .tb-b:not(.gold):not(.danger),:root.ds2:not(.dark) #grid .w[data-wid=bilen] .tb-chip{background:var(--card);box-shadow:inset 0 0 0 1px var(--line2)}
+/* Vejr: "Nu" og temperatur-bjælker i kortets farve */
+:root.ds2 .vx-h.cur{background:color-mix(in srgb,var(--ca) 22%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ca) 45%,transparent),0 6px 16px -6px color-mix(in srgb,var(--ca) var(--gk),transparent)}
+:root.ds2 .vx-bar>i{background:linear-gradient(90deg,color-mix(in srgb,var(--ca) 55%,var(--card)),var(--ca));box-shadow:0 0 8px color-mix(in srgb,var(--ca) var(--gk),transparent)}
+:root.ds2:not(.dark) .vx-bar>i{background:linear-gradient(90deg,color-mix(in srgb,var(--ca) 70%,#3D86D6),color-mix(in srgb,var(--ca) 40%,#2C6FC0))}
+:root.ds2 .vx-bar>em{background:var(--card);box-shadow:0 0 0 2px var(--text),0 0 8px color-mix(in srgb,var(--text) 50%,transparent)}
+:root.ds2 .vx-r i{background:color-mix(in srgb,var(--ca) 80%,#3D86D6);box-shadow:0 0 6px color-mix(in srgb,var(--ca) 60%,transparent)}
+:root.ds2 .vx .ai-drop{stroke:color-mix(in srgb,var(--ca) 80%,#3D86D6)}
+/* Bilen større: billedet får mere af kortets højde og må gå helt ud til kanterne */
+:root.ds2 #grid .w[data-wid=bilen] .tb-big .tb-ph{flex:2.4 1 0;margin:-10px -14px -4px}
+:root.ds2 #grid .w[data-wid=bilen] .tb-tall .tb-ph{flex:2 1 0;margin:-6px -12px 0}
+:root.ds2 #grid .w[data-wid=bilen] .tb-wide .tb-ph{margin:-8px -6px -8px -10px}
+:root.ds2 #grid .w[data-wid=bilen] .tb-ph{background-position:center 60%}
+/* 1×1: en lille bil ved siden af tallet */
+.tb-tiny .tb-trow{flex:1;min-height:0;align-items:center}
+:root.ds2 #grid .w[data-wid=bilen] .tb-tiny .tb-ph{flex:1 1 0;align-self:stretch;min-height:0;margin:-6px -10px -6px 0;background-position:center}
+:root.ds2 #grid .w[data-wid=bilen] .tb-tiny .tb-ph::after{bottom:8%}
+.tb-tiny .tb-pct{flex:none}

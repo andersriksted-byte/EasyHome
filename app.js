@@ -49,9 +49,9 @@ const THEMES = {
   skov: { label: 'Skov', bg: '#EEF0E8', card: '#FFFFFF', text: '#1C2418', text2: '#38432F', muted: '#56614A', accent: '#3F7A3A', onAccent: '#FFFFFF', good: '#3F7A3A', line: '#DDE2D2', track: '#E1E5D8', warn: '#C2662D', hot: '#A8431C', nav: '#22301F', navFg: '#CBD5C2', navSoft: '#2F4029', badge: '#E6B36A', inv: '#22301F', invFg: '#EEF0E8', invSoft: '#3A4C33', dayBg: '#F7F8F3' },
   terracotta: { label: 'Terracotta', bg: '#FFF6EC', card: '#FFFFFF', text: '#2A211C', text2: '#4A3D34', muted: '#6B5D53', accent: '#B83A24', onAccent: '#FFFFFF', good: '#2E7D5B', line: '#F0E2D2', track: '#F2E6D8', warn: '#E08A2E', hot: '#B23A12', nav: '#2A211C', navFg: '#E8DCCF', navSoft: '#3A2E27', badge: '#F2B48A', inv: '#2A211C', invFg: '#FFF6EC', invSoft: '#4A3D34', dayBg: '#FFFBF6' },
   // Nyt udtryk (luftig mosaik): Lys, Mørk og Blå – samme kort og knapper, kun farverne skifter
-  luft: { label: 'Lys', bg: '#ECEDEF', card: '#FFFFFF', text: '#16171A', text2: '#33363C', muted: '#5F636B', accent: '#16171A', onAccent: '#FFFFFF', good: '#1E8A5A', line: '#E1E3E7', track: '#F1F2F4', warn: '#D9822B', hot: '#C2410C', nav: '#ECEDEF', navFg: '#5F636B', navSoft: '#FFFFFF', badge: '#C9F3DE', inv: '#16171A', invFg: '#FFFFFF', invSoft: '#2A2C31', dayBg: '#F1F2F4', cardLine: 'transparent', pastel1: '#EEF7A8', pastel2: '#C9F3DE', pastel3: '#E3DDFB', line2: '#C9CCD2', navCur: '#16171A', navCurFg: '#FFFFFF', batt: '#16171A', musBg: '#16171A', musFg: '#FFFFFF', musMuted: '#A9ADB5', musSoft: '#2A2C31', musBtn: '#C9F3DE', musBtnFg: '#0E3B27' },
-  nat: { label: 'Mørk', bg: '#0E1014', card: '#191C22', text: '#EEF0F3', text2: '#C9CDD4', muted: '#9AA0AA', accent: '#C9F3DE', onAccent: '#0E3B27', good: '#7FD3AC', line: '#2A2E35', track: '#262A31', warn: '#F6B48A', hot: '#FF8A65', nav: '#0E1014', navFg: '#9AA0AA', navSoft: '#191C22', badge: '#C9F3DE', inv: '#262A31', invFg: '#EEF0F3', invSoft: '#33373F', dayBg: '#15181D', cardLine: 'rgba(255,255,255,.06)', pastel1: '#EEF7A8', pastel2: '#C9F3DE', pastel3: '#E3DDFB', line2: 'rgba(238,240,243,.35)', navCur: '#EEF0F3', navCurFg: '#0E1014', batt: '#F3C36A', musBg: '#C9F3DE', musFg: '#0E3B27', musMuted: '#2F6A50', musSoft: '#B3E8CE', musBtn: '#0E3B27', musBtnFg: '#C9F3DE' },
-  blaa: { label: 'Blå', bg: '#0A1426', card: '#111E36', text: '#EAF0FA', text2: '#C6D2E8', muted: '#8FA2C4', accent: '#3D7BFF', onAccent: '#FFFFFF', good: '#6FD6B0', line: '#1F2F50', track: '#1B2C4D', warn: '#F6B87E', hot: '#FF8A65', nav: '#0A1426', navFg: '#8FA2C4', navSoft: '#111E36', badge: '#FFD88A', inv: '#1B2C4D', invFg: '#EAF0FA', invSoft: '#24375C', dayBg: '#0E1A30', cardLine: 'rgba(140,175,255,.12)', pastel1: '#FFD88A', pastel2: '#8FB8FF', pastel3: '#C7D5F0', line2: 'rgba(234,240,250,.4)', navCur: '#3D7BFF', navCurFg: '#FFFFFF', batt: '#F3C36A', musBg: '#1B2C4D', musFg: '#EAF0FA', musMuted: '#8FA2C4', musSoft: '#24375C', musBtn: '#FFFFFF', musBtnFg: '#0A1426' },
+  luft: { label: 'Lys', bg: '#ECEDEF', card: '#FFFFFF', text: '#16171A', text2: '#33363C', muted: '#5F636B', accent: '#16171A', onAccent: '#FFFFFF', good: '#1E8A5A', line: '#E1E3E7', track: '#F1F2F4', warn: '#D9822B', hot: '#C2410C', nav: '#ECEDEF', navFg: '#5F636B', navSoft: '#FFFFFF', badge: '#C9F3DE', inv: '#16171A', invFg: '#FFFFFF', invSoft: '#2A2C31', dayBg: '#F1F2F4', cardLine: 'transparent', pastel1: '#EEF7A8', pastel2: '#C9F3DE', pastel3: '#E3DDFB', pastel4: '#FFD4A8', pastel5: '#CDE5FF', line2: '#C9CCD2', navCur: '#16171A', navCurFg: '#FFFFFF', batt: '#16171A', musBg: '#16171A', musFg: '#FFFFFF', musMuted: '#A9ADB5', musSoft: '#2A2C31', musBtn: '#C9F3DE', musBtnFg: '#0E3B27' },
+  nat: { label: 'Mørk', bg: '#0E1014', card: '#191C22', text: '#EEF0F3', text2: '#C9CDD4', muted: '#9AA0AA', accent: '#C9F3DE', onAccent: '#0E3B27', good: '#7FD3AC', line: '#2A2E35', track: '#262A31', warn: '#F6B48A', hot: '#FF8A65', nav: '#0E1014', navFg: '#9AA0AA', navSoft: '#191C22', badge: '#C9F3DE', inv: '#262A31', invFg: '#EEF0F3', invSoft: '#33373F', dayBg: '#15181D', cardLine: 'rgba(255,255,255,.06)', pastel1: '#EEF7A8', pastel2: '#C9F3DE', pastel3: '#E3DDFB', pastel4: '#FFD4A8', pastel5: '#9FD0FF', line2: 'rgba(238,240,243,.35)', navCur: '#EEF0F3', navCurFg: '#0E1014', batt: '#F3C36A', musBg: '#C9F3DE', musFg: '#0E3B27', musMuted: '#2F6A50', musSoft: '#B3E8CE', musBtn: '#0E3B27', musBtnFg: '#C9F3DE' },
+  blaa: { label: 'Blå', bg: '#0A1426', card: '#111E36', text: '#EAF0FA', text2: '#C6D2E8', muted: '#8FA2C4', accent: '#3D7BFF', onAccent: '#FFFFFF', good: '#6FD6B0', line: '#1F2F50', track: '#1B2C4D', warn: '#F6B87E', hot: '#FF8A65', nav: '#0A1426', navFg: '#8FA2C4', navSoft: '#111E36', badge: '#FFD88A', inv: '#1B2C4D', invFg: '#EAF0FA', invSoft: '#24375C', dayBg: '#0E1A30', cardLine: 'rgba(140,175,255,.12)', pastel1: '#FFD88A', pastel2: '#8FB8FF', pastel3: '#C7D5F0', pastel4: '#FFD4A8', pastel5: '#8FD8FF', line2: 'rgba(234,240,250,.4)', navCur: '#3D7BFF', navCurFg: '#FFFFFF', batt: '#F3C36A', musBg: '#1B2C4D', musFg: '#EAF0FA', musMuted: '#8FA2C4', musSoft: '#24375C', musBtn: '#FFFFFF', musBtnFg: '#0A1426' },
   aften: { label: 'Aften', bg: '#121417', card: '#1C1F24', text: '#ECEDEE', text2: '#C4C8CE', muted: '#9AA1AB', accent: '#7CC4FF', onAccent: '#0B0D10', good: '#6FD3A0', line: '#2A2F37', track: '#2A2F37', warn: '#FFB454', hot: '#FF8A65', nav: '#0B0D10', navFg: '#A7ADB6', navSoft: '#1C1F24', badge: '#FFB454', inv: '#0B0D10', invFg: '#ECEDEE', invSoft: '#2A2F37', dayBg: '#181B20' }
 };
 const THEME_ORDER = ['auto', 'luft', 'nat', 'blaa'];
@@ -540,6 +540,28 @@ function wxScene(code, isDay, windMs = 0) {
   }[k] || '';
   return `<div class="wxscene k-${k}${isDay ? '' : ' night'}" aria-hidden="true">${inner}</div>`;
 }
+// Vejr-kortet i de nye temaer: et "himmelkort" med farve efter vejret, levende ikon, timer med regn-søjler og dage med temperatur-bjælker
+function wVejr2(place, w, idx, kind, h, wd) {
+  const k = W.kindOf(w.now.code, w.now.isDay); const t = w.days[0];
+  const head = cardHead((wd > 1 ? 'Vejret · ' : '') + placeLabel(place), placeArrows('fp', idx));
+  const now = `<div class="vx-now"><div class="vx-tw"><b class="vx-t" data-nocap>${fmtTemp(w.now.temp)}</b><span class="vx-c">${esc(W.codeText(w.now.code))}</span></div>${animIcon(w.now.code, w.now.isDay, 120)}</div>`;
+  const sum = `<div class="vx-sum">${fmtTemp(t.max)} / ${fmtTemp(t.min)} · ${num(w.now.wind, 0)} m/s${t.rain > 0 ? ` · ${num(t.rain)} mm` : ''}</div>`;
+  const hoursN = Math.min(8, { tiny: 3, tall: 4, wide: wd === 2 ? 4 : wd * 2 + 1, big: 5 }[kind]);
+  const hs = wxSteps(w, hoursN); const maxR = Math.max(1, ...hs.map((x) => x.rain || 0));
+  const hours = `<div class="vx-hours" style="--n:${hs.length}">${hs.map((x, i) => `<div class="vx-h${i === 0 ? ' cur' : ''}"><span>${i === 0 ? 'Nu' : (+settings.weather.step || 60) < 60 ? hhmm(x.time) : pad(x.time.getHours())}</span>${W.weatherIcon(x.code, x.isDay, 24)}<b>${fmtTemp(x.temp)}</b><i class="vx-r"><i style="height:${x.rain > 0 ? Math.max(12, (x.rain / maxR) * 100).toFixed(0) : 0}%"></i></i></div>`).join('')}</div>`;
+  const lo = Math.min(...w.days.map((d) => d.min)); const hi = Math.max(...w.days.map((d) => d.max)); const span = Math.max(1, hi - lo);
+  const dayRow = (d, i) => { const a = ((d.min - lo) / span) * 100; const b = ((d.max - lo) / span) * 100; const nw = i === 0 ? Math.max(0, Math.min(100, ((w.now.temp - lo) / span) * 100)) : null;
+    return `<div class="vx-d"><b>${i === 0 ? 'I dag' : cap(DAYS[d.date.getDay()])}</b>${W.weatherIcon(d.code, 1, 24)}<span class="vx-lo">${fmtTemp(d.min)}</span><i class="vx-bar"><i style="left:${a.toFixed(1)}%;right:${(100 - b).toFixed(1)}%;--a:${a.toFixed(0)};--b:${b.toFixed(0)}"></i>${nw != null ? `<em style="left:${nw.toFixed(1)}%"></em>` : ''}</i><span class="vx-hi">${fmtTemp(d.max)}</span></div>`; };
+  const days = (n) => `<div class="vx-days" data-trim>${w.days.slice(0, n).map(dayRow).join('')}</div>`;
+  if (kind === 'big' && wd === 2) kind = 'tall'; // 2 brede: stablet, så temperaturen kan være stor
+  const body = {
+    tiny: `<div class="vx vx-tiny">${now}<div class="vx-sum">${fmtTemp(t.max)} / ${fmtTemp(t.min)}${t.rain > 0 ? ` · ${num(t.rain)} mm` : ''}</div></div>`,
+    wide: `<div class="vx vx-wide${h === 1 ? ' low' : ''}"><div class="vx-l">${now}${h === 1 && wd < 3 ? '' : sum}</div><div class="vx-rt">${hours}</div></div>`,
+    tall: `<div class="vx vx-tall${wd >= 2 ? ' w2' : ''}">${now}${sum}${hours}${days(h >= 3 ? 7 : wd >= 2 ? 3 : 2)}</div>`,
+    big: `<div class="vx vx-big"><div class="vx-l">${now}${sum}${h >= 3 ? hours : ''}</div><div class="vx-rt">${days(h >= 3 ? 7 : 5)}</div></div>`
+  }[kind];
+  return `<div class="vx-sky k-${k}${w.now.isDay ? '' : ' night'}" aria-hidden="true"></div>` + head + body;
+}
 function wVejr(size, h = 1, wd = 1) {
   const n = settings.places.length;
   const idx = ((ui.fpPlace % n) + n) % n;
@@ -548,6 +570,7 @@ function wVejr(size, h = 1, wd = 1) {
   const title = cardHead((wd > 1 ? 'Vejret · ' : '') + placeLabel(place), placeArrows('fp', idx));
   if (!w) return `${title}<div class="empty">${D.wxErr[place.id] ? esc(D.wxErr[place.id]) : 'Henter vejret …'}</div>`;
   const kind = shapeKind(wd, h);
+  if (document.documentElement.classList.contains('ds2')) return wVejr2(place, w, idx, kind, h, wd);
   const t = w.days[0];
   const now = `<div class="wxnow">${W.weatherIcon(w.now.code, w.now.isDay, 64)}<div><div class="t">${fmtTemp(w.now.temp)}</div><div class="wxtxt">${esc(W.codeText(w.now.code))}</div></div></div>
     <div class="wxsum"><span>↑ ${fmtTemp(t.max)}</span><span>↓ ${fmtTemp(t.min)}</span><span>${num(w.now.wind, 0)} m/s</span>${t.rain > 0 ? `<span class="rn">${num(t.rain)} mm</span>` : ''}</div>`;
@@ -4296,7 +4319,7 @@ function capFonts(cards) {
   if (ui.editing) return; // i Tilpas forside er det spild af tid
   const k = gridZoom(); const todo = [];
   inCards(cards, '*').forEach((el) => {
-    if (el.closest('[data-fit]') || el.matches('svg, svg *, img, canvas')) return;
+    if (el.closest('[data-fit],[data-nocap]') || el.matches('svg, svg *, img, canvas')) return;
     let txt = ''; for (const n of el.childNodes) if (n.nodeType === 3) txt += n.textContent; txt = txt.trim(); if (!txt) return;
     const num = txt.length <= 10 && /\d/.test(txt);
     const cap = (num ? 96 : 24) / k; const fs = parseFloat(getComputedStyle(el).fontSize) || 0;
@@ -5172,7 +5195,7 @@ function wBilen(size, h = 1, wd = 1) {
   const lockTxt = lk.locked === false ? 'Ulåst' : lk.locked ? 'Låst' : '';
   const lockChip = `<span class="tb-chip${lk.locked === false || lk.open || lk.windows ? ' warn' : lk.locked ? ' ok' : ''}"><i class="tb-dot"></i>${lockTxt ? esc(lockTxt) + ' · ' : ''}${esc(shut)}</span>`;
   const plugChip = `<span class="tb-chip${charging ? ' good' : plugged ? ' ok' : ''}"><i class="tb-dot"></i>${charging ? `Lader ${(+c.kw || 0).toLocaleString('da-DK')} kW` : plugged ? 'Tilsluttet' : 'Ikke tilsluttet'}</span>`;
-  const photo = (settings.tesla || {}).photo;
+  const photo = (settings.tesla || {}).photo; if (photo) setTimeout(carPhotoFix, 0);
   // Uden eget billede vises intet billede – kortet bruger pladsen til tallet i stedet
   const ph = photo ? `<button class="tb-ph" data-act="nav" data-page="bilen" aria-label="Åbn Bilen" style="background-image:url('${photo}')"></button>` : '';
   const pct = `<span class="tb-pct"><b>${c.level ?? '–'}</b><i>%</i>${c.range ? `<small>${c.range} km</small>` : ''}</span>`;
@@ -5183,10 +5206,26 @@ function wBilen(size, h = 1, wd = 1) {
   const line = `<span class="tb-line">${c.limit ? `<b>Lad til ${c.limit} %</b>` : ''}${charging || plugged ? `${c.limit ? ' · ' : ''}${esc(teslaLine(car))}` : ''}</span>`;
   const err = ui.teErr ? `<span class="te-sub err">${esc(ui.teErr)}</span>` : '';
   const head = cardHead('Bilen', kind === 'tiny' ? '' : lockChip);
-  if (kind === 'tiny') return head + `<div class="tb tb-tiny${charging ? ' on' : ''}"><div class="tb-row">${pct}</div>${teslaBar(c)}<div class="tb-btns ic">${lockB(true)}${climB(true)}</div></div>`;
+  if (kind === 'tiny') return head + `<div class="tb tb-tiny${charging ? ' on' : ''}"><div class="tb-row tb-trow">${pct}${ph}</div>${teslaBar(c)}<div class="tb-btns ic">${lockB(true)}${climB(true)}</div></div>`;
   if (kind === 'wide') return head + `<div class="tb tb-wide${charging ? ' on' : ''}${photo ? '' : ' nophoto'}" style="--pw:${wd >= 3 ? 34 : 38}%">${ph}<div class="tb-col"><div class="tb-row">${pct}<span class="tb-icbs">${lockB(true)}${climB(true)}</span></div>${teslaBar(c)}<div class="tb-row tb-chips">${plugChip}${wd >= 3 ? line : ''}</div></div></div>`;
   if (kind === 'tall') return head + `<div class="tb tb-tall${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}${pct}${plugChip}${teslaBar(c)}<div class="tb-btns tbt">${lockB(true)}${climB()}</div>${err}</div>`;
   return head + `<div class="tb tb-big${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}<div class="tb-row">${pct}${plugChip}</div>${teslaBar(c)}${line}<div class="tb-btns">${lockB()}${climB()}</div>${err}</div>`;
+}
+// Billede af bilen: tom (gennemsigtig) kant skæres væk, så bilen fylder sin plads på kortet; formindskes til højst 900 px
+function carPhotoData(img, alpha) {
+  let sx = 0, sy = 0, sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+  if (alpha) { const m = 300 / Math.max(sw, sh); const c0 = document.createElement('canvas'); c0.width = Math.max(1, Math.round(sw * m)); c0.height = Math.max(1, Math.round(sh * m)); const g0 = c0.getContext('2d'); g0.drawImage(img, 0, 0, c0.width, c0.height);
+    const d = g0.getImageData(0, 0, c0.width, c0.height).data; let x0 = c0.width, y0 = c0.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < c0.height; y++) for (let x = 0; x < c0.width; x++) if (d[(y * c0.width + x) * 4 + 3] > 16) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 >= x0) { sx = Math.max(0, (x0 - 1) / m); sy = Math.max(0, (y0 - 1) / m); sw = Math.min(sw - sx, (x1 - x0 + 3) / m); sh = Math.min(sh - sy, (y1 - y0 + 3) / m); } }
+  const k = Math.min(1, 900 / Math.max(sw, sh)); const cv = document.createElement('canvas'); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k); cv.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  return alpha ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.85);
+}
+// Et billede gemt før beskæringen kom: beskær det én gang
+function carPhotoFix() {
+  const T = settings.tesla || {}; if (!T.photo || T.photoCrop || carPhotoFix.busy) return; carPhotoFix.busy = 1;
+  const img = new Image(); img.onload = () => { try { const data = carPhotoData(img, /^data:image\/png/.test(T.photo)); settings.tesla = { ...(settings.tesla || {}), photo: data, photoCrop: 1 }; save(); renderMain(false); } catch (e) { settings.tesla = { ...(settings.tesla || {}), photoCrop: 1 }; save(); } };
+  img.src = T.photo;
 }
 // Batteriring: procent i midten, grøn bue, streg ved ladegrænsen
 function teslaRing(c, charging) {
@@ -6666,8 +6705,8 @@ document.addEventListener('change', (e) => {
   else if (t.dataset.cal !== undefined) { settings.calendars[+t.dataset.cal][t.dataset.field] = t.value.trim(); if (t.dataset.field === 'url' && t.value.trim()) ui.calEdit = null; save(); C.clearCalCache(); loadCal(); if (t.dataset.field !== 'name') renderMain(); }
   else if (t.id === 'tePhoto' && t.files && t.files[0]) {
     // Billede af bilen: gemmes formindsket i indstillingerne (deles med de andre skærme). PNG beholder gennemsigtig baggrund.
-    const f = t.files[0]; const img = new Image(); img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)); const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(img.src);
-      const data = /png|webp|gif/.test(f.type) ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.85); settings.tesla = { ...(settings.tesla || {}), photo: data }; save(); renderMain(); toast('Billedet af bilen er gemt'); };
+    const f = t.files[0]; const img = new Image(); img.onload = () => { const data = carPhotoData(img, /png|webp|gif/.test(f.type)); URL.revokeObjectURL(img.src);
+      settings.tesla = { ...(settings.tesla || {}), photo: data, photoCrop: 1 }; save(); renderMain(); toast('Billedet af bilen er gemt'); };
     img.onerror = () => toast('Billedet kunne ikke læses'); img.src = URL.createObjectURL(f);
   }
   else if (t.id === 'bgFileInput' && t.files && t.files[0]) {

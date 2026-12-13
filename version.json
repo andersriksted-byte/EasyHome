@@ -1,5 +1,5 @@
 {
-  "version": "1.248.1",
+  "version": "1.249.0",
   "files": [
     "index.html",
     "app.js",
@@ -52,6 +52,17 @@
     "sonos-logo-hvid.png"
   ],
   "notes": [
+    {
+      "version": "1.249.0",
+      "date": "13. december 2026",
+      "title": "Bil og Vejr i det nye udtryk",
+      "items": [
+        "Bil- og Vejr-kortet følger nu temaet og har hver sin pastelfarve",
+        "Bilen er større og fylder sin plads – også en lille bil på det mindste kort",
+        "Vejr-kortet har stor temperatur, levende ikon og temperatur-bjælker for dagene",
+        "Knapper og bjælker lyser blødt i kortets farve"
+      ]
+    },
     {
       "version": "1.248.1",
       "date": "13. december 2026",

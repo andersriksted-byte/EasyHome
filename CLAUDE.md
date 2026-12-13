@@ -13,6 +13,25 @@ Familie-dashboard (web-app på GitHub Pages) til en touchskærm/iPad på væggen
 - **Den store skærm går forud for alt andet.** Vægskærmen (Android-appen, styreskærmen) skal altid køre hurtigt og stabilt. Telefoner og Mac'er er sekundære: hellere langsommere eller færre funktioner på dem end noget, der belaster eller forsinker den store skærm.
 - Hold serverens forbrug (Cloudflare KV, gratis grænse 100.000 læsninger/1.000 skrivninger om dagen) lavt, så den store skærm aldrig rammer loftet. Ingen hyppig polling; skjulte faner spørger ikke.
 
+## Aftaler holdes (brugerens krav)
+- Det, vi har aftalt, gælder, indtil brugeren selv ændrer det. Strider et nyt ønske mod en aftale, så sig det FØR du bygger: hvilken aftale det strider mod, og hvad konsekvensen bliver (fx "så ser kortet ens ud i alle tre temaer og matcher ikke de andre kort"). Lad brugeren vælge. Vælg aldrig stille.
+- Et referencebillede bruges til opbygning og stemning – ikke til farver – medmindre brugeren udtrykkeligt siger andet (og så siges konsekvensen).
+
+## Designsystem (Regelsæt, aftalt december 2026 – udgave E "luftig mosaik")
+- Tre temaer: **Lys** (dag), **Mørk** og **Blå** (aften). Samme kort, knapper, tal og opbygning i alle tre – KUN farverne skifter. Alle farver kommer fra temaets værdier i `THEMES` (app.js: card, text, muted, track, accent, pastel1–3, batt, mus* …). Ingen faste farver i et kort, der ikke findes i temaet.
+- Kort: temaets kortfarve, hjørner 28 (indre elementer 16), ingen mørke skygger (glød er tilladt, se nedenfor). Skrift Outfit.
+- Ét stort tal pr. kort – resten småt.
+- Områdefarver (pastel, pr. tema i THEMES): lys = gul/lime (pastel1), musik = mint/blå (pastel2 / mus*), aftaler = lavendel (pastel3), bil/energi = rav/fersken (pastel4, ægte pastel – også i de mørke temaer), vejr = himmelblå (pastel5).
+- **Kortets farve (`--ca`):** hvert kort har ÉN områdefarve, som bærer udtrykket (inspireret af bil-udklippet): spotlys i kortets farve bag hovedmotivet (dybde), det store tal i kortets farve (mørke temaer; i Lys står tallet i tekstfarve), bjælker med lysende spids, primærknap som blank knap i kortets farve med glød, sekundærknap og mærker som glas. Hovedmotivet (fx bilen) svæver frit med blød skygge – ingen boks.
+- Tænd/sluk (hjørneknap) altid øverst til højre.
+- **Glød (fast del af udtrykket, ændret december 2026):** Alt, der er aktivt eller vigtigt, lyser blødt i sin egen temafarve – det er det, der gør udtrykket levende. Gælder: tændte lys (pastel1), primærknap/stærk knap (strong), ladebjælke og andre fyldte bjælker (batt/elementets farve, med lysende spids), fremhævet felt (fx "Nu"), statusprikker (good/warn), afspil-knap (musBtn), aktivt menupunkt, valgte knapper/faner.
+  - Lys-temaet: blød farvet glød (ca. 0 6px 18px, 35–45 % af farven). Mørk og Blå: kraftigere glød (ca. 50–65 %), fordi lys på mørk bund er det, der giver liv.
+  - Gløden holdes tæt på elementet (højst ca. 10px ud) og inden for kortet – listerne klipper, og stor udvendig glød bliver firkantet dis på vægskærmen. Rum/rækker lyser indefra (forløb i fladen), ikke med stor udvendig glorie.
+  - Bevægelse kun ved levende tilstand (lader, spiller): et lysskær, der glider, eller en prik, der pulserer.
+  - Ingen faste farver: gløden laves altid af elementets temafarve (color-mix), så den skifter med temaet.
+- Fælles byggeklodser: overskrift (`cardHead`), stort tal, mærke/chip, knap, bjælke, fremhævet felt. Nye kort bygges af dem, så kortene ligner hinanden.
+- Forslag vises ALTID på en hel forside sammen med de kort, brugeren allerede har godkendt – i alle tre temaer – ikke kun kortet alene.
+
 ## Designregler fra brugeren
 - **Kort (widgets): oplæg før upload.** Når et kort laves eller ændres, gennemgås ALLE størrelser (mindst 1×1, 2×1, 1×2, 2×2, 3×1, 3×2 og de største, kortet kan få – dvs. alle fire former tiny/wide/tall/big), og hver størrelse får sin bedst mulige opstilling. Før der pushes, vises brugeren et oplæg: skærmbilleder af kortet i alle størrelserne (gerne samlet på ét billede), så brugeren kan justere. Først når brugeren siger god for det, pushes ændringen.
 - Ændringer af indstillinger (steder, kilder, kalendere, forbindelser osv.) sker KUN under Indstillinger. Forsiden og de andre sider viser og styrer (fx afspil, skift sted med pile) – de har ingen "tilføj"- eller opsætningsknapper.
