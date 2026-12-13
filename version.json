@@ -1,5 +1,5 @@
 {
-  "version": "1.249.1",
+  "version": "1.250.0",
   "files": [
     "index.html",
     "app.js",
@@ -52,6 +52,16 @@
     "sonos-logo-hvid.png"
   ],
   "notes": [
+    {
+      "version": "1.250.0",
+      "date": "13. december 2026",
+      "title": "Nyt design: luftig mosaik",
+      "items": [
+        "Forsiden er lagt om til en mosaik med 4 i bredden – størrelserne kan rettes under Tilpas forside",
+        "Nyt udseende på Lys, Musik, Kommende, Nedtælling, Elpris og toppen af skærmen",
+        "Lys-kortet kan vise ét rum som hjul med lysstyrke og stemninger (vælg rummet under Tilpas forside)"
+      ]
+    },
     {
       "version": "1.249.1",
       "date": "13. december 2026",
