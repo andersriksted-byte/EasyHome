@@ -1,3 +1,6 @@
+/* Outfit – samme skrift på hele easyHome (ligger lokalt, så vægskærmen ikke afhænger af Google) */
+@font-face{font-family:'Outfit';font-style:normal;font-display:swap;font-weight:100 900;src:url(outfit-ext.woff2) format('woff2-variations'),url(outfit-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Outfit';font-style:normal;font-display:swap;font-weight:100 900;src:url(outfit.woff2) format('woff2-variations'),url(outfit.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* easyHome – farverne sættes som variabler fra js/app.js (temaer) */
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
@@ -1888,7 +1891,7 @@ button.w7r.sel{background:color-mix(in srgb,var(--accent) 16%,transparent);box-s
 .ip-host{background:transparent!important;box-shadow:none!important;padding:0!important;display:flex;justify-content:center;align-items:flex-start}
 .ipod{--ip:1;width:min(100%,340px);aspect-ratio:340/560;display:flex;flex-direction:column;align-items:center;gap:7%;padding:7% 7% 9%;border-radius:28px;
   background:linear-gradient(160deg,#fbfbfb,#dcdcde 55%,#c9c9cc);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 6px rgba(0,0,0,.12),0 10px 30px rgba(0,0,0,.25);color:#222;container-type:inline-size;user-select:none;-webkit-user-select:none}
-.ip-screen{width:100%;flex:0 0 auto;aspect-ratio:4/3;border-radius:8px;background:#fff;border:3px solid #9a9a9e;box-shadow:inset 0 0 0 1px #555,inset 0 3px 8px rgba(0,0,0,.15);overflow:hidden;display:flex;flex-direction:column;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.ip-screen{width:100%;flex:0 0 auto;aspect-ratio:4/3;border-radius:8px;background:#fff;border:3px solid #9a9a9e;box-shadow:inset 0 0 0 1px #555,inset 0 3px 8px rgba(0,0,0,.15);overflow:hidden;display:flex;flex-direction:column;font-family:Outfit,-apple-system,"Helvetica Neue",Arial,sans-serif}
 .ip-bar{flex:none;display:flex;align-items:center;gap:6px;height:12%;min-height:18px;padding:0 6px;background:linear-gradient(#f4f6f9,#c9d1dc);border-bottom:1px solid #8e99a8;font-size:clamp(10px,3.6cqw,13px);font-weight:700;color:#111}
 .ip-bar span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ip-play-ico{font-style:normal;font-size:9px;color:#2f62c4;order:-1}
@@ -6272,7 +6275,6 @@ button.sm-b{text-align:left;font:inherit;color:var(--text);cursor:pointer;width:
 :root.ds2 #grid .w[data-wid=bilen] .tb-tiny .tb-pct b,:root.ds2 #grid .w[data-wid=bilen] .tb-tiny .tb-pct b+i{font-size:clamp(34px,min(34cqh,30cqw),96px)}
 /* Nedtælling (E: Til jul) */
 :root.ds2 #grid .w.card[data-wid=nedtaelling]{background:var(--pastel1);color:#16171A;border-color:transparent}
-:root.ds2 #grid .w.card[data-wid=nedtaelling]:has(.cdcard.has-img){background:var(--card);color:var(--text)}
 .ex-cd{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0;container-type:size}
 .ex-cdl{font-size:14px;font-weight:500;color:#3D4410;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ex-cdn{display:block;font-size:clamp(44px,min(48cqh,40cqw),150px);font-weight:500;line-height:.95;letter-spacing:-.03em}
@@ -6390,3 +6392,6 @@ button.sm-b{text-align:left;font:inherit;color:var(--text);cursor:pointer;width:
 :root.ds2.dark #grid .ex-ev.ex-run small{color:var(--muted)}
 :root.ds2.dark #grid .ex-ev.ex-run *{color:inherit}
 :root.ds2.dark #grid .ex-ev.ex-run small{color:color-mix(in srgb,var(--text) 70%,transparent)}
+
+/* Skriften går igen overalt: knapper, felter, lister, tegninger og pauseskærm */
+body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Helvetica Neue",Arial,sans-serif}

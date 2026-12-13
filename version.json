@@ -1,5 +1,5 @@
 {
-  "version": "1.250.1",
+  "version": "1.250.2",
   "files": [
     "index.html",
     "app.js",
@@ -49,9 +49,20 @@
     "usage.js",
     "wxsaver.js",
     "sonos-logo.png",
-    "sonos-logo-hvid.png"
+    "sonos-logo-hvid.png",
+    "outfit.woff2",
+    "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.250.2",
+      "date": "13. december 2026",
+      "title": "Samme skrift overalt",
+      "items": [
+        "Skriften Outfit bruges nu på hele easyHome",
+        "Nedtællings-kortet er altid i pastel, så det ikke drukner på den mørke skærm"
+      ]
+    },
     {
       "version": "1.250.1",
       "date": "13. december 2026",

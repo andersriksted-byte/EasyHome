@@ -142,7 +142,7 @@ const NAV_SUB = { kampklar: 'DBU', traening: 'Claus Sloth' };
 // Nogle tjenester vises bare med navnet som "ikon" (fx aula, DBU)
 const TEXT_ICON = { aula: 'aula', kampklar: 'DBU' };
 // Teksten strækkes til samme bredde som de tegnede ikoner (de går fra ca. 2 til 22 i 24-feltet)
-const textIcon = (t, size) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24"><text x="2.1" y="12.5" dominant-baseline="central" fill="currentColor" font-family="system-ui,-apple-system,sans-serif" font-weight="800" font-size="${t.length > 3 ? 10 : 11}" textLength="19.8" lengthAdjust="spacingAndGlyphs">${t}</text></svg>`;
+const textIcon = (t, size) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24"><text x="2.1" y="12.5" dominant-baseline="central" fill="currentColor" font-family="Outfit,system-ui,sans-serif" font-weight="800" font-size="${t.length > 3 ? 10 : 11}" textLength="19.8" lengthAdjust="spacingAndGlyphs">${t}</text></svg>`;
 const svg = (name, size = 24, extra = '') => TEXT_ICON[name] ? textIcon(TEXT_ICON[name], size) : `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}><path d="${ICON[name]}"/></svg>`;
 // Nyhedskildens eget ikon (det logo, kilden selv viser i browserfanen) – hentes fra kildens domæne via Googles favicon-tjeneste
 const favDomain = (u) => { try { return new URL(u).hostname.split('.').slice(-2).join('.'); } catch (e) { return ''; } };
@@ -2248,7 +2248,7 @@ function wNed(size, h = 1, wd = 1) {
     return `<div class="cdcard"><div class="cdinner cd-bare"><div class="cdmulti" style="--k:${k}">${show.map((x) => `<div class="cdm"><div class="cdm-n">${x.days < 0 ? '✓' : x.days}</div><div class="cdl">${cdLabel(x)}</div></div>`).join('')}</div></div></div>`;
   }
   const img = cdImage(c);
-  if (document.documentElement.classList.contains('ds2') && !img) // Mockup E: hele kortet i pastel – navnet øverst, tallet stort, "dage" under
+  if (document.documentElement.classList.contains('ds2')) // Mockup E: hele kortet i pastel – navnet øverst, tallet stort, "dage" under
     return `<div class="ex-cd"><span class="ex-cdl">${esc(c.name)}</span><div><b class="ex-cdn">${c.days < 0 ? '✓' : c.days}</b><span class="ex-cdu">${c.days < 0 ? 'overstået' : c.days === 0 ? 'i dag!' : c.days === 1 ? 'dag' : 'dage'}</span></div></div>`;
   // Kun tallet og "dage til …" – intet andet
   return `<div class="cdcard ${img ? 'has-img' : ''}" ${img ? `style="background-image:url('${img}')"` : ''}>
