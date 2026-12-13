@@ -46,10 +46,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        // easyHome styrer selv, hvornår skærmen slukker helt (Indstillinger → Sluk skærmen efter) – Android må ikke slukke den før
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
                 | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
-        applyKeepOn();
         setShowWhenLocked(true);
         setTurnScreenOn(true);
 
@@ -119,7 +118,7 @@ public class MainActivity extends Activity {
                                 // "Tænd skærmen, når appen vises" skal slås fra først – ellers tænder Android skærmen igen med det samme (skærmen blinkede bare)
                                 if (on && canLock()) { try { setTurnScreenOn(false); getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON); dpm().lockNow(); off = true; } catch (Exception ignored) { } }
                                 WindowManager.LayoutParams lp = getWindow().getAttributes();
-                                lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE; // ingen "dæmpet" skærm – kun helt slukket
+                                lp.screenBrightness = on && !off ? 0.0f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
                                 getWindow().setAttributes(lp);
                                 try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true,\"off\":" + off + "}"); } catch (Exception ignored) { }
                             });
@@ -153,7 +152,7 @@ public class MainActivity extends Activity {
                         if (in != null && "keepOn".equals(in.optString("op"))) {
                             final Object id = in.opt("id"); final boolean on = in.optBoolean("on");
                             ui.post(() -> {
-                                getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean("keepOn", on).apply(); applyKeepOn();
+                                /* skærmen holdes altid tændt af appen, som da det virkede – easyHome slukker selv */
                                 try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true}"); } catch (Exception ignored) { }
                             });
                             return;
