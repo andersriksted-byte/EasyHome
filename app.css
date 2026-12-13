@@ -5917,3 +5917,6 @@ button.sm-b{text-align:left;font:inherit;color:var(--text);cursor:pointer;width:
 :root.ds2 .wly-r.on .ly-rbulb{background:radial-gradient(circle at 50% 42%,#FFFFFF 0 28%,color-mix(in srgb,var(--rc,#FFC24A) 55%,#fff) 60%,var(--rc,#FFC24A) 100%);color:rgba(70,45,0,.85);box-shadow:0 0 0 3px rgba(255,255,255,.45),0 0 16px 3px color-mix(in srgb,var(--rc,#FFC24A) 85%,transparent),0 0 34px 6px color-mix(in srgb,var(--rc,#FFC24A) 40%,transparent)}
 :root.ds2 .wly-r.on .ly-rbulb svg{color:rgba(90,55,0,.9);filter:none}
 :root.ds2 .ly-hb.lit svg{filter:drop-shadow(0 0 6px rgba(255,190,70,.95))}
+/* Lys-kortet: gløden holdes inde i rækken (listen klipper alt udenfor, så stor udvendig glød blev en firkantet dis på skærmen) */
+:root.ds2 .ly-hb.lit,:root.ds2 .wly-r.on,:root.ds2:not(.dark) .ly-hb.lit,:root.ds2:not(.dark) .wly-r.on{background:radial-gradient(90% 160% at 0% 50%,color-mix(in srgb,var(--rc,#FFC24A) 34%,#FFF8D8) 0%,color-mix(in srgb,var(--pastel1) 75%,#fff) 38%,var(--pastel1) 70%,color-mix(in srgb,var(--pastel1) 90%,#B9A800) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -10px 18px -10px rgba(150,120,0,.25)}
+:root.ds2 .wly-r.on .ly-rbulb{box-shadow:0 0 0 3px rgba(255,255,255,.5),0 0 10px 2px color-mix(in srgb,var(--rc,#FFC24A) 80%,transparent)}
