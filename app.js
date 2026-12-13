@@ -48,9 +48,16 @@ const THEMES = {
   nordisk: { label: 'Nordisk', bg: '#EEF1F5', card: '#FFFFFF', text: '#17202B', text2: '#334155', muted: '#526071', accent: '#2D5BD7', onAccent: '#FFFFFF', good: '#2E7D5B', line: '#DCE2EA', track: '#E2E7EE', warn: '#D9822B', hot: '#B4321C', nav: '#17202B', navFg: '#C9D3E0', navSoft: '#253141', badge: '#FFB088', inv: '#17202B', invFg: '#EEF1F5', invSoft: '#2E3B4D', dayBg: '#F6F8FB' },
   skov: { label: 'Skov', bg: '#EEF0E8', card: '#FFFFFF', text: '#1C2418', text2: '#38432F', muted: '#56614A', accent: '#3F7A3A', onAccent: '#FFFFFF', good: '#3F7A3A', line: '#DDE2D2', track: '#E1E5D8', warn: '#C2662D', hot: '#A8431C', nav: '#22301F', navFg: '#CBD5C2', navSoft: '#2F4029', badge: '#E6B36A', inv: '#22301F', invFg: '#EEF0E8', invSoft: '#3A4C33', dayBg: '#F7F8F3' },
   terracotta: { label: 'Terracotta', bg: '#FFF6EC', card: '#FFFFFF', text: '#2A211C', text2: '#4A3D34', muted: '#6B5D53', accent: '#B83A24', onAccent: '#FFFFFF', good: '#2E7D5B', line: '#F0E2D2', track: '#F2E6D8', warn: '#E08A2E', hot: '#B23A12', nav: '#2A211C', navFg: '#E8DCCF', navSoft: '#3A2E27', badge: '#F2B48A', inv: '#2A211C', invFg: '#FFF6EC', invSoft: '#4A3D34', dayBg: '#FFFBF6' },
+  // Nyt udtryk (luftig mosaik): Lys, Mørk og Blå – samme kort og knapper, kun farverne skifter
+  luft: { label: 'Lys', bg: '#ECEDEF', card: '#FFFFFF', text: '#16171A', text2: '#33363C', muted: '#5F636B', accent: '#16171A', onAccent: '#FFFFFF', good: '#1E8A5A', line: '#E1E3E7', track: '#F1F2F4', warn: '#D9822B', hot: '#C2410C', nav: '#ECEDEF', navFg: '#5F636B', navSoft: '#FFFFFF', badge: '#C9F3DE', inv: '#16171A', invFg: '#FFFFFF', invSoft: '#2A2C31', dayBg: '#F1F2F4', cardLine: 'transparent', pastel1: '#EEF7A8', pastel2: '#C9F3DE', pastel3: '#E3DDFB', line2: '#C9CCD2', navCur: '#16171A', navCurFg: '#FFFFFF' },
+  nat: { label: 'Mørk', bg: '#0E1014', card: '#191C22', text: '#EEF0F3', text2: '#C9CDD4', muted: '#9AA0AA', accent: '#C9F3DE', onAccent: '#0E3B27', good: '#7FD3AC', line: '#2A2E35', track: '#262A31', warn: '#F6B48A', hot: '#FF8A65', nav: '#0E1014', navFg: '#9AA0AA', navSoft: '#191C22', badge: '#C9F3DE', inv: '#262A31', invFg: '#EEF0F3', invSoft: '#33373F', dayBg: '#15181D', cardLine: 'rgba(255,255,255,.06)', pastel1: '#EEF7A8', pastel2: '#C9F3DE', pastel3: '#E3DDFB', line2: 'rgba(238,240,243,.35)', navCur: '#EEF0F3', navCurFg: '#0E1014' },
+  blaa: { label: 'Blå', bg: '#0A1426', card: '#111E36', text: '#EAF0FA', text2: '#C6D2E8', muted: '#8FA2C4', accent: '#3D7BFF', onAccent: '#FFFFFF', good: '#6FD6B0', line: '#1F2F50', track: '#1B2C4D', warn: '#F6B87E', hot: '#FF8A65', nav: '#0A1426', navFg: '#8FA2C4', navSoft: '#111E36', badge: '#FFD88A', inv: '#1B2C4D', invFg: '#EAF0FA', invSoft: '#24375C', dayBg: '#0E1A30', cardLine: 'rgba(140,175,255,.12)', pastel1: '#FFD88A', pastel2: '#8FB8FF', pastel3: '#C7D5F0', line2: 'rgba(234,240,250,.4)', navCur: '#3D7BFF', navCurFg: '#FFFFFF' },
   aften: { label: 'Aften', bg: '#121417', card: '#1C1F24', text: '#ECEDEE', text2: '#C4C8CE', muted: '#9AA1AB', accent: '#7CC4FF', onAccent: '#0B0D10', good: '#6FD3A0', line: '#2A2F37', track: '#2A2F37', warn: '#FFB454', hot: '#FF8A65', nav: '#0B0D10', navFg: '#A7ADB6', navSoft: '#1C1F24', badge: '#FFB454', inv: '#0B0D10', invFg: '#ECEDEE', invSoft: '#2A2F37', dayBg: '#181B20' }
 };
-const THEME_ORDER = ['auto', 'sand', 'nordisk', 'skov', 'terracotta', 'aften'];
+const THEME_ORDER = ['auto', 'luft', 'nat', 'blaa'];
+// De gamle temaer er afløst af det nye udtryk: lyse bliver til Lys, Aften til Mørk
+const NEW_THEMES = ['luft', 'nat', 'blaa'];
+const normTheme = (id, dark) => (NEW_THEMES.includes(id) ? id : id === 'aften' || dark ? 'nat' : 'luft');
 
 function isNight() {
   const d = D.weather && D.weather.days[0];
@@ -59,27 +66,28 @@ function isNight() {
   return now.getHours() < 7 || now.getHours() >= 18;
 }
 function baseThemeId() {
-  if (ap('theme') === 'auto') return isNight() ? ap('nightTheme') : ap('dayTheme');
-  return THEMES[ap('theme')] ? ap('theme') : 'sand';
+  if (ap('theme') === 'auto') return isNight() ? normTheme(ap('nightTheme'), true) : normTheme(ap('dayTheme'));
+  return normTheme(ap('theme'));
 }
-const isDarkTheme = (id) => id === 'aften';
+const isDarkTheme = (id) => id === 'aften' || id === 'nat' || id === 'blaa';
 // Sol/måne i toppen: lys eller mørk skærm uanset standardvalget (pr. skærm). Når den automatiske skift når samme valg (fx ved solnedgang), følger skærmen standarden igen.
 function currentThemeId() {
   const base = baseThemeId(); const f = settings.themeForce;
   if (!f) return base;
   if ((f === 'dark') === isDarkTheme(base)) { settings.themeForce = ''; save(); return base; }
-  if (f === 'dark') return isDarkTheme(ap('nightTheme')) ? ap('nightTheme') : 'aften';
-  return isDarkTheme(ap('dayTheme')) ? 'sand' : ap('dayTheme');
+  if (f === 'dark') return isDarkTheme(normTheme(ap('nightTheme'), true)) ? normTheme(ap('nightTheme'), true) : 'nat';
+  return isDarkTheme(normTheme(ap('dayTheme'))) ? 'luft' : normTheme(ap('dayTheme'));
 }
 function applyTheme() {
   const T = THEMES[currentThemeId()];
   const r = document.documentElement.style;
   for (const [k, v] of Object.entries(T)) if (k !== 'label') r.setProperty('--' + k, v);
   document.documentElement.style.colorScheme = isDarkTheme(currentThemeId()) ? 'dark' : 'light';
+  document.documentElement.classList.toggle('ds2', NEW_THEMES.includes(currentThemeId()));
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = T.nav;
   L.applyLook();
 }
-const themeLabel = (id) => (id === 'auto' ? 'Automatisk' : THEMES[id].label);
+const themeLabel = (id) => (id === 'auto' ? 'Automatisk' : THEMES[normTheme(id)].label);
 
 /* ---------- Ikoner ---------- */
 const ICON = {
@@ -2233,8 +2241,10 @@ function pageForside() {
 function themePicker() {
   return `<div class="themes">${THEME_ORDER.map((id) => {
     const t = id === 'auto' ? null : THEMES[id];
-    const sw = t ? [t.bg, t.nav, t.accent, t.warn] : [THEMES[ap('dayTheme')].bg, THEMES[ap('dayTheme')].accent, THEMES[ap('nightTheme')].bg, THEMES[ap('nightTheme')].accent];
-    return `<button class="theme" data-act="setTheme" data-theme="${id}" aria-pressed="${ap('theme') === id}"><span class="sw">${sw.map((c) => `<i style="background:${c}"></i>`).join('')}</span>${esc(themeLabel(id))}</button>`;
+    const dT = THEMES[normTheme(ap('dayTheme'))]; const nT = THEMES[normTheme(ap('nightTheme'), true)];
+    const sw = t ? [t.bg, t.card, t.accent, t.pastel1] : [dT.bg, dT.card, nT.bg, nT.card];
+    const cur = ap('theme') === 'auto' ? 'auto' : normTheme(ap('theme'));
+    return `<button class="theme" data-act="setTheme" data-theme="${id}" aria-pressed="${cur === id}"><span class="sw">${sw.map((c) => `<i style="background:${c}"></i>`).join('')}</span>${esc(themeLabel(id))}</button>`;
   }).join('')}</div>`;
 }
 
@@ -3976,8 +3986,8 @@ function pageIndstillinger() {
       <div><button class="btn" data-act="tvAdd">+ Tilføj knap</button></div></section>`,
     udseende: () => apWho() + lookSettings() + `
     <section class="card wide"><b>Farvetema</b>${themePicker()}
-      ${ap('theme') === 'auto' ? `<div class="form"><label class="f">Om dagen<select data-set="dayTheme">${Object.keys(THEMES).map((k) => `<option value="${k}" ${ap('dayTheme') === k ? 'selected' : ''}>${THEMES[k].label}</option>`).join('')}</select></label>
-        <label class="f">Efter solnedgang<select data-set="nightTheme">${Object.keys(THEMES).map((k) => `<option value="${k}" ${ap('nightTheme') === k ? 'selected' : ''}>${THEMES[k].label}</option>`).join('')}</select></label></div>` : ''}</section>`,
+      ${ap('theme') === 'auto' ? `<div class="form"><label class="f">Om dagen<select data-set="dayTheme">${NEW_THEMES.map((k) => `<option value="${k}" ${normTheme(ap('dayTheme')) === k ? 'selected' : ''}>${THEMES[k].label}</option>`).join('')}</select></label>
+        <label class="f">Efter solnedgang<select data-set="nightTheme">${NEW_THEMES.map((k) => `<option value="${k}" ${normTheme(ap('nightTheme'), true) === k ? 'selected' : ''}>${THEMES[k].label}</option>`).join('')}</select></label></div>` : ''}</section>`,
     musik: () => {
       const fav = S.favorites(true); const hidden = settings.sonos.favHidden || [];
       const skinTile = (v, name, prev) => `<button class="skin-t${(ipSkin() ? 'wheel' : '') === v ? ' on' : ''}" data-act="sonosSkin" data-v="${v}" aria-pressed="${(ipSkin() ? 'wheel' : '') === v}"><span class="skin-p ${prev}"><i></i><i></i></span><b>${name}</b></button>`;

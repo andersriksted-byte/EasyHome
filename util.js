@@ -26,8 +26,8 @@ const KEY = 'easyhome.v1';
 
 export const DEFAULTS = {
   theme: 'auto', // 'auto' skifter mellem dagTema og natTema ved solop-/nedgang
-  dayTheme: 'sand',
-  nightTheme: 'aften',
+  dayTheme: 'luft',
+  nightTheme: 'nat',
   navOpen: false,
   proxy: { url: 'https://easyhome.andersriksted.workers.dev', key: '' },
   family: { name: 'Familien Riksted', members: [] }, // members: [{ id, name, color }]

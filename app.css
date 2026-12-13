@@ -5756,3 +5756,33 @@ button.sm-b{text-align:left;font:inherit;color:var(--text);cursor:pointer;width:
 @keyframes ai-flash{0%,86%,92%,100%{opacity:0}88%,95%{opacity:1}}
 @keyframes ai-fogm{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.ai *{animation:none!important}}
+
+/* ===================== Nyt udtryk (luftig mosaik) – temaerne Lys, Mørk og Blå =====================
+   Samme kort, knapper og tal i alle tre; farverne kommer fra temaet (--bg, --card, --cardLine, --pastel1-3 …).
+   Ingen sløret glas eller tunge skygger – den store skærm skal køre let. */
+:root.ds2 body{font-family:Outfit,Manrope,system-ui,sans-serif;font-weight:400}
+:root.ds2 b,:root.ds2 strong{font-weight:600}
+:root.ds2 .card{border-radius:28px;padding:18px;border:1px solid var(--cardLine,transparent);box-shadow:none}
+:root.ds2 #grid .w.card{padding:16px 18px}
+:root.ds2 .lab{font-weight:500;font-size:15px;color:var(--text)}
+:root.ds2 .whead .lab{font-weight:500}
+:root.ds2 .btn{border-radius:14px;font-weight:600;background:var(--track)}
+:root.ds2 .btn.primary,:root.ds2 .btn.on,:root.ds2 .btn.dark{background:var(--text);color:var(--bg)}
+:root.ds2 .btn.line{background:transparent;border:1px solid var(--line2,var(--line))}
+:root.ds2 .btn.big{border-radius:16px}
+:root.ds2 .pill{border:1px solid var(--line);background:var(--card);font-weight:500}
+:root.ds2 .pill[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:transparent}
+:root.ds2 .seg{background:var(--track);border-radius:14px;padding:4px}
+:root.ds2 .seg button{font-weight:500;border-radius:10px}
+:root.ds2 .seg button[aria-pressed=true],:root.ds2 .seg button.on{background:var(--text);color:var(--bg);box-shadow:none}
+:root.ds2 .theme{border-radius:18px;border:2px solid var(--line);font-weight:500}
+:root.ds2 .theme[aria-pressed=true]{border-color:var(--text)}
+:root.ds2 .sw{border-radius:12px}
+:root.ds2 .empty{border-radius:18px;background:var(--track)}
+:root.ds2 input[type=text],:root.ds2 input[type=url],:root.ds2 input[type=number],:root.ds2 input[type=password],:root.ds2 input[type=email],:root.ds2 select,:root.ds2 textarea{border-radius:14px}
+/* Menuen i siden: samme farve som baggrunden, runde knapper; den valgte side er udfyldt */
+:root.ds2 .nav{background:var(--nav)}
+:root.ds2 .nav button{border-radius:22px;font-weight:500}
+:root.ds2 .nav button.toggle,:root.ds2 .nav .pin,:root.ds2 .nav .nav-edit{background:var(--navSoft)}
+:root.ds2 .nav button[aria-current=page]{background:var(--navCur);color:var(--navCurFg)}
+:root.ds2 .nav .badge{color:#16171A;font-weight:600}

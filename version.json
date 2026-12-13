@@ -1,5 +1,5 @@
 {
-  "version": "1.246.6",
+  "version": "1.247.0",
   "files": [
     "index.html",
     "app.js",
@@ -52,6 +52,16 @@
     "sonos-logo-hvid.png"
   ],
   "notes": [
+    {
+      "version": "1.247.0",
+      "date": "13. december 2026",
+      "title": "Nyt udseende – første del",
+      "items": [
+        "Tre nye temaer: Lys, Mørk og Blå – vælg under Indstillinger → Udseende (eller Automatisk)",
+        "Ny skrift, rundere kort og ens knapper overalt",
+        "Kortenes indhold får det nye udtryk i de næste opdateringer"
+      ]
+    },
     {
       "version": "1.246.6",
       "date": "13. december 2026",
