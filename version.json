@@ -1,5 +1,5 @@
 {
-  "version": "1.250.0",
+  "version": "1.250.1",
   "files": [
     "index.html",
     "app.js",
@@ -52,6 +52,14 @@
     "sonos-logo-hvid.png"
   ],
   "notes": [
+    {
+      "version": "1.250.1",
+      "date": "13. december 2026",
+      "title": "Aftaler i gang",
+      "items": [
+        "På Kommende løber farven ud af en aftale, der er i gang – så kan man se, hvor langt den er kommet"
+      ]
+    },
     {
       "version": "1.250.0",
       "date": "13. december 2026",

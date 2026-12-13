@@ -893,7 +893,8 @@ function wNaeste(size, h = 1, wd = 1, x = null) {
     const cols = h === 1 ? Math.min(wd, 3) : wd >= 3 ? 2 : 1;
     const first = L.findIndex((e) => !e.allDay);
     return cardHead('Kommende') + `<div class="ex-cal" style="--c:${cols}" data-trim>${L.map((e, i) => { const sd = e.allDay ? startOfDay(e.start) : e.start; const run = !e.allDay && e.start.getTime() <= now;
-      return `<div class="ex-ev${i === (first < 0 ? 0 : first) ? ' ex-evn' : ''}" ${evRef(e)}><b class="num">${e.allDay ? 'Hele' : run ? 'Nu' : hhmm(e.start)}</b><span><b>${esc(e.title)}</b><small>${esc([dl(sd < t0 ? t0 : sd), e.who].filter(Boolean).join(' · '))}</small></span></div>`; }).join('')}</div>`;
+      const prog = run ? Math.max(0, Math.min(100, ((now - e.start.getTime()) / Math.max(1, e.end - e.start)) * 100)) : 0;
+      return `<div class="ex-ev${i === (first < 0 ? 0 : first) ? ' ex-evn' : ''}${run ? ' ex-run' : ''}"${run ? ` style="--p:${prog.toFixed(1)}%"` : ''} ${evRef(e)}><b class="num">${e.allDay ? 'Hele' : run ? 'Nu' : hhmm(e.start)}</b><span><b>${esc(e.title)}</b><small>${esc([dl(sd < t0 ? t0 : sd), e.who].filter(Boolean).join(' · '))}</small></span></div>`; }).join('')}</div>`;
   }
   // Kun aftaler, der ikke er begyndt endnu – en aftale i gang springes over
   // En aftale, der er i gang, bliver stående, til den er slut (vises som "I gang – til kl. …")
