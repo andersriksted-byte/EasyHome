@@ -5786,3 +5786,17 @@ button.sm-b{text-align:left;font:inherit;color:var(--text);cursor:pointer;width:
 :root.ds2 .nav button.toggle,:root.ds2 .nav .pin,:root.ds2 .nav .nav-edit{background:var(--navSoft)}
 :root.ds2 .nav button[aria-current=page]{background:var(--navCur);color:var(--navCurFg)}
 :root.ds2 .nav .badge{color:#16171A;font-weight:600}
+/* Nyt udtryk: lys (kort og side) – tændte rum i lys-pastel, slukkede i dæmpet grå, ingen gløder */
+:root.ds2 .ly-hb.lit{background:var(--pastel1);color:#16171A;box-shadow:none}
+:root.ds2 .ly-hb.dark{background:var(--track);color:var(--text);box-shadow:none}
+:root.ds2 .ly-hb.cur{opacity:.5}
+:root.ds2 .wly-r{background:var(--track)}
+:root.ds2 .wly-r.on{background:var(--pastel1);color:#16171A}
+:root.ds2 .wly-r.on small{color:rgba(22,23,26,.62)}
+:root.ds2 .wly-r .ly-rbulb{background:var(--card);border-radius:50%}
+:root.ds2 .wly-r.on .ly-rbulb{background:#FFFFFF;color:#16171A;box-shadow:none}
+:root.ds2 .wly-r.on .ly-rbulb svg{color:var(--rc);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--rc) 70%,transparent))}
+:root.ds2 button.wly-r.sm .ly-rbulb{border-radius:50%}
+:root.ds2 .ly-pw{border-radius:16px;box-shadow:none}
+:root.ds2 .ly-pw:not(.on){background:var(--card);color:var(--text);box-shadow:none}
+:root.ds2 .ly-pw.on{background:#16171A;color:#FFFFFF}

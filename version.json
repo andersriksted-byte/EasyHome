@@ -1,5 +1,5 @@
 {
-  "version": "1.247.0",
+  "version": "1.247.1",
   "files": [
     "index.html",
     "app.js",
@@ -52,6 +52,15 @@
     "sonos-logo-hvid.png"
   ],
   "notes": [
+    {
+      "version": "1.247.1",
+      "date": "13. december 2026",
+      "title": "Nyt udseende: Lys-kortet",
+      "items": [
+        "Lys-kortet har fået det nye udtryk: tændte rum i lime, slukkede i grå",
+        "Knapperne på Lys-siden følger med"
+      ]
+    },
     {
       "version": "1.247.0",
       "date": "13. december 2026",
