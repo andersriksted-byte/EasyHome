@@ -1,5 +1,5 @@
 {
-  "version": "1.250.2",
+  "version": "1.250.3",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,15 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.250.3",
+      "date": "13. december 2026",
+      "title": "Skriften overalt",
+      "items": [
+        "Samme skrift og vægt på alle sider, i diagrammerne og på pauseskærmen",
+        "Uret og vejret på pauseskærmen har fået tynde, store tal"
+      ]
+    },
     {
       "version": "1.250.2",
       "date": "13. december 2026",
