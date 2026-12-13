@@ -15,6 +15,14 @@ function locFind() {
 }
 const locIp = () => { if (!isHub()) return ''; const g = currentGroup(); return (g && (LOC.ips[g.coordinatorId] || (g.playerIds || []).map((p) => LOC.ips[p]).find(Boolean))) || ''; };
 export const localSonos = () => !!locIp();
+// Cover fra højttaleren hentes gennem appen (de ligger på http i huset) og huskes
+LOC.art = {};
+function locArt(url) {
+  if (!url || LOC.art[url] !== undefined) return;
+  if (/^https:/.test(url)) { LOC.art[url] = url; return; }
+  LOC.art[url] = ''; const ks = Object.keys(LOC.art); if (ks.length > 30) delete LOC.art[ks[0]];
+  nat('sonosArt', { url }, 8000).then((r) => { if (r && r.data) { LOC.art[url] = r.data; if (state.localMeta) state.localMeta.art = r.data; } }).catch(() => {});
+}
 const AVT = ['/MediaRenderer/AVTransport/Control', 'AVTransport'], GRC = ['/MediaRenderer/GroupRenderingControl/Control', 'GroupRenderingControl'];
 const soap = async (ip, [path, svc], action, args) => (await nat('sonosSoap', { ip, path, svc, action, args }, 5000)).xml || '';
 const xv = (x, t) => { const m = new RegExp('<' + t + '>([^<]*)</' + t + '>').exec(x || ''); return m ? m[1] : ''; };
@@ -22,9 +30,18 @@ const unesc = (v) => String(v || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
 const PB = { PLAYING: 'PLAYBACK_STATE_PLAYING', TRANSITIONING: 'PLAYBACK_STATE_BUFFERING', PAUSED_PLAYBACK: 'PLAYBACK_STATE_PAUSED', STOPPED: 'PLAYBACK_STATE_IDLE' };
 async function locPoll(ip) {
   const [ti, pi, gv] = await Promise.all([soap(ip, AVT, 'GetTransportInfo', { InstanceID: 0 }), soap(ip, AVT, 'GetPositionInfo', { InstanceID: 0 }), soap(ip, GRC, 'GetGroupVolume', { InstanceID: 0 })]);
-  const meta = unesc(xv(pi, 'TrackMetaData')); const title = unesc((/<dc:title>([^<]*)/.exec(meta) || [])[1] || '') + '|' + unesc((/<dc:creator>([^<]*)/.exec(meta) || [])[1] || '');
+  const meta = unesc(xv(pi, 'TrackMetaData')); const tg = (x, t) => unesc((new RegExp('<' + t + '[^>]*>([^<]*)').exec(x) || [])[1] || '');
   const t = xv(pi, 'RelTime').split(':').map(Number); const pos = t.length === 3 && t.every((n) => !isNaN(n)) ? ((t[0] * 60 + t[1]) * 60 + t[2]) * 1000 : null;
-  return { st: PB[xv(ti, 'CurrentTransportState')] || 'PLAYBACK_STATE_IDLE', title, vol: +xv(gv, 'CurrentVolume'), pos };
+  // Titel, kunstner og cover direkte fra højttaleren (bruges, hvis Sonos' server ikke giver noget)
+  let tt = tg(meta, 'dc:title'); let ar = tg(meta, 'dc:creator'); const sc = tg(meta, 'r:streamContent'); let art = tg(meta, 'upnp:albumArtURI');
+  if (/^x-|^$/.test(tt) || sc) {
+    // Radio: stationens navn står i mediet, og "streamContent" er programmet/nummeret
+    const uri = xv(pi, 'TrackURI');
+    if (uri !== LOC.mUri) { LOC.mUri = uri; try { const mi = await soap(ip, AVT, 'GetMediaInfo', { InstanceID: 0 }); const mm = unesc(xv(mi, 'CurrentURIMetaData')); LOC.station = tg(mm, 'dc:title'); } catch (e) { LOC.station = ''; } }
+    if (sc) { const p = sc.split(' - '); if (p.length > 1) { ar = p[0]; tt = p.slice(1).join(' - '); } else { tt = sc; ar = LOC.station || ar; } } else if (/^x-|^$/.test(tt)) { tt = LOC.station || ''; }
+  }
+  if (art && art.startsWith('/')) art = `http://${ip}:1400${art}`;
+  return { st: PB[xv(ti, 'CurrentTransportState')] || 'PLAYBACK_STATE_IDLE', title: tt + '|' + ar, vol: +xv(gv, 'CurrentVolume'), pos, lm: { title: tt, artist: ar, art } };
 }
 // Kommandoer lokalt; lykkes det ikke, bruges cloud som før
 async function locCmd(kind, v) {
@@ -157,6 +174,7 @@ export async function refresh(detail = true) {
     let lp = null; if (ip) { try { lp = await locPoll(ip); } catch (e) { LOC.at = 0; } }
     if (lp) {
       // Lokalt: tilstand, position og lydstyrke hver gang – titel/cover fra cloud kun når nummeret skifter (eller hvert 3. minut)
+      state.localMeta = { title: lp.lm.title, artist: lp.lm.artist, art: LOC.art[lp.lm.art] || '' }; locArt(lp.lm.art);
       pb = { ...(state.playback || {}), playbackState: lp.st, positionMillis: lp.pos }; state.playback = pb; state.pbAt = Date.now(); state.volume = { ...(state.volume || {}), volume: lp.vol }; state.error = null;
       const playingNow = /PLAYING|BUFFERING/.test(lp.st); const m0 = state.meta || {}; const noInfo = playingNow && !(m0.currentItem || m0.container);
       // Hent titel/cover igen, når nummeret skifter, når der trykkes play/pause et andet sted (fx i Sonos-appen), når der spilles uden info (højst hvert 15. sek.) og ellers hvert 3. minut
@@ -202,11 +220,12 @@ export function nowPlaying() {
   const m = state.meta || {};
   const item = m.currentItem && m.currentItem.track ? m.currentItem.track : null;
   const container = m.container || {};
-  const title = item ? item.name : (container.name || m.streamInfo || '');
-  const artist = item && item.artist ? item.artist.name : (m.streamInfo && item ? m.streamInfo : (container.service ? container.service.name : ''));
+  const L = (localSonos() && state.localMeta) || {};
+  const title = item ? item.name : (container.name || m.streamInfo || L.title || '');
+  const artist = item && item.artist ? item.artist.name : (m.streamInfo && item ? m.streamInfo : (container.service ? container.service.name : (L.artist || '')));
   // Intet cover? Så vises ikonet for den favorit, der spilles fra (fx radiokanalens logo)
   const favImg = () => { const id = currentFav(false); const f = id && state.favorites.find((x) => x.id === id); return f ? art(f) : ''; };
-  const image = art(item) || art(container) || art(m.currentItem) || (item ? lookupArt(item.artist && item.artist.name, item.name) : '') || favImg();
+  const image = art(item) || art(container) || art(m.currentItem) || (item ? lookupArt(item.artist && item.artist.name, item.name) : '') || favImg() || L.art || '';
   const playing = state.playback && /PLAYING|BUFFERING/.test(state.playback.playbackState || '');
   const group = currentGroup();
   const nx = m.nextItem && m.nextItem.track ? m.nextItem.track : null;

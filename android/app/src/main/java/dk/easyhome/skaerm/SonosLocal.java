@@ -78,6 +78,28 @@ final class SonosLocal {
         return http(ip, "POST", path, body, "\"" + ns + "#" + action + "\"", 2500);
     }
 
+    /** Cover fra højttaleren (http på husets net) som data-URL, så siden (https) kan vise det. Kun http://<lokal ip>:1400/… */
+    static String art(String url) throws Exception {
+        Matcher m = Pattern.compile("^http://([0-9.]+):1400(/[^\\s]*)$").matcher(url == null ? "" : url);
+        if (!m.find() || !localIp(m.group(1))) throw new IllegalArgumentException("Ikke et lokalt cover");
+        try (Socket so = new Socket()) {
+            so.connect(new InetSocketAddress(m.group(1), 1400), 2500); so.setSoTimeout(4000);
+            OutputStream os = so.getOutputStream();
+            os.write(("GET " + m.group(2) + " HTTP/1.0\r\nHost: " + m.group(1) + ":1400\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII)); os.flush();
+            InputStream in = so.getInputStream(); ByteArrayOutputStream all = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
+            while ((n = in.read(buf)) > 0) { all.write(buf, 0, n); if (all.size() > 3_000_000) break; }
+            byte[] b = all.toByteArray(); int i = -1;
+            for (int k = 0; k + 3 < b.length; k++) if (b[k] == 13 && b[k + 1] == 10 && b[k + 2] == 13 && b[k + 3] == 10) { i = k; break; }
+            if (i < 0) throw new Exception("Tomt svar");
+            String head = new String(b, 0, i, StandardCharsets.US_ASCII);
+            if (!head.matches("(?s)^HTTP/1\\.[01] 200.*")) throw new Exception(head.split("\r\n")[0]);
+            Matcher ct = Pattern.compile("(?i)content-type:\\s*([^\\r\\n;]+)").matcher(head);
+            String type = ct.find() ? ct.group(1).trim() : "image/jpeg";
+            byte[] body = java.util.Arrays.copyOfRange(b, i + 4, b.length);
+            return "data:" + type + ";base64," + android.util.Base64.encodeToString(body, android.util.Base64.NO_WRAP);
+        }
+    }
+
     private static String esc(String s) { return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;"); }
     private static String tag(String x, String t) { Matcher m = Pattern.compile("<" + t + ">([^<]*)</" + t + ">").matcher(x); return m.find() ? m.group(1) : null; }
 

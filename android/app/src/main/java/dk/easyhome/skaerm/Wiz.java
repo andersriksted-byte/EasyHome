@@ -65,6 +65,9 @@ final class Wiz {
                     case "sonosFind":
                         out.put("players", SonosLocal.find(ctx, in.optInt("ms", 2500)));
                         break;
+                    case "sonosArt":
+                        out.put("data", SonosLocal.art(in.optString("url")));
+                        break;
                     case "sonosSoap":
                         out.put("xml", SonosLocal.soap(in.optString("ip"), in.optString("path"), in.optString("svc"), in.optString("action"), in.optJSONObject("args")));
                         break;

@@ -1,5 +1,5 @@
 {
-  "version": "1.246.5",
+  "version": "1.246.6",
   "files": [
     "index.html",
     "app.js",
@@ -52,6 +52,14 @@
     "sonos-logo-hvid.png"
   ],
   "notes": [
+    {
+      "version": "1.246.6",
+      "date": "13. december 2026",
+      "title": "Musik viser titel og cover direkte fra højttaleren",
+      "items": [
+        "Titel, kunstner og cover hentes nu også direkte fra højttaleren, så Musik ikke viser \"Intet spiller\", mens der spilles (kræver den nye app fra klokken)"
+      ]
+    },
     {
       "version": "1.246.5",
       "date": "13. december 2026",
