@@ -5306,7 +5306,7 @@ const CHAP = [
   { n: '02', t: 'Aula', s: 'Skole og lektier', page: 'aula', img: 'chap2.jpg', dim: .8 },
   { n: '03', t: 'Sonos', s: 'Musik i huset', page: 'musik', img: 'chap3.jpg', pos: '50% 52%' },
   { n: '04', t: 'Madro', s: 'Madplan og indkøb', page: 'madro', img: 'chap4.jpg', pos: '50% 74%', logo: 'madro-logo.png' }, // Madros eget logo (brugerens fil, uændret)
-  { n: '05', t: 'Kalender og aktiviteter', s: 'Familiens aftaler', page: 'kalender', img: 'chap5.jpg', pos: '50% 45%', dim: .62 }
+  { n: '05', t: 'Kalender og aktiviteter', s: 'Familiens aftaler, træning og to dos', page: 'kalender', img: 'chap5.jpg', pos: '50% 45%', dim: .62 }
 ];
 function chapOpen() {
   if (!LY.isHub()) return;
@@ -6484,7 +6484,7 @@ function kalHero() {
     .concat(svcUsed('traening') && pageOn('traening') ? [['traening', 'Claus Sloth', (() => { const n = new Date(); if (!TS.state.mine && TS.state.connected !== false && hasProxy() && !window.__tsHeroLoad) { window.__tsHeroLoad = 1; loadTS(); } const x = (TS.state.mine ? tsMineNow() : []).filter((y) => y.start && y.start > n).sort((a, b) => a.start - b.start)[0]; if (!x) return next((e) => e.ts); const t = startOfDay(n); const d = startOfDay(x.start);
       return `${x.onWait ? '⏳ ' : ''}${sameDay(d, t) ? 'i dag' : sameDay(d, addDays(t, 1)) ? 'i morgen' : DAYS[d.getDay()]} ${hhmm(x.start)}${x.onWait ? (x.waitPos ? ` · nr. ${x.waitPos}` : ' · venteliste') : ''}`; })()]] : []);
   return `<section class="auh kalh"><img alt="" src="chap5.jpg?v=${APP_VERSION}" style="object-position:50% 45%;filter:brightness(.7)"${window.__chapFlying ? ' class="nf"' : window.__auhOk3 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk3=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
-    <div class="auh-tx"><small>Familiens aftaler</small><b>Kalender og aktiviteter</b><span>${line}</span></div></section>
+    <div class="auh-tx"><small>Familiens aftaler, træning og to dos</small><b>Kalender og aktiviteter</b><span>${line}</span></div></section>
   <nav class="auh-tabs kal-tabs" style="--n:${tabs.length};--i:${Math.max(0, tabs.findIndex((t) => t[0] === view))}"><i class="auh-ind"></i>${tabs.map(([v, l, s]) => `<button class="auh-t${view === v ? ' on' : ''}" data-act="kalTab" data-v="${v}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${KAL_IC[v]}"/></svg><b>${l}</b><small>${esc(s)}</small></button>`).join('')}</nav>`;
 }
 // Overblik: én dag ad gangen – hvert familiemedlem i sin egen kolonne (aftaler, træning og to do). Swipe eller tryk for at skifte dag

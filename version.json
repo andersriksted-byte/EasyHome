@@ -1,5 +1,5 @@
 {
-  "version": "1.300.0",
+  "version": "1.300.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.300.1",
+      "date": "15. december 2026",
+      "title": "Ny undertitel",
+      "items": [
+        "Kalender og aktiviteter hedder nu \"Familiens aftaler, træning og to dos\" på startsiden og i toppen"
+      ]
+    },
     {
       "version": "1.300.0",
       "date": "15. december 2026",
