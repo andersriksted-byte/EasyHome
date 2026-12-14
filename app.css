@@ -7452,3 +7452,10 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .ts-clash{display:block;font-style:normal;font-size:12px!important;font-weight:400!important;color:var(--warn,#D9822B)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .ts-clash.over{color:var(--hot,#E5484D)!important}
 .ts-mi .ts-clash{font-size:11px!important}
+/* Claus Sloth: faste faner øverst (Hold / Vaner / Fremskridt) – står samme sted, teksten inden for knapperne */
+.ts-wrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.ts-wrap>:not(.ts-tabsbar){flex:1;min-height:0}
+.ts-tabsbar{flex:none;display:flex;justify-content:center}
+.ts-tabsbar .tp-seg{display:inline-grid!important;grid-template-columns:repeat(3,150px);width:auto!important;margin:0!important}
+.ts-tabsbar .tp-seg>button{white-space:nowrap;padding:0 12px!important;font-size:15px;overflow:hidden;text-overflow:ellipsis}
+.ts-bk-top:empty{display:none}

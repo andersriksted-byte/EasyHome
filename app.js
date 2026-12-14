@@ -3495,8 +3495,10 @@ function pageTraening() {
   if (TS.state.connected === false) return '<div class="empty">Claus Sloth er ikke forbundet. Forbind under Indstillinger → Claus Sloth.</div>';
   if (!TS.state.mine) { loadTS(); return '<div class="empty">Henter fra TrainSoft …</div>'; }
   const seg = `<div class="seg tp-seg"><button class="${ui.tsView ? '' : 'on'}" data-act="tsView" data-v="">Hold</button><button class="${ui.tsView === 'vaner' ? 'on' : ''}" data-act="tsView" data-v="vaner">Vaner</button><button class="${ui.tsView === 'prog' ? 'on' : ''}" data-act="tsView" data-v="prog">Fremskridt</button></div>`;
-  if (ui.tsView === 'prog') return pageTsProgress(seg);
-  if (ui.tsView === 'vaner') return pageTsVaner(seg);
+  // Fanerne Hold / Vaner / Fremskridt står samme sted på alle tre visninger
+  const bar = `<div class="ts-tabsbar">${seg}</div>`;
+  if (ui.tsView === 'prog') return `<div class="ts-wrap">${bar}${pageTsProgress('')}</div>`;
+  if (ui.tsView === 'vaner') return `<div class="ts-wrap">${bar}${pageTsVaner('')}</div>`;
   // Kun de dage, der kan bookes: i dag + 30 dage (kan ændres under Indstillinger → Forbindelse)
   const horizon = isoDay(addDays(startOfDay(new Date()), +((settings.trainsoft || {}).days) || 30));
   // Alle dage fra i dag og frem til "kan booke dage frem" (standard 30) kan vælges – også dem, TrainSoft endnu ikke har åbnet for booking
@@ -3541,8 +3543,8 @@ function pageTraening() {
   const strip = `<div class="ts-strip" id="tsStrip">${dates.map((k) => { const d0 = new Date(k + 'T12:00'); const on = !span && k === date; const hit = hits && hits.includes(k);
     return `<button class="tsd${on ? ' on' : ''}${mineDays.has(k) ? ' mine' : ''}${hits ? (hit ? ' hit' : ' dim') : ''}${d0.getDay() === 0 || d0.getDay() === 6 ? ' we' : ''}" data-act="tsDate" data-v="${k}"><small>${sameDay(d0, new Date()) ? 'I dag' : esc(cap(DAYS[d0.getDay()]).slice(0, 3))}</small><b>${d0.getDate()}</b><i>${esc(MONTHS[d0.getMonth()].slice(0, 3))}</i></button>`; }).join('')}</div>`;
   requestAnimationFrame(() => { const st = document.getElementById('tsStrip'); const on = st && st.querySelector('.tsd.on'); if (on && !st._done) { st.scrollLeft = Math.max(0, on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2); st._done = true; } });
-  return `<div class="ts-book">
-    <div class="ts-bk-top">${seg}${span ? '' : quota}</div>
+  return `<div class="ts-wrap">${bar}<div class="ts-book">
+    ${span ? '' : `<div class="ts-bk-top">${quota}</div>`}
     <div class="ts-bk-head">
     <section class="card ts-bk-cal"><div class="ts-cal">${tsMonthCal(dates, span ? '' : date, hits)}</div></section>
     <section class="card ts-search">
@@ -3563,7 +3565,7 @@ function pageTraening() {
         <div class="ts-quota"><div class="hs-dh">Bookinger pr. måned</div>${[...new Set([0, 1, 2].map((k) => { const m = new Date(new Date().getFullYear(), new Date().getMonth() + k, 1); return m <= addDays(new Date(), +((settings.trainsoft || {}).days) || 30) ? +m : null; }).filter(Boolean))].map((t) => { const m = new Date(t); const P = tsUsedParts(m); const u = P.n; const q = tsQuota(); return `<div class="ts-q${u >= q ? ' over' : u >= q - 2 ? ' low' : ''}"><span>${esc(cap(MONTHS[m.getMonth()]))}</span><span class="ts-bar"><i style="width:${Math.min(100, (u / q) * 100).toFixed(0)}%"></i></span><b>${u}/${q}</b><small class="ts-qd">${P.done ? P.done + ' trænet · ' : ''}${P.up} booket${P.wait ? ` · ${P.wait} venteliste` : ''}${q - u > 0 ? ` · ${q - u} ledige` : ''}</small></div>`; }).join('')}<small>Big Group tæller ikke med. Venteliste tæller, til holdet starter.</small></div>
         ${canc}</aside>
     </div>
-  </div>`;
+  </div></div>`;
 }
 function trainsoftSettings() {
   const c = TS.state.connected; const t = settings.trainsoft || {};
