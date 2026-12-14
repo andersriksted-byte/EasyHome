@@ -1,5 +1,5 @@
 {
-  "version": "1.306.0",
+  "version": "1.306.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.306.1",
+      "date": "15. december 2026",
+      "title": "Bilen vises igen",
+      "items": [
+        "Bil-kortet viser altid en bil – uden eget foto en tegnet bil i kortets farve",
+        "Blink og Dyt er fjernet fra Tesla-siden, så knap-feltet er halvt så stort"
+      ]
+    },
     {
       "version": "1.306.0",
       "date": "15. december 2026",

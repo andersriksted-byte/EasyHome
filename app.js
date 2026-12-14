@@ -5599,6 +5599,16 @@ function teslaLine(car) {
   return car.online ? 'Ikke tilsluttet' : 'Sover · ' + (c.state === 'Disconnected' ? 'ikke tilsluttet' : 'sidst set ' + hhmm(new Date(c.at)));
 }
 const teslaBar = (c) => `<div class="te-bar"><i style="width:${Math.max(0, Math.min(100, c.level || 0))}%"></i>${c.limit ? `<b style="left:${c.limit}%" title="Ladegrænse ${c.limit} %"></b>` : ''}</div>`;
+// Bilen uden eget foto: en enkel tegnet bil (set fra siden) i kortets farve – svæver med blød skygge
+const CAR_ILL = `<svg viewBox="0 0 320 120" aria-hidden="true"><defs><linearGradient id="cbody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--pastel4,#FFD4A8) 35%,#fff)"/><stop offset="1" style="stop-color:var(--pastel4,#FFD4A8)"/></linearGradient><linearGradient id="cglass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b2230"/><stop offset="1" stop-color="#3a4558"/></linearGradient></defs>
+<ellipse cx="160" cy="108" rx="138" ry="7" fill="rgba(0,0,0,.28)"/>
+<path d="M18 84c0-9 4-15 13-18l38-9c14-15 33-25 60-27 26-2 55 0 80 8 16 5 30 13 44 25l25 4c12 2 20 8 22 18l1 9c0 6-4 10-10 10H30c-7 0-12-4-12-10z" fill="url(#cbody)"/>
+<path d="M88 56c13-12 29-19 50-20 24-1 47 2 66 9 10 4 19 9 27 16z" fill="url(#cglass)"/>
+<path d="M150 37l-4 24" stroke="url(#cbody)" stroke-width="5"/>
+<path d="M30 80h262" stroke="rgba(0,0,0,.12)" stroke-width="2"/>
+<g><circle cx="80" cy="94" r="18" fill="#1a1d24"/><circle cx="80" cy="94" r="10" fill="#8b93a3"/><circle cx="80" cy="94" r="4" fill="#1a1d24"/></g>
+<g><circle cx="246" cy="94" r="18" fill="#1a1d24"/><circle cx="246" cy="94" r="10" fill="#8b93a3"/><circle cx="246" cy="94" r="4" fill="#1a1d24"/></g>
+<path d="M290 76c4 0 7 2 8 5h-9z" fill="#fff" opacity=".85"/><path d="M22 76h8v6h-10z" fill="#E5484D" opacity=".85"/></svg>`;
 function wBilen(size, h = 1, wd = 1) {
   const st = TE.state.status; const car = TE.state.car;
   if (!st) { if (st === null) loadTesla(); return cardHead('Bilen') + '<div class="empty">Henter …</div>'; }
@@ -5620,7 +5630,7 @@ function wBilen(size, h = 1, wd = 1) {
   const plugChip = `<span class="tb-chip${charging ? ' good' : plugged ? ' ok' : ''}"><i class="tb-dot"></i>${charging ? `Lader ${(+c.kw || 0).toLocaleString('da-DK')} kW` : plugged ? 'Tilsluttet' : 'Ikke tilsluttet'}</span>`;
   const photo = (settings.tesla || {}).photo; if (photo) setTimeout(carPhotoFix, 0);
   // Uden eget billede vises intet billede – kortet bruger pladsen til tallet i stedet
-  const ph = photo ? `<button class="tb-ph" data-act="nav" data-page="bilen" aria-label="Åbn Bilen" style="background-image:url('${photo}')"></button>` : '';
+  const ph = photo ? `<button class="tb-ph" data-act="nav" data-page="bilen" aria-label="Åbn Bilen" style="background-image:url('${photo}')"></button>` : `<button class="tb-ph tb-ill" data-act="nav" data-page="bilen" aria-label="Åbn Bilen">${CAR_ILL}</button>`;
   const plugTxt = charging ? `lader ${(+c.kw || 0).toLocaleString('da-DK')} kW` : plugged ? 'tilsluttet' : 'ikke tilsluttet';
   const pct = `<span class="tb-pct"><b data-nocap>${c.level ?? '–'}</b><i>%</i>${c.range ? `<small>${c.range} km${kind === 'tiny' ? '' : ' · ' + plugTxt}</small>` : ''}</span>`;
   const lockAct = lk.locked === false ? `data-act="teCmd" data-v="lock"` : ui.teConfirm === 'unlock' ? `data-act="teCmd" data-v="unlock"` : `data-act="teAsk" data-v="unlock"`;
@@ -5631,10 +5641,10 @@ function wBilen(size, h = 1, wd = 1) {
   const err = ui.teErr ? `<span class="te-sub err">${esc(ui.teErr)}</span>` : '';
   const head = cardHead('Bilen', kind === 'tiny' ? '' : lockChip);
   // 1×1: kun batteriet – bil, tal og bjælke (et tryk åbner Bilen)
-  if (kind === 'tiny') return head + `<div class="tb tb-tiny${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}${pct}${teslaBar(c)}</div>`;
-  if (kind === 'wide') return head + `<div class="tb tb-wide${charging ? ' on' : ''}${photo ? '' : ' nophoto'}" style="--pw:${wd >= 3 ? 34 : 38}%">${ph}<div class="tb-col"><div class="tb-row">${pct}<span class="tb-icbs">${lockB(true)}${climB(true)}</span></div>${teslaBar(c)}</div></div>`;
-  if (kind === 'tall') return head + `<div class="tb tb-tall${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}${pct}${teslaBar(c)}<div class="tb-btns tbt">${lockB(true)}${climB()}</div>${err}</div>`;
-  return head + `<div class="tb tb-big${charging ? ' on' : ''}${photo ? '' : ' nophoto'}">${ph}<div class="tb-row">${pct}</div>${teslaBar(c)}<div class="tb-btns">${lockB()}${climB()}</div>${err}</div>`;
+  if (kind === 'tiny') return head + `<div class="tb tb-tiny${charging ? ' on' : ''}">${ph}${pct}${teslaBar(c)}</div>`;
+  if (kind === 'wide') return head + `<div class="tb tb-wide${charging ? ' on' : ''}" style="--pw:${wd >= 3 ? 34 : 38}%">${ph}<div class="tb-col"><div class="tb-row">${pct}<span class="tb-icbs">${lockB(true)}${climB(true)}</span></div>${teslaBar(c)}</div></div>`;
+  if (kind === 'tall') return head + `<div class="tb tb-tall${charging ? ' on' : ''}">${ph}${pct}${teslaBar(c)}<div class="tb-btns tbt">${lockB(true)}${climB()}</div>${err}</div>`;
+  return head + `<div class="tb tb-big${charging ? ' on' : ''}">${ph}<div class="tb-row">${pct}</div>${teslaBar(c)}<div class="tb-btns">${lockB()}${climB()}</div>${err}</div>`;
 }
 // Billede af bilen: tom (gennemsigtig) kant skæres væk, så bilen fylder sin plads på kortet; formindskes til højst 900 px
 function carPhotoData(img, alpha) {
@@ -5704,8 +5714,6 @@ function pageBilen() {
     <div class="tp-info"><div class="tp-ihead"><div class="tp-name">${esc(car.name || 'Bilen')}</div>${stateHtml}<div class="tp-status">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</div><div class="tp-chips">${chips}</div></div>
       ${driving ? '<div class="tp-drive">🚗 Bilen kører – knapperne virker igen, når den holder parkeret</div>' : ''}
       <div class="tp-acts${driving ? ' off' : ''}">${lockBtn}${climBtn}
-        <button class="tp-act${B('flash')}" data-act="teCmd" data-v="flash"${busy}><i>${TI.flash}</i><b>Blink</b><small>Find bilen</small></button>
-        <button class="tp-act${B('honk')}" data-act="teCmd" data-v="honk"${busy}><i>${TI.horn}</i><b>Dyt</b><small>Find bilen</small></button>
         ${!car.online ? `<button class="tp-act${B('wake')}" data-act="teCmd" data-v="wake"${busy}><i>${TI.wake}</i><b>Væk bilen</b><small>Så den svarer</small></button>` : ''}</div>
       ${ui.teErr ? `<div class="tp-err">${esc(ui.teErr === 'signed' ? 'Bilen kræver underskrevne kommandoer.' : ui.teErr)}</div>` : ''}${TE.state.err ? `<div class="tp-err">${esc(TE.state.err)}</div>` : ''}
       ${lk.open ? '<div class="tp-err">⚠️ En dør eller bagklappen står åben</div>' : ''}${lk.windows ? '<div class="tp-err">⚠️ Et vindue står åbent</div>' : ''}</div></section>`;
