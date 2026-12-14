@@ -1,5 +1,5 @@
 {
-  "version": "1.253.0",
+  "version": "1.253.1",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.253.1",
+      "date": "14. december 2026",
+      "title": "Sonos spiller igen",
+      "items": [
+        "Når rummene er blevet grupperet om i Sonos, finder easyHome nu straks den nye gruppe – så afspil virker igen i stedet for at give fejl 410"
+      ]
+    },
     {
       "version": "1.253.0",
       "date": "14. december 2026",
