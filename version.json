@@ -1,5 +1,5 @@
 {
-  "version": "1.257.4",
+  "version": "1.257.5",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.257.5",
+      "date": "14. december 2026",
+      "title": "Huset fører til startsiden",
+      "items": [
+        "På vægskærmen åbner huset i sidemenuen nu startsiden med de fem billeder",
+        "Dashboardet med kortene åbnes med EasyHome-knappen"
+      ]
+    },
     {
       "version": "1.257.4",
       "date": "14. december 2026",
