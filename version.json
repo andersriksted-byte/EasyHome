@@ -1,5 +1,5 @@
 {
-  "version": "1.253.5",
+  "version": "1.253.6",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.253.6",
+      "date": "14. december 2026",
+      "title": "Sonos på vægskærmen",
+      "items": [
+        "Serveren kunne huske et gammelt Sonos-login, så vægskærmen ledte efter et hus, der ikke findes mere. Nu henter den altid det nyeste login"
+      ]
+    },
     {
       "version": "1.253.5",
       "date": "14. december 2026",
