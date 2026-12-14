@@ -1458,7 +1458,7 @@ async function sonos(req, env, path) {
     let up = await call(token);
     // "Væk" (410) på selve huset: måske har denne kopi af workeren et gammelt login i hukommelsen – læs det igen og prøv én gang til
     if (up.status === 410 && /^\/households(\/|$)/.test(sub)) {
-      SONOS_C.clear(); SONOS_MEM.t = null; SONOS_MEM.at = 0;
+      SONOS_C.clear(); SONOS_MEM.t = null; SONOS_MEM.at = 0; try { await caches.default.delete(new Request('https://cache.local/sonos/households')); } catch (e) { /* ignorer */ }
       let t2 = null; try { t2 = await getToken(env); } catch (e) { /* behold svaret */ }
       if (t2 && t2 !== token) up = await call(t2);
     }
