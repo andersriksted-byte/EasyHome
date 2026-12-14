@@ -6418,3 +6418,11 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 :root .elbar.est i{background:transparent!important;box-shadow:none!important;border:1.5px dashed color-mix(in srgb,var(--text) 40%,transparent);box-sizing:border-box}
 :root .elbar.est.lo i{border-color:color-mix(in srgb,var(--pastel2) 85%,var(--text) 15%)}
 :root .elbar.est.hi i{border-color:color-mix(in srgb,var(--warn) 60%,transparent)}
+/* Lampe uden forbindelse (taget ud af stikket / slukket på kontakten) */
+.ex-ly.gone{background:repeating-linear-gradient(135deg,var(--track) 0 8px,color-mix(in srgb,var(--track) 70%,var(--card)) 8px 16px);color:var(--muted)}
+.ex-ly.gone b{color:var(--muted)}
+.ex-ly.gone small,.ex-ly small em{color:color-mix(in srgb,var(--warn) 80%,var(--text));font-style:normal;font-weight:600}
+.ex-ly.gone>i{opacity:.4}
+.ex-ly.gone::before{content:"";position:absolute;right:12px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 6px color-mix(in srgb,var(--warn) 70%,transparent)}
+:root.ds2 #grid .ex-ly.on small em{color:#8A4B12}
+.ex-ring .ex-ringc b{max-width:80%}

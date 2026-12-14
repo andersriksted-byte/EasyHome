@@ -37,7 +37,7 @@ function norm(x, old = {}) {
     // Stikkontakter (WiZ Smart Plug) kan kun tænde og slukke – ingen lysstyrke
     dimm: !/SOCKET|PLUG/i.test(mod), seen: Date.now() };
 }
-const compact = () => Object.values(state.lamps).map((l) => ({ mac: l.mac, on: l.on, dim: l.dim, temp: l.temp, rgb: l.rgb, scene: l.scene, module: l.module, color: l.color, white: l.white, dimm: l.dimm, gone: Date.now() - l.seen > 10 * 60000 }));
+const compact = () => Object.values(state.lamps).map((l) => ({ mac: l.mac, on: l.on, dim: l.dim, temp: l.temp, rgb: l.rgb, scene: l.scene, module: l.module, color: l.color, white: l.white, dimm: l.dimm, gone: Date.now() - l.seen > 75000 }));
 export const list = () => Object.values(state.lamps).sort((a, b) => a.mac.localeCompare(b.mac));
 
 function merge(arr) { (arr || []).forEach((x) => { const o = state.lamps[String(x.mac || '').toLowerCase()]; const n = norm(x, o); if (n.mac) state.lamps[n.mac] = n; }); state.at = Date.now(); state.loaded = true; saveKnown(); }

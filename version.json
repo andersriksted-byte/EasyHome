@@ -1,5 +1,5 @@
 {
-  "version": "1.250.7",
+  "version": "1.250.8",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,15 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.250.8",
+      "date": "14. december 2026",
+      "title": "Lamper uden forbindelse",
+      "items": [
+        "En lampe, der er taget ud af stikket eller slukket på kontakten, vises nu som \"Ingen forbindelse\" efter ca. 1 minut",
+        "Rum med en lampe uden forbindelse får en orange prik"
+      ]
+    },
     {
       "version": "1.250.7",
       "date": "14. december 2026",
