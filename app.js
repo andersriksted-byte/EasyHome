@@ -5316,12 +5316,12 @@ function chapOpen() {
   el.innerHTML = `<div class="chap-top"><b>${hhmm(d)}</b><span>${esc(cap(longDate(d)))}</span><span class="chap-wx" id="chapWx" data-act="chapGo" data-page="vejr" role="button" aria-label="Vejret"></span><span class="bell-wrap chap-bell" id="bellWrapChap"></span></div>
 <div class="chap-list">${CHAP.map((c, i) => { const priv = i === 0 && settings.chapImg1; const sub = i === 0 ? settings.chapSub || '' : c.s;
   return `<button class="chap-t" data-act="chapGo" data-page="${c.page}"><img alt="" style="object-position:${c.pos || '50% 50%'};filter:brightness(${c.dim || .9})"${priv ? ' data-ph1="1"' : ` src="${c.img}?v=${APP_VERSION}"`} onload="this.classList.add('in')" onerror="this.remove()"><i class="chap-sh"></i>
-<span class="chap-tx">${c.logo ? `<img class="chap-logo" src="${c.logo}?v=${APP_VERSION}" alt="${esc(c.t)}">` : `<b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`}</span>${c.page === 'musik' ? '<span class="chap-vin" data-act="chapMus" aria-label="Vis musikken" hidden><i></i></span>' : ''}<span class="chap-go"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button>`; }).join('')}</div>`;
+<span class="chap-tx">${c.logo ? `<img class="chap-logo" src="${c.logo}?v=${APP_VERSION}" alt="${esc(c.t)}">` : `<b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`}</span>${c.page === 'musik' ? '<span class="chap-vin" data-act="chapMus" aria-label="Vis musikken" hidden><i></i></span>' : ''}${c.page === 'forside' ? '<span class="chap-lys" data-act="chapLys" role="button" aria-label="Lys tændt – gå til lys" hidden><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><b></b></span>' : ''}<span class="chap-go"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button>`; }).join('')}</div>`;
   document.body.appendChild(el); ui.bellOpen = false; renderBell(); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
   // Husets eget billede hentes fra jeres server (bag login) – det ligger ikke i den offentlige kode
   const pi = el.querySelector('img[data-ph1]'); if (pi) { const id = settings.chapImg1; const u = PH.cached(id); if (u) pi.src = u; else PH.url(id).then((x) => { pi.src = x; }).catch(() => pi.remove()); }
-  chapVinyl(); chapWeather();
-  clearInterval(chapOpen.t); chapOpen.t = setInterval(() => { if (!document.body.contains(el)) { clearInterval(chapOpen.t); return; } const t = el.querySelector('.chap-top>b'); t.textContent = hhmm(new Date()); chapVinyl(); chapWeather(); }, 2000);
+  chapVinyl(); chapLights(); chapWeather();
+  clearInterval(chapOpen.t); chapOpen.t = setInterval(() => { if (!document.body.contains(el)) { clearInterval(chapOpen.t); return; } const t = el.querySelector('.chap-top>b'); t.textContent = hhmm(new Date()); chapVinyl(); chapLights(); chapWeather(); }, 2000);
 }
 // Tryk på en besked i startsidens klokke: luk startsiden, så man ser det, beskeden åbner
 document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('#chap .bell-pop [data-act]'); if (t && !t.closest('[data-act="msgHide"],[data-act="msgMore"]')) chapClose(); }, true);
@@ -5334,6 +5334,12 @@ function topWxHtml() {
 }
 function chapWeather() {
   ['chapWx', 'hdrWx'].forEach((id) => { const el = document.getElementById(id); if (!el) return; const h = topWxHtml(); if (el._k !== h) { el._k = h; el.innerHTML = h; } });
+}
+// Lys tændt: lille lysende pære med antal på EasyHome-knappen (som pladen på Sonos)
+function chapLights() {
+  const v = document.querySelector('#chap .chap-lys'); if (!v) return;
+  const n = svcUsed('lys') ? LY.list().filter((l) => l.on && !(Date.now() - (l.seen || 0) > 75000)).length : 0;
+  v.hidden = !n; const b = v.querySelector('b'); if (b && b.textContent !== String(n)) b.textContent = n;
 }
 function chapVinyl() {
   const v = document.querySelector('#chap .chap-vin'); if (!v) return;
@@ -7058,6 +7064,7 @@ const act = {
     if (ui.page !== pg) act.nav({ dataset: { page: pg, direct: '1' } });
     chapFly(im, r); chapClose(); },
   chapShow: () => chapOpen(),
+  chapLys: () => { chapClose(); act.nav({ dataset: { page: 'lys', direct: '1' } }); },
   chapMus: () => { PHS.musForce = true; phSaverOpen(); },
   sEp: (b) => { const d = ui.mx; const ep = d && d.eps && d.eps[+b.dataset.i]; if (!ep) return; mxClose(); toast('Starter ' + ep.title + ' …'); sonosDo(() => S.playEpisode(d.f, d.pod, ep)); },
   sEpNew: () => { const d = ui.mx; if (!d) return; mxClose(); if (d.fav) { S.markFav(d.fav); sonosDo(async () => { const pod = await S.playFav(d.fav); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); } else sonosDo(() => S.playPodcast(d.f)); },

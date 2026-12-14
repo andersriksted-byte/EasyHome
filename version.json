@@ -1,5 +1,5 @@
 {
-  "version": "1.299.0",
+  "version": "1.300.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.300.0",
+      "date": "15. december 2026",
+      "title": "Lys tændt på startsiden",
+      "items": [
+        "EasyHome-knappen på startsiden viser en lysende pære med antal, når der er lys tændt",
+        "Tryk på pæren for at gå direkte til Lys"
+      ]
+    },
     {
       "version": "1.299.0",
       "date": "15. december 2026",

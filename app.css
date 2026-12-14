@@ -7615,3 +7615,10 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .tdc-pre::-webkit-scrollbar{display:none}
 .tdc-pre>*{flex:none}
 .tdc-pre .tdc-l{margin-right:4px}
+/* Startsiden: lys tændt på EasyHome-knappen */
+:root .chap-lys{position:absolute;right:3vmin;top:3vmin;z-index:3;display:flex;align-items:center;gap:6px;height:min(8vmin,72px);padding:0 min(2.4vmin,22px) 0 min(1.8vmin,16px);border-radius:999px;cursor:pointer;color:#3a3410;background:var(--pastel1,#E6F57A);box-shadow:0 0 0 2px rgba(255,255,255,.18),0 0 26px 2px color-mix(in srgb,var(--pastel1,#E6F57A) 65%,transparent);animation:chapLysPulse 2.6s ease-in-out infinite}
+:root .chap-lys[hidden]{display:none}
+:root .chap-lys svg{width:min(4.4vmin,40px);height:min(4.4vmin,40px)}
+:root .chap-lys b{font-size:min(3.6vmin,32px);font-weight:400;line-height:1}
+@keyframes chapLysPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.18),0 0 18px 0 color-mix(in srgb,var(--pastel1,#E6F57A) 55%,transparent)}50%{box-shadow:0 0 0 2px rgba(255,255,255,.18),0 0 30px 4px color-mix(in srgb,var(--pastel1,#E6F57A) 75%,transparent)}}
+@media (prefers-reduced-motion:reduce){:root .chap-lys{animation:none}}
