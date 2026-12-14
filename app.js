@@ -407,6 +407,11 @@ function wxChip(w) {
 }
 
 // Værktøjer nederst i menuen (over Indstillinger): lys/mørk skærm, hold skærmen tændt og – på forsiden – tilpas forside
+// Vægskærmen uden sidemenu: lys/mørk, øjet (dvale), pauseskærm, indstillinger og sluk ligger i bunden ved musikken
+function ftrToolsHtml() {
+  const dark = isDarkTheme(currentThemeId());
+  return `<span class="ftools"><button class="ftool${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${dark ? 'Lys skærm' : 'Mørk skærm'}">${svg(dark ? 'sunon' : 'sunoff', 22)}</button><button class="ftool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må gå i dvale'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>${svcUsed('billeder') && PH.shown().length ? `<button class="ftool" data-act="phSaverNow" aria-label="Start pauseskærm">${svg('billede', 22)}</button>` : ''}<button class="ftool${ui.page === 'indstillinger' ? ' on' : ''}" data-act="nav" data-page="indstillinger" data-direct="1" aria-label="Indstillinger">${svg('indstillinger', 22)}</button><button class="ftool nav-off" aria-label="Sluk skærmen – hold nede i 3 sekunder"><i class="off-ring"></i>${ico('power', 22)}</button></span>`;
+}
 function navToolsHtml() {
   return `<div class="nav-tools">${`<button class="nav-tool nav-theme${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}" title="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}">${svg(isDarkTheme(currentThemeId()) ? 'sunon' : 'sunoff', 22)}</button><button class="nav-tool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt – tryk for at lade den slukke' : 'Hold skærmen tændt'}" title="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>`}${ui.page === 'forside' ? `<button class="nav-tool nav-edit${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}<span class="lbl">${ui.editing ? 'Færdig' : 'Tilpas forside'}</span></button>` : ''}${svcUsed('billeder') && PH.shown().length && !isPhone() ? `<button class="nav-tool" data-act="phSaverNow" aria-label="Start pauseskærm" title="Pauseskærm">${svg('billede', 22)}<span class="lbl">Pauseskærm</span></button>` : ''}${LY.isHub() ? `<button class="nav-tool nav-close nav-off" aria-label="Sluk skærmen – hold knappen nede i 3 sekunder" title="Hold nede for at slukke"><i class="off-ring"></i>${ico('power', 22)}<span class="lbl">Sluk</span></button>` : ''}</div>`;
 }
@@ -451,8 +456,9 @@ function renderFooter() {
   } else {
     music = `<button class="pp" data-act="nav" data-page="musik" aria-label="Musik">${svg('musik', 20)}</button><button class="np" data-act="nav" data-page="musik" aria-label="Gå til Musik"><b>Sonos</b><span>Ikke forbundet endnu</span></button>`;
   }
+  if (LY.isHub()) music += ftrToolsHtml();
   if ($('#ftr').hidden !== !music) { $('#ftr').hidden = !music; requestAnimationFrame(() => { if (ui.page === 'forside') scaleGrid(); }); }
-  $('#ftr').innerHTML = music;
+  if ($('#ftr')._h !== music && !document.querySelector('#ftr .nav-off.holding')) { $('#ftr')._h = music; $('#ftr').innerHTML = music; }
   renderNews();
 }
 // Nyheder: en bjælke over bunden, hvor overskrifterne løber hen over skærmen (tryk på en overskrift for at læse den)
@@ -4354,7 +4360,7 @@ const EH_IC = {"forside": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", 
 // Kalender og aktiviteter på vægskærmen: kalenderen og træningssiderne deler fotohoved og knapper
 const KAL_GROUP = ['kalender', 'todo', 'holdsport', 'kampklar', 'traening'];
 const kalGroupOn = () => LY.isHub() && KAL_GROUP.includes(ui.page);
-const soloMode = () => LY.isHub() && SOLO_PAGES.includes(ui.page);
+const soloMode = () => LY.isHub(); // vægskærmen: ingen sidemenu (dec. 2026) – værktøjerne ligger i bunden, siderne nås fra startsiden og knapperne
 function renderMain(keepScroll = true) {
   document.documentElement.classList.toggle('solo', soloMode()); document.documentElement.dataset.page = ui.page;
   queueMicrotask(bindHold);
@@ -4365,7 +4371,7 @@ function renderMain(keepScroll = true) {
   priceGauge.n = 0; // samme id'er ved hver tegning
   if (!pageAllowed(ui.page)) { ui.page = 'forside'; try { history.replaceState(null, '', location.pathname + '#forside'); } catch (e) { /* ignorer */ } }
   let html = PAGE_RENDER[ui.page]();
-  if (ehGroupOn()) html = `<div class="au-page2 au-solo eh-page2">${ehHero()}<div class="eh-body eh-${ui.page}">${['bilen', 'trafik'].includes(ui.page) ? ehCarTabs() : ''}${html}</div></div>`;
+  if (ehGroupOn()) html = `<div class="au-page2 au-solo eh-page2">${ehHero()}<div class="eh-body eh-${ui.page}">${['bilen', 'trafik'].includes(ui.page) ? ehCarTabs() : ''}${ui.page === 'forside' ? `<div class="ts-tabsbar eh-editbar"><button class="eh-edit${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}">${ui.editing ? ico('check', 18) : ico('edit', 18)}<span>${ui.editing ? 'Færdig' : 'Rediger widgets'}</span></button></div>` : ''}${html}</div></div>`;
   if (kalGroupOn()) html = `<div class="au-page2 au-solo kal-page2">${kalHero()}<div class="kal-body kal-${ui.page}">${ui.page === 'kalender' && ui.kalOver !== false ? kalOverview() : html}</div></div>`;
   // Forsiden gemmes, når man går til en anden side, og sættes ind igen, når man kommer tilbage – så skal den ikke tegnes og måles forfra (meget langsomt på vægskærmen)
   if (m._page === 'forside' && ui.page !== 'forside' && !ui.editing && m.firstChild) m._fcache = { nodes: [...m.childNodes], rest: m._rest, sig: fsig(), y: m.scrollTop };
@@ -6801,7 +6807,7 @@ const act = {
     renderAll(); if (svcOn(id)) loadAll(); else { mergeHS(); mergeTS(); mergeAula(); mergeDbu(); softRender(); bellRefresh(); }
   },
   wStepSet: (b) => { settings.weather.step = +b.dataset.v; save(); renderMain(); },
-  themeFlip: () => { const want = isDarkTheme(currentThemeId()) ? 'light' : 'dark'; settings.themeForce = (want === 'dark') === isDarkTheme(baseThemeId()) ? '' : want; save(); applyTheme(); renderHeader(); renderNav(); softRender(); },
+  themeFlip: () => { const want = isDarkTheme(currentThemeId()) ? 'light' : 'dark'; settings.themeForce = (want === 'dark') === isDarkTheme(baseThemeId()) ? '' : want; save(); applyTheme(); renderHeader(); renderNav(); renderFooter(); softRender(); },
   // Luk app (kun i easyHome-appen på Android): kræver to tryk, så den ikke lukkes ved et uheld
   phNext: () => { PHS.idx++; PHS.at = Date.now(); phPaint(); },
   phSet: (b) => { const v = b.dataset.v; settings.photos = { ...phCfg(), [b.dataset.k]: v === 'true' ? true : v === 'false' ? false : /^\d+$/.test(v) ? +v : v }; save(); if (b.dataset.k === 'src') { PHS.idx = 0; PHS.at = Date.now(); phPaint(true); } renderMain(false); renderNav(); },
@@ -6853,7 +6859,7 @@ const act = {
     if (!ui.closeAsk) { ui.closeAsk = true; renderMain(false); clearTimeout(ui.closeT); ui.closeT = setTimeout(() => { ui.closeAsk = false; if (ui.page === 'indstillinger') renderMain(false); }, 4000); return; }
     ui.closeAsk = false; clearTimeout(ui.closeT); LY.closeApp(); renderMain(false);
   },
-  awake: () => { settings.keepAwake = !settings.keepAwake; save(); applyWakeLock(); renderHeader(); renderNav(); toast(settings.keepAwake ? 'Skærmen holdes tændt – slukker ikke' : 'Skærmen må slukke igen'); },
+  awake: () => { settings.keepAwake = !settings.keepAwake; save(); applyWakeLock(); renderHeader(); renderNav(); renderFooter(); toast(settings.keepAwake ? 'Skærmen holdes tændt – slukker ikke' : 'Skærmen må slukke igen'); },
   favMove: (b) => {
     const ids = S.favorites(true).map((f) => f.id); const i = ids.indexOf(b.dataset.id); const j = i + +b.dataset.d;
     if (i < 0 || j < 0 || j >= ids.length) return;

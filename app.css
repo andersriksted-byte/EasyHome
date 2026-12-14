@@ -7633,5 +7633,18 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 :root.ds2 .eh-page2 .seg button.on{background:var(--mc)!important;color:#2f3208!important}
 .eh-body{overflow-y:auto;overscroll-behavior:contain}
 .eh-body>*:not(.ts-tabsbar){flex:0 0 auto}
-.eh-body.eh-forside{overflow:hidden}
+.eh-body.eh-forside{overflow-y:auto}
 .eh-body.eh-forside>*{flex:1 1 auto}
+/* Vægskærmen: værktøjer i bunden (lys/mørk, dvale, pauseskærm, indstillinger, sluk) */
+.ftools{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ftool{position:relative;width:var(--h-ctl);height:var(--h-ctl);border-radius:50%;border:0;display:grid;place-items:center;background:color-mix(in srgb,var(--text) 6%,var(--card));color:var(--text);cursor:pointer}
+.ftool.on{background:var(--pastel1,#E6F57A);color:#2f3208;box-shadow:0 0 12px -3px color-mix(in srgb,var(--pastel1,#E6F57A) 70%,transparent)}
+.ftool.nav-off{color:var(--hot,#E5484D)}
+.ftool.nav-off .off-ring{left:-4px;top:-4px;width:calc(100% + 8px);height:calc(100% + 8px);margin:0;-webkit-mask:radial-gradient(circle,transparent 60%,#000 62%);mask:radial-gradient(circle,transparent 60%,#000 62%)}
+.ftool.nav-off.ready{background:var(--hot,#E5484D);color:#fff}
+.fvol{margin-left:0}
+/* Dashboard: Rediger widgets */
+.eh-editbar{flex:none!important}
+.eh-body.eh-forside>.eh-editbar{flex:none!important}
+.eh-edit{display:inline-flex;align-items:center;gap:8px;height:var(--h-ctl);padding:0 18px;border:0;border-radius:14px;font:inherit;font-size:15px;font-weight:400;background:color-mix(in srgb,var(--text) 6%,var(--card));color:var(--text);cursor:pointer}
+.eh-edit.on{background:var(--mc);color:#2f3208;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--mc) 80%,transparent)}

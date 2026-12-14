@@ -1,5 +1,5 @@
 {
-  "version": "1.301.0",
+  "version": "1.302.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.302.0",
+      "date": "15. december 2026",
+      "title": "Farvel til sidemenuen",
+      "items": [
+        "Sidemenuen er væk på vægskærmen – lys/mørk, dvale (øjet), pauseskærm, indstillinger og sluk ligger nu nederst til højre",
+        "\"Rediger widgets\" står øverst på Dashboard",
+        "Alle sider nås fra startsiden og knapperne i toppen"
+      ]
+    },
     {
       "version": "1.301.0",
       "date": "15. december 2026",
