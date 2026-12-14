@@ -1,5 +1,5 @@
 {
-  "version": "1.300.1",
+  "version": "1.301.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.301.0",
+      "date": "15. december 2026",
+      "title": "EasyHome i ny opbygning",
+      "items": [
+        "EasyHome har fået fotohoved og knapper som de andre sider: Dashboard, Lys, Vejret, Forbrug, Sport, Bil og trafik samt Overvågning",
+        "Dashboard er den gamle forside med dit eget overblik",
+        "Bil og trafik har underfanerne Tesla og Trafik – Indstillinger ligger under tandhjulet i toppen"
+      ]
+    },
     {
       "version": "1.300.1",
       "date": "15. december 2026",
