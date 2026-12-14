@@ -7655,3 +7655,9 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .nb-i small,.nb-i em,.nb-i time,.nb-i .tk-time,.nb-i i:not(.srcico){font-weight:300!important;font-style:normal}
 .ftr .np b{font-weight:500}
 .ftr .np span,.ftr .fvol b{font-weight:300}
+/* Indstillinger: den nye, lette skrift overalt (kun skriftens egne vægte 300–500) */
+:root.ds2[data-page=indstillinger] #main,:root.ds2[data-page=indstillinger] #main *{font-synthesis:none}
+:root.ds2[data-page=indstillinger] #main *{font-weight:300!important}
+:root.ds2[data-page=indstillinger] #main :is(b,strong,h1,h2,h3,h4,th,legend,summary,label>span:first-child,.tab span,.btn,button,select,.set-hero b,.sec-h,.sechead2 b,.card>b:first-child){font-weight:400!important}
+:root.ds2[data-page=indstillinger] #main :is(.tabs-g,.hs-dh,.set-sub,.small-caps,.lbl-caps){font-weight:500!important;letter-spacing:.14em}
+:root.ds2[data-page=indstillinger] #main :is(.btn.primary,.tab[aria-selected=true] span){font-weight:500!important}
