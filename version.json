@@ -1,5 +1,5 @@
 {
-  "version": "1.250.4",
+  "version": "1.250.5",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,15 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.250.5",
+      "date": "14. december 2026",
+      "title": "Elpris: de næste 24 timer",
+      "items": [
+        "Elpris viser nu fra den nuværende time og 24 timer frem",
+        "Mere plads til søjlerne – teksten i hjørnet er fjernet"
+      ]
+    },
     {
       "version": "1.250.4",
       "date": "14. december 2026",

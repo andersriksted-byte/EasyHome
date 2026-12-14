@@ -1711,7 +1711,7 @@ function wElpris(size, h = 1, wd = 1) {
   const p = EL.now(); const nx = EL.nextHour(); const today = EL.hours(new Date()); const tom = EL.hours(addDays(new Date(), 1));
   const lvl = p !== null ? priceLevel(p, today) : 'mid';
   const lo = today.length ? today.reduce((a, b) => (b.price < a.price ? b : a)) : null; const hi = today.length ? today.reduce((a, b) => (b.price > a.price ? b : a)) : null;
-  const head = cardHead('Elpris', `<span class="small muted">${EL.hasTariffs() ? 'inkl. alt' : 'spot + moms'} · ${EL.area()}</span>`);
+  const head = cardHead('Elpris'); // ingen ekstra tekst i hjørnet – pladsen går til søjlerne
   const trend = nx !== null && p !== null ? (nx > p + 0.05 ? '↗' : nx < p - 0.05 ? '↘' : '→') : '';
   const adv = priceAdvice(p, lvl);
   // Måleren øverst, prisen og mærket nedenunder
@@ -1719,11 +1719,12 @@ function wElpris(size, h = 1, wd = 1) {
   const advice = `<div class="eladv ${lvl}"><i>${adv.ico}</i><span>${esc(adv.txt)}</span></div>`;
   const mm = lo && hi ? `<div class="elmm"><div><span class="dot lo"></span>Lavest <b>${kr(lo.price)}</b> kl. ${pad(lo.t.getHours())}</div><div><span class="dot hi"></span>Højest <b>${kr(hi.price)}</b> kl. ${pad(hi.t.getHours())}</div></div>` : '';
   if (wd === 1 && h === 1) return head + big + advice;
-  if (wd === 1) { const h0 = new Date(); h0.setMinutes(0, 0, 0); const hs1 = tom.length ? today.filter((x) => x.t >= h0).concat(tom) : today; return head + `<div class="elv">${big}${advice}${mm}${priceBars(hs1, { labels: true, split: true, every: 6 })}</div>`; }
-  // I dag og i morgen i samme søjler: resten af i dag (fra 2 timer siden) og hele i morgen, når priserne er kommet
-  const h0 = new Date(); h0.setMinutes(0, 0, 0); h0.setHours(h0.getHours() - 2);
-  const hs = tom.length ? today.filter((x) => x.t >= h0).concat(tom) : today;
-  return head + `<div class="elw"><div class="elleft">${big}${advice}${h >= 2 ? mm : ''}${!tom.length ? '<div class="small muted">I morgen: priserne kommer ved 13-tiden</div>' : ''}</div>${priceBars(hs, { labels: true, split: true, every: hs.length > 24 ? 6 : 3 })}</div>`;
+  // Fra den nuværende time og 24 timer frem – overståede timer er ikke relevante
+  const n0 = new Date(); n0.setMinutes(0, 0, 0); const n24 = n0.getTime() + 24 * 3600000;
+  const ahead = today.concat(tom).filter((x) => x.t >= n0 && x.t.getTime() < n24);
+  if (wd === 1) { const hs1 = ahead; return head + `<div class="elv">${big}${advice}${mm}${priceBars(hs1, { labels: true, split: true, every: 6 })}</div>`; }
+  const hs = ahead;
+  return head + `<div class="elw"><div class="elleft">${big}${advice}${h >= 2 ? mm : ''}${!tom.length ? '<div class="small muted">I morgen: priserne kommer ved 13-tiden</div>' : ''}</div>${priceBars(hs, { labels: true, split: true, every: hs.length > 12 ? 3 : 2 })}</div>`;
 }
 // Billig strøm: anbefalede starttider for husets store strømslugere de næste 24 timer + en tidslinje
 const APPLIANCES = [
