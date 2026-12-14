@@ -5122,10 +5122,13 @@ function phMusTick(c, now) {
   // Knappen "Musik" på billed-pauseskærmen, når der spilles, men musikken er slået fra
   const tg = document.getElementById('phMusTg'); const avail = !on && c.mus === false && phMusAvail();
   if (avail && !tg) sv.insertAdjacentHTML('beforeend', `<button class="pm-tg pm-tg2" id="phMusTg" data-mtg>${svg('musik', 20)}<span>Musik</span></button>`); else if (!avail && tg) tg.remove();
-  if (!on) { PHS.mus = false; if (el) { sv.classList.remove('mus'); el.classList.remove('show'); setTimeout(() => { if (!PHS.mus) el.remove(); }, 900); } return; }
+  // Ur, vejr og nyheder skjules kun, mens musikken faktisk vises – tjekkes hvert sekund, så de aldrig bliver hængende skjult
+  sv.classList.toggle('mus', on && !!el);
+  if (!on) { PHS.mus = false; if (el && !el._bye) { el._bye = 1; el.classList.remove('show'); setTimeout(() => { if (!PHS.mus) el.remove(); else el._bye = 0; }, 900); } return; }
   PHS.mus = true;
   const np = S.nowPlaying(); const p = S.position(); const d = new Date(now);
-  if (!el) { sv.insertAdjacentHTML('beforeend', '<div class="pm" id="phMus" data-nocap></div>'); el = document.getElementById('phMus'); requestAnimationFrame(() => { el.classList.add('show'); sv.classList.add('mus'); }); }
+  if (!el) { sv.insertAdjacentHTML('beforeend', '<div class="pm" id="phMus" data-nocap></div>'); el = document.getElementById('phMus'); sv.classList.add('mus'); requestAnimationFrame(() => { if (PHS.mus) el.classList.add('show'); }); }
+  if (el._bye) { el._bye = 0; el.classList.add('show'); }
   const sig = [np.title, np.artist, np.image, np.group, (np.next || {}).title].join('|');
   if (el._sig !== sig) {
     el._sig = sig; el._wx = ''; const cov = np.image ? `background-image:url('${esc(np.image)}')` : '';

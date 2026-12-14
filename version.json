@@ -1,5 +1,5 @@
 {
-  "version": "1.256.7",
+  "version": "1.256.8",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.256.8",
+      "date": "14. december 2026",
+      "title": "Vejret er tilbage",
+      "items": [
+        "Vejret, uret og nyhederne på billed-pauseskærmen bliver ikke længere væk, efter at der har spillet musik"
+      ]
+    },
     {
       "version": "1.256.7",
       "date": "14. december 2026",
