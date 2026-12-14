@@ -5136,7 +5136,7 @@ function phMusTick(c, now) {
   const tg = document.getElementById('phMusTg'); const avail = !on && c.mus === false && phMusAvail();
   if (avail && !tg) sv.insertAdjacentHTML('beforeend', `<button class="pm-tg pm-tg2" id="phMusTg" data-mtg>${svg('musik', 20)}<span>Musik</span></button>`); else if (!avail && tg) tg.remove();
   // Ur, vejr og nyheder skjules kun, mens musikken faktisk vises – tjekkes hvert sekund, så de aldrig bliver hængende skjult
-  sv.classList.toggle('mus', on && !!el);
+  sv.classList.toggle('mus', !!(on && el)); // altid sand/falsk – en tom værdi ville skifte klassen hvert sekund (ur og vejr blinkede)
   if (!on) { PHS.mus = false; if (el && !el._bye) { el._bye = 1; el.classList.remove('show'); setTimeout(() => { if (!PHS.mus) el.remove(); else el._bye = 0; }, 900); } return; }
   PHS.mus = true;
   const np = S.nowPlaying(); const p = S.position(); const d = new Date(now);

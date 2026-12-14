@@ -6756,3 +6756,7 @@ html.solo .hdr-menu{display:none}
 :root.ds2 .ph-saver>.ph-clock{left:6vmin;top:5vmin;bottom:auto;font-family:Outfit,system-ui,sans-serif;text-shadow:0 2px 24px rgba(0,0,0,.55)}
 :root.ds2 .ph-saver>.ph-clock b{display:block;font-size:min(17vmin,170px);font-weight:200;letter-spacing:-.04em;line-height:.9;font-variant-numeric:tabular-nums}
 :root.ds2 .ph-saver>.ph-clock span{display:block;margin-top:1.2vmin;font-size:min(2.6vmin,24px);font-weight:300;opacity:.75}
+/* Vejret på billedpauseskærmen: tynd skrift som på musikpauseskærmen */
+:root.ds2 .ph-saver .wxc-t{font-weight:200;letter-spacing:-.04em}
+:root.ds2 .ph-saver .wxc-c{font-weight:400;color:var(--pastel5,#CDE5FF)}
+:root.ds2 .ph-saver .wxc-l,:root.ds2 .ph-saver .wxc-ui b:not(.wxc-t),:root.ds2 .ph-saver .wxc-ui strong{font-weight:300}
