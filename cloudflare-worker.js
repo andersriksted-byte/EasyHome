@@ -1373,9 +1373,8 @@ async function tokenRequest(env, params) {
 let SONOS_MEM = { t: null, err: '' };
 const SONOS_CK = new Request('https://cache.local/sonos-tok');
 async function sonosLoad(env) {
-  // Hukommelsen genbruges højst 10 minutter: er der logget ind på ny (et andet Sonos-hus), skal alle kopier af workeren opdage det
-  if (SONOS_MEM.t && Date.now() - (SONOS_MEM.at || 0) < 600000) return SONOS_MEM.t;
-  let raw = null; try { raw = await env.DASH_KV.get('sonos_tokens'); SONOS_MEM.at = Date.now(); } catch (e) { if (SONOS_MEM.t) return SONOS_MEM.t; /* lageret svarer ikke */ }
+  if (SONOS_MEM.t) return SONOS_MEM.t;
+  let raw = null; try { raw = await env.DASH_KV.get('sonos_tokens'); } catch (e) { /* lageret svarer ikke */ }
   if (!raw) { try { const c = await caches.default.match(SONOS_CK); if (c) raw = await c.text(); } catch (e) { /* ingen cache */ } }
   if (raw) SONOS_MEM.t = JSON.parse(raw);
   return SONOS_MEM.t;
@@ -1453,15 +1452,11 @@ async function sonos(req, env, path) {
     }
     let token = null; try { token = await getToken(env); } catch (e) { return json(env, { error: 'Sonos-login kunne ikke fornyes: ' + e.message }, 503); }
     if (!token) return json(env, { error: 'Sonos er ikke forbundet' }, 422);
-    const reqBody = req.method === 'POST' ? await req.text() : undefined;
-    const call = (tk) => fetch(SONOS_API + sub, { method: req.method, headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: reqBody });
-    let up = await call(token);
-    // "Væk" (410) på selve huset: måske har denne kopi af workeren et gammelt login i hukommelsen – læs det igen og prøv én gang til
-    if (up.status === 410 && /^\/households(\/|$)/.test(sub)) {
-      SONOS_C.clear(); SONOS_MEM.t = null; SONOS_MEM.at = 0; try { await caches.default.delete(new Request('https://cache.local/sonos/households')); } catch (e) { /* ignorer */ }
-      let t2 = null; try { t2 = await getToken(env); } catch (e) { /* behold svaret */ }
-      if (t2 && t2 !== token) up = await call(t2);
-    }
+    const up = await fetch(SONOS_API + sub, {
+      method: req.method,
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: req.method === 'POST' ? await req.text() : undefined
+    });
     const text = await up.text();
     if (up.status === 429 || /Quota violation/i.test(text)) {
       SONOS_BACKOFF = Date.now() + 60000; // hold igen et minut – svar fra det, vi allerede har

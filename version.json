@@ -1,5 +1,5 @@
 {
-  "version": "1.253.6",
+  "version": "1.253.7",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.253.7",
+      "date": "14. december 2026",
+      "title": "Sonos",
+      "items": [
+        "Den seneste ændring af Sonos-forbindelsen på serveren er taget tilbage igen"
+      ]
+    },
     {
       "version": "1.253.6",
       "date": "14. december 2026",
