@@ -1,5 +1,5 @@
 {
-  "version": "1.297.0",
+  "version": "1.298.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.298.0",
+      "date": "14. december 2026",
+      "title": "Husets opgaver direkte i To do",
+      "items": [
+        "Gentagne to do'er kan nu også være hver 3. måned, hvert halve år, hvert år eller hvert 2. år – og første gang kan vælges",
+        "Forslag til huset (fx Test røgalarmer) kan tages med ét tryk",
+        "Husets opgaver kan rettes og fjernes direkte på siden – tryk eller swipe"
+      ]
+    },
     {
       "version": "1.297.0",
       "date": "14. december 2026",

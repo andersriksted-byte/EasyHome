@@ -7611,3 +7611,7 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .tdh-sw.right .tdh-swed{display:flex}
 .tdh-sw.right .tdh-swdel{display:none}
 .tdh-sw:not(.open):not(.left) .tdh-swdel{visibility:hidden}
+.tdc-pre{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;align-items:center;padding-bottom:2px}
+.tdc-pre::-webkit-scrollbar{display:none}
+.tdc-pre>*{flex:none}
+.tdc-pre .tdc-l{margin-right:4px}
