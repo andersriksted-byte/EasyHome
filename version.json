@@ -1,5 +1,5 @@
 {
-  "version": "1.302.2",
+  "version": "1.303.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.303.0",
+      "date": "15. december 2026",
+      "title": "Vejret og Forbrug i nyt design",
+      "items": [
+        "Vejret passer nu på én skærm og har den lette skrift",
+        "Forbrug har fået fliser med store, lette tal, søjler i fersken og fanerne centreret øverst",
+        "Valgte knapper har områdets farve: himmelblå for vejr, fersken for strøm"
+      ]
+    },
     {
       "version": "1.302.2",
       "date": "15. december 2026",

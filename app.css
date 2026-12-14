@@ -7661,3 +7661,59 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 :root.ds2[data-page=indstillinger] #main :is(b,strong,h1,h2,h3,h4,th,legend,summary,label>span:first-child,.tab span,.btn,button,select,.set-hero b,.sec-h,.sechead2 b,.card>b:first-child){font-weight:400!important}
 :root.ds2[data-page=indstillinger] #main :is(.tabs-g,.hs-dh,.set-sub,.small-caps,.lbl-caps){font-weight:500!important;letter-spacing:.14em}
 :root.ds2[data-page=indstillinger] #main :is(.btn.primary,.tab[aria-selected=true] span){font-weight:500!important}
+/* Vejret på vægskærmen: hele siden på én skærm og den lette skrift */
+.eh-body.eh-vejr{overflow:hidden}
+.eh-body.eh-vejr>.wxpage{flex:1 1 0!important;min-height:0;grid-template-rows:auto minmax(0,1fr) auto!important;gap:12px}
+.eh-vejr .wxpage .wxmap{min-height:0!important;height:300px}
+.eh-vejr .wxpage .wxhero{height:300px;padding:18px!important;gap:8px!important;overflow:hidden}
+.eh-vejr .wxpage .wx24{min-height:0;overflow:hidden!important;display:flex;flex-direction:column}
+.eh-vejr .wxpage .wx24 svg{flex:1 1 auto;min-height:0}
+.eh-vejr .wxpage .wx7{overflow:hidden}
+.eh-vejr,.eh-vejr *{font-synthesis:none}
+.eh-vejr :is(b,strong,h2,h3,.ch-t){font-weight:400!important}
+.eh-vejr :is(small,span,em,p,td,li){font-weight:300}
+.eh-vejr .wxhero :is(.wxbig,.wx-temp,.big){font-weight:200!important}
+.eh-vejr .ptitle{margin-bottom:0}
+/* ===== EasyHome-siderne (ikke Dashboard): fælles let skrift, faste knaphøjder og valgte knapper i områdets farve ===== */
+.eh-body:not(.eh-forside),.eh-body:not(.eh-forside) *{font-synthesis:none}
+.eh-body:not(.eh-forside) *{font-weight:300}
+.eh-body:not(.eh-forside) :is(b,strong,h1,h2,h3,h4,th,summary,button,select,.ch-t,.cardhead,.sechead2 b){font-weight:400}
+.eh-body:not(.eh-forside) :is(.hs-dh,.ch-k,.lbl-caps){font-weight:500;letter-spacing:.14em}
+.eh-body:not(.eh-forside) .ptitle{justify-content:center;gap:10px;margin:0;flex-wrap:wrap}
+.eh-body:not(.eh-forside) .ptitle h1{display:none}
+.eh-body:not(.eh-forside) .wseg{display:inline-flex;gap:6px;padding:0;background:none}
+.eh-body:not(.eh-forside) .wseg>button{height:var(--h-ctl);padding:0 16px;border:0;border-radius:14px;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:15px;font-weight:400;background:color-mix(in srgb,var(--text) 6%,var(--card));color:var(--text);box-shadow:none}
+.eh-body:not(.eh-forside) .wseg>button[aria-pressed=true]{background:var(--sc,var(--mc));color:var(--son,#2f3208);box-shadow:0 6px 16px -8px color-mix(in srgb,var(--sc,var(--mc)) 80%,transparent)}
+.eh-body:not(.eh-forside) .ptitle .tools .btn{height:var(--h-ctl);min-height:0;border-radius:14px;font-weight:400;padding:0 16px}
+.eh-body.eh-vejr{--sc:var(--pastel5,#BFE3FF);--son:#0d2a40}
+.eh-body.eh-stroem{--sc:var(--pastel4,#FFD4A8);--son:#3d2208}
+/* Forbrug i det nye design: underfaner centreret, fliser med spærret etiket og stort let tal, søjler i energiens fersken */
+.eh-stroem .elpage{display:flex;flex-direction:column;gap:12px}
+.eh-stroem .el-pseg{align-self:center;display:inline-grid!important;grid-auto-flow:column;grid-auto-columns:var(--subtab-w,150px);width:auto!important;margin:0!important}
+.eh-stroem .el-pseg>button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px!important}
+.eh-stroem .el-pseg>button.on{background:var(--pastel4,#FFD4A8)!important;color:#3d2208!important}
+.eh-stroem .card{border-radius:28px}
+.eh-stroem .sechead2 b{font-size:13px;font-weight:500!important;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--pastel4,#FFD4A8) 55%,var(--muted))}
+.eh-stroem .eltiles{gap:10px}
+.eh-stroem .elt{border-radius:18px;box-shadow:none!important;border:0!important;background:color-mix(in srgb,var(--text) 5%,var(--card))!important;padding:14px 16px!important}
+.eh-stroem .elt::before{display:none!important}
+.eh-stroem .elt>span{font-size:11px;font-weight:500!important;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.eh-stroem .elt b{font-size:34px;font-weight:200!important;letter-spacing:-.02em;color:var(--text)}
+.eh-stroem .elt i{font-style:normal;font-size:13px;font-weight:300;color:var(--muted);margin-left:3px;vertical-align:super}
+.eh-stroem .elt small{font-size:12px;font-weight:300}
+.eh-stroem .elt small b{font-size:12px;font-weight:400!important;letter-spacing:0}
+.eh-stroem .elg-b{--accent:var(--pastel4,#FFD4A8)}
+.eh-stroem .elg-b>i{border-radius:8px 8px 3px 3px!important;box-shadow:0 0 12px -4px color-mix(in srgb,var(--pastel4,#FFD4A8) 60%,transparent)}
+.eh-stroem .elg-c b,.eh-stroem .elg-c span{font-weight:300!important}
+.eh-stroem .pill,.eh-stroem .elx-head .seg>button,.eh-stroem .arr{height:var(--h-ctl)!important;min-height:0!important;font-weight:400!important}
+.eh-stroem .pill[aria-pressed=true],.eh-stroem .elx-head .seg>button.on{background:var(--pastel4,#FFD4A8)!important;color:#3d2208!important;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--pastel4,#FFD4A8) 80%,transparent)!important}
+.eh-stroem .elp-now>span{font-size:11px;font-weight:500!important;letter-spacing:.14em;text-transform:uppercase}
+.eh-stroem .elp-now b{font-size:64px;font-weight:200!important;letter-spacing:-.03em}
+.eh-stroem .elp-info span{font-size:11px;font-weight:500!important;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.eh-stroem .elp-info b{font-weight:300!important;font-size:20px}
+.eh-stroem .elbar>i{border-radius:7px 7px 3px 3px!important}
+.eh-stroem .elbar.lo>i{background:color-mix(in srgb,var(--good,#2E9D5B) 55%,var(--card))!important}
+.eh-stroem .elbar.mid>i{background:color-mix(in srgb,var(--text) 18%,var(--card))!important}
+.eh-stroem .elbar.hi>i{background:color-mix(in srgb,var(--pastel4,#FFD4A8) 85%,var(--hot,#E5484D) 15%)!important}
+.eh-stroem .elbv{font-weight:300!important}
+.eh-body.eh-stroem>.elpage{flex:1 1 auto}
