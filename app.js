@@ -5168,7 +5168,7 @@ const CHAP = [
   { n: '02', t: 'Aula', s: 'Skole og lektier', page: 'aula', img: 'chap2.jpg' },
   { n: '03', t: 'Sonos', s: 'Musik i huset', page: 'musik', img: 'chap3.jpg', pos: '50% 52%' },
   { n: '04', t: 'Madro', s: 'Madplan og indkøb', page: 'madro', img: 'chap4.jpg' },
-  { n: '05', t: 'Kalender og aktiviteter', s: 'Familiens aftaler', page: 'kalender', img: 'chap5.jpg' }
+  { n: '05', t: 'Kalender og aktiviteter', s: 'Familiens aftaler', page: 'kalender', img: 'chap5.jpg', pos: '50% 45%' }
 ];
 function chapOpen() {
   if (!LY.isHub()) return;

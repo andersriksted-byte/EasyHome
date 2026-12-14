@@ -1,5 +1,5 @@
 {
-  "version": "1.257.0",
+  "version": "1.257.1",
   "files": [
     "index.html",
     "app.js",
@@ -53,9 +53,18 @@
     "outfit.woff2",
     "outfit-ext.woff2",
     "chap2.jpg",
-    "chap3.jpg"
+    "chap3.jpg",
+    "chap5.jpg"
   ],
   "notes": [
+    {
+      "version": "1.257.1",
+      "date": "14. december 2026",
+      "title": "Billede til kalenderen",
+      "items": [
+        "Knappen Kalender og aktiviteter på startsiden har fået sit billede"
+      ]
+    },
     {
       "version": "1.257.0",
       "date": "14. december 2026",
