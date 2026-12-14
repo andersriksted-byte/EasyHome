@@ -1,5 +1,5 @@
 {
-  "version": "1.280.2",
+  "version": "1.281.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.281.0",
+      "date": "14. december 2026",
+      "title": "Afslut indkøb",
+      "items": [
+        "\"Skjul fundne varer\" / \"Vis fundne varer\" på indkøbslisten – fundne varer står ellers gennemstreget i listen",
+        "\"Afslut indkøb\" (tryk to gange) gemmer turen i Madro og fjerner de fundne varer – retterne står så som handlet",
+        "Varerne på listen står ikke længere gråtonede"
+      ]
+    },
     {
       "version": "1.280.2",
       "date": "14. december 2026",

@@ -342,3 +342,16 @@ export function suggestWeek(dates, opts = {}) {
     out.push({ date: d, rid: pick.r.id, title: pick.r.title, shared: pick.shared, alts: ranked.slice(0, 8).map((x) => x.r.id) }); });
   return out;
 }
+
+// Afslut indkøb (som i Madro-appen): de fundne varer gemmes som en tur i arkivet og fjernes fra listen – retterne står så som "Handlet"
+export async function finishTrip() {
+  if (!fs || !state.fid) throw new Error('Madro er ikke forbundet');
+  const found = state.shopping.filter((x) => x.checked); if (!found.length) return 0;
+  const trip = { date: new Date().toISOString(), count: found.length, items: found.map((it) => ({ from: it.from || [], pack: it.pack || null, name: it.name, amount: it.amount == null ? null : it.amount, unit: it.unit || '', store: it.foundStore || storeOf(it), category: catOf(it) })) };
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  await fs.doc('families/' + state.fid + '/archive/' + id).set(trip);
+  const ref = fs.doc('families/' + state.fid + '/lists/shopping');
+  const ids = new Set(found.map((x) => x.id));
+  await fs.runTransaction(async (tx) => { const d = await tx.get(ref); const items = ((d.exists && d.data().items) || []).filter((x) => !(x.checked && ids.has(x.id))); tx.set(ref, { items, updatedAt: Date.now() }, { merge: true }); });
+  return found.length;
+}

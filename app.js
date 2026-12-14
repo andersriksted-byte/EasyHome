@@ -6180,8 +6180,8 @@ function mdShop() {
   const it = (x, inDish) => { const others = inDish ? (x.from || []).filter((t) => t !== inDish) : (x.from || []);
     return `<button class="md-it${x.checked ? ' done' : ''}" data-act="mdTick" data-id="${esc(x.id)}"><i class="md-cb" aria-hidden="true"></i><b>${esc(x.name)}</b>${amt(x) ? `<small>${esc(amt(x))}</small>` : ''}${others.length ? `<em>${esc((inDish ? 'også til ' : '') + others.join(', '))}</em>` : ''}</button>`; };
   // Grupper som i Madro-appen: kategori, butik eller ret (en vare til flere retter står under hver af dem)
-  const groups = {}; const OTHER = 'Øvrige indkøb';
-  open.forEach((x) => { const ks = G === 'store' ? [MD.storeOf(x)] : G === 'dish' ? ((x.from || []).length ? x.from : [OTHER]) : [MD.catOf(x)]; ks.forEach((k) => { (groups[k] = groups[k] || []).push(x); }); });
+  const groups = {}; const OTHER = 'Øvrige indkøb'; const showFound = !settings.mdHideFound;
+  (showFound ? open.concat(done) : open).forEach((x) => { const ks = G === 'store' ? [MD.storeOf(x)] : G === 'dish' ? ((x.from || []).length ? x.from : [OTHER]) : [MD.catOf(x)]; ks.forEach((k) => { (groups[k] = groups[k] || []).push(x); }); });
   const order = Object.keys(groups).sort((a, b) => G === 'cat' ? MD.CATS.indexOf(a) - MD.CATS.indexOf(b) : (a === OTHER) - (b === OTHER) || (G === 'store' ? (b === (MD.state.primary || '')) - (a === (MD.state.primary || '')) : 0) || a.localeCompare(b, 'da'));
   const head = (k) => G === 'cat' ? `${MD.CAT_EMO[k] || '🛒'} ${k}` : G === 'dish' && k !== OTHER ? `🍽 ${k}` : G === 'store' ? `🏪 ${k}` : `🛒 ${k}`;
   const seg = `<div class="md-seg md-gseg">${[['cat', 'Kategori'], ['store', 'Butik'], ['dish', 'Ret']].map(([v, l]) => `<button class="chip${G === v ? ' on' : ''}" data-act="mdGroup" data-v="${v}">${l}</button>`).join('')}<span class="muted md-cnt">${open.length} ${open.length === 1 ? 'vare' : 'varer'}</span></div>`;
@@ -6189,8 +6189,8 @@ function mdShop() {
   const sugHtml = sug.length ? `<div class="md-sug"><span class="md-gk">${ui.mdSq ? 'Forslag' : 'Ofte købt'}</span><div class="md-sugl">${sug.map((s) => `<button class="chip" data-act="mdSug" data-v="${esc(cap(s.n))}">＋ ${esc(cap(s.n))}</button>`).join('')}</div></div>` : '';
   return `<section class="card md-card"><form class="md-add" onsubmit="return false"><input id="mdAddIn" type="text" placeholder="Tilføj vare, fx 2 l mælk" autocomplete="off" enterkeyhint="done" value="${esc(ui.mdSq || '')}" oninput="__mdSq(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.querySelector('button').click()}"><button class="btn primary" data-act="mdAdd">Tilføj</button></form>
     ${sugHtml}${seg}
-    ${open.length ? order.map((k) => `<div class="md-grp"><span class="md-gk">${esc(head(k))}</span><div class="md-its">${groups[k].map((x) => it(x, G === 'dish' && k !== OTHER ? k : null)).join('')}</div></div>`).join('') : '<div class="md-clean">Alt er købt ✓</div>'}
-    ${done.length ? `<details class="md-done"><summary>Købt · ${done.length}</summary><div class="md-its">${done.map((x) => it(x)).join('')}</div></details>` : ''}</section>`;
+    ${order.length ? order.map((k) => `<div class="md-grp"><span class="md-gk">${esc(head(k))}</span><div class="md-its">${groups[k].slice().sort((x, y) => (x.checked ? 1 : 0) - (y.checked ? 1 : 0)).map((x) => it(x, G === 'dish' && k !== OTHER ? k : null)).join('')}</div></div>`).join('') : done.length ? '<div class="md-clean">Alle varer er fundet – tryk <b>Afslut indkøb</b></div>' : '<div class="md-clean">Listen er tom</div>'}
+    ${done.length ? `<div class="md-foot"><button class="chip" data-act="mdFoundT">${showFound ? 'Skjul fundne varer ▴' : `Vis fundne varer (${done.length}) ▾`}</button><button class="btn primary md-put md-finish${ui.mdFinAsk ? ' ask' : ''}" data-act="mdFinish">${ui.mdFinAsk ? 'Tryk igen for at afslutte' : `Afslut indkøb · ${done.length} ${done.length === 1 ? 'vare' : 'varer'}`}</button></div>` : ''}</section>`;
 }
 window.__mdSq = (v) => { ui.mdSq = v; renderMain(false); };
 
@@ -6665,6 +6665,9 @@ const act = {
   mdTick: (b) => { MD.toggleItem(b.dataset.id); },
   mdAdd: async () => { const i = document.getElementById('mdAddIn'); const v = i && i.value.trim(); if (!v) { i && i.focus(); return; } i.value = ''; ui.mdSq = ''; renderMain(false); try { await MD.addItem(v); } catch (e) { toast('Madro: ' + e.message); } },
   mdSug: async (b) => { const i = document.getElementById('mdAddIn'); if (i) i.value = ''; ui.mdSq = ''; renderMain(false); try { await MD.addItem(b.dataset.v); toast(b.dataset.v + ' er på listen'); } catch (e) { toast('Madro: ' + e.message); } },
+  mdFoundT: () => { settings.mdHideFound = !settings.mdHideFound; save(); renderMain(false); },
+  mdFinish: async () => { if (!ui.mdFinAsk) { ui.mdFinAsk = true; renderMain(false); clearTimeout(ui.mdFinT); ui.mdFinT = setTimeout(() => { ui.mdFinAsk = false; renderMain(false); }, 4000); return; }
+    ui.mdFinAsk = false; try { const n = await MD.finishTrip(); const left = MD.openItems().length; toast(`Indkøbet er afsluttet (${n} ${n === 1 ? 'vare' : 'varer'})${left ? ` · ${left} står stadig på listen` : ''}`); } catch (e) { toast('Madro: ' + e.message); } renderMain(false); },
   mdGroup: (b) => { ui.mdGroup = b.dataset.v; settings.mdGroup = b.dataset.v; save(); renderMain(false); },
   mdFull: () => { ui.mdFull = true; renderMain(); },
   mdFullClose: () => { ui.mdFull = false; renderMain(); },

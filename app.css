@@ -7031,7 +7031,7 @@ html.solo .hdr-menu{display:none}
 .md-sbh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .md-sbh>span{display:flex;flex-direction:column}.md-sbh b{font-size:20px;font-weight:500}
 .md-it.sel .md-cb{background:var(--mc);border-color:var(--mc);box-shadow:0 0 10px -2px color-mix(in srgb,var(--mc) 70%,transparent)}
-.md-it:not(.sel):not(.done) b{opacity:.6}
+.md-sheet .md-it:not(.sel) b{opacity:.6}
 .md-st.done{background:color-mix(in srgb,var(--good) 85%,#000 0%);color:#fff}
 .md-dc.ov>.md-st.done,.md-today>.md-st.done{background:color-mix(in srgb,var(--good) 80%,transparent);color:#fff;box-shadow:0 0 12px -3px color-mix(in srgb,var(--good) 70%,transparent)}
 .md-dc.empty .md-dk{align-self:flex-start}.md-dc.empty.add{justify-content:space-between;padding:16px 18px}
@@ -7068,3 +7068,8 @@ html.solo .hdr-menu{display:none}
 .md-mv{display:flex;flex-direction:column;gap:4px}
 .md-mv .chip{height:34px;min-width:44px;padding:0 10px}
 .md-mv .chip:disabled{opacity:.25}
+/* Indkøb: fundne varer og afslut */
+.md-foot{display:flex;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.md-foot .md-finish{margin-left:auto}
+:root .md-page .md-finish.ask{background:var(--good);color:#fff;box-shadow:0 0 14px -3px color-mix(in srgb,var(--good) 70%,transparent)}
+.md-it.done{order:1}
