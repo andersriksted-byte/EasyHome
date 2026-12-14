@@ -1,5 +1,5 @@
 {
-  "version": "1.290.2",
+  "version": "1.291.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.291.0",
+      "date": "14. december 2026",
+      "title": "Kalenderen med urstreg",
+      "items": [
+        "Kalenderen står igen kronologisk med tiden i venstre side",
+        "En lysende urstreg med klokkeslættet løber ned over ugen",
+        "Aftalerne står i de nye kasser – den næste lyser lavendel, og en aftale i gang fyldes op"
+      ]
+    },
     {
       "version": "1.290.2",
       "date": "14. december 2026",

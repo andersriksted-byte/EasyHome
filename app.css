@@ -7336,3 +7336,30 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 :root.ds2 .upd-box>.btn{align-self:flex-end;border:0;border-radius:16px;min-height:52px;padding:0 32px;font-size:16px;font-weight:500;background:var(--pastel3,#E3DDFB);color:#2a1f4a;box-shadow:0 6px 18px -6px color-mix(in srgb,var(--pastel3,#E3DDFB) 80%,transparent)}
 :root .upd-modal{z-index:6000}:root .upd-banner{z-index:5900}
 :root.ds2 .upd-box>.btn:focus{outline:none}
+/* ===== Kalender på vægskærmen: kronologisk med tiden til venstre og en urstreg, der løber ned ===== */
+.kal-page2 .tg-inner{background:linear-gradient(to bottom,transparent calc(100% - 1px),color-mix(in srgb,var(--text) 7%,transparent) calc(100% - 1px)) 0 0/100% var(--hh,52px)}
+.kal-page2 .tg-day{border-left:1px solid color-mix(in srgb,var(--text) 5%,transparent)}
+.kal-page2 .tg-day.today{background:color-mix(in srgb,var(--mc) 9%,transparent)}
+.kal-page2 .tg-h{font-size:14px;font-weight:300;opacity:1;color:var(--muted);right:10px}
+.kal-page2 .tg-head>div small{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.kal-page2 .tg-head>div b{font-size:24px}
+.kal-page2 .tg-ev{display:flex;flex-direction:column;gap:2px;padding:8px 11px!important;border-radius:14px;margin-left:3px}
+.kal-page2 .tg-ev time{font-size:16px;font-weight:300;opacity:1;color:inherit;letter-spacing:-.01em}
+.kal-page2 .tg-ev span{font-size:14px;font-weight:500;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kal-page2 .tg-ev.short{flex-direction:row;align-items:center;gap:8px;padding:2px 10px!important}
+.kal-page2 .tg-ev.short time{font-size:13px}
+.kal-page2 .tg-ev.short span{-webkit-line-clamp:1;font-size:13px}
+.kal-page2 .tg-ev .tg-who{font-size:12px}
+.kal-page2 .tg-ev.done{opacity:.4}
+/* Urstregen: lavendel, lysende, går hen over hele ugen med klokkeslættet i tidskolonnen */
+.kal-page2 .tg-now{display:none}
+.tg-nowall{position:absolute;left:52px;right:0;height:2px;z-index:30;pointer-events:none;background:var(--mc,#E5484D);box-shadow:0 0 10px 1px color-mix(in srgb,var(--mc,#E5484D) 70%,transparent);transform:translateY(-1px)}
+.tg-nowall::before{content:"";position:absolute;left:-6px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--mc,#E5484D);box-shadow:0 0 12px 2px color-mix(in srgb,var(--mc,#E5484D) 70%,transparent)}
+.tg-nowall span{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);font-size:13px;font-weight:500;padding:3px 8px;border-radius:10px;background:var(--mc,#E5484D);color:#2a1f4a;white-space:nowrap}
+:root:not(.ds2) .tg-nowall,.cal-page:not(.kal-body *) .tg-nowall{display:none}
+.kal-page2 .tg-nowall{display:block}
+.kal-page2 .tg-hours{z-index:31}
+.kal-page2 .tg-ev,.kal-page2 .tg-ev span,.kal-page2 .tg-ev time{color:var(--text)!important}
+.kal-page2 .tg-ev.nxt,.kal-page2 .tg-ev.nxt span,.kal-page2 .tg-ev.nxt time{color:#2a1f4a!important}
+.kal-page2 .tg-ev .tg-who{color:var(--muted)!important}
+.tg-nowall span{font-style:normal}
