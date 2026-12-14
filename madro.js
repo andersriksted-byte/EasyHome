@@ -85,7 +85,7 @@ export function mealsOn(date) {
   const list = state.plans[weekKey(mondayOf(date))] || [];
   const day = (date.getDay() + 6) % 7;
   return list.filter((e) => e.day === day).map((e) => {
-    if (e.note != null) return { title: e.note, sub: e.sub || '', image: imgUrl(e.image) || (/ude|restaurant/i.test(e.note) ? BASE + 'img/spiser-ude.jpg' : ''), art: artColors(e.note), note: true };
+    if (e.note != null) return { eid: e.id, wk: weekKey(mondayOf(date)), title: e.note, sub: e.sub || '', image: imgUrl(e.image) || (/ude|restaurant/i.test(e.note) ? BASE + 'img/spiser-ude.jpg' : ''), art: artColors(e.note), note: true };
     if (e.pendingUrl) return { title: 'Opskrift hentes …', image: '', note: true };
     const r = state.recipes[e.recipeId] || { title: e.title || '…' };
     return { eid: e.id, wk: weekKey(mondayOf(date)), id: e.recipeId, title: r.title || 'Ret', image: imgUrl(r.image), art: artColors(r.title), note: false, status: shopStatus(e, r), time: r.time || '', theme: (r.themes || [])[0] || '', intro: intro(r), servings: e.servings || null };
@@ -249,4 +249,11 @@ export async function shopAdd(blocks) {
       tx.set(pref, { entries }, { merge: true }); });
   }
   return items.length;
+}
+
+// Fjern et punkt fra madplanen (samme dokument som Madro-appen)
+export async function removeFromPlan(wk, eid) {
+  if (!fs || !state.fid) throw new Error('Madro er ikke forbundet');
+  const ref = fs.doc('families/' + state.fid + '/plans/' + wk);
+  await fs.runTransaction(async (tx) => { const d = await tx.get(ref); const entries = ((d.exists && d.data().entries) || []).filter((x) => x.id !== eid); tx.set(ref, { entries }, { merge: true }); });
 }

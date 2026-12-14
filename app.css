@@ -7035,3 +7035,7 @@ html.solo .hdr-menu{display:none}
 .md-st.done{background:color-mix(in srgb,var(--good) 85%,#000 0%);color:#fff}
 .md-dc.ov>.md-st.done,.md-today>.md-st.done{background:color-mix(in srgb,var(--good) 80%,transparent);color:#fff;box-shadow:0 0 12px -3px color-mix(in srgb,var(--good) 70%,transparent)}
 .md-dc.empty .md-dk{align-self:flex-start}.md-dc.empty.add{justify-content:space-between;padding:16px 18px}
+:root .md-recipe .md-del,:root .md-page .md-del{height:52px;padding:0 20px;border-radius:16px;border:0;background:color-mix(in srgb,#E5484D 14%,var(--card));color:color-mix(in srgb,#E5484D 75%,var(--text));font:400 16px Outfit,system-ui,sans-serif;cursor:pointer;margin-left:auto}
+:root .md-del.ask{background:#E5484D;color:#fff;box-shadow:0 0 14px -3px color-mix(in srgb,#E5484D 70%,transparent)}
+.md-notesheet{width:min(560px,92vw)}
+.md-nsub{margin:0 0 14px;font-size:18px;font-weight:300;color:var(--muted)}

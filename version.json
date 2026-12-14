@@ -1,5 +1,5 @@
 {
-  "version": "1.276.0",
+  "version": "1.277.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.277.0",
+      "date": "14. december 2026",
+      "title": "Fjern retter fra madplanen",
+      "items": [
+        "Tryk på en ret eller fx \"Spiser ude\" på madplanen og vælg \"Fjern fra madplanen\" (tryk to gange)",
+        "Teksten under fx \"Spiser ude\" vises nu på madplanen"
+      ]
+    },
     {
       "version": "1.276.0",
       "date": "14. december 2026",
