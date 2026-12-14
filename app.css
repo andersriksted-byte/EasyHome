@@ -7417,3 +7417,4 @@ select.md-inp{-webkit-appearance:none;appearance:none}
   .ts-bk-side .ts-mi span{font-size:16px;font-weight:500}
   .ts-bk-side .ts-canc{order:3;font-size:13px;font-weight:300}
 }
+.cal-top,.ts-bk-cal{touch-action:pan-y}

@@ -7569,6 +7569,14 @@ document.addEventListener('pointerup', (e) => {
   act.wStep({ dataset: { scope: sc, dir: dx < 0 ? '1' : '-1' } });
 }, true);
 document.addEventListener('pointercancel', () => { swipe = null; }, true);
+// Månedskalendrene (Kalender og Træning): swipe til næste/forrige måned – kun når pilen findes og ikke er slået fra
+(() => { let t = null;
+  document.addEventListener('touchstart', (e) => { const el = e.touches.length === 1 && e.target.closest && e.target.closest('.cal-top, .ts-bk-cal'); t = el ? { el, x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() } : null; }, { passive: true, capture: true });
+  document.addEventListener('touchend', (e) => { if (!t) return; const c = e.changedTouches[0]; const dx = c.clientX - t.x; const dy = c.clientY - t.y; const el = t.el; const quick = Date.now() - t.at < 1000; t = null;
+    if (!quick || Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    const dir = dx < 0 ? '1' : '-1'; const b = el.querySelector(`[data-act="calMon"][data-dir="${dir}"], [data-act="tsMon"][data-dir="${dir}"]`); if (!b || b.disabled) return;
+    swipedAt = Date.now(); act[b.dataset.act](b); }, { passive: true, capture: true });
+})();
 // Kalenderen med finger: touch-hændelser (en lodret scroll i ugen må ikke afbryde et vandret swipe til næste/forrige uge)
 (() => { let t = null;
   document.addEventListener('touchstart', (e) => { const pg = e.touches.length === 1 && e.target.closest && e.target.closest('[data-swipe="cal"]'); t = pg ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() } : null; }, { passive: true, capture: true });
