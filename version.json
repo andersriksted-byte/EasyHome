@@ -1,5 +1,5 @@
 {
-  "version": "1.266.0",
+  "version": "1.266.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.266.1",
+      "date": "14. december 2026",
+      "title": "Lektie-ikon",
+      "items": [
+        "Timer med lektier for har nu et lille bog-ikon i skemaet"
+      ]
+    },
     {
       "version": "1.266.0",
       "date": "14. december 2026",
