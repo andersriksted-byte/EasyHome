@@ -1,5 +1,5 @@
 {
-  "version": "1.290.0",
+  "version": "1.290.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.290.1",
+      "date": "14. december 2026",
+      "title": "Skarpere skrift",
+      "items": [
+        "Navnene i overblikket står nu som små etiketter i personens farve – uden farvet streg og cirkel",
+        "Fed tekst bliver ikke længere 'smurt' – overalt bruges skriftens egne vægte"
+      ]
+    },
     {
       "version": "1.290.0",
       "date": "14. december 2026",

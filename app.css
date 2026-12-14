@@ -7306,3 +7306,14 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .kal-none{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 0;font-size:15px;font-weight:300;color:var(--muted)}
 .kal-none span{font-size:26px;opacity:.5}
 .kal-page2 .auh-t b{font-weight:500}
+/* Overblik: personernes hoved i ny stil – spærret versal-etiket i personens farve, ingen farvet "overligger" eller avatar-cirkel */
+.kal-pc{box-shadow:none;background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 10%,var(--card)) 0,color-mix(in srgb,var(--text) 3%,var(--card)) 140px)}
+.kal-ph{border-bottom:0;padding:6px 6px 8px;margin:0;gap:8px}
+.kal-av{display:none}
+.kal-ph::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--pc);box-shadow:0 0 10px 1px color-mix(in srgb,var(--pc) 55%,transparent)}
+.kal-ph b{font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--pc) 70%,var(--text))}
+:root.dark .kal-ph b{color:color-mix(in srgb,var(--pc) 55%,#fff)}
+.kal-ph em{background:none;font-size:15px;font-weight:300;color:var(--muted);min-width:0;height:auto}
+/* Ingen falsk fed skrift nogen steder: Outfit findes kun op til 500 – browseren må ikke selv "smøre" tykkere udgaver */
+:root.ds2 body,:root.ds2 .chap,:root.ds2 .ph-saver,:root.ds2 .md-sheet,:root.ds2 .md-recipe{font-synthesis:style small-caps}
+:root.ds2 #main .kal-ph b{font-weight:500}
