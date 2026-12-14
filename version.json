@@ -1,5 +1,5 @@
 {
-  "version": "1.252.3",
+  "version": "1.252.4",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.252.4",
+      "date": "14. december 2026",
+      "title": "Kommende → kalenderen",
+      "items": [
+        "Tryk på \"5 aftaler\" ud for en dag i Kommende for at åbne kalenderen på den dag"
+      ]
+    },
     {
       "version": "1.252.3",
       "date": "14. december 2026",

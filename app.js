@@ -917,7 +917,7 @@ function wNaeste(size, h = 1, wd = 1, x = null) {
     return cardHead('Kommende') + `<div class="ex-cal" style="--c:${cols}" data-trim>${L.map((e, i) => { const sd = e.allDay ? startOfDay(e.start) : e.start; const run = !e.allDay && e.start.getTime() <= now;
       const dn = dl(sd < t0 ? t0 : sd); const dd = sd < t0 ? t0 : startOfDay(sd);
       const cnt = () => D.cal.events.filter((x) => mineEvent(x) && !(settings.calHidden || []).includes(x.cal) && x.start < addDays(dd, 1) && x.end > dd).length;
-      const hd = h > 1 && dn !== lastDay ? `<div class="ex-day"><span>${esc(dn)}</span><span>${(() => { const n = cnt(); return n + (n === 1 ? ' aftale' : ' aftaler'); })()}</span></div>` : ''; lastDay = dn;
+      const hd = h > 1 && dn !== lastDay ? `<div class="ex-day"><span>${esc(dn)}</span><button class="ex-dayn" data-act="calGoDay" data-v="${dd.getFullYear()}-${pad(dd.getMonth() + 1)}-${pad(dd.getDate())}" aria-label="Åbn kalenderen ${esc(dn.toLowerCase())}">${(() => { const n = cnt(); return n + (n === 1 ? ' aftale' : ' aftaler'); })()} ›</button></div>` : ''; lastDay = dn;
       const prog = run ? Math.max(0, Math.min(100, ((now - e.start.getTime()) / Math.max(1, e.end - e.start)) * 100)) : 0;
       return hd + `<div class="ex-ev${i === (first < 0 ? 0 : first) ? ' ex-evn' : ''}${run ? ' ex-run' : ''}"${run ? ` style="--p:${prog.toFixed(1)}%"` : ''} ${evRef(e)}><b class="num">${e.allDay ? 'Hele' : run ? 'Nu' : hhmm(e.start)}</b><span><b>${esc(e.title)}</b><small>${esc((h > 1 ? [e.who] : [dn, e.who]).filter(Boolean).join(' · '))}</small></span></div>`; }).join('')}</div>`;
   }
@@ -6637,6 +6637,7 @@ const act = {
     else { const t = (lg === 'nat' ? FB.NATIONAL : (ui.fbTeams || {})[lg] || []).find((x) => x.id === id); if (t) fb.teams.push({ id: t.id, name: t.name, short: t.short, logo: t.logo, lg }); }
     save(); renderMain(); loadFootball(true); },
   calView: (b) => { ui.calView = b.dataset.v; settings.calViewLast = b.dataset.v; save(); if (ui.calDay) { const d = new Date(ui.calDay + 'T00:00'); ui.calWeek = Math.round((addDays(d, -((d.getDay() + 6) % 7)) - weekStart(0)) / (7 * 86400000)); } renderMain(false); },
+  calGoDay: (b) => { act.nav({ dataset: { page: 'kalender' } }); ui.calView = 'dag'; act.calDay(b); }, // fra Kommende: kalenderen åbnes på den dag
   calDay: (b) => { ui.calDay = b.dataset.v; const d = new Date(b.dataset.v + 'T00:00'); ui.calWeek = Math.round((addDays(d, -((d.getDay() + 6) % 7)) - weekStart(0)) / (7 * 86400000)); renderMain(); },
   calWeekPick: (b) => { ui.calView = ui.calView === 'arb' ? 'arb' : 'uge'; ui.calDay = b.dataset.v; ui.calWeek = Math.round((new Date(b.dataset.v + 'T00:00') - weekStart(0)) / (7 * 86400000)); renderMain(false); },
   calStep: (b) => { const d = addDays(ui.calDay ? new Date(ui.calDay + 'T00:00') : startOfDay(new Date()), +b.dataset.dir); ui.calDay = isoDay(d); const t = new Date(); const md = (d.getFullYear() - t.getFullYear()) * 12 + d.getMonth() - t.getMonth(); const off = ui.calMon || 0; if (md < off) ui.calMon = md; else if (md > off + 1) ui.calMon = md - 1; renderMain(); },

@@ -6502,3 +6502,5 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 .ex-day,.ex-day span:last-child{font-weight:400!important}
 .ex-ly b{font-weight:500}
 :root.ds2 #grid .whead .lab{font-weight:400}
+.ex-dayn{border:0;background:var(--track);color:var(--text);font:inherit;font-size:12px;font-weight:400;padding:4px 10px;border-radius:99px;cursor:pointer;text-transform:none;letter-spacing:0}
+.ex-day{align-items:center}
