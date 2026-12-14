@@ -6175,13 +6175,25 @@ function mdPlan() {
 }
 function mdShop() {
   const items = MD.state.shopping || []; const open = items.filter((x) => !x.checked); const done = items.filter((x) => x.checked);
+  const G = ui.mdGroup || settings.mdGroup || 'cat';
   const amt = (x) => [x.amount != null ? String(x.amount).replace('.', ',') : '', x.unit || ''].filter(Boolean).join(' ');
-  const groups = {}; open.forEach((x) => { const k = x.category || 'Øvrige'; (groups[k] = groups[k] || []).push(x); });
-  const it = (x) => `<button class="md-it${x.checked ? ' done' : ''}" data-act="mdTick" data-id="${esc(x.id)}"><i class="md-cb" aria-hidden="true"></i><b>${esc(x.name)}</b>${amt(x) ? `<small>${esc(amt(x))}</small>` : ''}${(x.from || []).length ? `<em>${esc(x.from.join(', '))}</em>` : ''}</button>`;
-  return `<section class="card md-card"><form class="md-add" data-act="mdAddForm" onsubmit="return false"><input id="mdAddIn" type="text" placeholder="Tilføj vare, fx 2 l mælk" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.querySelector('button').click()}"><button class="btn primary" data-act="mdAdd">Tilføj</button></form>
-    ${open.length ? Object.keys(groups).sort((a, b) => (a === 'Øvrige') - (b === 'Øvrige') || a.localeCompare(b, 'da')).map((k) => `<div class="md-grp"><span class="md-gk">${esc(k)}</span><div class="md-its">${groups[k].map(it).join('')}</div></div>`).join('') : '<div class="md-clean">Alt er købt ✓</div>'}
-    ${done.length ? `<details class="md-done"><summary>Købt · ${done.length}</summary><div class="md-its">${done.map(it).join('')}</div></details>` : ''}</section>`;
+  const it = (x, inDish) => { const others = inDish ? (x.from || []).filter((t) => t !== inDish) : (x.from || []);
+    return `<button class="md-it${x.checked ? ' done' : ''}" data-act="mdTick" data-id="${esc(x.id)}"><i class="md-cb" aria-hidden="true"></i><b>${esc(x.name)}</b>${amt(x) ? `<small>${esc(amt(x))}</small>` : ''}${others.length ? `<em>${esc((inDish ? 'også til ' : '') + others.join(', '))}</em>` : ''}</button>`; };
+  // Grupper som i Madro-appen: kategori, butik eller ret (en vare til flere retter står under hver af dem)
+  const groups = {}; const OTHER = 'Øvrige indkøb';
+  open.forEach((x) => { const ks = G === 'store' ? [MD.storeOf(x)] : G === 'dish' ? ((x.from || []).length ? x.from : [OTHER]) : [MD.catOf(x)]; ks.forEach((k) => { (groups[k] = groups[k] || []).push(x); }); });
+  const order = Object.keys(groups).sort((a, b) => G === 'cat' ? MD.CATS.indexOf(a) - MD.CATS.indexOf(b) : (a === OTHER) - (b === OTHER) || (G === 'store' ? (b === (MD.state.primary || '')) - (a === (MD.state.primary || '')) : 0) || a.localeCompare(b, 'da'));
+  const head = (k) => G === 'cat' ? `${MD.CAT_EMO[k] || '🛒'} ${k}` : G === 'dish' && k !== OTHER ? `🍽 ${k}` : G === 'store' ? `🏪 ${k}` : `🛒 ${k}`;
+  const seg = `<div class="md-seg md-gseg">${[['cat', 'Kategori'], ['store', 'Butik'], ['dish', 'Ret']].map(([v, l]) => `<button class="chip${G === v ? ' on' : ''}" data-act="mdGroup" data-v="${v}">${l}</button>`).join('')}<span class="muted md-cnt">${open.length} ${open.length === 1 ? 'vare' : 'varer'}</span></div>`;
+  const sug = MD.suggestions(ui.mdSq || '');
+  const sugHtml = sug.length ? `<div class="md-sug"><span class="md-gk">${ui.mdSq ? 'Forslag' : 'Ofte købt'}</span><div class="md-sugl">${sug.map((s) => `<button class="chip" data-act="mdSug" data-v="${esc(cap(s.n))}">＋ ${esc(cap(s.n))}</button>`).join('')}</div></div>` : '';
+  return `<section class="card md-card"><form class="md-add" onsubmit="return false"><input id="mdAddIn" type="text" placeholder="Tilføj vare, fx 2 l mælk" autocomplete="off" enterkeyhint="done" value="${esc(ui.mdSq || '')}" oninput="__mdSq(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.querySelector('button').click()}"><button class="btn primary" data-act="mdAdd">Tilføj</button></form>
+    ${sugHtml}${seg}
+    ${open.length ? order.map((k) => `<div class="md-grp"><span class="md-gk">${esc(head(k))}</span><div class="md-its">${groups[k].map((x) => it(x, G === 'dish' && k !== OTHER ? k : null)).join('')}</div></div>`).join('') : '<div class="md-clean">Alt er købt ✓</div>'}
+    ${done.length ? `<details class="md-done"><summary>Købt · ${done.length}</summary><div class="md-its">${done.map((x) => it(x)).join('')}</div></details>` : ''}</section>`;
 }
+window.__mdSq = (v) => { ui.mdSq = v; renderMain(false); };
+
 // Søgning i kogebogen: navn, tema og ingredienser
 const mdHit = (r, q) => { const toks = String(q || '').toLowerCase().split(/\s+/).filter(Boolean); if (!toks.length) return true; const R = MD.state.recipes[r.id] || {};
   const h = [r.title, r.theme, (R.themes || []).join(' '), (R.ingredients || []).map((i) => i.name).join(' ')].join(' ').toLowerCase(); return toks.every((t) => h.includes(t)); };
@@ -6621,7 +6633,9 @@ const act = {
   mdWk: (b) => { ui.mdWk = +b.dataset.v; renderMain(); },
   mdMeal: (b) => { ui.mdMeal = b.dataset.v; renderMain(); },
   mdTick: (b) => { MD.toggleItem(b.dataset.id); },
-  mdAdd: async () => { const i = document.getElementById('mdAddIn'); const v = i && i.value.trim(); if (!v) { i && i.focus(); return; } i.value = ''; try { await MD.addItem(v); } catch (e) { toast('Madro: ' + e.message); } },
+  mdAdd: async () => { const i = document.getElementById('mdAddIn'); const v = i && i.value.trim(); if (!v) { i && i.focus(); return; } i.value = ''; ui.mdSq = ''; renderMain(false); try { await MD.addItem(v); } catch (e) { toast('Madro: ' + e.message); } },
+  mdSug: async (b) => { const i = document.getElementById('mdAddIn'); if (i) i.value = ''; ui.mdSq = ''; renderMain(false); try { await MD.addItem(b.dataset.v); toast(b.dataset.v + ' er på listen'); } catch (e) { toast('Madro: ' + e.message); } },
+  mdGroup: (b) => { ui.mdGroup = b.dataset.v; settings.mdGroup = b.dataset.v; save(); renderMain(false); },
   mdFull: () => { ui.mdFull = true; renderMain(); },
   mdFullClose: () => { ui.mdFull = false; renderMain(); },
   mdOpen: (b) => { if (LY.isHub()) { const s = b.dataset.sub || ''; ui.mdView = /indkob/.test(s) ? 'shop' : /opskrift/.test(s) ? 'book' : 'plan'; ui.mdFull = false; act.nav({ dataset: { page: 'madro' } }); return; } madroSub = b.dataset.sub || ''; act.nav({ dataset: { page: 'madro' } }); },

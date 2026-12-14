@@ -7048,3 +7048,8 @@ html.solo .hdr-menu{display:none}
 .md-fk.yes{background:color-mix(in srgb,var(--good) 22%,transparent);color:var(--text)}
 .md-fk.no{background:color-mix(in srgb,#E5484D 16%,transparent);color:var(--text)}
 .md-sel span{white-space:nowrap}
+/* Indkøb: gruppering og forslag */
+.md-gseg{align-items:center;margin:4px 0 6px}
+.md-sug{margin:-4px 0 16px}
+.md-sugl{display:flex;flex-wrap:wrap;gap:8px}
+.md-sugl .chip{height:42px;padding:0 16px;font-size:15px;font-weight:400}

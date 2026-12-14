@@ -43,7 +43,8 @@ async function connect(user) {
     if (!fid) { state.status = 'nofamily'; onChange(); return; }
     state.fid = fid; state.status = 'ok';
     const col = (c) => fs.collection('families/' + fid + '/' + c);
-    unsubs.push(fs.doc('families/' + fid + '/meta/settings').onSnapshot((d) => { state.kids = (d.exists && Array.isArray(d.data().kids)) ? d.data().kids : []; onChange(); }, () => {}));
+    unsubs.push(fs.doc('families/' + fid + '/meta/settings').onSnapshot((d) => { const s = d.exists ? d.data() : {}; state.kids = Array.isArray(s.kids) ? s.kids : []; state.stores = Array.isArray(s.stores) ? s.stores : ['Netto', 'Rema 1000', 'Lidl']; state.primary = s.primary || state.stores[0] || 'Butik'; onChange(); }, () => {}));
+    unsubs.push(fs.doc('families/' + fid + '/meta/freq').onSnapshot((d) => { state.freq = (d.exists && d.data().c) || {}; onChange(); }, () => {}));
     unsubs.push(col('lists').doc('shopping').onSnapshot((d) => { state.shopping = (d.exists && Array.isArray(d.data().items)) ? d.data().items : []; onChange(); }, fail));
     const mon = mondayOf(new Date());
     [mon, addDays(mon, 7)].forEach((m) => {
@@ -143,7 +144,11 @@ export async function addItem(text) {
     else items.push({ id: Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-5), name, unit, amount, from: [], parts: {}, checked: false, createdAt: Date.now() });
     tx.set(ref, { items, updatedAt: Date.now() }, { merge: true });
   });
+  bumpFreq(name);
 }
+// Hvor ofte en vare tilføjes (samme tæller som Madro-appen: meta/freq) – bruges til forslag
+function bumpFreq(name) { const k = normN(name); if (!k || !fs || !state.fid) return; state.freq = { ...(state.freq || {}), [k]: ((state.freq || {})[k] || 0) + 1 };
+  fs.doc('families/' + state.fid + '/meta/freq').set({ c: state.freq }, { merge: true }).catch(() => {}); }
 
 // Hele kogebogen (til inspirationskortet). Rækkefølgen blandes én gang, så kortet viser noget nyt hver gang.
 async function loadAll() {
@@ -264,3 +269,52 @@ export const kidsList = () => (Array.isArray(state.kids) && state.kids.length ? 
 export function kidLikes(rid, kid) { const r = state.recipes[rid] || {}; const m = r.kids || {}; if (m[kid] === true || m[kid] === false) return m[kid]; if (kid in m) return null;
   return (kid === 'c1' || kid === 'c2') && (r.tags || []).some((t) => /b(ø|o)rn/i.test(t)) ? true : null; }
 export const likers = (rid) => kidsList().filter((k) => kidLikes(rid, k.id) === true);
+
+/* ---------- Kategorier og forslag (samme regler som Madro-appen) ---------- */
+export const CATS=["Frugt & grønt","Brød & bager","Kød & fisk","Pålæg","Mejeri","Ost","Frost","Kolonial","Morgenmad","Snacks & slik","Drikkevarer","Vin & øl","Baby & børn","Husholdning","Personlig pleje","Apotek","Kæledyr","Andet"];
+export const CAT_EMO={"Frugt & grønt":"🥕","Brød & bager":"🥖","Kød & fisk":"🥩","Pålæg":"🥪","Mejeri":"🥛","Ost":"🧀","Frost":"❄️","Kolonial":"🫙","Morgenmad":"🥣","Snacks & slik":"🍫","Drikkevarer":"🥤","Vin & øl":"🍷","Baby & børn":"🍼","Husholdning":"🧻","Personlig pleje":"🧴","Apotek":"💊","Kæledyr":"🐾","Andet":"🛒","Øvrige":"🛒","Øvrige indkøb":"🛒","Fundet":"✓"};
+const CAT_OLD={"Brød":"Brød & bager","Mejeri & æg":"Mejeri","Krydderier & bagning":"Kolonial"};
+const CAT_RULES=[
+ ["Drikkevarer",["æblemost","=most"]],
+ ["Snacks & slik",["pebernødder","chokoladekiks"]],
+ ["Kolonial",["i tomat","hakkede tomater","flåede tomater","passata","tomatpuré","tomatpure","kokosmælk","tun i","makrel","sardiner","bouillon","dåse","kikærter","kidneybønner","sorte bønner","hvide bønner","linser","bønner i","majs på dåse","kartoffelmel","majsstivelse","maizena","chiliflager","chilipulver","chilisauce","sweet chili","sriracha","stødt","peberkorn","hvidløgspulver","løgpulver","sovsekulør","kulør","jævner"]],
+ ["Baby & børn",["bleer","=ble","vådservietter","babygrød","grødpulver","modermælk","babymos","sutter","sut","sutteflaske","bleposer"]],
+ ["Apotek",["plaster","hovedpine","panodil","pamol","ipren","treo","halstablet","halspastil","vitamin","multivitamin","næsespray","termometer","håndkøb","smertestillende","allergi","fiskeolie","omega"]],
+ ["Kæledyr",["hundefoder","kattefoder","kattegrus","godbid","hundesnack","kattemad","hundemad","tyggeben"]],
+ ["Husholdning",["toiletpapir","køkkenrulle","opvask","vaskemiddel","skyllemiddel","affaldsposer","frysepose","fryseposer","folie","husholdningsfilm","bagepapir","stearinlys","fyrfadslys","=lys","rengøring","klude","svamp","grydesvamp","pålægsposer","wc","toiletrens","kalkfjerner","tørretumbler","sølvpapir"]],
+ ["Personlig pleje",["tandpasta","tandbørste","tandtråd","shampoo","balsam","sæbe","håndsæbe","bodylotion","deodorant","=deo","bind","tamponer","trusseindlæg","barberblade","barberskum","vatrondeller","vatpinde","hudcreme","solcreme","læbepomade"]],
+ ["Frost",["frost","frosne","frossen","=is","flødeis","isvafler","pommes frites","pizza","fiskefileter frost"]],
+ ["Pålæg",["leverpostej","postej","spegepølse","rullepølse","hamburgerryg","skinke","salami","pålæg","remoulade","sylte","kyllingepålæg","hønsesalat","italiensk salat","tunsalat","rejesalat","pålægssalat","hummus"]],
+ ["Ost",["=ost","feta","mozzarella","parmesan","cheddar","brie","camembert","gouda","danbo","havarti","mascarpone","ricotta","halloumi","burrata","rygeost","hytteost","smøreost"]],
+ ["Morgenmad",["havregryn","müsli","musli","granola","cornflakes","havrefras","=fras","morgenmad","ota","weetabix","cheerios","rice krispies","guldkorn"]],
+ ["Mejeri",["mælk","fløde","creme fraiche","crème fraîche","yoghurt","skyr","ymer","kærnemælk","smør","=æg","æg","kvark","margarine","piskefløde","madlavningsfløde","kefir"]],
+ ["Frugt & grønt",["løg","porre","gulerod","gulerødder","kartoffel","kartofler","kål","broccoli","salat","agurk","tomat","peberfrugt","squash","courgette","aubergine","champignon","svampe","spinat","rucola","persille","koriander","basilikum","dild","purløg","mynte","ingefær","chili","citron","=lime","æble","pære","banan","appelsin","mandarin","klementin","druer","avocado","selleri","rødbede","pastinak","græskar","bær","frugt","grønt","krydderurter","majs","ærter","bønner","asparges","fennikel","radiser","kiwi","melon","ananas","mango"]],
+ ["Brød & bager",["brød","pita","tortilla","wraps","boller","baguette","knækbrød","burgerboller","rundstykker","croissant","wienerbrød","kanelsnegl","flutes","flûtes","sandwich"]],
+ ["Kød & fisk",["hakket","kød","kylling","flæsk","steg","kotelet","kalkun","bacon","pølse","pølser","medister","laks","torsk","fisk","rejer","frikadelle","mørbrad","nakke","filet","bryst","=lam","culotte","bøf","ribben","andebryst","andelår","=and","kyllingelår","rødspætte","sild","muslinger"]],
+ ["Kolonial",["ris","pasta","spaghetti","penne","nudler","lasagneplader","couscous","bulgur","quinoa","olie","eddike","sennep","ketchup","mayonnaise","soja","honning","peanutbutter","syltetøj","marmelade","nødder","mandler","tahin","pesto","oliven","kapers","sirup","salt","peber","karry","spidskommen","paprika","kanel","laurbær","timian","oregano","rosmarin","krydderi","bagepulver","natron","gær","sukker","flormelis","hvedemel","rugmel","=mel","mel","vanilje","kakao","muskat","kardemomme","gurkemeje","rasp","rosiner","dressing","sauce","bouillon","fond","konserves","chokoladeknapper","marcipan","nutella"]],
+ ["Snacks & slik",["chips","slik","chokolade","kiks","småkager","popcorn","lakrids","vingummi","peanuts","saltstænger","dip","nachos","snacks","bolsjer","pebernødder"]],
+ ["Vin & øl",["=øl","=vin","rødvin","hvidvin","rosé","rosevin","champagne","cava","prosecco","snaps","spiritus","gin","whisky","vodka","=rom","cider","porter","pilsner","julebryg","hvidtøl","portvin"]],
+ ["Drikkevarer",["iste","cola","juice","saft","sodavand","danskvand","kaffe","=te","mineralvand","=vand","kildevand","energidrik","smoothie","kakao drik","cacao"]]
+];
+const COMMON=["mælk","minimælk","letmælk","sødmælk","kærnemælk","havredrik","fløde","piskefløde","madlavningsfløde","creme fraiche","yoghurt","skyr","smør","smørbar","ost","revet ost","mozzarella","feta","parmesan","flødeost","hytteost","æg","rugbrød","toastbrød","franskbrød","boller","pitabrød","tortillas","knækbrød","havregryn","müsli","cornflakes","havrefras","kaffe","te","juice","appelsinjuice","sodavand","danskvand","øl","vin","vand",
+"agurk","tomater","cherrytomater","salat","peberfrugt","løg","rødløg","hvidløg","porrer","gulerødder","kartofler","bagekartofler","søde kartofler","broccoli","blomkål","spidskål","hvidkål","squash","champignon","spinat","avocado","citron","lime","bananer","æbler","pærer","appelsiner","klementiner","vindruer","jordbær","blåbær","ingefær","persille","purløg","dild","basilikum","koriander","forårsløg",
+"hakket oksekød","hakket svinekød","hakket kylling","kyllingebryst","kyllingelår","hel kylling","bacon","pølser","medisterpølse","skinke","leverpostej","rullepølse","spegepølse","pålæg","laks","torsk","rejer","tun i vand","makrel i tomat","fiskefrikadeller","frikadeller","flæskesteg","koteletter",
+"pasta","spaghetti","penne","lasagneplader","ris","basmatiris","jasminris","couscous","nudler","hvedemel","sukker","flormelis","bagepulver","gær","salt","peber","karry","paprika","oregano","kanel","olivenolie","rapsolie","eddike","sennep","ketchup","mayonnaise","remoulade","soja","hakkede tomater","flåede tomater","tomatpuré","kokosmælk","kikærter","kidneybønner","linser","bouillon","honning","syltetøj","nutella","peanutbutter","rosiner","nødder","mandler",
+"frosne ærter","frosne grøntsager","pommes frites","is","pizza","chips","popcorn","slik","chokolade","kiks","peanuts",
+"toiletpapir","køkkenrulle","opvaskemiddel","opvasketabs","vaskemiddel","skyllemiddel","affaldsposer","fryseposer","husholdningsfilm","sølvpapir","bagepapir","tandpasta","shampoo","håndsæbe","bleer","servietter","stearinlys","batterier"];
+function guessCat(name) { const n = normN(name), words = n.split(' ');
+  for (const [cat, keys] of CAT_RULES) { for (const k0 of keys) { if (k0[0] === '=') { const k = k0.slice(1); if (words.includes(k) || (k.length > 1 && words.some((w) => w.endsWith(k) && w.length > k.length + 2 && k !== 'is' && k !== 'and' && k !== 'te' && k !== 'lys'))) return cat; } else if (n.includes(normN(k0))) return cat; } }
+  return 'Andet'; }
+export const catOf = (it) => { let c = it.category; if (c === 'Mejeri & æg') { const g = guessCat(it.name); return g === 'Ost' ? 'Ost' : 'Mejeri'; } c = CAT_OLD[c] || c; return CATS.includes(c) ? c : guessCat(it.name); };
+export const storeOf = (it) => it.store || state.primary || 'Butik';
+// Forslag: det, I ofte køber (uden noget skrevet), ellers varer der passer til det skrevne – ikke det, der allerede står på listen
+export function suggestions(q) {
+  const c = state.freq || {}; const nq = normN(q); const names = new Map(); const put = (n) => { const k = normN(n); if (k && !names.has(k)) names.set(k, n); };
+  Object.keys(c).forEach(put); COMMON.forEach(put);
+  const open = new Set(state.shopping.filter((x) => !x.checked).map((x) => normN(x.name)));
+  let list = [...names.entries()].map(([k, n]) => ({ k, n, f: c[k] || 0 })).filter((x) => !open.has(x.k));
+  if (!nq) return list.filter((x) => x.f > 0).sort((a, b) => b.f - a.f || a.n.localeCompare(b.n, 'da')).slice(0, 15);
+  const score = (x) => { const w = x.k.split(' '); if (x.k.startsWith(nq)) return 3; if (w.some((p) => p.startsWith(nq))) return 2; if (x.k.includes(nq)) return 1; return 0; };
+  const sc = list.map((x) => ({ ...x, s: score(x) })).filter((x) => x.s > 0); const strong = sc.filter((x) => x.s >= 2).length;
+  return sc.filter((x) => x.s >= 2 || strong < 5).sort((a, b) => b.s - a.s || b.f - a.f || a.k.length - b.k.length || a.n.localeCompare(b.n, 'da')).slice(0, 12);
+}
