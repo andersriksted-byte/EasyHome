@@ -6392,7 +6392,7 @@ function kalHero() {
   const nToday = up.filter(([d]) => sameDay(d, new Date())).length;
   const next = (f) => { const x = kalUpcoming(14, f)[0]; if (!x) return 'intet planlagt'; const [d, e] = x; const t = startOfDay(new Date());
     return (sameDay(d, t) ? 'i dag' : sameDay(d, addDays(t, 1)) ? 'i morgen' : DAYS[d.getDay()]) + (e.allDay ? '' : ' ' + hhmm(e.start)); };
-  const tabs = [['over', 'Overblik', nToday ? `${nToday} i dag` : 'fri i dag'], ['kalender', 'Kalender', `uge ${isoWeek(new Date())}`]]
+  const tabs = [['over', 'Overblik', (() => { const n = new Date(); const x = up.find(([, e]) => !e.allDay && e.start > n); return x ? kalWhen(x[0], x[1]) : nToday ? `${nToday} i dag` : 'intet planlagt'; })()], ['kalender', 'Kalender', `uge ${isoWeek(new Date())}`]]
     .concat(svcUsed('todo') && pageOn('todo') ? [['todo', 'To do', (() => { const t = startOfDay(new Date()); const n = kalTodos(t).filter((x) => !x.done).length; return n ? `${n} i dag` : 'alt klaret'; })()]] : [])
     .concat(svcUsed('holdsport') && pageOn('holdsport') ? [['holdsport', 'Holdsport', next((e) => e.hs)]] : [])
     .concat(svcUsed('kampklar') && pageOn('kampklar') ? [['kampklar', 'DBU KampKlar', next((e) => e.db)]] : [])

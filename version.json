@@ -1,5 +1,5 @@
 {
-  "version": "1.294.2",
+  "version": "1.294.3",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.294.3",
+      "date": "14. december 2026",
+      "title": "Næste aftale på Overblik",
+      "items": [
+        "Overblik-knappen viser nu, hvornår næste aftale er"
+      ]
+    },
     {
       "version": "1.294.2",
       "date": "14. december 2026",
