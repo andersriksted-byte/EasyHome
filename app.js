@@ -5188,7 +5188,7 @@ function chapOpen() {
   document.getElementById('chap')?.remove();
   const el = document.createElement('div'); el.id = 'chap'; el.className = 'chap'; el.setAttribute('data-nocap', '');
   const d = new Date();
-  el.innerHTML = `<div class="chap-top"><b>${hhmm(d)}</b><span>${esc(cap(longDate(d)))}</span><span class="chap-wx" id="chapWx"></span><span class="bell-wrap chap-bell" id="bellWrapChap"></span></div>
+  el.innerHTML = `<div class="chap-top"><b>${hhmm(d)}</b><span>${esc(cap(longDate(d)))}</span><span class="chap-wx" id="chapWx" data-act="chapGo" data-page="vejr" role="button" aria-label="Vejret"></span><span class="bell-wrap chap-bell" id="bellWrapChap"></span></div>
 <div class="chap-list">${CHAP.map((c, i) => { const priv = i === 0 && settings.chapImg1; const sub = i === 0 ? settings.chapSub || '' : c.s;
   return `<button class="chap-t" data-act="chapGo" data-page="${c.page}"><img alt="" style="object-position:${c.pos || '50% 50%'};filter:brightness(${c.dim || .9})"${priv ? ' data-ph1="1"' : ` src="${c.img}?v=${APP_VERSION}"`} onload="this.classList.add('in')" onerror="this.remove()"><i class="chap-sh"></i>
 <span class="chap-tx">${c.logo ? `<img class="chap-logo" src="${c.logo}?v=${APP_VERSION}" alt="${esc(c.t)}">` : `<b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`}</span>${c.page === 'musik' ? '<span class="chap-vin" data-act="chapMus" aria-label="Vis musikken" hidden><i></i></span>' : ''}<span class="chap-go"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button>`; }).join('')}</div>`;

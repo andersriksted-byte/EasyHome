@@ -6743,3 +6743,4 @@ html.solo .hdr-menu{display:none}
 :root .auh-t>*{position:relative;z-index:3}
 :root .auh-t.on{background:transparent;box-shadow:none}
 :root .auh-t small{transition:color .35s ease}
+:root .chap-wx{cursor:pointer;-webkit-tap-highlight-color:transparent}
