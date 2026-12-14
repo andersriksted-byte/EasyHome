@@ -1,5 +1,5 @@
 {
-  "version": "1.303.0",
+  "version": "1.303.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.303.1",
+      "date": "15. december 2026",
+      "title": "Dashboard vises helt igen",
+      "items": [
+        "Kortene på Dashboard blev skåret af under fotohovedet – nu fylder de hele pladsen",
+        "Rediger widgets virker igen, og man kan scrolle ned til alle kort"
+      ]
+    },
     {
       "version": "1.303.0",
       "date": "15. december 2026",

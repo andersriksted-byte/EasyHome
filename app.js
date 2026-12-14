@@ -4493,7 +4493,8 @@ function scaleGrid() {
 let mainRO = null; let mainH = 0;
 function watchMain() { const m = document.getElementById('main'); if (!m || mainRO || !window.ResizeObserver) return; mainRO = new ResizeObserver(() => { const h = m.clientHeight; if (Math.abs(h - mainH) > 2) { mainH = h; if (ui.page === 'forside' && !ui.editing) requestAnimationFrame(scaleGrid); } }); mainRO.observe(m); }
 function padBottom() {
-  const m = document.querySelector('.main'); if (!m) return; m.style.paddingBottom = ''; const ws = [...document.querySelectorAll('#grid .w')]; if (!ws.length) return;
+  const m = document.querySelector('.main'); if (!m) return; m.style.paddingBottom = ''; if (ehGroupOn()) return; // vægskærmen: dashboardet scroller inde i siden, ikke i hele hovedfeltet
+  const ws = [...document.querySelectorAll('#grid .w')]; if (!ws.length) return;
   const mr = m.getBoundingClientRect(); const last = Math.max(...ws.map((w) => w.getBoundingClientRect().bottom));
   const contentBottom = mr.top - m.scrollTop + m.scrollHeight; const need = last + 24 - contentBottom;
   if (need > 0) m.style.paddingBottom = (parseFloat(getComputedStyle(m).paddingBottom) + need) + 'px';
