@@ -1,5 +1,5 @@
 {
-  "version": "1.288.0",
+  "version": "1.289.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.289.0",
+      "date": "14. december 2026",
+      "title": "Kalenderen uden tidsgitter",
+      "items": [
+        "Ugen og dagen vises nu som kasser i stedet for timeskemaet – en aftale i gang fyldes op, så man kan se, hvor meget der er tilbage",
+        "Ens, skarp skrift i kalender og overblik, som i resten af det nye easyHome"
+      ]
+    },
     {
       "version": "1.288.0",
       "date": "14. december 2026",

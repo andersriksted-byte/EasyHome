@@ -7244,3 +7244,36 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .kal-page2 .tg-ev.run,.cu-r.run,.kal-pc .kal-ev.run{background:linear-gradient(90deg,var(--track) 0 var(--p),color-mix(in srgb,var(--mc,var(--pastel3)) 70%,var(--card)) var(--p) 100%)!important;color:var(--text)}
 :root.dark .kal-page2 .tg-ev.run,:root.dark .cu-r.run,:root.dark .kal-pc .kal-ev.run{background:linear-gradient(90deg,color-mix(in srgb,var(--text) 6%,var(--card)) 0 var(--p),color-mix(in srgb,var(--mc,var(--pastel3)) 38%,var(--card)) var(--p) 100%)!important}
 .cu-r.run .cu-m small,.kal-pc .kal-ev.run .kal-m small{color:var(--muted)}
+/* Kalender som kasser (vægskærmen) */
+.cb-grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;flex:1;min-height:0;overflow-y:auto;align-items:stretch}
+.cb-col{display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px 6px;border-radius:20px}
+.cb-col.today{background:color-mix(in srgb,var(--mc) 16%,transparent)}
+.cb-col.old{opacity:.6}
+.cb-h{display:flex;flex-direction:column;align-items:center;padding:2px 0 6px}
+.cb-h small{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.cb-h b{font-size:26px;font-weight:300;line-height:1.1}
+.cb-col.today .cb-h b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--mc);color:#2a1f4a;box-shadow:0 0 14px -3px color-mix(in srgb,var(--mc) 75%,transparent)}
+.cb-list{display:flex;flex-direction:column;gap:6px}
+.cb-r{grid-template-columns:1fr;gap:2px;padding:10px 10px;min-height:0;border-radius:14px;position:relative}
+.cb-r .cu-t{font-size:16px}
+.cb-r .cu-m b{font-size:14px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cb-r .cu-m small{font-size:12px}
+.cb-r::after{content:"";position:absolute;top:10px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.cb-r.past{opacity:.45}
+.cb-none{font-size:13px;font-weight:300;color:var(--muted);text-align:center;padding:10px 0}
+.cb-grid.one{grid-template-columns:1fr}
+.cb-grid.one .cb-col{padding:0}
+.cb-grid.one .cb-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cb-grid.one .cb-r{grid-template-columns:70px minmax(0,1fr);padding:14px 16px;min-height:72px}
+.cb-grid.one .cb-r .cu-t{font-size:20px}
+.cb-grid.one .cb-r .cu-m b{font-size:17px}
+.cb-grid.one .cb-r .cu-m small{font-size:14px}
+.cal-wkv:has(.cb-grid){display:flex;flex-direction:column}
+/* Kun Outfits rigtige vægte (100–500) – fed over 500 blev "smurt" af browseren */
+.kal-page2 b,.kal-page2 strong,.kal-page2 small,.kal-page2 button,.kal-page2 .hs-dh{font-weight:500}
+.kal-page2 .arr,.kal-page2 .btn,.kal-page2 .caltd-btn{font-weight:400}
+.kal-page2 .cu-m b,.kal-page2 .kal-m b,.kal-pc .kal-m b{font-weight:500}
+.kal-page2 .cu-t,.kal-page2 .kal-t{font-weight:300}
+.kal-page2 small{font-weight:300}
+.kal-page2 .kal-dc b,.kal-page2 .cb-h b,.kal-page2 .kal-dl b{font-weight:300}
+.kal-page2 .cb-h small,.kal-page2 .kal-dl small,.kal-page2 .cu-dh span,.kal-page2 .hs-dh,.kal-page2 .ts-mg small{font-weight:500}

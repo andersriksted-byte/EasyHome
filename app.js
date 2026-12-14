@@ -2422,7 +2422,7 @@ function pageKalender() {
     h += up.map((e, i) => (i === 0 ? tlRow(e, 'next', '') : tlRow(e, 'later', `--s:${Math.max(0, Math.min(1, 1 - (e.start.getTime() - nowMs) / 3600000 / 12)).toFixed(2)}`))).join('') || '<div class="tl-none">Ingen flere aftaler i dag</div>';
     return `<div class="tl-list cal-tl">${h}</div>`;
   };
-  const list = timed.length && sameDay(day, today) ? dayTl() : timed.length ? parts.map(([l, a, b]) => { const xs = timed.filter((e) => { const h = e.start < day ? 0 : e.start.getHours(); return h >= a && h < b; }); return xs.length ? `<div class="ts-part"><div class="hs-dh">${l}</div>${xs.map(row).join('')}</div>` : ''; }).join('') : '';
+  const list = !ph && timed.length ? calBoxCols([day], today, true) : timed.length && sameDay(day, today) ? dayTl() : timed.length ? parts.map(([l, a, b]) => { const xs = timed.filter((e) => { const h = e.start < day ? 0 : e.start.getHours(); return h >= a && h < b; }); return xs.length ? `<div class="ts-part"><div class="hs-dh">${l}</div>${xs.map(row).join('')}</div>` : ''; }).join('') : '';
   const tds = settings.calTodo ? todoEvents(day, addDays(day, 1)) : [];
   const menu = settings.calMenu === false ? '' : dayMenu(day);
   const dayTitle = sameDay(day, today) ? 'I dag' : sameDay(day, addDays(today, 1)) ? 'I morgen' : sameDay(day, addDays(today, -1)) ? 'I går' : cap(DAYS_LONG[day.getDay()]);
@@ -2432,7 +2432,7 @@ function pageKalender() {
       return `<section class="card ts-right cal-right cal-wkv${ui.calSlide ? (ui.calSlide > 0 ? ' slidel' : ' slider') : ''}" data-swipe="cal">
       <div class="ts-rh"><b>Uge ${isoWeek(a0)} <span class="muted">${a0.getDate()}. ${esc(MONTHS[a0.getMonth()].slice(0, 3))} – ${z.getDate()}. ${esc(MONTHS[z.getMonth()].slice(0, 3))}</span></b>${seg}<span class="parrows"><button class="arr" data-act="calPrev" aria-label="Forrige uge">‹</button><button class="arr" data-act="calNext" aria-label="Næste uge">›</button></span><button class="btn line" data-act="calRefresh" aria-label="Hent kalenderen nu">${svg('refresh', 18)}</button></div>
       ${D.cal && D.cal.errors.length ? `<div class="err">${esc(D.cal.errors.map((e) => e.cal + ': ' + e.msg).join(' · '))}</div>` : ''}
-      ${calTimeGrid(days, today)}
+      ${ph ? calTimeGrid(days, today) : calBoxCols(days, today)}
       ${calLegend(cals)}
     </section>`; })() : `<section class="card ts-right cal-right${ui.calSlide ? (ui.calSlide > 0 ? ' slidel' : ' slider') : ''}" data-swipe="cal">
       <div class="ts-rh"><b>${esc(dayTitle)} <span class="muted">${day.getDate()}. ${esc(MONTHS[day.getMonth()])}${day.getFullYear() !== today.getFullYear() ? ' ' + day.getFullYear() : ''}</span></b>${seg}<span class="parrows"><button class="arr" data-act="calStep" data-dir="-1" aria-label="Dagen før">‹</button><button class="arr" data-act="calStep" data-dir="1" aria-label="Dagen efter">›</button></span><button class="btn line" data-act="calRefresh" aria-label="Hent kalenderen nu">${svg('refresh', 18)}</button></div>
@@ -2452,6 +2452,19 @@ const calHH = () => ui.calHH || CAL_HH0;
 let calRefs = [];
 const calMap = new Map();
 const evRef = (e) => `data-act="calEv" data-i="${refIdx(calRefs, calMap, [e.uid || e.id || '', e.title, e.start && +e.start, e.end && +e.end, e.calId || e.cal || ''].join('|'), e)}" role="button" tabindex="0"`;
+// Kalenderen som kasser (i stedet for tidsgitter): én kolonne pr. dag, tiden stort til venstre,
+// en aftale i gang fyldes op efterhånden som tiden løber, den næste lyser lavendel
+function calBoxCols(days, today, timedOnly = false) {
+  const now = new Date(); const nx = CAL_NEXT();
+  const isNx = (e) => nx && nx.title === e.title && +nx.start === +e.start;
+  const box = (e, d) => { const run = !e.allDay && e.start <= now && e.end > now; const p = run ? Math.max(0, Math.min(100, (now - e.start) / Math.max(1, e.end - e.start) * 100)) : 0;
+    const who = (e.hs || e.ts || e.db || e.au) ? (evWho(e) || evSrc(e)) : evSrc(e);
+    return `<button class="cu-r cb-r${run ? ' run' : isNx(e) ? ' next' : ''}${e.end <= now ? ' past' : ''}${e.todo ? ' tdev' : ''}" ${evRef(e)} style="--c:${esc(e.color || '#888')}${run ? `;--p:${p.toFixed(1)}%` : ''}"><span class="cu-t">${e.allDay || e.todo ? '<small>Hele<br>dagen</small>' : e.start < d ? '<small>Fortsat</small>' : hhmm(e.start)}</span><span class="cu-m"><b>${esc(e.title)}</b><small>${esc(run ? `til ${hhmm(e.end)} · ${who}` : [e.allDay || e.start < d ? '' : `til ${hhmm(e.end)}`, who].filter(Boolean).join(' · '))}</small></span></button>`; };
+  const col = (d) => { const all = eventsOn(d, true).filter((e) => !e.todo || !timedOnly).sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start)); const es = timedOnly ? all.filter((e) => !e.allDay && !(e.start <= d && e.end >= addDays(d, 1))) : all;
+    const lbl = sameDay(d, today) ? 'I dag' : sameDay(d, addDays(today, 1)) ? 'I morgen' : DAYS[d.getDay()];
+    return `<div class="cb-col${sameDay(d, today) ? ' today' : ''}${d < today ? ' old' : ''}${d.getDay() % 6 === 0 ? ' we' : ''}">${timedOnly ? '' : `<div class="cb-h"><small>${esc(lbl)}</small><b>${d.getDate()}.</b></div>`}<div class="cb-list">${es.map((e) => box(e, d)).join('') || '<div class="cb-none">Fri</div>'}</div></div>`; };
+  return `<div class="cb-grid${timedOnly ? ' one' : ''}" style="--n:${days.length}">${days.map(col).join('')}</div>`;
+}
 function calTimeGrid(days, today) {
   const CAL_HH = calHH();
   const now0 = Date.now(); const evs = days.map((d) => eventsOn(d, true).filter((e) => !sameDay(d, today) || e.allDay || e.end.getTime() > now0)); // i dag: overståede aftaler vises ikke
