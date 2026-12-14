@@ -1,5 +1,5 @@
 {
-  "version": "1.250.8",
+  "version": "1.251.0",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,16 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.251.0",
+      "date": "14. december 2026",
+      "title": "Flere kort i det nye design",
+      "items": [
+        "Kommende er delt op i I dag, I morgen og de næste dage",
+        "Skoleskema, Lektier, Indkøbsliste, Madplan og Dagens ret har fået det nye udseende",
+        "Timen, der er i gang på skoleskemaet, viser hvor langt den er kommet"
+      ]
+    },
     {
       "version": "1.250.8",
       "date": "14. december 2026",

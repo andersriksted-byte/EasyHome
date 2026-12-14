@@ -6426,3 +6426,61 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 .ex-ly.gone::before{content:"";position:absolute;right:12px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 6px color-mix(in srgb,var(--warn) 70%,transparent)}
 :root.ds2 #grid .ex-ly.on small em{color:#8A4B12}
 .ex-ring .ex-ringc b{max-width:80%}
+
+/* ===================== Etape 3 (E): resterende kort ===================== */
+/* Aula skema: rækker som Kommende – tid, fag, lokale; timen nu i lavendel, farven løber ud efterhånden */
+:root.ds2 #grid .auw-tl .ao-l{grid-template-columns:3.1em minmax(0,1fr);border-radius:12px;padding:0 .5em;align-items:center}
+:root.ds2 #grid .auw-tl .ao-bar{display:none}
+:root.ds2 #grid .auw-tl .ao-t{font-weight:600;font-size:.95em}
+:root.ds2 #grid .auw-tl .ao-t small{display:block;font-weight:400;color:var(--muted);font-size:.8em}
+:root.ds2 #grid .auw-tl .ao-l b{font-weight:500;color:var(--text)}
+:root.ds2 #grid .auw-tl .ao-l small{color:var(--muted)}
+:root.ds2 #grid .auw-tl .ao-l.done{opacity:.45}
+:root.ds2 #grid .auw-tl .ao-l.now{background:linear-gradient(90deg,var(--track) 0 calc(var(--p,0%) - 3%),var(--pastel3) calc(var(--p,0%) + 3%) 100%);color:#16171A}
+:root.ds2 #grid .auw-tl .ao-l.now b,:root.ds2 #grid .auw-tl .ao-l.now .ao-t{color:#16171A}
+:root.ds2.dark #grid .auw-tl .ao-l.now{background:linear-gradient(90deg,var(--track) 0 calc(var(--p,0%) - 3%),color-mix(in srgb,var(--pastel3) 55%,var(--card)) calc(var(--p,0%) + 3%) 100%)}
+:root.ds2.dark #grid .auw-tl .ao-l.now b,:root.ds2.dark #grid .auw-tl .ao-l.now .ao-t{color:var(--text)}
+:root.ds2 #grid .auw-tl .ao-tln{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+/* Lektier: dag-overskrift lille og dæmpet, hver lektie et rundt felt med faget i farve */
+:root.ds2 #grid .auw-hl{font-weight:600;letter-spacing:.02em}
+:root.ds2 #grid .auw-hw{border-left:0;border-radius:16px;background:var(--track);padding:9px 12px}
+:root.ds2 #grid .auw-ty{font-weight:600}
+:root.ds2 #grid .auw-hw p{font-size:14px;font-weight:400;color:var(--text);margin:2px 0 0}
+:root.ds2 #grid .auw-tag{font-weight:600}
+/* Indkøbsliste: rolige brikker og et rundt tilføj-felt */
+:root.ds2 #grid .shopchip{background:var(--track);box-shadow:none;height:32px;font-size:14px;font-weight:500;padding:0 12px 0 10px}
+:root.ds2 #grid .shopchip em{font-weight:500}
+:root.ds2 #grid .shopadd input{border:0;background:var(--track);border-radius:16px;padding:0 14px;min-height:44px}
+:root.ds2 #grid .shopadd .btn{border-radius:14px;min-height:44px;width:44px}
+:root.ds2 #grid .scat-h b{font-weight:600}
+:root.ds2 #grid .scat-h{font-size:12px;color:var(--muted)}
+:root.ds2 #grid .shopitem{border-radius:12px}
+/* Madplan / Dagens ret: felter i spor-farve, dagen i dag i pastel, titlen let */
+:root.ds2 #grid .mdbig:not(.has-img){background:var(--track)}
+:root.ds2 #grid .mdbig b{font-weight:500}
+:root.ds2 #grid .mdbig.empty-day b{font-weight:500;color:var(--text)}
+:root.ds2 #grid .mdbig.empty-day span{color:var(--muted);opacity:1}
+:root.ds2 #grid .mdday{background:var(--track);border-radius:16px}
+:root.ds2 #grid .mdday.today{box-shadow:none;background:var(--pastel4);color:#16171A}
+:root.ds2 #grid .mdday.today .mdlab{color:#5A3B16}
+:root.ds2 #grid .mdlab{font-weight:600;color:var(--muted)}
+:root.ds2 #grid .mdday>.mdnone{background:transparent;color:var(--muted)}
+/* Dagens ret-kortet (dagensret) */
+/* Dagens ret: billedet fylder hele kortet; uden ret står teksten direkte på kortet (ingen indre boks) */
+:root.ds2 #grid .w.card[data-wid=dagensret]:has(.dret){padding:0;overflow:hidden}
+:root.ds2 #grid .w[data-wid=dagensret] .dret{border-radius:0;background-color:var(--track)}
+:root.ds2 #grid .w[data-wid=dagensret] .dret.empty-day{background:var(--card)}
+:root.ds2 #grid .w[data-wid=dagensret] .dret-in{padding:16px}
+:root.ds2 #grid .w[data-wid=dagensret] .dret-lab{font-size:14px;font-weight:500;opacity:1}
+:root.ds2 #grid .w[data-wid=dagensret] .dret.empty-day .dret-lab{color:var(--muted)}
+:root.ds2 #grid .w[data-wid=dagensret] .dret-txt b{font-weight:500}
+:root.ds2 #grid .w[data-wid=dagensret] .dret.empty-day .dret-txt b{font-size:clamp(18px,7cqmin,26px)}
+:root.ds2 #grid .w[data-wid=dagensret] .dret.empty-day .dret-txt span{color:var(--muted);font-size:13px}
+:root.ds2 #grid .w[data-wid=dagensret] .dret-st{font-weight:600}
+/* Kommende: dag-overskrifter (I dag, I morgen, Tirsdag …) */
+.ex-day{grid-column:1/-1;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:6px 2px 0;min-height:0;align-self:end}
+.ex-cal{grid-auto-rows:auto}
+.ex-cal>.ex-ev{min-height:52px}
+:root.ds2 #grid .auw-tl .ao-l,:root.ds2 #grid .auw-tl .ao-tl>*{flex:none}
+:root.ds2 #grid .auw-tl .ao-l>div{padding:.25em 0}
+:root.ds2 #grid .ex-cal.low .ex-day{display:none}

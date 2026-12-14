@@ -895,9 +895,11 @@ function wNaeste(size, h = 1, wd = 1, x = null) {
     const dl = (d) => (sameDay(d, t0) ? 'I dag' : sameDay(d, addDays(t0, 1)) ? 'I morgen' : cap(DAYS[d.getDay()]));
     const cols = h === 1 ? Math.min(wd, 3) : wd >= 3 ? 2 : 1;
     const first = L.findIndex((e) => !e.allDay);
+    let lastDay = '';
     return cardHead('Kommende') + `<div class="ex-cal" style="--c:${cols}" data-trim>${L.map((e, i) => { const sd = e.allDay ? startOfDay(e.start) : e.start; const run = !e.allDay && e.start.getTime() <= now;
+      const dn = dl(sd < t0 ? t0 : sd); const hd = h > 1 && dn !== lastDay ? `<div class="ex-day">${esc(dn)}</div>` : ''; lastDay = dn;
       const prog = run ? Math.max(0, Math.min(100, ((now - e.start.getTime()) / Math.max(1, e.end - e.start)) * 100)) : 0;
-      return `<div class="ex-ev${i === (first < 0 ? 0 : first) ? ' ex-evn' : ''}${run ? ' ex-run' : ''}"${run ? ` style="--p:${prog.toFixed(1)}%"` : ''} ${evRef(e)}><b class="num">${e.allDay ? 'Hele' : run ? 'Nu' : hhmm(e.start)}</b><span><b>${esc(e.title)}</b><small>${esc([dl(sd < t0 ? t0 : sd), e.who].filter(Boolean).join(' · '))}</small></span></div>`; }).join('')}</div>`;
+      return hd + `<div class="ex-ev${i === (first < 0 ? 0 : first) ? ' ex-evn' : ''}${run ? ' ex-run' : ''}"${run ? ` style="--p:${prog.toFixed(1)}%"` : ''} ${evRef(e)}><b class="num">${e.allDay ? 'Hele' : run ? 'Nu' : hhmm(e.start)}</b><span><b>${esc(e.title)}</b><small>${esc((h > 1 ? [e.who] : [dn, e.who]).filter(Boolean).join(' · '))}</small></span></div>`; }).join('')}</div>`;
   }
   // Kun aftaler, der ikke er begyndt endnu – en aftale i gang springes over
   // En aftale, der er i gang, bliver stående, til den er slut (vises som "I gang – til kl. …")
@@ -2949,7 +2951,8 @@ function wAuSkema(size, h = 1, wd = 1, x = {}) {
     return cardHead('Skoleskema · ' + dn, chips) + `<div class="auw-cols tiny">${who.map(col).join('')}</div>`; }
   // Samme tidslinje som på Aula-siden – hele dagen; skriften tilpasses kortet (data-fit). Ét barn i et bredt kort: dagen deles i to kolonner.
   const row = (x) => { const st = !isToday ? '' : x.end <= now ? ' done' : x.start <= now ? ' now' : ''; const sub = (x.teachers || []).find((t) => t.sub); const canc = /cancel|aflys/i.test(x.status || '');
-    return `<div class="ao-l${st}${sub ? ' sub' : ''}${canc ? ' canc' : ''}"><span class="ao-t">${hhmm(x.start)}${x.end ? `<small>${hhmm(x.end)}</small>` : ''}</span><span class="ao-bar"></span><div><b>${esc(x.title)}</b><small>${esc([x.place, sub ? 'Vikar: ' + sub.n : (x.teachers || []).map((t) => t.i || t.n).join(', ')].filter(Boolean).join(' · '))}${canc ? ' · Aflyst' : ''}</small></div></div>`; };
+    const pr = st === ' now' && x.end ? Math.max(0, Math.min(100, ((now - x.start) / Math.max(1, x.end - x.start)) * 100)) : null;
+    return `<div class="ao-l${st}${sub ? ' sub' : ''}${canc ? ' canc' : ''}"${pr !== null ? ` style="--p:${pr.toFixed(1)}%"` : ''}><span class="ao-t">${hhmm(x.start)}${x.end ? `<small>${hhmm(x.end)}</small>` : ''}</span><span class="ao-bar"></span><div><b>${esc(x.title)}</b><small>${esc([x.place, sub ? 'Vikar: ' + sub.n : (x.teachers || []).map((t) => t.i || t.n).join(', ')].filter(Boolean).join(' · '))}${canc ? ' · Aflyst' : ''}</small></div></div>`; };
   const tl = (k, ls, name) => `<div class="ao-tl" style="--c:${esc(color(k))}">${name ? `<div class="ao-tln">${esc(name)}</div>` : ''}${ls.map(row).join('') || '<div class="small muted">Ingen timer</div>'}${(() => { const L = lessonsOn(k, day).filter((e) => !/cancel|aflys/i.test(e.status || '')); const z = L.length && (L[L.length - 1].end || L[L.length - 1].start); return z && ls.length && ls[ls.length - 1] === lessonsOn(k, day)[lessonsOn(k, day).length - 1] ? `<div class="ao-fri">Fri kl. ${hhmm(z)}</div>` : ''; })()}</div>`;
   const wide = wd > h;
   let cols;
