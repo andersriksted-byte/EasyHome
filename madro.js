@@ -88,7 +88,7 @@ export function mealsOn(date) {
     if (e.note != null) return { title: e.note, sub: e.sub || '', image: imgUrl(e.image) || (/ude|restaurant/i.test(e.note) ? BASE + 'img/spiser-ude.jpg' : ''), art: artColors(e.note), note: true };
     if (e.pendingUrl) return { title: 'Opskrift hentes …', image: '', note: true };
     const r = state.recipes[e.recipeId] || { title: e.title || '…' };
-    return { id: e.recipeId, title: r.title || 'Ret', image: imgUrl(r.image), art: artColors(r.title), note: false, status: shopStatus(e, r), time: r.time || '', theme: (r.themes || [])[0] || '', intro: intro(r), servings: e.servings || null };
+    return { eid: e.id, wk: weekKey(mondayOf(date)), id: e.recipeId, title: r.title || 'Ret', image: imgUrl(r.image), art: artColors(r.title), note: false, status: shopStatus(e, r), time: r.time || '', theme: (r.themes || [])[0] || '', intro: intro(r), servings: e.servings || null };
   });
 }
 // Samme status som i Madro: er der handlet ind til retten?
@@ -210,3 +210,43 @@ export function recipeTypes(id) {
 export function recipeMins(id) { const r = state.recipes[id] || {}; const t = String(r.time || '').toLowerCase().split('+')[0]; if (!t.trim()) return null; let m = 0, hit = false;
   const h = t.match(/(\d+(?:[.,]\d+)?)(?:\s*-\s*\d+(?:[.,]\d+)?)?\s*(?:time|t\b)/); if (h) { m += parseFloat(h[1].replace(',', '.')) * 60; hit = true; }
   const mi = t.match(/(\d+)(?:\s*-\s*\d+)?\s*min/); if (mi) { m += +mi[1]; hit = true; } return hit ? m : null; }
+
+/* ---------- Læg ingredienser på indkøbslisten (som Madro-appens "Vælg ingredienser") ---------- */
+const PANTRY = ['salt', 'peber', 'vand', 'olie', 'olivenolie', 'rapsolie', 'neutral olie', 'sukker', 'flagesalt', 'havsalt'];
+const SPICES = ["peber","peberkorn","hvid peber","karry","spidskommen","paprika","kanel","laurbær","timian","oregano","rosmarin","krydderi","muskat","kardemomme","gurkemeje","chiliflager","chilipulver","cayenne","stødt","hvidløgspulver","løgpulver","nellike","stjerneanis","fennikelfrø","korianderfrø","sennepsfrø","allehånde","garam masala","sumak","safran","basilikum tørret","tørret","herbes de provence","italiensk krydderi","taco krydderi","tacokrydderi","grillkrydderi","provence","ingefær stødt","chili flakes","enebær","dild tørret","estragon","merian","salvie tørret","fem krydderi","ras el hanout","za'atar","zaatar","vaniljepulver"];
+
+export const normN = (s) => String(s || '').toLowerCase().replace(/[éèêë]/g, 'e').replace(/[îïí]/g, 'i').replace(/[àáâ]/g, 'a').replace(/[ôóö]/g, 'o').replace(/[üúû]/g, 'u').replace(/[^a-zæøå0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+function isSpice(name, unit) { const n = normN(name), u = normN(unit || ''); if (/frisk|bundt|kvist|potte/.test(n + ' ' + u)) return false;
+  if (/peberfrugt|peberrod|chili(?!flager|pulver| flakes)/.test(n) && !/stødt|tørret|pulver|flager/.test(n)) return false; return SPICES.some((w) => n === w || n.includes(w)); }
+// Rækkerne til én ret: mængde efter antal personer; det, man sikkert har, eller som allerede står på listen, er fravalgt
+export function shopRows(rid, servings) {
+  const r = state.recipes[rid] || {}; const f = (Number(servings) || r.servings || 4) / (r.servings || 4);
+  return (r.ingredients || []).map((i) => { const pantry = PANTRY.includes(normN(i.name)) || isSpice(i.name, i.unit); const a = i.amount != null ? Math.round(i.amount * f * 100) / 100 : null;
+    const onList = state.shopping.find((x) => normN(x.name) === normN(i.name) && (x.from || []).includes(r.title));
+    return { name: i.name, unit: i.unit || '', amount: a, on: !(pantry || onList), note: pantry ? 'har du sikkert' : onList ? (onList.checked ? 'købt' : 'står på listen') : '' }; });
+}
+// blocks: [{ eid, wk, title, rows }] – varerne lægges sammen med listen, og retterne markeres som handlet (samme felter som i appen)
+export async function shopAdd(blocks) {
+  if (!fs || !state.fid) throw new Error('Madro er ikke forbundet');
+  const items = blocks.flatMap((b) => b.rows.filter((x) => x.on).map((x) => ({ name: x.name, unit: x.unit, amount: x.amount, from: b.title })));
+  const merged = []; const addPart = (parts, from, a) => { if (from && a != null && isFinite(a)) parts[from] = Math.round(((parts[from] || 0) + a) * 100) / 100; };
+  items.forEach((it) => { const m = merged.find((x) => normN(x.name) === normN(it.name) && x.unit === it.unit);
+    if (m) { m.amount = (m.amount != null && it.amount != null) ? m.amount + it.amount : (m.amount ?? it.amount); if (it.from && !m.from.includes(it.from)) m.from.push(it.from); addPart(m.parts, it.from, it.amount); }
+    else { const parts = {}; addPart(parts, it.from, it.amount); merged.push({ name: it.name, unit: it.unit || '', amount: it.amount, from: it.from ? [it.from] : [], parts }); } });
+  const ref = fs.doc('families/' + state.fid + '/lists/shopping');
+  await fs.runTransaction(async (tx) => { const d = await tx.get(ref); const list = ((d.exists && d.data().items) || []).map((x) => ({ ...x }));
+    merged.forEach((it) => { if (it.amount != null && !isFinite(it.amount)) it.amount = null;
+      const ex = list.find((x) => !x.checked && normN(x.name) === normN(it.name) && (x.unit || '') === it.unit);
+      if (ex) { ex.amount = (ex.amount != null && it.amount != null) ? Math.round((ex.amount + it.amount) * 100) / 100 : (ex.amount ?? it.amount); ex.from = [...new Set([...(ex.from || []), ...it.from])]; const pp = { ...(ex.parts || {}) }; Object.entries(it.parts).forEach(([k, v]) => { pp[k] = Math.round(((pp[k] || 0) + v) * 100) / 100; }); ex.parts = pp; }
+      else list.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: it.name, unit: it.unit, amount: it.amount == null ? null : Math.round(it.amount * 100) / 100, from: it.from, parts: it.parts, checked: false, createdAt: Date.now() }); });
+    tx.set(ref, { items: list, updatedAt: Date.now() }, { merge: true }); });
+  const byWk = {}; blocks.forEach((b) => { if (b.eid && b.wk) (byWk[b.wk] = byWk[b.wk] || []).push(b); });
+  for (const [wk, bs] of Object.entries(byWk)) {
+    const pref = fs.doc('families/' + state.fid + '/plans/' + wk);
+    await fs.runTransaction(async (tx) => { const d = await tx.get(pref); const entries = ((d.exists && d.data().entries) || []).map((x) => { const b = bs.find((y) => y.eid === x.id); if (!b) return x;
+      const old = x.shopped || { added: [], skipped: [] }; const added = [...new Set([...(old.added || []), ...b.rows.filter((r) => r.on).map((r) => r.name)])];
+      return { ...x, shopped: { at: Date.now(), added, skipped: b.rows.filter((r) => !r.on).map((r) => r.name).filter((n) => !added.includes(n)) } }; });
+      tx.set(pref, { entries }, { merge: true }); });
+  }
+  return items.length;
+}

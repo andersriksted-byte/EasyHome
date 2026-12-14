@@ -7023,3 +7023,15 @@ html.solo .hdr-menu{display:none}
 .md-dc.empty.add{cursor:pointer;align-items:flex-start}
 .md-plus{font-size:28px;font-weight:200;color:var(--mc);line-height:1}
 .md-page *{overscroll-behavior:auto} /* billedfelter (overflow:hidden) må ikke stoppe rulningen af siden */
+/* Indkøb fra madplanen */
+.md-shopbtn{margin-left:4px}
+.md-addplan{display:flex;gap:10px;flex-wrap:wrap}
+:root .md-recipe .md-put2,:root .md-page .md-put2{height:52px;padding:0 22px;border-radius:16px;border:0;background:color-mix(in srgb,var(--text) 8%,var(--card));color:var(--text);font:400 16px Outfit,system-ui,sans-serif;cursor:pointer}
+.md-sb{margin-bottom:18px}
+.md-sbh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.md-sbh>span{display:flex;flex-direction:column}.md-sbh b{font-size:20px;font-weight:500}
+.md-it.sel .md-cb{background:var(--mc);border-color:var(--mc);box-shadow:0 0 10px -2px color-mix(in srgb,var(--mc) 70%,transparent)}
+.md-it:not(.sel):not(.done) b{opacity:.6}
+.md-st.done{background:color-mix(in srgb,var(--good) 85%,#000 0%);color:#fff}
+.md-dc.ov>.md-st.done,.md-today>.md-st.done{background:color-mix(in srgb,var(--good) 80%,transparent);color:#fff;box-shadow:0 0 12px -3px color-mix(in srgb,var(--good) 70%,transparent)}
+.md-dc.empty .md-dk{align-self:flex-start}.md-dc.empty.add{justify-content:space-between;padding:16px 18px}

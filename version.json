@@ -1,5 +1,5 @@
 {
-  "version": "1.274.0",
+  "version": "1.275.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.275.0",
+      "date": "14. december 2026",
+      "title": "Handl ind fra madplanen",
+      "items": [
+        "\"🛒 Handl ind\" på madplanen lægger ugens ingredienser på indkøbslisten – du vælger selv, hvad der skal med",
+        "I en opskrift fra madplanen: \"🛒 Læg på indkøbslisten\"",
+        "Hver ret viser \"✓ Handlet\" eller hvor mange varer der mangler – også når der krydses af på telefonen"
+      ]
+    },
     {
       "version": "1.274.0",
       "date": "14. december 2026",
