@@ -6154,11 +6154,18 @@ function mdPlan() {
   const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(mon, i));
   const st = (m) => m.status ? `<span class="md-st ${m.status.cls}">${esc(m.status.text)}</span>` : '';
   const dayLbl = (d) => sameDay(d, now) ? 'I dag' : sameDay(d, addDays(now, 1)) ? 'I morgen' : cap(DAYS_LONG[d.getDay()]);
-  const row = (d) => { const ms = MD.mealsOn(d); const past = d < startOfDay(now);
-    if (!ms.length) return `<div class="md-day empty${past ? ' past' : ''}"><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><span class="md-none">Ingen ret</span></div>`;
-    return ms.map((m) => `<button class="md-day${sameDay(d, now) ? ' today' : ''}${past ? ' past' : ''}" ${m.id ? `data-act="mdRecipe" data-id="${esc(m.id)}"` : ''}><span class="md-ph" ${mdArt(m)}>${mdImg(m)}</span><span class="md-dt"><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><b>${esc(m.title)}</b><small>${esc([m.time, m.sub].filter(Boolean).join(' · '))}</small></span>${st(m)}</button>`).join(''); };
+  const act = (m) => (m.id ? `data-act="mdRecipe" data-id="${esc(m.id)}"` : '');
+  // Dagens ret stort øverst (på næste uges plan: mandagens ret)
+  const big = (ui.mdWk ? days[0] : startOfDay(now)); const bm = MD.mealsOn(big);
+  const hero = bm.length ? bm.map((m) => `<button class="md-today" ${act(m)} ${mdArt(m)}>${mdImg(m)}<i class="auh-sh"></i>${st(m)}<span class="md-tt"><span class="md-dk">${esc(dayLbl(big))} <i>${big.getDate()}/${big.getMonth() + 1}</i></span><b>${esc(m.title)}</b>${m.intro || m.time || m.sub ? `<small>${esc([m.time, m.sub || m.intro].filter(Boolean).join(' · '))}</small>` : ''}</span></button>`).join('')
+    : `<div class="md-today none"><span class="md-tt"><span class="md-dk">${esc(dayLbl(big))}</span><b>Ingen ret på madplanen</b></span></div>`;
+  // Øvrige dage i to kolonner
+  const rest = days.filter((d) => !sameDay(d, big));
+  const cell = (d) => { const ms = MD.mealsOn(d); const past = d < startOfDay(now);
+    if (!ms.length) return `<div class="md-dc empty${past ? ' past' : ''}"><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><span class="md-none">Ingen ret</span></div>`;
+    return ms.map((m) => `<button class="md-dc${past ? ' past' : ''}" ${act(m)}><span class="md-ph" ${mdArt(m)}>${mdImg(m)}${st(m)}</span><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><b>${esc(m.title)}</b>${m.time ? `<small>${esc(m.time)}</small>` : ''}</button>`).join(''); };
   return `<section class="card md-card"><div class="md-wk"><button class="chip${!ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="0">Denne uge</button><button class="chip${ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="1">Næste uge</button><span class="muted">Uge ${isoWeek(mon)}</span></div>
-    <div class="md-days">${days.map(row).join('')}</div></section>`;
+    ${hero}<div class="md-grid2">${rest.map(cell).join('')}</div></section>`;
 }
 function mdShop() {
   const items = MD.state.shopping || []; const open = items.filter((x) => !x.checked); const done = items.filter((x) => x.checked);
