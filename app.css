@@ -6962,3 +6962,27 @@ html.solo .hdr-menu{display:none}
 .md-dc.ov>.md-st{position:absolute;top:10px;right:10px;margin:0}
 .md-dc.empty{min-height:0;height:clamp(150px,10.5vh,210px)}
 .md-dc.ov{flex-direction:column;justify-content:flex-end;align-items:stretch;text-align:left}
+/* Forslag A: 6 dage som 3×2 billedkacheler */
+.md-grid2.lay-a{grid-template-columns:repeat(3,minmax(0,1fr))}
+.md-grid2.lay-a .md-dc.ov{height:clamp(200px,14vh,280px)}
+/* Forslag B: ugebånd – høje striber side om side, dagens ret bredest, stryg for resten */
+.md-strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:4px;height:clamp(480px,46vh,720px)}
+.md-strip>.md-today{flex:0 0 46%;min-height:0;height:100%;margin:0;scroll-snap-align:start}
+.md-strip>.md-dc.ov,.md-strip>.md-dc.empty{flex:0 0 13%;height:100%;scroll-snap-align:start}
+.md-strip>.md-dc.ov .md-tt{writing-mode:vertical-rl;transform:rotate(180deg);padding:16px 10px;align-self:flex-start}
+.md-strip>.md-dc.ov small{display:none}
+.md-strip>.md-dc.ov b{font-size:20px}
+.md-strip>.md-dc.ov .md-dk i{display:none}
+.md-strip>.md-dc.empty{writing-mode:vertical-rl;transform:rotate(180deg)}
+.md-dc.ov .md-dk{align-self:flex-start}
+/* Opskrift: stryg ingredienser og trin af undervejs */
+.md-in{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;grid-template-columns:24px 72px minmax(0,1fr);align-items:center}
+.md-in .md-cb{width:20px;height:20px;grid-row:auto}
+.md-in.done b,.md-in.done span{text-decoration:line-through;opacity:.45}
+.md-in.done .md-cb{background:var(--mc);border-color:var(--mc);box-shadow:0 0 10px -2px color-mix(in srgb,var(--mc) 70%,transparent)}
+.md-sp{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:10px 12px;border-radius:16px;margin-bottom:6px}
+.md-sp.done p{text-decoration:line-through;opacity:.45}
+.md-sp.done i{background:color-mix(in srgb,var(--text) 14%,transparent);color:var(--muted);box-shadow:none}
+.md-sp.next{background:color-mix(in srgb,var(--mc) 14%,transparent);box-shadow:inset 3px 0 0 var(--mc)}
+.md-sp.next p{font-weight:400}
+.md-reset{display:flex;justify-content:flex-end;padding:0 28px 24px}

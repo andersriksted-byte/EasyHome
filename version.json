@@ -1,5 +1,5 @@
 {
-  "version": "1.272.1",
+  "version": "1.273.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.273.0",
+      "date": "14. december 2026",
+      "title": "Kryds af mens du laver mad",
+      "items": [
+        "Tryk på ingredienser og trin i en opskrift for at strege dem ud",
+        "Det næste trin lyser op, så du kan se, hvor du er kommet til",
+        "\"Start forfra\" fjerner alle krydser"
+      ]
+    },
     {
       "version": "1.272.1",
       "date": "14. december 2026",

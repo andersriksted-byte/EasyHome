@@ -6165,7 +6165,7 @@ function mdPlan() {
     if (!ms.length) return `<div class="md-dc empty${past ? ' past' : ''}"><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><span class="md-none">Ingen ret</span></div>`;
     return ms.map((m) => `<button class="md-dc ov${past ? ' past' : ''}" ${act(m)} ${mdArt(m)}>${mdImg(m)}<i class="auh-sh"></i>${m.status && m.status.cls === 'wait' ? st(m) : ''}<span class="md-tt"><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><b>${esc(m.title)}</b>${m.time ? `<small>${esc(m.time)}</small>` : ''}</span></button>`).join(''); };
   return `<section class="card md-card"><div class="md-wk"><button class="chip${!ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="0">Denne uge</button><button class="chip${ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="1">Næste uge</button><span class="muted">Uge ${isoWeek(mon)}</span></div>
-    ${hero}<div class="md-grid2">${rest.map(cell).join('')}</div></section>`;
+    ${ui.mdLay === 'b' ? `<div class="md-strip">${hero}${rest.map(cell).join('')}</div>` : `${hero}<div class="md-grid2${ui.mdLay === 'a' ? ' lay-a' : ''}">${rest.map(cell).join('')}</div>`}</section>`;
 }
 function mdShop() {
   const items = MD.state.shopping || []; const open = items.filter((x) => !x.checked); const done = items.filter((x) => x.checked);
@@ -6187,11 +6187,14 @@ function mdRecipeView() {
   if (!r) return `<div class="au-noteov" data-act="mdRecipe" data-id=""><article class="md-recipe" data-act="auNoteStay"><div class="md-clean">Henter opskriften …</div></article></div>`;
   const img = MD.imgUrl(r.image); const ing = r.ingredients || []; const steps = r.steps || [];
   const fmt = (i) => [i.amount != null ? String(i.amount).replace('.', ',') : '', i.unit || ''].filter(Boolean).join(' ');
+  // Afkrydsning mens man laver maden: ingredienser og trin streges ud (huskes, til man nulstiller)
+  const D = (ui.mdDone || {})[id] || []; const on = (k) => D.includes(k); const nx = steps.findIndex((s, i) => !on('s' + i));
   return `<div class="au-noteov" data-act="mdRecipe" data-id=""><article class="md-recipe" data-act="auNoteStay" role="dialog" aria-label="${esc(r.title || 'Opskrift')}">
     <div class="md-rh" ${mdArt({ art: MD.artColors(r.title) })}>${img ? `<img alt="" src="${esc(img)}" onerror="this.remove()">` : ''}<i class="auh-sh"></i><button class="au-nx md-x" data-act="mdRecipe" data-id="" aria-label="Luk">✕</button>
       <div class="auh-tx"><small>${esc([r.time, r.servings ? r.servings + ' pers.' : ''].filter(Boolean).join(' · ') || 'Opskrift')}</small><b>${esc(r.title || 'Ret')}</b></div></div>
-    <div class="md-rb"><div class="md-ing"><span class="md-gk">Ingredienser</span>${ing.length ? ing.map((i) => `<div class="md-in"><b>${esc(fmt(i))}</b><span>${esc(i.name || '')}${i.note ? ` <small>${esc(i.note)}</small>` : ''}</span></div>`).join('') : '<span class="muted">Henter …</span>'}</div>
-      <div class="md-steps"><span class="md-gk">Sådan gør du</span>${steps.length ? steps.map((s, i) => `<div class="md-sp"><i>${i + 1}</i><p>${esc(s)}</p></div>`).join('') : '<span class="muted">Henter …</span>'}</div></div></article></div>`;
+    <div class="md-rb"><div class="md-ing"><span class="md-gk">Ingredienser</span>${ing.length ? ing.map((i, n) => `<button class="md-in${on('i' + n) ? ' done' : ''}" data-act="mdChk" data-id="${esc(id)}" data-k="i${n}"><i class="md-cb" aria-hidden="true"></i><b>${esc(fmt(i))}</b><span>${esc(i.name || '')}${i.note ? ` <small>${esc(i.note)}</small>` : ''}</span></button>`).join('') : '<span class="muted">Henter …</span>'}</div>
+      <div class="md-steps"><span class="md-gk">Sådan gør du</span>${steps.length ? steps.map((s, i) => `<button class="md-sp${on('s' + i) ? ' done' : ''}${i === nx ? ' next' : ''}" data-act="mdChk" data-id="${esc(id)}" data-k="s${i}"><i>${on('s' + i) ? '✓' : i + 1}</i><p>${esc(s)}</p></button>`).join('') : '<span class="muted">Henter …</span>'}</div></div>
+      ${D.length ? `<div class="md-reset"><button class="chip" data-act="mdChkReset" data-id="${esc(id)}">↺ Start forfra</button></div>` : ''}</article></div>`;
 }
 function pageMadro() {
   if (!LY.isHub()) return '';
@@ -6512,6 +6515,9 @@ const act = {
     }, 250);
   },
   mdView: (b) => { const order = ['plan', 'shop', 'book']; const d = Math.sign(order.indexOf(b.dataset.v) - order.indexOf(ui.mdView || 'plan')); ui.mdView = b.dataset.v; renderMain(false); auSlide(d); },
+  mdChk: (b) => { const id = b.dataset.id; const k = b.dataset.k; ui.mdDone = ui.mdDone || {}; const l = ui.mdDone[id] || []; ui.mdDone[id] = l.includes(k) ? l.filter((x) => x !== k) : l.concat(k); renderMain(false); },
+  mdChkReset: (b) => { if (ui.mdDone) delete ui.mdDone[b.dataset.id]; renderMain(false); },
+  mdLay: (b) => { ui.mdLay = b.dataset.v || ''; renderMain(); },
   mdWk: (b) => { ui.mdWk = +b.dataset.v; renderMain(); },
   mdMeal: (b) => { ui.mdMeal = b.dataset.v; renderMain(); },
   mdTick: (b) => { MD.toggleItem(b.dataset.id); },
