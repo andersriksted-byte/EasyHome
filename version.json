@@ -1,5 +1,5 @@
 {
-  "version": "1.268.4",
+  "version": "1.269.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.269.0",
+      "date": "14. december 2026",
+      "title": "Ny Madro-side",
+      "items": [
+        "Madro har fået sin egen side på vægskærmen med billede, logo og aftenens ret øverst",
+        "Knapper til Madplan, Indkøb og Kogebog – sæt kryds og tilføj varer direkte på skærmen",
+        "Tryk på en ret for at se opskriften stort – \"Åbn Madro\" viser hele appen"
+      ]
+    },
     {
       "version": "1.268.4",
       "date": "14. december 2026",

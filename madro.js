@@ -102,8 +102,8 @@ function shopStatus(e, r) {
 }
 // Retter uden foto får samme farver som Madros standardbillede
 const ART_COLS = [['#7a3b2a', '#9a4f36'], ['#4a5634', '#5f6d42'], ['#6b2f45', '#86405a'], ['#2f4a5a', '#3d5f72'], ['#83582a', '#a06d36'], ['#3e3a5a', '#544e75'], ['#5a3a2e', '#74503f']];
-function artColors(title) { let h = 7; for (const ch of String(title || '')) h = (h * 31 + ch.charCodeAt(0)) | 0; return ART_COLS[Math.abs(h) % ART_COLS.length]; }
-function imgUrl(src) {
+export function artColors(title) { let h = 7; for (const ch of String(title || '')) h = (h * 31 + ch.charCodeAt(0)) | 0; return ART_COLS[Math.abs(h) % ART_COLS.length]; }
+export function imgUrl(src) {
   if (!src || typeof src !== 'string') return '';
   if (/^(https?:|data:image\/)/.test(src)) return src;
   if (/^\/_blob\//.test(src)) return ''; // billeder fra Claude-appen findes ikke på nettet – brug Madros farvebillede
@@ -149,7 +149,7 @@ async function loadAll() {
   if (!fs || !state.fid) return;
   try {
     const snap = await fs.collection('families/' + state.fid + '/recipes').get();
-    snap.docs.forEach((d) => { const r = d.data() || {}; state.recipes[d.id] = { title: r.title, image: r.image, time: r.time, themes: r.themes, description: r.description }; }); // fylder også madplanens retter ud
+    snap.docs.forEach((d) => { const r = d.data() || {}; state.recipes[d.id] = { title: r.title, image: r.image, time: r.time, themes: r.themes, description: r.description, ingredients: r.ingredients || [], steps: r.steps || [], servings: r.servings || null }; }); // fylder også madplanens retter ud
     const list = snap.docs.map((d) => { const r = d.data() || {}; return { id: d.id, title: r.title || '', image: imgUrl(r.image), art: artColors(r.title), time: r.time || '', theme: (r.themes || [])[0] || '', intro: intro(r), meals: recipeMeals(r) }; }).filter((r) => r.title);
     for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
     list.sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0)); // retter med foto først
@@ -166,4 +166,13 @@ function intro(r) {
   if (!d) return '';
   const m = d.match(/^.{20,140}?[.!?](\s|$)/); d = m ? m[0].trim() : d;
   return d.length > 140 ? d.slice(0, 137).replace(/\s+\S*$/, '') + '…' : d;
+}
+
+// Hele opskriften (ingredienser og trin) til visning på vægskærmen – hentes, hvis kogebogen ikke har den endnu
+export async function fullRecipe(id) {
+  const r = state.recipes[id]; if (r && r.steps && r.ingredients) return r;
+  if (!fs || !state.fid) return r || null;
+  try { let d = await fs.doc('families/' + state.fid + '/recipes/' + id).get(); if (!d.exists && /^c_/.test(id)) d = await fs.doc('library/' + id.slice(2)).get();
+    if (d.exists) { const x = d.data(); state.recipes[id] = { ...(state.recipes[id] || {}), title: x.title, image: x.image, time: x.time, themes: x.themes, description: x.description, ingredients: x.ingredients || [], steps: x.steps || [], servings: x.servings || null }; } } catch (e) { /* ignorer */ }
+  return state.recipes[id] || null;
 }

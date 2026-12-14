@@ -4206,17 +4206,18 @@ function pageIndstillinger() {
   <div class="form" role="tabpanel" data-tab="${tab}">${SET_TABS.find((t) => t.id === tab).g ? '' : setHero(SET_TABS.find((t) => t.id === tab))}${T[tab]()}${tab === 'familie' ? accessSettings() : ''}</div></div></div>`;
 }
 
-const PAGE_RENDER = { kamera: pageKamera, lys: pageLys, huset: pageHuset, bilen: pageBilen, kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: () => '', forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
+const PAGE_RENDER = { kamera: pageKamera, lys: pageLys, huset: pageHuset, bilen: pageBilen, kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: pageMadro, forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
 
 // Madro vises som hele appen i en ramme, der bliver liggende (så den ikke genindlæses ved hver opdatering)
 let madroSub = '';
 function showMadroFrame(on) {
   let f = document.getElementById('madroFrame');
   $('#main').hidden = on;
-  if (!on) { if (f) f.hidden = true; return; }
+  if (!on) { if (f) f.hidden = true; document.getElementById('mdClose')?.remove(); return; }
   if (!f) { f = document.createElement('iframe'); f.id = 'madroFrame'; f.className = 'madroframe'; f.title = 'Madro'; f.src = MD.BASE + (madroSub ? '#' + madroSub : ''); $('#main').after(f); }
   else if (madroSub) { try { f.contentWindow.location.hash = madroSub; } catch (e) { /* ignorer */ } }
   madroSub = ''; f.hidden = false;
+  if (LY.isHub() && !document.getElementById('mdClose')) { const c = document.createElement('button'); c.id = 'mdClose'; c.className = 'md-close'; c.dataset.act = 'mdFullClose'; c.textContent = '✕ Luk Madro'; document.body.appendChild(c); }
 }
 // Indstillinger: et kort, der står alene på sin række, går hele bredden (intet halvt tomt felt)
 function setSolo() {
@@ -4233,7 +4234,7 @@ function renderMain(keepScroll = true) {
   requestAnimationFrame(padBottom);
   const m = $('#main'); const y = m.scrollTop;
   if (ui.hdrPage !== ui.page) { ui.hdrPage = ui.page; renderHeader(); }
-  showMadroFrame(ui.page === 'madro');
+  showMadroFrame(ui.page === 'madro' && (!LY.isHub() || ui.mdFull)); // vægskærmen: egen Madro-side – hele appen kun, når man trykker "Åbn Madro"
   priceGauge.n = 0; // samme id'er ved hver tegning
   if (!pageAllowed(ui.page)) { ui.page = 'forside'; try { history.replaceState(null, '', location.pathname + '#forside'); } catch (e) { /* ignorer */ } }
   const html = PAGE_RENDER[ui.page]();
@@ -5225,7 +5226,7 @@ function chapFly(im, r) {
   const put = (q, rad) => Object.assign(f.style, { left: q.left + 'px', top: q.top + 'px', width: q.width + 'px', height: q.height + 'px', borderRadius: rad });
   put(r, getComputedStyle(im.parentElement).borderRadius); document.body.appendChild(f);
   const t0 = performance.now();
-  const step = () => { const h = document.querySelector('#main .auh'); if (!h && ui.page === 'aula' && performance.now() - t0 < 600) return requestAnimationFrame(step); go(h); };
+  const step = () => { const h = document.querySelector('#main .auh'); if (!h && (ui.page === 'aula' || ui.page === 'madro') && performance.now() - t0 < 600) return requestAnimationFrame(step); go(h); };
   requestAnimationFrame(() => requestAnimationFrame(step));
   const go = (hero) => {
     const t = hero ? hero.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
@@ -6127,6 +6128,70 @@ function pipOpen(f) {
     const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); });
 }
+/* ---------- Madro på vægskærmen: egen side i samme opbygning som Aula (fotohoved + firkantede knapper).
+   Læser og skriver i familiens Madro-data; hele Madro-appen kan stadig åbnes ("Åbn Madro"). ---------- */
+const MD_IC = {
+  plan: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M8 17h6',
+  shop: 'M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0',
+  book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6'
+};
+const mdImg = (m, cls = '') => m.image ? `<img class="md-im ${cls}" alt="" loading="lazy" src="${esc(m.image)}" onerror="this.remove()">` : '';
+const mdArt = (m) => `style="--a1:${(m.art || ['#5a3a2e', '#74503f'])[0]};--a2:${(m.art || ['#5a3a2e', '#74503f'])[1]}"`;
+function mdHero(view) {
+  const now = new Date(); const tonight = MD.mealsOn(now).filter((m) => !m.note || m.title)[0];
+  const open = MD.openItems().length; const nAll = (MD.state.all || []).length;
+  const wkMeals = [0, 1, 2, 3, 4, 5, 6].reduce((s, i) => s + MD.mealsOn(addDays(MD.mondayOf(now), i)).length, 0);
+  const line = MD.state.status !== 'ok' ? (MD.state.status === 'loading' || MD.state.status === 'idle' ? 'Henter Madro …' : MD.state.status === 'nologin' ? 'Log ind i Madro for at se madplanen' : esc(MD.state.error || 'Madro svarer ikke'))
+    : tonight ? `I aften: <span class="auh-c">${esc(tonight.title)}</span>${tonight.status && tonight.status.cls === 'wait' ? `<i class="auh-sep"></i>${esc(tonight.status.text)}` : ''}` : 'Ingen ret på madplanen i aften';
+  const tabs = [['plan', 'Madplan', wkMeals ? `${wkMeals} ${wkMeals === 1 ? 'ret' : 'retter'}` : 'tom uge', ''], ['shop', 'Indkøb', open ? `${open} ${open === 1 ? 'vare' : 'varer'}` : 'alt købt', ''], ['book', 'Kogebog', nAll ? `${nAll} retter` : '', '']];
+  return `<section class="auh mdh"><img alt="" src="chap4.jpg?v=${APP_VERSION}" style="object-position:50% 74%"${window.__chapFlying ? ' class="nf"' : window.__auhOk2 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk2=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
+    <button class="auh-kid md-full" data-act="mdFull">Åbn Madro</button>
+    <div class="auh-tx"><img class="md-logo" src="madro-logo.png?v=${APP_VERSION}" alt="Madro"><span>${line}</span></div></section>
+  <nav class="auh-tabs md-tabs" style="--n:${tabs.length};--i:${Math.max(0, tabs.findIndex((t) => t[0] === view))}"><i class="auh-ind"></i>${tabs.map(([v, l, s, cls]) => `<button class="auh-t${view === v ? ' on' : ''}" data-act="mdView" data-v="${v}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${MD_IC[v]}"/></svg><b>${l}</b><small class="${cls}">${esc(s)}</small></button>`).join('')}</nav>`;
+}
+function mdPlan() {
+  const now = new Date(); const mon = addDays(MD.mondayOf(now), 7 * (ui.mdWk || 0));
+  const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(mon, i));
+  const st = (m) => m.status ? `<span class="md-st ${m.status.cls}">${esc(m.status.text)}</span>` : '';
+  const dayLbl = (d) => sameDay(d, now) ? 'I dag' : sameDay(d, addDays(now, 1)) ? 'I morgen' : cap(DAYS_LONG[d.getDay()]);
+  const row = (d) => { const ms = MD.mealsOn(d); const past = d < startOfDay(now);
+    if (!ms.length) return `<div class="md-day empty${past ? ' past' : ''}"><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><span class="md-none">Ingen ret</span></div>`;
+    return ms.map((m) => `<button class="md-day${sameDay(d, now) ? ' today' : ''}${past ? ' past' : ''}" ${m.id ? `data-act="mdRecipe" data-id="${esc(m.id)}"` : ''}><span class="md-ph" ${mdArt(m)}>${mdImg(m)}</span><span class="md-dt"><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><b>${esc(m.title)}</b><small>${esc([m.time, m.sub].filter(Boolean).join(' · '))}</small></span>${st(m)}</button>`).join(''); };
+  return `<section class="card md-card"><div class="md-wk"><button class="chip${!ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="0">Denne uge</button><button class="chip${ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="1">Næste uge</button><span class="muted">Uge ${isoWeek(mon)}</span></div>
+    <div class="md-days">${days.map(row).join('')}</div></section>`;
+}
+function mdShop() {
+  const items = MD.state.shopping || []; const open = items.filter((x) => !x.checked); const done = items.filter((x) => x.checked);
+  const amt = (x) => [x.amount != null ? String(x.amount).replace('.', ',') : '', x.unit || ''].filter(Boolean).join(' ');
+  const groups = {}; open.forEach((x) => { const k = x.category || 'Øvrige'; (groups[k] = groups[k] || []).push(x); });
+  const it = (x) => `<button class="md-it${x.checked ? ' done' : ''}" data-act="mdTick" data-id="${esc(x.id)}"><i class="md-cb" aria-hidden="true"></i><b>${esc(x.name)}</b>${amt(x) ? `<small>${esc(amt(x))}</small>` : ''}${(x.from || []).length ? `<em>${esc(x.from.join(', '))}</em>` : ''}</button>`;
+  return `<section class="card md-card"><form class="md-add" data-act="mdAddForm" onsubmit="return false"><input id="mdAddIn" type="text" placeholder="Tilføj vare, fx 2 l mælk" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.querySelector('button').click()}"><button class="btn primary" data-act="mdAdd">Tilføj</button></form>
+    ${open.length ? Object.keys(groups).sort((a, b) => (a === 'Øvrige') - (b === 'Øvrige') || a.localeCompare(b, 'da')).map((k) => `<div class="md-grp"><span class="md-gk">${esc(k)}</span><div class="md-its">${groups[k].map(it).join('')}</div></div>`).join('') : '<div class="md-clean">Alt er købt ✓</div>'}
+    ${done.length ? `<details class="md-done"><summary>Købt · ${done.length}</summary><div class="md-its">${done.map(it).join('')}</div></details>` : ''}</section>`;
+}
+function mdBook() {
+  const meal = ui.mdMeal || ''; const all = (MD.state.all || []).filter((r) => MD.mealMatch(r, meal));
+  const chips = ['', 'Aftensmad', 'Frokost', 'Morgenmad', 'Dessert', 'Snacks'].map((m) => `<button class="chip${meal === m ? ' on' : ''}" data-act="mdMeal" data-v="${m}">${m || 'Alle'}</button>`).join('');
+  return `<section class="card md-card"><div class="md-wk">${chips}</div><div class="md-book">${all.slice(0, 60).map((r) => `<button class="md-rc" data-act="mdRecipe" data-id="${esc(r.id)}"><span class="md-ph" ${mdArt(r)}>${mdImg(r)}</span><b>${esc(r.title)}</b><small>${esc([r.time, r.theme].filter(Boolean).join(' · '))}</small></button>`).join('') || '<div class="md-clean">Ingen retter</div>'}</div></section>`;
+}
+function mdRecipeView() {
+  const id = ui.mdRec; const r = MD.state.recipes[id]; if (!id) return '';
+  if (!r || !r.steps) { MD.fullRecipe(id).then(() => { if (ui.page === 'madro') softRender(); }); }
+  if (!r) return `<div class="au-noteov" data-act="mdRecipe" data-id=""><article class="md-recipe" data-act="auNoteStay"><div class="md-clean">Henter opskriften …</div></article></div>`;
+  const img = MD.imgUrl(r.image); const ing = r.ingredients || []; const steps = r.steps || [];
+  const fmt = (i) => [i.amount != null ? String(i.amount).replace('.', ',') : '', i.unit || ''].filter(Boolean).join(' ');
+  return `<div class="au-noteov" data-act="mdRecipe" data-id=""><article class="md-recipe" data-act="auNoteStay" role="dialog" aria-label="${esc(r.title || 'Opskrift')}">
+    <div class="md-rh" ${mdArt({ art: MD.artColors(r.title) })}>${img ? `<img alt="" src="${esc(img)}" onerror="this.remove()">` : ''}<i class="auh-sh"></i><button class="au-nx md-x" data-act="mdRecipe" data-id="" aria-label="Luk">✕</button>
+      <div class="auh-tx"><small>${esc([r.time, r.servings ? r.servings + ' pers.' : ''].filter(Boolean).join(' · ') || 'Opskrift')}</small><b>${esc(r.title || 'Ret')}</b></div></div>
+    <div class="md-rb"><div class="md-ing"><span class="md-gk">Ingredienser</span>${ing.length ? ing.map((i) => `<div class="md-in"><b>${esc(fmt(i))}</b><span>${esc(i.name || '')}${i.note ? ` <small>${esc(i.note)}</small>` : ''}</span></div>`).join('') : '<span class="muted">Henter …</span>'}</div>
+      <div class="md-steps"><span class="md-gk">Sådan gør du</span>${steps.length ? steps.map((s, i) => `<div class="md-sp"><i>${i + 1}</i><p>${esc(s)}</p></div>`).join('') : '<span class="muted">Henter …</span>'}</div></div></article></div>`;
+}
+function pageMadro() {
+  if (!LY.isHub()) return '';
+  MD.start();
+  const view = ui.mdView || 'plan';
+  return `<div class="au-page2 au-solo md-page">${mdHero(view)}${view === 'shop' ? mdShop() : view === 'book' ? mdBook() : mdPlan()}${mdRecipeView()}</div>`;
+}
 // Beskeder samles i tråde: svar (Sv:/Vs:/Re:/Fw:) står sammen med den oprindelige besked
 const AU_RE = /^\s*(?:(?:sv|vs|re|fw|fwd|svar|aw|vedr|videresendt)\s*(?:\[\d+\])?\s*[:.]\s*)+/i; // "Sv:", "Vs.", "Re:", "SV: Vs." osv.
 const auSubj = (s) => String(s || '').replace(AU_RE, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -6428,6 +6493,7 @@ const act = {
   sfCmd: (b) => { SF.command(b.dataset.urls.split('|'), b.dataset.cmd).catch((e) => toast('Somfy: ' + e.message)); },
   sfTest: () => { ui.sfMsg = 'Tjekker …'; renderMain(); SF.refresh().then(() => { ui.sfMsg = SF.state.configured === false ? 'Somfy-login mangler i workeren.' : SF.state.error ? SF.state.error : `Forbundet ✓ ${SF.state.devices.length} enheder fundet.`; renderMain(); }); },
   mdRecipe: (b) => {
+    if (LY.isHub()) { ui.mdRec = b.dataset.id || null; ui.mdFull = false; if (ui.page !== 'madro') act.nav({ dataset: { page: 'madro' } }); else renderMain(); return; } // vægskærmen: opskriften vises på Madro-siden
     const id = b.dataset.id; madroSub = 'opskrifter'; act.nav({ dataset: { page: 'madro' } });
     // Åbn opskriften inde i Madro, så snart Madro har hentet kogebogen
     let tries = 0; const t = setInterval(() => {
@@ -6436,7 +6502,14 @@ const act = {
       if (tries > 60) clearInterval(t);
     }, 250);
   },
-  mdOpen: (b) => { madroSub = b.dataset.sub || ''; act.nav({ dataset: { page: 'madro' } }); },
+  mdView: (b) => { const order = ['plan', 'shop', 'book']; const d = Math.sign(order.indexOf(b.dataset.v) - order.indexOf(ui.mdView || 'plan')); ui.mdView = b.dataset.v; renderMain(false); auSlide(d); },
+  mdWk: (b) => { ui.mdWk = +b.dataset.v; renderMain(); },
+  mdMeal: (b) => { ui.mdMeal = b.dataset.v; renderMain(); },
+  mdTick: (b) => { MD.toggleItem(b.dataset.id); },
+  mdAdd: async () => { const i = document.getElementById('mdAddIn'); const v = i && i.value.trim(); if (!v) { i && i.focus(); return; } i.value = ''; try { await MD.addItem(v); } catch (e) { toast('Madro: ' + e.message); } },
+  mdFull: () => { ui.mdFull = true; renderMain(); },
+  mdFullClose: () => { ui.mdFull = false; renderMain(); },
+  mdOpen: (b) => { if (LY.isHub()) { const s = b.dataset.sub || ''; ui.mdView = /indkob/.test(s) ? 'shop' : /opskrift/.test(s) ? 'book' : 'plan'; ui.mdFull = false; act.nav({ dataset: { page: 'madro' } }); return; } madroSub = b.dataset.sub || ''; act.nav({ dataset: { page: 'madro' } }); },
   sShuffle: () => { const m = S.nowPlaying().modes; S.setPlayModes({ shuffle: !m.shuffle }).catch(() => toast('Sonos kunne ikke skifte')); renderMain(); },
   sRepeat: () => { const m = S.nowPlaying().modes; const nx = m.repeatOne ? { repeat: false, repeatOne: false } : m.repeat ? { repeat: false, repeatOne: true } : { repeat: true, repeatOne: false }; S.setPlayModes(nx).catch(() => toast('Sonos kunne ikke skifte')); renderMain(); },
   wxDay: (b) => { ui.wxDay = +b.dataset.i; renderMain(); },
@@ -6558,7 +6631,7 @@ const act = {
   podAdd: (b) => { const r = ((ui.podRes || {}).items || [])[+b.dataset.i]; if (!r) return; const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== r.feed).concat({ name: r.name, author: r.author, image: r.image, feed: r.feed }); save(); toast(r.name + ' er tilføjet under Musik → Podcasts'); renderMain(false); },
   podRm: (b) => { const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== b.dataset.id); save(); renderMain(false); },
   chapGo: (b) => { const pg = b.dataset.page; const im = b.querySelector('img:not(.chap-logo)'); const r = b.getBoundingClientRect();
-    window.__chapFlyAt = Date.now(); window.__chapFlying = !!im && pg === 'aula' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.__chapFlyAt = Date.now(); window.__chapFlying = !!im && (pg === 'aula' || pg === 'madro') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (window.__chapFlying && ui.page === pg) { const hi = document.querySelector('#main .auh img'); if (hi) { hi.classList.add('nf'); hi.classList.remove('in'); } } // siden lå allerede bag startsiden: skjul dens billede, så der kun er ét
     if (ui.page !== pg) act.nav({ dataset: { page: pg, direct: '1' } });
     chapFly(im, r); chapClose(); },
@@ -7317,7 +7390,7 @@ function boot() {
   setInterval(timerTick, 1000);
   if (LY.isHub()) setTimeout(chapOpen, 0); // vægskærmen starter på fotoknapperne
   applyWakeLock(); document.addEventListener('pointerdown', () => { if (settings.keepAwake && !wakeLock && !LY.isHub()) applyWakeLock(); }, { passive: true });
-  MD.onMadroChange(() => { if (['forside', 'kalender', 'indstillinger'].includes(ui.page)) softRender(); });
+  MD.onMadroChange(() => { if (['forside', 'kalender', 'indstillinger'].includes(ui.page) || (ui.page === 'madro' && LY.isHub())) softRender(); });
   SF.onSomfyChange(() => { if (ui.page === 'somfy' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'screens'))) softRender(); });
   setInterval(() => { if (svcUsed('somfy') && !document.hidden && (ui.page === 'somfy' || curLayout().some((x) => x.id === 'screens'))) SF.refresh(); }, ui.page === 'somfy' ? 20000 : 60000);
   // Madplan og indkøbsliste på forsiden – brugeren bad selv om dem (én gang)
