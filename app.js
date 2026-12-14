@@ -5228,7 +5228,7 @@ function chapFly(im, r) {
   const go = (hero) => {
     const hi = hero && hero.querySelector('img'); if (hi) hi.classList.add('in');
     const t = hero ? hero.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
-    f.classList.add('go'); put(t, hero ? '28px' : '0px');
+    f.classList.add('go'); put(t, hero ? '28px' : '0px'); if (hero) auEnter();
     if (hero) f.querySelector('img').style.filter = 'brightness(.8)';
     setTimeout(() => { f.classList.add('done'); setTimeout(() => f.remove(), 450); }, 720);
   };
@@ -5949,6 +5949,23 @@ const AU_IC = {
   fravaer: 'M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM5 21v-1a6 6 0 0 1 9-5M16 16l5 5M21 16l-5 5',
   kal: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4'
 };
+const auMotion = () => soloMode() && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Indholdet under knapperne glider ind (d = -1 fra venstre, 1 fra højre, 0 nedefra)
+function auSlide(d) {
+  if (!auMotion()) return;
+  const els = [...document.querySelectorAll('#main .au-solo > :not(.auh):not(.auh-tabs)')];
+  els.forEach((el, i) => el.animate([{ opacity: 0, transform: d ? `translateX(${d * 60}px)` : 'translateY(24px)' }, { opacity: 1, transform: 'none' }],
+    { duration: 460, delay: i * 50, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
+}
+// Når billedet fra startsiden er landet: titel, knapper og indhold bygger sig op
+function auEnter() {
+  if (!auMotion()) return;
+  const E = 'cubic-bezier(.2,.7,.2,1)';
+  [...document.querySelectorAll('#main .auh-tx > *, #main .auh-kids')].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 380 + i * 70, easing: E, fill: 'backwards' }));
+  [...document.querySelectorAll('#main .auh-t')].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(26px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 520 + i * 45, easing: E, fill: 'backwards' }));
+  document.querySelector('#main .auh-ind')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 520, fill: 'backwards' });
+  [...document.querySelectorAll('#main .au-solo > :not(.auh):not(.auh-tabs)')].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(36px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 760 + i * 90, easing: E, fill: 'backwards' }));
+}
 function auHero(kid, kids, lockKid, view, unread) {
   const now = new Date(); const who = kid ? [kid] : kids; const today = startOfDay(now);
   const lessons = (k) => AU.state.events.filter((x) => x.type === 'lesson' && x.start && sameDay(x.start, today) && (x.kids || []).includes(k.id)).sort((a, b) => a.start - b.start);
@@ -5973,7 +5990,7 @@ function auHero(kid, kids, lockKid, view, unread) {
   const chips = lockKid ? '' : [{ id: null, name: 'Alle' }].concat(kids).map((k) => `<button class="auh-kid${(kid ? kid.id : null) === k.id ? ' on' : ''}" data-act="auKid" data-v="${k.id || ''}">${esc(k.id ? auFirst(k) : 'Alle')}</button>`).join('');
   return `<section class="auh"><img alt="" src="chap2.jpg?v=${APP_VERSION}"${Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
     ${chips ? `<div class="auh-kids">${chips}</div>` : ''}<div class="auh-tx"><small>Skole og lektier</small><b>Aula</b><span>${line}</span></div></section>
-  <nav class="auh-tabs" style="--n:${tabs.length}">${tabs.map(([v, l, s, cls]) => `<button class="auh-t${view === v ? ' on' : ''}" data-act="auView" data-v="${v}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${AU_IC[v]}"/></svg><b>${l}</b><small class="${cls}">${esc(s)}</small></button>`).join('')}</nav>`;
+  <nav class="auh-tabs" style="--n:${tabs.length};--i:${Math.max(0, tabs.findIndex((t) => t[0] === view))}"><i class="auh-ind"></i>${tabs.map(([v, l, s, cls]) => `<button class="auh-t${view === v ? ' on' : ''}" data-act="auView" data-v="${v}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${AU_IC[v]}"/></svg><b>${l}</b><small class="${cls}">${esc(s)}</small></button>`).join('')}</nav>`;
 }
 function aulaOverview(kid, kids, forKid) {
   const now = new Date(); const who = kid ? [kid] : kids;
@@ -6613,9 +6630,10 @@ const act = {
   auBinEmpty: () => { if (!ui.auBinAsk) { ui.auBinAsk = true; renderMain(false); setTimeout(() => { if (ui.auBinAsk) { ui.auBinAsk = false; if (ui.page === 'aula') renderMain(false); } }, 5000); return; }
     const B = auBin(); B.gone = B.gone.concat(B.bin); B.bin = []; auBinSet(B); ui.auBinAsk = false; ui.auBinOpen = false; toast('Skraldespanden er tømt'); renderMain(false); },
   auNote: (b) => { ui.auNote = b.dataset.id ? +b.dataset.id : null; renderMain(false); },
-  auKid: (b) => { ui.auKid = b.dataset.v ? +b.dataset.v : null; ui.auThread = null; renderMain(false); },
+  auKid: (b) => { ui.auKid = b.dataset.v ? +b.dataset.v : null; ui.auThread = null; renderMain(false); auSlide(0); const s = document.querySelector('#main .auh-tx>span'); s && s.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' }); },
   auLektier: () => { ui.auView = 'lektier'; act.nav({ dataset: { page: 'aula' } }); },
-  auView: (b) => { ui.auView = b.dataset.v; renderMain(false); },
+  auView: (b) => { const order = [...document.querySelectorAll('#main .auh-t')].map((x) => x.dataset.v); const d = Math.sign(order.indexOf(b.dataset.v) - order.indexOf(ui.auView || 'over'));
+    ui.auView = b.dataset.v; renderMain(false); auSlide(d); },
   auOpen: (b) => { ui.auThread = +b.dataset.id; const t = AU.state.threads.find((x) => x.id === ui.auThread); if (t) AU.openThread(t).then(() => { if (ui.page === 'aula') softRender(); }); renderMain(); },
   auRead: async (b) => { const t = AU.state.threads.find((x) => x.id === +b.dataset.id); if (!t) return; const p = AU.setRead(t, b.dataset.v === '1'); renderMain(); try { await p; } catch (e) { toast('Kunne ikke ændre i Aula: ' + e.message); } renderMain(); },
   auNotes: () => { settings.aula = { ...(settings.aula || {}), hideNotes: !(settings.aula || {}).hideNotes }; save(); renderMain(false); },

@@ -1,5 +1,5 @@
 {
-  "version": "1.260.0",
+  "version": "1.261.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.261.0",
+      "date": "14. december 2026",
+      "title": "Aula i bevægelse",
+      "items": [
+        "Den gule markering glider hen til den knap, du trykker på",
+        "Indholdet glider ind fra den side, du skifter mod",
+        "Når du kommer fra startsiden, bygger titel, knapper og indhold sig blødt op"
+      ]
+    },
     {
       "version": "1.260.0",
       "date": "14. december 2026",

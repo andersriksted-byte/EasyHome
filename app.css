@@ -6736,3 +6736,10 @@ html.solo .hdr-menu{display:none}
 .chap-fly.go{transition:left .7s cubic-bezier(.65,0,.25,1),top .7s cubic-bezier(.65,0,.25,1),width .7s cubic-bezier(.65,0,.25,1),height .7s cubic-bezier(.65,0,.25,1),border-radius .7s ease,opacity .45s ease}
 .chap-fly.done{opacity:0;transition:opacity .45s ease}
 .auh img.nf{transition:none}
+/* Aula: den gule markering glider mellem knapperne */
+.auh-tabs{position:relative}
+.auh-ind{position:absolute;top:0;left:0;height:100%;width:calc((100% - (var(--n) - 1) * 10px) / var(--n));border-radius:20px;background:var(--pastel1,#E6F57A);box-shadow:0 8px 22px -10px color-mix(in srgb,var(--pastel1,#E6F57A) 70%,transparent);transform:translateX(calc(var(--i) * (100% + 10px)));transition:transform .5s cubic-bezier(.5,0,.15,1);pointer-events:none;z-index:2}
+:root .auh-t{position:relative;transition:color .35s ease}
+:root .auh-t>*{position:relative;z-index:3}
+:root .auh-t.on{background:transparent;box-shadow:none}
+:root .auh-t small{transition:color .35s ease}
