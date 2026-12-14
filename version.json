@@ -1,5 +1,5 @@
 {
-  "version": "1.257.2",
+  "version": "1.257.3",
   "files": [
     "index.html",
     "app.js",
@@ -54,9 +54,20 @@
     "outfit-ext.woff2",
     "chap2.jpg",
     "chap3.jpg",
-    "chap5.jpg"
+    "chap5.jpg",
+    "chap4.jpg",
+    "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.257.3",
+      "date": "14. december 2026",
+      "title": "Madro på startsiden",
+      "items": [
+        "Madro-knappen har fået sit billede og Madros eget logo",
+        "Teksten står tydeligere på de lyse billeder"
+      ]
+    },
     {
       "version": "1.257.2",
       "date": "14. december 2026",

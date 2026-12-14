@@ -6649,3 +6649,6 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 .chs-row .cd2-img{width:160px;height:100px;flex:none;border-radius:16px;border:0;background:var(--track) center/cover no-repeat;display:grid;place-items:center;color:var(--muted);cursor:pointer}
 .chs-row .cd2-img em{font-style:normal;font-size:13px}
 .chs-row .f{flex:1}
+/* Madros logo på startsiden: logoets mørke bund forsvinder i billedet (screen), kun skriften og stregerne står tilbage */
+:root .chap-t img.chap-logo{position:static;inset:auto;align-self:flex-start;width:auto;height:min(10vmin,110px);max-width:100%;object-fit:contain;object-position:left center;opacity:1;transform:none;z-index:auto;margin-left:-.5vmin;filter:drop-shadow(0 2px 12px rgba(0,0,0,.75))}
+:root .chap-sh{background:linear-gradient(90deg,rgba(0,0,0,.7) 0%,rgba(0,0,0,.35) 45%,rgba(0,0,0,.05) 75%),linear-gradient(0deg,rgba(0,0,0,.6),rgba(0,0,0,.15) 50%,transparent 70%)}

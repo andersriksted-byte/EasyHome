@@ -5173,10 +5173,10 @@ function phMusTap(t) {
 // Startside (kun vægskærmen): fem fotoknapper på tværs af skærmen – vises ved start og når pauseskærmen lukkes (billederne toner ind over 1 sekund)
 const CHAP = [
   { n: '01', t: 'EasyHome', s: '', page: 'forside', img: 'chap1.jpg' }, // teksten (adressen) og billedet ligger privat i indstillingerne – ikke i koden
-  { n: '02', t: 'Aula', s: 'Skole og lektier', page: 'aula', img: 'chap2.jpg' },
+  { n: '02', t: 'Aula', s: 'Skole og lektier', page: 'aula', img: 'chap2.jpg', dim: .8 },
   { n: '03', t: 'Sonos', s: 'Musik i huset', page: 'musik', img: 'chap3.jpg', pos: '50% 52%' },
-  { n: '04', t: 'Madro', s: 'Madplan og indkøb', page: 'madro', img: 'chap4.jpg' },
-  { n: '05', t: 'Kalender og aktiviteter', s: 'Familiens aftaler', page: 'kalender', img: 'chap5.jpg', pos: '50% 45%' }
+  { n: '04', t: 'Madro', s: 'Madplan og indkøb', page: 'madro', img: 'chap4.jpg', pos: '50% 74%', logo: 'madro-logo.png' }, // Madros eget logo (brugerens fil, uændret)
+  { n: '05', t: 'Kalender og aktiviteter', s: 'Familiens aftaler', page: 'kalender', img: 'chap5.jpg', pos: '50% 45%', dim: .62 }
 ];
 function chapOpen() {
   if (!LY.isHub()) return;
@@ -5185,8 +5185,8 @@ function chapOpen() {
   const d = new Date();
   el.innerHTML = `<div class="chap-top"><b>${hhmm(d)}</b><span>${esc(cap(longDate(d)))}</span></div>
 <div class="chap-list">${CHAP.map((c, i) => { const priv = i === 0 && settings.chapImg1; const sub = i === 0 ? settings.chapSub || '' : c.s;
-  return `<button class="chap-t" data-act="chapGo" data-page="${c.page}"><img alt="" style="object-position:${c.pos || '50% 50%'}"${priv ? ' data-ph1="1"' : ` src="${c.img}?v=${APP_VERSION}"`} onload="this.classList.add('in')" onerror="this.remove()"><i class="chap-sh"></i>
-<span class="chap-n">${c.n}</span><span class="chap-tx"><b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="chap-go"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button>`; }).join('')}</div>`;
+  return `<button class="chap-t" data-act="chapGo" data-page="${c.page}"><img alt="" style="object-position:${c.pos || '50% 50%'};filter:brightness(${c.dim || .9})"${priv ? ' data-ph1="1"' : ` src="${c.img}?v=${APP_VERSION}"`} onload="this.classList.add('in')" onerror="this.remove()"><i class="chap-sh"></i>
+<span class="chap-n">${c.n}</span><span class="chap-tx">${c.logo ? `<img class="chap-logo" src="${c.logo}?v=${APP_VERSION}" alt="${esc(c.t)}">` : `<b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`}</span><span class="chap-go"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button>`; }).join('')}</div>`;
   document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
   // Husets eget billede hentes fra jeres server (bag login) – det ligger ikke i den offentlige kode
   const pi = el.querySelector('img[data-ph1]'); if (pi) { const id = settings.chapImg1; const u = PH.cached(id); if (u) pi.src = u; else PH.url(id).then((x) => { pi.src = x; }).catch(() => pi.remove()); }
