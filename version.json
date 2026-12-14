@@ -1,5 +1,5 @@
 {
-  "version": "1.291.6",
+  "version": "1.292.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.292.0",
+      "date": "14. december 2026",
+      "title": "Mere plads til holdene",
+      "items": [
+        "Månedskalenderen på Træning er lavere, og pilene står på linje med månedsnavnene – swipe for at skifte måned",
+        "Holdlinjerne og filtrene er lavere, så der kan ses flere hold",
+        "Knapper har nu faste højder overalt: små knapper og filtre er ens, og det samme gælder de store knapper"
+      ]
+    },
     {
       "version": "1.291.6",
       "date": "14. december 2026",

@@ -7418,3 +7418,29 @@ select.md-inp{-webkit-appearance:none;appearance:none}
   .ts-bk-side .ts-canc{order:3;font-size:13px;font-weight:300}
 }
 .cal-top,.ts-bk-cal{touch-action:pan-y}
+/* ===== Faste højder (aftalt dec. 2026): små betjeningsknapper (filtre, chips, valgknapper, vælgere) 40px · handlingsknapper 48px ===== */
+:root{--h-ctl:40px;--h-btn:48px}
+:root.ds2 #main .chip,:root.ds2 #main select.ts-sel2,:root.ds2 #main .seg:not(.auh-tabs)>button,:root.ds2 #main .cal-fltb,:root.ds2 #main .md-chip{min-height:var(--h-ctl)!important;height:var(--h-ctl);padding-top:0!important;padding-bottom:0!important;box-sizing:border-box}
+:root.ds2 #main .seg:not(.auh-tabs){padding:3px;min-height:0}
+:root.ds2 #main .seg:not(.auh-tabs)>button{height:calc(var(--h-ctl) - 6px)!important;min-height:0!important}
+:root.ds2 #main .ts-btn,:root.ds2 #main .btn.primary{min-height:var(--h-btn)!important;height:var(--h-btn)}
+/* Træning: lavere månedskalender med pilene på linje med månedsnavnene; tættere holdliste */
+.ts-bk-cal{position:relative;padding:10px 14px 8px!important}
+.ts-bk-cal .ts-mnav{position:absolute;top:6px;right:12px;display:flex;gap:6px;z-index:2;margin:0!important}
+.ts-bk-cal .ts-mnav>span:empty{display:none}
+.ts-bk-cal .ts-mnav .arr{width:32px;height:32px;min-height:0;font-size:18px;border-radius:50%}
+.ts-bk-cal .ts-mnav .linkbtn{font-size:12px;padding:0 8px;height:32px}
+.ts-bk-cal .ts-cal{row-gap:0}
+.ts-bk-cal .ts-mh{font-size:14px!important;line-height:32px;margin:0!important}
+.ts-bk-cal .ts-mg{gap:1px!important}
+.ts-bk-cal .ts-mg small{font-size:10px;line-height:1.2}
+.ts-bk-cal .ts-cd{height:22px!important;font-size:12px!important;border-radius:7px}
+.ts-bk-cal .ts-cd i{bottom:1px}
+.ts-book .ts-search{padding:10px 14px!important;gap:8px!important}
+.ts-book .ts-filters{gap:6px!important}
+.ts-book .ts-row .ts-rmain{padding:6px 0 6px 12px!important}
+.ts-book .ts-row .ts-rt b{font-size:19px}
+.ts-book .ts-row .ts-btn{height:42px!important;min-height:0!important}
+.ts-book .ts-row{padding:2px 6px 2px 0}
+.ts-book .ts-list .ts-part{gap:4px}
+:root.ds2 #main .ts-rh .arr,:root.ds2 #main .ts-rh .btn.line,:root.ds2 #main .kal-dayhead .arr{width:var(--h-ctl)!important;height:var(--h-ctl)!important;min-height:0!important;padding:0!important;display:inline-grid;place-items:center}
