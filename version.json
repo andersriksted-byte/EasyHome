@@ -1,5 +1,5 @@
 {
-  "version": "1.285.1",
+  "version": "1.286.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.286.0",
+      "date": "14. december 2026",
+      "title": "Private kalendere",
+      "items": [
+        "En kalender kan gøres privat med hængelåsen under Indstillinger → Kalender – så vises kun tidsrummet med \"🔒 Privat\"",
+        "Swipe mellem dagene virker nu i hele familieoversigten",
+        "Børnenes navne står større på skoleskemaerne"
+      ]
+    },
     {
       "version": "1.285.1",
       "date": "14. december 2026",

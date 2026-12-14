@@ -3938,6 +3938,7 @@ function calSection(s) {
         <input class="calname" type="text" data-cal="${i}" data-field="name" value="${esc(c.name)}" aria-label="Navn">
         ${err ? `<span class="calwarn" title="${esc(err.msg)}">!</span>` : ''}
         <select class="calown" data-cal="${i}" data-field="owner" aria-label="Hvis kalender" style="${own ? `--o:${esc(own.color)}` : ''}"><option value="">Fælles</option>${members().map((m) => `<option value="${esc(m.id)}" ${c.owner === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>
+        <button class="calbtn calpriv${c.priv ? ' on' : ''}" data-act="calPriv" data-id="${esc(c.id)}" aria-label="Privat" aria-pressed="${!!c.priv}">${c.priv ? TI.lock : TI.unlock}</button>
         <button class="calbtn" data-act="calEdit" data-id="${esc(c.id)}" aria-label="Rediger link for ${esc(c.name)}" aria-expanded="${open}">${ico('edit', 16)}</button>
         <button class="calbtn del${ui.calRmAsk === c.id ? ' ask' : ''}" data-act="calRm" data-i="${i}" data-id="${esc(c.id)}" aria-label="Fjern ${esc(c.name)}">${ui.calRmAsk === c.id ? 'Slet?' : '×'}</button>
         ${open ? `<input class="calurl" type="url" data-cal="${i}" data-field="url" value="${esc(c.url)}" placeholder="Indsæt kalenderlink (webcal:// eller https://)" aria-label="Kalenderlink">` : ''}
@@ -6384,11 +6385,15 @@ function kalOverview() {
     <div class="kal-dayhead"><button class="arr" data-act="kalDay" data-v="${off - 1}" ${off ? '' : 'disabled'} aria-label="Dagen før">‹</button><b>${esc(cap(DAYS_LONG[d.getDay()]))} ${d.getDate()}. ${esc(MONTHS[d.getMonth()])}</b><button class="arr" data-act="kalDay" data-v="${off + 1}" ${off < 13 ? '' : 'disabled'} aria-label="Dagen efter">›</button></div>
     <div class="kal-people" style="--n:${cols.length}">${cols.map(col).join('')}</div></section>`;
 }
-// Swipe mellem dagene i Overblik
+// Swipe mellem dagene i Overblik – i hele kortet (touch-hændelser, så en lille lodret bevægelse ikke afbryder swipet)
 (() => { let x0 = null; let y0 = 0; let t0 = 0;
-  document.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.kal-swipe'))) return; x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); });
-  document.addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0; const dy = e.clientY - y0; x0 = null;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - t0 < 800) { const v = Math.max(0, Math.min(13, (ui.kalDay || 0) + (dx < 0 ? 1 : -1))); if (v !== (ui.kalDay || 0)) { ui.kalDay = v; ui.kalSwipeAt = Date.now(); renderMain(false); auSlide(dx < 0 ? 1 : -1); } } });
+  const down = (x, y, el) => { if (!(el && el.closest && el.closest('.kal-swipe'))) { x0 = null; return; } x0 = x; y0 = y; t0 = Date.now(); };
+  const up = (x, y) => { if (x0 == null) return; const dx = x - x0; const dy = y - y0; x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2 && Date.now() - t0 < 1000) { const v = Math.max(0, Math.min(13, (ui.kalDay || 0) + (dx < 0 ? 1 : -1))); if (v !== (ui.kalDay || 0)) { ui.kalDay = v; ui.kalSwipeAt = Date.now(); renderMain(false); auSlide(dx < 0 ? 1 : -1); } } };
+  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (e.touches.length === 1) down(t.clientX, t.clientY, e.target); else x0 = null; }, { passive: true });
+  document.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (t) up(t.clientX, t.clientY); }, { passive: true });
+  document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') down(e.clientX, e.clientY, e.target); });
+  document.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') up(e.clientX, e.clientY); });
   document.addEventListener('click', (e) => { if (ui.kalSwipeAt && Date.now() - ui.kalSwipeAt < 400 && e.target.closest && e.target.closest('.kal-swipe')) { e.stopPropagation(); e.preventDefault(); } }, true);
 })();
 // Beskeder samles i tråde: svar (Sv:/Vs:/Re:/Fw:) står sammen med den oprindelige besked
@@ -7192,6 +7197,7 @@ const act = {
   trRadius: (b) => { settings.trafik = { ...TR.cfg(), radius: +b.dataset.v }; save(); renderMain(false); },
   trRoadworks: () => { const c = TR.cfg(); settings.trafik = { ...c, roadworks: !c.roadworks }; save(); renderMain(false); },
   customRm: (b) => { settings.news.custom = settings.news.custom.filter((c) => c.id !== b.dataset.id); settings.news.sources = settings.news.sources.filter((x) => x !== b.dataset.id); save(); N.clearNewsCache(); renderMain(); loadNews(); },
+  calPriv: (b) => { const c = settings.calendars.find((x) => x.id === b.dataset.id); if (!c) return; c.priv = !c.priv; save(); C.clearCalCache(); renderMain(false); loadCal(); },
   calAdd: () => { const colors = ['#D0563C', '#4C78D0', '#D9A400', '#2E9D5B', '#7A5AC8']; const c = { id: uid(), name: 'Ny kalender', color: colors[settings.calendars.length % colors.length], url: '' }; settings.calendars.push(c); ui.calEdit = c.id; save(); renderMain(); setTimeout(() => { const el = document.querySelectorAll('.calname'); if (el.length) { el[el.length - 1].focus(); el[el.length - 1].select(); } }, 50); },
   calEdit: (b) => { ui.calEdit = ui.calEdit === b.dataset.id ? null : b.dataset.id; renderMain(); },
   calEv: (b) => { const e = calRefs[+b.dataset.i]; if (e && e.todo) { act.nav({ dataset: { page: 'todo' } }); return; } if (e) showEvent(e); },

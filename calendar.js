@@ -21,6 +21,8 @@ export function expandIcs(text, from, to, meta = {}) {
     // Heldagsaftaler uden slutdato (eller med slut = start) varer hele dagen – ellers forsvandt de
     if (end <= start) end = new Date(start.getTime() + (allDay ? 86400000 : 3600000));
     if (end <= from || start >= to) return;
+    // Privat kalender (hængelås i Indstillinger): kun tidsrummet vises – ingen titel, sted eller noter
+    if (meta.priv) { out.push({ title: '🔒 Privat', start, end, allDay, location: '', notes: '', cal: meta.id, color: meta.color, who: meta.name, priv: true }); return; }
     out.push({ title: summary || '(uden titel)', start, end, allDay, location: location || '', notes: notes || '', cal: meta.id, color: meta.color, who: meta.name });
   };
   for (const ev of masters.values()) {
@@ -45,7 +47,7 @@ let cache = { key: '', t: 0, data: null };
 
 export async function getEvents(weeksAhead = 26) { // et halvt år frem (før: kun 3 uger, så alt efter ca. 3 uger manglede)
   const cals = settings.calendars.filter((c) => c.url);
-  const key = cals.map((c) => c.url + c.color + c.name).join('|');
+  const key = cals.map((c) => c.url + c.color + c.name + (c.priv ? 'P' : '')).join('|');
   if (cache.key === key && Date.now() - cache.t < 4 * 60000) return cache.data;
   // Et halvt år tilbage (så man kan bladre tilbage i kalenderen) og et halvt år frem
   const from = addDays(startOfDay(new Date()), -183);
