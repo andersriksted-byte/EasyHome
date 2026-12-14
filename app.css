@@ -6760,3 +6760,13 @@ html.solo .hdr-menu{display:none}
 :root.ds2 .ph-saver .wxc-t{font-weight:200;letter-spacing:-.04em}
 :root.ds2 .ph-saver .wxc-c{font-weight:400;color:var(--pastel5,#CDE5FF)}
 :root.ds2 .ph-saver .wxc-l,:root.ds2 .ph-saver .wxc-ui b:not(.wxc-t),:root.ds2 .ph-saver .wxc-ui strong{font-weight:300}
+/* Billedpauseskærm med ur: vejret under uret, opstillet som på musikpauseskærmen */
+:root.ds2 .ph-saver.tl>.wxc{left:6vmin;right:auto;top:calc(5vmin + min(17vmin,170px)*.9 + 1.2vmin + min(2.6vmin,24px)*1.4 + 3vmin);transform:translate(var(--sx,0),var(--sy,0));transition:transform 3s ease,opacity .6s}
+:root.ds2 .ph-saver.tl>.wxc::before{inset:-60px -80px -60px -60px}
+:root.ds2 .ph-saver.tl .wxc-ui{align-items:flex-start}
+:root.ds2 .ph-saver.tl .wxc-a{gap:1.6vmin}
+:root.ds2 .ph-saver.tl .wxc-a .ai{width:min(8vmin,72px);height:min(8vmin,72px)}
+:root.ds2 .ph-saver.tl .wxc-a>div{flex-direction:row;align-items:center;gap:1.6vmin;text-align:left}
+:root.ds2 .ph-saver.tl .wxc-t{font-size:min(8vmin,76px);line-height:1}
+:root.ds2 .ph-saver.tl .wxc-c{font-size:min(2.6vmin,24px);margin-top:0}
+:root.ds2 .ph-saver.tl .wxc-l{font-size:min(2.2vmin,20px);opacity:.75}
