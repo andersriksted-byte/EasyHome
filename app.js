@@ -6166,7 +6166,9 @@ function pageAula() {
         <div class="au-binl">${rows || '<div class="empty">Skraldespanden er tom</div>'}</div></section>`; }
     else {
     const sel = list.find((g) => g.ts.some((t) => t.id === ui.auThread)) || null;
-    if (sel) sel.ts.forEach((t) => { if (!AU.threads[t.id]) AU.openThread(t).then(() => { if (ui.page === 'aula') softRender(); }); });
+    // Trådens beskeder hentes én ad gangen (Aula afviser mange forespørgsler på én gang); en besked, der fejlede, prøves igen efter lidt tid
+    if (sel && !ui.auLoading) { const need = sel.ts.filter((t) => { const s = AU.threads[t.id]; return !s || (s.err && !s.busy && Date.now() - (s.errAt || 0) > 15000); });
+      if (need.length) { ui.auLoading = true; (async () => { for (const t of need) { const s = await AU.openThread(t); if (s.err) s.errAt = Date.now(); } ui.auLoading = false; if (ui.page === 'aula') softRender(); })(); } }
     const sts = sel ? sel.ts.map((t) => AU.threads[t.id]) : [];
     const st = !sel ? null : sts.some((s) => !s || (!s.msgs && !s.err)) ? {} : sts.every((s) => s.err) ? { err: sts[0].err } : { msgs: auMerge(sts) };
     const reader = !sel ? '<div class="empty">Vælg en besked</div>' : !st || (!st.msgs && !st.err) ? '<div class="empty">Henter beskeden …</div>' : st.err ? `<div class="empty">${esc(st.err)}</div>`
@@ -6213,8 +6215,10 @@ function pageAula() {
         const key = (ls, x) => { const t = hhmm(x.start); return t + '#' + ls.filter((y) => y !== x && hhmm(y.start) === t && y.start <= x.start && ls.indexOf(y) < ls.indexOf(x)).length; };
         const slots = [...new Set(L.flatMap((ls) => ls.map((x) => key(ls, x))))].sort();
         const pos = (c, r) => ` style="--c:${c};--r:${r}"`;
-        return `<div class="au-sk"><div class="hs-dh">${esc(auFirst(k))}</div><div class="au-skg au-skrows">${days.map((d, di) => { const ls = L[di];
-        const hw = auHwMatch(ls, auHwDay(k, d)); const C = di + 1;
+        // Lektionstiderne står én gang i venstre side (start og slut for rækken)
+        const tim = slots.map((s, si) => { const x = L.flatMap((ls) => ls.filter((y) => key(ls, y) === s))[0]; return `<div class="au-skt"${pos(1, 2 + si)}><b>${hhmm(x.start)}</b>${x.end ? `<small>${hhmm(x.end)}</small>` : ''}</div>`; }).join('');
+        return `<div class="au-sk"><div class="hs-dh">${esc(auFirst(k))}</div><div class="au-skg au-skrows">${tim}${days.map((d, di) => { const ls = L[di];
+        const hw = auHwMatch(ls, auHwDay(k, d)); const C = di + 2;
         return `<div class="au-skd${sameDay(d, now) ? ' today' : ''}"><div class="au-skdh"${pos(C, 1)}>${esc(cap(DAYS[d.getDay()]).slice(0, 3))} ${d.getDate()}/${d.getMonth() + 1}</div>${ls.map((x) => { const R = 2 + slots.indexOf(key(ls, x)); const sub = (x.teachers || []).find((t) => t.sub); const canc = /cancel|aflys/i.test(x.status || ''); const h = hw.on.get(x);
           return `<div class="au-ls${sub ? ' sub' : ''}${canc ? ' canc' : ''}${h ? ' hw' : ''}"${pos(C, R)}><span class="au-lt">${hhmm(x.start)}${x.end ? `–${hhmm(x.end)}` : ''}</span><b>${esc(x.title)}${h ? AU_HWIC : ''}</b><small>${esc([x.place, sub ? 'Vikar: ' + sub.n : (x.teachers || []).map((t) => t.i || t.n).join(', ')].filter(Boolean).join(' · '))}</small>${canc ? '<em>Aflyst</em>' : ''}${h ? auHwHtml(h) : ''}</div>`; }).join('') || `<div class="small muted"${pos(C, 2)}>–</div>`}${hw.rest.length ? `<div class="au-ls hw rest"${pos(C, 2 + Math.max(1, slots.length))}><b>${esc(hw.rest.map((t) => t.subject || 'Lektier').filter((v, i, a) => a.indexOf(v) === i).join(', '))}${AU_HWIC}</b>${auHwHtml(hw.rest)}</div>` : ''}</div>`; }).join('')}</div></div>`; };
       body = `<section class="card au-col au-wide">${nav}<div class="au-sks">${who.map(col).join('')}</div></section>`;
@@ -6685,7 +6689,7 @@ const act = {
   auLektier: () => { ui.auView = 'lektier'; act.nav({ dataset: { page: 'aula' } }); },
   auView: (b) => { const order = [...document.querySelectorAll('#main .auh-t')].map((x) => x.dataset.v); const d = Math.sign(order.indexOf(b.dataset.v) - order.indexOf(ui.auView || 'over'));
     ui.auView = b.dataset.v; renderMain(false); auSlide(d); },
-  auOpen: (b) => { ui.auThread = +b.dataset.id; const t = AU.state.threads.find((x) => x.id === ui.auThread); if (t) AU.openThread(t).then(() => { if (ui.page === 'aula') softRender(); }); renderMain(); },
+  auOpen: (b) => { ui.auThread = +b.dataset.id; AU.state.threads.forEach((t) => { const s = AU.threads[t.id]; if (s && s.err && !s.busy) s.errAt = 0; }); renderMain(); }, // hele tråden hentes af siden – fejlede beskeder prøves igen
   auRead: async (b) => { const ids = String(b.dataset.ids || b.dataset.id).split(',').map(Number); const ts = AU.state.threads.filter((x) => ids.includes(x.id)); if (!ts.length) return; const p = Promise.all(ts.map((t) => AU.setRead(t, b.dataset.v === '1'))); renderMain(); try { await p; } catch (e) { toast('Kunne ikke ændre i Aula: ' + e.message); } renderMain(); },
   auNotes: () => { settings.aula = { ...(settings.aula || {}), hideNotes: !(settings.aula || {}).hideNotes }; save(); renderMain(false); },
   absKid: (b) => { const A = ui.abs; const g = b.dataset.v; A.sel = A.sel.includes(g) ? (A.sel.length > 1 ? A.sel.filter((x) => x !== g) : A.sel) : A.sel.concat(g); A.lessons = []; A.mode = 'day'; A.confirm = false; A.sent = ''; renderMain(false); },

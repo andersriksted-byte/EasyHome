@@ -1,5 +1,5 @@
 {
-  "version": "1.267.0",
+  "version": "1.268.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.268.0",
+      "date": "14. december 2026",
+      "title": "Skema og beskeder",
+      "items": [
+        "Lektionstiderne står nu i venstre side af ugeskemaet i stedet for i hver time",
+        "Aula-beskeder, der fejlede med \"følsom\", kan læses igen – Aula havde bare travlt, og nu venter vi og prøver igen",
+        "Nedtællingsuret står nu til venstre for vejret i toppen"
+      ]
+    },
     {
       "version": "1.267.0",
       "date": "14. december 2026",

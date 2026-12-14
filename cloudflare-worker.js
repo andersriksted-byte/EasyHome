@@ -746,6 +746,7 @@ async function aulaCall(env, method, opts = {}, retry = 0) {
   if (opts.body) { h['Content-Type'] = 'application/json'; if (AULA_MEM.cookies['Csrfp-Token']) h['csrfp-token'] = AULA_MEM.cookies['Csrfp-Token']; }
   const r = await fetch(AULA_API + '?method=' + method + '&access_token=' + encodeURIComponent(t.access), { method: opts.body ? 'POST' : 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined });
   aulaTakeCookies(r);
+  if (r.status === 429 && retry < 2) { await new Promise((ok) => setTimeout(ok, 1200 * (retry + 1))); return aulaCall(env, method, opts, retry + 1); } // Aula: for mange forespørgsler – vent lidt og prøv igen
   if (r.status === 410 && retry < 3) { const v = +/v(\d+)/.exec(AULA_API)[1] + 1; AULA_API = 'https://www.aula.dk/api/v' + v + '/'; return aulaCall(env, method, opts, retry + 1); }
   const j = await r.json().catch(() => null);
   if ((r.status === 401 || r.status === 403) && retry < 1 && !opts.noRetry) { AULA_MEM.ready = false; await aulaInit(env); return aulaCall(env, method, opts, retry + 1); }
@@ -1016,7 +1017,7 @@ async function aula(req, env, ctx, path) {
       const d = await aulaCall(env, 'messaging.getMessagesForThread&threadId=' + id + '&page=0');
       const msgs = (d.messages || []).filter((m) => m.messageType === 'Message' || m.messageType === 'MessageEdited' || m.messageType === 'AutoReply').map((m) => ({ id: m.id, at: m.sendDateTime, from: ((m.sender || {}).fullName) || '', text: aulaText((m.text || {}).html || ''), files: (m.attachments || []).map((a) => (a.name || (a.file || {}).name || '')).filter(Boolean), atts: aulaAtts(m.attachments) }));
       return json(env, { id: d.id, subject: d.subject || '', sensitive: !!d.sensitive, messages: msgs, more: !!d.moreMessagesExist });
-    } catch (e) { return json(env, { error: /\(10\//.test(e.message) ? 'Beskeden er følsom og kan kun læses i Aula med MitID' : e.message, raw: e.message }, 502); }
+    } catch (e) { return json(env, { error: e.status === 429 ? 'Aula har travlt – prøv igen om lidt' : /\(10\//.test(e.message) ? 'Beskeden er følsom og kan kun læses i Aula med MitID' : e.message }, 502); }
   }
   // En vedhæftet fil hentes gennem workeren (så Word-filer kan vises i easyHome). Kun Aulas egne fillagre.
   if (path === '/aula/file') {

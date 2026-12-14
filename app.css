@@ -6817,3 +6817,20 @@ html.solo .hdr-menu{display:none}
   .au-skrows>.au-skd>*{grid-column:var(--c);grid-row:var(--r);min-width:0}
 }
 .au-skrows .au-ls{align-content:start}
+/* Vægskærmens top: nedtællingsuret står til venstre for vejret */
+:root.hub #hdr .right{display:contents}
+:root.hub #hdr .tmchip{order:1;margin-left:auto;margin-right:2vmin;align-self:center}
+:root.hub #hdr .hdr-wx{order:2}
+:root.hub #hdr:has(.tmchip) .hdr-wx{margin-left:0}
+:root.hub #hdr .bell-wrap{order:3;align-self:center}
+/* Ugeskemaet: lektionstiderne i en kolonne til venstre i stedet for i hver kasse */
+.au-skt{display:none}
+@media (min-width:901px){
+  .au-skrows{grid-template-columns:auto repeat(5,minmax(0,1fr))}
+  .au-skrows>.au-skt{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;padding:7px 4px 0 0;grid-column:var(--c);grid-row:var(--r);font-variant-numeric:tabular-nums}
+  .au-skt b{font-size:14px;font-weight:400;color:var(--text)}
+  .au-skt small{font-size:11px;font-weight:300;color:var(--muted)}
+  .au-skrows .au-ls{grid-template-columns:minmax(0,1fr)}
+  .au-skrows .au-ls .au-lt{display:none}
+  .au-skrows .au-ls b,.au-skrows .au-ls small,.au-skrows .au-ls em{grid-column:1}
+}
