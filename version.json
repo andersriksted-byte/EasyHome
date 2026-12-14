@@ -1,5 +1,5 @@
 {
-  "version": "1.275.0",
+  "version": "1.275.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.275.1",
+      "date": "14. december 2026",
+      "title": "Aula rettet",
+      "items": [
+        "Man kan rulle i Aula-beskederne igen (og andre lister, hvor fingeren ramte et billede eller et kort)",
+        "Forbindelsen til Aula huskes, så Aula ikke længere svarer \"travlt\" så tit"
+      ]
+    },
     {
       "version": "1.275.0",
       "date": "14. december 2026",

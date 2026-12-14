@@ -765,7 +765,15 @@ async function aulaInit(env) {
   AULA_MEM.kids = prof.flatMap((x) => (x.children || []).map((c) => ({ id: c.id, pid: c.profileId, uid: c.userId, name: c.name, short: c.shortName || '', inst: (c.institutionProfile || {}).institutionName || '' })));
   AULA_MEM.me = prof.flatMap((x) => (x.institutionProfiles || []).map((i) => i.id));
   AULA_MEM.insts = [...new Set(prof.flatMap((x) => (x.institutionProfiles || []).map((i) => i.institutionCode)).concat(prof.flatMap((x) => (x.children || []).map((c) => c.institutionCode))).filter(Boolean))];
-  AULA_MEM.ready = true;
+  AULA_MEM.ready = true; AULA_MEM.at = Date.now();
+  // Sessionen gemmes i Cloudflares cache (ikke KV), så en ny kopi af workeren ikke logger ind i Aula igen – Aula bremser mange logins
+  try { await caches.default.put(AULA_CK, new Response(JSON.stringify({ cookies: AULA_MEM.cookies, kids: AULA_MEM.kids, me: AULA_MEM.me, insts: AULA_MEM.insts, kidClass: AULA_MEM.kidClass, at: AULA_MEM.at }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=1500' } })); } catch (e) { /* ignorer */ }
+}
+const AULA_CK = new Request('https://cache.local/aula-sess');
+async function aulaReady(env) {
+  if (AULA_MEM.ready) return;
+  try { const c = await caches.default.match(AULA_CK); if (c) { const s = await c.json(); if (s && s.kids && Date.now() - (s.at || 0) < 25 * 60000) { Object.assign(AULA_MEM, { cookies: s.cookies || {}, kids: s.kids, me: s.me || [], insts: s.insts || [], kidClass: s.kidClass || {}, threadKids: AULA_MEM.threadKids || {}, ready: true, at: s.at }); return; } } } catch (e) { /* ingen cache */ }
+  await aulaInit(env);
 }
 const aulaText = (h) => String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&aelig;/g, 'æ').replace(/&oslash;/g, 'ø').replace(/&aring;/g, 'å').replace(/&AElig;/g, 'Æ').replace(/&Oslash;/g, 'Ø').replace(/&Aring;/g, 'Å').replace(/\n{3,}/g, '\n\n').trim();
 /* ---------- DBU KampKlar (mit.dbu.dk): holdets aktiviteter, tilmeld/frameld og beskeder ----------
@@ -920,7 +928,7 @@ function muIso(day, hm) {
   return `${y}-${p2(mo)}-${p2(d)}T${p2(h)}:${p2(mi)}:00${off >= 0 ? '+' : '-'}${p2(Math.floor(Math.abs(off) / 60))}:${p2(Math.abs(off) % 60)}`;
 }
 async function muLogin(env) {
-  if (!AULA_MEM.ready) await aulaInit(env);
+  await aulaReady(env);
   const tok = await aulaCall(env, 'aulaToken.getAulaToken&widgetId=0072');
   const ctxd = await aulaCall(env, 'profiles.getProfileContext&portalrole=guardian');
   const q = new URLSearchParams({ sessionUUID: (ctxd && ctxd.userId) || '', placement: 'RightOfOverview', currentWeekNumber: '', isMobileApp: 'false', assuranceLevel: '3', userProfile: 'guardian', childFilter: AULA_MEM.kids.map((k) => k.uid).join(','), institutionFilter: AULA_MEM.insts.join(','), group: '', aulaToken: tok, widgetName: 'AbsenceRegistration' });
@@ -1012,7 +1020,7 @@ async function aula(req, env, ctx, path) {
   // Hele tråden (beskeder i fuld længde)
   if (path === '/aula/thread') {
     try {
-      if (!AULA_MEM.ready) await aulaInit(env);
+      await aulaReady(env);
       const qs = new URL(req.url).searchParams; const id = String(qs.get('id') || '').replace(/\D/g, ''); const at = String(qs.get('at') || '').replace(/[^0-9TZ:.\-+]/g, '');
       // Tråden gemmes i Cloudflares cache, til der kommer noget nyt i den (at = seneste besked) – Aula tåler kun få forespørgsler
       const ck = new Request('https://cache.easyhome/aula/thread?id=' + id + '&at=' + encodeURIComponent(at));
@@ -1036,7 +1044,7 @@ async function aula(req, env, ctx, path) {
   // Markér som læst i Aula (samme kald som Aulas egen side)
   if (path === '/aula/read' && req.method === 'POST') {
     try {
-      if (!AULA_MEM.ready) await aulaInit(env);
+      await aulaReady(env);
       const b = await req.json().catch(() => ({}));
       await aulaCall(env, 'messaging.setLastReadMessage', { body: { threadId: +b.sub, messageId: +b.msg, commonInboxId: null, otpInboxId: null } });
       ctx.waitUntil(caches.default.delete(new Request('https://cache.local/aula-data')));
@@ -1046,7 +1054,7 @@ async function aula(req, env, ctx, path) {
   // Meld fravær: en ny Aula-besked fra forælderen til de valgte lærere (samme kald som Aulas egen side)
   if (path === '/aula/absence' && req.method === 'POST') {
     try {
-      if (!AULA_MEM.ready) await aulaInit(env);
+      await aulaReady(env);
       const b = await req.json().catch(() => ({}));
       const to = (b.recipients || []).map((x) => +x).filter(Boolean).slice(0, 10);
       const subject = String(b.subject || '').trim().slice(0, 200); const text = String(b.text || '').trim().slice(0, 4000);
@@ -1062,7 +1070,7 @@ async function aula(req, env, ctx, path) {
   // Slet en tråd i Aula (samme kald som Aulas egen side)
   if (path === '/aula/delete' && req.method === 'POST') {
     try {
-      if (!AULA_MEM.ready) await aulaInit(env);
+      await aulaReady(env);
       const b = await req.json().catch(() => ({}));
       // Aula sletter ud fra abonnementet (subscriptionId) – tråd-id sendes med som Aulas egen side gør
       const ids = (b.items || [{ id: b.id, sub: b.sub }]).filter((x) => x && x.id).slice(0, 50);
@@ -1074,7 +1082,7 @@ async function aula(req, env, ctx, path) {
   // Markér som læst eller ulæst (samme kald som Aulas egen side)
   if (path === '/aula/status' && req.method === 'POST') {
     try {
-      if (!AULA_MEM.ready) await aulaInit(env);
+      await aulaReady(env);
       const b = await req.json().catch(() => ({}));
       await aulaCall(env, 'messaging.updateSubscriptionStatus', { body: { subscriptionIds: [+b.sub], status: b.read ? 'Read' : 'Unread' } });
       ctx.waitUntil(caches.default.delete(new Request('https://cache.local/aula-data')));
@@ -1087,7 +1095,7 @@ async function aula(req, env, ctx, path) {
     const ck = new Request('https://cache.local/aula-hw/' + week);
     const hit = await caches.default.match(ck); if (hit && !new URL(req.url).searchParams.get('force')) return json(env, await hit.json());
     try {
-      if (!AULA_MEM.ready) await aulaInit(env);
+      await aulaReady(env);
       const tok = await aulaCall(env, 'aulaToken.getAulaToken&widgetId=0004');
       const ctxd = await aulaCall(env, 'profiles.getProfileContext&portalrole=guardian');
       const u = 'https://app.meebook.com/aulaapi/relatedweekplan/all?currentWeekNumber=' + week + '&userProfile=guardian&childFilter[]=' + AULA_MEM.kids.map((k) => k.uid).join('&childFilter[]=') + '&institutionFilter[]=' + AULA_MEM.insts.join('&institutionFilter[]=');
@@ -1106,7 +1114,7 @@ async function aula(req, env, ctx, path) {
     const ck = new Request('https://cache.local/aula-data');
     if (!new URL(req.url).searchParams.get('force')) { const hit = await caches.default.match(ck); if (hit) return json(env, await hit.json()); }
     try {
-      if (!AULA_MEM.ready) await aulaInit(env);
+      await aulaReady(env);
       const kidIds = AULA_MEM.kids.map((k) => k.id); const ids = kidIds.concat(AULA_MEM.me);
       const day = (d) => d.toISOString().slice(0, 10) + ' 00:00:00.0000+0000';
       const from = new Date(Date.now() - 7 * 86400000); const errs = [];
