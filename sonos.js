@@ -140,7 +140,9 @@ export async function startLogin() {
 
 export async function logout() { await workerFetch('/sonos/logout', { method: 'POST', body: '{}' }); state.connected = false; }
 
+let freshAt = 0;
 export async function loadHousehold(fresh = false) {
+  if (fresh && Date.now() - freshAt < 30000) fresh = false; else if (fresh) freshAt = Date.now(); // højst hvert 30. sek. udenom cachen (Sonos' kvote)
   const hh = fresh ? await rawApi('/households', 'GET', undefined, true).catch(() => rawApi('/households')) : await api('/households');
   state.household = hh.households && hh.households[0] ? hh.households[0].id : null;
   if (!state.household) throw new Error('Ingen Sonos-husstand fundet');
@@ -214,7 +216,7 @@ export async function refresh(detail = true) {
     }
   } catch (e) {
     if (/HTTP 4(04|10)/.test(e.message)) { state.error = null; const msg = e.message; loadHousehold(true).catch(() => { state.household = null; state.error = 'Sonos svarer: ' + msg; }); } // grupper ændret: hentes igen næste gang
-    else if (/429|kvote|Quota/i.test(e.message)) { state.pauseUntil = Date.now() + 60000; state.error = null; } // vent et minut, behold det vi har
+    else if (/429|kvote|Quota/i.test(e.message)) { state.pauseUntil = Date.now() + 60000; state.error = state.groups.length ? null : 'Sonos beder os vente lidt – prøver igen om et minut'; } // vent et minut, behold det vi har
     else state.error = e.message;
   }
   return state;

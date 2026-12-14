@@ -1,5 +1,5 @@
 {
-  "version": "1.253.3",
+  "version": "1.253.4",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,15 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.253.4",
+      "date": "14. december 2026",
+      "title": "Sonos-rummene kommer frem igen",
+      "items": [
+        "easyHome spørger Sonos sjældnere, når noget går galt – så Sonos ikke beder skærmen vente",
+        "Kan rummene ikke hentes, står årsagen på Musik-siden sammen med en knap til at prøve igen"
+      ]
+    },
     {
       "version": "1.253.3",
       "date": "14. december 2026",

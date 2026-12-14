@@ -2737,7 +2737,7 @@ function sonosRooms() {
     const free = S.state.players.filter((pl) => !members.includes(pl.id)).sort((a, b) => byName(a.id, b.id));
     const add = free.length ? `<div class="sgadd">${free.map((pl) => `<button class="sgadd-b" data-act="sMember" data-pid="${esc(pl.id)}" aria-label="Føj ${esc(pl.name)} til">+ ${esc(pl.name)}</button>`).join('')}</div>` : '';
     return `<div class="sgt on">${head}<div class="sgt-rooms">${rows}</div>${add}</div>`; };
-  return `<section class="card mcol mrooms"><div class="mhead"><span class="lab">Rum</span></div><div class="mscroll sgts">${groups.map(tile).join('')}</div></section>`;
+  return `<section class="card mcol mrooms"><div class="mhead"><span class="lab">Rum</span></div><div class="mscroll sgts">${groups.length ? groups.map(tile).join('') : `<div class="empty">${esc(S.state.error || 'Henter rum …')}<button class="btn line" data-act="sReload">Prøv igen</button></div>`}</div></section>`;
 }
 function pageMusik() {
   if (!hasProxy()) return `<div class="ptitle"><h1>Musik</h1></div>${needProxyMsg('Sonos')}`;

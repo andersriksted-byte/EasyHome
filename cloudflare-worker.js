@@ -1443,7 +1443,7 @@ async function sonos(req, env, path) {
     // Alle skærme deler svarene: samme spørgsmål inden for få sekunder besvares fra cachen (Sonos har en kvote pr. minut)
     const ck = new Request('https://cache.local/sonos' + sub);
     const ttl = /favorites|playlists|^\/households$/.test(sub) ? 300 : /\/groups$/.test(sub) ? 20 : 6;
-    const fresh = req.headers.get('X-Sonos-Fresh') === '1'; // grupperne er lige blevet ændret: spørg Sonos direkte
+    const fresh = req.headers.get('X-Sonos-Fresh') === '1' && Date.now() >= SONOS_BACKOFF; // grupperne er lige blevet ændret: spørg Sonos direkte (ikke mens Sonos beder os vente)
     if (req.method === 'GET' && !fresh) {
       const m = SONOS_C.get(sub);
       if (m && (Date.now() - m.at < ttl * 1000 || Date.now() < SONOS_BACKOFF)) return out(m.text, 200, 'mem');
