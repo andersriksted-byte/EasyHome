@@ -6096,9 +6096,17 @@ function loadHS(force = false) {
   if (!svcUsed('holdsport') || !hasProxy()) return;
   HS.load(force).then((ch) => { if (!ch) return; mergeHS(); if (['holdsport', 'forside', 'kalender'].includes(ui.page)) softRender(); });
 }
+// Coverbilleder hurtigere: hent det næste nummers cover i forvejen, og spørg Sonos lige når nummeret slutter (i stedet for ved næste faste tjek)
+const ARTPRE = new Set();
+function sonosAhead() {
+  const np = S.nowPlaying();
+  const nx = np.next && np.next.image; if (nx && !ARTPRE.has(nx)) { ARTPRE.add(nx); if (ARTPRE.size > 60) ARTPRE.clear(); const im = new Image(); im.decoding = 'async'; im.src = nx; }
+  clearTimeout(ui.trkEnd); const p = S.position();
+  if (np.playing && p && p.dur > 0 && p.dur - p.pos < 60000) ui.trkEnd = setTimeout(() => { ui.sonosAt = Date.now(); loadSonos(); }, Math.max(500, p.dur - p.pos + 700));
+}
 async function loadSonos(full = false) {
   if (full || !S.state.checked) await S.status();
-  if (S.state.connected) { if (full) S.state.household = null; await S.refresh(ui.page === 'musik'); await S.maybeLib(ui.page === 'musik' ? 5 * 60000 : 30 * 60000); }
+  if (S.state.connected) { if (full) S.state.household = null; await S.refresh(ui.page === 'musik'); await S.maybeLib(ui.page === 'musik' ? 5 * 60000 : 30 * 60000); try { sonosAhead(); } catch (e) { /* kun en hjælp */ } }
   renderFooter();
   if (ui.page === 'musik' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'sonos'))) softRender();
 }

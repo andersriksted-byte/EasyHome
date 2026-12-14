@@ -1,5 +1,5 @@
 {
-  "version": "1.256.5",
+  "version": "1.256.6",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,15 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.256.6",
+      "date": "14. december 2026",
+      "title": "Covers hurtigere",
+      "items": [
+        "Det næste nummers cover hentes i forvejen, så det står klar, når nummeret skifter",
+        "easyHome spørger Sonos lige når et nummer slutter, så skiftet ses med det samme"
+      ]
+    },
     {
       "version": "1.256.5",
       "date": "14. december 2026",

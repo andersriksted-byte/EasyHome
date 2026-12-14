@@ -178,7 +178,10 @@ export async function refresh(detail = true) {
       pb = { ...(state.playback || {}), playbackState: lp.st, positionMillis: lp.pos }; state.playback = pb; state.pbAt = Date.now(); state.volume = { ...(state.volume || {}), volume: lp.vol }; state.error = null;
       const playingNow = /PLAYING|BUFFERING/.test(lp.st); const m0 = state.meta || {}; const noInfo = playingNow && !(m0.currentItem || m0.container);
       // Hent titel/cover igen, når nummeret skifter, når der trykkes play/pause et andet sted (fx i Sonos-appen), når der spilles uden info (højst hvert 15. sek.) og ellers hvert 3. minut
-      if (lp.title !== LOC.title || lp.st !== LOC.st || Date.now() < LOC.force || (noInfo && Date.now() - LOC.metaAt > 15000) || Date.now() - LOC.metaAt > 3 * 60000 || !state.meta) { LOC.title = lp.title; LOC.st = lp.st; LOC.metaAt = Date.now(); state.meta = await api(`/groups/${gid}/playbackMetadata`); }
+      if (lp.title !== LOC.title || lp.st !== LOC.st || Date.now() < LOC.force || (noInfo && Date.now() - LOC.metaAt > 15000) || Date.now() - LOC.metaAt > 3 * 60000 || !state.meta) { // Nyt nummer, og det er det, der stod som næste: vis det (og dets cover) med det samme, mens resten hentes
+        const nx0 = m0.nextItem && m0.nextItem.track; const lt = String((lp.lm && lp.lm.title) || '').trim().toLowerCase();
+        if (lp.title !== LOC.title && nx0 && lt && String(nx0.name || '').trim().toLowerCase() === lt) { state.meta = { ...m0, currentItem: m0.nextItem, nextItem: null }; onArt(); }
+        LOC.title = lp.title; LOC.st = lp.st; LOC.metaAt = Date.now(); state.meta = await api(`/groups/${gid}/playbackMetadata`); }
     } else {
       const [meta, pb0, vol] = await Promise.all([
         api(`/groups/${gid}/playbackMetadata`), api(`/groups/${gid}/playback`), api(`/groups/${gid}/groupVolume`)
