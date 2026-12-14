@@ -1,5 +1,5 @@
 {
-  "version": "1.293.2",
+  "version": "1.294.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.294.0",
+      "date": "14. december 2026",
+      "title": "To do i Kalender og aktiviteter",
+      "items": [
+        "To do har fået sin egen knap i Kalender og aktiviteter – mellem Kalender og Holdsport",
+        "KampKlar hedder nu DBU KampKlar"
+      ]
+    },
     {
       "version": "1.293.2",
       "date": "14. december 2026",

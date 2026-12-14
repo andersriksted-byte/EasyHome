@@ -127,6 +127,7 @@ const ICON = {
   menu: 'M4 7h16M4 12h16M4 17h16', back: 'M15 6l-6 6 6 6', pin: 'M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 15v6',
   forside: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
   kalender: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',
+  todo: 'M4 6.5l2 2 3.5-3.5M4 13.5l2 2 3.5-3.5M13 7h7M13 14h7M4 20h16',
   vejr: 'M8 19h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.5 1.5A2.8 2.8 0 0 0 8 19zM9 3v1.5M3.5 8.5H2M5 5l1 1M14 5l-1 1',
   nyheder: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5',
   musik: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
@@ -4266,9 +4267,9 @@ function setSolo() {
 }
 // Vægskærmen: siderne fra startsiden (Aula, Sonos, Madro, Kalender) vises uden sidemenu – en hjemknap øverst til venstre fører tilbage til startsiden.
 // EasyHome (dashboardet og dets sider) beholder sidemenuen indtil videre (brugerens plan, dec. 2026)
-const SOLO_PAGES = ['aula', 'musik', 'madro', 'kalender', 'holdsport', 'kampklar', 'traening'];
+const SOLO_PAGES = ['aula', 'musik', 'madro', 'kalender', 'todo', 'holdsport', 'kampklar', 'traening'];
 // Kalender og aktiviteter på vægskærmen: kalenderen og træningssiderne deler fotohoved og knapper
-const KAL_GROUP = ['kalender', 'holdsport', 'kampklar', 'traening'];
+const KAL_GROUP = ['kalender', 'todo', 'holdsport', 'kampklar', 'traening'];
 const kalGroupOn = () => LY.isHub() && KAL_GROUP.includes(ui.page);
 const soloMode = () => LY.isHub() && SOLO_PAGES.includes(ui.page);
 function renderMain(keepScroll = true) {
@@ -6376,7 +6377,7 @@ const KAL_IC = {
   kampklar: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7l4 3-1.5 4.5h-5L8 10z',
   traening: 'M4 10v4M20 10v4M7 7v10M17 7v10M7 12h10'
 };
-const evSrc = (e) => (e.hs ? 'Holdsport' : e.db ? 'KampKlar' : e.ts ? 'Træning' : e.au ? 'Aula' : ((settings.calendars || []).find((c) => c.id === e.cal) || {}).name || 'Kalender');
+const evSrc = (e) => (e.hs ? 'Holdsport' : e.db ? 'DBU KampKlar' : e.ts ? 'Træning' : e.au ? 'Aula' : ((settings.calendars || []).find((c) => c.id === e.cal) || {}).name || 'Kalender');
 const evWho = (e) => { const id = (e.hs || e.ts || e.db) ? e.hsMember : ((settings.calendars || []).find((c) => c.id === e.cal) || {}).owner; const m = id && members().find((x) => x.id === id); return m ? m.name : ''; };
 // Kommende aftaler fra nu (alle kilder) – til linjen i billedet og knapperne
 function kalUpcoming(days, filt) { const now = new Date(); const today = startOfDay(now); const out = [];
@@ -6392,8 +6393,9 @@ function kalHero() {
   const next = (f) => { const x = kalUpcoming(14, f)[0]; if (!x) return 'intet planlagt'; const [d, e] = x; const t = startOfDay(new Date());
     return (sameDay(d, t) ? 'i dag' : sameDay(d, addDays(t, 1)) ? 'i morgen' : DAYS[d.getDay()]) + (e.allDay ? '' : ' ' + hhmm(e.start)); };
   const tabs = [['over', 'Overblik', nToday ? `${nToday} i dag` : 'fri i dag'], ['kalender', 'Kalender', `uge ${isoWeek(new Date())}`]]
+    .concat(svcUsed('todo') && pageOn('todo') ? [['todo', 'To do', (() => { const t = startOfDay(new Date()); const n = kalTodos(t).filter((x) => !x.done).length; return n ? `${n} i dag` : 'alt klaret'; })()]] : [])
     .concat(svcUsed('holdsport') && pageOn('holdsport') ? [['holdsport', 'Holdsport', next((e) => e.hs)]] : [])
-    .concat(svcUsed('kampklar') && pageOn('kampklar') ? [['kampklar', 'KampKlar', next((e) => e.db)]] : [])
+    .concat(svcUsed('kampklar') && pageOn('kampklar') ? [['kampklar', 'DBU KampKlar', next((e) => e.db)]] : [])
     .concat(svcUsed('traening') && pageOn('traening') ? [['traening', 'Claus Sloth', (() => { const n = new Date(); if (!TS.state.mine && TS.state.connected !== false && hasProxy() && !window.__tsHeroLoad) { window.__tsHeroLoad = 1; loadTS(); } const x = (TS.state.mine ? tsMineNow() : []).filter((y) => y.start && y.start > n && !y.onWait).sort((a, b) => a.start - b.start)[0]; if (!x) return next((e) => e.ts); const t = startOfDay(n); const d = startOfDay(x.start);
       return `${sameDay(d, t) ? 'i dag' : sameDay(d, addDays(t, 1)) ? 'i morgen' : DAYS[d.getDay()]} ${hhmm(x.start)}`; })()]] : []);
   return `<section class="auh kalh"><img alt="" src="chap5.jpg?v=${APP_VERSION}" style="object-position:50% 45%;filter:brightness(.7)"${window.__chapFlying ? ' class="nf"' : window.__auhOk3 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk3=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>

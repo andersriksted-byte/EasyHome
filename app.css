@@ -7468,3 +7468,8 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .ts-wrap .tp-page .tp-cw{flex:1 1 0!important;aspect-ratio:auto!important;min-height:120px!important}
 .ts-wrap .tp-page .tp-cw svg{width:100%;height:100%}
 .ts-wrap .tp-page .tp-tbl{flex:none;flex-wrap:nowrap!important;overflow-x:auto!important}
+/* To do inde i Kalender og aktiviteter: siden scroller samlet, ingen strakte mellemrum */
+.kal-body.kal-todo{display:block;overflow-y:auto;overscroll-behavior:contain}
+.kal-body.kal-todo>*{flex:none}
+.kal-body.kal-todo>*+*{margin-top:12px}
+.kal-tabs .auh-t b{letter-spacing:.07em}
