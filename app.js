@@ -5868,6 +5868,16 @@ const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [setting
   document.addEventListener('click', (e) => { if (skipClick && e.target.closest && e.target.closest('.au-nw')) { e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('contextmenu', (e) => { if (st && st.touch && e.target.closest && e.target.closest('.au-nw')) e.preventDefault(); });
 })();
+/* Madro-indkøb: hold fingeren på en vare for at rette den (et kort tryk sætter kryds som før) */
+(() => {
+  let t = null; let el = null; let x0 = 0; let y0 = 0; let fired = 0;
+  document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.md-page .md-it[data-act="mdTick"]'); if (!b) return; el = b; x0 = e.clientX; y0 = e.clientY;
+    clearTimeout(t); t = setTimeout(() => { fired = Date.now(); ui.mdEdit = b.dataset.id; ui.mdItemDelAsk = false; try { navigator.vibrate && navigator.vibrate(10); } catch (er) { /* ignorer */ } renderMain(false); }, 550); });
+  document.addEventListener('pointermove', (e) => { if (el && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) { clearTimeout(t); el = null; } });
+  ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => { clearTimeout(t); el = null; }));
+  document.addEventListener('click', (e) => { if (fired && Date.now() - fired < 700 && e.target.closest && e.target.closest('.md-it')) { e.stopPropagation(); e.preventDefault(); fired = 0; } }, true);
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.md-page .md-it')) e.preventDefault(); });
+})();
 /* ---------- Aula: fravær – meldes til skolen i MinUddannelse (samme sted som Aulas egen "Meld fravær") ---------- */
 const ABS_WHY = [[1, '🤒', 'Sygdom', 'inkl. lægebesøg'], [3, '🏖️', 'Ekstraordinær frihed', 'godkendes af skolen']];
 const ABS_CAT = { 1: '🤒', 2: '⚠️', 3: '🏖️', 6: '📝' };
@@ -6282,6 +6292,18 @@ function mdSuggestSheet() {
         <span class="md-srb"><span class="md-mv"><button class="chip" data-act="mdSugMove" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Flyt en dag tidligere">▲</button><button class="chip" data-act="mdSugMove" data-i="${i}" data-d="1" ${i < S.rows.length - 1 ? '' : 'disabled'} aria-label="Flyt en dag senere">▼</button></span><button class="chip" data-act="mdSugSwap" data-i="${i}">↻ Byt</button></span></div>`; }).join('')}</div>
       <div class="md-sheetbtn"><button class="btn primary md-put" data-act="mdSugGo" ${n ? '' : 'disabled'}>Sæt ${n} ${n === 1 ? 'ret' : 'retter'} på madplanen</button></div>` : '<div class="md-clean">Alle dage har allerede en ret ✓</div>'}</article></div>`;
 }
+// Ret en vare (åbnes ved at holde fingeren på varen): navn, antal, enhed, kategori – eller slet den
+function mdEditSheet() {
+  const id = ui.mdEdit; if (!id) return ''; const x = (MD.state.shopping || []).find((y) => y.id === id); if (!x) return '';
+  const cat = MD.catOf(x);
+  return `<div class="au-noteov" data-act="mdEditClose"><article class="md-sheet md-editsheet" data-act="auNoteStay" role="dialog" aria-label="Ret vare">
+    <div class="md-sh"><b>Ret vare</b><button class="au-nx" data-act="mdEditClose" aria-label="Luk">✕</button></div>
+    <label class="md-fl"><span class="md-gk">Vare</span><input id="mdEName" class="md-inp" type="text" maxlength="80" value="${esc(x.name || '')}" autocomplete="off"></label>
+    <div class="md-row2"><label class="md-fl"><span class="md-gk">Antal</span><input id="mdEAmt" class="md-inp" type="text" inputmode="decimal" value="${x.amount != null ? esc(String(x.amount).replace('.', ',')) : ''}" autocomplete="off"></label>
+      <label class="md-fl"><span class="md-gk">Enhed</span><select id="mdEUnit" class="md-inp">${MD.UNITS.concat(MD.UNITS.includes(x.unit || '') ? [] : [x.unit]).map((u) => `<option value="${esc(u)}"${(x.unit || '') === u ? ' selected' : ''}>${u || '–'}</option>`).join('')}</select></label></div>
+    <label class="md-fl"><span class="md-gk">Kategori</span><select id="mdECat" class="md-inp">${MD.CATS.map((c) => `<option value="${esc(c)}"${c === cat ? ' selected' : ''}>${MD.CAT_EMO[c] || ''} ${esc(c)}</option>`).join('')}</select></label>
+    <div class="md-sheetbtn md-editbtns"><button class="btn md-del${ui.mdItemDelAsk ? ' ask' : ''}" data-act="mdItemDel">${ui.mdItemDelAsk ? 'Tryk igen for at slette' : '✕ Slet vare'}</button><button class="btn primary md-put" data-act="mdEditSave">Gem</button></div></article></div>`;
+}
 // Vælg ingredienser til indkøbslisten (én eller flere retter) – fravalgt fra start: det, man sikkert har, og det, der allerede står på listen
 function mdShopSheet() {
   const S = ui.mdShop; if (!S) return '';
@@ -6297,7 +6319,7 @@ function pageMadro() {
   if (!LY.isHub()) return '';
   MD.start();
   const view = ui.mdView || 'plan';
-  return `<div class="au-page2 au-solo md-page">${mdHero(view)}${view === 'shop' ? mdShop() : view === 'book' ? mdBook() : mdPlan()}${mdRecipeView()}${mdAddSheet()}${mdShopSheet()}${mdNoteSheet()}${mdSuggestSheet()}</div>`;
+  return `<div class="au-page2 au-solo md-page">${mdHero(view)}${view === 'shop' ? mdShop() : view === 'book' ? mdBook() : mdPlan()}${mdRecipeView()}${mdAddSheet()}${mdShopSheet()}${mdNoteSheet()}${mdSuggestSheet()}${mdEditSheet()}</div>`;
 }
 // Beskeder samles i tråde: svar (Sv:/Vs:/Re:/Fw:) står sammen med den oprindelige besked
 const AU_RE = /^\s*(?:(?:sv|vs|re|fw|fwd|svar|aw|vedr|videresendt)\s*(?:\[\d+\])?\s*[:.]\s*)+/i; // "Sv:", "Vs.", "Re:", "SV: Vs." osv.
@@ -6665,6 +6687,12 @@ const act = {
   mdTick: (b) => { MD.toggleItem(b.dataset.id); },
   mdAdd: async () => { const i = document.getElementById('mdAddIn'); const v = i && i.value.trim(); if (!v) { i && i.focus(); return; } i.value = ''; ui.mdSq = ''; renderMain(false); try { await MD.addItem(v); } catch (e) { toast('Madro: ' + e.message); } },
   mdSug: async (b) => { const i = document.getElementById('mdAddIn'); if (i) i.value = ''; ui.mdSq = ''; renderMain(false); try { await MD.addItem(b.dataset.v); toast(b.dataset.v + ' er på listen'); } catch (e) { toast('Madro: ' + e.message); } },
+  mdEditClose: () => { ui.mdEdit = null; ui.mdItemDelAsk = false; renderMain(false); },
+  mdEditSave: async () => { const id = ui.mdEdit; const g = (k) => (document.getElementById(k) || {}).value; const name = String(g('mdEName') || '').trim(); if (!name) { document.getElementById('mdEName')?.focus(); return; }
+    const av = String(g('mdEAmt') || '').trim().replace(',', '.'); const amount = av === '' || isNaN(+av) ? null : +av;
+    ui.mdEdit = null; renderMain(false); try { await MD.updateItem(id, { name, amount, unit: g('mdEUnit') || '', category: g('mdECat') || '' }); toast('Varen er rettet'); } catch (e) { toast('Madro: ' + e.message); } },
+  mdItemDel: async () => { const id = ui.mdEdit; if (!ui.mdItemDelAsk) { ui.mdItemDelAsk = true; renderMain(false); setTimeout(() => { if (ui.mdItemDelAsk) { ui.mdItemDelAsk = false; renderMain(false); } }, 4000); return; }
+    ui.mdItemDelAsk = false; ui.mdEdit = null; renderMain(false); try { await MD.deleteItem(id); toast('Varen er slettet'); } catch (e) { toast('Madro: ' + e.message); } },
   mdFoundT: () => { settings.mdHideFound = !settings.mdHideFound; save(); renderMain(false); },
   mdFinish: async () => { if (!ui.mdFinAsk) { ui.mdFinAsk = true; renderMain(false); clearTimeout(ui.mdFinT); ui.mdFinT = setTimeout(() => { ui.mdFinAsk = false; renderMain(false); }, 4000); return; }
     ui.mdFinAsk = false; try { const n = await MD.finishTrip(); const left = MD.openItems().length; toast(`Indkøbet er afsluttet (${n} ${n === 1 ? 'vare' : 'varer'})${left ? ` · ${left} står stadig på listen` : ''}`); } catch (e) { toast('Madro: ' + e.message); } renderMain(false); },

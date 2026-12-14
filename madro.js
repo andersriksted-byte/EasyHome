@@ -355,3 +355,18 @@ export async function finishTrip() {
   await fs.runTransaction(async (tx) => { const d = await tx.get(ref); const items = ((d.exists && d.data().items) || []).filter((x) => !(x.checked && ids.has(x.id))); tx.set(ref, { items, updatedAt: Date.now() }, { merge: true }); });
   return found.length;
 }
+
+// Ret eller slet en vare på indkøbslisten
+export async function updateItem(id, patch) {
+  if (!fs || !state.fid) throw new Error('Madro er ikke forbundet');
+  const ref = fs.doc('families/' + state.fid + '/lists/shopping');
+  state.shopping = state.shopping.map((x) => (x.id === id ? { ...x, ...patch } : x)); onChange();
+  await fs.runTransaction(async (tx) => { const d = await tx.get(ref); const items = ((d.exists && d.data().items) || []).map((x) => (x.id === id ? { ...x, ...patch } : x)); tx.set(ref, { items, updatedAt: Date.now() }, { merge: true }); });
+}
+export async function deleteItem(id) {
+  if (!fs || !state.fid) throw new Error('Madro er ikke forbundet');
+  const ref = fs.doc('families/' + state.fid + '/lists/shopping');
+  state.shopping = state.shopping.filter((x) => x.id !== id); onChange();
+  await fs.runTransaction(async (tx) => { const d = await tx.get(ref); const items = ((d.exists && d.data().items) || []).filter((x) => x.id !== id); tx.set(ref, { items, updatedAt: Date.now() }, { merge: true }); });
+}
+export const UNITS = ['', 'stk', 'g', 'kg', 'ml', 'cl', 'dl', 'l', 'pk', 'ds', 'bdt', 'fed', 'tsk', 'spsk', 'ps', 'fl', 'rl'];

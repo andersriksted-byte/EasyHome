@@ -7073,3 +7073,12 @@ html.solo .hdr-menu{display:none}
 .md-foot .md-finish{margin-left:auto}
 :root .md-page .md-finish.ask{background:var(--good);color:#fff;box-shadow:0 0 14px -3px color-mix(in srgb,var(--good) 70%,transparent)}
 .md-it.done{order:1}
+/* Ret vare */
+.md-editsheet{width:min(640px,94vw)}
+.md-fl{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.md-row2{display:flex;gap:10px}
+select.md-inp{-webkit-appearance:none;appearance:none}
+.md-editbtns{justify-content:space-between;gap:10px}
+.md-editbtns .md-del{margin-left:0}
+.md-page .md-it{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:root .md-sheet .md-inp{background:color-mix(in srgb,var(--text) 6%,var(--card));color:var(--text);border:0}
