@@ -7486,3 +7486,22 @@ select.md-inp{-webkit-appearance:none;appearance:none}
    (gitteret regner % af indholdsbredden, markeringen af hele bredden inkl. 18px kant i hver side) */
 :root .au-solo>.auh-tabs{grid-template-columns:repeat(var(--n),calc((100% - 60px) / 7))!important}
 :root .au-solo>.auh-tabs .auh-ind{--tw:calc((100% - 36px - 60px) / 7);width:var(--tw)!important;top:0!important;height:auto!important;aspect-ratio:1/0.92;left:calc(18px + ((100% - 36px) - var(--n) * var(--tw) - (var(--n) - 1) * 10px) / 2)!important}
+/* To do i Kalender og aktiviteter – ny stil: let skrift, spærrede etiketter, lavendel i stedet for sort, filtre centreret øverst */
+.kal-todo{font-weight:300}
+.kal-todo .ptitle{justify-content:center;margin:0 0 4px}
+.kal-todo .ptitle h1{display:none}
+.kal-todo .nfilter{justify-content:center;gap:6px}
+.kal-todo .chipbtn{height:var(--h-ctl);min-height:0;padding:0 18px;border-radius:14px;border:0;background:color-mix(in srgb,var(--text) 6%,var(--card));color:var(--text);font-weight:400;box-shadow:none}
+.kal-todo .chipbtn[aria-pressed=true]{background:var(--mc);color:#2a1f4a;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--mc) 80%,transparent)}
+.kal-todo .card{border-radius:28px;padding:18px 20px}
+.kal-todo .card>b:first-child,.kal-todo .sechead2>b,.kal-todo .td-today>b,.kal-todo .card>h2,.kal-todo .card>.sechead2 b{font-size:13px!important;font-weight:500!important;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--mc) 45%,var(--muted))}
+.kal-todo .td-mh,.kal-todo .td-month{font-weight:500!important;letter-spacing:.12em}
+.kal-todo .tdtx b,.kal-todo .tdtx strong,.kal-todo .td-r b{font-weight:500}
+.kal-todo .tdtx small,.kal-todo .td-r small{font-weight:300}
+.kal-todo .tdadd input,.kal-todo .tdadd select{height:var(--h-btn);font-weight:300;border-radius:14px}
+.kal-todo .tdadd .btn.primary{width:var(--h-btn);height:var(--h-btn);border-radius:14px;background:var(--mc);color:#2a1f4a;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--mc) 80%,transparent)}
+.kal-todo .tdchk{border-radius:50%!important;border-color:color-mix(in srgb,var(--mc) 70%,var(--text) 20%)!important}
+.kal-todo .td-tag{font-weight:400;background:color-mix(in srgb,var(--mc) 25%,transparent);color:var(--text)}
+.kal-todo .arr{width:var(--h-ctl);height:var(--h-ctl);border-radius:50%}
+.kal-todo .td-page{max-width:none!important;width:100%}
+.kal-todo .td-turnus summary,.kal-todo .td-turnus>b,.kal-todo .td-turnus .sechead2 b{font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--mc) 45%,var(--muted))}

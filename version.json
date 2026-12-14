@@ -1,5 +1,5 @@
 {
-  "version": "1.294.3",
+  "version": "1.294.4",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.294.4",
+      "date": "14. december 2026",
+      "title": "To do i ny stil",
+      "items": [
+        "To do har fået den lette skrift, små etiketter og lavendel i stedet for sort",
+        "Filtrene med personer står centreret øverst, og kortene fylder hele bredden"
+      ]
+    },
     {
       "version": "1.294.3",
       "date": "14. december 2026",
