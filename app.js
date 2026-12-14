@@ -6168,8 +6168,9 @@ function pageAula() {
     else {
     const sel = list.find((g) => g.ts.some((t) => t.id === ui.auThread)) || null;
     // Trådens beskeder hentes én ad gangen (Aula afviser mange forespørgsler på én gang); en besked, der fejlede, prøves igen efter lidt tid
-    if (sel && !ui.auLoading) { const need = sel.ts.filter((t) => { const s = AU.threads[t.id]; return !s || (s.err && !s.busy && Date.now() - (s.errAt || 0) > 15000); });
-      if (need.length) { ui.auLoading = true; (async () => { for (const t of need) { const s = await AU.openThread(t); if (s.err) s.errAt = Date.now(); } ui.auLoading = false; if (ui.page === 'aula') softRender(); })(); } }
+    if (sel && !ui.auLoading) { const need = sel.ts.filter((t) => { const s = AU.threads[t.id]; return !s || (s.err && !s.busy && (s.tries || 0) < 4 && Date.now() - (s.errAt || 0) > 15000); });
+      if (need.length) { ui.auLoading = true; (async () => { let bad = false; for (const t of need) { const s = await AU.openThread(t); if (s.err) { s.errAt = Date.now(); s.tries = (s.tries || 0) + 1; bad = true; } else s.tries = 0; } ui.auLoading = false; if (ui.page === 'aula') softRender();
+        if (bad) setTimeout(() => { if (ui.page === 'aula' && ui.auView === 'besk') softRender(); }, 16000); })(); } } // prøv selv igen om lidt (højst 3 gange)
     const sts = sel ? sel.ts.map((t) => AU.threads[t.id]) : [];
     const st = !sel ? null : sts.some((s) => !s || (!s.msgs && !s.err)) ? {} : sts.every((s) => s.err) ? { err: sts[0].err } : { msgs: auMerge(sts) };
     const reader = !sel ? '<div class="empty">Vælg en besked</div>' : !st || (!st.msgs && !st.err) ? '<div class="empty">Henter beskeden …</div>' : st.err ? `<div class="empty">${esc(st.err)}</div>`
@@ -6690,7 +6691,7 @@ const act = {
   auLektier: () => { ui.auView = 'lektier'; act.nav({ dataset: { page: 'aula' } }); },
   auView: (b) => { const order = [...document.querySelectorAll('#main .auh-t')].map((x) => x.dataset.v); const d = Math.sign(order.indexOf(b.dataset.v) - order.indexOf(ui.auView || 'over'));
     ui.auView = b.dataset.v; renderMain(false); auSlide(d); },
-  auOpen: (b) => { ui.auThread = +b.dataset.id; AU.state.threads.forEach((t) => { const s = AU.threads[t.id]; if (s && s.err && !s.busy) s.errAt = 0; }); renderMain(); }, // hele tråden hentes af siden – fejlede beskeder prøves igen
+  auOpen: (b) => { ui.auThread = +b.dataset.id; AU.state.threads.forEach((t) => { const s = AU.threads[t.id]; if (s && s.err && !s.busy) { s.errAt = 0; s.tries = 0; } }); renderMain(); }, // hele tråden hentes af siden – fejlede beskeder prøves igen
   auRead: async (b) => { const ids = String(b.dataset.ids || b.dataset.id).split(',').map(Number); const ts = AU.state.threads.filter((x) => ids.includes(x.id)); if (!ts.length) return; const p = Promise.all(ts.map((t) => AU.setRead(t, b.dataset.v === '1'))); renderMain(); try { await p; } catch (e) { toast('Kunne ikke ændre i Aula: ' + e.message); } renderMain(); },
   auNotes: () => { settings.aula = { ...(settings.aula || {}), hideNotes: !(settings.aula || {}).hideNotes }; save(); renderMain(false); },
   absKid: (b) => { const A = ui.abs; const g = b.dataset.v; A.sel = A.sel.includes(g) ? (A.sel.length > 1 ? A.sel.filter((x) => x !== g) : A.sel) : A.sel.concat(g); A.lessons = []; A.mode = 'day'; A.confirm = false; A.sent = ''; renderMain(false); },
