@@ -6146,7 +6146,7 @@ function mdHero(view) {
   const tabs = [['plan', 'Madplan', wkMeals ? `${wkMeals} ${wkMeals === 1 ? 'ret' : 'retter'}` : 'tom uge', ''], ['shop', 'Indkøb', open ? `${open} ${open === 1 ? 'vare' : 'varer'}` : 'alt købt', ''], ['book', 'Kogebog', nAll ? `${nAll} retter` : '', '']];
   return `<section class="auh mdh"><img alt="" src="chap4.jpg?v=${APP_VERSION}" style="object-position:50% 74%"${window.__chapFlying ? ' class="nf"' : window.__auhOk2 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk2=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
     <button class="auh-kid md-full" data-act="mdFull">Åbn Madro</button>
-    <div class="auh-tx"><img class="md-logo" src="madro-logo.png?v=${APP_VERSION}" alt="Madro"><span>${line}</span></div></section>
+    <div class="auh-tx"><img class="md-logo" src="madro-logo.png?v=${APP_VERSION}" alt="Madro">${MD.state.status !== 'ok' ? `<span>${line}</span>` : ''}</div></section>
   <nav class="auh-tabs md-tabs" style="--n:${tabs.length};--i:${Math.max(0, tabs.findIndex((t) => t[0] === view))}"><i class="auh-ind"></i>${tabs.map(([v, l, s, cls]) => `<button class="auh-t${view === v ? ' on' : ''}" data-act="mdView" data-v="${v}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${MD_IC[v]}"/></svg><b>${l}</b><small class="${cls}">${esc(s)}</small></button>`).join('')}</nav>`;
 }
 function mdPlan() {
