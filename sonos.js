@@ -225,7 +225,10 @@ export function nowPlaying() {
   const artist = item && item.artist ? item.artist.name : (m.streamInfo && item ? m.streamInfo : (container.service ? container.service.name : (L.artist || '')));
   // Intet cover? Så vises ikonet for den favorit, der spilles fra (fx radiokanalens logo)
   const favImg = () => { const id = currentFav(false); const f = id && state.favorites.find((x) => x.id === id); return f ? art(f) : ''; };
-  const image = art(item) || art(container) || art(m.currentItem) || (item ? lookupArt(item.artist && item.artist.name, item.name) : '') || favImg() || L.art || '';
+  // Nummerets eget cover først (fra Sonos, fra højttaleren eller slået op på kunstner + titel) – playlistens billede kun som reserve.
+  // Radio og podcasts beholder kanalens/seriens billede (et opslag på et programnavn giver et tilfældigt cover)
+  const music = item && !/station|album|podcast|program|show/i.test(container.type || '') && !!(item.artist && item.artist.name);
+  const image = art(item) || (music ? (L.art || lookupArt(item.artist.name, item.name)) : '') || art(container) || art(m.currentItem) || (item && !container.name ? lookupArt(item.artist && item.artist.name, item.name) : '') || favImg() || L.art || '';
   const playing = state.playback && /PLAYING|BUFFERING/.test(state.playback.playbackState || '');
   const group = currentGroup();
   const nx = m.nextItem && m.nextItem.track ? m.nextItem.track : null;

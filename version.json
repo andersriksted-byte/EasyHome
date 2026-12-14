@@ -1,5 +1,5 @@
 {
-  "version": "1.255.2",
+  "version": "1.255.3",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.255.3",
+      "date": "14. december 2026",
+      "title": "Sangens eget cover",
+      "items": [
+        "Når en playliste spiller, vises sangens eget cover i stedet for playlistens billede"
+      ]
+    },
     {
       "version": "1.255.2",
       "date": "14. december 2026",
