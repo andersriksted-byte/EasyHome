@@ -5134,9 +5134,9 @@ function phMusTick(c, now) {
 <div class="pm-top"><div class="pm-left"><div class="pm-clock"><b id="pmClk"></b><span id="pmDate"></span></div><div class="pm-wx" id="pmWx"></div></div></div>
 <div class="pm-viz"></div>
 <div class="pm-info"><div class="pm-kick"><b id="pmLeft"></b><span>${svg('musik', 14)} ${esc(np.group || 'Sonos')}</span></div><b class="pm-ti">${esc(np.title || '')}</b><span class="pm-ar">${esc(np.artist || '')}</span>
+${np.next && np.next.title ? `<div class="pm-nx"><small>Næste</small><b>${esc(np.next.title)}</b>${np.next.artist ? `<span> · ${esc(np.next.artist)}</span>` : ''}</div>` : ''}</div>
 <div class="pm-ctl"><div class="pm-pl"><button class="pm-b" data-mctl="prev" aria-label="Forrige">${fillSvg('prev', 22)}</button><button class="pm-b main" data-mctl="play" aria-label="Afspil/pause" id="pmPlay"></button><button class="pm-b" data-mctl="next" aria-label="Næste">${fillSvg('next', 22)}</button></div>
 <div class="pm-vol"><button class="pm-b sm" data-mctl="vdn" aria-label="Lavere">−</button><b id="pmVol"></b><button class="pm-b sm" data-mctl="vup" aria-label="Højere">+</button></div></div>
-${np.next && np.next.title ? `<div class="pm-nx"><small>Næste</small><b>${esc(np.next.title)}</b>${np.next.artist ? `<span> · ${esc(np.next.artist)}</span>` : ''}</div>` : ''}</div>
 <button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button>`;
   }
   el.classList.toggle('play', !!np.playing);
