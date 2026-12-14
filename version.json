@@ -1,5 +1,5 @@
 {
-  "version": "1.286.0",
+  "version": "1.287.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.287.0",
+      "date": "14. december 2026",
+      "title": "Nyt look i familiens overblik",
+      "items": [
+        "Aftalerne står nu med tiden stort til venstre og den næste aftale fremhævet i lavendel",
+        "To do'er kan krydses af direkte i overblikket",
+        "Lettere skrift i Kalender og aktiviteter"
+      ]
+    },
     {
       "version": "1.286.0",
       "date": "14. december 2026",

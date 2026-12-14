@@ -7153,3 +7153,39 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .kal-people{touch-action:pan-y}
 /* Skoleskema: børnenes navne lidt større */
 .au-sk>.hs-dh{font-size:19px;font-weight:700;letter-spacing:.08em;color:var(--text);padding:10px 0 6px}
+/* Overblik i "Kommende"-stil: tid til venstre, titel + kilde, næste aftale fremhævet i lavendel */
+.kal-dayhead{gap:14px}
+.kal-dl{display:flex;flex-direction:column;align-items:center;min-width:240px}
+.kal-dl small{font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--mcT,var(--muted))}
+.kal-dl b{font-size:24px;font-weight:400;line-height:1.15}
+.kal-dayhead>b{display:none}
+.kal-cnt{font-style:normal;font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--text) 7%,var(--card));color:var(--text);white-space:nowrap}
+.kal-pc .kal-ev{grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;margin:0;padding:13px 10px 13px 12px;border-radius:16px;background:color-mix(in srgb,var(--text) 6%,var(--card));box-shadow:none;min-height:64px}
+.kal-pc .kal-t{flex-direction:column;font-size:17px;font-weight:500;align-items:flex-start;line-height:1.1}
+.kal-pc .kal-t small{font-size:11px;font-weight:400;color:var(--muted);line-height:1.15}
+.kal-pc .kal-m b{font-size:15px;font-weight:600;line-height:1.2}
+.kal-pc .kal-m small{font-size:13px;margin-top:3px}
+.kal-pc .kal-ev.next{background:var(--mc);color:#2a1f4a;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--mc) 70%,transparent)}
+.kal-pc .kal-ev.next .kal-m small{color:#4a3d75}
+:root.dark .kal-pc .kal-ev.next{box-shadow:0 0 14px -2px color-mix(in srgb,var(--mc) 55%,transparent)}
+.kal-pc .kal-td{background:color-mix(in srgb,#8E5BD0 9%,var(--card))}
+.kal-pc .kal-td .kal-t{font-size:18px;align-items:center}
+.kal-pc .kal-ev.past{opacity:.45}
+/* Kalender og aktiviteter: den lettere skrift (som pauseskærm/ur) – fed kun hvor det er nødvendigt */
+.kal-body{font-weight:300}
+.kal-body b,.kal-body strong,.kal-body h2,.kal-body h3,.kal-body th{font-weight:400}
+.kal-body .kal-t,.kal-pc .kal-t{font-weight:300}
+.kal-pc .kal-m b{font-weight:500}
+.kal-ph b{font-weight:400}
+.kal-dl b{font-weight:300;letter-spacing:-.01em}
+.kal-body .kal-dc b{font-weight:300}
+.kal-body .kal-m small,.kal-body .kal-cnt{font-weight:300}
+.kal-body .hs-dh,.kal-body .cardhead h2,.kal-body .ch-t{font-weight:500}
+/* To do i Overblik: afkrydses direkte */
+.kal-pc .kal-td .kal-t{align-items:center;justify-content:center}
+.kal-ck{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #8E5BD0;color:#fff;transition:background .15s}
+.kal-td.done .kal-ck{background:#8E5BD0;box-shadow:0 0 10px -2px color-mix(in srgb,#8E5BD0 60%,transparent)}
+.kal-td.done{opacity:.6}
+/* Pile ved dagen */
+.kal-dayhead .arr{width:44px;height:44px;border-radius:50%;border:0;background:color-mix(in srgb,var(--text) 7%,var(--card));color:var(--text);font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.kal-dayhead .arr:disabled{opacity:.3}
