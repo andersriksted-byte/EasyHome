@@ -1,5 +1,5 @@
 {
-  "version": "1.293.1",
+  "version": "1.293.2",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.293.2",
+      "date": "14. december 2026",
+      "title": "Grafen på én skærm",
+      "items": [
+        "På Fremskridt kan hele grafen ses uden at scrolle – listen over målinger scroller selv, hvis den er lang"
+      ]
+    },
     {
       "version": "1.293.1",
       "date": "14. december 2026",
