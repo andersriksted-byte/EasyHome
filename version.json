@@ -1,5 +1,5 @@
 {
-  "version": "1.258.4",
+  "version": "1.258.5",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.258.5",
+      "date": "14. december 2026",
+      "title": "Aula i den nye skrift",
+      "items": [
+        "Aula-siden har fået den samme lette skrift som forsiden",
+        "Overskrifterne står med små, spærrede bogstaver"
+      ]
+    },
     {
       "version": "1.258.4",
       "date": "14. december 2026",

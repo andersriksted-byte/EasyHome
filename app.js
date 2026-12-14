@@ -4228,7 +4228,7 @@ function setSolo() {
 const SOLO_PAGES = ['aula', 'musik', 'madro', 'kalender'];
 const soloMode = () => LY.isHub() && SOLO_PAGES.includes(ui.page);
 function renderMain(keepScroll = true) {
-  document.documentElement.classList.toggle('solo', soloMode());
+  document.documentElement.classList.toggle('solo', soloMode()); document.documentElement.dataset.page = ui.page;
   queueMicrotask(bindHold);
   requestAnimationFrame(padBottom);
   const m = $('#main'); const y = m.scrollTop;

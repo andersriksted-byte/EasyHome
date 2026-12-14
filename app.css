@@ -6693,3 +6693,14 @@ html.solo .hdr-menu{display:none}
 :root.ds2 .msw-none{font-weight:300}
 :root.ds2 .msw-r{border-left-width:2px}
 :root.ds2 .msw-m{padding-top:10px;padding-bottom:10px}
+/* Aula: samme lette Outfit-typografi som forsiden (små spærrede overskrifter, lette vægte) */
+:root.ds2[data-page=aula] #main{font-family:Outfit,system-ui,sans-serif;font-weight:300}
+:root.ds2[data-page=aula] #main :is(b,strong,h1,h2,h3){font-weight:500}
+:root.ds2[data-page=aula] #main .au-h b{font-size:13px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+:root.ds2[data-page=aula] #main .au-h span,:root.ds2[data-page=aula] #main .au-h a{font-weight:300}
+:root.ds2[data-page=aula] #main :is(.seg button,.chip,.linkbtn,.btn){font-weight:400}
+:root.ds2[data-page=aula] #main .seg button[aria-pressed=true]{font-weight:500}
+:root.ds2[data-page=aula] #main :is(.au-n,.au-nt,.au-m) b{font-weight:500}
+:root.ds2[data-page=aula] #main :is(small,.small,.muted){font-weight:300}
+:root.ds2[data-page=aula] #main .ao-h b{font-size:13px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+:root.ds2[data-page=aula] #main .ao-h :is(span,small){font-weight:300}
