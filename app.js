@@ -6273,7 +6273,9 @@ function mdAddSheet() {
     ${inner}</article></div>`;
 }
 // Fjern fra madplanen – to tryk (første tryk spørger), så intet forsvinder ved et uheld
-const mdDelBtn = (wk, eid) => `<button class="btn md-del${ui.mdDelAsk === eid ? ' ask' : ''}" data-act="mdDel" data-w="${esc(wk)}" data-e="${esc(eid)}">${ui.mdDelAsk === eid ? 'Tryk igen for at fjerne' : '✕ Fjern fra madplanen'}</button>`;
+const mdDelBtn = (wk, eid) => { const Q = ui.mdDelQ; if (Q && Q.eid === eid) return `<div class="md-delq"><span>Der står <b>${Q.n} ${Q.n === 1 ? 'vare' : 'varer'}</b> på indkøbslisten fra ${esc(Q.title)}. Skal de også fjernes?</span>
+    <span class="md-delqb"><button class="btn md-del ask" data-act="mdDelBoth">Fjern retten og varerne</button><button class="btn md-put2" data-act="mdDelOnly">Kun retten</button><button class="chip" data-act="mdDelNo">Fortryd</button></span></div>`;
+  return `<button class="btn md-del${ui.mdDelAsk === eid ? ' ask' : ''}" data-act="mdDel" data-w="${esc(wk)}" data-e="${esc(eid)}">${ui.mdDelAsk === eid ? 'Tryk igen for at fjerne' : '✕ Fjern fra madplanen'}</button>`; };
 function mdNoteSheet() {
   const N = ui.mdNote; if (!N) return '';
   return `<div class="au-noteov" data-act="mdNoteClose"><article class="md-sheet md-notesheet" data-act="auNoteStay" role="dialog" aria-label="${esc(N.t)}">
@@ -6641,7 +6643,17 @@ const act = {
   mdNoteOpen: (b) => { ui.mdNote = { e: b.dataset.e, w: b.dataset.w, t: b.dataset.t, sub: b.dataset.sub }; ui.mdDelAsk = null; renderMain(false); },
   mdNoteClose: () => { ui.mdNote = null; ui.mdDelAsk = null; renderMain(false); },
   mdDel: async (b) => { const eid = b.dataset.e; if (ui.mdDelAsk !== eid) { ui.mdDelAsk = eid; renderMain(false); clearTimeout(ui.mdDelT); ui.mdDelT = setTimeout(() => { if (ui.mdDelAsk === eid) { ui.mdDelAsk = null; renderMain(false); } }, 4000); return; }
-    ui.mdDelAsk = null; try { await MD.removeFromPlan(b.dataset.w, eid); toast('Fjernet fra madplanen'); ui.mdRec = null; ui.mdRecE = null; ui.mdNote = null; } catch (e) { toast('Madro: ' + e.message); } renderMain(false); },
+    ui.mdDelAsk = null;
+    // Er der handlet ind til retten, og står varerne stadig på listen? Så spørges der først
+    const e0 = (MD.state.plans[b.dataset.w] || []).find((x) => x.id === eid); const r0 = e0 && e0.recipeId ? MD.state.recipes[e0.recipeId] || {} : null;
+    const items = r0 && r0.title && e0.shopped ? MD.dishItems(r0.title, e0.shopped.added) : [];
+    if (items.length) { ui.mdDelQ = { wk: b.dataset.w, eid, title: r0.title, added: e0.shopped.added, n: items.length }; renderMain(false); return; }
+    try { await MD.removeFromPlan(b.dataset.w, eid); toast('Fjernet fra madplanen'); ui.mdRec = null; ui.mdRecE = null; ui.mdNote = null; } catch (e) { toast('Madro: ' + e.message); } renderMain(false); },
+  mdDelBoth: async () => { const Q = ui.mdDelQ; if (!Q) return; ui.mdDelQ = null;
+    try { await MD.removeDishItems(Q.title, Q.added); await MD.removeFromPlan(Q.wk, Q.eid); toast(`${Q.title} og ${Q.n} ${Q.n === 1 ? 'vare' : 'varer'} er fjernet`); ui.mdRec = null; ui.mdRecE = null; } catch (e) { toast('Madro: ' + e.message); } renderMain(false); },
+  mdDelOnly: async () => { const Q = ui.mdDelQ; if (!Q) return; ui.mdDelQ = null;
+    try { await MD.removeFromPlan(Q.wk, Q.eid); toast('Fjernet fra madplanen – varerne står stadig på listen'); ui.mdRec = null; ui.mdRecE = null; } catch (e) { toast('Madro: ' + e.message); } renderMain(false); },
+  mdDelNo: () => { ui.mdDelQ = null; renderMain(false); },
   mdSuggest: () => { const today = startOfDay(new Date()); const mon = addDays(MD.mondayOf(today), 7 * (ui.mdWk || 0)); const dates = []; const keep = [];
     for (let i = 0; i < 7; i++) { const d = addDays(mon, i); const ms = MD.mealsOn(d); ms.forEach((m) => { if (m.id) keep.push(m.id); }); if (d >= today && !ms.length) dates.push(d); }
     ui.mdSug = { dates, keep, rows: MD.suggestWeek(dates, { keepIds: keep }).map((x) => ({ ...x, on: true })) }; renderMain(false); },

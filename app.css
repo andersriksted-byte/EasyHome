@@ -7091,3 +7091,7 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .md-gh em{font-style:normal;flex:none;min-width:26px;height:26px;padding:0 8px;border-radius:99px;display:grid;place-items:center;font-size:13px;font-weight:500;background:color-mix(in srgb,var(--mc) 30%,transparent);color:var(--text)}
 .md-glist .md-its{grid-template-columns:1fr;gap:6px}
 .md-glist .md-it{background:var(--card);min-height:58px;padding:12px 14px}
+.md-delq{flex-basis:100%;display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,#E5484D 10%,var(--card));font-size:16px;font-weight:300}
+.md-delq b{font-weight:500}
+.md-delqb{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.md-delqb .md-del{margin-left:0}

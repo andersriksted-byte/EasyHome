@@ -370,3 +370,18 @@ export async function deleteItem(id) {
   await fs.runTransaction(async (tx) => { const d = await tx.get(ref); const items = ((d.exists && d.data().items) || []).filter((x) => x.id !== id); tx.set(ref, { items, updatedAt: Date.now() }, { merge: true }); });
 }
 export const UNITS = ['', 'stk', 'g', 'kg', 'ml', 'cl', 'dl', 'l', 'pk', 'ds', 'bdt', 'fed', 'tsk', 'spsk', 'ps', 'fl', 'rl'];
+
+// Varer på listen, der stammer fra en ret (lagt på fra madplanen og ikke fundet endnu)
+export function dishItems(title, added) { const A = (added || []).map(normN); return state.shopping.filter((x) => !x.checked && (x.from || []).includes(title) && (!A.length || A.includes(normN(x.name)))); }
+// Fjern rettens varer: står varen også til andre retter, trækkes kun rettens del fra
+export async function removeDishItems(title, added) {
+  if (!fs || !state.fid) throw new Error('Madro er ikke forbundet');
+  const A = (added || []).map(normN); const ref = fs.doc('families/' + state.fid + '/lists/shopping');
+  await fs.runTransaction(async (tx) => { const d = await tx.get(ref); const items = [];
+    ((d.exists && d.data().items) || []).forEach((x) => { if (x.checked || !(x.from || []).includes(title) || (A.length && !A.includes(normN(x.name)))) { items.push(x); return; }
+      const from = (x.from || []).filter((t) => t !== title); if (!from.length) return;
+      const parts = { ...(x.parts || {}) }; const part = parts[title]; delete parts[title];
+      const amount = x.amount != null && part != null ? Math.max(0, Math.round((x.amount - part) * 100) / 100) : x.amount;
+      items.push({ ...x, from, parts, amount }); });
+    tx.set(ref, { items, updatedAt: Date.now() }, { merge: true }); });
+}

@@ -1,5 +1,5 @@
 {
-  "version": "1.282.1",
+  "version": "1.283.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.283.0",
+      "date": "14. december 2026",
+      "title": "Fjern retten – og varerne?",
+      "items": [
+        "Fjerner du en ret, du har handlet ind til, spørger skærmen, om varerne også skal af indkøbslisten",
+        "Står en vare til flere retter, fjernes kun den del, der hørte til den ret"
+      ]
+    },
     {
       "version": "1.282.1",
       "date": "14. december 2026",
