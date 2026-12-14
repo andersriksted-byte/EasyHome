@@ -1,5 +1,5 @@
 {
-  "version": "1.262.0",
+  "version": "1.263.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.263.0",
+      "date": "14. december 2026",
+      "title": "Ens top og ens ur",
+      "items": [
+        "Toppen på siderne viser nu vejret ligesom startsiden – tryk på det for at se vejrsiden",
+        "Kun ét billede i overgangen til Aula, også når man går ind på Aula igen",
+        "Uret på billedpauseskærmen ser nu ud som på musikpauseskærmen"
+      ]
+    },
     {
       "version": "1.262.0",
       "date": "14. december 2026",

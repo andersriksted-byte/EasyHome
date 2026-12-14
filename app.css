@@ -6744,3 +6744,15 @@ html.solo .hdr-menu{display:none}
 :root .auh-t.on{background:transparent;box-shadow:none}
 :root .auh-t small{transition:color .35s ease}
 :root .chap-wx{cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* Header på vægskærmen: vejret som på startsiden */
+:root .chap-wx.hdr-wx{margin-left:auto;margin-right:2vmin;--text:inherit;--muted:inherit;color:inherit}
+:root .hdr-wx svg{width:min(6vmin,54px);height:min(6vmin,54px)}
+:root .hdr-wx>b{font-size:min(5vmin,52px)}
+:root .hdr-wx em{color:color-mix(in srgb,var(--pastel5,#CDE5FF) 45%,currentColor)}
+:root.dark .hdr-wx em{color:var(--pastel5,#CDE5FF)}
+:root .hdr-wx>b:empty,.hdr-wx:empty{display:none}
+:root.hub #hdr .hdr-wx ~ .right{margin-left:0}
+/* Billedpauseskærmens ur = musikpauseskærmens ur (samme plads, størrelse og vægt) */
+:root.ds2 .ph-saver>.ph-clock{left:6vmin;top:5vmin;bottom:auto;font-family:Outfit,system-ui,sans-serif;text-shadow:0 2px 24px rgba(0,0,0,.55)}
+:root.ds2 .ph-saver>.ph-clock b{display:block;font-size:min(17vmin,170px);font-weight:200;letter-spacing:-.04em;line-height:.9;font-variant-numeric:tabular-nums}
+:root.ds2 .ph-saver>.ph-clock span{display:block;margin-top:1.2vmin;font-size:min(2.6vmin,24px);font-weight:300;opacity:.75}

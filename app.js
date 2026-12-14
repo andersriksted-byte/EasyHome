@@ -417,7 +417,7 @@ function renderHeader() {
   $('#hdr').innerHTML = `
     ${soloMode() ? `<button class="hdr-home" data-act="chapShow" aria-label="Til startsiden">${svg('forside', 26)}</button>` : ''}<button class="hdr-menu" data-act="toggleNav" aria-label="Åbn menu">${svg('menu', 22)}</button>
     <div class="clock"><b id="clk">${hhmm(now)}</b><span>${(() => { const t = longDate(now); const i = t.indexOf(' '); return i > 0 ? `<i>${esc(t.slice(0, i))}</i> ${esc(t.slice(i + 1))}` : esc(t); })()}</span></div>
-    ${w ? wxChip(w) : ''}
+    ${LY.isHub() ? `<span class="chap-wx hdr-wx" id="hdrWx" data-act="nav" data-page="vejr" data-direct="1" role="button" aria-label="Vejret">${topWxHtml()}</span>` : w ? wxChip(w) : ''}
     ${next ? `<span class="chip accent">${next.days === 0 ? `I dag: ${esc(next.name)}` : `${next.days} ${next.days === 1 ? 'dag' : 'dage'} til ${esc(next.name.toLowerCase())}`}</span>` : ''}
     <div class="right"><span class="bell-wrap" id="bellWrap">${bellHtml()}</span>${TM.timers().some((t) => !t.done && !t.paused) ? `<button class="chip tmchip" id="tmChip" data-act="nav" data-page="forside" data-direct="1" aria-label="Timer">${svg('timer', 18)}<b>${TM.fmt(Math.min(...TM.timers().filter((t) => !t.done && !t.paused).map(TM.left)))}</b></button>` : ''}${members().length ? `<div class="profiles${settings.me ? ' picked' : ''}" role="group" aria-label="Hvem bruger skærmen?">${members().map((m) => `<button class="avatar" data-act="pickMe" data-id="${esc(m.id)}" aria-pressed="${settings.me === m.id}" aria-label="${esc(m.name)}${settings.me === m.id ? ' (valgt – tryk for alle)' : ''}" style="--c:${esc(m.color)}">${esc(initials(m.name))}</button>`).join('')}</div>` : ''}</div>`;
 }
@@ -5202,12 +5202,13 @@ function chapOpen() {
 document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('#chap .bell-pop [data-act]'); if (t && !t.closest('[data-act="msgHide"],[data-act="msgMore"]')) chapClose(); }, true);
 // Sonos-knappen: en lille plade drejer, mens der spilles musik – tryk på den åbner musik-pauseskærmen
 // Vejret øverst på startsiden: ikon, temperatur, vejrtype og dagens høj/lav (tegnes kun om, når tallene ændrer sig)
-function chapWeather() {
-  const el = document.getElementById('chapWx'); if (!el) return;
+// Vejret i toppen – samme på startsiden og i headeren på vægskærmen
+function topWxHtml() {
   const pl = settings.places && settings.places[0]; const w = pl && D.wx[pl.id];
-  const k = w ? [w.now.temp, w.now.code, w.now.isDay, (w.days[0] || {}).max, (w.days[0] || {}).min].join('|') : '';
-  if (el._k === k) return; el._k = k;
-  el.innerHTML = w ? `${W.weatherIcon(w.now.code, w.now.isDay, 56)}<b>${fmtTemp(w.now.temp)}</b><span><em>${esc(W.codeText(w.now.code))}</em><small>↑ ${fmtTemp((w.days[0] || {}).max)}  ↓ ${fmtTemp((w.days[0] || {}).min)}</small></span>` : '';
+  return w ? `${W.weatherIcon(w.now.code, w.now.isDay, 56)}<b>${fmtTemp(w.now.temp)}</b><span><em>${esc(W.codeText(w.now.code))}</em><small>↑ ${fmtTemp((w.days[0] || {}).max)}  ↓ ${fmtTemp((w.days[0] || {}).min)}</small></span>` : '';
+}
+function chapWeather() {
+  ['chapWx', 'hdrWx'].forEach((id) => { const el = document.getElementById(id); if (!el) return; const h = topWxHtml(); if (el._k !== h) { el._k = h; el.innerHTML = h; } });
 }
 function chapVinyl() {
   const v = document.querySelector('#chap .chap-vin'); if (!v) return;
@@ -6504,7 +6505,9 @@ const act = {
   podAdd: (b) => { const r = ((ui.podRes || {}).items || [])[+b.dataset.i]; if (!r) return; const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== r.feed).concat({ name: r.name, author: r.author, image: r.image, feed: r.feed }); save(); toast(r.name + ' er tilføjet under Musik → Podcasts'); renderMain(false); },
   podRm: (b) => { const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== b.dataset.id); save(); renderMain(false); },
   chapGo: (b) => { const pg = b.dataset.page; const im = b.querySelector('img:not(.chap-logo)'); const r = b.getBoundingClientRect();
-    window.__chapFlyAt = Date.now(); window.__chapFlying = !!im && ui.page !== pg && pg === 'aula' && !matchMedia('(prefers-reduced-motion: reduce)').matches; if (ui.page !== pg) act.nav({ dataset: { page: pg, direct: '1' } });
+    window.__chapFlyAt = Date.now(); window.__chapFlying = !!im && pg === 'aula' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (window.__chapFlying && ui.page === pg) { const hi = document.querySelector('#main .auh img'); if (hi) { hi.classList.add('nf'); hi.classList.remove('in'); } } // siden lå allerede bag startsiden: skjul dens billede, så der kun er ét
+    if (ui.page !== pg) act.nav({ dataset: { page: pg, direct: '1' } });
     chapFly(im, r); chapClose(); },
   chapShow: () => chapOpen(),
   chapMus: () => { PHS.musForce = true; phSaverOpen(); },
@@ -7291,7 +7294,7 @@ function boot() {
   SY.onFirstSync(() => { if (SY.askRestore()) SY.listScreens().then((l) => { if (l.length) { ui.scrList = l; showScreenAsk(); } else SY.doneAsking(); }).catch(() => {}); });
   US.startUsage(() => ({ black: BLACK, saver: PHS.saver, last: PHS.last }));
   startSync(() => { if (settings.personal) FA.resync(); C.clearCalCache(); N.clearNewsCache(); D.wx = {}; D.compare = null; renderAll(); loadAll(); });
-  setInterval(() => { const c = $('#clk'); const n = new Date(); if (c) c.textContent = hhmm(n); if (n.getSeconds() === 0) { renderHeader(); applyTheme(); } }, 1000);
+  setInterval(() => { const c = $('#clk'); const n = new Date(); if (c) c.textContent = hhmm(n); if (n.getSeconds() === 0) { renderHeader(); applyTheme(); } if (n.getSeconds() % 10 === 0) chapWeather(); }, 1000);
   setInterval(() => { ui.tick++; renderFooter(); bellRefresh(); lyStart(); }, 8000);
   lyStart();
   setInterval(loadWeather, 15 * 60000);
