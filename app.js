@@ -5130,8 +5130,8 @@ function wxsPaint(restart) {
 }
 // Musik på pauseskærmen: spiller Sonos (det rum, skærmen hænger i, fx Køkken), fylder musikken skærmen – coveret som en plade, der drejer,
 // lysringe og et levende equalizer-bånd. Knappen nederst skifter mellem musik og billeder (valget huskes, samme valg som under Indstillinger → Pauseskærm).
-const phMusOn = (c = phCfg()) => (c.mus !== false || PHS.musForce) && svcUsed('musik') && S.state.connected && (() => { const np = S.nowPlaying(); if (np.playing && (np.title || np.image)) { PHS.musSeen = Date.now(); return true; } return !!PHS.mus && Date.now() - (PHS.musSeen || 0) < 20000; })();
-const phMusAvail = () => svcUsed('musik') && S.state.connected && (() => { const np = S.nowPlaying(); return np.playing && (np.title || np.image); })();
+const phMusOn = (c = phCfg()) => (c.mus !== false || PHS.musForce) && svcUsed('musik') && S.state.connected && (() => { const np = S.nowPlaying(); if (np.tv && !PHS.musForce) return false; if (np.playing && (np.title || np.image)) { PHS.musSeen = Date.now(); return true; } return !!PHS.mus && Date.now() - (PHS.musSeen || 0) < 20000; })();
+const phMusAvail = () => svcUsed('musik') && S.state.connected && (() => { const np = S.nowPlaying(); return np.playing && !np.tv && (np.title || np.image); })();
 const mmss = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}:${pad(t % 60)}`; };
 const PM_EQ = Array.from({ length: 44 }, (_, i) => { const r = (k) => Math.abs(Math.sin((i + 1) * 12.9898 * k) * 43758.5453) % 1; return `<i style="--h:${(0.25 + r(1) * 0.75).toFixed(2)};animation-duration:${(0.55 + r(2) * 0.9).toFixed(2)}s;animation-delay:-${(r(3) * 1.4).toFixed(2)}s"></i>`; }).join('');
 function phMusTick(c, now) {

@@ -237,7 +237,9 @@ export function nowPlaying() {
   const nx = m.nextItem && m.nextItem.track ? m.nextItem.track : null;
   const next = nx ? { title: nx.name || '', artist: nx.artist ? nx.artist.name : '', image: art(nx) || lookupArt(nx.artist && nx.artist.name, nx.name) } : null;
   const modes = (state.playback && state.playback.playModes) || {};
-  return { title, artist, image, playing, group: group ? (group.playerIds || []).map(playerName).sort((a, b) => a.localeCompare(b, 'da')).join(' + ') : '', volume: state.volume ? state.volume.volume : null, next, source: container.name && container.name !== title ? container.name : '', modes };
+  // TV-lyd (soundbar/line-in) er ikke musik – fx skal pauseskærmen så vise billeder
+  const tv = /linein|line_in|hometheater|home_theater|htastream|\btv\b/i.test([container.type, container.id && container.id.objectId, m.currentItem && m.currentItem.track && m.currentItem.track.type, L.uri].filter(Boolean).join(' ')) || /^\s*(tv|tv[ -]?(audio|lyd)|line[ -]?in|lydindgang)\s*$/i.test(title || '');
+  return { tv, title, artist, image, playing, group: group ? (group.playerIds || []).map(playerName).sort((a, b) => a.localeCompare(b, 'da')).join(' + ') : '', volume: state.volume ? state.volume.volume : null, next, source: container.name && container.name !== title ? container.name : '', modes };
 }
 
 const gid = () => curGid();

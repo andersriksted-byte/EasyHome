@@ -1,5 +1,5 @@
 {
-  "version": "1.284.0",
+  "version": "1.284.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.284.1",
+      "date": "14. december 2026",
+      "title": "TV-lyd og pauseskærm",
+      "items": [
+        "Spiller Sonos kun lyden fra tv'et, viser pauseskærmen billeder i stedet for musik"
+      ]
+    },
     {
       "version": "1.284.0",
       "date": "14. december 2026",
