@@ -5483,6 +5483,7 @@ function camStart() {
   }, 2000);
 }
 const camImg = (c, hq) => `<img data-cam="${esc(c.id)}"${hq ? ' data-hq="1"' : ''} alt="" ${CM.state.snaps[c.id] ? `src="${CM.state.snaps[c.id]}"` : ''}>`;
+CM.setOnMotion((id) => { if (ui.camBig && id !== ui.camBig && document.querySelector('.cam-hero')) softRender(); });
 function camTile(c, hq) {
   const off = c.state && c.state !== 'CONNECTED';
   return `<button class="cam-t${CM.state.snaps[c.id] ? ' ok' : ''}${off ? ' off' : ''}" data-act="camLive" data-id="${esc(c.id)}" aria-label="Se ${esc(c.name)} live">${camImg(c, hq)}<span class="cam-n"><i class="cam-dot"></i>${esc(c.name)}</span>${off ? '<span class="cam-off">Offline</span>' : ''}</button>`;
@@ -5509,6 +5510,14 @@ function wKamera(size, h = 1, wd = 1, x = {}) {
   const all = CM.state.cams; const cs = x.cam ? all.filter((c) => c.id === x.cam) : all;
   const head = cardHead(cs.length === 1 ? cs[0].name : 'Kameraer', all.length > 1 && !x.cam ? `<button class="linkbtn" data-act="camLiveAll">Alle live</button>` : '');
   if (!cs.length) return head + `<div class="empty small">${camEmpty()}</div>`;
+  // Bredt kort (fx 4×2): ét stort kamera til venstre – det med seneste bevægelse – og op til 3 små til højre
+  if (cs.length >= 2 && wd >= 3 && h >= 2 && wd / h >= 1.5) {
+    const ma = CM.state.motionAt; const byMotion = cs.slice().sort((a, b) => (ma[b.id] || 0) - (ma[a.id] || 0));
+    const big = (ma[byMotion[0].id] ? byMotion[0] : cs.find((c) => c.id === ui.camBig)) || cs[0]; ui.camBig = big.id;
+    const rest = cs.filter((c) => c !== big).slice(0, 3);
+    const mv = ma[big.id] && Date.now() - ma[big.id] < 5 * 60000 ? `<span class="cam-mv">Bevægelse ${hhmm(new Date(ma[big.id]))}</span>` : '';
+    return head + `<div class="cam-hero w" style="--rn:${rest.length}"><div class="cam-big">${camTile(big, true)}${mv}</div><div class="cam-side">${rest.map((c) => camTile(c, false)).join('')}</div></div>`;
+  }
   const cols = camCols(cs.length, wd * 16, h * 9);
   return head + `<div class="cam-grid w" style="--cc:${cols}">${cs.map((c) => camTile(c, cs.length === 1 && wd * h >= 6)).join('')}</div>`;
 }
@@ -6493,7 +6502,7 @@ function ehHero() {
   const tabs = [['forside', 'Dashboard', 'dit overblik']]
     .concat(svcUsed('lys') && pageOn('lys') ? [['lys', 'Lys', nLys ? `${nLys} tændt` : 'alt slukket']] : [])
     .concat(svcUsed('vejr') && pageOn('vejr') ? [['vejr', 'Vejret', wx || 'prognose']] : [])
-    .concat(svcUsed('el') && pageOn('stroem') ? [['stroem', 'Forbrug', 'strøm og pris']] : [])
+    .concat(svcUsed('el') && pageOn('stroem') ? [['stroem', 'Forbrug', (() => { const p = EL.state.prices.length ? EL.now() : null; return p !== null && p !== undefined ? `${kr(p)} kr/kWh nu` : 'strøm og pris'; })()]] : [])
     .concat(svcUsed('fodbold') && pageOn('sport') ? [['sport', 'Sport', 'resultater']] : [])
     .concat(carOn ? [['bil', 'Bil og trafik', [svcUsed('tesla') ? 'Tesla' : '', svcUsed('trafik') ? 'trafik' : ''].filter(Boolean).join(' og ')]] : [])
     .concat(svcUsed('kamera') && pageOn('kamera') ? [['kamera', 'Overvågning', 'kameraer']] : []);

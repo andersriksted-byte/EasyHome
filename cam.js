@@ -2,7 +2,20 @@
 // Appen taler med NVR'en på det lokale net; API-nøglen ligger kun i appen og kommer aldrig tilbage til siden.
 import { native, isHub } from './lys.js';
 
-export const state = { checked: false, configured: false, host: '', cams: [], err: '', snaps: {}, snapAt: {}, busy: false };
+export const state = { checked: false, configured: false, host: '', cams: [], err: '', snaps: {}, snapAt: {}, busy: false, motionAt: {} };
+// Bevægelse: hvert nyt stillbillede sammenlignes med det forrige i lille størrelse (32×18 gråtoner) – en tydelig forskel tæller som bevægelse
+const prevPix = {}; let cv = null;
+function motionCheck(id, src, onMotion) {
+  const im = new Image(); im.onload = () => { try {
+    cv = cv || Object.assign(document.createElement('canvas'), { width: 32, height: 18 }); const g = cv.getContext('2d', { willReadFrequently: true });
+    g.drawImage(im, 0, 0, 32, 18); const d = g.getImageData(0, 0, 32, 18).data; const px = new Uint8Array(576);
+    for (let i = 0; i < 576; i++) px[i] = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10;
+    const p = prevPix[id]; prevPix[id] = px; if (!p) return;
+    let changed = 0; for (let i = 0; i < 576; i++) if (Math.abs(px[i] - p[i]) > 28) changed++;
+    if (changed > 576 * 0.03) { state.motionAt[id] = Date.now(); if (onMotion) onMotion(id); }
+  } catch (e) { /* ignorer */ } }; im.src = src;
+}
+export let onMotion = null; export const setOnMotion = (f) => { onMotion = f; };
 export const available = () => isHub();
 
 export async function status() {
@@ -29,7 +42,7 @@ const inflight = {};
 export async function snap(id, hq = false) {
   if (inflight[id]) return state.snaps[id];
   inflight[id] = true;
-  try { const r = await native('camSnap', { cid: id, hq }, 15000); state.snaps[id] = r.img; state.snapAt[id] = Date.now(); state.err = ''; }
+  try { const r = await native('camSnap', { cid: id, hq }, 15000); if (r.img && r.img !== state.snaps[id]) motionCheck(id, r.img, onMotion); state.snaps[id] = r.img; state.snapAt[id] = Date.now(); state.err = ''; }
   catch (e) { state.err = e.message; }
   finally { inflight[id] = false; }
   return state.snaps[id];

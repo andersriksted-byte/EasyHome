@@ -1,5 +1,5 @@
 {
-  "version": "1.303.1",
+  "version": "1.304.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.304.0",
+      "date": "15. december 2026",
+      "title": "Kameraer og strømpris",
+      "items": [
+        "Kamera-kortet i bred størrelse (fx 4×2) viser ét stort kamera til venstre og 3 små til højre",
+        "Det store kamera er det, hvor der sidst var bevægelse",
+        "Forbrug-knappen viser den aktuelle strømpris"
+      ]
+    },
     {
       "version": "1.303.1",
       "date": "15. december 2026",

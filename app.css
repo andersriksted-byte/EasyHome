@@ -7717,3 +7717,11 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .eh-stroem .elbar.hi>i{background:color-mix(in srgb,var(--pastel4,#FFD4A8) 85%,var(--hot,#E5484D) 15%)!important}
 .eh-stroem .elbv{font-weight:300!important}
 .eh-body.eh-stroem>.elpage{flex:1 1 auto}
+/* Kameraer i bredt kort: stort kamera til venstre (seneste bevægelse), små til højre */
+.cam-hero{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:8px}
+.cam-big{position:relative;min-height:0;display:flex}
+.cam-big>.cam-t{flex:1;height:100%;aspect-ratio:auto;border-radius:16px}
+.cam-side{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
+.cam-side>.cam-t{height:100%;aspect-ratio:auto;border-radius:12px}
+.cam-side .cam-n{font-size:11px}
+.cam-mv{position:absolute;top:10px;right:10px;z-index:2;font-size:12px;font-weight:400;padding:4px 10px;border-radius:999px;background:var(--warn,#D9822B);color:#fff;box-shadow:0 0 12px -2px color-mix(in srgb,var(--warn,#D9822B) 70%,transparent);pointer-events:none}
