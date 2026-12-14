@@ -6797,3 +6797,13 @@ html.solo .hdr-menu{display:none}
 .au-m.re::before{content:'';position:absolute;left:-13px;top:-8px;bottom:50%;width:9px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:8px}
 .au-re{font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:color-mix(in srgb,var(--pastel1,#E6F57A) 50%,var(--text));margin-right:8px}
 .au-nw{touch-action:none} /* sedlerne kan trækkes med det samme med en finger */
+/* Lektier på skemaet: timen markeres (lysende prik + lille felt med lektien) */
+.au-ls.hw{border-left-color:#E5484D;background:color-mix(in srgb,#E5484D 7%,var(--bg))}
+.au-hwdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#E5484D;margin-left:7px;vertical-align:middle;box-shadow:0 0 8px 1px color-mix(in srgb,#E5484D 60%,transparent)}
+.au-lhw{grid-column:2;display:flex;flex-direction:column;gap:4px;margin-top:5px}
+.au-lhw span{font-size:12px;font-weight:300;line-height:1.35;color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.au-lhw i{font-style:normal;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#E5484D;margin-right:6px}
+:root.dark .au-lhw i{color:#FF8A8D}
+.au-ls.rest{grid-template-columns:minmax(0,1fr)}
+.au-ls.rest .au-lhw{grid-column:1}
+.au-ls .au-lhw{grid-column:1 / -1}

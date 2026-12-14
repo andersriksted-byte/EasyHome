@@ -1,5 +1,5 @@
 {
-  "version": "1.265.1",
+  "version": "1.266.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.266.0",
+      "date": "14. december 2026",
+      "title": "Lektier på skemaet",
+      "items": [
+        "Har et fag lektier for, får timen i skemaet en rød prik og lektien skrevet under",
+        "Det gælder både ugeskemaet og dagens skema på Overblik",
+        "Lektier til et fag, der ikke er på skemaet den dag, står nederst på dagen"
+      ]
+    },
     {
       "version": "1.265.1",
       "date": "14. december 2026",

@@ -5972,6 +5972,22 @@ function auEnter() {
   document.querySelector('#main .auh-ind')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 520, fill: 'backwards' });
   [...document.querySelectorAll('#main .au-solo > :not(.auh):not(.auh-tabs)')].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(36px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 760 + i * 90, easing: E, fill: 'backwards' }));
 }
+// Lektier fra ugeplanen til en bestemt dag for et barn (lektier og opgaver – ikke noter). Henter ugen, hvis den mangler.
+function auHwDay(k, d) {
+  const mon = addDays(startOfDay(d), -((d.getDay() + 6) % 7)); const wk = isoWeekKey(mon); const H = AU.homework[wk];
+  if (!H || (!H.busy && Date.now() - H.at > 30 * 60000)) AU.loadHomework(wk).then((ch) => { if (ch && ui.page === 'aula') softRender(); });
+  const P = H && (H.persons || []).find((p) => p.kid === k.id || auFirst({ name: p.name }).toLowerCase() === auFirst(k).toLowerCase());
+  const D = P && P.days[(d.getDay() + 6) % 7]; return D ? D.tasks.filter((t) => t.type === 'task' || t.type === 'assignment') : [];
+}
+// Fordel dagens lektier på timerne: et fag får lektien på dagens første time i det fag; resten står nederst
+const auNorm = (s) => String(s || '').toLowerCase().replace(/[^a-zæøå0-9]/g, '');
+function auHwMatch(ls, tasks) {
+  const on = new Map(); const rest = [];
+  for (const t of tasks) { const s = auNorm(t.subject); const l = s && ls.find((x) => { const n = auNorm(x.title); return n && (n === s || n.startsWith(s) || s.startsWith(n)); });
+    if (l) { if (!on.has(l)) on.set(l, []); on.get(l).push(t); } else rest.push(t); }
+  return { on, rest };
+}
+const auHwHtml = (ts) => `<div class="au-lhw">${ts.map((t) => `<span><i>${t.type === 'assignment' ? 'Opgave' : 'Lektier'}</i>${esc(t.text)}</span>`).join('')}</div>`;
 function auHero(kid, kids, lockKid, view, unread) {
   const now = new Date(); const who = kid ? [kid] : kids; const today = startOfDay(now);
   const lessons = (k) => AU.state.events.filter((x) => x.type === 'lesson' && x.start && sameDay(x.start, today) && (x.kids || []).includes(k.id)).sort((a, b) => a.start - b.start);
@@ -6020,10 +6036,10 @@ function aulaOverview(kid, kids, forKid) {
     <div class="ao-list">${th.map((t) => `<button class="ao-m${t.read ? '' : ' new'}" data-act="auGo" data-id="${t.id}"><span class="ao-dot"></span><div><b>${esc(t.subject || '(uden emne)')}</b><small>${esc([t.from, auWhen(t.at)].filter(Boolean).join(' · '))}</small><p>${esc(t.text)}</p></div>${!kid && (t.kidIds || []).length === 1 ? `<span class="ao-tag" style="--c:${esc(color(kids.find((k) => k.id === t.kidIds[0])))}">${esc(auFirst(kids.find((k) => k.id === t.kidIds[0])).slice(0, 1))}</span>` : ''}</button>`).join('') || '<div class="empty">Ingen beskeder</div>'}</div>
     <button class="linkbtn ao-more" data-act="auView" data-v="besk">Alle beskeder ›</button></section>`;
   // Vindue 2: skoleskema som tidslinje (nu-markering og nedtælling til næste time)
-  const tl = (k) => { const ls = lessonsOn(k, day); const next = isToday && ls.find((x) => x.start > now); const mins = next ? Math.round((next.start - now) / 60000) : 0;
+  const tl = (k) => { const ls = lessonsOn(k, day); const next = isToday && ls.find((x) => x.start > now); const mins = next ? Math.round((next.start - now) / 60000) : 0; const hw = auHwMatch(ls, auHwDay(k, day));
     return `<div class="ao-tl" style="--c:${esc(color(k))}">${who.length > 1 ? `<div class="ao-tln">${esc(auFirst(k))}</div>` : ''}${next && mins <= 90 ? `<div class="ao-next">Næste: <b>${esc(next.title)}</b> om ${mins} min</div>` : ''}
       ${ls.map((x) => { const st = !isToday ? '' : x.end <= now ? ' done' : x.start <= now ? ' now' : ''; const sub = (x.teachers || []).find((t) => t.sub); const canc = /cancel|aflys/i.test(x.status || '');
-        return `<div class="ao-l${st}${sub ? ' sub' : ''}${canc ? ' canc' : ''}"><span class="ao-t">${hhmm(x.start)}${x.end ? `<small>${hhmm(x.end)}</small>` : ''}</span><span class="ao-bar"></span><div><b>${esc(x.title)}</b><small>${esc([x.place, sub ? 'Vikar: ' + sub.n : (x.teachers || []).map((t) => t.i || t.n).join(', ')].filter(Boolean).join(' · '))}${canc ? ' · Aflyst' : ''}</small></div></div>`; }).join('') || '<div class="small muted">Ingen timer</div>'}${(() => { const L = lessonsOn(k, day).filter((e) => !/cancel|aflys/i.test(e.status || '')); const z = L.length && (L[L.length - 1].end || L[L.length - 1].start); return z && ls.length && ls[ls.length - 1] === lessonsOn(k, day)[lessonsOn(k, day).length - 1] ? `<div class="ao-fri">Fri kl. ${hhmm(z)}</div>` : ''; })()}</div>`; };
+        const h = hw.on.get(x); return `<div class="ao-l${st}${sub ? ' sub' : ''}${canc ? ' canc' : ''}${h ? ' hw' : ''}"><span class="ao-t">${hhmm(x.start)}${x.end ? `<small>${hhmm(x.end)}</small>` : ''}</span><span class="ao-bar"></span><div><b>${esc(x.title)}${h ? '<i class="au-hwdot" aria-label="Lektier for"></i>' : ''}</b><small>${esc([x.place, sub ? 'Vikar: ' + sub.n : (x.teachers || []).map((t) => t.i || t.n).join(', ')].filter(Boolean).join(' · '))}${canc ? ' · Aflyst' : ''}</small>${h ? auHwHtml(h) : ''}</div></div>`; }).join('') || '<div class="small muted">Ingen timer</div>'}${hw.rest.length ? `<div class="ao-l hw"><span class="ao-t"></span><span class="ao-bar"></span><div><b>${esc(hw.rest.map((t) => t.subject || 'Lektier').filter((v, i, a) => a.indexOf(v) === i).join(', '))}<i class="au-hwdot"></i></b>${auHwHtml(hw.rest)}</div></div>` : ''}${(() => { const L = lessonsOn(k, day).filter((e) => !/cancel|aflys/i.test(e.status || '')); const z = L.length && (L[L.length - 1].end || L[L.length - 1].start); return z && ls.length && ls[ls.length - 1] === lessonsOn(k, day)[lessonsOn(k, day).length - 1] ? `<div class="ao-fri">Fri kl. ${hhmm(z)}</div>` : ''; })()}</div>`; };
   const sched = `<section class="card ao-win ao-sk"><div class="ao-h"><i style="--c:#0EA5E9">🗓️</i><b>Skema · ${esc(dayName)}</b><small class="muted">${day.getDate()}. ${esc(MONTHS[day.getMonth()])}</small></div>
     <div class="ao-tls${who.length > 1 ? ' two' : ''}">${who.map(tl).join('')}</div><button class="linkbtn ao-more" data-act="auView" data-v="skema">Hele ugen ›</button></section>`;
   // Vindue 3: hele ugens lektier (Meebook) – ugen for skoledagen; dage, der er gået, nedtones, og i dag/i morgen fremhæves
@@ -6192,8 +6208,9 @@ function pageAula() {
     const who = kid ? [kid] : kids;
     if (view === 'skema') {
       const col = (k) => `<div class="au-sk"><div class="hs-dh">${esc(auFirst(k))}</div><div class="au-skg">${days.map((d) => { const ls = AU.state.events.filter((x) => x.type === 'lesson' && x.start && sameDay(x.start, d) && (x.kids || []).includes(k.id)).sort((a, b) => a.start - b.start);
-        return `<div class="au-skd${sameDay(d, now) ? ' today' : ''}"><div class="au-skdh">${esc(cap(DAYS[d.getDay()]).slice(0, 3))} ${d.getDate()}/${d.getMonth() + 1}</div>${ls.map((x) => { const sub = (x.teachers || []).find((t) => t.sub); const canc = /cancel|aflys/i.test(x.status || '');
-          return `<div class="au-ls${sub ? ' sub' : ''}${canc ? ' canc' : ''}"><span class="au-lt">${hhmm(x.start)}${x.end ? `–${hhmm(x.end)}` : ''}</span><b>${esc(x.title)}</b><small>${esc([x.place, sub ? 'Vikar: ' + sub.n : (x.teachers || []).map((t) => t.i || t.n).join(', ')].filter(Boolean).join(' · '))}</small>${canc ? '<em>Aflyst</em>' : ''}</div>`; }).join('') || '<div class="small muted">–</div>'}</div>`; }).join('')}</div></div>`;
+        const hw = auHwMatch(ls, auHwDay(k, d));
+        return `<div class="au-skd${sameDay(d, now) ? ' today' : ''}"><div class="au-skdh">${esc(cap(DAYS[d.getDay()]).slice(0, 3))} ${d.getDate()}/${d.getMonth() + 1}</div>${ls.map((x) => { const sub = (x.teachers || []).find((t) => t.sub); const canc = /cancel|aflys/i.test(x.status || ''); const h = hw.on.get(x);
+          return `<div class="au-ls${sub ? ' sub' : ''}${canc ? ' canc' : ''}${h ? ' hw' : ''}"><span class="au-lt">${hhmm(x.start)}${x.end ? `–${hhmm(x.end)}` : ''}</span><b>${esc(x.title)}${h ? '<i class="au-hwdot" aria-label="Lektier for"></i>' : ''}</b><small>${esc([x.place, sub ? 'Vikar: ' + sub.n : (x.teachers || []).map((t) => t.i || t.n).join(', ')].filter(Boolean).join(' · '))}</small>${canc ? '<em>Aflyst</em>' : ''}${h ? auHwHtml(h) : ''}</div>`; }).join('') || '<div class="small muted">–</div>'}${hw.rest.length ? `<div class="au-ls hw rest"><b>${esc(hw.rest.map((t) => t.subject || 'Lektier').filter((v, i, a) => a.indexOf(v) === i).join(', '))}<i class="au-hwdot"></i></b>${auHwHtml(hw.rest)}</div>` : ''}</div>`; }).join('')}</div></div>`;
       body = `<section class="card au-col au-wide">${nav}<div class="au-sks">${who.map(col).join('')}</div></section>`;
     } else {
       const wk = isoWeekKey(mon); const H = AU.homework[wk];
