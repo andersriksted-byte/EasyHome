@@ -1,5 +1,5 @@
 {
-  "version": "1.263.4",
+  "version": "1.264.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.264.0",
+      "date": "14. december 2026",
+      "title": "Ny opslagstavle",
+      "items": [
+        "Opslagstavlen i Aula er nu en lys/mørk tavle med prikker, der passer til resten af skærmen",
+        "Sedlerne har fået temaets pastelfarver og en lysende nål – de kan stadig flyttes rundt"
+      ]
+    },
     {
       "version": "1.263.4",
       "date": "14. december 2026",
