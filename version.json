@@ -1,5 +1,5 @@
 {
-  "version": "1.298.0",
+  "version": "1.299.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.299.0",
+      "date": "15. december 2026",
+      "title": "Gentagne to do'er med fast dato",
+      "items": [
+        "Gentagne to do'er (fx Bestil kontaktlinser hvert halve år) kommer frem på deres dato og bliver stående, til de er krydset af",
+        "Næste gang regnes fra datoen – fx altid d. 15. – ikke fra hvornår det blev gjort",
+        "Husets liste bruges kun, når du vælger et af husets forslag"
+      ]
+    },
     {
       "version": "1.298.0",
       "date": "14. december 2026",

@@ -1215,7 +1215,14 @@ const tdcLong = (e) => /^m\d/.test(e || '');
 const TDC_ICONS = ['✅', '🐕', '🍽️', '🧹', '🪣', '🗑️', '🧺', '🛏️', '🌱', '🚗', '🛒', '📚'];
 function tdHouseRemove(id) { const t = HS2.catalog().find((x) => x.id === id); if (t && t.own) HS2.removeCustom(id); else HS2.set(id, { on: false }); if (t) toast(`${t.title} er fjernet`); bellRefresh(); }
 const tdcState = () => (ui.tdc = ui.tdc || { t: '', mode: 'once', due: '', who: [], every: 'week', day: 6, icon: '✅' });
+function tdMigrateRep() { // to do'er, der kort blev lagt i husets liste fra To do-siden (14. dec. 2026), bliver til gentagne gøremål med fast dato
+  const t = settings.todo = settings.todo || {}; if (t.migRep) return; t.migRep = 1; const from = Date.UTC(2026, 11, 14, 22, 0);
+  const mv = HS2.custom().filter((c) => c.own && parseInt(String(c.id).slice(1), 36) >= from); if (!mv.length) { save(); return; }
+  mv.forEach((c) => { const H = (settings.house || {})[c.id] || {}; TD.addItem({ title: c.title, who: H.who || '', due: H.nextAt || TD.iso(new Date()), rep: TD.REP.some(([v]) => v === c.every) ? c.every : 'm6', icon: c.icon && c.icon !== '🏠' ? c.icon : '🔁' }); HS2.removeCustom(c.id); });
+  save();
+}
 function tdHub(who, rows, when2, archive, weekCard) {
+  tdMigrateRep();
   const c = tdcState(); const today = startOfDay(new Date());
   const iso = (d) => TD.iso(d); const sat = addDays(today, (6 - today.getDay() + 7) % 7 || 7); const mon = addDays(TD.monday(today), 7);
   const chip = (act, v, on, label, extra = '') => `<button class="tdc-chip${on ? ' on' : ''}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${on}"${extra}>${label}</button>`;
@@ -1226,7 +1233,7 @@ function tdHub(who, rows, when2, archive, weekCard) {
   const wk = ['week', '2weeks', '3weeks'].includes(c.every);
   const lng = tdcLong(c.every); const nx = c.next || '';
   const rep = `<div class="tdc-row"><span class="tdc-l">Hvor tit</span><div class="tdc-chips">${TDC_FREQ.map(([v, l]) => chip('tdcEvery', v, c.every === v, l)).join('')}</div></div>
-    ${lng ? `<div class="tdc-row"><span class="tdc-l">Første gang</span><div class="tdc-chips">${chip('tdcNext', '', !nx, 'Denne måned')}${chip('tdcNext', TD.iso(new Date(today.getFullYear(), today.getMonth() + 1, 1)), nx === TD.iso(new Date(today.getFullYear(), today.getMonth() + 1, 1)), 'Næste måned')}<label class="tdc-chip tdc-date${nx && nx !== TD.iso(new Date(today.getFullYear(), today.getMonth() + 1, 1)) ? ' on' : ''}">${nx && nx !== TD.iso(new Date(today.getFullYear(), today.getMonth() + 1, 1)) ? esc(`${TD.fromIso(nx).getDate()}. ${MONTHS[TD.fromIso(nx).getMonth()].slice(0, 3)}`) : 'Vælg dato'}<input type="date" data-tdcnext value="${esc(nx)}" aria-label="Første gang"></label></div></div>` : ''}
+    ${lng ? `<div class="tdc-row"><span class="tdc-l">Første gang</span><div class="tdc-chips">${chip('tdcNext', '', !nx, 'I dag')}${chip('tdcNext', TD.iso(new Date(today.getFullYear(), today.getMonth() + 1, 1)), nx === TD.iso(new Date(today.getFullYear(), today.getMonth() + 1, 1)), 'Næste måned')}<label class="tdc-chip tdc-date${nx && nx !== TD.iso(new Date(today.getFullYear(), today.getMonth() + 1, 1)) ? ' on' : ''}">${nx && nx !== TD.iso(new Date(today.getFullYear(), today.getMonth() + 1, 1)) ? esc(`${TD.fromIso(nx).getDate()}. ${MONTHS[TD.fromIso(nx).getMonth()].slice(0, 3)}`) : 'Vælg dato'}<input type="date" data-tdcnext value="${esc(nx)}" aria-label="Første gang"></label></div></div>` : ''}
     ${wk && !lng ? `<div class="tdc-row"><span class="tdc-l">Senest</span><div class="tdc-chips">${[1, 2, 3, 4, 5, 6, 0].map((d) => chip('tdcDay', d, +c.day === d, cap(DAYS[d]).slice(0, 3))).join('')}</div></div>` : ''}
     <div class="tdc-row"><span class="tdc-l">Ikon</span><div class="tdc-chips tdc-ics">${TDC_ICONS.map((ic) => chip('tdcIcon', ic, c.icon === ic, ic)).join('')}</div></div>`;
   const presets = c.mode !== 'rep' ? '' : tdcLong(c.every)
@@ -1242,10 +1249,11 @@ function tdHub(who, rows, when2, archive, weekCard) {
   </section>`;
   // Enkeltstående: grupperet efter hvornår
   const items = rows.filter((r) => r.kind === 'item');
+  const repIds = new Set(TD.repItems().map((i) => i.id));
   const wEnd = addDays(TD.monday(today), 7);
   const grp = [['Forsinket', (r) => r.late], ['I dag', (r) => !r.late && r.due && sameDay(r.due, today)], ['Denne uge', (r) => !r.late && r.due && r.due > today && r.due < wEnd], ['Senere', (r) => !r.late && r.due && r.due >= wEnd], ['Uden dato', (r) => !r.due]];
   const sw = (kind, id, html) => `<div class="tdh-sw${ui.tdSw === kind + ':' + id ? ' open' : ''}" data-swk="${kind}" data-swid="${esc(id)}"><span class="tdh-swed" aria-hidden="true">Ret</span><button class="tdh-swdel" data-act="tdSwDel" data-k="${kind}" data-id="${esc(id)}" tabindex="-1">Slet</button>${html}</div>`;
-  const iRow = (r) => { const ed = ui.tdEdit === r.key; return sw('item', r.id, `<div class="tdh-r${r.late ? ' late' : ''}${ed ? ' ed' : ''}">${tdCheck(false, `data-act="todoItem" data-id="${esc(r.id)}"`, 'Udført: ' + r.title)}<button class="tdh-m" data-act="tdEdit" data-k="${esc(r.key)}"><b>${esc(r.title)}</b>${r.due ? `<small>${esc(when2(r))}</small>` : ''}</button>${tdAv(r.who)}
+  const iRow = (r) => { const ed = ui.tdEdit === r.key; return sw('item', r.id, `<div class="tdh-r${r.late ? ' late' : ''}${ed ? ' ed' : ''}">${tdCheck(false, `data-act="todoItem" data-id="${esc(r.id)}"`, 'Udført: ' + r.title)}<button class="tdh-m" data-act="${repIds.has(r.id) ? 'tdREdit' : 'tdEdit'}" data-${repIds.has(r.id) ? 'v' : 'k'}="${esc(repIds.has(r.id) ? r.id : r.key)}"><b>${repIds.has(r.id) ? '🔁 ' : ''}${esc(r.title)}</b>${r.due ? `<small>${esc(when2(r))}</small>` : ''}</button>${tdAv(r.who)}
     ${ed ? `<div class="tdh-ed"><input type="text" value="${esc(r.title)}" data-tdf="title" data-kind="item" data-id="${esc(r.id)}" aria-label="Tekst"><input type="date" value="${r.due ? TD.iso(r.due) : ''}" data-tdf="due" data-kind="item" data-id="${esc(r.id)}" aria-label="Hvornår">${tdWhoPick('item', r.id, r.who)}<button class="tdh-del" data-act="todoRm" data-id="${esc(r.id)}">Slet</button><button class="tdh-ok" data-act="tdEdit" data-k="">Færdig</button></div>` : ''}</div>`); };
   const oneList = items.length ? grp.map(([l, f]) => { const xs = items.filter(f); return xs.length ? `<div class="tdh-g"><div class="tdh-gh${l === 'Forsinket' ? ' late' : ''}">${l}<span>${xs.length}</span></div>${xs.map(iRow).join('')}</div>` : ''; }).join('') : '<div class="tdh-none">Ingen enkeltstående to do</div>';
   // Gentagne: faste pligter (og husets opgaver)
@@ -1266,10 +1274,18 @@ function tdHub(who, rows, when2, archive, weekCard) {
       <div class="tdc-row"><span class="tdc-l">Næste gang</span><input type="date" value="${esc(H.nextAt || '')}" data-tdhs="nextAt" data-id="${esc(r.id)}" aria-label="Næste gang"></div>
       <div class="tdc-chips">${members().map((m) => { const on = wl.includes(m.id); return `<button class="tdc-who${on ? ' on' : ''}" data-act="tdHWho" data-id="${esc(r.id)}" data-v="${esc(m.id)}" aria-pressed="${on}" style="--c:${esc(m.color)}"><i>${esc(initials(m.name))}</i>${esc(m.name)}</button>`; }).join('')}</div>
       <div class="tdh-btns"><button class="tdh-del${ui.tdHRm === r.id ? ' ask' : ''}" data-act="tdHRm" data-id="${esc(r.id)}">${ui.tdHRm === r.id ? 'Fjern – sikker?' : 'Fjern'}</button><button class="tdh-ok" data-act="tdHEdit" data-v="">Færdig</button></div></div>` : ''}</div>`); };
-  const repList = (TD.chores().length ? TD.chores().map(cRow).join('') : '<div class="tdh-none">Ingen gentagne to do</div>') + (house.length ? `<div class="tdh-gh">Huset<span>${house.length}</span></div>${house.map(hRow).join('')}` : '');
+  const reps = TD.repItems().filter((i) => TD.forWho(i.who, who)).sort((a, b) => String(a.due).localeCompare(String(b.due)));
+  const rRow = (it) => { const ed = ui.tdREdit === it.id; const d = TD.fromIso(it.due); const late = d < today; const now = !late && sameDay(d, today);
+    return sw('item', it.id, `<div class="tdh-r rep${late ? ' late' : ''}${ed ? ' ed' : ''}"><span class="tdh-ic">${esc(it.icon || '🔁')}</span><button class="tdh-m" data-act="tdREdit" data-v="${esc(it.id)}"><b>${esc(it.title)}</b><small>${esc(HS2.freqLabel(it.rep))} · ${late ? 'skulle være gjort ' : now ? 'i dag · ' : 'næste '}${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}${d.getFullYear() !== today.getFullYear() ? ' ' + d.getFullYear() : ''}</small></button>${tdAv(it.who)}
+    ${ed ? `<div class="tdh-ed col"><input type="text" value="${esc(it.title)}" data-tdf="title" data-kind="item" data-id="${esc(it.id)}" aria-label="Tekst">
+      <div class="tdc-chips">${TD.REP.map(([v, l]) => chip('tdRSet', v, it.rep === v, l, ` data-id="${esc(it.id)}"`)).join('')}</div>
+      <div class="tdc-row"><span class="tdc-l">Næste gang</span><input type="date" value="${esc(it.due)}" data-tdf="due" data-kind="item" data-id="${esc(it.id)}" aria-label="Næste gang"></div>
+      ${tdWhoPick('item', it.id, it.who)}
+      <div class="tdh-btns"><button class="tdh-del" data-act="todoRm" data-id="${esc(it.id)}">Slet</button><button class="tdh-ok" data-act="tdREdit" data-v="">Færdig</button></div></div>` : ''}</div>`); };
+  const repList = (TD.chores().length || reps.length ? TD.chores().map(cRow).join('') + reps.map(rRow).join('') : '<div class="tdh-none">Ingen gentagne to do</div>') + (house.length ? `<div class="tdh-gh">Huset<span>${house.length}</span></div>${house.map(hRow).join('')}` : '');
   const undo = ui.houseUndo ? `<button class="linkbtn" data-act="houseUndo" data-id="${esc(ui.houseUndo)}">Fortryd</button>` : '';
   const tabs = `<div class="ts-tabsbar"><div class="seg tdc-seg"><button class="${c.mode === 'once' ? 'on' : ''}" data-act="tdcMode" data-v="once">Én gang</button><button class="${c.mode === 'rep' ? 'on' : ''}" data-act="tdcMode" data-v="rep">Gentages</button></div></div>`;
-  return `<div class="tdh">${tabs}${composer}<div class="tdh-cols"><section class="card tdh-col"><div class="tdh-k">Enkeltstående<span>${items.length}</span>${undo}</div>${oneList}</section><section class="card tdh-col"><div class="tdh-k">Gentagne<span>${TD.chores().length}</span></div>${repList}</section></div>${archive}${weekCard}</div>`;
+  return `<div class="tdh">${tabs}${composer}<div class="tdh-cols"><section class="card tdh-col"><div class="tdh-k">Enkeltstående<span>${items.length}</span>${undo}</div>${oneList}</section><section class="card tdh-col"><div class="tdh-k">Gentagne<span>${TD.chores().length + reps.length}</span></div>${repList}</section></div>${archive}${weekCard}</div>`;
 }
 // Husets kalender: vedligehold, der skal gøres nu (forsinkede bliver hængende) – og hvad der kommer
 const hsWhen = (x) => { const d = x.s.end; if (x.s.late) return `⚠️ ${x.s.daysLate < 7 ? x.s.daysLate + ' dage' : Math.round(x.s.daysLate / 7) + ' uger'} over tid`; return `Senest ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
@@ -7344,6 +7360,8 @@ const act = {
   tdcWho: (b) => { const c = tdcState(); const v = b.dataset.v; c.who = !v ? [] : c.who.includes(v) ? c.who.filter((x) => x !== v) : c.who.concat(v); renderMain(false); },
   tdcNext: (b) => { tdcState().next = b.dataset.v; renderMain(false); },
   tdcHouse: (b) => { const t = HS2.catalog().find((x) => x.id === b.dataset.v); if (!t) return; const c = tdcState(); const ev = t.every === 'w1' ? 'week' : t.every === 'w2' ? '2weeks' : t.every === 'm1' ? 'month' : t.every; Object.assign(c, { t: t.title, icon: t.icon, every: ev, cat: t.id }); renderMain(false); },
+  tdREdit: (b) => { ui.tdREdit = ui.tdREdit === b.dataset.v || !b.dataset.v ? null : b.dataset.v; renderMain(false); },
+  tdRSet: (b) => { TD.setItem(b.dataset.id, 'rep', b.dataset.v); renderMain(false); },
   tdHEdit: (b) => { ui.tdHEdit = ui.tdHEdit === b.dataset.v || !b.dataset.v ? null : b.dataset.v; ui.tdHRm = null; renderMain(false); },
   tdHSet: (b) => { HS2.set(b.dataset.id, { [b.dataset.k]: b.dataset.v }); renderMain(false); },
   tdHWho: (b) => { const H = (settings.house || {})[b.dataset.id] || {}; const t = HS2.catalog().find((x) => x.id === b.dataset.id) || {}; const l = TD.whoList(H.who ?? t.who); const v = b.dataset.v; const nl = l.includes(v) ? l.filter((x) => x !== v) : l.concat(v); HS2.set(b.dataset.id, { who: nl.length > 1 ? nl : nl[0] || '' }); renderMain(false); },
@@ -7351,8 +7369,8 @@ const act = {
   tdcPreset: (b) => { const p = TD.PRESETS[+b.dataset.v]; if (!p) return; const c = tdcState(); Object.assign(c, { t: p.title, icon: p.icon, every: p.every, day: p.day ?? 6 }); renderMain(false); },
   tdcAdd: () => { const c = tdcState(); const t = (document.querySelector('[data-tdctitle]') || {}).value || c.t; if (!t.trim()) return;
     if (c.mode === 'rep' && tdcLong(c.every)) { const who = c.who.length > 1 ? c.who.slice() : c.who[0] || ''; let id = c.cat && (HS2.catalog().find((x) => x.id === c.cat) || {}).title === t.trim() ? c.cat : null;
-      if (id) HS2.set(id, { on: true, every: c.every, who, nextAt: c.next || '' }); else { id = HS2.addCustom(t.trim(), 'inde', c.every); settings.houseCustom = HS2.custom().map((x) => (x.id === id ? { ...x, icon: c.icon } : x)); HS2.set(id, { who, nextAt: c.next || '' }); }
-      toast(`${t.trim()} er tilføjet – ${HS2.freqLabel(c.every).toLowerCase()}`); c.cat = null; c.next = ''; c.icon = '✅'; }
+      if (id) { HS2.set(id, { on: true, every: c.every, who, nextAt: c.next || '' }); toast(`${t.trim()} er tilføjet til huset – ${HS2.freqLabel(c.every).toLowerCase()}`); }
+      else { const due = c.next || TD.iso(new Date()); TD.addItem({ title: t.trim(), who, due, rep: c.every, icon: c.icon === '✅' ? '🔁' : c.icon }); toast(`${t.trim()} er tilføjet – ${HS2.freqLabel(c.every).toLowerCase()} fra ${TD.fromIso(due).getDate()}. ${MONTHS[TD.fromIso(due).getMonth()]}`); } c.cat = null; c.next = ''; c.icon = '✅'; }
     else if (c.mode === 'rep') { const ch = TD.addChore({ title: t.trim(), icon: c.icon, every: c.every, mode: 'turnus', day: c.day }); ch.people = c.who.slice(); ch.first = c.who[0] || ''; TD.setChore(ch.id, 'people', ch.people); toast(`${t.trim()} er tilføjet – ${(TD.EVERY.find(([v]) => v === c.every) || [, ''])[1].toLowerCase()}`); }
     else { TD.addItem({ title: t.trim(), who: c.who.length > 1 ? c.who.slice() : c.who[0] || '', due: c.due }); toast(`${t.trim()} er tilføjet`); }
     c.t = ''; bellRefresh(); renderMain(false); setTimeout(() => { const i = document.querySelector('[data-tdctitle]'); if (i) { i.value = ''; } }, 0); },
@@ -7562,7 +7580,7 @@ document.addEventListener('input', (e) => {
   document.addEventListener('touchstart', (e) => { const w = e.touches.length === 1 && e.target.closest && e.target.closest('.tdh-sw'); if (!w || e.target.closest('.tdh-ed, .tdh-swdel, input')) { t = null; return; } t = { w, r: w.querySelector('.tdh-r'), x: e.touches[0].clientX, y: e.touches[0].clientY, h: null, base: w.classList.contains('open') ? -104 : 0 }; }, { passive: true });
   document.addEventListener('touchmove', (e) => { if (!t) return; const dx = e.touches[0].clientX - t.x; const dy = e.touches[0].clientY - t.y; if (t.h === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) t.h = Math.abs(dx) > Math.abs(dy); if (!t.h) return; t.r.style.transition = 'none'; const v = Math.max(-140, Math.min(t.base ? 0 : 140, t.base + dx)); t.w.classList.toggle('right', v > 0); t.w.classList.toggle('left', v < 0); t.r.style.transform = `translateX(${v}px)`; }, { passive: true });
   document.addEventListener('touchend', (e) => { if (!t) return; const T0 = t; t = null; if (!T0.h) return; const dx = e.changedTouches[0].clientX - T0.x; T0.r.style.transition = ''; T0.r.style.transform = ''; const key = T0.w.dataset.swk + ':' + T0.w.dataset.swid; T0.w.classList.remove('right', 'left');
-    if (!T0.base && dx > 70) { swipedAt = Date.now(); ui.tdSw = null; const k0 = T0.w.dataset.swk; ui.tdEdit = k0 === 'item' ? 'i:' + T0.w.dataset.swid : null; ui.tdChEdit = k0 === 'chore' ? T0.w.dataset.swid : null; ui.tdHEdit = k0 === 'house' ? T0.w.dataset.swid : null; renderMain(false); return; }
+    if (!T0.base && dx > 70) { swipedAt = Date.now(); ui.tdSw = null; const k0 = T0.w.dataset.swk; const isRep = k0 === 'item' && TD.repItems().some((i) => i.id === T0.w.dataset.swid); ui.tdREdit = isRep ? T0.w.dataset.swid : null; ui.tdEdit = k0 === 'item' && !isRep ? 'i:' + T0.w.dataset.swid : null; ui.tdChEdit = k0 === 'chore' ? T0.w.dataset.swid : null; ui.tdHEdit = k0 === 'house' ? T0.w.dataset.swid : null; renderMain(false); return; }
     const open = T0.base + dx < -60;
     ui.tdSw = open ? key : null; document.querySelectorAll('.tdh-sw.open').forEach((x) => x.classList.remove('open')); if (open) T0.w.classList.add('open'); swipedAt = Date.now(); }, { passive: true });
   document.addEventListener('click', (e) => { if (ui.tdSw && !(e.target.closest && e.target.closest('.tdh-sw.open'))) { ui.tdSw = null; document.querySelectorAll('.tdh-sw.open').forEach((x) => x.classList.remove('open')); } }, true);
