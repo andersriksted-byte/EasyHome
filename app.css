@@ -7140,3 +7140,6 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .kal-td{background:color-mix(in srgb,#8E5BD0 8%,var(--card))}
 .kal-td.done .kal-m b{text-decoration:line-through;opacity:.5}
 .kal-td .kal-t{color:#8E5BD0}
+/* Musikpauseskærm: knapperne "Sonos" (til afspilleren) og "Billeder" side om side nederst i midten */
+:root.ds2 .ph-saver .pm>.pm-tgw{position:absolute!important;left:50%;bottom:calc(4vmin + min(5.5vmin,50px) - 22px);transform:translateX(-50%);display:flex;gap:10px;z-index:12}
+:root.ds2 .ph-saver .pm-tgw .pm-tg{position:static;transform:none;left:auto;bottom:auto}

@@ -1,5 +1,5 @@
 {
-  "version": "1.285.0",
+  "version": "1.285.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.285.1",
+      "date": "14. december 2026",
+      "title": "Fra pauseskærm til Sonos",
+      "items": [
+        "Musikpauseskærmen har fået knappen \"Sonos\", der går direkte til afspilleren, hvor du kan skifte musik, rum m.m."
+      ]
+    },
     {
       "version": "1.285.0",
       "date": "14. december 2026",
