@@ -1,5 +1,5 @@
 {
-  "version": "1.268.3",
+  "version": "1.268.4",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.268.4",
+      "date": "14. december 2026",
+      "title": "Tråde overalt",
+      "items": [
+        "Aula-beskeder samles også i tråde på Overblik og i klokken – med antallet af beskeder i tråden"
+      ]
+    },
     {
       "version": "1.268.3",
       "date": "14. december 2026",

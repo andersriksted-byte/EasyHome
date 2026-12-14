@@ -3267,7 +3267,7 @@ function allMessages() {
   if (svcUsed('aula') && hasProxy() && AU.state.connected && !aulaMeKid()) {
     const seen = AU.seenAt();
     const mk = aulaMeKid(); const mine = (ids) => !mk || (ids || []).includes(mk.id);
-    const mb = auMBinIds(); AU.state.threads.filter((t) => !t.read && mine(t.kidIds) && !mb.includes(t.id)).forEach((t) => out.push({ key: 'at:' + t.id + ':' + (t.at ? t.at.getTime() : ''), app: 'aula', color: AULA_C, icon: 'aula', title: t.subject || 'Ny besked i Aula', text: [t.from, t.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: t.at, urgent: false, act: `data-act="msgAulaT" data-id="${t.id}"` }));
+    const mb = auMBinIds(); auGroups(AU.state.threads.filter((t) => mine(t.kidIds) && !mb.includes(t.id))).filter((t) => !t.read).forEach((t) => out.push({ key: 'at:' + t.id + ':' + (t.at ? t.at.getTime() : ''), app: 'aula', color: AULA_C, icon: 'aula', title: (t.subject || 'Ny besked i Aula') + (t.n > 1 ? ` (${t.n})` : ''), text: [t.from, t.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: t.at, urgent: false, act: `data-act="msgAulaT" data-id="${t.id}"` }));
     const pb = auBin(); AU.state.posts.filter((p) => p.at && p.at.getTime() > seen && !pb.bin.includes(p.id) && !pb.gone.includes(p.id)).forEach((p) => out.push({ key: 'ap:' + p.id, app: 'aula', color: AULA_C, icon: 'aula', title: p.title || 'Nyt opslag i Aula', text: [p.from, p.text.replace(/\s+/g, ' ')].filter(Boolean).join(': '), at: p.at, urgent: !!p.important, act: 'data-act="msgAula"' }));
     AU.state.events.filter((x) => x.response === 'waiting' && x.start && x.start > new Date() && mine(x.kids)).forEach((x) => out.push({ key: 'ae:' + x.id, app: 'aula', color: AULA_C, icon: 'aula', title: 'Svar på: ' + x.title, text: `${tsDayLbl(x.start)}${x.allDay ? '' : ' kl. ' + hhmm(x.start)} · ${aulaKids(x.kids).map((k) => k.name.split(' ')[0]).join(', ')}`, at: x.start, urgent: x.start < addDays(new Date(), 3), act: 'data-act="msgAula"' }));
   }
@@ -6031,10 +6031,11 @@ function aulaOverview(kid, kids, forKid) {
     const st = !isToday ? `Møder ${hhmm(a)} · fri ${hhmm(z)}` : now < a ? `Møder ${hhmm(a)} · fri ${hhmm(z)}` : now >= z ? `Fri siden ${hhmm(z)}` : cur ? `${cur.title} nu · fri ${hhmm(z)}` : `Pause · fri ${hhmm(z)}`;
     return `<div class="ao-kid" style="--c:${esc(color(k))}"><span class="ao-av">${esc(auFirst(k).slice(0, 1))}</span><div><b>${esc(auFirst(k))}</b><small>${esc(st)}${next && !cur ? '' : ''}</small><span class="ao-prog"><i style="width:${pct.toFixed(0)}%"></i></span></div></div>`; }).join('');
   // Vindue 1: beskeder (ulæste først)
-  const th = AU.state.threads.filter((t) => forKid(t.kidIds)).slice().sort((a, b) => (a.read - b.read) || (b.at - a.at)).slice(0, 7);
-  const nUn = AU.state.threads.filter((t) => !t.read && forKid(t.kidIds)).length;
+  const grp = auGroups(AU.state.threads.filter((t) => forKid(t.kidIds) && !auMBinIds().includes(t.id))); // svar samles med den oprindelige besked
+  const th = grp.slice().sort((a, b) => (a.read - b.read) || (b.at - a.at)).slice(0, 7);
+  const nUn = grp.filter((t) => !t.read).length;
   const msgs = `<section class="card ao-win ao-msg"><div class="ao-h"><i style="--c:#6366F1">💬</i><b>Beskeder</b>${nUn ? `<em class="au-n">${nUn} ulæst${nUn === 1 ? '' : 'e'}</em>` : '<small class="muted">Alt er læst ✓</small>'}</div>
-    <div class="ao-list">${th.map((t) => `<button class="ao-m${t.read ? '' : ' new'}" data-act="auGo" data-id="${t.id}"><span class="ao-dot"></span><div><b>${esc(t.subject || '(uden emne)')}</b><small>${esc([t.from, auWhen(t.at)].filter(Boolean).join(' · '))}</small><p>${esc(t.text)}</p></div>${!kid && (t.kidIds || []).length === 1 ? `<span class="ao-tag" style="--c:${esc(color(kids.find((k) => k.id === t.kidIds[0])))}">${esc(auFirst(kids.find((k) => k.id === t.kidIds[0])).slice(0, 1))}</span>` : ''}</button>`).join('') || '<div class="empty">Ingen beskeder</div>'}</div>
+    <div class="ao-list">${th.map((t) => `<button class="ao-m${t.read ? '' : ' new'}" data-act="auGo" data-id="${t.id}"><span class="ao-dot"></span><div><b>${esc(t.subject || '(uden emne)')}${t.n > 1 ? `<em class="au-tn" aria-label="${t.n} beskeder i tråden">${t.n}</em>` : ''}</b><small>${esc([t.from, auWhen(t.at)].filter(Boolean).join(' · '))}</small><p>${esc(t.text)}</p></div>${!kid && (t.kidIds || []).length === 1 ? `<span class="ao-tag" style="--c:${esc(color(kids.find((k) => k.id === t.kidIds[0])))}">${esc(auFirst(kids.find((k) => k.id === t.kidIds[0])).slice(0, 1))}</span>` : ''}</button>`).join('') || '<div class="empty">Ingen beskeder</div>'}</div>
     <button class="linkbtn ao-more" data-act="auView" data-v="besk">Alle beskeder ›</button></section>`;
   // Vindue 2: skoleskema som tidslinje (nu-markering og nedtælling til næste time)
   const tl = (k) => { const ls = lessonsOn(k, day); const next = isToday && ls.find((x) => x.start > now); const mins = next ? Math.round((next.start - now) / 60000) : 0; const hw = auHwMatch(ls, auHwDay(k, day));
@@ -6153,7 +6154,7 @@ function pageAula() {
   const lockKid = aulaMeKid(); const kids = lockKid ? [lockKid] : AU.state.kids; const kid = lockKid || kids.find((k) => k.id === ui.auKid) || null;
   const view = ui.auView || 'over';
   const forKid = (ids) => !kid || !ids || !ids.length || ids.includes(kid.id);
-  const unread = AU.state.threads.filter((t) => !t.read && forKid(t.kidIds)).length;
+  const unread = auGroups(AU.state.threads.filter((t) => forKid(t.kidIds))).filter((t) => !t.read).length; // ulæste tråde
   const top = `<div class="au-top"><div class="tr-chips">${lockKid ? `<span class="chip accent">${esc(auFirst(lockKid))}</span>` : [{ id: null, name: 'Alle' }].concat(kids).map((k) => `<button class="chip${(kid ? kid.id : null) === k.id ? ' accent' : ''}" data-act="auKid" data-v="${k.id || ''}">${esc(k.id ? auFirst(k) : 'Alle')}</button>`).join('')}</div>
     <div class="seg au-seg">${[['over', 'Overblik'], ['besk', `Beskeder${unread ? ` <i class="au-n">${unread}</i>` : ''}`], ['opslag', 'Opslag'], ['skema', 'Skema'], ['lektier', 'Lektier'], ['fravaer', 'Fravær'], ['kal', 'Kalender']].map(([v, l]) => `<button class="${view === v ? 'on' : ''}" data-act="auView" data-v="${v}">${l}</button>`).join('')}</div></div>`;
   const now = new Date();
