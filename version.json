@@ -1,5 +1,5 @@
 {
-  "version": "1.256.6",
+  "version": "1.256.7",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.256.7",
+      "date": "14. december 2026",
+      "title": "Hele bogstaverne",
+      "items": [
+        "Bunden af bogstaver som g, j og y bliver ikke længere skåret af på musik-pauseskærmen"
+      ]
+    },
     {
       "version": "1.256.6",
       "date": "14. december 2026",
