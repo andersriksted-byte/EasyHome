@@ -4191,6 +4191,7 @@ function pageIndstillinger() {
       <li>Åbn easyHome, og log ind som på en ny skærm.</li>
       <li>Tryk på hjem-knappen, vælg easyHome og <b>Altid</b> – så starter den af sig selv.</li></ol></details></section>
     ${phSaverCard()}
+    ${chapSettingsCard()}
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
       <label class="f">Nøgle (DASH_KEY)<input type="password" data-set="proxy.key" value="${esc(s.proxy.key)}" autocomplete="off"></label></div>
@@ -4923,6 +4924,13 @@ function phTick() {
   const clk = document.getElementById('phClock'); if (clk) clk.innerHTML = `<b>${hhmm(new Date())}</b><span>${esc(cap(longDate(new Date())))}</span>`;
 }
 // Pauseskærm – vises under Indstillinger → Server og skærme
+// Startside (vægskærmen): tekst og billede til EasyHome-knappen – gemmes i de fælles indstillinger, ikke i koden
+function chapSettingsCard() {
+  const id = settings.chapImg1; const u = id ? PH.cached(id, true) || PH.cached(id) : '';
+  if (id && !u) PH.url(id, true).then(() => { if (ui.page === 'indstillinger') renderMain(false); }).catch(() => {});
+  return `<section class="card"><div class="sechead2"><b>Startside</b></div><div class="chs-row"><button class="cd2-img${u ? ' has' : ''}" data-act="chapImgPick" aria-label="Billede til EasyHome" style="${u ? `background-image:url('${u}')` : ''}">${u ? '' : '<em>+ billede</em>'}</button>
+  <label class="f">Tekst under EasyHome<input type="text" data-set="chapSub" value="${esc(settings.chapSub || '')}" autocomplete="off"></label></div></section>`;
+}
 function phSaverCard() {
   const c = phCfg(); const L = svcUsed('billeder') ? PH.shown() : []; const pics = svcUsed('billeder'); const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="phSet" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${l}</button>`).join('')}</div>`;
   if (c.holdMs === undefined) c.holdMs = 1000;
@@ -5164,7 +5172,7 @@ function phMusTap(t) {
 }
 // Startside (kun vægskærmen): fem fotoknapper på tværs af skærmen – vises ved start og når pauseskærmen lukkes (billederne toner ind over 1 sekund)
 const CHAP = [
-  { n: '01', t: 'EasyHome', s: 'Skovgårdsparken 14', page: 'forside', img: 'chap1.jpg' },
+  { n: '01', t: 'EasyHome', s: '', page: 'forside', img: 'chap1.jpg' }, // teksten (adressen) og billedet ligger privat i indstillingerne – ikke i koden
   { n: '02', t: 'Aula', s: 'Skole og lektier', page: 'aula', img: 'chap2.jpg' },
   { n: '03', t: 'Sonos', s: 'Musik i huset', page: 'musik', img: 'chap3.jpg', pos: '50% 52%' },
   { n: '04', t: 'Madro', s: 'Madplan og indkøb', page: 'madro', img: 'chap4.jpg' },
@@ -5176,9 +5184,12 @@ function chapOpen() {
   const el = document.createElement('div'); el.id = 'chap'; el.className = 'chap'; el.setAttribute('data-nocap', '');
   const d = new Date();
   el.innerHTML = `<div class="chap-top"><b>${hhmm(d)}</b><span>${esc(cap(longDate(d)))}</span></div>
-<div class="chap-list">${CHAP.map((c) => `<button class="chap-t" data-act="chapGo" data-page="${c.page}"><img alt="" style="object-position:${c.pos || '50% 50%'}" src="${c.img}?v=${APP_VERSION}" onload="this.classList.add('in')" onerror="this.remove()"><i class="chap-sh"></i>
-<span class="chap-n">${c.n}</span><span class="chap-tx"><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span><span class="chap-go"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button>`).join('')}</div>`;
+<div class="chap-list">${CHAP.map((c, i) => { const priv = i === 0 && settings.chapImg1; const sub = i === 0 ? settings.chapSub || '' : c.s;
+  return `<button class="chap-t" data-act="chapGo" data-page="${c.page}"><img alt="" style="object-position:${c.pos || '50% 50%'}"${priv ? ' data-ph1="1"' : ` src="${c.img}?v=${APP_VERSION}"`} onload="this.classList.add('in')" onerror="this.remove()"><i class="chap-sh"></i>
+<span class="chap-n">${c.n}</span><span class="chap-tx"><b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="chap-go"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button>`; }).join('')}</div>`;
   document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  // Husets eget billede hentes fra jeres server (bag login) – det ligger ikke i den offentlige kode
+  const pi = el.querySelector('img[data-ph1]'); if (pi) { const id = settings.chapImg1; const u = PH.cached(id); if (u) pi.src = u; else PH.url(id).then((x) => { pi.src = x; }).catch(() => pi.remove()); }
   clearInterval(chapOpen.t); chapOpen.t = setInterval(() => { const t = el.querySelector('.chap-top b'); if (!document.body.contains(el)) { clearInterval(chapOpen.t); return; } const n = new Date(); t.textContent = hhmm(n); }, 15000);
 }
 function chapClose() { const el = document.getElementById('chap'); if (!el) return; el.classList.remove('show'); el.classList.add('out'); setTimeout(() => el.remove(), 450); }
@@ -6349,8 +6360,11 @@ const act = {
   // Vælg billede: blandt familiens billeder – eller "Fra enheden" (det gamle valg)
   cdImg: (b) => { ui.cdPick = +b.dataset.i; if (hasProxy() && !PH.state.at) PH.load().then(() => cdPickRender()); cdPickRender(); }, // de delte fotos kan altid vælges – også når Billeder ikke er slået til
   cdPickClose: () => { ui.cdPick = null; cdPickRender(); },
-  cdPickPhoto: (b) => { const c = settings.countdowns[ui.cdPick]; if (c) { if (c.imageId) M.removeImage(c.imageId); c.imageId = ''; c.photoId = b.dataset.id; save(); } ui.cdPick = null; cdPickRender(); renderMain(); renderHeader(); },
-  cdImgFile: () => { const i = ui.cdPick; ui.cdPick = null; cdPickRender(); act.cdImgDevice({ dataset: { i } }); },
+  chapImgPick: () => { ui.cdPick = 'chap'; if (hasProxy() && !PH.state.at) PH.load().then(() => cdPickRender()); cdPickRender(); },
+  cdPickPhoto: (b) => { if (ui.cdPick === 'chap') { settings.chapImg1 = b.dataset.id; save(); ui.cdPick = null; cdPickRender(); renderMain(false); return; } const c = settings.countdowns[ui.cdPick]; if (c) { if (c.imageId) M.removeImage(c.imageId); c.imageId = ''; c.photoId = b.dataset.id; save(); } ui.cdPick = null; cdPickRender(); renderMain(); renderHeader(); },
+  cdImgFile: () => { const i = ui.cdPick; ui.cdPick = null; cdPickRender();
+    if (i === 'chap') { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = async () => { const file = f.files && f.files[0]; if (!file) return; toast('Uploader …'); try { const ph = await PH.upload(file, ''); if (ph && ph.id) { settings.chapImg1 = ph.id; settings.photosRev = Date.now(); save(); toast('Billedet er gemt'); renderMain(false); } } catch (e) { toast('Upload: ' + e.message); } }; f.click(); return; }
+    act.cdImgDevice({ dataset: { i } }); },
   cdImgDevice: (b) => {
     const c = settings.countdowns[+b.dataset.i]; if (!c) return;
     let f = document.getElementById('cdPick');

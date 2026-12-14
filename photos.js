@@ -68,7 +68,7 @@ export async function remove(id) {
 }
 
 // Hvilke billeder vises: 'all' (begge), 'up' (kun uploadede) eller 'album' (kun fra delte album)
-export function shown(src0) { const c = settings.photos || {}; const src = src0 || c.src || 'all'; return state.list.filter((p) => (src === 'all' || (src === 'me' ? !!p.by && p.by === settings.me : src === 'up' ? !p.url : !!p.url)) && (c.video !== false || !p.video)); }
+export function shown(src0) { const c = settings.photos || {}; const src = src0 || c.src || 'all'; return state.list.filter((p) => p.id !== settings.chapImg1 && (src === 'all' || (src === 'me' ? !!p.by && p.by === settings.me : src === 'up' ? !p.url : !!p.url)) && (c.video !== false || !p.video)); }
 // Fuld tilfældighed: hver gang der skiftes billede, trækkes et nyt blandt ALLE billeder (som at dreje et hjul).
 // Eneste regel: samme billede kommer ikke to gange lige efter hinanden. Det næste billede trækkes på forhånd, så det kan hentes i forvejen.
 const wheel = new Map();

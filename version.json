@@ -1,5 +1,5 @@
 {
-  "version": "1.257.1",
+  "version": "1.257.2",
   "files": [
     "index.html",
     "app.js",
@@ -57,6 +57,15 @@
     "chap5.jpg"
   ],
   "notes": [
+    {
+      "version": "1.257.2",
+      "date": "14. december 2026",
+      "title": "Startsiden: jeres eget hus",
+      "items": [
+        "Billede og tekst til EasyHome-knappen vælges under Indstillinger → Startside og gemmes privat hos jer",
+        "Husbilledet vises ikke i pauseskærmens billeder"
+      ]
+    },
     {
       "version": "1.257.1",
       "date": "14. december 2026",

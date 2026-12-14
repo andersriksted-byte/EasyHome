@@ -6645,3 +6645,7 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 :root .chap-go{position:absolute;right:3vmin;bottom:3vmin;width:min(8vmin,72px);height:min(8vmin,72px);border-radius:50%;display:grid;place-items:center;background:var(--pastel1,#E6F57A);color:#111;box-shadow:0 6px 20px -6px color-mix(in srgb,var(--pastel1,#E6F57A) 70%,transparent)}
 :root .chap-t:active{transform:scale(.99)}
 @media (orientation:landscape){.chap-tx b{font-size:min(5vmin,54px)}}
+.chs-row{display:flex;gap:16px;align-items:center}
+.chs-row .cd2-img{width:160px;height:100px;flex:none;border-radius:16px;border:0;background:var(--track) center/cover no-repeat;display:grid;place-items:center;color:var(--muted);cursor:pointer}
+.chs-row .cd2-img em{font-style:normal;font-size:13px}
+.chs-row .f{flex:1}
