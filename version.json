@@ -1,5 +1,5 @@
 {
-  "version": "1.292.1",
+  "version": "1.293.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.293.0",
+      "date": "14. december 2026",
+      "title": "Advarsel om dobbeltbooking",
+      "items": [
+        "Hold hos Claus Sloth viser en advarsel, hvis de overlapper eller ligger lige op ad en aftale i dine valgte kalendere",
+        "Det gælder både holdlisten og dine bookede hold"
+      ]
+    },
     {
       "version": "1.292.1",
       "date": "14. december 2026",

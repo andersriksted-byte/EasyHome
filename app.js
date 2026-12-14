@@ -2907,13 +2907,20 @@ function wTraening(size, h = 1, wd = 1) {
 }
 // Træning: kalender over alle bookbare dage til venstre (grøn prik = du har et hold), dagens hold som kompakt liste til højre
 const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// Clash med de kalendere, der er udpeget under Indstillinger → Claus Sloth ("Tjek om jeg er ledig i"); 15 min. luft før og efter
+function tsClash(x) {
+  const ids = new Set(tsWishCals()); if (!ids.size || !D_cal() || !x.start) return null; const end = x.end || new Date(+x.start + 3600000); const pad = 15 * 60000;
+  const hit = D_cal().events.filter((e) => ids.has(e.cal) && !e.ts && !e.allDay && e.start < new Date(+end + pad) && e.end > new Date(+x.start - pad)).sort((a, b) => a.start - b.start)[0];
+  if (!hit) return null; const over = hit.start < end && hit.end > x.start;
+  return { over, txt: `${over ? 'Overlapper med' : 'Lige op ad'} ${hit.title} ${hhmm(hit.start)}–${hhmm(hit.end)}` };
+}
 function tsRow(x) {
   const open = ui.tsOpen === x.id; const full = x.max && x.count >= x.max; const left = x.max ? x.max - x.count : 0;
   const cap = full ? `<span class="ts-capp full">Fuldt${x.waiting ? ` · ${x.waiting} venter` : ''}</span>` : `<span class="ts-capp${left <= 2 ? ' low' : ''}">${left} ${left === 1 ? 'plads' : 'pladser'}</span>`;
   return `<div class="ts-row${x.booked ? ' booked' : x.onWait ? ' onwait' : ''}${open ? ' open' : ''}">
     <button class="ts-rmain" data-act="tsOpen" data-id="${x.id}" aria-expanded="${open}">
       <span class="ts-rt"><b>${hhmm(x.start)}</b><small>${x.end ? hhmm(x.end) : ''}</small></span>
-      <span class="ts-rm"><b>${x.booked ? '<i class="ts-ok">✓</i>' : x.onWait ? '<i class="ts-wt2">⏳</i>' : ''}${esc(tsShort(x.title))}${!x.booked && !x.onWait && tsExtra(x) ? ' <i class="ts-pay">kr</i>' : ''}</b><small>${esc(x.trainer.split(' ')[0])}${x.center ? ' · ' + esc(x.center) : ''}${x.room ? ' · ' + esc(x.room) : ''}</small></span>
+      <span class="ts-rm"><b>${x.booked ? '<i class="ts-ok">✓</i>' : x.onWait ? '<i class="ts-wt2">⏳</i>' : ''}${esc(tsShort(x.title))}${!x.booked && !x.onWait && tsExtra(x) ? ' <i class="ts-pay">kr</i>' : ''}</b><small>${esc(x.trainer.split(' ')[0])}${x.center ? ' · ' + esc(x.center) : ''}${x.room ? ' · ' + esc(x.room) : ''}</small>${(() => { const c = tsClash(x); return c ? `<small class="ts-clash${c.over ? ' over' : ''}">⚠ ${esc(c.txt)}</small>` : ''; })()}</span>
       ${cap}</button>
     <span class="ts-ract">${tsBtn(x)}</span>
     ${open ? `<div class="ts-rdet">${x.img ? `<img class="ts-tr" src="${esc(x.img)}" alt="">` : ''}<div><div class="ts-sub">${esc(x.trainer)} · ${x.count}/${x.max} tilmeldt</div><div class="ts-people">${x.people.map((p) => `<span class="${p.me ? 'me' : ''}${p.w ? ' w' : ''}">${esc(p.n)}${p.w ? ' ⏳' : ''}</span>`).join('') || '<span class="muted">Ingen endnu</span>'}</div>${x.desc ? `<p class="ts-desc">${esc(x.desc)}</p>` : ''}</div></div>` : ''}
@@ -3552,7 +3559,7 @@ function pageTraening() {
       <div class="ts-rh">${span ? `<b>${esc(trainer ? ((trainers.find((x) => String(x.value) === String(trainer)) || {}).label || 'Træner').replace(/\s+/g, ' ') : tsShort((types.find((x) => String(x.value) === String(type)) || {}).label || 'Holdtype'))}${evs ? ` <small class="ts-cnt">${evs.filter(inPart).length} hold</small>` : ''}</b>` : `<b>${esc(cap(DAYS_LONG[dt.getDay()]))} ${dt.getDate()}. ${esc(MONTHS[dt.getMonth()])}</b>`}${type || trainer ? `<div class="seg ts-span"><button class="${span ? 'on' : ''}" data-act="tsSpan" data-v="all">Alle dage</button><button class="${span ? '' : 'on'}" data-act="tsSpan" data-v="day">Valgt dag</button></div>` : ''}</div>
       <div class="ts-list">${body}${D2 && D2.err ? `<div class="small err">${esc(D2.err)}</div>` : ''}${ui.tsMsg ? `<div class="small ${ui.tsMsg.err ? 'err' : 'muted'}">${esc(ui.tsMsg.text)}</div>` : ''}</div>
       </section>
-      <aside class="card ts-bk-side"><div class="ts-mine"><div class="hs-dh">Mine hold (${mine.length})</div>${mine.map((x) => `<button class="ts-mi${isoDay(x.start) === date ? ' on' : ''}${x.onWait ? ' wait' : ''}" data-act="tsDate" data-v="${isoDay(x.start)}"><b>${esc(tsDayLbl(x.start))} ${hhmm(x.start)}</b><span>${esc(tsShort(x.title))}</span>${x.onWait ? `<em class="ts-mw">⏳ ${x.waitPos ? `Nr. ${x.waitPos} på venteliste` : 'Venteliste'}</em>` : ''}</button>`).join('') || '<div class="small muted">Ingen hold booket</div>'}</div>
+      <aside class="card ts-bk-side"><div class="ts-mine"><div class="hs-dh">Mine hold (${mine.length})</div>${mine.map((x) => `<button class="ts-mi${isoDay(x.start) === date ? ' on' : ''}${x.onWait ? ' wait' : ''}" data-act="tsDate" data-v="${isoDay(x.start)}"><b>${esc(tsDayLbl(x.start))} ${hhmm(x.start)}</b><span>${esc(tsShort(x.title))}</span>${(() => { const c = tsClash(x); return c ? `<em class="ts-clash${c.over ? ' over' : ''}">⚠ ${esc(c.txt)}</em>` : ''; })()}${x.onWait ? `<em class="ts-mw">⏳ ${x.waitPos ? `Nr. ${x.waitPos} på venteliste` : 'Venteliste'}</em>` : ''}</button>`).join('') || '<div class="small muted">Ingen hold booket</div>'}</div>
         <div class="ts-quota"><div class="hs-dh">Bookinger pr. måned</div>${[...new Set([0, 1, 2].map((k) => { const m = new Date(new Date().getFullYear(), new Date().getMonth() + k, 1); return m <= addDays(new Date(), +((settings.trainsoft || {}).days) || 30) ? +m : null; }).filter(Boolean))].map((t) => { const m = new Date(t); const P = tsUsedParts(m); const u = P.n; const q = tsQuota(); return `<div class="ts-q${u >= q ? ' over' : u >= q - 2 ? ' low' : ''}"><span>${esc(cap(MONTHS[m.getMonth()]))}</span><span class="ts-bar"><i style="width:${Math.min(100, (u / q) * 100).toFixed(0)}%"></i></span><b>${u}/${q}</b><small class="ts-qd">${P.done ? P.done + ' trænet · ' : ''}${P.up} booket${P.wait ? ` · ${P.wait} venteliste` : ''}${q - u > 0 ? ` · ${q - u} ledige` : ''}</small></div>`; }).join('')}<small>Big Group tæller ikke med. Venteliste tæller, til holdet starter.</small></div>
         ${canc}</aside>
     </div>

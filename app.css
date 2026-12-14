@@ -7448,3 +7448,7 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 :root .au-solo>.auh-tabs{--tw:calc((100% - 36px - 60px) / 7);padding:0 18px!important;grid-template-columns:repeat(var(--n),var(--tw))!important;justify-content:center}
 :root .au-solo>.auh-tabs .auh-t{aspect-ratio:1/0.92!important;height:auto!important}
 :root .au-solo>.auh-tabs .auh-ind{width:var(--tw)!important;left:calc(18px + ((100% - 36px) - var(--n) * var(--tw) - (var(--n) - 1) * 10px) / 2)!important}
+/* Claus Sloth: hold der clasher med de udpegede kalendere */
+.ts-clash{display:block;font-style:normal;font-size:12px!important;font-weight:400!important;color:var(--warn,#D9822B)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ts-clash.over{color:var(--hot,#E5484D)!important}
+.ts-mi .ts-clash{font-size:11px!important}
