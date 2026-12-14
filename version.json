@@ -1,5 +1,5 @@
 {
-  "version": "1.256.8",
+  "version": "1.256.9",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.256.9",
+      "date": "14. december 2026",
+      "title": "Sortgrå musik-pauseskærm",
+      "items": [
+        "Musik-pauseskærmen har nu en rolig sortgrå baggrund, så pladen og teksten står skarpt"
+      ]
+    },
     {
       "version": "1.256.8",
       "date": "14. december 2026",

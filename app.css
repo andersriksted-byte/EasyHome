@@ -6614,3 +6614,7 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 :root.ds2 .ph-saver .pm-ti{line-height:1.18;padding-bottom:.12em;margin-bottom:-.06em}
 :root.ds2 .ph-saver .pm-ar,:root.ds2 .ph-saver .pm-nx{line-height:1.3;padding-bottom:.12em}
 :root.ds2 .ph-saver .pm-kick b{line-height:1.1}
+/* Musik-pauseskærm: rolig sortgrå baggrund (brugerens valg) – pladen er det eneste farverige */
+:root.ds2 .ph-saver .pm-bg i{display:none}
+:root.ds2 .ph-saver .pm-bg{background:radial-gradient(120% 90% at 70% 20%,#2a2c31 0%,#1b1c20 55%,#141518 100%)}
+:root.ds2 .ph-saver .pm-shade{background:none}
