@@ -1,5 +1,5 @@
 {
-  "version": "1.294.0",
+  "version": "1.294.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.294.1",
+      "date": "14. december 2026",
+      "title": "Centrerede faner",
+      "items": [
+        "Fanerne på Holdsport og DBU KampKlar står nu centreret øverst"
+      ]
+    },
     {
       "version": "1.294.0",
       "date": "14. december 2026",

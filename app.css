@@ -7473,3 +7473,8 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .kal-body.kal-todo>*{flex:none}
 .kal-body.kal-todo>*+*{margin-top:12px}
 .kal-tabs .auh-t b{letter-spacing:.07em}
+/* Holdsport og DBU KampKlar: fanerne (Aktiviteter / Beskeder) centreret øverst, samme sted på begge visninger */
+.kal-page2 .hs-bar{flex-direction:column;align-items:center;gap:10px}
+.kal-page2 .hs-bar>.hs-view{display:inline-grid;grid-template-columns:repeat(2,150px);width:auto;margin:0}
+.kal-page2 .hs-bar>.hs-view>button{white-space:nowrap}
+.kal-page2 .hs-bar>.tr-chips{justify-content:center;align-self:stretch}
