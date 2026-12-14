@@ -114,6 +114,13 @@ export function hours(day) {
   state.prices.filter((p) => p.t >= a && p.t < b).forEach((p) => { const h = new Date(p.t); h.setMinutes(0, 0, 0); const k = +h; if (!by.has(k)) by.set(k, []); by.get(k).push(total(p)); });
   return [...by].sort((x, y) => x[0] - y[0]).map(([k, v]) => ({ t: new Date(k), price: v.reduce((s, x) => s + x, 0) / v.length }));
 }
+// Anslået timepris, når den rigtige endnu ikke er kendt: gennemsnittet af spotprisen i samme time de seneste 7 dage + tidens afgifter/tariffer
+export function estimate(t) {
+  const h = new Date(t); h.setMinutes(0, 0, 0); const sp = [];
+  for (let k = 1; k <= 7; k++) { const a = h.getTime() - k * 86400000; const v = state.prices.filter((p) => p.t >= a && p.t < a + 3600000); if (v.length) sp.push(v.reduce((s, p) => s + p.spot, 0) / v.length); }
+  if (!sp.length) return null;
+  return total({ t: h, spot: sp.reduce((s, x) => s + x, 0) / sp.length });
+}
 // Prisen nu = timens pris, beregnet på samme måde som søjlerne (så tallene altid passer sammen)
 export function now() {
   const h0 = new Date(); h0.setMinutes(0, 0, 0);

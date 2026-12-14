@@ -6414,3 +6414,7 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 :root.ds2 #grid .w[data-wid=nedtaelling] .cdm.img{background:center/cover no-repeat;position:relative;overflow:hidden}
 :root.ds2 #grid .w[data-wid=nedtaelling] .cdm.img::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.6))}
 :root.ds2 #grid .w[data-wid=nedtaelling] .cdm.img>*{position:relative;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+/* Anslåede elpriser (rigtige priser ikke kommet endnu): stiplet omrids, svag fyld */
+:root .elbar.est i{background:transparent!important;box-shadow:none!important;border:1.5px dashed color-mix(in srgb,var(--text) 40%,transparent);box-sizing:border-box}
+:root .elbar.est.lo i{border-color:color-mix(in srgb,var(--pastel2) 85%,var(--text) 15%)}
+:root .elbar.est.hi i{border-color:color-mix(in srgb,var(--warn) 60%,transparent)}
