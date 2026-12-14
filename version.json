@@ -1,5 +1,5 @@
 {
-  "version": "1.290.1",
+  "version": "1.290.2",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.290.2",
+      "date": "14. december 2026",
+      "title": "Nyt udseende til opdateringer",
+      "items": [
+        "\"Ny opdatering klar\" og \"Det er nyt\" har fået den nye, lette skrift og lavendel knapper",
+        "\"Det er nyt\" vises nu også oven på startsiden"
+      ]
+    },
     {
       "version": "1.290.1",
       "date": "14. december 2026",
