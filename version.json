@@ -1,5 +1,5 @@
 {
-  "version": "1.302.0",
+  "version": "1.302.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.302.1",
+      "date": "15. december 2026",
+      "title": "Let skrift i nyhedsbjælken",
+      "items": [
+        "Nyhedsbjælken og musikken i bunden står nu med den nye, lette skrift"
+      ]
+    },
     {
       "version": "1.302.0",
       "date": "15. december 2026",

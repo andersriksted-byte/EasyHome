@@ -7648,3 +7648,10 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .eh-body.eh-forside>.eh-editbar{flex:none!important}
 .eh-edit{display:inline-flex;align-items:center;gap:8px;height:var(--h-ctl);padding:0 18px;border:0;border-radius:14px;font:inherit;font-size:15px;font-weight:400;background:color-mix(in srgb,var(--text) 6%,var(--card));color:var(--text);cursor:pointer}
 .eh-edit.on{background:var(--mc);color:#2f3208;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--mc) 80%,transparent)}
+/* Nyhedsbjælken (RSS) og musikken i bunden: den lette skrift */
+.newsbar,.newsbar *{font-synthesis:none}
+.nb-i{font-weight:400!important;font-size:16px}
+.nb-i b,.nb-i strong{font-weight:500!important}
+.nb-i small,.nb-i em,.nb-i time,.nb-i .tk-time,.nb-i i:not(.srcico){font-weight:300!important;font-style:normal}
+.ftr .np b{font-weight:500}
+.ftr .np span,.ftr .fvol b{font-weight:300}
