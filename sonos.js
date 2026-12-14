@@ -235,7 +235,13 @@ export function nowPlaying() {
 }
 
 const gid = () => curGid();
-export const togglePlay = async () => (await locCmd('toggle')) || api(`/groups/${gid()}/playback/togglePlayPause`, 'POST', {});
+// Står rummet helt stille (IDLE), eller svarer Sonos "væk" (410 – fx når radiokanalen er udløbet), startes den favorit, der spillede sidst, forfra
+export const togglePlay = async () => {
+  if (await locCmd('toggle')) return true;
+  const fav = currentFav(false); const idle = /IDLE/.test((state.playback || {}).playbackState || '');
+  if (idle && fav) return playFavorite(fav);
+  try { return await api(`/groups/${gid()}/playback/togglePlayPause`, 'POST', {}); } catch (e) { if (fav && /HTTP 410/.test(e.message)) return playFavorite(fav); throw e; }
+};
 export const next = async () => (await locCmd('next')) || api(`/groups/${gid()}/playback/skipToNextTrack`, 'POST', {});
 export const prev = async () => (await locCmd('prev')) || api(`/groups/${gid()}/playback/skipToPreviousTrack`, 'POST', {});
 export const setVolume = async (v) => { const n = Math.max(0, Math.min(100, Math.round(v))); return (await locCmd('vol', n)) || api(`/groups/${gid()}/groupVolume`, 'POST', { volume: n }); };

@@ -1439,7 +1439,7 @@ async function sonos(req, env, path) {
   if (path.startsWith('/sonos/api/')) {
     const sub = path.slice('/sonos/api'.length);
     if (!/^\/(households|groups|players|favorites|playlists|playbackSessions)[A-Za-z0-9_:.%/-]*$/.test(sub) || /%2f|\.\./i.test(sub)) return json(env, { error: 'Ugyldig Sonos-sti' }, 400);
-    const out = (text, status, hit) => new Response(text || '{}', { status, headers: { 'Content-Type': 'application/json', 'X-Sonos-Cache': hit || 'miss', ...cors(env) } });
+    const out = (text, status, hit) => new Response(text || '{}', { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Sonos-Cache': hit || 'miss', ...cors(env) } }); // skærmene må ikke gemme Sonos-svar (en gemt 410 låste vægskærmen)
     // Alle skærme deler svarene: samme spørgsmål inden for få sekunder besvares fra cachen (Sonos har en kvote pr. minut)
     const ck = new Request('https://cache.local/sonos' + sub);
     const ttl = /favorites|playlists|^\/households$/.test(sub) ? 300 : /\/groups$/.test(sub) ? 20 : 6;
