@@ -1,5 +1,5 @@
 {
-  "version": "1.275.1",
+  "version": "1.276.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.276.0",
+      "date": "14. december 2026",
+      "title": "Hvornår skal de møde?",
+      "items": [
+        "Når skoledagen er slut, viser Aula, hvornår børnene møder næste skoledag (fx \"Olivia møder i morgen kl. 08:00\")",
+        "Overblik og Skema viser også næste mødetid"
+      ]
+    },
     {
       "version": "1.275.1",
       "date": "14. december 2026",

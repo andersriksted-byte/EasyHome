@@ -5992,19 +5992,24 @@ const AU_HWIC = '<svg class="au-hwic" viewBox="0 0 24 24" width="16" height="16"
 const auHwHtml = (ts) => `<div class="au-lhw">${ts.map((t) => `<span><i>${t.type === 'assignment' ? 'Opgave' : 'Lektier'}</i>${esc(t.text)}</span>`).join('')}</div>`;
 function auHero(kid, kids, lockKid, view, unread) {
   const now = new Date(); const who = kid ? [kid] : kids; const today = startOfDay(now);
-  const lessons = (k) => AU.state.events.filter((x) => x.type === 'lesson' && x.start && sameDay(x.start, today) && (x.kids || []).includes(k.id)).sort((a, b) => a.start - b.start);
+  const lessons0 = (k, day) => AU.state.events.filter((x) => x.type === 'lesson' && x.start && sameDay(x.start, day) && (x.kids || []).includes(k.id) && !/cancel|aflys/i.test(x.status || '')).sort((a, b) => a.start - b.start);
+  const lessons = (k) => lessons0(k, today);
   const dayOf = (k) => { const ls = lessons(k); if (!ls.length) return null; const z = ls[ls.length - 1].end || ls[ls.length - 1].start; return { ls, z, cur: ls.find((x) => x.start <= now && x.end > now), next: ls.find((x) => x.start > now) }; };
   const c = (t) => `<span class="auh-c">${esc(t)}</span>`;
+  // Næste skoledag efter i dag: første time (i morgen / mandag …)
+  const nextStart = (k) => { for (let i = 1; i <= 10; i++) { const day = addDays(today, i); const ls = lessons0(k, day); if (ls.length) return { at: ls[0].start, when: i === 1 ? 'i morgen' : DAYS_LONG[day.getDay()] }; } return null; };
   // Linjen under titlen: hvornår har børnene fri
   const line = who.map((k) => { const d = dayOf(k); const n = esc(auFirst(k));
-    if (!d) return `${n} har ingen timer i dag`;
-    if (now >= d.z) return `${n} har fri siden ${c(hhmm(d.z))}`;
+    if (!d) { const nx = nextStart(k); return nx ? `${n} møder ${esc(nx.when)} kl. ${c(hhmm(nx.at))}` : `${n} har ingen timer i dag`; }
+    if (now >= d.z) { const nx = nextStart(k); return nx ? `${n} møder ${esc(nx.when)} kl. ${c(hhmm(nx.at))}` : `${n} har fri siden ${c(hhmm(d.z))}`; }
     return `${n}${d.cur ? ` har ${esc(d.cur.title)} nu ·` : ''} fri kl. ${c(hhmm(d.z))}`; }).join('<i class="auh-sep"></i>');
   // Små levende linjer på knapperne
   const d0 = who.length === 1 ? dayOf(who[0]) : null;
-  const friTxt = who.length === 1 ? (d0 ? (now >= d0.z ? 'fri nu' : 'fri ' + hhmm(d0.z)) : 'ingen timer') : `${who.length} børn`;
+  const nx0 = who.length === 1 && (!d0 || now >= d0.z) ? nextStart(who[0]) : null;
+  const friTxt = who.length === 1 ? (nx0 ? `${nx0.when === 'i morgen' ? 'i morgen' : nx0.when.slice(0, 3)} ${hhmm(nx0.at)}` : d0 ? (now >= d0.z ? 'fri nu' : 'fri ' + hhmm(d0.z)) : 'ingen timer') : `${who.length} børn`;
   const anyCur = who.map(dayOf).filter(Boolean); const cur = anyCur.map((d) => d.cur).find(Boolean); const nxt = anyCur.map((d) => d.next).filter(Boolean).sort((a, b) => a.start - b.start)[0];
-  const skTxt = cur ? `${cur.title} nu` : nxt ? `næste ${hhmm(nxt.start)}` : anyCur.length ? 'fri' : 'ingen timer';
+  const nxAll = who.map(nextStart).filter(Boolean).sort((a, b) => a.at - b.at)[0];
+  const skTxt = cur ? `${cur.title} nu` : nxt ? `næste ${hhmm(nxt.start)}` : nxAll ? `${nxAll.when === 'i morgen' ? 'i morgen' : nxAll.when.slice(0, 3)} ${hhmm(nxAll.at)}` : anyCur.length ? 'fri' : 'ingen timer';
   const B = auBin(); const seen = AU.seenAt();
   const nPost = AU.state.posts.filter((x) => !B.bin.includes(x.id) && !B.gone.includes(x.id) && x.at && x.at.getTime() > seen).length;
   const mon = addDays(today, -((today.getDay() + 6) % 7)); const H = AU.homework[isoWeekKey(mon)];
