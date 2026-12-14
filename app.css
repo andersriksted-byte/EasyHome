@@ -6677,3 +6677,19 @@ html.solo .hdr-menu{display:none}
 :root .chap-wx em{font-style:normal;font-size:min(2.2vmin,20px);font-weight:400;color:var(--pastel5,#CDE5FF)}
 :root .chap-wx small{font-size:min(1.9vmin,17px);font-weight:300;opacity:.7;white-space:pre}
 :root .chap-top .chap-bell{margin-left:3vmin}
+/* Beskeder (klokken og beskedkortet): samme lette Outfit-typografi som resten */
+:root.ds2 .bell-pop,:root.ds2 .msw-list{font-family:Outfit,system-ui,sans-serif}
+:root.ds2 .bell-h b{font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+:root.ds2 .bell-h .msw-n{font-weight:500;font-size:11px;min-width:20px;height:20px}
+:root.ds2 .msw-gh b{font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+:root.ds2 .msw-gh span{font-weight:400}
+:root.ds2 .msw-t b{font-size:16px;font-weight:400;letter-spacing:0}
+:root.ds2 .msw-t small{font-size:12.5px;font-weight:300;color:var(--muted)}
+:root.ds2 .msw-w{font-weight:300}
+:root.ds2 .msw-w b{font-size:13px;font-weight:400}
+:root.ds2 .msw-w small{font-weight:300;font-size:11px}
+:root.ds2 .msw-x{font-weight:200;font-size:22px}
+:root.ds2 .msw-more{font-weight:500}
+:root.ds2 .msw-none{font-weight:300}
+:root.ds2 .msw-r{border-left-width:2px}
+:root.ds2 .msw-m{padding-top:10px;padding-bottom:10px}
