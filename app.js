@@ -415,7 +415,7 @@ function renderHeader() {
   const w = D.weather;
   const next = settings.cdTop ? countdowns('all').find((c) => c.id === settings.cdTop && c.days >= 0) : null;
   $('#hdr').innerHTML = `
-    <button class="hdr-menu" data-act="toggleNav" aria-label="Åbn menu">${svg('menu', 22)}</button>
+    ${soloMode() ? `<button class="hdr-home" data-act="chapShow" aria-label="Til startsiden">${svg('forside', 26)}</button>` : ''}<button class="hdr-menu" data-act="toggleNav" aria-label="Åbn menu">${svg('menu', 22)}</button>
     <div class="clock"><b id="clk">${hhmm(now)}</b><span>${(() => { const t = longDate(now); const i = t.indexOf(' '); return i > 0 ? `<i>${esc(t.slice(0, i))}</i> ${esc(t.slice(i + 1))}` : esc(t); })()}</span></div>
     ${w ? wxChip(w) : ''}
     ${next ? `<span class="chip accent">${next.days === 0 ? `I dag: ${esc(next.name)}` : `${next.days} ${next.days === 1 ? 'dag' : 'dage'} til ${esc(next.name.toLowerCase())}`}</span>` : ''}
@@ -4223,7 +4223,12 @@ function setSolo() {
   const f = document.querySelector('.form[role=tabpanel]'); if (!f) return; let col = 0; const kids = [...f.children].filter((c) => c.offsetParent !== null || c.classList.contains('card'));
   kids.forEach((c, i) => { c.classList.remove('solo'); if (c.classList.contains('wide')) { col = 0; return; } if (col === 0) { const nx = kids[i + 1]; if (!nx || nx.classList.contains('wide')) { c.classList.add('solo'); return; } col = 1; } else col = 0; });
 }
+// Vægskærmen: siderne fra startsiden (Aula, Sonos, Madro, Kalender) vises uden sidemenu – en hjemknap øverst til venstre fører tilbage til startsiden.
+// EasyHome (dashboardet og dets sider) beholder sidemenuen indtil videre (brugerens plan, dec. 2026)
+const SOLO_PAGES = ['aula', 'musik', 'madro', 'kalender'];
+const soloMode = () => LY.isHub() && SOLO_PAGES.includes(ui.page);
 function renderMain(keepScroll = true) {
+  document.documentElement.classList.toggle('solo', soloMode());
   queueMicrotask(bindHold);
   requestAnimationFrame(padBottom);
   const m = $('#main'); const y = m.scrollTop;

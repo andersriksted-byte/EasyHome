@@ -39,6 +39,7 @@ Brugeren har vist AViiHub-dashboardet (Henrik Baron Vejrup) og "Vininvestoren"-s
 - **Stemningsskærme:** fx musik som pauseskærm (drejende plade, tyndt ur), fotokapitler, Mad med stort foto.
 - Serif-tal (som i vinkælderen) er IKKE besluttet – Outfit gælder, indtil brugeren vælger andet.
 - **Startside på vægskærmen (aftalt dec. 2026):** fem fotoknapper på tværs, uden numre (EasyHome → forsiden – adresse og husbillede ligger PRIVAT i indstillingerne (chapSub, chapImg1 = uploadet foto), aldrig i den offentlige kode; 02 Aula, 03 Sonos, 04 Madro, 05 Kalender og aktiviteter). Mørk og fotografisk – en bevidst undtagelse fra Regelsæt E, ligesom musik-pauseskærmen. Faste billeder i roden (chap1–5.jpg), valgt af brugeren. Vises ved start og når pauseskærmen lukkes (toner ind over 1 sek.). Kun på vægskærmen. Husikonet (forside) i sidemenuen åbner startsiden på vægskærmen; dashboardet nås via EasyHome-knappen.
+- **Uden sidemenu (påbegyndt dec. 2026):** Sidemenuen skal udgå. Trin 1: Aula, Sonos, Madro og Kalender (SOLO_PAGES) vises på vægskærmen uden sidemenu med en hjemknap øverst til venstre → startsiden. EasyHome (dashboard og dets sider) beholder sidemenuen, indtil de fire er tilpasset – den tilpasses til sidst.
 - Pauseskærmens musik/billeder skiftes direkte på pauseskærmen (brugerens ønske: "nemt fra gang til gang") – samme valg som under Indstillinger → Pauseskærm.
 
 ## Designregler fra brugeren
