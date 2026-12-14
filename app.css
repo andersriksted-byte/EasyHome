@@ -7280,3 +7280,29 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .kal-page2 .cb-r{padding:12px 12px;gap:3px}
 .kal-page2 .cb-r .cu-t{font-size:19px}
 .kal-page2 .cb-r .cu-m b{font-size:15px}
+/* ===== Overblik v2: smalle kolonner – tiden øverst, titlen får hele bredden, kolonnerne fylder højden ===== */
+.kal-over{min-height:0}
+.kal-people{align-items:stretch;flex:1;min-height:0}
+.kal-pc{min-height:100%;gap:8px;padding:10px 9px 12px;border-radius:22px;background:color-mix(in srgb,var(--pc) 5%,var(--card));box-shadow:inset 0 3px 0 var(--pc)}
+.kal-ph{padding:4px 4px 10px}
+.kal-ph b{font-size:17px;font-weight:500}
+.kal-ph em{font-size:13px;font-weight:300;min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 18%,transparent);color:var(--text)}
+.kal-ph em:empty{display:none}
+.kal-pc .kal-ev{grid-template-columns:1fr;gap:4px;align-items:start;padding:12px 12px 13px;min-height:0;border-radius:16px;position:relative}
+.kal-pc .kal-ev::after{content:"";position:absolute;top:12px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.kal-pc .kal-t{flex-direction:row;align-items:baseline;gap:2px;font-size:22px;font-weight:300;letter-spacing:-.01em}
+.kal-pc .kal-t small{font-size:13px;font-weight:300;color:var(--muted)}
+.kal-pc .kal-m b{font-size:16px;font-weight:500;line-height:1.25;white-space:normal;-webkit-line-clamp:3}
+.kal-pc .kal-m small{font-size:13px;font-weight:300;margin-top:2px}
+.kal-pc .kal-ev.next .kal-m b,.kal-pc .kal-ev.next .kal-t{color:#2a1f4a}
+.kal-pc .kal-ev.next .kal-t small,.kal-pc .kal-ev.next .kal-m small{color:#5a4d85}
+.kal-tds{margin-top:6px;gap:4px}
+.kal-tdh{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:2px 4px}
+.kal-pc .kal-td{grid-template-columns:30px minmax(0,1fr);align-items:center;gap:8px;padding:9px 10px;background:color-mix(in srgb,var(--text) 4%,transparent)}
+.kal-pc .kal-td::after{display:none}
+.kal-pc .kal-td .kal-t{font-size:16px}
+.kal-pc .kal-td .kal-m b{font-size:15px;font-weight:400;-webkit-line-clamp:2}
+.kal-ck{width:24px;height:24px}
+.kal-none{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 0;font-size:15px;font-weight:300;color:var(--muted)}
+.kal-none span{font-size:26px;opacity:.5}
+.kal-page2 .auh-t b{font-weight:500}
