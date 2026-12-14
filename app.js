@@ -6188,7 +6188,9 @@ const mdHit = (r, q) => { const toks = String(q || '').toLowerCase().split(/\s+/
 window.__mdQ = (v) => { ui.mdQ = v; renderMain(false); };
 window.__mdF = (k, v) => { ui.mdF = { ...(ui.mdF || {}), [k]: k === 'max' ? (+v || 0) : v }; renderMain(false); };
 window.__mdAQ = (v) => { if (ui.mdAdd) ui.mdAdd.q = v; renderMain(false); };
-const mdSearch = (fn, val, ph) => `<label class="md-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="${ph}" autocomplete="off" enterkeyhint="search" oninput="${fn}(this.value)" value="${esc(val || '')}"></label>`;
+const mdSearch = (fn, val, ph) => `<label class="md-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" placeholder="${ph}" autocomplete="off" enterkeyhint="search" oninput="${fn}(this.value)" value="${esc(val || '')}">${val ? `<button type="button" class="md-qx" data-act="mdQClear" aria-label="Ryd søgning">✕</button>` : ''}</label>`;
+// Søgningen ryddes (feltet tømmes med det samme – også det, der er skrevet)
+const mdQClear = () => { ui.mdQ = ''; if (ui.mdAdd) ui.mdAdd.q = ''; document.querySelectorAll('.md-search input').forEach((i) => { i.value = ''; }); };
 const MD_SORTS = [['', 'Inspiration'], ['az', 'A–Å'], ['za', 'Å–A'], ['new', 'Nyeste'], ['quick', 'Hurtigst']];
 function mdBook() {
   const F = ui.mdF || {}; const meal = ui.mdQ ? '' : ui.mdMeal || '';
@@ -6583,6 +6585,7 @@ const act = {
   mdView: (b) => { const order = ['plan', 'shop', 'book']; const d = Math.sign(order.indexOf(b.dataset.v) - order.indexOf(ui.mdView || 'plan')); ui.mdView = b.dataset.v; renderMain(false); auSlide(d); },
   mdChk: (b) => { const id = b.dataset.id; const k = b.dataset.k; ui.mdDone = ui.mdDone || {}; const l = ui.mdDone[id] || []; ui.mdDone[id] = l.includes(k) ? l.filter((x) => x !== k) : l.concat(k); renderMain(false); },
   mdChkReset: (b) => { if (ui.mdDone) delete ui.mdDone[b.dataset.id]; renderMain(false); },
+  mdQClear: () => { mdQClear(); renderMain(false); },
   mdFClear: () => { ui.mdF = {}; renderMain(false); },
   mdNoteOpen: (b) => { ui.mdNote = { e: b.dataset.e, w: b.dataset.w, t: b.dataset.t, sub: b.dataset.sub }; ui.mdDelAsk = null; renderMain(false); },
   mdNoteClose: () => { ui.mdNote = null; ui.mdDelAsk = null; renderMain(false); },
@@ -6599,13 +6602,13 @@ const act = {
   mdShopGo: async (b) => { if (!ui.mdShop) return; b.disabled = true; try { const n = await MD.shopAdd(ui.mdShop.blocks); toast(`${n} ${n === 1 ? 'vare' : 'varer'} lagt på indkøbslisten`); ui.mdShop = null; ui.mdRec = null; ui.mdView = 'shop'; } catch (e) { toast('Madro: ' + e.message); b.disabled = false; } renderMain(false); },
   mdPick: (b) => { ui.mdPick = ui.mdPick === b.dataset.id ? null : b.dataset.id; renderMain(false); },
   mdPutRec: async (b) => { const r = MD.state.recipes[b.dataset.id] || {}; const d = new Date(+b.dataset.d); ui.mdPick = null;
-    try { await MD.addToPlan(d, { recipeId: b.dataset.id, servings: r.servings || 4 }); toast(`${r.title || 'Retten'} er sat på ${DAYS_LONG[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`); ui.mdRec = null; } catch (e) { toast('Madro: ' + e.message); } renderMain(false); },
+    try { await MD.addToPlan(d, { recipeId: b.dataset.id, servings: r.servings || 4 }); toast(`${r.title || 'Retten'} er sat på ${DAYS_LONG[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`); ui.mdRec = null; mdQClear(); } catch (e) { toast('Madro: ' + e.message); } renderMain(false); },
   mdAddDay: (b) => { ui.mdAdd = { ...(ui.mdAdd || {}), d: b.dataset.d ? +b.dataset.d : null, mode: (ui.mdAdd && ui.mdAdd.mode) || 'book' }; renderMain(false); },
   mdAddMode: (b) => { if (ui.mdAdd) ui.mdAdd.mode = b.dataset.v; renderMain(false); },
   mdAddClose: () => { ui.mdAdd = null; renderMain(false); },
   mdPreset: (b) => { if (ui.mdAdd) ui.mdAdd.note = b.dataset.v; const i = document.getElementById('mdNote'); if (i) i.value = b.dataset.v; renderMain(false); setTimeout(() => document.getElementById('mdSub')?.focus(), 50); },
   mdAddRec: async (b) => { const A = ui.mdAdd; if (!A || !A.d) return; const r = MD.state.recipes[b.dataset.id] || {}; const d = new Date(A.d);
-    try { await MD.addToPlan(d, { recipeId: b.dataset.id, servings: r.servings || 4 }); toast(`${r.title || 'Retten'} er sat på ${DAYS_LONG[d.getDay()]}`); ui.mdAdd = null; } catch (e) { toast('Madro: ' + e.message); } renderMain(false); },
+    try { await MD.addToPlan(d, { recipeId: b.dataset.id, servings: r.servings || 4 }); toast(`${r.title || 'Retten'} er sat på ${DAYS_LONG[d.getDay()]}`); ui.mdAdd = null; mdQClear(); } catch (e) { toast('Madro: ' + e.message); } renderMain(false); },
   mdAddNote: async () => { const A = ui.mdAdd; if (!A || !A.d) return; const n = (document.getElementById('mdNote') || {}).value || ''; const s = (document.getElementById('mdSub') || {}).value || '';
     if (!n.trim()) { document.getElementById('mdNote')?.focus(); return; } const d = new Date(A.d); const e = { note: n.trim() }; if (s.trim()) e.sub = s.trim();
     try { await MD.addToPlan(d, e); toast(`${n.trim()} er skrevet på ${DAYS_LONG[d.getDay()]}`); ui.mdAdd = null; } catch (err) { toast('Madro: ' + err.message); } renderMain(false); },

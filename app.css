@@ -7039,3 +7039,4 @@ html.solo .hdr-menu{display:none}
 :root .md-del.ask{background:#E5484D;color:#fff;box-shadow:0 0 14px -3px color-mix(in srgb,#E5484D 70%,transparent)}
 .md-notesheet{width:min(560px,92vw)}
 .md-nsub{margin:0 0 14px;font-size:18px;font-weight:300;color:var(--muted)}
+.md-qx{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text);font-size:15px;cursor:pointer;display:grid;place-items:center}
