@@ -6161,7 +6161,7 @@ function mdPlan() {
   const dayLbl = (d) => sameDay(d, now) ? 'I dag' : sameDay(d, addDays(now, 1)) ? 'I morgen' : cap(DAYS_LONG[d.getDay()]);
   const act = (m) => (m.id ? `data-act="mdRecipe" data-id="${esc(m.id)}" data-e="${esc(m.eid || '')}" data-w="${esc(m.wk || '')}" data-s="${m.servings || ''}"` : m.eid ? `data-act="mdNoteOpen" data-e="${esc(m.eid)}" data-w="${esc(m.wk)}" data-t="${esc(m.title)}" data-sub="${esc(m.sub || '')}"` : '');
   // Dagens ret stort øverst (på næste uges plan: mandagens ret)
-  const big = (ui.mdWk ? days[0] : startOfDay(now)); const bm = MD.mealsOn(big);
+  const big = startOfDay(now); const bm = MD.mealsOn(big); // dagens ret står altid øverst – også når næste uge vises nedenunder
   const hero = bm.length ? bm.map((m) => `<button class="md-today" ${act(m)} ${mdArt(m)}>${mdImg(m)}<i class="auh-sh"></i>${st(m)}<span class="md-tt"><span class="md-dk">${esc(dayLbl(big))} <i>${big.getDate()}/${big.getMonth() + 1}</i></span><b>${esc(m.title)}</b>${m.intro || m.time || m.sub ? `<small>${esc([m.time, m.sub || m.intro].filter(Boolean).join(' · '))}</small>` : ''}</span></button>`).join('')
     : `<button class="md-today none" data-act="mdAddDay" data-d="${big.getTime()}"><span class="md-tt"><span class="md-dk">${esc(dayLbl(big))}</span><b>＋ Tilføj en ret</b></span></button>`;
   // Øvrige dage i to kolonner

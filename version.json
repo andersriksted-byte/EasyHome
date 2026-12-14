@@ -1,5 +1,5 @@
 {
-  "version": "1.277.0",
+  "version": "1.277.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.277.1",
+      "date": "14. december 2026",
+      "title": "Dagens ret øverst",
+      "items": [
+        "Dagens ret står altid øverst på madplanen – også når du ser næste uge"
+      ]
+    },
     {
       "version": "1.277.0",
       "date": "14. december 2026",
