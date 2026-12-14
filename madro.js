@@ -149,7 +149,7 @@ async function loadAll() {
   if (!fs || !state.fid) return;
   try {
     const snap = await fs.collection('families/' + state.fid + '/recipes').get();
-    snap.docs.forEach((d) => { const r = d.data() || {}; state.recipes[d.id] = { title: r.title, image: r.image, time: r.time, themes: r.themes, description: r.description, ingredients: r.ingredients || [], steps: r.steps || [], servings: r.servings || null }; }); // fylder også madplanens retter ud
+    snap.docs.forEach((d) => { const r = d.data() || {}; state.recipes[d.id] = { title: r.title, image: r.image, time: r.time, themes: r.themes, description: r.description, ingredients: r.ingredients || [], steps: r.steps || [], servings: r.servings || null, createdAt: r.createdAt || 0, tags: r.tags || [] }; }); // fylder også madplanens retter ud
     const list = snap.docs.map((d) => { const r = d.data() || {}; return { id: d.id, title: r.title || '', image: imgUrl(r.image), art: artColors(r.title), time: r.time || '', theme: (r.themes || [])[0] || '', intro: intro(r), meals: recipeMeals(r) }; }).filter((r) => r.title);
     for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
     list.sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0)); // retter med foto først
@@ -176,3 +176,37 @@ export async function fullRecipe(id) {
     if (d.exists) { const x = d.data(); state.recipes[id] = { ...(state.recipes[id] || {}), title: x.title, image: x.image, time: x.time, themes: x.themes, description: x.description, ingredients: x.ingredients || [], steps: x.steps || [], servings: x.servings || null }; } } catch (e) { /* ignorer */ }
   return state.recipes[id] || null;
 }
+
+// Sæt en ret eller et punkt uden opskrift på madplanen – samme format som Madro-appen ({ id, day, recipeId, servings } eller { id, day, note, sub })
+export async function addToPlan(date, entry) {
+  if (!fs || !state.fid) throw new Error('Madro er ikke forbundet');
+  const key = weekKey(mondayOf(date)); const day = (date.getDay() + 6) % 7;
+  const ref = fs.doc('families/' + state.fid + '/plans/' + key);
+  const e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), day, ...entry };
+  await fs.runTransaction(async (tx) => { const d = await tx.get(ref); const entries = ((d.exists && d.data().entries) || []).slice(); entries.push(e); tx.set(ref, { entries }, { merge: true }); });
+  return e;
+}
+export const NOTE_PRESETS = ['Spiser ude', 'Rester', 'Buffet'];
+
+// Filtre som i Madro-appen: type (protein ud fra ingredienserne), køkken og tid
+export const THEMES = ['Dansk', 'Italiensk', 'Mexicansk', 'Asiatisk', 'Thai', 'Indisk', 'Kinesisk', 'Japansk', 'Mellemøstlig', 'Græsk', 'Fransk', 'Spansk', 'Amerikansk', 'Nordisk'];
+export const TYPES = ['Kylling', 'Oksekød', 'Svinekød', 'Lam', 'Fisk', 'Vegetar', 'Vegansk'];
+const PROT = [['Kylling', ['kylling', 'høns', 'høne', 'kalkun', '=and', 'andebryst', 'andelår', 'fjerkræ']], ['Fisk', ['fisk', 'laks', 'torsk', 'rejer', 'reje', 'tun', 'makrel', 'sild', 'rødspætte', 'sej', 'kuller', 'muslinger', 'krabbe', 'skaldyr', 'ansjos', 'hummer', 'blæksprutte', 'rogn', 'ørred', 'pighvar']],
+  ['Oksekød', ['okse', 'kalv', 'bøf', 'entrecote', 'roastbeef', 'culotte', 'tyksteg', 'cuvette', 'flanksteak', 'ribeye']], ['Svinekød', ['gris', 'svin', 'flæsk', 'bacon', 'skinke', 'medister', 'pølse', 'pølser', 'pancetta', 'chorizo', 'salsiccia', 'kotelet', 'koteletter', 'leverpostej', 'serrano', 'prosciutto', 'spegepølse', 'rullepølse']], ['Lam', ['=lam', 'lamme', 'lammekød', 'lammekølle', 'lammekrone']]];
+const ANIMAL = ['æg', 'mælk', 'fløde', 'smør', 'ost', 'yoghurt', 'skyr', 'fraiche', 'honning', 'mascarpone', 'ricotta', 'parmesan', 'feta', 'mozzarella', 'kærnemælk', 'ymer', 'gelatine', 'kvark', 'burrata', 'halloumi'];
+const PLANT = ['plante', 'vegansk', 'havre', 'soja', 'mandel', 'kokos', 'ris', 'vegetabilsk', 'oliven'];
+const hitWord = (w, k) => (k[0] === '=' ? w === k.slice(1) : w === k || w.startsWith(k) || (k.length >= 3 && w.endsWith(k) && w.length > k.length + 1));
+const nrmW = (s) => String(s || '').toLowerCase().replace(/[^a-zæøå0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const TC = new Map();
+export function recipeTypes(id) {
+  const r = state.recipes[id]; if (!r) return []; if (TC.has(r)) return TC.get(r);
+  const found = new Set(); let animal = false;
+  (r.ingredients || []).forEach((i) => { const n = nrmW(i.name); if (/bouillon|fond\b|terning/.test(n)) return; const words = n.split(' ');
+    words.forEach((w) => { if (/sauce|pasta$|essens|smag$/.test(w)) return; for (const [t, keys] of PROT) { if (keys.some((k) => hitWord(w, k))) { found.add(t); break; } } });
+    if (!words.some((w) => PLANT.some((p) => w.startsWith(p))) && ANIMAL.some((k) => words.some((w) => w === k || (k.length >= 3 && w.endsWith(k) && !w.endsWith('postej')) || (k !== 'ost' && w.startsWith(k) && !w.startsWith('æggefri'))))) animal = true; });
+  let out = TYPES.filter((t) => found.has(t)); if (!out.length && (r.ingredients || []).length) out = animal ? ['Vegetar'] : ['Vegansk'];
+  TC.set(r, out); return out;
+}
+export function recipeMins(id) { const r = state.recipes[id] || {}; const t = String(r.time || '').toLowerCase().split('+')[0]; if (!t.trim()) return null; let m = 0, hit = false;
+  const h = t.match(/(\d+(?:[.,]\d+)?)(?:\s*-\s*\d+(?:[.,]\d+)?)?\s*(?:time|t\b)/); if (h) { m += parseFloat(h[1].replace(',', '.')) * 60; hit = true; }
+  const mi = t.match(/(\d+)(?:\s*-\s*\d+)?\s*min/); if (mi) { m += +mi[1]; hit = true; } return hit ? m : null; }

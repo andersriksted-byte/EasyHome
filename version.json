@@ -1,5 +1,5 @@
 {
-  "version": "1.273.1",
+  "version": "1.274.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.274.0",
+      "date": "14. december 2026",
+      "title": "Kogebog og madplan",
+      "items": [
+        "Søg og filtrér i kogebogen (måltid, type, køkken, tid og sortering) – og rul igennem alle retterne",
+        "Sæt en ret på madplanen direkte fra opskriften",
+        "\"+ Tilføj\" på madplanen: vælg en ret fra kogebogen eller skriv fx \"Spiser ude – hos Jens og Yrsa\""
+      ]
+    },
     {
       "version": "1.273.1",
       "date": "14. december 2026",

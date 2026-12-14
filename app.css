@@ -6992,3 +6992,34 @@ html.solo .hdr-menu{display:none}
 :root.hub .md-plan>.md-grid2{flex:1;grid-auto-rows:minmax(150px,1fr)}
 :root.hub .md-plan>.md-grid2>.md-dc.ov,:root.hub .md-plan>.md-grid2>.md-dc.empty{height:auto;min-height:150px}
 :root.hub .md-plan>.md-grid2{align-items:stretch}
+@media (min-width:901px){.main:has(.md-page){overflow-y:auto;overflow-x:hidden}}
+/* Kogebog: søgning og filtre */
+.md-search{display:flex;align-items:center;gap:10px;height:56px;padding:0 18px;border-radius:16px;background:color-mix(in srgb,var(--text) 6%,var(--card));color:var(--muted);margin-bottom:14px}
+.md-search input{flex:1;min-width:0;border:0;background:none;outline:0;font:300 18px Outfit,system-ui,sans-serif;color:var(--text);height:100%}
+.md-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 16px}
+.md-sel{position:relative;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:99px;background:color-mix(in srgb,var(--text) 6%,var(--card));font-size:14px;cursor:pointer}
+.md-sel span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.md-sel select{border:0;background:none;color:var(--text);font:400 15px Outfit,system-ui,sans-serif;outline:0;cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:2px}
+.md-sel.on{background:color-mix(in srgb,var(--mc) 30%,var(--card));box-shadow:0 0 12px -4px color-mix(in srgb,var(--mc) 60%,transparent)}
+.md-cnt{margin-left:auto;font-weight:300;font-size:14px}
+/* Sæt på madplanen / tilføj */
+.md-addplan{padding:0 28px 18px}
+:root .md-page .md-put,:root .md-recipe .md-put{height:52px;padding:0 24px;border-radius:16px;border:0;background:var(--pastel4,#FFD4A8);color:#3d2208;font:500 16px Outfit,system-ui,sans-serif;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--pastel4,#FFD4A8) 70%,transparent);cursor:pointer}
+.md-pick{display:flex;flex-direction:column;gap:6px}
+.md-pds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.md-pd{border:0;border-radius:14px;padding:10px 6px;background:color-mix(in srgb,var(--text) 6%,var(--card));color:var(--text);font:inherit;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0;text-align:center}
+.md-pd b{font-size:14px;font-weight:500}.md-pd small{font-size:11px;font-weight:300;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-pd.today{box-shadow:inset 0 0 0 2px var(--pastel4,#FFD4A8)}
+.md-pd:disabled{opacity:.3;cursor:default}
+.md-sheet{width:min(940px,94vw);max-height:86vh;overflow:auto;border-radius:28px;background:var(--card);color:var(--text);font-family:Outfit,system-ui,sans-serif;padding:22px 24px 26px;--mc:var(--pastel4,#FFD4A8)}
+.md-sh{display:flex;align-items:center;gap:10px;margin-bottom:14px}.md-sh b{font-size:24px;font-weight:500;flex:1}
+.md-seg{display:flex;gap:8px;margin-bottom:14px}
+:root .md-sheet .chip.on{background:var(--mc);color:#3d2208}
+.md-presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.md-inp{width:100%;height:56px;border-radius:16px;border:0;padding:0 18px;margin-bottom:10px;font:300 18px Outfit,system-ui,sans-serif;background:color-mix(in srgb,var(--text) 6%,var(--card));color:var(--text)}
+.md-sheetbtn{display:flex;justify-content:flex-end;margin-top:6px}
+.md-book.small{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.md-addbtn{margin-left:8px}
+.md-dc.empty.add{cursor:pointer;align-items:flex-start}
+.md-plus{font-size:28px;font-weight:200;color:var(--mc);line-height:1}
+.md-page *{overscroll-behavior:auto} /* billedfelter (overflow:hidden) må ikke stoppe rulningen af siden */
