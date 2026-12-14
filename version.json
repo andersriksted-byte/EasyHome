@@ -1,5 +1,5 @@
 {
-  "version": "1.266.1",
+  "version": "1.267.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.267.0",
+      "date": "14. december 2026",
+      "title": "Skema på linje",
+      "items": [
+        "Timerne i ugeskemaet står nu på linje på tværs af dagene – også når en time har lektier for",
+        "Profilbogstaverne er fjernet fra toppen på vægskærmen"
+      ]
+    },
     {
       "version": "1.266.1",
       "date": "14. december 2026",
