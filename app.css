@@ -6730,3 +6730,9 @@ html.solo .hdr-menu{display:none}
 :root .auh-t.on{background:var(--pastel1,#E6F57A);color:#1f2a05;box-shadow:0 8px 22px -10px color-mix(in srgb,var(--pastel1,#E6F57A) 70%,transparent)}
 :root .auh-t.on small{color:#3b4a10}
 :root .auh-t.on svg{opacity:1}
+/* Glidende overgang fra startsidens fotoknap til siden */
+.chap-fly{position:fixed;z-index:10050;overflow:hidden;pointer-events:none;background:#16171a;will-change:left,top,width,height}
+.chap-fly img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .7s ease}
+.chap-fly.go{transition:left .7s cubic-bezier(.65,0,.25,1),top .7s cubic-bezier(.65,0,.25,1),width .7s cubic-bezier(.65,0,.25,1),height .7s cubic-bezier(.65,0,.25,1),border-radius .7s ease,opacity .45s ease}
+.chap-fly.done{opacity:0;transition:opacity .45s ease}
+.auh img.nf{transition:none}

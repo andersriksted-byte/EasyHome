@@ -5215,6 +5215,24 @@ function chapVinyl() {
   v.hidden = !on; if (!on) return;
   const i = v.firstElementChild; const img = np.image || ''; if (i._img !== img) { i._img = img; i.style.backgroundImage = img ? `url('${img.replace(/'/g, '%27')}')` : ''; }
 }
+// Glidende overgang: knappens foto glider op og bliver til sidens fotohoved (eller fylder skærmen og toner ud)
+function chapFly(im, r) {
+  if (!im || !im.src || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const f = document.createElement('div'); f.className = 'chap-fly';
+  f.innerHTML = `<img alt="" src="${im.src}" style="object-position:${im.style.objectPosition || '50% 50%'};filter:${im.style.filter || 'none'}">`;
+  const put = (q, rad) => Object.assign(f.style, { left: q.left + 'px', top: q.top + 'px', width: q.width + 'px', height: q.height + 'px', borderRadius: rad });
+  put(r, getComputedStyle(im.parentElement).borderRadius); document.body.appendChild(f);
+  const t0 = performance.now();
+  const step = () => { const h = document.querySelector('#main .auh'); if (!h && ui.page === 'aula' && performance.now() - t0 < 600) return requestAnimationFrame(step); go(h); };
+  requestAnimationFrame(() => requestAnimationFrame(step));
+  const go = (hero) => {
+    const hi = hero && hero.querySelector('img'); if (hi) hi.classList.add('in');
+    const t = hero ? hero.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    f.classList.add('go'); put(t, hero ? '28px' : '0px');
+    if (hero) f.querySelector('img').style.filter = 'brightness(.8)';
+    setTimeout(() => { f.classList.add('done'); setTimeout(() => f.remove(), 450); }, 720);
+  };
+}
 function chapClose() { const el = document.getElementById('chap'); if (!el) return; const bw = document.getElementById('bellWrapChap'); if (bw) bw.id = ''; ui.bellOpen = false; setTimeout(renderBell, 0); el.classList.remove('show'); el.classList.add('out'); setTimeout(() => el.remove(), 450); }
 function phSaverOpen() {
   // Nyt tilfældigt billede hver gang pauseskærmen tændes (ikke det, der stod sidst)
@@ -5953,7 +5971,7 @@ function auHero(kid, kids, lockKid, view, unread) {
   const tabs = [['over', 'Overblik', friTxt, ''], ['besk', 'Beskeder', unread ? `${unread} ${unread === 1 ? 'ny' : 'nye'}` : 'alt læst', unread ? 'hot' : ''], ['opslag', 'Opslag', nPost ? `${nPost} ${nPost === 1 ? 'nyt' : 'nye'}` : '', nPost ? 'hot' : ''],
     ['skema', 'Skema', skTxt, cur ? 'live' : ''], ['lektier', 'Lektier', nHw == null ? '' : nHw ? `${nHw} denne uge` : 'ingen', ''], ['fravaer', 'Fravær', '', ''], ['kal', 'Kalender', '', '']];
   const chips = lockKid ? '' : [{ id: null, name: 'Alle' }].concat(kids).map((k) => `<button class="auh-kid${(kid ? kid.id : null) === k.id ? ' on' : ''}" data-act="auKid" data-v="${k.id || ''}">${esc(k.id ? auFirst(k) : 'Alle')}</button>`).join('');
-  return `<section class="auh"><img alt="" src="chap2.jpg?v=${APP_VERSION}" onload="this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
+  return `<section class="auh"><img alt="" src="chap2.jpg?v=${APP_VERSION}"${Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
     ${chips ? `<div class="auh-kids">${chips}</div>` : ''}<div class="auh-tx"><small>Skole og lektier</small><b>Aula</b><span>${line}</span></div></section>
   <nav class="auh-tabs" style="--n:${tabs.length}">${tabs.map(([v, l, s, cls]) => `<button class="auh-t${view === v ? ' on' : ''}" data-act="auView" data-v="${v}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${AU_IC[v]}"/></svg><b>${l}</b><small class="${cls}">${esc(s)}</small></button>`).join('')}</nav>`;
 }
@@ -6466,7 +6484,9 @@ const act = {
     renderMain(false); },
   podAdd: (b) => { const r = ((ui.podRes || {}).items || [])[+b.dataset.i]; if (!r) return; const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== r.feed).concat({ name: r.name, author: r.author, image: r.image, feed: r.feed }); save(); toast(r.name + ' er tilføjet under Musik → Podcasts'); renderMain(false); },
   podRm: (b) => { const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== b.dataset.id); save(); renderMain(false); },
-  chapGo: (b) => { const pg = b.dataset.page; chapClose(); if (ui.page !== pg) act.nav({ dataset: { page: pg, direct: '1' } }); },
+  chapGo: (b) => { const pg = b.dataset.page; const im = b.querySelector('img:not(.chap-logo)'); const r = b.getBoundingClientRect();
+    window.__chapFlyAt = Date.now(); if (ui.page !== pg) act.nav({ dataset: { page: pg, direct: '1' } });
+    chapFly(im, r); chapClose(); },
   chapShow: () => chapOpen(),
   chapMus: () => { PHS.musForce = true; phSaverOpen(); },
   sEp: (b) => { const d = ui.mx; const ep = d && d.eps && d.eps[+b.dataset.i]; if (!ep) return; mxClose(); toast('Starter ' + ep.title + ' …'); sonosDo(() => S.playEpisode(d.f, d.pod, ep)); },
