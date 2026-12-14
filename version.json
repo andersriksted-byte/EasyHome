@@ -1,5 +1,5 @@
 {
-  "version": "1.268.0",
+  "version": "1.268.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.268.1",
+      "date": "14. december 2026",
+      "title": "Aula-fejl rettet",
+      "items": [
+        "Fejlen \"Too many subrequests\" under Aula er væk – opslagene hentes igen som før"
+      ]
+    },
     {
       "version": "1.268.0",
       "date": "14. december 2026",
