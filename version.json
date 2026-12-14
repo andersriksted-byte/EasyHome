@@ -1,5 +1,5 @@
 {
-  "version": "1.256.9",
+  "version": "1.256.10",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.256.10",
+      "date": "14. december 2026",
+      "title": "Dyb sort baggrund",
+      "items": [
+        "Musik-pauseskærmen har nu en dyb sort baggrund med mørke kanter og et svagt lys bag pladen"
+      ]
+    },
     {
       "version": "1.256.9",
       "date": "14. december 2026",
