@@ -7596,3 +7596,7 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .tdh .tdav,.tdh .tdc-who i{font-weight:400!important}
 .tdh .tdchk{border-width:1.5px!important}
 .tdh .tdh-k,.tdh .tdh-gh,.tdh .tdc-k{font-weight:500}
+/* Underfaner centreret øverst (fælles regel): To do (Én gang/Gentages) og Overblik (Samlet/Tidslinje) */
+.tdh>.ts-tabsbar .tdc-seg,.kal-laybar .kal-lay{position:static!important;display:inline-grid!important;grid-template-columns:repeat(2,var(--subtab-w,150px))!important;width:auto!important;margin:0!important}
+.kal-body.kal-kalender{display:flex;flex-direction:column;gap:12px}
+.kal-body.kal-kalender>.kal-laybar{flex:none}
