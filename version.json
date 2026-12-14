@@ -1,5 +1,5 @@
 {
-  "version": "1.306.1",
+  "version": "1.306.2",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.306.2",
+      "date": "15. december 2026",
+      "title": "Tesla på én skærm",
+      "items": [
+        "Kortet over bilens placering står nu ved siden af bilen",
+        "Opladning og tidligere opladninger står under, kørsel og forbrug nederst – alt kan ses uden at scrolle"
+      ]
+    },
     {
       "version": "1.306.1",
       "date": "15. december 2026",
