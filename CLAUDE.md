@@ -29,7 +29,7 @@ Familie-dashboard (web-app på GitHub Pages) til en touchskærm/iPad på væggen
   - Gløden holdes tæt på elementet (højst ca. 10px ud) og inden for kortet – listerne klipper, og stor udvendig glød bliver firkantet dis på vægskærmen. Rum/rækker lyser indefra (forløb i fladen), ikke med stor udvendig glorie.
   - Bevægelse kun ved levende tilstand (lader, spiller): et lysskær, der glider, eller en prik, der pulserer.
   - Ingen faste farver: gløden laves altid af elementets temafarve (color-mix), så den skifter med temaet.
-- **Faste knaphøjder (aftalt dec. 2026, brugerens ønske om konsistens):** små betjeningsknapper – filtre, chips, valgknapper (seg), vælgere (select), pile og opdatér – er 40px (`--h-ctl`); handlingsknapper (Book, Opdater, Gem osv.) er 48px (`--h-btn`). Nye knapper bruger variablerne i stedet for egne højder.
+- **Faste knaphøjder (aftalt dec. 2026, brugerens ønske om konsistens):** små betjeningsknapper – filtre, chips, valgknapper (seg), vælgere (select), pile og opdatér – er 40px (`--h-ctl`); handlingsknapper (Book, Opdater, Gem osv.) er 48px (`--h-btn`). Nye knapper bruger variablerne i stedet for egne højder. Menuknapperne under fotohovedet (`.auh-tabs`) har samme størrelse på alle sider: 1/7 af bredden, samlet i midten.
 - Fælles byggeklodser: overskrift (`cardHead`), stort tal, mærke/chip, knap, bjælke, fremhævet felt. Nye kort bygges af dem, så kortene ligner hinanden.
 - Forslag vises ALTID på en hel forside sammen med de kort, brugeren allerede har godkendt – i alle tre temaer – ikke kun kortet alene.
 

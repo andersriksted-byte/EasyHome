@@ -7444,3 +7444,7 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .ts-book .ts-row{padding:2px 6px 2px 0}
 .ts-book .ts-list .ts-part{gap:4px}
 :root.ds2 #main .ts-rh .arr,:root.ds2 #main .ts-rh .btn.line,:root.ds2 #main .kal-dayhead .arr{width:var(--h-ctl)!important;height:var(--h-ctl)!important;min-height:0!important;padding:0!important;display:inline-grid;place-items:center}
+/* Menuknapperne i toppen (Aula, Madro, Kalender …) har samme størrelse overalt: 1/7 af bredden, samlet i midten */
+:root .au-solo>.auh-tabs{--tw:calc((100% - 36px - 60px) / 7);padding:0 18px!important;grid-template-columns:repeat(var(--n),var(--tw))!important;justify-content:center}
+:root .au-solo>.auh-tabs .auh-t{aspect-ratio:1/0.92!important;height:auto!important}
+:root .au-solo>.auh-tabs .auh-ind{width:var(--tw)!important;left:calc(18px + ((100% - 36px) - var(--n) * var(--tw) - (var(--n) - 1) * 10px) / 2)!important}

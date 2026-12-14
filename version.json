@@ -1,5 +1,5 @@
 {
-  "version": "1.292.0",
+  "version": "1.292.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.292.1",
+      "date": "14. december 2026",
+      "title": "Ens menuknapper",
+      "items": [
+        "Menuknapperne i toppen har samme størrelse i Aula, Madro og Kalender og aktiviteter"
+      ]
+    },
     {
       "version": "1.292.0",
       "date": "14. december 2026",
