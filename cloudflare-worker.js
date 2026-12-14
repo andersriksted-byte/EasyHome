@@ -1016,7 +1016,7 @@ async function aula(req, env, ctx, path) {
       const d = await aulaCall(env, 'messaging.getMessagesForThread&threadId=' + id + '&page=0');
       const msgs = (d.messages || []).filter((m) => m.messageType === 'Message' || m.messageType === 'MessageEdited' || m.messageType === 'AutoReply').map((m) => ({ id: m.id, at: m.sendDateTime, from: ((m.sender || {}).fullName) || '', text: aulaText((m.text || {}).html || ''), files: (m.attachments || []).map((a) => (a.name || (a.file || {}).name || '')).filter(Boolean), atts: aulaAtts(m.attachments) }));
       return json(env, { id: d.id, subject: d.subject || '', sensitive: !!d.sensitive, messages: msgs, more: !!d.moreMessagesExist });
-    } catch (e) { return json(env, { error: /\(10\//.test(e.message) ? 'Beskeden er følsom og kan kun læses i Aula med MitID' : e.message }, 502); }
+    } catch (e) { return json(env, { error: /\(10\//.test(e.message) ? 'Beskeden er følsom og kan kun læses i Aula med MitID' : e.message, raw: e.message }, 502); }
   }
   // En vedhæftet fil hentes gennem workeren (så Word-filer kan vises i easyHome). Kun Aulas egne fillagre.
   if (path === '/aula/file') {
