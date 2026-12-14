@@ -1,5 +1,5 @@
 {
-  "version": "1.250.3",
+  "version": "1.250.4",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,15 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.250.4",
+      "date": "14. december 2026",
+      "title": "Lys og skærm rettet",
+      "items": [
+        "Et tryk på et rum på Lys-kortet springer ikke længere tilbage",
+        "Skærmen blinker ikke hvidt, når den tændes (kræver den nye app fra klokken)"
+      ]
+    },
     {
       "version": "1.250.3",
       "date": "13. december 2026",

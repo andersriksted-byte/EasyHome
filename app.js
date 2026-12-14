@@ -87,6 +87,9 @@ function applyTheme() {
   document.documentElement.classList.toggle('dark', isDarkTheme(currentThemeId()));
   document.documentElement.classList.toggle('hub', !!LY.isHub()); // vægskærmen: ingen tunge effekter på forsiden
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = T.nav;
+  // Baggrundsfarven huskes, så skærmen ikke blinker hvidt, når den tændes eller siden genindlæses (vægskærmen får den også i appen)
+  if (/^#[0-9a-f]{6}$/i.test(T.bg || '')) { try { localStorage.setItem('easyhome.bg', T.bg); } catch (e) { /* ingen lagring */ } document.documentElement.style.background = T.bg;
+    if (LY.isHub() && ui.nativeBg !== T.bg) { ui.nativeBg = T.bg; LY.native('bg', { c: T.bg }, 3000).catch(() => {}); } }
   L.applyLook();
 }
 const themeLabel = (id) => (id === 'auto' ? 'Automatisk' : THEMES[normTheme(id)].label);

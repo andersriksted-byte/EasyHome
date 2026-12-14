@@ -55,6 +55,7 @@ public class MainActivity extends Activity {
         wiz = new Wiz(this);
         cam = new Cam(this);
         web = new WebView(this);
+        applyBg(getSharedPreferences("app", MODE_PRIVATE).getInt("bg", 0xFF0E1014));
         setContentView(web);
         applyRender();
 
@@ -157,6 +158,15 @@ public class MainActivity extends Activity {
                             });
                             return;
                         }
+                        // Temaets baggrundsfarve: vindue og WebView tegnes i den, så skærmen ikke blinker hvidt, når den tændes
+                        if (in != null && "bg".equals(in.optString("op"))) {
+                            final Object id = in.opt("id"); final String c = in.optString("c");
+                            ui.post(() -> {
+                                try { int col = android.graphics.Color.parseColor(c); getSharedPreferences("app", MODE_PRIVATE).edit().putInt("bg", col).apply(); applyBg(col); } catch (Exception ignored) { }
+                                try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true}"); } catch (Exception ignored) { }
+                            });
+                            return;
+                        }
                         // Androids skærmindstillinger (her vælges slukketiden)
                         if (in != null && "displaySettings".equals(in.optString("op"))) {
                             final Object id = in.opt("id");
@@ -214,6 +224,11 @@ public class MainActivity extends Activity {
     }
     private void applyRender() { boolean sw = getSharedPreferences("app", MODE_PRIVATE).getBoolean("sw", false); web.setLayerType(sw ? View.LAYER_TYPE_SOFTWARE : View.LAYER_TYPE_HARDWARE, null); }
     private boolean canLock() { try { return dpm().isAdminActive(new ComponentName(this, AdminReceiver.class)); } catch (Exception e) { return false; } }
+
+    private void applyBg(int col) {
+        try { getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(col)); } catch (Exception ignored) { }
+        try { if (web != null) web.setBackgroundColor(col); } catch (Exception ignored) { }
+    }
 
     @Override
     protected void onResume() {

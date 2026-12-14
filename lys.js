@@ -66,7 +66,11 @@ export async function discover() {
 }
 async function refreshHub() {
   const ips = list().map((l) => l.ip).filter(Boolean); if (!ips.length) return;
-  try { const r = await nat('get', { ips }); const before = JSON.stringify(compact()); merge(r.lamps); state.err = ''; if (JSON.stringify(compact()) !== before) changed(); pushSoon(); }
+  try { const r = await nat('get', { ips }); const before = JSON.stringify(compact());
+    // En lampe, der lige har fået en kommando, må ikke springe tilbage, fordi en aflæsning startede før kommandoen (så ser det ud, som om trykket ikke tog)
+    const now = Date.now(); const hold = {}; Object.keys(hubPend).forEach((m) => { if (hubPend[m] > now && state.lamps[m]) hold[m] = pick(state.lamps[m]); else delete hubPend[m]; });
+    merge(r.lamps); Object.keys(hold).forEach((m) => { if (state.lamps[m]) Object.assign(state.lamps[m], hold[m]); });
+    state.err = ''; if (JSON.stringify(compact()) !== before) changed(); pushSoon(); }
   catch (e) { state.err = e.message; }
 }
 async function refreshRemote() {
@@ -81,6 +85,7 @@ async function refreshRemote() {
 }
 const pick = (l) => ({ on: l.on, dim: l.dim, temp: l.temp, rgb: l.rgb });
 let pendingUntil = 0;
+const hubPend = {}; // mac → indtil hvornår den nye tilstand holdes på styreskærmen
 let hotUntil = 0;
 async function pollCmds() {
   if (!hasProxy()) return false;
@@ -105,6 +110,7 @@ export async function set(macs, params, fromRemote) {
   if (!macs.length) return;
   optimistic(macs, params);
   if (NB) {
+    const until = Date.now() + 2500; macs.forEach((m) => { hubPend[m] = until; });
     const ips = macs.map((m) => state.lamps[m].ip).filter(Boolean);
     const r = await nat('set', { ips, params });
     setTimeout(refreshHub, 400);
