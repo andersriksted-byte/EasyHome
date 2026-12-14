@@ -2373,7 +2373,7 @@ const WRENDER = { billeder: wBilleder, kamera: wKamera, lys: wLys, vits: wVits, 
 
 function pageForside() {
   const inLayout = (id) => curLayout().some((x) => x.id === id);
-  const edit = ui.editing ? `<section class="card editpanel">
+  const edit = ui.editing && !ehGroupOn() ? `<section class="card editpanel">
       <div class="row" style="justify-content:space-between"><span class="lab">${isPhone() ? `Telefonens forside${settings.phoneLayout ? ` · <button class="linkbtn" data-act="resetMyLayout">start forfra</button>` : ''}` : meMember() ? `${esc(gen(meMember().name))} forside${settings.layouts && settings.layouts[settings.me] ? ` · <button class="linkbtn" data-act="resetMyLayout">brug familiens forside</button>` : ''}` : 'Familiens forside'}</span><span class="wopt" role="group" aria-label="Størrelse på kortene">${[[3, 'Store'], [4, 'Mellem'], [5, 'Små']].map(([v, l]) => `<button data-act="gridCols" data-v="${v}" aria-pressed="${gcols() === v}">${l}</button>`).join('')}</span></div>
       ${!isPhone() && curLayout().some((x) => x.x && x.y) ? `<div class="row" style="gap:8px"><button class="btn line" data-act="freeReset">Saml kortene</button></div>` : ''}
       <div class="choices">${Object.entries(WIDGETS).filter(([id]) => widgetOn(id)).map(([id, name]) => `<button class="pill" data-act="toggleW" data-id="${id}" aria-pressed="${inLayout(id)}">${inLayout(id) ? '✓' : '+'} ${esc(name)}</button>`).join('')}</div>
@@ -2556,6 +2556,8 @@ function calBoxCols(days, today, timedOnly = false) {
     return `<div class="cb-col${sameDay(d, today) ? ' today' : ''}${d < today ? ' old' : ''}${d.getDay() % 6 === 0 ? ' we' : ''}">${timedOnly ? '' : `<div class="cb-h"><small>${esc(lbl)}</small><b>${d.getDate()}.</b></div>`}<div class="cb-list">${es.map((e) => box(e, d)).join('') || '<div class="cb-none">Fri</div>'}</div></div>`; };
   return `<div class="cb-grid${timedOnly ? ' one' : ''}" style="--n:${days.length}">${days.map(col).join('')}</div>`;
 }
+// Widget-listen (Dashboard) lukker, når man trykker uden for den
+document.addEventListener('click', (e) => { if (ui.ehDrop && !(e.target.closest && e.target.closest('.eh-drop, .eh-tools'))) { ui.ehDrop = false; renderMain(false); } });
 // Filteret lukker, når man trykker uden for det
 document.addEventListener('click', (e) => { if (ui.calFlt && !(e.target.closest && e.target.closest('.cal-flt'))) { ui.calFlt = false; renderMain(false); } });
 // Urstregen løber ned over kalenderen (opdateres hvert halve minut uden at tegne siden om)
@@ -6509,12 +6511,16 @@ function ehHero() {
     .concat(svcUsed('fodbold') && pageOn('sport') ? [['sport', 'Sport', 'resultater']] : [])
     .concat(carOn ? [['bil', 'Bil og trafik', [svcUsed('tesla') ? 'Tesla' : '', svcUsed('trafik') ? 'trafik' : ''].filter(Boolean).join(' og ')]] : [])
     .concat(svcUsed('kamera') && pageOn('kamera') ? [['kamera', 'Overvågning', 'kameraer']] : []);
+  const inLayout = (id) => curLayout().some((x) => x.id === id);
   const pid = settings.chapImg1; const purl = pid ? PH.cached(pid) : '';
   if (pid && !purl) PH.url(pid).then((u) => { const im = document.querySelector('#main .ehh img'); if (im && !im.src) im.src = u; }).catch(() => {});
   return `<section class="auh ehh"><img alt="" ${purl ? `src="${esc(purl)}"` : pid ? '' : `src="chap1.jpg?v=${APP_VERSION}"`} style="object-position:50% 50%;filter:brightness(.72)"${window.__chapFlying ? ' class="nf"' : window.__auhOk4 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk4=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
-    ${page === 'forside' ? `<button class="eh-set${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at redigere widgets' : 'Rediger widgets'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}</button>` : ''}
+    ${page === 'forside' ? `<div class="eh-tools">${ui.editing ? `<button class="eh-set${ui.ehDrop ? ' open' : ''}" data-act="ehDrop" aria-expanded="${!!ui.ehDrop}" aria-label="Tilføj eller fjern widgets">${ico('plus', 22)}</button>` : ''}<button class="eh-set${ui.editing ? ' on' : ''}" data-act="ehEdit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at redigere widgets' : 'Rediger widgets'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}</button>
+</div>` : ''}
     <div class="auh-tx"><small>${esc(settings.chapSub || 'Hjemmet')}</small><b>EasyHome</b><span>${line}</span></div></section>
-  <nav class="auh-tabs eh-tabs" style="--n:${tabs.length};--i:${Math.max(0, tabs.findIndex((t) => t[0] === view))}"><i class="auh-ind"></i>${tabs.map(([v, l, sub]) => `<button class="auh-t${view === v ? ' on' : ''}" data-act="ehTab" data-v="${v}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${EH_IC[v] || ''}"/></svg><b>${esc(l)}</b><small>${esc(sub)}</small></button>`).join('')}</nav>`;
+  <nav class="auh-tabs eh-tabs" style="--n:${tabs.length};--i:${Math.max(0, tabs.findIndex((t) => t[0] === view))}"><i class="auh-ind"></i>${tabs.map(([v, l, sub]) => `<button class="auh-t${view === v ? ' on' : ''}" data-act="ehTab" data-v="${v}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${EH_IC[v] || ''}"/></svg><b>${esc(l)}</b><small>${esc(sub)}</small></button>`).join('')}</nav>${ui.editing && ui.ehDrop ? `<div class="eh-drop editpanel" role="dialog" aria-label="Widgets"><div class="eh-drop-h"><span>Størrelse</span><span class="wopt" role="group" aria-label="Størrelse på kortene">${[[3, 'Store'], [4, 'Mellem'], [5, 'Små']].map(([v, l]) => `<button data-act="gridCols" data-v="${v}" aria-pressed="${gcols() === v}">${l}</button>`).join('')}</span></div>
+        ${curLayout().some((x) => x.x && x.y) ? '<button class="eh-drop-r" data-act="freeReset">Saml kortene</button>' : ''}
+        <div class="eh-drop-k">Widgets</div><div class="eh-drop-l">${Object.entries(WIDGETS).filter(([id]) => widgetOn(id)).sort((a, b) => a[1].localeCompare(b[1], 'da')).map(([id, name]) => `<button class="eh-drop-r${inLayout(id) ? ' on' : ''}" data-act="toggleW" data-id="${id}" aria-pressed="${inLayout(id)}"><span>${esc(name)}</span><i>${inLayout(id) ? '✓' : '+'}</i></button>`).join('')}</div></div>` : ''}`;
 }
 // Bil og trafik: underfaner Tesla / Trafik centreret øverst (fælles regel)
 function ehCarTabs() {
@@ -6796,6 +6802,8 @@ const act = {
   setOff: (b) => { settings.screenOff = +b.dataset.v; save(); renderMain(false); },
   setTheme: (b) => { setAp('theme', b.dataset.theme); applyTheme(); renderHeader(); renderMain(); },
   edit: () => { ui.editing = !ui.editing; renderHeader(); renderNav(); renderMain(); },
+  ehEdit: () => { ui.editing = !ui.editing; ui.ehDrop = ui.editing; renderHeader(); renderMain(); },
+  ehDrop: () => { ui.ehDrop = !ui.ehDrop; renderMain(false); },
   toggleW: (b) => {
     const id = b.dataset.id; const i = editLayout().findIndex((x) => x.id === id);
     if (i >= 0) editLayout().splice(i, 1); else { const [w, h] = DEFAULT_SHAPE[id] || [1, 1]; editLayout().push({ id, w, h }); }

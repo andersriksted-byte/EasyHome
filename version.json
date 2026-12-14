@@ -1,5 +1,5 @@
 {
-  "version": "1.304.2",
+  "version": "1.305.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.305.0",
+      "date": "15. december 2026",
+      "title": "Widgets i en dropdown",
+      "items": [
+        "Tryk på blyanten på Dashboard: en liste med alle widgets og størrelsen (Store/Mellem/Små) folder ud",
+        "Tryk på en widget for at tilføje eller fjerne den – ✓ afslutter redigeringen",
+        "Listen kan lukkes og åbnes igen med +"
+      ]
+    },
     {
       "version": "1.304.2",
       "date": "15. december 2026",
