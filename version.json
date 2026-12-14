@@ -1,5 +1,5 @@
 {
-  "version": "1.282.0",
+  "version": "1.282.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.282.1",
+      "date": "14. december 2026",
+      "title": "Indkøbslisten i to kolonner",
+      "items": [
+        "Indkøbslisten står nu i to kolonner",
+        "Hver gruppe har sin egen boks med overskrift og antal varer"
+      ]
+    },
     {
       "version": "1.282.0",
       "date": "14. december 2026",

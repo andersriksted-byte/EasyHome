@@ -7082,3 +7082,12 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .md-editbtns .md-del{margin-left:0}
 .md-page .md-it{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 :root .md-sheet .md-inp{background:color-mix(in srgb,var(--text) 6%,var(--card));color:var(--text);border:0}
+/* Indkøbslisten i to kolonner – hver gruppe i sin egen boks */
+.md-glist{columns:2;column-gap:14px;margin-top:8px}
+.md-glist .md-grp{break-inside:avoid;margin:0 0 14px;padding:12px;border-radius:20px;background:color-mix(in srgb,var(--text) 4%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 6%,transparent)}
+.md-gh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 10px;margin-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.md-gh span{font-size:14px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--mc) 55%,var(--text));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root:not(.dark) .md-gh span{color:#9a5a12}
+.md-gh em{font-style:normal;flex:none;min-width:26px;height:26px;padding:0 8px;border-radius:99px;display:grid;place-items:center;font-size:13px;font-weight:500;background:color-mix(in srgb,var(--mc) 30%,transparent);color:var(--text)}
+.md-glist .md-its{grid-template-columns:1fr;gap:6px}
+.md-glist .md-it{background:var(--card);min-height:58px;padding:12px 14px}
