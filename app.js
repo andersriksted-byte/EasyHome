@@ -132,7 +132,7 @@ const ICON = {
   musik: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   tv: 'M3 6h18v12H3zM8 21h8M10 10l4 2-4 2z',
   indstillinger: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
-  grip: '', play: 'M8 5v14l11-7z', pause: 'M7 5h3v14H7zM14 5h3v14h-3z', next: 'M6 5l9 7-9 7zM17 5v14', prev: 'M18 5l-9 7 9 7zM7 5v14',
+  grip: '', play: 'M8 5v14l11-7z', pause: 'M7 5h3v14H7zM14 5h3v14h-3z', next: 'M5 5l9.5 7L5 19zM16 5h2.6v14H16z', prev: 'M19 5l-9.5 7L19 19zM5.4 5H8v14H5.4z',
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7'
 };
 // Menupunkter med tjenestens eget logo (hentet fra deres hjemmeside)
@@ -5135,7 +5135,7 @@ function phMusTick(c, now) {
 <div class="pm-viz"></div>
 <div class="pm-info"><div class="pm-kick"><b id="pmLeft"></b><span>${svg('musik', 14)} ${esc(np.group || 'Sonos')}</span></div><b class="pm-ti">${esc(np.title || '')}</b><span class="pm-ar">${esc(np.artist || '')}</span>
 ${np.next && np.next.title ? `<div class="pm-nx"><small>Næste</small><b>${esc(np.next.title)}</b>${np.next.artist ? `<span> · ${esc(np.next.artist)}</span>` : ''}</div>` : ''}</div>
-<div class="pm-ctl"><div class="pm-pl"><button class="pm-b" data-mctl="prev" aria-label="Forrige">${fillSvg('prev', 22)}</button><button class="pm-b main" data-mctl="play" aria-label="Afspil/pause" id="pmPlay"></button><button class="pm-b" data-mctl="next" aria-label="Næste">${fillSvg('next', 22)}</button></div>
+<div class="pm-ctl"><div class="pm-pl"><button class="pm-b" data-mctl="prev" aria-label="Forrige">${fillSvg('prev', 30)}</button><button class="pm-b main" data-mctl="play" aria-label="Afspil/pause" id="pmPlay"></button><button class="pm-b" data-mctl="next" aria-label="Næste">${fillSvg('next', 30)}</button></div>
 <div class="pm-vol"><button class="pm-b sm" data-mctl="vdn" aria-label="Lavere">−</button><b id="pmVol"></b><button class="pm-b sm" data-mctl="vup" aria-label="Højere">+</button></div></div>
 <button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button>`;
   }
