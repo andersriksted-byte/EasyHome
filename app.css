@@ -7189,3 +7189,58 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 /* Pile ved dagen */
 .kal-dayhead .arr{width:44px;height:44px;border-radius:50%;border:0;background:color-mix(in srgb,var(--text) 7%,var(--card));color:var(--text);font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer}
 .kal-dayhead .arr:disabled{opacity:.3}
+/* Fuldendte dage og tidligere dage */
+.kal-dc.ok i{color:var(--good,#2E9D5B);font-size:12px;line-height:.9;letter-spacing:0}
+.kal-dc.old:not(.on){opacity:.7}
+.kal-cnt.kal-ok{background:color-mix(in srgb,var(--good,#2E9D5B) 16%,var(--card));color:var(--good,#2E9D5B);box-shadow:0 0 12px -4px color-mix(in srgb,var(--good,#2E9D5B) 55%,transparent)}
+.kal-dc.on.ok i{color:#2a1f4a}
+/* ===== Kalender-fanen i Kalender og aktiviteter: lavendel som accent (ikke sort) og den lette skrift ===== */
+.kal-page2{--accent:var(--mc);--onAccent:#2a1f4a}
+:root.dark .kal-page2{--accent:var(--mc)}
+.kal-page2 .seg button.on,.kal-page2 .seg button[aria-pressed=true],.kal-page2 .ts-rh .cal-seg button.on{background:var(--mc);color:#2a1f4a;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--mc) 80%,transparent)}
+.kal-page2 .ts-rh .cal-seg button{font-weight:400}
+.kal-page2 .cal-top .cal-wk.on{background:var(--mc);color:#2a1f4a}
+.kal-page2 .cal-top .ts-cd.today{background:var(--mc);color:#2a1f4a;box-shadow:0 0 12px -3px color-mix(in srgb,var(--mc) 70%,transparent)}
+.kal-page2 .cal-top .cal-cd.wk{background:color-mix(in srgb,var(--mc) 30%,transparent)}
+.kal-page2 .ts-cd,.kal-page2 .cal-wk,.kal-page2 .ts-mg small{font-weight:300}
+.kal-page2 .ts-mh{font-size:18px;font-weight:400;letter-spacing:.01em}
+.kal-page2 .ts-rh b,.kal-page2 .ts-rh h2{font-weight:400}
+.kal-page2 .tg-head>div{font-weight:400}
+.kal-page2 .tg-head>div b{font-weight:300}
+.kal-page2 .tg-head>div.today b{background:var(--mc);color:#2a1f4a;box-shadow:0 0 14px -3px color-mix(in srgb,var(--mc) 75%,transparent)}
+.kal-page2 .tg-head>div.today{color:var(--text)}
+.kal-page2 .tg-h,.kal-page2 .tg-hours{font-weight:300}
+.kal-page2 .tg-ev{border-radius:12px;font-weight:300;border-left-width:0!important;padding-left:10px!important;background:color-mix(in srgb,var(--c,#888) 16%,var(--card))!important;box-shadow:inset 3px 0 0 var(--c,#888)}
+.kal-page2 .tg-ev b{font-weight:500}
+.kal-page2 .tg-day.today{background:color-mix(in srgb,var(--mc) 10%,transparent)}
+/* Kommende: dag for dag som en rolig liste */
+.cu-days{columns:2;column-gap:22px}
+.cu-day{break-inside:avoid;margin-bottom:18px;display:flex;flex-direction:column;gap:8px}
+.cu-dh{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 2px 4px}
+.cu-dh span{font-size:14px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.cu-n{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:400;background:color-mix(in srgb,var(--text) 7%,var(--card));color:var(--text);cursor:pointer}
+.cu-r{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:10px;width:100%;border:0;border-radius:18px;padding:14px 16px;min-height:72px;background:color-mix(in srgb,var(--text) 6%,var(--card));color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.cu-t{font-size:20px;font-weight:300;font-variant-numeric:tabular-nums;line-height:1.1}
+.cu-t small{font-size:12px;color:var(--muted)}
+.cu-m{display:flex;flex-direction:column;min-width:0;gap:3px}
+.cu-m b{font-size:17px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-m small{font-size:14px;font-weight:300;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-r.next{background:var(--mc,var(--pastel3,#E3DDFB));color:#2a1f4a;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--mc,#E3DDFB) 75%,transparent)}
+:root.dark .cu-r.next{box-shadow:0 0 16px -3px color-mix(in srgb,var(--mc,#E3DDFB) 60%,transparent)}
+.cu-r.next .cu-m small,.cu-r.next .cu-t small{color:#4a3d75}
+@media (max-width:700px){.cu-days{columns:1}}
+/* Aktiviteter som "Kommende"-kasser: neutral flade, den næste i lavendel, og i gang = fyldet viser, hvor langt den er */
+.kal-page2 .tg-ev{background:var(--track)!important;color:var(--text);border-left:0!important;box-shadow:none;border-radius:14px;padding:7px 10px!important;font-weight:300}
+.kal-page2 .tg-ev time{font-weight:300;opacity:.75}
+.kal-page2 .tg-ev span{font-weight:500}
+.kal-page2 .tg-ev::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.kal-page2 .tg-ev.nxt{background:var(--mc)!important;color:#2a1f4a;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--mc) 80%,transparent)}
+.kal-page2 .tg-ev.run,.cu-r.run,.kal-pc .kal-ev.run{background:linear-gradient(90deg,var(--track) 0 var(--p),var(--mc,var(--pastel3)) var(--p) 100%)!important;color:#2a1f4a;box-shadow:0 0 14px -4px color-mix(in srgb,var(--mc,var(--pastel3)) 65%,transparent)}
+.cu-r.run .cu-m small,.kal-pc .kal-ev.run .kal-m small{color:#4a3d75}
+.kal-page2 .tg-ev.done{opacity:.5}
+.kal-page2 .tg-ev .tg-who{font-weight:300;opacity:.8}
+.kal-page2 .tg-ev::before{display:none!important}
+/* I gang: den tilbageværende del lyser i lavendel; teksten i temaets farve (læsbar i alle tre temaer) */
+.kal-page2 .tg-ev.run,.cu-r.run,.kal-pc .kal-ev.run{background:linear-gradient(90deg,var(--track) 0 var(--p),color-mix(in srgb,var(--mc,var(--pastel3)) 70%,var(--card)) var(--p) 100%)!important;color:var(--text)}
+:root.dark .kal-page2 .tg-ev.run,:root.dark .cu-r.run,:root.dark .kal-pc .kal-ev.run{background:linear-gradient(90deg,color-mix(in srgb,var(--text) 6%,var(--card)) 0 var(--p),color-mix(in srgb,var(--mc,var(--pastel3)) 38%,var(--card)) var(--p) 100%)!important}
+.cu-r.run .cu-m small,.kal-pc .kal-ev.run .kal-m small{color:var(--muted)}

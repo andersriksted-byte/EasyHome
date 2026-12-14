@@ -2398,8 +2398,14 @@ function pageKalender() {
   const upAll = []; for (let i = 0; i < 14; i++) { const d = addDays(today, i); eventsOn(d, true).filter((e) => e.end > now && sameDay(e.start < startOfDay(d) ? d : e.start, d)).sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start)).forEach((e) => upAll.push([d, e])); }
   const whoCols = [...(meK0 ? [meK0] : members()), { id: '', name: 'Fælles', color: '#64748B' }];
   const upItem = ([d, e]) => `<button class="ts-mi cal-mi${sameDay(d, day) ? ' on' : ''}" ${evRef(e)} style="--c:${esc(e.color || '#888')}"><b>${esc(sameDay(d, today) ? 'I dag' : sameDay(d, addDays(today, 1)) ? 'I morgen' : cap(DAYS[d.getDay()]).slice(0, 3) + ' ' + d.getDate() + '/' + (d.getMonth() + 1))} ${e.allDay ? '' : hhmm(e.start)}</b><span>${esc(e.title)}</span></button>`;
-  const upHtml = `<div class="hs-dh">Kommende</div><div class="cal-upcols" style="--n:${whoCols.length}">${whoCols.map((m) => { const xs = upAll.filter(([, ev]) => evOwner(ev) === m.id).slice(0, 6);
-    return `<div class="cal-upc" style="--pc:${esc(m.color || '#64748B')}"><div class="cal-uph"><i>${esc((m.name || '?').slice(0, 1))}</i><b>${esc(m.name)}</b>${xs.length ? `<span>${xs.length}</span>` : ''}</div>${xs.map(upItem).join('') || '<div class="small muted cal-upn">Intet de næste 14 dage</div>'}</div>`; }).join('')}</div>`;
+  // Kommende – én liste pr. dag: tiden stort til venstre, titel og kilde, den næste aftale fremhævet
+  const upMine = upAll.filter(([, ev]) => !meK0 || [meK0.id, ''].includes(evOwner(ev)));
+  const upDays = []; upMine.forEach(([d, e]) => { let g = upDays.find((x) => sameDay(x.d, d)); if (!g) { if (upDays.length >= 7) return; g = { d, es: [] }; upDays.push(g); } g.es.push(e); });
+  const upNext = (upMine.find(([, e]) => !e.allDay && e.start > now) || [])[1];
+  const upWho = (e) => ((e.hs || e.ts || e.db || e.au) ? (evWho(e) || evSrc(e)) : evSrc(e));
+  const upLbl = (d) => (sameDay(d, today) ? 'I dag' : sameDay(d, addDays(today, 1)) ? 'I morgen' : `${DAYS_LONG[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`);
+  const upRow = (e) => { const run = e.start <= now && !e.allDay; return `<button class="cu-r${e === upNext ? ' next' : ''}${run ? ' run' : ''}" ${evRef(e)} style="--c:${esc(e.color || '#888')}${run ? `;--p:${Math.max(0, Math.min(100, (now - e.start) / Math.max(1, e.end - e.start) * 100)).toFixed(1)}%` : ''}"><span class="cu-t">${e.allDay ? '<small>Hele<br>dagen</small>' : hhmm(e.start)}</span><span class="cu-m"><b>${esc(e.title)}</b><small>${esc(run ? `${upWho(e)} · til ${hhmm(e.end)}` : upWho(e))}</small></span></button>`; };
+  const upHtml = `<div class="hs-dh">Kommende</div>${upDays.length ? `<div class="cu-days">${upDays.map((g) => `<div class="cu-day"><div class="cu-dh"><span>${esc(upLbl(g.d))}</span><button class="cu-n" data-act="calDay" data-v="${TD.iso(g.d)}">${g.es.length} ${g.es.length === 1 ? 'aftale' : 'aftaler'} ›</button></div>${g.es.slice(0, 8).map(upRow).join('')}</div>`).join('')}</div>` : '<div class="small muted cal-upn">Intet de næste 14 dage</div>'}`;
   // Den valgte dag
   const evs = eventsOn(day, true).sort((a, b) => a.start - b.start);
   const allDay = evs.filter((e) => e.allDay || (e.start <= day && e.end >= addDays(day, 1)));
@@ -2472,7 +2478,8 @@ function calTimeGrid(days, today) {
         it.width = `calc((${reg.w * 100}% - ${reg.d * IND}px) / ${n} - 4px)`; placed.push(it); });
       x = y;
     }
-    const html = items.map(({ e, a, b, left, width, z, rd }) => { const h = Math.max(0.5, b - a) * CAL_HH - 2; return `<div class="ev tg-ev${h < 40 ? ' short' : ''}${rd ? ' ontop' : ''}" ${evRef(e)} style="${evStyle(e)};top:${a * CAL_HH}px;height:${h}px;left:${left};width:${width};z-index:${z}" title="${esc(e.title)}"><time>${esc(evTime(e, d))}</time><span>${esc(e.title)}</span>${h >= 70 && (e.who || e.location) ? `<small class="tg-who">${esc([e.who, e.location].filter(Boolean).join(' · '))}</small>` : ''}</div>`; }).join('');
+    const html = items.map(({ e, a, b, left, width, z, rd }) => { const h = Math.max(0.5, b - a) * CAL_HH - 2; const nowT = Date.now(); const run = !e.allDay && e.start.getTime() <= nowT && e.end.getTime() > nowT; const pg = run ? Math.max(0, Math.min(100, (nowT - e.start.getTime()) / Math.max(1, e.end - e.start) * 100)) : 0;
+      return `<div class="ev tg-ev${h < 40 ? ' short' : ''}${rd ? ' ontop' : ''}${run ? ' run' : ''}${e.end.getTime() <= nowT ? ' done' : ''}${(() => { const n = CAL_NEXT(); return n && n.title === e.title && +n.start === +e.start ? ' nxt' : ''; })()}" ${evRef(e)} style="${evStyle(e)};${run ? `--p:${pg.toFixed(1)}%;` : ''}top:${a * CAL_HH}px;height:${h}px;left:${left};width:${width};z-index:${z}" title="${esc(e.title)}"><time>${esc(evTime(e, d))}</time><span>${esc(e.title)}</span>${h >= 70 && (e.who || e.location) ? `<small class="tg-who">${esc([e.who, e.location].filter(Boolean).join(' · '))}</small>` : ''}</div>`; }).join('');
     const nowLine = sameDay(d, today) ? `<i class="tg-now" style="top:${((now - s0) / 3600000) * CAL_HH}px"></i>` : '';
     return `<div class="tg-day${sameDay(d, today) ? ' today' : ''}">${html}${nowLine}</div>`;
   }).join('');
@@ -6364,33 +6371,46 @@ function kalHero() {
 const kalOwner = (ev) => { if (ev.hs || ev.ts || ev.db) return ev.hsMember || ''; if (ev.au) { const m = members().find((mm) => { const k = aulaKidOf(mm.id); return k && (ev.auKids || []).includes(k.id); }); return m ? m.id : ''; }
   const c = (settings.calendars || []).find((x) => x.id === ev.cal); return (c && c.owner) || ''; };
 // To do for dagen: gøremål med dato og faste pligter – pr. person
+// Den næste aftale (ikke begyndt endnu) – fremhæves i lavendel i ugevisningen
+let __calNx = { t: 0, e: null };
+function CAL_NEXT() { const t = Date.now(); if (t - __calNx.t < 2000) return __calNx.e; let best = null; for (let i = 0; i < 14 && !best; i++) { const d = addDays(startOfDay(new Date()), i); best = eventsOn(d, true).filter((e) => !e.todo && !e.allDay && e.start.getTime() > t).sort((a, b) => a.start - b.start)[0] || null; } __calNx = { t, e: best }; return best; }
 function kalTodos(d) { const out = [];
   TD.items().filter((i) => i.due && sameDay(TD.fromIso(i.due), d)).forEach((i) => { const w = TD.whoList(i.who); out.push({ title: i.title, who: w.length ? w : [''], todo: true, done: !!i.done, k: 'i', id: i.id }); });
   TD.choresOn(d).filter((x) => !x.late && (x.c.every === 'day' || sameDay(x.occ.due, d))).forEach((x) => out.push({ title: `${x.c.icon || '✅'} ${x.c.title}`, who: [x.who || ''], todo: true, done: !!x.done, k: 'c', id: x.c.id, key: x.occ.key, by: x.who || '' }));
   return out; }
+// En dag er fuldendt, når alle aftaler med klokkeslæt er overstået og alle to do'er er krydset af
+const KAL_MIN = -30; const KAL_MAX = 13;
+function kalDayItems(x) { const evs = eventsOn(x, true).filter((e) => !e.todo && sameDay(e.start < x ? x : e.start, x)); const tds = svcUsed('todo') ? kalTodos(x) : []; return { evs, tds }; }
+function kalDayDone(x) { const { evs, tds } = kalDayItems(x); const now = new Date(); if (!evs.length && !tds.length) return false;
+  return evs.every((e) => e.allDay ? startOfDay(addDays(x, 1)) <= now : e.end <= now) && tds.every((t) => t.done); }
+const kalAutoOff = () => (kalDayDone(startOfDay(new Date())) ? 1 : 0); // dagens indhold er klaret → vis i morgen
+const kalOff = () => (ui.kalDay == null ? kalAutoOff() : Math.max(KAL_MIN, Math.min(KAL_MAX, ui.kalDay)));
 function kalOverview() {
-  const today = startOfDay(new Date()); const off = Math.max(0, Math.min(13, ui.kalDay || 0)); const d = addDays(today, off); const now = new Date();
-  const dayLbl = (x) => sameDay(x, today) ? 'I dag' : sameDay(x, addDays(today, 1)) ? 'I morgen' : cap(DAYS[x.getDay()]);
-  const evs = eventsOn(d, true).filter((e) => !e.todo && sameDay(e.start < d ? d : e.start, d)).sort((x, y) => (y.allDay - x.allDay) || (x.start - y.start));
+  const today = startOfDay(new Date()); const off = kalOff(); const d = addDays(today, off); const now = new Date();
+  const dayLbl = (x) => sameDay(x, today) ? 'I dag' : sameDay(x, addDays(today, 1)) ? 'I morgen' : sameDay(x, addDays(today, -1)) ? 'I går' : cap(DAYS[x.getDay()]);
+  const evs = kalDayItems(d).evs.sort((x, y) => (y.allDay - x.allDay) || (x.start - y.start));
   const todos = svcUsed('todo') ? kalTodos(d) : [];
+  const dDone = d <= today && kalDayDone(d);
   const cols = members().concat([{ id: '', name: 'Fælles', color: '#64748B' }]);
-  const chips = [...Array(14)].map((_, i) => { const x = addDays(today, i); const n = eventsOn(x, true).filter((e) => !e.todo && sameDay(e.start < x ? x : e.start, x)).length;
-    return `<button class="kal-dc${i === off ? ' on' : ''}" data-act="kalDay" data-v="${i}"><small>${esc(dayLbl(x))}</small><b>${x.getDate()}</b><i>${n ? '•'.repeat(Math.min(3, n)) : ''}</i></button>`; }).join('');
-  const nxt = evs.find((e) => !e.allDay && e.end > now); // næste/igangværende aftale fremhæves
-  const evCard = (e) => `<button class="kal-ev${e.end < now ? ' past' : ''}${e === nxt ? ' next' : ''}" ${evRef(e)} style="--c:${esc(e.color || '#888')}"><span class="kal-t">${e.allDay ? '<small>Hele<br>dagen</small>' : hhmm(e.start)}</span><span class="kal-m"><b>${esc(e.title)}</b><small>${esc([evSrc(e), e.location].filter(Boolean).join(' · '))}</small></span></button>`;
+  const w0 = Math.max(KAL_MIN, Math.min(off < 0 ? off - 3 : 0, KAL_MAX - 13)); // vinduet med 14 dage følger med, når man bladrer tilbage
+  const chips = [...Array(14)].map((_, j) => { const i = w0 + j; const x = addDays(today, i); const n = kalDayItems(x).evs.length; const ok = x <= today && kalDayDone(x);
+    return `<button class="kal-dc${i === off ? ' on' : ''}${ok ? ' ok' : ''}${i < 0 ? ' old' : ''}" data-act="kalDay" data-v="${i}"><small>${esc(dayLbl(x))}</small><b>${x.getDate()}</b><i>${ok ? '✓' : n ? '•'.repeat(Math.min(3, n)) : ''}</i></button>`; }).join('');
+  const nxt = evs.find((e) => !e.allDay && e.start > now); // næste/igangværende aftale fremhæves
+  const pgOf = (e) => (!e.allDay && e.start <= now && e.end > now ? `;--p:${Math.max(0, Math.min(100, (now - e.start) / Math.max(1, e.end - e.start) * 100)).toFixed(1)}%` : '');
+  const evCard = (e) => `<button class="kal-ev${e.end < now ? ' past' : ''}${pgOf(e) ? ' run' : e === nxt ? ' next' : ''}" ${evRef(e)} style="--c:${esc(e.color || '#888')}${pgOf(e)}"><span class="kal-t">${e.allDay ? '<small>Hele<br>dagen</small>' : hhmm(e.start)}</span><span class="kal-m"><b>${esc(e.title)}</b><small>${esc([evSrc(e), e.location].filter(Boolean).join(' · '))}</small></span></button>`;
   const tdCard = (t) => `<button class="kal-ev kal-td${t.done ? ' done' : ''}" data-act="kalTd" data-k="${t.k}" data-id="${esc(t.id)}" data-key="${esc(t.key || '')}" data-by="${esc(t.by || '')}" aria-pressed="${t.done}" style="--c:#8E5BD0"><span class="kal-t"><i class="kal-ck">${t.done ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</i></span><span class="kal-m"><b>${esc(t.title)}</b><small>To do</small></span></button>`;
   const col = (m) => { const es = evs.filter((e) => kalOwner(e) === m.id); const ts = todos.filter((t) => t.who.includes(m.id) || (!m.id && t.who.every((w) => !w)));
     return `<div class="kal-pc" style="--pc:${esc(m.color || '#888')}"><div class="kal-ph"><span class="kal-av">${esc(m.id ? initials(m.name) : '★')}</span><b>${esc(m.name)}</b><em>${es.length + ts.length || ''}</em></div>
       ${es.map(evCard).join('')}${ts.length ? `<div class="kal-tds">${ts.map(tdCard).join('')}</div>` : ''}${!es.length && !ts.length ? '<div class="kal-none">Fri</div>' : ''}</div>`; };
   return `<section class="card kal-over kal-swipe"><div class="kal-days">${chips}</div>
-    <div class="kal-dayhead"><button class="arr" data-act="kalDay" data-v="${off - 1}" ${off ? '' : 'disabled'} aria-label="Dagen før">‹</button><span class="kal-dl"><small>${esc(dayLbl(d) === cap(DAYS[d.getDay()]) ? DAYS_LONG[d.getDay()] : dayLbl(d))}</small><b>${d.getDate()}. ${esc(MONTHS[d.getMonth()])}</b></span><em class="kal-cnt">${evs.length + todos.length ? `${evs.length + todos.length} ${evs.length + todos.length === 1 ? 'aftale' : 'aftaler'}` : 'Ingen aftaler'}</em><button class="arr" data-act="kalDay" data-v="${off + 1}" ${off < 13 ? '' : 'disabled'} aria-label="Dagen efter">›</button></div>
+    <div class="kal-dayhead"><button class="arr" data-act="kalDay" data-v="${off - 1}" ${off > KAL_MIN ? '' : 'disabled'} aria-label="Dagen før">‹</button><span class="kal-dl"><small>${esc(dayLbl(d) === cap(DAYS[d.getDay()]) ? DAYS_LONG[d.getDay()] : dayLbl(d))}</small><b>${d.getDate()}. ${esc(MONTHS[d.getMonth()])}</b></span>${dDone ? '<em class="kal-cnt kal-ok">✓ Fuldendt</em>' : ''}<em class="kal-cnt">${evs.length + todos.length ? `${evs.length + todos.length} ${evs.length + todos.length === 1 ? 'aftale' : 'aftaler'}` : 'Ingen aftaler'}</em><button class="arr" data-act="kalDay" data-v="${off + 1}" ${off < KAL_MAX ? '' : 'disabled'} aria-label="Dagen efter">›</button></div>
     <div class="kal-people" style="--n:${cols.length}">${cols.map(col).join('')}</div></section>`;
 }
 // Swipe mellem dagene i Overblik – i hele kortet (touch-hændelser, så en lille lodret bevægelse ikke afbryder swipet)
 (() => { let x0 = null; let y0 = 0; let t0 = 0;
   const down = (x, y, el) => { if (!(el && el.closest && el.closest('.kal-swipe'))) { x0 = null; return; } x0 = x; y0 = y; t0 = Date.now(); };
   const up = (x, y) => { if (x0 == null) return; const dx = x - x0; const dy = y - y0; x0 = null;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2 && Date.now() - t0 < 1000) { const v = Math.max(0, Math.min(13, (ui.kalDay || 0) + (dx < 0 ? 1 : -1))); if (v !== (ui.kalDay || 0)) { ui.kalDay = v; ui.kalSwipeAt = Date.now(); renderMain(false); auSlide(dx < 0 ? 1 : -1); } } };
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2 && Date.now() - t0 < 1000) { const o = kalOff(); const v = Math.max(KAL_MIN, Math.min(KAL_MAX, o + (dx < 0 ? 1 : -1))); if (v !== o) { ui.kalDay = v; ui.kalSwipeAt = Date.now(); renderMain(false); auSlide(dx < 0 ? 1 : -1); } } };
   document.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (e.touches.length === 1) down(t.clientX, t.clientY, e.target); else x0 = null; }, { passive: true });
   document.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (t) up(t.clientX, t.clientY); }, { passive: true });
   document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') down(e.clientX, e.clientY, e.target); });
@@ -6714,7 +6734,7 @@ const act = {
   mdChkReset: (b) => { if (ui.mdDone) delete ui.mdDone[b.dataset.id]; renderMain(false); },
   mdQClear: () => { mdQClear(); renderMain(false); },
   mdFClear: () => { ui.mdF = {}; renderMain(false); },
-  kalDay: (b) => { const v = Math.max(0, Math.min(13, +b.dataset.v || 0)); const d = Math.sign(v - (ui.kalDay || 0)); ui.kalDay = v; renderMain(false); if (d) auSlide(d); },
+  kalDay: (b) => { const v = Math.max(KAL_MIN, Math.min(KAL_MAX, +b.dataset.v || 0)); const d = Math.sign(v - kalOff()); ui.kalDay = v; renderMain(false); if (d) auSlide(d); },
   kalTab: (b) => { const v = b.dataset.v; if (v === 'over' || v === 'kalender') { ui.kalOver = v === 'over'; if (ui.page !== 'kalender') act.nav({ dataset: { page: 'kalender', direct: '1' } }); else renderMain(false); } else act.nav({ dataset: { page: v, direct: '1' } }); },
   mdNoteOpen: (b) => { ui.mdNote = { e: b.dataset.e, w: b.dataset.w, t: b.dataset.t, sub: b.dataset.sub }; ui.mdDelAsk = null; renderMain(false); },
   mdNoteClose: () => { ui.mdNote = null; ui.mdDelAsk = null; renderMain(false); },
@@ -6908,7 +6928,7 @@ const act = {
     renderMain(false); },
   podAdd: (b) => { const r = ((ui.podRes || {}).items || [])[+b.dataset.i]; if (!r) return; const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== r.feed).concat({ name: r.name, author: r.author, image: r.image, feed: r.feed }); save(); toast(r.name + ' er tilføjet under Musik → Podcasts'); renderMain(false); },
   podRm: (b) => { const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== b.dataset.id); save(); renderMain(false); },
-  chapGo: (b) => { const pg = b.dataset.page; if (pg === 'kalender') ui.kalOver = true; const im = b.querySelector('img:not(.chap-logo)'); const r = b.getBoundingClientRect();
+  chapGo: (b) => { const pg = b.dataset.page; if (pg === 'kalender') { ui.kalOver = true; ui.kalDay = null; } const im = b.querySelector('img:not(.chap-logo)'); const r = b.getBoundingClientRect();
     window.__chapFlyAt = Date.now(); window.__chapFlying = !!im && (pg === 'aula' || pg === 'madro' || pg === 'kalender') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (window.__chapFlying && ui.page === pg) { const hi = document.querySelector('#main .auh img'); if (hi) { hi.classList.add('nf'); hi.classList.remove('in'); } } // siden lå allerede bag startsiden: skjul dens billede, så der kun er ét
     if (ui.page !== pg) act.nav({ dataset: { page: pg, direct: '1' } });

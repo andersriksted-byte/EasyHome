@@ -1,5 +1,5 @@
 {
-  "version": "1.287.0",
+  "version": "1.288.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,17 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.288.0",
+      "date": "14. december 2026",
+      "title": "Kalenderen i nyt tøj",
+      "items": [
+        "Når dagens aftaler er overstået og to do'erne klaret, står dagen som fuldendt ✓, og overblikket viser i morgen",
+        "Man kan bladre tilbage til tidligere dage",
+        "Aftaler i gang fyldes op, så man kan se, hvor længe der er tilbage – den næste aftale lyser lavendel",
+        "Kalender-fanen har fået let skrift, lavendel i stedet for sort og en ny Kommende-liste"
+      ]
+    },
     {
       "version": "1.287.0",
       "date": "14. december 2026",
