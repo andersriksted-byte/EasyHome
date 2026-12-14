@@ -4371,7 +4371,7 @@ function renderMain(keepScroll = true) {
   priceGauge.n = 0; // samme id'er ved hver tegning
   if (!pageAllowed(ui.page)) { ui.page = 'forside'; try { history.replaceState(null, '', location.pathname + '#forside'); } catch (e) { /* ignorer */ } }
   let html = PAGE_RENDER[ui.page]();
-  if (ehGroupOn()) html = `<div class="au-page2 au-solo eh-page2">${ehHero()}<div class="eh-body eh-${ui.page}">${['bilen', 'trafik'].includes(ui.page) ? ehCarTabs() : ''}${ui.page === 'forside' ? `<div class="ts-tabsbar eh-editbar"><button class="eh-edit${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}">${ui.editing ? ico('check', 18) : ico('edit', 18)}<span>${ui.editing ? 'Færdig' : 'Rediger widgets'}</span></button></div>` : ''}${html}</div></div>`;
+  if (ehGroupOn()) html = `<div class="au-page2 au-solo eh-page2">${ehHero()}<div class="eh-body eh-${ui.page}">${['bilen', 'trafik'].includes(ui.page) ? ehCarTabs() : ''}${html}</div></div>`;
   if (kalGroupOn()) html = `<div class="au-page2 au-solo kal-page2">${kalHero()}<div class="kal-body kal-${ui.page}">${ui.page === 'kalender' && ui.kalOver !== false ? kalOverview() : html}</div></div>`;
   // Forsiden gemmes, når man går til en anden side, og sættes ind igen, når man kommer tilbage – så skal den ikke tegnes og måles forfra (meget langsomt på vægskærmen)
   if (m._page === 'forside' && ui.page !== 'forside' && !ui.editing && m.firstChild) m._fcache = { nodes: [...m.childNodes], rest: m._rest, sig: fsig(), y: m.scrollTop };
@@ -6512,7 +6512,7 @@ function ehHero() {
   const pid = settings.chapImg1; const purl = pid ? PH.cached(pid) : '';
   if (pid && !purl) PH.url(pid).then((u) => { const im = document.querySelector('#main .ehh img'); if (im && !im.src) im.src = u; }).catch(() => {});
   return `<section class="auh ehh"><img alt="" ${purl ? `src="${esc(purl)}"` : pid ? '' : `src="chap1.jpg?v=${APP_VERSION}"`} style="object-position:50% 50%;filter:brightness(.72)"${window.__chapFlying ? ' class="nf"' : window.__auhOk4 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk4=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
-    <button class="eh-set" data-act="nav" data-page="indstillinger" data-direct="1" aria-label="Indstillinger">${svg('indstillinger', 24)}</button>
+    ${page === 'forside' ? `<button class="eh-set${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at redigere widgets' : 'Rediger widgets'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}</button>` : ''}
     <div class="auh-tx"><small>${esc(settings.chapSub || 'Hjemmet')}</small><b>EasyHome</b><span>${line}</span></div></section>
   <nav class="auh-tabs eh-tabs" style="--n:${tabs.length};--i:${Math.max(0, tabs.findIndex((t) => t[0] === view))}"><i class="auh-ind"></i>${tabs.map(([v, l, sub]) => `<button class="auh-t${view === v ? ' on' : ''}" data-act="ehTab" data-v="${v}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${EH_IC[v] || ''}"/></svg><b>${esc(l)}</b><small>${esc(sub)}</small></button>`).join('')}</nav>`;
 }

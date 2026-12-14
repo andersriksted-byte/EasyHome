@@ -1,5 +1,5 @@
 {
-  "version": "1.304.1",
+  "version": "1.304.2",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.304.2",
+      "date": "15. december 2026",
+      "title": "Mere plads på Dashboard",
+      "items": [
+        "Tandhjulet er fjernet fra fotohovedet – Indstillinger ligger i bunden",
+        "Rediger widgets er nu den runde blyant øverst til højre i fotohovedet på Dashboard, så kortene får mere plads"
+      ]
+    },
     {
       "version": "1.304.1",
       "date": "15. december 2026",
