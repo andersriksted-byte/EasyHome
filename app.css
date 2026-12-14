@@ -6606,3 +6606,7 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 @media (orientation:landscape){:root.ds2 .ph-saver .pm-stage{--d:min(64vmin,640px)}}
 @media (prefers-reduced-motion:reduce){.pm *{animation:none!important}}
 
+/* Musik-pauseskærm: nummer, kunstner og nedtælling højrestillet i højre side */
+:root.ds2 .ph-saver .pm-info{align-items:flex-end;text-align:right}
+:root.ds2 .ph-saver .pm-kick{flex-direction:row-reverse}
+:root.ds2 .ph-saver .pm-ti,:root.ds2 .ph-saver .pm-ar,:root.ds2 .ph-saver .pm-nx{text-align:right;max-width:100%}
