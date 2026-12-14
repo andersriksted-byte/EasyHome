@@ -2765,6 +2765,10 @@ async function mxQueue() {
   mxShow(mxHead(np.image, 'Kø', np.source || np.group || 'Sonos') + '<div class="mx-list"><div class="empty">Henter kø …</div></div>');
   try {
     const q = await S.queueList(); if (ui.mx !== tok) return;
+    // Er titlerne datoer (fx DR-programmer: "Mandag 21. september 2026"), vises de med nyeste først – numrene i køen er de samme
+    const MN = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december'];
+    const dOf = (t) => { const m = /(\d{1,2})\.\s*([a-zæøå]+)\s+(\d{4})/i.exec(t || ''); const mi = m ? MN.indexOf(m[2].toLowerCase()) : -1; return mi >= 0 ? new Date(+m[3], mi, +m[1]).getTime() : null; };
+    if (q.items.length > 2 && q.items.filter((t) => dOf(t.title) !== null).length >= q.items.length * 0.8) q.items.sort((a, b) => (dOf(b.title) || 0) - (dOf(a.title) || 0));
     mxShow(mxHead(np.image, q.noQueue ? 'Kø' : 'Kø · ' + q.total + ' numre', np.source || np.group || 'Sonos') + `<div class="mx-list">${q.noQueue ? '<div class="empty">Der spiller ingen playliste</div>' : q.items.map((t) => `<button class="mx-row${t.n === q.cur ? ' on' : ''}" data-act="sQJump" data-n="${t.n}"><span class="mx-n">${t.n === q.cur ? '<i class="eq"><i></i><i></i><i></i></i>' : t.n}</span><span class="mx-t"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></span></button>`).join('')}</div>`);
     const on = document.querySelector('#mxModal .mx-row.on'); if (on) on.scrollIntoView({ block: 'center' });
   } catch (e) { if (ui.mx === tok) mxShow(mxHead(np.image, 'Kø', np.source || 'Sonos') + `<div class="empty">${esc(e.message)}</div>`); }
