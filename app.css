@@ -6486,3 +6486,7 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 :root.ds2 #grid .ex-cal.low .ex-day{display:none}
 /* Tilpas forside: tomme felter i gitteret */
 .gslot{border:2px dashed var(--line2,var(--line));border-radius:28px;opacity:.5;pointer-events:none;min-height:0}
+/* Kommende: dag-overskrifterne må ikke klemmes sammen, og der skal være luft over dem */
+.ex-cal{grid-auto-rows:max-content;align-content:start}
+.ex-day{min-height:auto;padding:14px 2px 2px;line-height:1.2}
+.ex-cal>.ex-day:first-child{padding-top:2px}
