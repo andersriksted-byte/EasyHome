@@ -2249,11 +2249,11 @@ function wNed(size, h = 1, wd = 1) {
   const k = h === 1 && wd >= 2 ? Math.min(n, wd + (wd >= 3 ? 1 : 0)) : 1;
   if (k > 1) {
     const show = Array.from({ length: k }, (_, i) => list[(idx + i) % n]);
-    return `<div class="cdcard"><div class="cdinner cd-bare"><div class="cdmulti" style="--k:${k}">${show.map((x) => `<div class="cdm"><div class="cdm-n">${x.days < 0 ? '✓' : x.days}</div><div class="cdl">${cdLabel(x)}</div></div>`).join('')}</div></div></div>`;
+    return `<div class="cdcard"><div class="cdinner cd-bare"><div class="cdmulti" style="--k:${k}">${show.map((x) => { const im = cdImage(x); return `<div class="cdm${im ? ' img' : ''}"${im ? ` style="background-image:url('${esc(im)}')"` : ''}><div class="cdm-n">${x.days < 0 ? '✓' : x.days}</div><div class="cdl">${cdLabel(x)}</div></div>`; }).join('')}</div></div></div>`;
   }
   const img = cdImage(c);
-  if (document.documentElement.classList.contains('ds2')) // Mockup E: hele kortet i pastel – navnet øverst, tallet stort, "dage" under
-    return `<div class="ex-cd"><span class="ex-cdl">${esc(c.name)}</span><div><b class="ex-cdn">${c.days < 0 ? '✓' : c.days}</b><span class="ex-cdu">${c.days < 0 ? 'overstået' : c.days === 0 ? 'i dag!' : c.days === 1 ? 'dag' : 'dage'}</span></div></div>`;
+  if (document.documentElement.classList.contains('ds2')) // Mockup E: hele kortet i pastel – navnet øverst, tallet stort, "dage" under; med billede fylder billedet kortet og teksten står hvid
+    return `<div class="ex-cd${img ? ' img' : ''}">${img ? `<i class="ex-cdi" style="background-image:url('${esc(img)}')"></i>` : ''}<span class="ex-cdl">${esc(c.name)}</span><div><b class="ex-cdn">${c.days < 0 ? '✓' : c.days}</b><span class="ex-cdu">${c.days < 0 ? 'overstået' : c.days === 0 ? 'i dag!' : c.days === 1 ? 'dag' : 'dage'}</span></div></div>`;
   // Kun tallet og "dage til …" – intet andet
   return `<div class="cdcard ${img ? 'has-img' : ''}" ${img ? `style="background-image:url('${img}')"` : ''}>
     <div class="cdinner cd-bare"><div class="cdw"><div class="cdn">${c.days < 0 ? '✓' : c.days}</div><div class="cdl">${cdLabel(c)}</div></div></div></div>`;
@@ -6197,7 +6197,7 @@ const act = {
   cdRm: (b) => { const [c] = settings.countdowns.splice(+b.dataset.i, 1); if (c && settings.cdTop === c.id) settings.cdTop = ''; if (c && c.imageId) M.removeImage(c.imageId); ui.cdIdx = 0; save(); renderHeader(); renderMain(); },
   // Billedvælgeren ligger uden for siden, så den ikke bliver tegnet om (og mister sit valg), mens man vælger et foto
   // Vælg billede: blandt familiens billeder – eller "Fra enheden" (det gamle valg)
-  cdImg: (b) => { ui.cdPick = +b.dataset.i; if (svcUsed('billeder') && !PH.state.at) PH.load().then(() => cdPickRender()); cdPickRender(); },
+  cdImg: (b) => { ui.cdPick = +b.dataset.i; if (hasProxy() && !PH.state.at) PH.load().then(() => cdPickRender()); cdPickRender(); }, // de delte fotos kan altid vælges – også når Billeder ikke er slået til
   cdPickClose: () => { ui.cdPick = null; cdPickRender(); },
   cdPickPhoto: (b) => { const c = settings.countdowns[ui.cdPick]; if (c) { if (c.imageId) M.removeImage(c.imageId); c.imageId = ''; c.photoId = b.dataset.id; save(); } ui.cdPick = null; cdPickRender(); renderMain(); renderHeader(); },
   cdImgFile: () => { const i = ui.cdPick; ui.cdPick = null; cdPickRender(); act.cdImgDevice({ dataset: { i } }); },

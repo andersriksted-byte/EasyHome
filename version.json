@@ -1,5 +1,5 @@
 {
-  "version": "1.250.5",
+  "version": "1.250.6",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,15 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.250.6",
+      "date": "14. december 2026",
+      "title": "Nedtælling med billeder",
+      "items": [
+        "Nedtællingens billede fylder kortet igen, med hvid tekst ovenpå",
+        "Billedet kan altid vælges blandt de delte fotos under Indstillinger → Nedtælling"
+      ]
+    },
     {
       "version": "1.250.5",
       "date": "14. december 2026",
