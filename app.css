@@ -7115,3 +7115,28 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .kal-m small{font-size:12px;font-weight:300;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kal-none{font-size:14px;font-weight:300;color:var(--muted);padding:6px 4px}
 :root .kal-traening .seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
+/* Overblik: én dag, familien i kolonner */
+.kal-over{display:flex;flex-direction:column;gap:12px;touch-action:pan-y}
+.kal-days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;overflow-x:auto}
+.kal-dc{border:0;border-radius:14px;padding:8px 2px 6px;background:color-mix(in srgb,var(--text) 5%,var(--card));color:var(--text);font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-width:0}
+.kal-dc small{font-size:11px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kal-dc b{font-size:20px;font-weight:300;line-height:1.1}
+.kal-dc i{font-style:normal;font-size:12px;line-height:.8;height:9px;color:var(--mc);letter-spacing:1px}
+.kal-dc.on{background:var(--mc);color:#2a1f4a;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--mc) 70%,transparent)}
+.kal-dc.on small,.kal-dc.on i{color:#4a3d75}
+.kal-dayhead{display:flex;align-items:center;justify-content:center;gap:16px}
+.kal-dayhead b{font-size:24px;font-weight:400;min-width:280px;text-align:center}
+.kal-people{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;align-items:start;flex:1;min-height:0;overflow-y:auto}
+.kal-pc{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:20px;background:color-mix(in srgb,var(--pc) 7%,var(--card));box-shadow:inset 0 3px 0 var(--pc);min-height:160px}
+.kal-ph{display:flex;align-items:center;gap:8px;padding:2px 2px 8px;border-bottom:1px solid color-mix(in srgb,var(--text) 8%,transparent);margin-bottom:2px}
+.kal-av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:#fff;font-size:13px;font-weight:500;box-shadow:0 0 10px -2px color-mix(in srgb,var(--pc) 70%,transparent)}
+.kal-ph b{font-size:16px;font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kal-ph em{font-style:normal;font-size:12px;color:var(--muted)}
+.kal-pc .kal-ev{grid-template-columns:1fr;gap:2px;margin:0;padding:9px 10px}
+.kal-pc .kal-t{flex-direction:row;gap:6px;align-items:baseline;font-size:14px}
+.kal-pc .kal-m b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:15px}
+.kal-ev.past{opacity:.5}
+.kal-tds{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.kal-td{background:color-mix(in srgb,#8E5BD0 8%,var(--card))}
+.kal-td.done .kal-m b{text-decoration:line-through;opacity:.5}
+.kal-td .kal-t{color:#8E5BD0}
