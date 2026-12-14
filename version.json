@@ -1,5 +1,5 @@
 {
-  "version": "1.291.5",
+  "version": "1.291.6",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.291.6",
+      "date": "14. december 2026",
+      "title": "Næste træning på knappen",
+      "items": [
+        "Knappen hedder nu Claus Sloth og viser, hvornår dit næste bookede hold er"
+      ]
+    },
     {
       "version": "1.291.5",
       "date": "14. december 2026",
