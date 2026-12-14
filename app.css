@@ -6788,3 +6788,11 @@ html.solo .hdr-menu{display:none}
 :root.ds2 .au-clean{color:var(--muted);font-weight:300}
 :root.ds2 .au-read{background:var(--ink,#2B2A26);color:var(--p,#fff);font-weight:500;box-shadow:0 4px 10px -4px rgba(0,0,0,.4)}
 :root.ds2 .au-tape{font-weight:500;letter-spacing:.14em;border-radius:6px;box-shadow:0 0 12px color-mix(in srgb,#E5484D 45%,transparent)}
+/* Aula-beskeder i tråde: antal beskeder i tråden i listen, svarene i korrespondancen trukket lidt ind */
+.au-tl .au-h{align-items:center}
+.au-tn{flex:none;font-style:normal;min-width:22px;height:22px;padding:0 7px;border-radius:99px;display:inline-grid;place-items:center;font-size:12px;font-weight:500;margin-left:6px;
+  background:color-mix(in srgb,var(--pastel1,#E6F57A) 70%,var(--card));color:#1f2a05;box-shadow:0 0 10px -2px color-mix(in srgb,var(--pastel1,#E6F57A) 50%,transparent)}
+.au-tl .au-h>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.au-m.re{margin-left:22px;position:relative}
+.au-m.re::before{content:'';position:absolute;left:-13px;top:-8px;bottom:50%;width:9px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:8px}
+.au-re{font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:color-mix(in srgb,var(--pastel1,#E6F57A) 50%,var(--text));margin-right:8px}

@@ -1,5 +1,5 @@
 {
-  "version": "1.264.0",
+  "version": "1.265.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.265.0",
+      "date": "14. december 2026",
+      "title": "Aula-beskeder i tråde",
+      "items": [
+        "Svar står nu sammen med den oprindelige besked – én tråd i listen med antallet af beskeder",
+        "Tryk på tråden, så vises hele korrespondancen i højre side, med den første besked øverst og svarene under",
+        "Læst, ulæst og skraldespand gælder hele tråden"
+      ]
+    },
     {
       "version": "1.264.0",
       "date": "14. december 2026",
