@@ -1,5 +1,5 @@
 {
-  "version": "1.252.4",
+  "version": "1.253.0",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,17 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.253.0",
+      "date": "14. december 2026",
+      "title": "Musikken på pauseskærmen",
+      "items": [
+        "Når der spilles musik, viser pauseskærmen coveret som en plade, der drejer, med lysringe og et levende equalizer-bånd",
+        "Stort, tyndt ur, nummer og kunstner – og knapper til forrige, pause og næste",
+        "Knappen nederst skifter mellem musik og billeder, og valget huskes (også under Indstillinger → Pauseskærm)",
+        "Musikkortet på forsiden viser også coveret som en drejende plade"
+      ]
+    },
     {
       "version": "1.252.4",
       "date": "14. december 2026",

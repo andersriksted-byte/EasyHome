@@ -32,6 +32,14 @@ Familie-dashboard (web-app på GitHub Pages) til en touchskærm/iPad på væggen
 - Fælles byggeklodser: overskrift (`cardHead`), stort tal, mærke/chip, knap, bjælke, fremhævet felt. Nye kort bygges af dem, så kortene ligner hinanden.
 - Forslag vises ALTID på en hel forside sammen med de kort, brugeren allerede har godkendt – i alle tre temaer – ikke kun kortet alene.
 
+## Retning fremad (inspiration, december 2026)
+Brugeren har vist AViiHub-dashboardet (Henrik Baron Vejrup) og "Vininvestoren"-siden som retning for både opbygning og design:
+- **Skriftopsætning:** små, spærrede versal-etiketter i områdefarven over sektioner; store, lette tal med lille hævet enhed; overskrifter hvor slutningen skifter til accentfarven ("En kælder med **karakter.**").
+- **Leg med farver:** farven bæres af skriften (ord, tal, etiketter) mere end af flader. I Lys-temaet skal pastellerne have en mørkere skrift-udgave for at kunne læses.
+- **Stemningsskærme:** fx musik som pauseskærm (drejende plade, tyndt ur), fotokapitler, Mad med stort foto.
+- Serif-tal (som i vinkælderen) er IKKE besluttet – Outfit gælder, indtil brugeren vælger andet.
+- Pauseskærmens musik/billeder skiftes direkte på pauseskærmen (brugerens ønske: "nemt fra gang til gang") – samme valg som under Indstillinger → Pauseskærm.
+
 ## Designregler fra brugeren
 - **Kort (widgets): oplæg før upload.** Når et kort laves eller ændres, gennemgås ALLE størrelser (mindst 1×1, 2×1, 1×2, 2×2, 3×1, 3×2 og de største, kortet kan få – dvs. alle fire former tiny/wide/tall/big), og hver størrelse får sin bedst mulige opstilling. Brugeren får skærmbilleder af kortet i alle størrelserne (gerne samlet på ét billede) sammen med besked om opdateringen, så der kan justeres bagefter. Der pushes uden at vente på godkendelse (ændret dec. 2026).
 - Ændringer af indstillinger (steder, kilder, kalendere, forbindelser osv.) sker KUN under Indstillinger. Forsiden og de andre sider viser og styrer (fx afspil, skift sted med pile) – de har ingen "tilføj"- eller opsætningsknapper.
