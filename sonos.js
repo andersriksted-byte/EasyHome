@@ -58,6 +58,7 @@ async function locCmd(kind, v) {
 }
 
 const rawApi = async (path, method = 'GET', body, fresh = false) => {
+  state.lastPath = path.replace(/[A-Za-z0-9_.:-]{12,}/g, '…');
   const res = await workerFetch('/sonos/api' + path, { method, body: body ? JSON.stringify(body) : undefined, ...(fresh ? { headers: { 'X-Sonos-Fresh': '1' } } : {}) });
   const t = await res.text();
   return t ? JSON.parse(t) : {};
@@ -215,7 +216,7 @@ export async function refresh(detail = true) {
       if (other) { setAnchor(other.coordinatorId || (other.playerIds || [])[0], true); state.idleSince = 0; state.groupsAt = 0; return refresh(); }
     }
   } catch (e) {
-    if (/HTTP 4(04|10)/.test(e.message)) { state.error = null; const msg = e.message; loadHousehold(true).catch(() => { state.household = null; state.error = 'Sonos svarer: ' + msg; }); } // grupper ændret: hentes igen næste gang
+    if (/HTTP 4(04|10)/.test(e.message)) { state.error = null; const msg = e.message; loadHousehold(true).catch(() => { state.household = null; state.error = 'Sonos svarer: ' + msg + ' · ' + (state.lastPath || '') + ' · ' + (() => { try { return new URL(settings.proxy.url).host.split('.')[0]; } catch (e) { return ''; } })(); }); } // grupper ændret: hentes igen næste gang
     else if (/429|kvote|Quota/i.test(e.message)) { state.pauseUntil = Date.now() + 60000; state.error = state.groups.length ? null : 'Sonos beder os vente lidt – prøver igen om et minut'; } // vent et minut, behold det vi har
     else state.error = e.message;
   }

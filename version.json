@@ -1,5 +1,5 @@
 {
-  "version": "1.253.4",
+  "version": "1.253.5",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.253.5",
+      "date": "14. december 2026",
+      "title": "Sonos-fejlsøgning",
+      "items": [
+        "Fejlbeskeden under Rum viser nu også, hvilket opslag Sonos afviser – så vi kan finde fejlen"
+      ]
+    },
     {
       "version": "1.253.4",
       "date": "14. december 2026",
