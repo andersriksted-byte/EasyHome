@@ -5128,14 +5128,15 @@ function phMusTick(c, now) {
   if (!el) { sv.insertAdjacentHTML('beforeend', '<div class="pm" id="phMus" data-nocap></div>'); el = document.getElementById('phMus'); requestAnimationFrame(() => { el.classList.add('show'); sv.classList.add('mus'); }); }
   const sig = [np.title, np.artist, np.image, np.group, (np.next || {}).title].join('|');
   if (el._sig !== sig) {
-    el._sig = sig; const cov = np.image ? `background-image:url('${esc(np.image)}')` : '';
+    el._sig = sig; el._wx = ''; const cov = np.image ? `background-image:url('${esc(np.image)}')` : '';
     el.innerHTML = `<div class="pm-bg"><i style="${cov}"></i></div><div class="pm-shade"></div>
-<div class="pm-top"><div class="pm-clock"><b id="pmClk"></b><span id="pmDate"></span></div><div class="pm-room">${svg('musik', 18)}<span>${esc(np.group || 'Sonos')}</span></div></div>
-<div class="pm-stage"><div class="pm-rings"><i></i><i></i><i></i></div><div class="pm-disc${cov ? '' : ' none'}"><i style="${cov}">${cov ? '' : svg('musik', 90)}</i></div></div>
-<div class="pm-info"><small class="pm-kick">Spiller nu</small><b class="pm-ti">${esc(np.title || '')}</b><span class="pm-ar">${esc(np.artist || '')}</span>
-<div class="pm-eq">${PM_EQ}</div>
-<div class="pm-prog"><i id="pmBar"></i></div><div class="pm-tm"><span id="pmPos"></span><span id="pmDur"></span></div>
-<div class="pm-ctl"><button class="pm-b" data-mctl="prev" aria-label="Forrige">${fillSvg('prev', 22)}</button><button class="pm-b main" data-mctl="play" aria-label="Afspil/pause" id="pmPlay"></button><button class="pm-b" data-mctl="next" aria-label="Næste">${fillSvg('next', 22)}</button></div>
+<div class="pm-top"><div class="pm-left"><div class="pm-clock"><b id="pmClk"></b><span id="pmDate"></span></div><div class="pm-wx" id="pmWx"></div></div>
+<div class="pm-stage"><div class="pm-rings"><i></i><i></i><i></i></div><div class="pm-disc${cov ? '' : ' none'}"><i style="${cov}">${cov ? '' : svg('musik', 60)}</i></div></div></div>
+<div class="pm-viz"></div>
+<div class="pm-info"><div class="pm-kick"><b id="pmLeft"></b><span>${svg('musik', 14)} ${esc(np.group || 'Sonos')}</span></div><b class="pm-ti">${esc(np.title || '')}</b><span class="pm-ar">${esc(np.artist || '')}</span>
+<div class="pm-prog"><i id="pmBar"></i></div>
+<div class="pm-ctl"><div class="pm-pl"><button class="pm-b" data-mctl="prev" aria-label="Forrige">${fillSvg('prev', 22)}</button><button class="pm-b main" data-mctl="play" aria-label="Afspil/pause" id="pmPlay"></button><button class="pm-b" data-mctl="next" aria-label="Næste">${fillSvg('next', 22)}</button></div>
+<div class="pm-vol"><button class="pm-b sm" data-mctl="vdn" aria-label="Lavere">−</button><b id="pmVol"></b><button class="pm-b sm" data-mctl="vup" aria-label="Højere">+</button></div></div>
 ${np.next && np.next.title ? `<div class="pm-nx"><small>Næste</small><b>${esc(np.next.title)}</b>${np.next.artist ? `<span> · ${esc(np.next.artist)}</span>` : ''}</div>` : ''}</div>
 <button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button>`;
   }
@@ -5143,13 +5144,21 @@ ${np.next && np.next.title ? `<div class="pm-nx"><small>Næste</small><b>${esc(n
   const pl = document.getElementById('pmPlay'); const pk = np.playing ? 'pause' : 'play'; if (pl && pl._k !== pk) { pl._k = pk; pl.innerHTML = fillSvg(pk, 30); }
   const ck = document.getElementById('pmClk'); if (ck) ck.textContent = hhmm(d);
   const dt = document.getElementById('pmDate'); if (dt) dt.textContent = cap(longDate(d));
-  const bar = document.getElementById('pmBar'); const ps = document.getElementById('pmPos'); const du = document.getElementById('pmDur');
-  if (bar) { bar.style.width = p ? Math.min(100, (p.pos / p.dur) * 100).toFixed(2) + '%' : '0%'; ps.textContent = p ? mmss(p.pos) : ''; du.textContent = p ? mmss(p.dur) : ''; }
+  // Nedtælling til nummeret er færdigt (radio har ingen længde – så står der bare Spiller nu)
+  const lf = document.getElementById('pmLeft'); if (lf) lf.textContent = p ? '−' + mmss(p.dur - p.pos) : 'Spiller nu';
+  const bar = document.getElementById('pmBar'); if (bar) bar.style.width = p ? Math.min(100, (p.pos / p.dur) * 100).toFixed(2) + '%' : '0%';
+  const vo = document.getElementById('pmVol'); if (vo) vo.textContent = np.volume == null ? '–' : String(np.volume);
+  // Vejret (opdateres, når tallene ændrer sig)
+  const wx = document.getElementById('pmWx'); const plc = wxsPlace(); const w = plc && D.wx[plc.id];
+  if (wx) { const k = w ? [w.now.temp, w.now.code, w.now.isDay, (w.days[0] || {}).max, (w.days[0] || {}).min].join('|') : '';
+    if (el._wx !== k) { el._wx = k; wx.innerHTML = w ? `${W.weatherIcon(w.now.code, w.now.isDay, 44)}<b>${fmtTemp(w.now.temp)}</b><span><em>${esc(W.codeText(w.now.code))}</em><small>↑ ${fmtTemp((w.days[0] || {}).max)}  ↓ ${fmtTemp((w.days[0] || {}).min)}</small></span>` : ''; } }
 }
 function phMusTap(t) {
   const b = t && t.closest && t.closest('[data-mtg],[data-mctl]'); if (!b) return false;
   if (b.dataset.mtg !== undefined) { const c = phCfg(); settings.photos = { ...c, mus: c.mus === false }; save(); PHS.musSeen = Date.now(); phMusTick(phCfg(), Date.now()); if (ui.page === 'indstillinger') softRender(); return true; }
-  const k = b.dataset.mctl; sonosDo(k === 'play' ? S.togglePlay : k === 'next' ? S.next : S.prev); setTimeout(() => phMusTick(phCfg(), Date.now()), 500); return true;
+  const k = b.dataset.mctl;
+  if (k === 'vup' || k === 'vdn') { const v = Math.max(0, Math.min(100, (S.nowPlaying().volume || 0) + (k === 'vup' ? 4 : -4))); S.state.volume = { ...(S.state.volume || {}), volume: v }; phMusTick(phCfg(), Date.now()); sonosDo(() => S.setVolume(v)); return true; }
+  sonosDo(k === 'play' ? S.togglePlay : k === 'next' ? S.next : S.prev); setTimeout(() => phMusTick(phCfg(), Date.now()), 500); return true;
 }
 function phSaverOpen() {
   // Nyt tilfældigt billede hver gang pauseskærmen tændes (ikke det, der stod sidst)

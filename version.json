@@ -1,5 +1,5 @@
 {
-  "version": "1.255.3",
+  "version": "1.256.0",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,17 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.256.0",
+      "date": "14. december 2026",
+      "title": "Ny musik-pauseskærm",
+      "items": [
+        "Pladen drejer nu oppe i højre hjørne",
+        "Over nummerets navn tæller tiden ned, til nummeret er færdigt",
+        "Skru op og ned for lyden med − og + på pauseskærmen",
+        "Vejret står under uret – equalizeren er fjernet"
+      ]
+    },
     {
       "version": "1.255.3",
       "date": "14. december 2026",
