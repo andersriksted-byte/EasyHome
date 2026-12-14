@@ -6385,7 +6385,7 @@ function kalHero() {
   const tabs = [['over', 'Overblik', nToday ? `${nToday} i dag` : 'fri i dag'], ['kalender', 'Kalender', `uge ${isoWeek(new Date())}`]]
     .concat(svcUsed('holdsport') && pageOn('holdsport') ? [['holdsport', 'Holdsport', next((e) => e.hs)]] : [])
     .concat(svcUsed('kampklar') && pageOn('kampklar') ? [['kampklar', 'KampKlar', next((e) => e.db)]] : [])
-    .concat(svcUsed('traening') && pageOn('traening') ? [['traening', 'Træning', next((e) => e.ts)]] : []);
+    .concat(svcUsed('traening') && pageOn('traening') ? [['traening', 'Træning', `Claus Sloth · ${next((e) => e.ts)}`]] : []);
   return `<section class="auh kalh"><img alt="" src="chap5.jpg?v=${APP_VERSION}" style="object-position:50% 45%;filter:brightness(.7)"${window.__chapFlying ? ' class="nf"' : window.__auhOk3 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk3=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
     <div class="auh-tx"><small>Familiens aftaler</small><b>Kalender og aktiviteter</b><span>${line}</span></div></section>
   <nav class="auh-tabs kal-tabs" style="--n:${tabs.length};--i:${Math.max(0, tabs.findIndex((t) => t[0] === view))}"><i class="auh-ind"></i>${tabs.map(([v, l, s]) => `<button class="auh-t${view === v ? ' on' : ''}" data-act="kalTab" data-v="${v}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${KAL_IC[v]}"/></svg><b>${l}</b><small>${esc(s)}</small></button>`).join('')}</nav>`;

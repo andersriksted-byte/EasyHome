@@ -7395,3 +7395,25 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .cal-fltpop .legend>button[aria-pressed=true]::after{background:var(--mc,var(--pastel3)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a1f4a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat;box-shadow:0 0 10px -2px color-mix(in srgb,var(--mc,var(--pastel3)) 70%,transparent)}
 .cal-fltpop .legend>button i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,#888)}
 .cal-fltpop .legend>button.off{opacity:.7}
+/* Træning (Claus Sloth): mindre kalender; nederst statistik over bookinger pr. måned og mine hold på langs */
+@media (min-width:701px){
+  .ts-bk-cal{padding:10px 14px}
+  .ts-bk-cal .ts-cd{height:26px!important;min-height:0!important;font-size:12px}
+  .ts-bk-cal .ts-mh{font-size:14px;margin-bottom:2px}
+  .ts-bk-main{grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr) auto!important}
+  .ts-bk-side{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:12px;overflow:visible!important;padding:14px 16px}
+  .ts-bk-side .ts-quota{order:1;flex:none!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;column-gap:26px;row-gap:4px}
+  .ts-bk-side .ts-quota>*{flex:1 1 100%}
+  .ts-bk-side .ts-quota>.ts-q{flex:1 1 260px}
+  .ts-bk-side .ts-q{grid-template-columns:auto 1fr auto;font-weight:400;font-size:15px}
+  .ts-bk-side .ts-q b{font-weight:500}
+  .ts-bk-side .ts-q .ts-qd{font-weight:300;font-size:12px}
+  .ts-bk-side .ts-mine{order:2;flex:none!important;display:grid!important;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:190px;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px;scrollbar-width:none}
+  .ts-bk-side .ts-mine::-webkit-scrollbar{display:none}
+  .ts-bk-side .ts-mine>.hs-dh{grid-row:1;grid-column:1/span 3;position:sticky;left:0;margin:0;padding:0 2px}
+  .ts-bk-side .ts-mine>.ts-mi,.ts-bk-side .ts-mine>.small{grid-row:2}
+  .ts-bk-side .ts-mi{min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:2px;border-radius:16px;padding:10px 14px!important}
+  .ts-bk-side .ts-mi b{font-size:13px;font-weight:400;color:var(--muted)}
+  .ts-bk-side .ts-mi span{font-size:16px;font-weight:500}
+  .ts-bk-side .ts-canc{order:3;font-size:13px;font-weight:300}
+}
