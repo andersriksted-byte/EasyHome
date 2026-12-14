@@ -66,8 +66,12 @@ const rawApi = async (path, method = 'GET', body, fresh = false) => {
 // Så hentes grupperne igen, og kaldet prøves én gang til med den nye gruppe.
 const api = async (path, method = 'GET', body) => {
   try { return await rawApi(path, method, body); } catch (e) {
+    if (!/HTTP 4(04|10)/.test(e.message)) throw e;
+    // Husstanden selv er væk (Sonos-systemet er sat op på ny): hent den igen og prøv med den nye
+    const hm = /^\/households\/([^/]+)(\/.*)?$/.exec(path);
+    if (hm) { const old = hm[1]; await loadHousehold(true); if (!state.household || state.household === old) throw e; return rawApi('/households/' + state.household + (hm[2] || ''), method, body); }
     const m = /^\/groups\/([^/]+)(\/.*)?$/.exec(path);
-    if (!m || !/HTTP 4(04|10)/.test(e.message)) throw e;
+    if (!m) throw e;
     // Hent grupperne igen og brug den gruppe, det samme rum nu er i
     const old = m[1]; const og = state.groups.find((g) => g.id === old);
     const room = og && !(og.playerIds || []).includes(anchor()) ? og.coordinatorId : anchor();
@@ -137,10 +141,10 @@ export async function startLogin() {
 export async function logout() { await workerFetch('/sonos/logout', { method: 'POST', body: '{}' }); state.connected = false; }
 
 export async function loadHousehold(fresh = false) {
-  const hh = await (fresh && state.household ? Promise.resolve({ households: [{ id: state.household }] }) : api('/households'));
+  const hh = fresh ? await rawApi('/households', 'GET', undefined, true).catch(() => rawApi('/households')) : await api('/households');
   state.household = hh.households && hh.households[0] ? hh.households[0].id : null;
   if (!state.household) throw new Error('Ingen Sonos-husstand fundet');
-  const g = fresh ? await rawApi(`/households/${state.household}/groups`, 'GET', undefined, true).catch(() => api(`/households/${state.household}/groups`)) : await api(`/households/${state.household}/groups`);
+  const g = fresh ? await rawApi(`/households/${state.household}/groups`, 'GET', undefined, true).catch(() => rawApi(`/households/${state.household}/groups`)) : await api(`/households/${state.household}/groups`);
   state.groups = g.groups || []; state.players = g.players || [];
   state.groupsAt = 0; // hent også, hvad de andre grupper spiller
   if (!state.players.some((p) => p.id === anchor())) {
@@ -209,7 +213,7 @@ export async function refresh(detail = true) {
       if (other) { setAnchor(other.coordinatorId || (other.playerIds || [])[0], true); state.idleSince = 0; state.groupsAt = 0; return refresh(); }
     }
   } catch (e) {
-    if (/HTTP 4(04|10)/.test(e.message)) { state.error = null; loadHousehold(true).catch(() => { state.household = null; }); } // grupper ændret: hentes igen næste gang
+    if (/HTTP 4(04|10)/.test(e.message)) { state.error = null; const msg = e.message; loadHousehold(true).catch(() => { state.household = null; state.error = 'Sonos svarer: ' + msg; }); } // grupper ændret: hentes igen næste gang
     else if (/429|kvote|Quota/i.test(e.message)) { state.pauseUntil = Date.now() + 60000; state.error = null; } // vent et minut, behold det vi har
     else state.error = e.message;
   }

@@ -1,5 +1,5 @@
 {
-  "version": "1.253.1",
+  "version": "1.253.2",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,15 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.253.2",
+      "date": "14. december 2026",
+      "title": "Sonos finder højttalerne igen",
+      "items": [
+        "Er Sonos-systemet blevet sat op på ny eller grupperet om, henter easyHome nu både huset og rummene forfra",
+        "Svarer Sonos stadig med en fejl, står den præcise besked på Musik-siden"
+      ]
+    },
     {
       "version": "1.253.1",
       "date": "14. december 2026",
