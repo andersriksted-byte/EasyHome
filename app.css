@@ -6796,3 +6796,4 @@ html.solo .hdr-menu{display:none}
 .au-m.re{margin-left:22px;position:relative}
 .au-m.re::before{content:'';position:absolute;left:-13px;top:-8px;bottom:50%;width:9px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:8px}
 .au-re{font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:color-mix(in srgb,var(--pastel1,#E6F57A) 50%,var(--text));margin-right:8px}
+.au-nw{touch-action:none} /* sedlerne kan trækkes med det samme med en finger */

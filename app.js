@@ -5854,14 +5854,14 @@ const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [setting
   });
   document.addEventListener('pointermove', (e) => {
     if (!st || e.pointerId !== st.pid) return; const dx = e.clientX - st.x; const dy = e.clientY - st.y;
-    if (!st.on) { if (Math.hypot(dx, dy) < 8) return; if (st.touch) { clearTimeout(st.t); st = null; return; } lift(); } // finger, der bevæger sig før løft = scroll
+    if (!st.on) { if (Math.hypot(dx, dy) < 8) return; clearTimeout(st.t); lift(); } // sedlen følger fingeren med det samme (tavlen rulles ved at trække i et tomt felt)
     st.dx = dx; st.dy = dy; if (st.g) st.g.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 40}deg) scale(1.04)`;
     const b = document.querySelector('.au-bin'); const hot = !!binAt(e.clientX, e.clientY); if (b) b.classList.toggle('hot', hot);
 
     // Træk mod tavlens øverste/nederste kant: den scroller med (men ikke når man er ved skraldespanden)
     const sc = st.w.closest('.au-notes'); if (sc && !hot) { const r = sc.getBoundingClientRect(); if (e.clientY > r.bottom - 40 && e.clientX < r.right - 140) sc.scrollTop += 12; else if (e.clientY < r.top + 40) sc.scrollTop -= 12; }
   });
-  window.__auHold = (e) => { if (st && st.on) e.preventDefault(); }; // mens man trækker, må siden ikke scrolle (sættes kun på opslagstavlen – se bindHold)
+  window.__auHold = (e) => { if (st) e.preventDefault(); }; // mens man trækker, må siden ikke scrolle (sættes kun på opslagstavlen – se bindHold)
   document.addEventListener('pointerup', (e) => { if (!st || e.pointerId !== st.pid) return; end(st.on ? binAt(e.clientX, e.clientY) : null); });
   document.addEventListener('pointercancel', () => { if (st && !st.on) { clearTimeout(st.t); st = null; } else end(null); });
   document.addEventListener('click', (e) => { if (skipClick && e.target.closest && e.target.closest('.au-nw')) { e.stopPropagation(); e.preventDefault(); } }, true);
