@@ -1,5 +1,5 @@
 {
-  "version": "1.253.8",
+  "version": "1.253.9",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.253.9",
+      "date": "14. december 2026",
+      "title": "Sonos som i morges",
+      "items": [
+        "Sonos-forbindelsen er sat tilbage til, som den var i morges"
+      ]
+    },
     {
       "version": "1.253.8",
       "date": "14. december 2026",

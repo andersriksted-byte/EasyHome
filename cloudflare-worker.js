@@ -172,7 +172,7 @@ function cors(env) {
   return {
     'Access-Control-Allow-Origin': env.APP_ORIGIN || '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Dash-Key, X-Sonos-Fresh',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Dash-Key',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin'
   };
@@ -1443,8 +1443,7 @@ async function sonos(req, env, path) {
     // Alle skærme deler svarene: samme spørgsmål inden for få sekunder besvares fra cachen (Sonos har en kvote pr. minut)
     const ck = new Request('https://cache.local/sonos' + sub);
     const ttl = /favorites|playlists|^\/households$/.test(sub) ? 300 : /\/groups$/.test(sub) ? 20 : 6;
-    const fresh = req.headers.get('X-Sonos-Fresh') === '1' && Date.now() >= SONOS_BACKOFF; // grupperne er lige blevet ændret: spørg Sonos direkte (ikke mens Sonos beder os vente)
-    if (req.method === 'GET' && !fresh) {
+    if (req.method === 'GET') {
       const m = SONOS_C.get(sub);
       if (m && (Date.now() - m.at < ttl * 1000 || Date.now() < SONOS_BACKOFF)) return out(m.text, 200, 'mem');
       if (Date.now() >= SONOS_BACKOFF) { try { const c = await caches.default.match(ck); if (c) { const text = await c.text(); SONOS_C.set(sub, { text, at: Date.now() - 1000 }); return out(text, 200, 'cache'); } } catch (e) { /* ignorer */ } }
@@ -1464,7 +1463,6 @@ async function sonos(req, env, path) {
       return json(env, { error: 'Sonos beder os vente lidt (kvote) – prøver igen om et minut' }, 429);
     }
     if (req.method === 'GET' && up.ok) { SONOS_C.set(sub, { text, at: Date.now() }); if (SONOS_C.size > 200) SONOS_C.clear(); try { await caches.default.put(ck, new Response(text, { headers: { 'Cache-Control': 'max-age=' + ttl } })); } catch (e) { /* ignorer */ } }
-    if (up.status === 404 || up.status === 410) SONOS_C.clear(); // en gruppe er væk: glem de gemte svar
     if (req.method === 'POST') { // efter et tryk skal alle skærme se det nye med det samme
       SONOS_C.clear();
       const g = /^\/groups\/([^/]+)/.exec(sub); if (g) await Promise.all(['/playback', '/playbackMetadata', '/groupVolume'].map((x) => caches.default.delete(new Request('https://cache.local/sonos/groups/' + g[1] + x)).catch(() => {})));
