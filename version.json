@@ -1,5 +1,5 @@
 {
-  "version": "1.258.0",
+  "version": "1.258.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.258.1",
+      "date": "14. december 2026",
+      "title": "Beskeder på startsiden",
+      "items": [
+        "Beskedklokken sidder nu øverst til højre på startsiden",
+        "Tryk på en besked åbner den, hvor den hører til"
+      ]
+    },
     {
       "version": "1.258.0",
       "date": "14. december 2026",

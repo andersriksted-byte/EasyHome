@@ -431,11 +431,11 @@ function bellHtml() {
   return `<button class="bell${n ? ' has' : ''}${ring ? ' ring' : ''}${ui.bellOpen ? ' on' : ''}" data-act="bell" aria-label="Beskeder${n ? ': ' + n + ' nye' : ''}" aria-expanded="${!!ui.bellOpen}">${BELL_SVG}${n ? `<em>${n > 99 ? '99+' : n}</em>` : ''}</button>${pop}`;
 }
 const BELL_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
-function renderBell() { const el = document.getElementById('bellWrap'); if (!el) return; const h = bellHtml(); if (el._h !== h.replace(' ring', '')) { el.innerHTML = h; el._h = h.replace(' ring', ''); } }
+function renderBell() { const h = bellHtml(); ['bellWrap', 'bellWrapChap'].forEach((id) => { const el = document.getElementById(id); if (!el) return; const hh = id === 'bellWrapChap' || !document.getElementById('bellWrapChap') ? h : h.replace(/<div class="bell-pop"[\s\S]*$/, ''); if (el._h !== hh.replace(' ring', '')) { el.innerHTML = hh; el._h = hh.replace(' ring', ''); } }); } // startsiden har sin egen klokke øverst til højre
 function bellRefresh() { if (!ui.bellOpen) renderBell(); } // er listen åben, opdateres den ikke under fingeren
 // Luk listen ved tryk udenfor – eller når man har trykket på en besked
 document.addEventListener('click', (e) => {
-  if (ui.twOpen && !e.target.closest('.tw-pick')) { ui.twOpen = ''; setTimeout(() => renderMain(false), 0); } if (!ui.bellOpen) return; const w = e.target.closest && e.target.closest('#bellWrap');
+  if (ui.twOpen && !e.target.closest('.tw-pick')) { ui.twOpen = ''; setTimeout(() => renderMain(false), 0); } if (!ui.bellOpen) return; const w = e.target.closest && e.target.closest('#bellWrap,#bellWrapChap');
   if (!w || (e.target.closest('.bell-pop [data-act]') && !e.target.closest('[data-act="msgHide"],[data-act="msgMore"]'))) { ui.bellOpen = false; setTimeout(renderBell, 0); } else if (e.target.closest('[data-act="msgHide"],[data-act="msgMore"]')) setTimeout(renderBell, 0); });
 
 /* ---------- Footer ---------- */
@@ -5188,16 +5188,18 @@ function chapOpen() {
   document.getElementById('chap')?.remove();
   const el = document.createElement('div'); el.id = 'chap'; el.className = 'chap'; el.setAttribute('data-nocap', '');
   const d = new Date();
-  el.innerHTML = `<div class="chap-top"><b>${hhmm(d)}</b><span>${esc(cap(longDate(d)))}</span></div>
+  el.innerHTML = `<div class="chap-top"><b>${hhmm(d)}</b><span>${esc(cap(longDate(d)))}</span><span class="bell-wrap chap-bell" id="bellWrapChap"></span></div>
 <div class="chap-list">${CHAP.map((c, i) => { const priv = i === 0 && settings.chapImg1; const sub = i === 0 ? settings.chapSub || '' : c.s;
   return `<button class="chap-t" data-act="chapGo" data-page="${c.page}"><img alt="" style="object-position:${c.pos || '50% 50%'};filter:brightness(${c.dim || .9})"${priv ? ' data-ph1="1"' : ` src="${c.img}?v=${APP_VERSION}"`} onload="this.classList.add('in')" onerror="this.remove()"><i class="chap-sh"></i>
 <span class="chap-tx">${c.logo ? `<img class="chap-logo" src="${c.logo}?v=${APP_VERSION}" alt="${esc(c.t)}">` : `<b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`}</span><span class="chap-go"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button>`; }).join('')}</div>`;
-  document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  document.body.appendChild(el); ui.bellOpen = false; renderBell(); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
   // Husets eget billede hentes fra jeres server (bag login) – det ligger ikke i den offentlige kode
   const pi = el.querySelector('img[data-ph1]'); if (pi) { const id = settings.chapImg1; const u = PH.cached(id); if (u) pi.src = u; else PH.url(id).then((x) => { pi.src = x; }).catch(() => pi.remove()); }
   clearInterval(chapOpen.t); chapOpen.t = setInterval(() => { const t = el.querySelector('.chap-top b'); if (!document.body.contains(el)) { clearInterval(chapOpen.t); return; } const n = new Date(); t.textContent = hhmm(n); }, 15000);
 }
-function chapClose() { const el = document.getElementById('chap'); if (!el) return; el.classList.remove('show'); el.classList.add('out'); setTimeout(() => el.remove(), 450); }
+// Tryk på en besked i startsidens klokke: luk startsiden, så man ser det, beskeden åbner
+document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('#chap .bell-pop [data-act]'); if (t && !t.closest('[data-act="msgHide"],[data-act="msgMore"]')) chapClose(); }, true);
+function chapClose() { const el = document.getElementById('chap'); if (!el) return; const bw = document.getElementById('bellWrapChap'); if (bw) bw.id = ''; ui.bellOpen = false; setTimeout(renderBell, 0); el.classList.remove('show'); el.classList.add('out'); setTimeout(() => el.remove(), 450); }
 function phSaverOpen() {
   // Nyt tilfældigt billede hver gang pauseskærmen tændes (ikke det, der stod sidst)
   PHS.idx++; PHS.at = Date.now();
