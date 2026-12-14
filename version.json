@@ -1,5 +1,5 @@
 {
-  "version": "1.256.0",
+  "version": "1.256.1",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.256.1",
+      "date": "14. december 2026",
+      "title": "Pladen i hjørnet",
+      "items": [
+        "Pladen på musik-pauseskærmen er større og kører en tredjedel ud af billedet i hjørnet"
+      ]
+    },
     {
       "version": "1.256.0",
       "date": "14. december 2026",

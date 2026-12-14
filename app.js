@@ -5130,8 +5130,8 @@ function phMusTick(c, now) {
   if (el._sig !== sig) {
     el._sig = sig; el._wx = ''; const cov = np.image ? `background-image:url('${esc(np.image)}')` : '';
     el.innerHTML = `<div class="pm-bg"><i style="${cov}"></i></div><div class="pm-shade"></div>
-<div class="pm-top"><div class="pm-left"><div class="pm-clock"><b id="pmClk"></b><span id="pmDate"></span></div><div class="pm-wx" id="pmWx"></div></div>
-<div class="pm-stage"><div class="pm-rings"><i></i><i></i><i></i></div><div class="pm-disc${cov ? '' : ' none'}"><i style="${cov}">${cov ? '' : svg('musik', 60)}</i></div></div></div>
+<div class="pm-stage"><div class="pm-rings"><i></i><i></i><i></i></div><div class="pm-disc${cov ? '' : ' none'}"><i style="${cov}">${cov ? '' : svg('musik', 60)}</i></div></div>
+<div class="pm-top"><div class="pm-left"><div class="pm-clock"><b id="pmClk"></b><span id="pmDate"></span></div><div class="pm-wx" id="pmWx"></div></div></div>
 <div class="pm-viz"></div>
 <div class="pm-info"><div class="pm-kick"><b id="pmLeft"></b><span>${svg('musik', 14)} ${esc(np.group || 'Sonos')}</span></div><b class="pm-ti">${esc(np.title || '')}</b><span class="pm-ar">${esc(np.artist || '')}</span>
 <div class="pm-prog"><i id="pmBar"></i></div>
