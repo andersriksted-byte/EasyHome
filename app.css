@@ -7040,3 +7040,11 @@ html.solo .hdr-menu{display:none}
 .md-notesheet{width:min(560px,92vw)}
 .md-nsub{margin:0 0 14px;font-size:18px;font-weight:300;color:var(--muted)}
 .md-qx{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text);font-size:15px;cursor:pointer;display:grid;place-items:center}
+/* Hvem kan li' retten */
+.md-like{align-self:flex-start;margin-top:4px;font-size:12px;font-weight:400;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--mc) 22%,transparent);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.md-today .md-like{background:rgba(0,0,0,.35);color:#fff;backdrop-filter:blur(6px);font-size:14px;margin:4px 0 2px}
+.md-fam{display:flex;flex-wrap:wrap;gap:8px;padding:18px 28px 0}
+.md-fk{padding:6px 12px;border-radius:99px;font-size:14px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--muted)}
+.md-fk.yes{background:color-mix(in srgb,var(--good) 22%,transparent);color:var(--text)}
+.md-fk.no{background:color-mix(in srgb,#E5484D 16%,transparent);color:var(--text)}
+.md-sel span{white-space:nowrap}

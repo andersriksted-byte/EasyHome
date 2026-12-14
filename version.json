@@ -1,5 +1,5 @@
 {
-  "version": "1.277.2",
+  "version": "1.278.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.278.0",
+      "date": "14. december 2026",
+      "title": "Hvem kan li' retten?",
+      "items": [
+        "Retterne viser 👍 med navnene på dem i familien, der kan li' dem (eller \"Alle\")",
+        "I opskriften står hele familien med 👍, 👎 eller ingen mening",
+        "Filtrér kogebogen efter, hvem der kan li' retten, eller sortér efter flest 👍"
+      ]
+    },
     {
       "version": "1.277.2",
       "date": "14. december 2026",

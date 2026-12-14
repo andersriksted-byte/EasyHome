@@ -43,6 +43,7 @@ async function connect(user) {
     if (!fid) { state.status = 'nofamily'; onChange(); return; }
     state.fid = fid; state.status = 'ok';
     const col = (c) => fs.collection('families/' + fid + '/' + c);
+    unsubs.push(fs.doc('families/' + fid + '/meta/settings').onSnapshot((d) => { state.kids = (d.exists && Array.isArray(d.data().kids)) ? d.data().kids : []; onChange(); }, () => {}));
     unsubs.push(col('lists').doc('shopping').onSnapshot((d) => { state.shopping = (d.exists && Array.isArray(d.data().items)) ? d.data().items : []; onChange(); }, fail));
     const mon = mondayOf(new Date());
     [mon, addDays(mon, 7)].forEach((m) => {
@@ -149,7 +150,7 @@ async function loadAll() {
   if (!fs || !state.fid) return;
   try {
     const snap = await fs.collection('families/' + state.fid + '/recipes').get();
-    snap.docs.forEach((d) => { const r = d.data() || {}; state.recipes[d.id] = { title: r.title, image: r.image, time: r.time, themes: r.themes, description: r.description, ingredients: r.ingredients || [], steps: r.steps || [], servings: r.servings || null, createdAt: r.createdAt || 0, tags: r.tags || [] }; }); // fylder også madplanens retter ud
+    snap.docs.forEach((d) => { const r = d.data() || {}; state.recipes[d.id] = { title: r.title, image: r.image, time: r.time, themes: r.themes, description: r.description, ingredients: r.ingredients || [], steps: r.steps || [], servings: r.servings || null, createdAt: r.createdAt || 0, tags: r.tags || [], kids: r.kids || null }; }); // fylder også madplanens retter ud
     const list = snap.docs.map((d) => { const r = d.data() || {}; return { id: d.id, title: r.title || '', image: imgUrl(r.image), art: artColors(r.title), time: r.time || '', theme: (r.themes || [])[0] || '', intro: intro(r), meals: recipeMeals(r) }; }).filter((r) => r.title);
     for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
     list.sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0)); // retter med foto først
@@ -173,7 +174,7 @@ export async function fullRecipe(id) {
   const r = state.recipes[id]; if (r && r.steps && r.ingredients) return r;
   if (!fs || !state.fid) return r || null;
   try { let d = await fs.doc('families/' + state.fid + '/recipes/' + id).get(); if (!d.exists && /^c_/.test(id)) d = await fs.doc('library/' + id.slice(2)).get();
-    if (d.exists) { const x = d.data(); state.recipes[id] = { ...(state.recipes[id] || {}), title: x.title, image: x.image, time: x.time, themes: x.themes, description: x.description, ingredients: x.ingredients || [], steps: x.steps || [], servings: x.servings || null }; } } catch (e) { /* ignorer */ }
+    if (d.exists) { const x = d.data(); state.recipes[id] = { ...(state.recipes[id] || {}), title: x.title, image: x.image, time: x.time, themes: x.themes, description: x.description, ingredients: x.ingredients || [], steps: x.steps || [], servings: x.servings || null, kids: x.kids || null, tags: x.tags || [] }; } } catch (e) { /* ignorer */ }
   return state.recipes[id] || null;
 }
 
@@ -257,3 +258,9 @@ export async function removeFromPlan(wk, eid) {
   const ref = fs.doc('families/' + state.fid + '/plans/' + wk);
   await fs.runTransaction(async (tx) => { const d = await tx.get(ref); const entries = ((d.exists && d.data().entries) || []).filter((x) => x.id !== eid); tx.set(ref, { entries }, { merge: true }); });
 }
+
+// Hvem i familien kan lide retten (samme som Madro: r.kids[id] = true/false; gamle "børn"-mærker tæller for de to første)
+export const kidsList = () => (Array.isArray(state.kids) && state.kids.length ? state.kids : []);
+export function kidLikes(rid, kid) { const r = state.recipes[rid] || {}; const m = r.kids || {}; if (m[kid] === true || m[kid] === false) return m[kid]; if (kid in m) return null;
+  return (kid === 'c1' || kid === 'c2') && (r.tags || []).some((t) => /b(ø|o)rn/i.test(t)) ? true : null; }
+export const likers = (rid) => kidsList().filter((k) => kidLikes(rid, k.id) === true);
