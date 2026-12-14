@@ -7601,3 +7601,13 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .kal-body.kal-kalender{display:flex;flex-direction:column;gap:12px}
 .kal-body.kal-kalender>.kal-laybar{flex:none}
 .kal-page2 .hs-bar>.tr-chips:empty{display:none}
+/* To do: swipe til venstre for at slette */
+.tdh-sw{position:relative;border-radius:16px;overflow:hidden;touch-action:pan-y}
+.tdh-swdel{position:absolute;top:0;right:0;bottom:0;width:104px;border:0;font:inherit;font-size:15px;font-weight:400;color:#fff;background:var(--hot,#E5484D);cursor:pointer}
+.tdh-sw>.tdh-r{position:relative;z-index:1;transition:transform .25s cubic-bezier(.3,.7,.2,1);background-clip:padding-box}
+.tdh-sw>.tdh-r:not(.late){background:color-mix(in srgb,var(--text) 4%,var(--card))}
+.tdh-sw.open>.tdh-r{transform:translateX(-104px)}
+.tdh-swed{position:absolute;top:0;left:0;bottom:0;width:140px;display:none;align-items:center;padding-left:22px;font-size:15px;font-weight:400;color:#2a1f4a;background:var(--mc,var(--pastel3))}
+.tdh-sw.right .tdh-swed{display:flex}
+.tdh-sw.right .tdh-swdel{display:none}
+.tdh-sw:not(.open):not(.left) .tdh-swdel{visibility:hidden}

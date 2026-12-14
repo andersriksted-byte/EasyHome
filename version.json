@@ -1,5 +1,5 @@
 {
-  "version": "1.296.4",
+  "version": "1.297.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.297.0",
+      "date": "14. december 2026",
+      "title": "Swipe på to do'er",
+      "items": [
+        "Swipe en to do til venstre for at slette den – tryk på Slet",
+        "Swipe til højre for at rette den"
+      ]
+    },
     {
       "version": "1.296.4",
       "date": "14. december 2026",
