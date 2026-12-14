@@ -1,5 +1,5 @@
 {
-  "version": "1.254.0",
+  "version": "1.255.0",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,15 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.255.0",
+      "date": "14. december 2026",
+      "title": "Vælg afsnit og sange",
+      "items": [
+        "Tryk på en podcast under Musik for at se alle afsnit og vælge, hvilket der skal spilles – eller tryk Afspil nyeste",
+        "På vægskærmen viser knappen Kø sangene i den playliste, der spiller – tryk på en sang for at hoppe til den"
+      ]
+    },
     {
       "version": "1.254.0",
       "date": "14. december 2026",

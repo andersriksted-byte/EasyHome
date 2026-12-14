@@ -2253,6 +2253,10 @@ const APP = {
       if (path.startsWith('/somfy/')) return await somfy(req, env, path);
       if (path.startsWith('/el/')) return await el(req, env, path, ctx);
       if (path === '/podcast/resolve' && req.method === 'POST') return await podcastResolve(req, env);
+      // Seriens afsnit (til at vælge et bestemt afsnit på Musik-siden)
+      if (path === '/podcast/eps') { const id = new URL(req.url).searchParams.get('id') || ''; if (!/^[0-9a-f]{16}$/.test(id)) return json(env, { error: 'Ugyldig serie' }, 400);
+        const p = await podcastEps(env, id); if (!p) return json(env, { error: 'Ukendt serie' }, 404);
+        return json(env, { id, name: p.meta.name, image: p.meta.image, queueBaseUrl: new URL(req.url).origin + '/cq/' + id + '/v2.3/', eps: p.eps.slice(0, 150).map((e) => ({ id: e.id, title: e.title, date: e.date, dur: e.dur, url: e.url, image: e.image })) }); }
       // Søg efter en podcast i Apples offentlige katalog (alle podcasts med et åbent RSS-feed – fx Politiken, Radio4, Zetland)
       if (path === '/podcast/search') {
         const q = (new URL(req.url).searchParams.get('q') || '').trim().slice(0, 100); if (q.length < 2) return json(env, { results: [] });

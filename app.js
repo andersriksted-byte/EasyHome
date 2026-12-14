@@ -2739,6 +2739,36 @@ function sonosRooms() {
     return `<div class="sgt on">${head}<div class="sgt-rooms">${rows}</div>${add}</div>`; };
   return `<section class="card mcol mrooms"><div class="mhead"><span class="lab">Rum</span></div><div class="mscroll sgts">${groups.length ? groups.map(tile).join('') : `<div class="empty">${esc(S.state.error || 'Henter rum …')}<button class="btn line" data-act="sReload">Prøv igen</button></div>`}</div></section>`;
 }
+// Vælg et afsnit i en podcast-serie, eller en sang i den playliste, der spiller (køen på højttaleren – kun vægskærmen)
+function mxClose() { document.getElementById('mxModal')?.remove(); ui.mx = null; }
+function mxShow(html) {
+  let m = document.getElementById('mxModal');
+  if (!m) { m = document.createElement('div'); m.className = 'upd-modal'; m.id = 'mxModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m);
+    m.addEventListener('click', (ev) => { if (ev.target === m || ev.target.closest('[data-close]')) mxClose(); }); }
+  m.innerHTML = `<div class="upd-box mx-box">${html}</div>`;
+}
+const mxHead = (img, kick, title) => `<div class="mx-head"><i class="mx-art" style="${img ? `background-image:url('${esc(img)}')` : ''}"></i><div class="mx-ht"><small>${esc(kick)}</small><b>${esc(title)}</b></div><button class="mx-x" data-close aria-label="Luk">×</button></div>`;
+const mxDate = (t) => { if (!t) return ''; const d = new Date(t); const now = new Date(); return sameDay(d, now) ? 'I dag' : sameDay(d, addDays(now, -1)) ? 'I går' : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}${d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : ''}`; };
+const mxDur = (s) => (s ? (s >= 3600 ? `${Math.floor(s / 3600)} t ${Math.round((s % 3600) / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`) : '');
+async function mxEpisodes(f, favId) {
+  ui.mx = { f, fav: favId }; const tok = ui.mx;
+  mxShow(mxHead(f.image, 'Podcast', f.name) + `<button class="btn primary mx-new" data-act="sEpNew">${fillSvg('play', 16)} Afspil nyeste</button><div class="mx-list"><div class="empty">Henter afsnit …</div></div>`);
+  try {
+    const r = await S.seriesEps(f); if (ui.mx !== tok) return;
+    Object.assign(ui.mx, { pod: r.pod, eps: r.eps });
+    mxShow(mxHead(r.image || f.image, 'Podcast · ' + r.eps.length + ' afsnit', r.name || f.name) + `<button class="btn primary mx-new" data-act="sEpNew">${fillSvg('play', 16)} Afspil nyeste</button>
+      <div class="mx-list">${r.eps.map((e, i) => `<button class="mx-row" data-act="sEp" data-i="${i}"><span class="mx-n">${fillSvg('play', 12)}</span><span class="mx-t"><b>${esc(e.title)}</b><span>${[mxDate(e.date), mxDur(e.dur)].filter(Boolean).join(' · ')}</span></span></button>`).join('') || '<div class="empty">Ingen afsnit</div>'}</div>`);
+  } catch (e) { if (ui.mx === tok) mxShow(mxHead(f.image, 'Podcast', f.name) + `<button class="btn primary mx-new" data-act="sEpNew">${fillSvg('play', 16)} Afspil nyeste</button><div class="empty">${esc(e.message)}</div>`); }
+}
+async function mxQueue() {
+  const np = S.nowPlaying(); ui.mx = { q: true }; const tok = ui.mx;
+  mxShow(mxHead(np.image, 'Kø', np.source || np.group || 'Sonos') + '<div class="mx-list"><div class="empty">Henter kø …</div></div>');
+  try {
+    const q = await S.queueList(); if (ui.mx !== tok) return;
+    mxShow(mxHead(np.image, q.noQueue ? 'Kø' : 'Kø · ' + q.total + ' numre', np.source || np.group || 'Sonos') + `<div class="mx-list">${q.noQueue ? '<div class="empty">Der spiller ingen playliste</div>' : q.items.map((t) => `<button class="mx-row${t.n === q.cur ? ' on' : ''}" data-act="sQJump" data-n="${t.n}"><span class="mx-n">${t.n === q.cur ? '<i class="eq"><i></i><i></i><i></i></i>' : t.n}</span><span class="mx-t"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></span></button>`).join('')}</div>`);
+    const on = document.querySelector('#mxModal .mx-row.on'); if (on) on.scrollIntoView({ block: 'center' });
+  } catch (e) { if (ui.mx === tok) mxShow(mxHead(np.image, 'Kø', np.source || 'Sonos') + `<div class="empty">${esc(e.message)}</div>`); }
+}
 function pageMusik() {
   if (!hasProxy()) return `<div class="ptitle"><h1>Musik</h1></div>${needProxyMsg('Sonos')}`;
   if (!S.state.connected && !S.state.checked) return `<div class="ptitle"><h1>Musik</h1></div><section class="card"><div class="empty">Henter Sonos …</div></section>`;
@@ -2762,7 +2792,7 @@ function pageMusik() {
       <div class="mnow"><b>${esc(np.title || 'Intet spiller')}</b><span>${esc(np.artist || '')}</span><span class="mgrp">${esc(np.group)}</span></div>
       ${seekBar()}
       <div class="ctl"><button class="mode" data-act="sShuffle" aria-pressed="${!!np.modes.shuffle}" aria-label="Bland sangene">${svg('shuffle', 20)}</button><button data-act="sPrev" aria-label="Forrige">${fillSvg('prev', 18)}</button><button class="pbig" data-act="sPlay" aria-label="${np.playing ? 'Pause' : 'Afspil'}">${fillSvg(np.playing ? 'pause' : 'play', 22)}</button><button data-act="sNext" aria-label="Næste">${fillSvg('next', 18)}</button><button class="mode" data-act="sRepeat" aria-pressed="${!!(np.modes.repeat || np.modes.repeatOne)}" aria-label="${np.modes.repeatOne ? 'Gentag én sang' : np.modes.repeat ? 'Gentag hele listen' : 'Gentag fra'}">${svg('repeat', 20)}${np.modes.repeatOne ? '<i>1</i>' : ''}</button></div>
-      <div class="mqueue">${np.source ? `<div class="mq-src" title="${esc(np.source)}">Fra ${esc(np.source)}</div>` : ''}${np.next ? `<div class="mq-lab">Næste</div><div class="mq-row"><span class="mq-art" style="${np.next.image ? `background-image:url('${esc(np.next.image)}')` : ''}"></span><span class="mq-txt"><b>${esc(np.next.title)}</b><span>${esc(np.next.artist)}</span></span></div>` : ''}</div>
+      <div class="mqueue">${S.canQueue() ? `<button class="mq-btn" data-act="sQueue">${svg('todo', 16)}<span>Kø</span></button>` : ''}${np.source ? `<div class="mq-src" title="${esc(np.source)}">Fra ${esc(np.source)}</div>` : ''}${np.next ? `<div class="mq-lab">Næste</div><div class="mq-row"><span class="mq-art" style="${np.next.image ? `background-image:url('${esc(np.next.image)}')` : ''}"></span><span class="mq-txt"><b>${esc(np.next.title)}</b><span>${esc(np.next.artist)}</span></span></div>` : ''}</div>
       ${np.volume !== null ? `<label class="vol"><span class="small">Lyd</span><input type="range" min="0" max="100" value="${np.volume}" data-vol aria-label="Lydstyrke for hele gruppen"></label>` : ''}
     </section>
     ${sonosRooms()}
@@ -6307,7 +6337,8 @@ const act = {
   navHide: (b) => { const k = settings.me || ''; const all = { ...(settings.navHide || {}) }; const h = new Set(all[k] || []); if (h.has(b.dataset.id)) h.delete(b.dataset.id); else h.add(b.dataset.id); all[k] = [...h]; settings.navHide = all; save(); renderNav(); renderMain(false); },
   navMove: (b) => { const ids = navAll().map((p) => p.id); const i = ids.indexOf(b.dataset.id); const j = i + +b.dataset.d; if (i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; settings.navOrder = ids; save(); renderNav(); renderMain(); },
   spStar: (b) => { const id = b.dataset.id; const l = (settings.spStar || []).filter((x) => x !== id); if (b.getAttribute('aria-pressed') !== 'true') l.push(id); settings.spStar = l.slice(-200); save(); renderMain(false); },
-  sPod: (b) => { const pc = ((settings.sonos || {}).podcasts || []).find((x) => x.feed === b.dataset.id); if (!pc) { toast('Podcasten findes ikke længere'); return; } toast('Starter ' + pc.name + ' …');
+  sPod: (b) => { const pc = ((settings.sonos || {}).podcasts || []).find((x) => x.feed === b.dataset.id); if (!pc) { toast('Podcasten findes ikke længere'); return; } mxEpisodes(pc, null); },
+  sPodOld: (b) => { const pc = ((settings.sonos || {}).podcasts || []).find((x) => x.feed === b.dataset.id); if (!pc) return; toast('Starter ' + pc.name + ' …');
     sonosDo(async () => { const pod = await S.playPodcast(pc); if (pod && pod.single) toast(`Spiller nyeste afsnit af ${pod.name}`); else if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); },
   podSearch: async () => { const q = (document.getElementById('podQ') || {}).value || ''; ui.podQ = q; if (q.trim().length < 2) return; ui.podRes = { busy: true, items: [] }; renderMain(false);
     // Søg direkte i Apples podcast-katalog fra skærmen (det virker uden serveren); serveren bruges kun som reserve
@@ -6317,7 +6348,11 @@ const act = {
     renderMain(false); },
   podAdd: (b) => { const r = ((ui.podRes || {}).items || [])[+b.dataset.i]; if (!r) return; const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== r.feed).concat({ name: r.name, author: r.author, image: r.image, feed: r.feed }); save(); toast(r.name + ' er tilføjet under Musik → Podcasts'); renderMain(false); },
   podRm: (b) => { const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== b.dataset.id); save(); renderMain(false); },
-  sFav: (b) => { S.markFav(b.dataset.id); sonosDo(async () => { const pod = await S.playFav(b.dataset.id); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); },
+  sEp: (b) => { const d = ui.mx; const ep = d && d.eps && d.eps[+b.dataset.i]; if (!ep) return; mxClose(); toast('Starter ' + ep.title + ' …'); sonosDo(() => S.playEpisode(d.f, d.pod, ep)); },
+  sEpNew: () => { const d = ui.mx; if (!d) return; mxClose(); if (d.fav) { S.markFav(d.fav); sonosDo(async () => { const pod = await S.playFav(d.fav); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); } else sonosDo(() => S.playPodcast(d.f)); },
+  sQueue: () => mxQueue(),
+  sQJump: (b) => { const n = +b.dataset.n; mxClose(); sonosDo(() => S.queueJump(n)); },
+  sFav: (b) => { const f = S.favById(b.dataset.id); if (S.isSeriesFav(f)) { mxEpisodes({ name: f.name, image: S.art(f) }, f.id); return; } S.markFav(b.dataset.id); sonosDo(async () => { const pod = await S.playFav(b.dataset.id); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); },
   sGroup: (b) => { const cg = S.currentGroup(); if (cg) { const np = S.nowPlaying(); S.state.groupMeta[cg.id] = { title: np.title, image: np.image }; } S.controlGroup(b.dataset.id); S.state.playerVol = {}; S.state.meta = null; renderMain(false); loadSonos(); },
   sGroupPlay: (b) => { sonosDo(() => S.toggleGroupPlay(b.dataset.id)); renderMain(false); },
   sReload: () => loadSonos(true),

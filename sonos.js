@@ -265,6 +265,38 @@ export async function playFav(id) {
 }
 // En podcast, familien selv har tilføjet under Indstillinger → Musik (fra Apples katalog/RSS): hele serien i kø, nyeste først
 export function playPodcast(p) { return playSeries({ name: p.name, feed: p.feed, image: p.image }); }
+// Find serien (én gang pr. navn – huskes, så serveren ikke skriver hver gang listen åbnes)
+const SER = {};
+async function resolveSeries(f) {
+  const k = (f.feed || '') + '|' + f.name; if (SER[k] && Date.now() - SER[k].at < 6 * 3600000) return SER[k].pod;
+  const pod = await (await workerFetch('/podcast/resolve', { method: 'POST', body: JSON.stringify(f.feed ? { name: f.name, link: f.feed } : { name: f.name }) })).json();
+  if (pod && pod.id) SER[k] = { pod, at: Date.now() }; return pod;
+}
+// Afsnittene i en serie: til at vælge et bestemt afsnit
+export async function seriesEps(f) {
+  const pod = await resolveSeries(f); if (!pod || !pod.id) throw new Error((pod && pod.error) || 'Fandt ikke podcasten');
+  const j = await (await workerFetch('/podcast/eps?id=' + pod.id)).json(); if (j.error) throw new Error(j.error);
+  return { pod: { ...pod, queueBaseUrl: j.queueBaseUrl || pod.queueBaseUrl }, name: j.name || pod.name, image: j.image || '', eps: j.eps || [] };
+}
+export function playEpisode(f, pod, ep) { return playSeries(f, null, { pod, ...ep }); }
+export const favById = (id) => state.favorites.find((x) => x.id === id);
+export const isSeriesFav = (f) => !!f && isSeries(f);
+// Køen på højttaleren (kun på vægskærmen, lokalt): sangene i den playliste, der spiller – tryk for at hoppe til en sang
+const CD = ['/MediaServer/ContentDirectory/Control', 'ContentDirectory'];
+export const canQueue = () => !!locIp();
+export async function queueList() {
+  const ip = locIp(); if (!ip) throw new Error('Kun på vægskærmen');
+  const mi = await soap(ip, AVT, 'GetMediaInfo', { InstanceID: 0 }); if (!/^x-rincon-queue:/.test(unesc(xv(mi, 'CurrentURI')))) return { items: [], cur: 0, total: 0, noQueue: true };
+  const [r, pi] = await Promise.all([soap(ip, CD, 'Browse', { ObjectID: 'Q:0', BrowseFlag: 'BrowseDirectChildren', Filter: 'dc:title,dc:creator,upnp:albumArtURI', StartingIndex: 0, RequestedCount: 200, SortCriteria: '' }), soap(ip, AVT, 'GetPositionInfo', { InstanceID: 0 })]);
+  const x = unesc(xv(r, 'Result')); const tg = (it, t) => unesc((new RegExp('<' + t + '[^>]*>([^<]*)').exec(it) || [])[1] || '');
+  const items = [...x.matchAll(/<item\b[\s\S]*?<\/item>/g)].map((m, i) => { let a = tg(m[0], 'upnp:albumArtURI'); if (a && a.startsWith('/')) a = `http://${ip}:1400${a}`; return { n: i + 1, title: tg(m[0], 'dc:title'), artist: tg(m[0], 'dc:creator'), art: a }; });
+  return { items, cur: +xv(pi, 'Track') || 0, total: +xv(r, 'TotalMatches') || items.length };
+}
+export async function queueJump(n) {
+  const ip = locIp(); if (!ip) throw new Error('Kun på vægskærmen');
+  await soap(ip, AVT, 'Seek', { InstanceID: 0, Unit: 'TRACK_NR', Target: n }); await soap(ip, AVT, 'Play', { InstanceID: 0, Speed: 1 });
+  LOC.metaAt = 0; state.playback = { ...(state.playback || {}), playbackState: 'PLAYBACK_STATE_PLAYING' };
+}
 // Egen afspilningssession på gruppen. Spiller en anden app (fx Spotify eller Sonos-appen), svarer Sonos 499 SESSION_IN_PROGRESS –
 // så overtager vi gruppen med en ny session (som når man starter noget andet i Sonos-appen), evt. efter at have sat på pause
 async function ownSession() {
@@ -276,9 +308,11 @@ async function ownSession() {
   const s = await api(`/groups/${gid()}/playbackSession`, 'POST', body);
   if (!s.sessionId) throw new Error('Sonos gav ingen afspilning'); return s;
 }
-async function playSeries(f, firstErr) {
+async function playSeries(f, firstErr, ep) {
   let pod = null; let why = '';
-  try { pod = await (await workerFetch('/podcast/resolve', { method: 'POST', body: JSON.stringify(f.feed ? { name: f.name, link: f.feed } : { name: f.name }) })).json(); if (pod && pod.error) why = pod.error; } catch (e) { why = e.message; }
+  if (ep && ep.pod) pod = { ...ep.pod }; // afsnittet er valgt på listen – serien kendes allerede
+  else { try { pod = await resolveSeries(f); if (pod && pod.error) why = pod.error; } catch (e) { why = e.message; } }
+  if (pod && pod.id && ep && ep.id) { pod.firstId = ep.id; pod.first = ep.title; pod.firstUrl = ep.url; }
   // Fandt vi ikke serien, så sig hvorfor – ellers starter Sonos bare det, der lå i køen i forvejen
   if (!pod || !pod.id) throw new Error('Podcasten kunne ikke sættes i kø' + (why === 'Ukendt' ? ' – workeren er ikke opdateret endnu' : why ? ': ' + why : '') + (firstErr ? ' · ' + firstErr.message : ''));
   const s = await ownSession();
