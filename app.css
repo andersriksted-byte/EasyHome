@@ -6937,3 +6937,17 @@ html.solo .hdr-menu{display:none}
 :root .au-solo>.md-tabs .auh-ind{width:calc((100% - 60px) / 7);left:calc((100% - 3 * (100% - 60px) / 7 - 20px) / 2)}
 :root .au-solo>.auh-tabs .auh-ind{z-index:0}
 :root .au-solo>.auh-tabs .auh-t{z-index:1}
+/* Madplan: øvrige dage som kompakte felter (lille billede + navn) i to kolonner, så hele ugen er på skærmen */
+.md-grid2{gap:10px}
+.md-dc{display:grid;grid-template-columns:clamp(96px,10vw,128px) minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;column-gap:14px;row-gap:1px;padding:8px;border-radius:18px;background:color-mix(in srgb,var(--text) 4%,var(--card))}
+.md-dc .md-ph{grid-row:1 / 4;aspect-ratio:4/3;margin:0;border-radius:12px}
+.md-dc .md-dk,.md-dc b,.md-dc small{grid-column:2}
+.md-dc .md-dk{align-self:end}
+.md-dc .md-st{position:static;grid-column:2;justify-self:start;margin-top:4px;font-size:11px;padding:3px 9px;backdrop-filter:none}
+.md-dc .md-ph .md-st{display:none}
+.md-dc b{font-size:18px}
+.md-dc.empty{display:flex;flex-direction:column;justify-content:center;min-height:calc(clamp(96px,10vw,128px) * .75 + 16px)}
+.md-today{min-height:clamp(230px,22vh,320px)}
+.md-dc{grid-template-columns:clamp(120px,15vw,176px) minmax(0,1fr);padding:10px;column-gap:18px}
+.md-dc b{font-size:21px}
+.md-dc.empty{min-height:calc(clamp(120px,15vw,176px) * .75 + 20px)}

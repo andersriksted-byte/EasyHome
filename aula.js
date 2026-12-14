@@ -38,10 +38,17 @@ export const markSeen = () => { try { localStorage.setItem(SEEN, String(Date.now
 
 // Hele tråden og "markér som læst" i Aula
 export const threads = {}; // id → { msgs, err, busy }
+// Tråde, der er hentet, huskes på skærmen (til der kommer noget nyt i dem) – så vises de med det samme og Aula spørges sjældnere
+const TK = 'easyhome.aulaThreads'; const atKey = (t) => (t.at ? new Date(t.at).toISOString() : '');
+let TC = {}; try { TC = JSON.parse(localStorage.getItem(TK) || '{}') || {}; } catch (e) { TC = {}; }
+const tcSave = () => { try { const ks = Object.keys(TC).sort((a, b) => (TC[b].t || 0) - (TC[a].t || 0)).slice(0, 40); const o = {}; ks.forEach((k) => { o[k] = TC[k]; }); TC = o; localStorage.setItem(TK, JSON.stringify(o)); } catch (e) { /* fuld – ignorer */ } };
+export function cachedThread(t) { const c = TC[t.id]; if (!c || c.at !== atKey(t)) return null; const st = threads[t.id] = threads[t.id] || {}; if (!st.msgs) { st.msgs = c.msgs.map(conv); st.subject = c.subject; } return st; }
 export async function openThread(t) {
+  if (cachedThread(t) && threads[t.id].msgs && !threads[t.id].err) return threads[t.id];
   const st = threads[t.id] = threads[t.id] || {}; if (st.busy) return st; st.busy = true; st.err = '';
   try {
-    const j = await call('thread?id=' + t.id); st.msgs = (j.messages || []).map(conv); st.subject = j.subject;
+    const j = await call('thread?id=' + t.id + '&at=' + encodeURIComponent(atKey(t))); st.msgs = (j.messages || []).map(conv); st.subject = j.subject;
+    TC[t.id] = { at: atKey(t), t: Date.now(), subject: j.subject, msgs: j.messages || [] }; tcSave();
     const last = st.msgs[0]; // nyeste først
     if (!t.read && last) { await call('status', { sub: t.sub, read: true }).catch(() => call('read', { sub: t.sub, msg: last.id }).catch(() => {})); t.read = true; }
   } catch (e) { st.err = e.message; } finally { st.busy = false; }

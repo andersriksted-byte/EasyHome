@@ -1,5 +1,5 @@
 {
-  "version": "1.271.1",
+  "version": "1.272.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.272.0",
+      "date": "14. december 2026",
+      "title": "Hele ugen og hurtigere beskeder",
+      "items": [
+        "Madplanen viser nu alle ugens dage – dagens ret stort og resten i to kolonner",
+        "Aula-beskeder huskes, så de vises med det samme, og de forsvinder ikke længere undervejs",
+        "Aula spørges sjældnere, så den ikke bremser os"
+      ]
+    },
     {
       "version": "1.271.1",
       "date": "14. december 2026",

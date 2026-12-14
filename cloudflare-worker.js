@@ -746,7 +746,7 @@ async function aulaCall(env, method, opts = {}, retry = 0) {
   if (opts.body) { h['Content-Type'] = 'application/json'; if (AULA_MEM.cookies['Csrfp-Token']) h['csrfp-token'] = AULA_MEM.cookies['Csrfp-Token']; }
   const r = await fetch(AULA_API + '?method=' + method + '&access_token=' + encodeURIComponent(t.access), { method: opts.body ? 'POST' : 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined });
   aulaTakeCookies(r);
-  if (r.status === 429 && opts.wait429 && retry < 2) { await new Promise((ok) => setTimeout(ok, 1200 * (retry + 1))); return aulaCall(env, method, opts, retry + 1); } // Aula: for mange forespørgsler – vent lidt og prøv igen
+  if (r.status === 429 && opts.wait429 && retry < 1) { await new Promise((ok) => setTimeout(ok, 1200 * (retry + 1))); return aulaCall(env, method, opts, retry + 1); } // Aula: for mange forespørgsler – vent lidt og prøv igen
   if (r.status === 410 && retry < 3) { const v = +/v(\d+)/.exec(AULA_API)[1] + 1; AULA_API = 'https://www.aula.dk/api/v' + v + '/'; return aulaCall(env, method, opts, retry + 1); }
   const j = await r.json().catch(() => null);
   if ((r.status === 401 || r.status === 403) && retry < 1 && !opts.noRetry) { AULA_MEM.ready = false; await aulaInit(env); return aulaCall(env, method, opts, retry + 1); }
@@ -1013,10 +1013,15 @@ async function aula(req, env, ctx, path) {
   if (path === '/aula/thread') {
     try {
       if (!AULA_MEM.ready) await aulaInit(env);
-      const id = String(new URL(req.url).searchParams.get('id') || '').replace(/\D/g, '');
+      const qs = new URL(req.url).searchParams; const id = String(qs.get('id') || '').replace(/\D/g, ''); const at = String(qs.get('at') || '').replace(/[^0-9TZ:.\-+]/g, '');
+      // Tråden gemmes i Cloudflares cache, til der kommer noget nyt i den (at = seneste besked) – Aula tåler kun få forespørgsler
+      const ck = new Request('https://cache.easyhome/aula/thread?id=' + id + '&at=' + encodeURIComponent(at));
+      if (at) { try { const c = await caches.default.match(ck); if (c) return json(env, await c.json()); } catch (e) { /* ingen cache */ } }
       const d = await aulaCall(env, 'messaging.getMessagesForThread&threadId=' + id + '&page=0', { wait429: true }); // kun her: vent og prøv igen, hvis Aula har travlt
       const msgs = (d.messages || []).filter((m) => m.messageType === 'Message' || m.messageType === 'MessageEdited' || m.messageType === 'AutoReply').map((m) => ({ id: m.id, at: m.sendDateTime, from: ((m.sender || {}).fullName) || '', text: aulaText((m.text || {}).html || ''), files: (m.attachments || []).map((a) => (a.name || (a.file || {}).name || '')).filter(Boolean), atts: aulaAtts(m.attachments) }));
-      return json(env, { id: d.id, subject: d.subject || '', sensitive: !!d.sensitive, messages: msgs, more: !!d.moreMessagesExist });
+      const out = { id: d.id, subject: d.subject || '', sensitive: !!d.sensitive, messages: msgs, more: !!d.moreMessagesExist };
+      if (at) { try { await caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=604800' } })); } catch (e) { /* ignorer */ } }
+      return json(env, out);
     } catch (e) { return json(env, { error: e.status === 429 ? 'Aula har travlt – prøv igen om lidt' : /\(10\//.test(e.message) ? 'Beskeden er følsom og kan kun læses i Aula med MitID' : e.message }, 502); }
   }
   // En vedhæftet fil hentes gennem workeren (så Word-filer kan vises i easyHome). Kun Aulas egne fillagre.

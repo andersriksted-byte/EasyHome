@@ -6163,7 +6163,7 @@ function mdPlan() {
   const rest = days.filter((d) => !sameDay(d, big));
   const cell = (d) => { const ms = MD.mealsOn(d); const past = d < startOfDay(now);
     if (!ms.length) return `<div class="md-dc empty${past ? ' past' : ''}"><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><span class="md-none">Ingen ret</span></div>`;
-    return ms.map((m) => `<button class="md-dc${past ? ' past' : ''}" ${act(m)}><span class="md-ph" ${mdArt(m)}>${mdImg(m)}${st(m)}</span><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><b>${esc(m.title)}</b>${m.time ? `<small>${esc(m.time)}</small>` : ''}</button>`).join(''); };
+    return ms.map((m) => `<button class="md-dc${past ? ' past' : ''}" ${act(m)}><span class="md-ph" ${mdArt(m)}>${mdImg(m)}</span><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><b>${esc(m.title)}</b>${m.status && m.status.cls === 'wait' ? st(m) : m.time ? `<small>${esc(m.time)}</small>` : ''}</button>`).join(''); };
   return `<section class="card md-card"><div class="md-wk"><button class="chip${!ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="0">Denne uge</button><button class="chip${ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="1">Næste uge</button><span class="muted">Uge ${isoWeek(mon)}</span></div>
     ${hero}<div class="md-grid2">${rest.map(cell).join('')}</div></section>`;
 }
@@ -6241,11 +6241,13 @@ function pageAula() {
     else {
     const sel = list.find((g) => g.ts.some((t) => t.id === ui.auThread)) || null;
     // Trådens beskeder hentes én ad gangen (Aula afviser mange forespørgsler på én gang); en besked, der fejlede, prøves igen efter lidt tid
-    if (sel && !ui.auLoading) { const need = sel.ts.filter((t) => { const s = AU.threads[t.id]; return !s || (s.err && !s.busy && (s.tries || 0) < 4 && Date.now() - (s.errAt || 0) > 15000); });
-      if (need.length) { ui.auLoading = true; (async () => { let bad = false; for (const t of need) { const s = await AU.openThread(t); if (s.err) { s.errAt = Date.now(); s.tries = (s.tries || 0) + 1; bad = true; } else s.tries = 0; } ui.auLoading = false; if (ui.page === 'aula') softRender();
-        if (bad) setTimeout(() => { if (ui.page === 'aula' && ui.auView === 'besk') softRender(); }, 16000); })(); } } // prøv selv igen om lidt (højst 3 gange)
+    if (sel && !ui.auLoading) { const need = sel.ts.filter((t) => { const s = AU.threads[t.id]; if (AU.cachedThread(t)) return false; return !s || (s.err && !s.busy && (s.tries || 0) < 3 && Date.now() - (s.errAt || 0) > 30000); });
+      if (need.length) { ui.auLoading = true; (async () => { let bad = false; for (const t of need) { const s = await AU.openThread(t); if (s.err) { s.errAt = Date.now(); s.tries = (s.tries || 0) + 1; bad = true; } else s.tries = 0; if (ui.page === 'aula') softRender(); } ui.auLoading = false; if (ui.page === 'aula') softRender();
+        if (bad) setTimeout(() => { if (ui.page === 'aula' && ui.auView === 'besk') softRender(); }, 31000); })(); } } // prøv selv igen om lidt (højst 3 gange)
+    if (sel) sel.ts.forEach((t) => AU.cachedThread(t)); // gemte tråde vises med det samme
     const sts = sel ? sel.ts.map((t) => AU.threads[t.id]) : [];
-    const st = !sel ? null : sts.some((s) => !s || (!s.msgs && !s.err)) ? {} : sts.every((s) => s.err) ? { err: sts[0].err } : { msgs: auMerge(sts) };
+    // Det, der allerede er hentet, bliver stående, mens resten hentes (beskeden forsvinder ikke længere)
+    const st = !sel ? null : sts.some((s) => s && s.msgs && s.msgs.length) ? { msgs: auMerge(sts), more: sts.some((s) => !s || (!s.msgs && !s.err)) } : sts.some((s) => !s || (!s.msgs && !s.err) || s.busy) ? {} : { err: (sts.find((s) => s && s.err) || {}).err };
     const reader = !sel ? '<div class="empty">Vælg en besked</div>' : !st || (!st.msgs && !st.err) ? '<div class="empty">Henter beskeden …</div>' : st.err ? `<div class="empty">${esc(st.err)}</div>`
       : `<div class="au-rd-h"><div><b>${esc(sel.subject || '(uden emne)')}</b><small>${esc([st.msgs.length > 1 ? `${st.msgs.length} beskeder` : '', ...(sel.kidIds || []).map((id) => auFirst(kids.find((k) => k.id === id)))].filter(Boolean).join(' · '))}</small></div><span class="au-rdbs"><button class="chip au-rdb" data-act="auRead" data-id="${sel.id}" data-ids="${sel.ids}" data-v="${sel.read ? '0' : '1'}">${sel.read ? '● Ulæst' : '✓ Læst'}</button><button class="chip au-rdb" data-act="auMBinPut" data-id="${sel.id}">🗑 Slet</button></span></div>
         <div class="au-msgs">${st.msgs.map((m, i) => `<section class="au-m${i ? ' re' : ''}"><div class="au-h"><b>${i ? '<i class="au-re">Svar</i>' : ''}${esc(m.from)}</b><span>${esc(auWhen(m.at))}</span></div><p>${esc(m.text)}</p>${(m.atts || []).length ? `<div class="au-atts">${m.atts.map((f, i) => `<button class="au-att" data-act="auMFile" data-t="${sel.id}" data-m="${esc(m.id)}" data-i="${i}"><i>${auFileIc(f)}</i><span>${esc(f.name)}</span></button>`).join('')}</div>` : (m.files || []).length ? `<small class="au-files">📎 ${esc(m.files.join(', '))}</small>` : ''}</section>`).join('')}</div>`;
