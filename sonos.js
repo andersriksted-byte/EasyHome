@@ -145,7 +145,8 @@ let freshAt = 0;
 export async function loadHousehold(fresh = false) {
   if (fresh && Date.now() - freshAt < 30000) fresh = false; else if (fresh) freshAt = Date.now(); // højst hvert 30. sek. udenom cachen (Sonos' kvote)
   const hh = fresh ? await rawApi('/households', 'GET', undefined, true).catch(() => rawApi('/households')) : await api('/households');
-  state.household = hh.households && hh.households[0] ? hh.households[0].id : null;
+  state.hhIds = (hh.households || []).map((x) => x.id); // fejlsøgning: hvilke huse Sonos svarer med
+  state.household = hh.households && hh.households[0] ? hh.households[0].id : null; state.lastHh = state.household;
   if (!state.household) throw new Error('Ingen Sonos-husstand fundet');
   const g = fresh ? await rawApi(`/households/${state.household}/groups`, 'GET', undefined, true).catch(() => rawApi(`/households/${state.household}/groups`)) : await api(`/households/${state.household}/groups`);
   state.groups = g.groups || []; state.players = g.players || [];
@@ -216,7 +217,7 @@ export async function refresh(detail = true) {
       if (other) { setAnchor(other.coordinatorId || (other.playerIds || [])[0], true); state.idleSince = 0; state.groupsAt = 0; return refresh(); }
     }
   } catch (e) {
-    if (/HTTP 4(04|10)/.test(e.message)) { state.error = null; const msg = e.message; loadHousehold(true).catch(() => { state.household = null; state.error = 'Sonos svarer: ' + msg + ' · ' + (state.lastPath || '') + ' · ' + (() => { try { return new URL(settings.proxy.url).host.split('.')[0]; } catch (e) { return ''; } })(); }); } // grupper ændret: hentes igen næste gang
+    if (/HTTP 4(04|10)/.test(e.message)) { state.error = null; const msg = e.message; loadHousehold(true).catch(() => { state.household = null; state.error = 'Sonos svarer: ' + msg + ' · ' + (state.lastPath || '') + ' · hus …' + String(state.lastHh || '').slice(-6) + ' · ' + (state.hhIds || []).map((x) => '…' + String(x).slice(-6)).join(',') + ' · ' + (() => { try { return new URL(settings.proxy.url).host.split('.')[0]; } catch (e) { return ''; } })(); }); } // grupper ændret: hentes igen næste gang
     else if (/429|kvote|Quota/i.test(e.message)) { state.pauseUntil = Date.now() + 60000; state.error = state.groups.length ? null : 'Sonos beder os vente lidt – prøver igen om et minut'; } // vent et minut, behold det vi har
     else state.error = e.message;
   }

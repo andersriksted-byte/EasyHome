@@ -1,5 +1,5 @@
 {
-  "version": "1.253.7",
+  "version": "1.253.8",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.253.8",
+      "date": "14. december 2026",
+      "title": "Sonos-fejlsøgning",
+      "items": [
+        "Fejlbeskeden under Rum viser nu også, hvilket Sonos-hus skærmen spørger efter"
+      ]
+    },
     {
       "version": "1.253.7",
       "date": "14. december 2026",
