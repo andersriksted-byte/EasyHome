@@ -1,5 +1,5 @@
 {
-  "version": "1.291.2",
+  "version": "1.291.3",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.291.3",
+      "date": "14. december 2026",
+      "title": "Ét filter i kalenderen",
+      "items": [
+        "Kalenderens filtre er samlet i én \"Filter\"-knap – tryk, og vælg kalendere og to do til og fra"
+      ]
+    },
     {
       "version": "1.291.2",
       "date": "14. december 2026",

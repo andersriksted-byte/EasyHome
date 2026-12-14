@@ -2352,7 +2352,7 @@ function pageKalenderUge(seg) {
     ${D.cal && D.cal.demo ? '<div class="empty">Viser eksempler. Tilføj jeres kalendere under Indstillinger → Kalendere.</div>' : ''}
     ${D.cal && D.cal.errors.length ? `<div class="err">${esc(D.cal.errors.map((e) => e.cal + ': ' + e.msg).join(' · '))}</div>` : ''}
     ${calTimeGrid(days, today)}
-    ${calLegend(cals)}`;
+    ${calFilter(cals)}`;
 }
 // Ugen flyttes: den valgte dag og månedsvisningen følger med
 function calWkSync(dir) {
@@ -2362,6 +2362,12 @@ function calWkSync(dir) {
   if (md < off) ui.calMon = md; else if (md > off + 1) ui.calMon = md - 1;
 }
 // Knapperne til at vælge kalendere (og To do) til og fra
+// Vægskærmen: alle kalenderfiltre samlet i ét "Filter", der folder ud – vælg til og fra
+function calFilter(cals) {
+  const inner = calLegend(cals); if (!kalGroupOn()) return inner;
+  const n = (inner.match(/aria-pressed="true"/g) || []).length; const all = (inner.match(/aria-pressed=/g) || []).length;
+  return `<div class="cal-flt${ui.calFlt ? ' open' : ''}"><button class="cal-fltb" data-act="calFlt" aria-expanded="${!!ui.calFlt}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter<em>${n}/${all}</em></button>${ui.calFlt ? `<div class="cal-fltpop">${inner}</div>` : ''}</div>`;
+}
 function calLegend(cals) {
   return `<div class="legend"><button class="caltd-btn" data-act="calTodo" aria-pressed="${!!settings.calTodo}">✅ To do</button>${cals.length ? calGroups(cals).map((g) => { const on = g.ids.some((id) => !(settings.calHidden || []).includes(id)); return `<button class="lchip${on ? '' : ' off'}" data-act="calShow" data-id="${esc(g.ids.join(','))}" aria-pressed="${on}" style="--c:${esc(g.color)};--l:${lighten(g.color)}"><i></i>${esc(g.name)}</button>`; }).join('') : ''}${[['ts', 'Træning', '#EF4444'], ['hs', 'Holdsport', '#0EA5E9'], ['aula', 'Aula', '#6366F1']].filter(([id]) => D.cal && D.cal.events.some((e) => e.cal === id)).map(([id, name, c]) => { const on = !(settings.calHidden || []).includes(id); return `<button class="lchip${on ? '' : ' off'}" data-act="calShow" data-id="${id}" aria-pressed="${on}" style="--c:${c};--l:${lighten(c)}"><i></i>${name}</button>`; }).join('')}</div>`;
 }
@@ -2433,7 +2439,7 @@ function pageKalender() {
       <div class="ts-rh"><b>Uge ${isoWeek(a0)} <span class="muted">${a0.getDate()}. ${esc(MONTHS[a0.getMonth()].slice(0, 3))} – ${z.getDate()}. ${esc(MONTHS[z.getMonth()].slice(0, 3))}</span></b>${seg}<span class="parrows"><button class="arr" data-act="calPrev" aria-label="Forrige uge">‹</button><button class="arr" data-act="calNext" aria-label="Næste uge">›</button></span><button class="btn line" data-act="calRefresh" aria-label="Hent kalenderen nu">${svg('refresh', 18)}</button></div>
       ${D.cal && D.cal.errors.length ? `<div class="err">${esc(D.cal.errors.map((e) => e.cal + ': ' + e.msg).join(' · '))}</div>` : ''}
       ${calTimeGrid(days, today)}
-      ${calLegend(cals)}
+      ${calFilter(cals)}
     </section>`; })() : `<section class="card ts-right cal-right${ui.calSlide ? (ui.calSlide > 0 ? ' slidel' : ' slider') : ''}" data-swipe="cal">
       <div class="ts-rh"><b>${esc(dayTitle)} <span class="muted">${day.getDate()}. ${esc(MONTHS[day.getMonth()])}${day.getFullYear() !== today.getFullYear() ? ' ' + day.getFullYear() : ''}</span></b>${seg}<span class="parrows"><button class="arr" data-act="calStep" data-dir="-1" aria-label="Dagen før">‹</button><button class="arr" data-act="calStep" data-dir="1" aria-label="Dagen efter">›</button></span><button class="btn line" data-act="calRefresh" aria-label="Hent kalenderen nu">${svg('refresh', 18)}</button></div>
       ${D.cal && D.cal.errors.length ? `<div class="err">${esc(D.cal.errors.map((e) => e.cal + ': ' + e.msg).join(' · '))}</div>` : ''}
@@ -2442,7 +2448,7 @@ function pageKalender() {
         ${list || (allDay.length || tds.length ? '' : '<div class="empty">Ingen aftaler denne dag.</div>')}
         ${menu ? `<div class="cal-menu">${menu}</div>` : ''}
       </div>
-      ${calLegend(cals)}
+      ${calFilter(cals)}
     </section>`}${ph || kalGroupOn() ? '' : `<section class="card cal-up">${upHtml}</section>`}</div>`;
 }
 // Ugen som timegitter: heldagsaftaler øverst, aftaler placeret efter klokkeslæt, dagens menu nederst
@@ -2465,6 +2471,8 @@ function calBoxCols(days, today, timedOnly = false) {
     return `<div class="cb-col${sameDay(d, today) ? ' today' : ''}${d < today ? ' old' : ''}${d.getDay() % 6 === 0 ? ' we' : ''}">${timedOnly ? '' : `<div class="cb-h"><small>${esc(lbl)}</small><b>${d.getDate()}.</b></div>`}<div class="cb-list">${es.map((e) => box(e, d)).join('') || '<div class="cb-none">Fri</div>'}</div></div>`; };
   return `<div class="cb-grid${timedOnly ? ' one' : ''}" style="--n:${days.length}">${days.map(col).join('')}</div>`;
 }
+// Filteret lukker, når man trykker uden for det
+document.addEventListener('click', (e) => { if (ui.calFlt && !(e.target.closest && e.target.closest('.cal-flt'))) { ui.calFlt = false; renderMain(false); } });
 // Urstregen løber ned over kalenderen (opdateres hvert halve minut uden at tegne siden om)
 setInterval(() => { const hh = calHH(); const n = new Date(); document.querySelectorAll('.tg-now[data-s0],.tg-nowall[data-s0]').forEach((el) => { el.style.top = ((n - +el.dataset.s0) / 3600000) * hh + 'px'; const sp = el.querySelector('span'); if (sp) sp.textContent = hhmm(n); }); }, 30000);
 function calTimeGrid(days, today) {
@@ -7327,6 +7335,7 @@ const act = {
   calWeekPick: (b) => { ui.calView = ui.calView === 'arb' ? 'arb' : 'uge'; ui.calDay = b.dataset.v; ui.calWeek = Math.round((new Date(b.dataset.v + 'T00:00') - weekStart(0)) / (7 * 86400000)); renderMain(false); },
   calStep: (b) => { const d = addDays(ui.calDay ? new Date(ui.calDay + 'T00:00') : startOfDay(new Date()), +b.dataset.dir); ui.calDay = isoDay(d); const t = new Date(); const md = (d.getFullYear() - t.getFullYear()) * 12 + d.getMonth() - t.getMonth(); const off = ui.calMon || 0; if (md < off) ui.calMon = md; else if (md > off + 1) ui.calMon = md - 1; renderMain(); },
   calMon: (b) => { const d = +b.dataset.dir; if (d === 0) { ui.calMon = 0; ui.calDay = ''; } else ui.calMon = (ui.calMon || 0) + d; renderMain(false); },
+  calFlt: () => { ui.calFlt = !ui.calFlt; renderMain(false); },
   calTodo: () => { settings.calTodo = !settings.calTodo; save(); renderMain(); },
   calShow: (b) => { const ids = b.dataset.id.split(','); const h = settings.calHidden || []; const show = b.getAttribute('aria-pressed') !== 'true'; settings.calHidden = h.filter((x) => !ids.includes(x)).concat(show ? [] : ids); save(); renderMain(); },
   calRefresh: (b) => { if (b.classList.contains('spin')) return; b.classList.add('spin'); C.clearCalCache(); loadCal().finally(() => { toast('Kalenderen er opdateret'); }); },
