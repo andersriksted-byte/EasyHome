@@ -6926,3 +6926,14 @@ html.solo .hdr-menu{display:none}
 .md-dc.empty .md-none{margin:4px 0 0;font-size:14px}
 .md-dc.past{opacity:.5}
 .md-grid2{align-items:start}
+/* Sidernes knapper overlapper bunden af fotohovedet (mere plads under og en blød overgang) */
+:root .au-solo>.auh{margin-bottom:0;padding-bottom:clamp(64px,6.5vh,84px)}
+:root .au-solo>.auh .auh-tx{padding-bottom:6px}
+:root .au-solo>.auh-tabs{position:relative;z-index:2;margin-top:calc(-1 * clamp(56px,5.6vh,74px));padding:0 18px;margin-bottom:16px}
+:root .au-solo>.auh-tabs .auh-t{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 10px 24px -16px rgba(0,0,0,.45),inset 0 0 0 1px color-mix(in srgb,var(--text) 6%,transparent)}
+:root .au-solo>.auh-tabs .auh-t.on{background:transparent;box-shadow:none}
+:root .au-solo>.auh-tabs .auh-ind{left:18px;width:calc((100% - 36px - (var(--n) - 1) * 10px) / var(--n))}
+:root .au-solo>.md-tabs{padding:0}
+:root .au-solo>.md-tabs .auh-ind{width:calc((100% - 60px) / 7);left:calc((100% - 3 * (100% - 60px) / 7 - 20px) / 2)}
+:root .au-solo>.auh-tabs .auh-ind{z-index:0}
+:root .au-solo>.auh-tabs .auh-t{z-index:1}
