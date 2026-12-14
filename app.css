@@ -7586,3 +7586,13 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .ktl-cell .kal-ev.past{opacity:.45}
 .ktl-cell .kal-td{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .ktl-cell .kal-td.done .kal-m b{text-decoration:line-through;opacity:.5}
+/* To do: samme lette skrift som Aula – titler 400, undertekst 300, kun små etiketter 500 */
+.tdh,.tdh *{font-synthesis:none}
+.tdh .tdh-m b,.tdh .td-at b,.tdh .tdtx b,.tdh summary b{font-weight:400!important;font-size:17px}
+.tdh .tdh-m small,.tdh .td-at small{font-weight:300!important}
+.tdh .tdc-in input{font-weight:300}
+.tdh .tdc-chip,.tdh .tdc-who,.tdh .tdh-del,.tdh .tdh-ok{font-weight:300}
+.tdh .tdc-chip.on,.tdh .tdc-who.on{font-weight:400}
+.tdh .tdav,.tdh .tdc-who i{font-weight:400!important}
+.tdh .tdchk{border-width:1.5px!important}
+.tdh .tdh-k,.tdh .tdh-gh,.tdh .tdc-k{font-weight:500}
