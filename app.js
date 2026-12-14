@@ -1083,10 +1083,21 @@ function wFodboldRound(lg, h, wd, row) {
   const body = [...days.values()].map((ms) => `<div class="fb-grp"><div class="fb-sub">${esc(cap(DAYS_LONG[ms[0].date.getDay()]))} ${ms[0].date.getDate()}. ${MONTHS[ms[0].date.getMonth()].slice(0, 3)}</div>${wd >= 2 ? `<div class="fb-tiles">${ms.map((m) => row(m).replace('class="fb-row ', 'class="fb-tile ')).join('')}</div>` : ms.map(row).join('')}</div>`).join('');
   return cardHead(L.name, `<span class="small muted">${esc(span)}</span>`) + `<div class="fb-days" data-trim>${body}</div>`;
 }
+// Mine hold: næste kamp for hvert favorithold (kampen i gang, ellers den næste), sorteret efter tid
+function fbMineList(h, wd) {
+  const fb = settings.football || {}; const teams = fb.teams || [];
+  const all = [...new Map((FB.state.matches || []).concat(...teams.filter((t) => t.lg && t.lg !== 'nat').map((t) => FB.roundsOf(t.lg).flat())).map((m) => [m.id, m])).values()];
+  const rows = teams.map((t) => { const ms = all.filter((m) => m.home.id === t.id || m.away.id === t.id).sort((a, b) => a.date - b.date); const m = ms.find((x) => x.state === 'in') || ms.find((x) => x.state === 'pre' && !FB.pending(x)); return m ? { t, m } : null; }).filter(Boolean).sort((a, b) => a.m.date - b.m.date);
+  const uniq = []; const seen = new Set(); rows.forEach((r) => { if (!seen.has(r.m.id)) { seen.add(r.m.id); uniq.push(r); } });
+  if (!uniq.length) return '';
+  return `<div class="fbm${wd >= 2 ? ' wide' : ''}" data-trim>${uniq.map(({ t, m }) => { const opp = m.home.id === t.id ? m.away : m.home; const home = m.home.id === t.id;
+    return `<div class="fbm-r ${m.state}" ${spRef({ kind: 'fb', m })}>${fbLogo(m.home)}<span class="fbm-m"><b>${esc((m.home.short || m.home.name))} – ${esc((m.away.short || m.away.name))}</b><small>${esc(m.comp || '')}</small></span><span class="fbm-w">${m.state === 'in' ? `<span class="fb-live">● ${esc(m.clock || 'Live')}</span>` : esc(fbWhen(m.date))}</span>${fbLogo(m.away)}</div>`; }).join('')}</div>`;
+}
 function wFodbold(size, h = 1, wd = 1, x = {}) {
   const fb = settings.football || {};
   const show = String((x && x.show) || '');
   if (show.startsWith('t:')) return wFodboldTeam(show.slice(2), h, wd);
+  if (show === 'mine') { if (!(fb.teams || []).length) return cardHead('Mine hold') + '<div class="empty">Vælg favorithold under Indstillinger → Fodbold.</div>'; (fb.teams || []).forEach((t) => { if (t.lg && t.lg !== 'nat') fbSeason(t.lg); }); const l = fbMineList(h, wd); return cardHead('Mine hold · næste kampe') + (l || `<div class="empty">${FB.state.at ? 'Ingen kommende kampe fundet.' : 'Henter kampe …'}</div>`); }
   if (!(fb.teams || []).length && !(fb.follow || []).length) return cardHead('Fodbold') + '<div class="empty">Vælg hold eller ligaer under Indstillinger → Fodbold.</div>';
   if (!FB.state.at) return cardHead('Fodbold') + '<div class="empty">Henter kampe …</div>';
   const { days, all, order, today } = fbDays();
@@ -1108,7 +1119,7 @@ function wFodbold(size, h = 1, wd = 1, x = {}) {
   };
   if (show.startsWith('r:')) return wFodboldRound(show.slice(2), h, wd, row);
   const todays = all.filter((m) => sameDay(m.date, day)).sort((a, b) => a.date - b.date);
-  if (!todays.length) return head + `<div class="empty">Ingen kampe ${sameDay(day, today) ? 'i dag' : 'denne dag'}.</div>`;
+  if (!todays.length) { const l = sameDay(day, today) && (fb.teams || []).length ? fbMineList(h, wd) : ''; return head + (l ? `<div class="fbm-k">Ingen kampe i dag · næste for dine hold</div>${l}` : `<div class="empty">Ingen kampe ${sameDay(day, today) ? 'i dag' : 'denne dag'}.</div>`); }
   const groups = new Map(); todays.forEach((m) => { const k = m.comp || 'Andre kampe'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); });
   const keys = [...groups.keys()].sort((a, b) => { const ia = order.indexOf(a), ib = order.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
   // Brede kort: kampene står som fliser ved siden af hinanden; smalle kort: én kamp pr. linje
@@ -2396,7 +2407,7 @@ function pageForside() {
         ${x.id === 'lys' && LY.list().length ? `<select class="wsel" data-wsel="lys" data-k="room" aria-label="Rum"><option value="">Alle rum</option>${lyRooms().map((r) => `<option value="${esc(r.name)}"${(x.room || '') === r.name ? ' selected' : ''}>${esc(r.name)} (hjul)</option>`).join('')}</select>` : ''}
         ${x.id === 'sonos' ? `<select class="wsel" data-wsel="sonos" data-k="fav" aria-label="Favoritter">${[['', 'Alle favoritter'], ['radio', 'Kun radio'], ['playlist', 'Kun playlister'], ['podcast', 'Kun podcasts']].map(([v, l]) => `<option value="${v}"${(x.fav || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
         ${x.id === 'todo' ? `<select class="wsel" data-wsel="todo" data-k="who" aria-label="Hvis opgaver">${[['', 'Hele familien'], ['me', 'Den valgte på skærmen'], ...members().map((m) => [m.id, m.name])].map(([v, l]) => `<option value="${esc(v)}"${(x.who || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
-        ${x.id === 'fodbold' ? `<select class="wsel" data-wsel="fodbold" data-k="show" aria-label="Vis">${[['', 'Dagens kampe'], ...((settings.football || {}).teams || []).map((t) => ['t:' + t.id, 'Næste kamp: ' + t.name]), ...((settings.football || {}).leagues || []).map((lg) => ['r:' + lg, 'Næste runde: ' + ((FB.LEAGUES.find((L) => L.id === lg) || {}).name || lg)])].map(([v, l]) => `<option value="${esc(v)}"${(x.show || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
+        ${x.id === 'fodbold' ? `<select class="wsel" data-wsel="fodbold" data-k="show" aria-label="Vis">${[['', 'Dagens kampe'], ['mine', 'Mine hold – næste kampe'], ...((settings.football || {}).teams || []).map((t) => ['t:' + t.id, 'Næste kamp: ' + t.name]), ...((settings.football || {}).leagues || []).map((lg) => ['r:' + lg, 'Næste runde: ' + ((FB.LEAGUES.find((L) => L.id === lg) || {}).name || lg)])].map(([v, l]) => `<option value="${esc(v)}"${(x.show || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
         ${x.id === 'inspiration' ? `<select class="wsel" data-wsel="inspiration" data-k="meal" aria-label="Måltid">${['', ...MD.MEALS].map((m) => `<option value="${m}"${(x.meal || '') === m ? ' selected' : ''}>${m || 'Alle måltider'}</option>`).join('')}</select>` : ''}
         ${(x.id === 'auskema' || x.id === 'aulektier') && AU.state.kids.length > 1 ? `<select class="wsel" data-wsel="${x.id}" data-k="kid" aria-label="Barn">${[['', 'Begge børn'], ...AU.state.kids.map((k) => [String(k.id), auFirst(k)])].map(([v, l]) => `<option value="${esc(v)}"${String(x.kid || '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
         ${x.id === 'madplan' ? `<span class="wopt" role="group" aria-label="Antal dage">${[[1, '1 dag'], [5, '5 dage']].map(([v, l]) => `<button data-act="wOpt" data-id="madplan" data-k="days" data-v="${v}" aria-pressed="${(x.days || 5) === v}">${l}</button>`).join('')}</span>` : ''}

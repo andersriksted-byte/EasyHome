@@ -1,5 +1,5 @@
 {
-  "version": "1.305.0",
+  "version": "1.306.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.306.0",
+      "date": "15. december 2026",
+      "title": "Mine holds næste kampe",
+      "items": [
+        "Fodbold-kortet kan vise \"Mine hold – næste kampe\": hvornår hvert favorithold spiller næste gang",
+        "Er der ingen kampe i dag, viser kortet automatisk dine holds næste kampe"
+      ]
+    },
     {
       "version": "1.305.0",
       "date": "15. december 2026",
