@@ -6575,7 +6575,7 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 :root.ds2 .ph-saver .pm.play .pm-rings i{animation:pmring 4.5s ease-out infinite}
 :root.ds2 .ph-saver .pm.play .pm-rings i:nth-child(2){animation-delay:-1.5s}
 :root.ds2 .ph-saver .pm.play .pm-rings i:nth-child(3){animation-delay:-3s}
-@keyframes pmring{0%{transform:scale(.98);opacity:.55}100%{transform:scale(1.18);opacity:0}}
+
 /* Visualiseringen: et stort equalizer-bånd med spejling */
 :root.ds2 .ph-saver .pm-viz{display:flex;align-items:center;min-height:0}
 :root.ds2 .ph-saver .pm-eq{width:100%;display:flex;align-items:flex-end;gap:max(3px,.5vmin);height:min(22vmin,240px);-webkit-box-reflect:below 6px linear-gradient(transparent 40%,rgba(255,255,255,.22))}
@@ -6619,3 +6619,10 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 :root.ds2 .ph-saver .pm-bg{background:radial-gradient(70% 45% at 88% 8%,rgba(255,255,255,.07),transparent 70%),radial-gradient(140% 100% at 50% 35%,#111214 0%,#08090a 55%,#020203 100%)} /* dyb sort med et svagt lys bag pladen */
 :root.ds2 .ph-saver .pm-bg::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 22vmin 6vmin rgba(0,0,0,.85)}
 :root.ds2 .ph-saver .pm-shade{background:none}
+
+/* Lydringe fra pladen: længere ud over skærmen */
+@keyframes pmring{0%{transform:scale(1);opacity:.6}70%{opacity:.18}100%{transform:scale(2.1);opacity:0}}
+:root.ds2 .ph-saver .pm.play .pm-rings i{animation:pmring 7s cubic-bezier(.2,.6,.4,1) infinite}
+:root.ds2 .ph-saver .pm.play .pm-rings i:nth-child(2){animation-delay:-2.33s}
+:root.ds2 .ph-saver .pm.play .pm-rings i:nth-child(3){animation-delay:-4.66s}
+:root.ds2 .ph-saver .pm-rings i{border-width:1.5px}
