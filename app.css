@@ -6490,3 +6490,5 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 .ex-cal{grid-auto-rows:max-content;align-content:start}
 .ex-day{min-height:auto;padding:14px 2px 2px;line-height:1.2}
 .ex-cal>.ex-day:first-child{padding-top:2px}
+.ex-day{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ex-day span:last-child{text-transform:none;letter-spacing:0;font-weight:500}

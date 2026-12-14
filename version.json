@@ -1,5 +1,5 @@
 {
-  "version": "1.252.1",
+  "version": "1.252.2",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,14 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.252.2",
+      "date": "14. december 2026",
+      "title": "Kommende: antal aftaler",
+      "items": [
+        "Ud for I dag, I morgen og de andre dage står, hvor mange aftaler der er på dagen"
+      ]
+    },
     {
       "version": "1.252.1",
       "date": "14. december 2026",
