@@ -1,5 +1,5 @@
 {
-  "version": "1.268.1",
+  "version": "1.268.2",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.268.2",
+      "date": "14. december 2026",
+      "title": "Tråde i Aula",
+      "items": [
+        "Svar, der starter med \"Vs.\" (med punktum), samles nu også med den oprindelige besked"
+      ]
+    },
     {
       "version": "1.268.1",
       "date": "14. december 2026",

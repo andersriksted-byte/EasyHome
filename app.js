@@ -6127,7 +6127,8 @@ function pipOpen(f) {
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); });
 }
 // Beskeder samles i tråde: svar (Sv:/Vs:/Re:/Fw:) står sammen med den oprindelige besked
-const auSubj = (s) => String(s || '').replace(/^\s*(?:(?:sv|vs|re|fw|fwd|svar|aw)\s*(?:\[\d+\])?\s*:\s*)+/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const AU_RE = /^\s*(?:(?:sv|vs|re|fw|fwd|svar|aw|vedr|videresendt)\s*(?:\[\d+\])?\s*[:.]\s*)+/i; // "Sv:", "Vs.", "Re:", "SV: Vs." osv.
+const auSubj = (s) => String(s || '').replace(AU_RE, '').replace(/\s+/g, ' ').trim().toLowerCase();
 function auGroups(threads) {
   const m = new Map();
   for (const t of threads) { const k = auSubj(t.subject) || 't' + t.id; if (!m.has(k)) m.set(k, []); m.get(k).push(t); }
@@ -6135,7 +6136,7 @@ function auGroups(threads) {
   return [...m.values()].map((ts) => {
     ts.sort((a, b) => tm(a) - tm(b)); const first = ts[0]; const last = ts[ts.length - 1];
     const n = ts.reduce((s, t) => s + (((AU.threads[t.id] || {}).msgs || []).length || 1), 0);
-    return { ...last, subject: String(first.subject || '').replace(/^\s*(?:(?:sv|vs|re|fw|fwd|svar|aw)\s*:\s*)+/i, '') || last.subject, ts, n, ids: ts.map((t) => t.id).join(','),
+    return { ...last, subject: String(first.subject || '').replace(AU_RE, '') || last.subject, ts, n, ids: ts.map((t) => t.id).join(','),
       read: ts.every((t) => t.read), kidIds: [...new Set(ts.flatMap((t) => t.kidIds || []))], who: [...new Set(ts.map((t) => t.from).filter(Boolean))] };
   }).sort((a, b) => tm(b) - tm(a));
 }
