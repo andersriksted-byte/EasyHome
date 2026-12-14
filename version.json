@@ -1,5 +1,5 @@
 {
-  "version": "1.251.0",
+  "version": "1.252.0",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,17 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.252.0",
+      "date": "14. december 2026",
+      "title": "Byg forsiden helt frit",
+      "items": [
+        "Under Tilpas forside kan et kort trækkes hen på et hvilket som helst felt – også med tomme pladser imellem",
+        "De tomme felter vises stiplet, mens du tilpasser",
+        "Lander et kort oven på et andet, skubbes det andet ned",
+        "\"Saml kortene\" lægger dem tæt sammen igen"
+      ]
+    },
     {
       "version": "1.251.0",
       "date": "14. december 2026",

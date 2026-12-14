@@ -208,6 +208,24 @@ const LEGACY = { S: [1, 1], M: [2, 1], L: [4, 1] };
 // Smartphone (smal skærm): forsiden har 2 kolonner, og kortene højst 2 i bredden; man scroller på langs
 const isPhone = () => window.matchMedia('(max-width:640px)').matches;
 const shapeOf = (x) => (x.w && x.h ? [x.w, x.h] : LEGACY[x.size] || [1, 1]);
+// Fri placering på forsiden: et kort med x,y (kolonne, række fra 1) står præcis der; kort uden placering fylder de ledige pladser
+const freePos = (x, w) => (!isPhone() && x.x && x.y ? { c: Math.max(1, Math.min(x.x, gcols() - Math.min(w, gcols()) + 1)) } : null);
+// Ingen kort må ligge oven i hinanden: kortet, der lige er flyttet (eller har fået ny størrelse), bliver liggende – de andre skubbes ned
+function freeResolve(L, keepId) {
+  const cols = gcols(); const rect = (x) => { const [w, h] = shapeOf(x); const ww = Math.min(w, cols); return { c: Math.max(1, Math.min(x.x || 1, cols - ww + 1)), r: x.y || 1, w: ww, h }; };
+  const hit = (a, b) => a.c < b.c + b.w && b.c < a.c + a.w && a.r < b.r + b.h && b.r < a.r + a.h;
+  const placed = []; const keep = L.find((x) => x.id === keepId);
+  if (keep && keep.x && keep.y) placed.push(rect(keep));
+  L.filter((x) => x !== keep && x.x && x.y).sort((a, b) => a.y - b.y || a.x - b.x).forEach((x) => { const R = rect(x); while (placed.some((p) => hit(p, R))) R.r++; x.y = R.r; x.x = R.c; placed.push(R); });
+}
+// Første gang et kort flyttes frit: alle kort får deres nuværende plads som fast placering
+function freeFromDom(L) {
+  const g = document.getElementById('grid'); if (!g) return; const gr = g.getBoundingClientRect(); const cols = gcols(); const cs = getComputedStyle(g);
+  const k = gridZoom(); const gap = (parseFloat(cs.columnGap) || 16) * k; const cw = (gr.width - gap * (cols - 1)) / cols;
+  const rh = (parseFloat(cs.gridAutoRows) || cw / k) * k;
+  [...g.children].forEach((el) => { const x = L.find((y) => y.id === el.dataset.wid); if (!x || (x.x && x.y)) return; const r = el.getBoundingClientRect();
+    x.x = Math.max(1, Math.round((r.left - gr.left) / (cw + gap)) + 1); x.y = Math.max(1, Math.round((r.top - gr.top) / (rh + gap)) + 1); });
+}
 const FIT = ['uge']; // kort der aldrig må skære indhold af – de bliver kompakte og vokser i højden ved behov
 const sizeKey = (w) => (w >= 4 ? 'L' : w >= 2 ? 'M' : 'S');
 const shapeIcon = (w, h) => `<svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><rect x="1" y="1" width="24" height="24" rx="3" fill="none" stroke="currentColor" stroke-opacity=".3"/><rect x="2" y="2" width="${w * 5.5}" height="${h * 5.5}" rx="1.5" fill="currentColor"/></svg>`;
@@ -2270,6 +2288,7 @@ function pageForside() {
   const inLayout = (id) => curLayout().some((x) => x.id === id);
   const edit = ui.editing ? `<section class="card editpanel">
       <div class="row" style="justify-content:space-between"><span class="lab">${isPhone() ? `Telefonens forside${settings.phoneLayout ? ` · <button class="linkbtn" data-act="resetMyLayout">start forfra</button>` : ''}` : meMember() ? `${esc(gen(meMember().name))} forside${settings.layouts && settings.layouts[settings.me] ? ` · <button class="linkbtn" data-act="resetMyLayout">brug familiens forside</button>` : ''}` : 'Familiens forside'}</span><span class="wopt" role="group" aria-label="Størrelse på kortene">${[[3, 'Store'], [4, 'Mellem'], [5, 'Små']].map(([v, l]) => `<button data-act="gridCols" data-v="${v}" aria-pressed="${gcols() === v}">${l}</button>`).join('')}</span></div>
+      ${!isPhone() && curLayout().some((x) => x.x && x.y) ? `<div class="row" style="gap:8px"><button class="btn line" data-act="freeReset">Saml kortene</button></div>` : ''}
       <div class="choices">${Object.entries(WIDGETS).filter(([id]) => widgetOn(id)).map(([id, name]) => `<button class="pill" data-act="toggleW" data-id="${id}" aria-pressed="${inLayout(id)}">${inLayout(id) ? '✓' : '+'} ${esc(name)}</button>`).join('')}</div>
     </section>` : '';
   const cards = curLayout().filter((x) => WIDGETS[x.id] && widgetOn(x.id)).map((x) => {
@@ -2278,7 +2297,7 @@ function pageForside() {
     const picker = ui.editing && ui.sizeFor === x.id ? (isPhone() ? `<div class="shapes" role="group" aria-label="Størrelse på ${esc(WIDGETS[x.id])}">${PHONE_SHAPES.map(([sw, sh]) => `<button class="shape" data-act="shape" data-id="${x.id}" data-w="${sw}" data-h="${sh}" aria-pressed="${sw === w && sh === h}" aria-label="${sw} gange ${sh} kvadrater">${shapeIcon(sw, sh)}<span>${sw}×${sh}</span></button>`).join('')}</div>`
       : `<div class="shapegrid" role="group" aria-label="Størrelse på ${esc(WIDGETS[x.id])}"><div class="sg-cells">${[1, 2, 3, 4].map((sh) => [1, 2, 3, 4, 5].map((sw) => `<button class="sg-c${sw <= w && sh <= h ? ' in' : ''}${sw === w && sh === h ? ' on' : ''}${sw > gcols() ? ' over' : ''}" data-act="shape" data-id="${x.id}" data-w="${sw}" data-h="${sh}" aria-label="${sw} gange ${sh}" aria-pressed="${sw === w && sh === h}"></button>`).join('')).join('')}</div><b class="sg-l">${w}×${h}</b></div>`) : '';
     return `
-    <section class="card w" data-wid="${x.id}" ${FIT.includes(x.id) ? `data-fit data-h="${h}"` : ''} style="--w:${w};--h:${h}">
+    <section class="card w" data-wid="${x.id}" ${FIT.includes(x.id) ? `data-fit data-h="${h}"` : ''} style="--w:${w};--h:${h}${freePos(x, w) ? `;grid-column:${freePos(x, w).c} / span ${Math.min(w, gcols())};grid-row:${x.y} / span ${h}` : ''}">
       ${ui.editing ? `<div class="wbar"><button class="handle" aria-label="Træk for at flytte ${esc(WIDGETS[x.id])}">${GRIP}Flyt</button><span class="nm">${esc(WIDGETS[x.id])}</span>
         ${x.id === 'screens' ? `<span class="wopt" role="group" aria-label="Betjening">${[[1, 'Alle samlet'], [2, 'Hver for sig'], [3, 'Begge']].map(([v, l]) => `<button data-act="wOpt" data-id="screens" data-k="mode" data-v="${v}" aria-pressed="${(x.mode || 3) === v}">${l}</button>`).join('')}</span>` : ''}
         ${x.id === 'naeste' ? `<select class="wsel" data-wsel="naeste" data-k="count" aria-label="Antal aftaler">${[['', 'Så mange som muligt'], ...[1, 2, 3, 4, 5, 6].map((v) => [String(v), v === 1 ? 'Den næste + én til' : v + ' aftaler'])].map(([v, l]) => `<option value="${v}"${String(x.count || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
@@ -2300,7 +2319,11 @@ function pageForside() {
     </section>`;
   }).join('');
   const me = meMember();
-  return `${edit}<div class="gridwrap"><div class="grid ${ui.editing ? 'editing' : ''}" id="grid" style="--gcols:${gcols()}">${cards || '<div class="empty">Forsiden er tom. Tryk "Tilpas forside" og vælg kort.</div>'}</div></div>`;
+  // Tilpas forside: tomme felter vises stiplet, så man kan se, hvor et kort kan lægges (også under de nuværende kort)
+  let slots = '';
+  if (ui.editing && !isPhone()) { const L = curLayout().filter((x) => WIDGETS[x.id] && widgetOn(x.id)); const cols = gcols(); const area = L.reduce((n, x) => { const [w, h] = shapeOf(x); return n + Math.min(w, cols) * h; }, 0);
+    const maxR = L.reduce((m, x) => Math.max(m, (x.y || 0) + shapeOf(x)[1] - 1), Math.ceil(area / cols)); slots = '<div class="gslot" aria-hidden="true"></div>'.repeat(Math.max(0, cols * (maxR + 2) - area)); }
+  return `${edit}<div class="gridwrap"><div class="grid ${ui.editing ? 'editing' : ''}" id="grid" style="--gcols:${gcols()}">${cards ? cards + slots : '<div class="empty">Forsiden er tom. Tryk "Tilpas forside" og vælg kort.</div>'}</div></div>`;
 }
 function themePicker() {
   return `<div class="themes">${THEME_ORDER.map((id) => {
@@ -6028,7 +6051,8 @@ const act = {
   gridCols: (b) => { settings.gridColsBy = { ...(settings.gridColsBy || {}), [settings.me || '']: +b.dataset.v }; save(); renderMain(); },
   auWKid: (b) => { const x = editLayout().find((y) => y.id === b.dataset.id); if (x) { x.kid = b.dataset.v; save(); renderMain(); } },
   wOpt: (b) => { const x = editLayout().find((y) => y.id === b.dataset.id); if (x) { x[b.dataset.k] = +b.dataset.v; save(); renderMain(); } },
-  shape: (b) => { const x = editLayout().find((y) => y.id === b.dataset.id); if (x && isPhone()) { x.pw = +b.dataset.w; x.ph = +b.dataset.h; ui.sizeFor = null; save(); renderMain(); return; } if (x) { x.w = +b.dataset.w; x.h = +b.dataset.h; delete x.size; ui.sizeFor = null; save(); renderMain(); } },
+  freeReset: () => { editLayout().forEach((x) => { delete x.x; delete x.y; }); save(); renderMain(); },
+  shape: (b) => { const x = editLayout().find((y) => y.id === b.dataset.id); if (x && isPhone()) { x.pw = +b.dataset.w; x.ph = +b.dataset.h; ui.sizeFor = null; save(); renderMain(); return; } if (x) { x.w = +b.dataset.w; x.h = +b.dataset.h; delete x.size; if (x.x && x.y) freeResolve(editLayout(), x.id); ui.sizeFor = null; save(); renderMain(); } },
   calPrev: () => { ui.calWeek--; calWkSync(-1); renderMain(); }, calNext: () => { ui.calWeek++; calWkSync(1); renderMain(); }, calToday: () => { ui.calWeek = 0; ui.calDay = ''; renderMain(); },
   wModel: (b) => { settings.weather.model = b.dataset.model; save(); D.wx = {}; renderMain(); loadWeather(); },
   compare: () => { if (D.compare) { D.compare = null; renderMain(); return; } D.compare = []; renderMain(false); loadCompare(); },
@@ -6875,6 +6899,8 @@ document.addEventListener('pointerdown', (e) => {
 function startDrag() {
   const d = drag; d.active = true; clearTimeout(d.timer);
   const k = gridZoom(); d.k = k;
+  if (!isPhone()) { d.free = true; const L = editLayout(); freeFromDom(L); const g = $('#grid'); const gr = g.getBoundingClientRect(); const cs = getComputedStyle(g); const cols = gcols(); const gap = (parseFloat(cs.columnGap) || 16) * k; const cw = (gr.width - gap * (cols - 1)) / cols;
+    d.geo = { left: gr.left, top: gr.top, cols, gap, cw, rh: (parseFloat(cs.gridAutoRows) || cw / k) * k }; d.item = L.find((y) => y.id === d.id); }
   const r = d.card.getBoundingClientRect(); d.rect = r;
   const g = d.card.cloneNode(true);
   g.classList.add('dragghost'); g.removeAttribute('id');
@@ -6896,6 +6922,13 @@ function autoScroll() {
 // Flyt pladsholderen hen under fingeren og lad de andre kort glide på plads (FLIP-animation)
 function reorderAt(x, y) {
   const d = drag; if (!d || Date.now() < d.lockUntil) return;
+  if (d.free) { // fri placering: pladsholderen følger kortets øverste venstre hjørne hen til nærmeste felt i gitteret
+    const G = d.geo; const gr = $('#grid').getBoundingClientRect(); G.top = gr.top; G.left = gr.left; const [w0] = shapeOf(d.item); const w = Math.min(w0, G.cols);
+    const lx = d.rect.left + (x - d.x0); const ty = d.rect.top + (y - d.y0);
+    const c = Math.max(1, Math.min(G.cols - w + 1, Math.round((lx - G.left) / (G.cw + G.gap)) + 1)); const r = Math.max(1, Math.round((ty - G.top) / (G.rh + G.gap)) + 1);
+    if (c !== d.tc || r !== d.tr) { d.tc = c; d.tr = r; d.card.style.gridColumn = `${c} / span ${w}`; d.card.style.gridRow = `${r} / span ${shapeOf(d.item)[1]}`; }
+    return;
+  }
   const el = document.elementFromPoint(x, y); const over = el && el.closest('#grid .w');
   if (!over || over === d.card) return;
   const grid = $('#grid'); const cards = [...grid.children];
@@ -6938,12 +6971,12 @@ const endDrag = () => {
   clearTimeout(d.timer); drag = null;
   if (!d.active) return;
   swipedAt = Date.now(); // et træk må ikke blive til et tryk
-  const order = [...$('#grid').children].map((c) => c.dataset.wid);
-  editLayout().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  if (d.free && d.item && d.tc) { d.item.x = d.tc; d.item.y = d.tr; freeResolve(editLayout(), d.item.id); }
+  else { const order = [...$('#grid').children].map((c) => c.dataset.wid); editLayout().sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); }
   const r = d.card.getBoundingClientRect(); const g = d.ghost;
   g.classList.remove('lifted'); g.classList.add('landing');
   g.style.transform = `translate(${(r.left - d.rect.left) / d.k}px,${(r.top - d.rect.top) / d.k}px)`;
-  setTimeout(() => { g.remove(); d.card.classList.remove('dragslot'); save(); }, 240);
+  setTimeout(() => { g.remove(); d.card.classList.remove('dragslot'); save(); if (d.free) renderMain(); }, 240);
 };
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);

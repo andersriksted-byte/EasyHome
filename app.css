@@ -6484,3 +6484,5 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 :root.ds2 #grid .auw-tl .ao-l,:root.ds2 #grid .auw-tl .ao-tl>*{flex:none}
 :root.ds2 #grid .auw-tl .ao-l>div{padding:.25em 0}
 :root.ds2 #grid .ex-cal.low .ex-day{display:none}
+/* Tilpas forside: tomme felter i gitteret */
+.gslot{border:2px dashed var(--line2,var(--line));border-radius:28px;opacity:.5;pointer-events:none;min-height:0}
