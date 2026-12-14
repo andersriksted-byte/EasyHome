@@ -1,5 +1,5 @@
 {
-  "version": "1.255.0",
+  "version": "1.255.1",
   "files": [
     "index.html",
     "app.js",
@@ -54,6 +54,15 @@
     "outfit-ext.woff2"
   ],
   "notes": [
+    {
+      "version": "1.255.1",
+      "date": "14. december 2026",
+      "title": "Kø og podcasts",
+      "items": [
+        "Køen viser nu sangene i playlisten på vægskærmen (kræver den nye app – tryk på klokken)",
+        "Podcasts uden afsnitsliste (fx DR-programmer) kan stadig afspilles med ét tryk i vinduet"
+      ]
+    },
     {
       "version": "1.255.0",
       "date": "14. december 2026",

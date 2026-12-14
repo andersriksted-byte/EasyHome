@@ -2758,7 +2758,7 @@ async function mxEpisodes(f, favId) {
     Object.assign(ui.mx, { pod: r.pod, eps: r.eps });
     mxShow(mxHead(r.image || f.image, 'Podcast · ' + r.eps.length + ' afsnit', r.name || f.name) + `<button class="btn primary mx-new" data-act="sEpNew">${fillSvg('play', 16)} Afspil nyeste</button>
       <div class="mx-list">${r.eps.map((e, i) => `<button class="mx-row" data-act="sEp" data-i="${i}"><span class="mx-n">${fillSvg('play', 12)}</span><span class="mx-t"><b>${esc(e.title)}</b><span>${[mxDate(e.date), mxDur(e.dur)].filter(Boolean).join(' · ')}</span></span></button>`).join('') || '<div class="empty">Ingen afsnit</div>'}</div>`);
-  } catch (e) { if (ui.mx === tok) mxShow(mxHead(f.image, 'Podcast', f.name) + `<button class="btn primary mx-new" data-act="sEpNew">${fillSvg('play', 16)} Afspil nyeste</button><div class="empty">${esc(e.message)}</div>`); }
+  } catch (e) { if (ui.mx === tok) mxShow(mxHead(f.image, 'Podcast', f.name) + `<button class="btn primary mx-new" data-act="sEpNew">${fillSvg('play', 16)} Afspil</button><div class="small muted">Ingen afsnitsliste</div>`); }
 }
 async function mxQueue() {
   const np = S.nowPlaying(); ui.mx = { q: true }; const tok = ui.mx;

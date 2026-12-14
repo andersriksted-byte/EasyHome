@@ -287,10 +287,17 @@ export const canQueue = () => !!locIp();
 export async function queueList() {
   const ip = locIp(); if (!ip) throw new Error('Kun på vægskærmen');
   const mi = await soap(ip, AVT, 'GetMediaInfo', { InstanceID: 0 }); if (!/^x-rincon-queue:/.test(unesc(xv(mi, 'CurrentURI')))) return { items: [], cur: 0, total: 0, noQueue: true };
-  const [r, pi] = await Promise.all([soap(ip, CD, 'Browse', { ObjectID: 'Q:0', BrowseFlag: 'BrowseDirectChildren', Filter: 'dc:title,dc:creator,upnp:albumArtURI', StartingIndex: 0, RequestedCount: 200, SortCriteria: '' }), soap(ip, AVT, 'GetPositionInfo', { InstanceID: 0 })]);
-  const x = unesc(xv(r, 'Result')); const tg = (it, t) => unesc((new RegExp('<' + t + '[^>]*>([^<]*)').exec(it) || [])[1] || '');
-  const items = [...x.matchAll(/<item\b[\s\S]*?<\/item>/g)].map((m, i) => { let a = tg(m[0], 'upnp:albumArtURI'); if (a && a.startsWith('/')) a = `http://${ip}:1400${a}`; return { n: i + 1, title: tg(m[0], 'dc:title'), artist: tg(m[0], 'dc:creator'), art: a }; });
-  return { items, cur: +xv(pi, 'Track') || 0, total: +xv(r, 'TotalMatches') || items.length };
+  // Hentes i bidder af 50 (mindre svar fra højttaleren), højst 200 numre
+  const pi = await soap(ip, AVT, 'GetPositionInfo', { InstanceID: 0 }); const tg = (it, t) => unesc((new RegExp('<' + t + '[^>]*>([^<]*)').exec(it) || [])[1] || '');
+  const items = []; let total = 0;
+  for (let start = 0; start < 200; start += 50) {
+    const r = await soap(ip, CD, 'Browse', { ObjectID: 'Q:0', BrowseFlag: 'BrowseDirectChildren', Filter: 'dc:title,dc:creator', StartingIndex: start, RequestedCount: 50, SortCriteria: '' });
+    total = +xv(r, 'TotalMatches') || total; const res = (/<Result>([^<]*)/.exec(r) || [])[1] || '';
+    const got = [...unesc(res).matchAll(/<item\b[\s\S]*?<\/item>/g)].map((m) => ({ title: tg(m[0], 'dc:title'), artist: tg(m[0], 'dc:creator') }));
+    got.forEach((x) => items.push({ n: items.length + 1, ...x }));
+    if (got.length < 50 || (total && items.length >= total)) break;
+  }
+  return { items, cur: +xv(pi, 'Track') || 0, total: total || items.length };
 }
 export async function queueJump(n) {
   const ip = locIp(); if (!ip) throw new Error('Kun på vægskærmen');

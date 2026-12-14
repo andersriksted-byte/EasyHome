@@ -116,16 +116,26 @@ final class SonosLocal {
             OutputStream os = so.getOutputStream(); os.write(h.toString().getBytes(StandardCharsets.US_ASCII)); os.write(bb); os.flush();
             InputStream in = so.getInputStream(); ByteArrayOutputStream all = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
             while ((n = in.read(buf)) > 0) { all.write(buf, 0, n); if (all.size() > 2_000_000) break; }
-            String r = all.toString("UTF-8"); int i = r.indexOf("\r\n\r\n"); if (i < 0) throw new Exception("Tomt svar");
-            String head = r.substring(0, i); String rest = r.substring(i + 4);
-            if (head.toLowerCase().contains("transfer-encoding: chunked")) rest = unchunk(rest);
+            // Pak svaret ud som bytes (chunk-længder er i bytes – æ, ø og å fylder to), og lav det først til tekst bagefter
+            byte[] b = all.toByteArray(); int i = -1;
+            for (int k = 0; k + 3 < b.length; k++) if (b[k] == 13 && b[k + 1] == 10 && b[k + 2] == 13 && b[k + 3] == 10) { i = k; break; }
+            if (i < 0) throw new Exception("Tomt svar");
+            String head = new String(b, 0, i, StandardCharsets.ISO_8859_1);
+            byte[] restB = java.util.Arrays.copyOfRange(b, i + 4, b.length);
+            if (head.toLowerCase().contains("transfer-encoding: chunked")) restB = unchunk(restB);
+            String rest = new String(restB, StandardCharsets.UTF_8);
             if (!head.startsWith("HTTP/1.1 200") && !head.startsWith("HTTP/1.0 200")) throw new Exception(head.split("\r\n")[0] + " " + rest.replaceAll("<[^>]+>", " ").trim());
             return rest;
         }
     }
-    private static String unchunk(String s) {
-        StringBuilder o = new StringBuilder(); int p = 0;
-        while (p < s.length()) { int e = s.indexOf("\r\n", p); if (e < 0) break; int len; try { len = Integer.parseInt(s.substring(p, e).trim().split(";")[0], 16); } catch (Exception x) { break; } if (len == 0) break; o.append(s, e + 2, Math.min(s.length(), e + 2 + len)); p = e + 2 + len + 2; }
-        return o.toString();
+    private static byte[] unchunk(byte[] s) {
+        ByteArrayOutputStream o = new ByteArrayOutputStream(); int p = 0;
+        while (p < s.length) {
+            int e = -1; for (int k = p; k + 1 < s.length; k++) if (s[k] == 13 && s[k + 1] == 10) { e = k; break; }
+            if (e < 0) break; int len;
+            try { len = Integer.parseInt(new String(s, p, e - p, StandardCharsets.ISO_8859_1).trim().split(";")[0], 16); } catch (Exception x) { break; }
+            if (len == 0) break; int st = e + 2; int en = Math.min(s.length, st + len); o.write(s, st, en - st); p = en + 2;
+        }
+        return o.toByteArray();
     }
 }
