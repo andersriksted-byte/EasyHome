@@ -6632,7 +6632,7 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 :root .chap.out{transition:opacity .4s ease}
 :root .chap-top{position:relative;z-index:10;display:flex;align-items:baseline;gap:2.4vmin;padding:0 1vmin}
 :root .chap-top>b{font-size:min(6vmin,64px);font-weight:200;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-:root .chap-top>span:not(.chap-bell){font-size:min(2vmin,19px);font-weight:300;opacity:.65}
+:root .chap-top>span:not(.chap-bell):not(.chap-wx){font-size:min(2vmin,19px);font-weight:300;opacity:.65}
 :root .chap-list{flex:1;min-height:0;display:grid;grid-template-rows:repeat(5,1fr);gap:1.6vmin}
 :root .chap-t{position:relative;overflow:hidden;border:0;padding:0;border-radius:min(3vmin,28px);background:#16171a;color:#fff;cursor:pointer;text-align:left;font:inherit;display:block;min-height:0;isolation:isolate}
 :root .chap-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity 1s ease,transform 1.6s ease;z-index:-2}
@@ -6669,3 +6669,11 @@ html.solo .hdr-menu{display:none}
 :root .chap-vin i{display:block;width:100%;height:100%;border-radius:50%;background:#111 center/cover no-repeat;position:relative;animation:exspin 6s linear infinite}
 :root .chap-vin i::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 2px,rgba(0,0,0,.12) 2px 3px),conic-gradient(from 30deg,transparent 0 10%,rgba(255,255,255,.2) 16%,transparent 24% 60%,rgba(255,255,255,.12) 66%,transparent 74%)}
 :root .chap-vin i::after{content:"";position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#0b0c10;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+/* Startsiden: vejret øverst */
+:root .chap-wx{margin-left:auto;display:flex;align-items:center;gap:1.4vmin;color:#fff;--text:#fff;--muted:rgba(255,255,255,.7)}
+:root .chap-wx svg{width:min(7vmin,64px);height:min(7vmin,64px);flex:none}
+:root .chap-wx>b{font-size:min(6vmin,64px);font-weight:200;letter-spacing:-.03em;line-height:1}
+:root .chap-wx>span{display:flex;flex-direction:column;line-height:1.25}
+:root .chap-wx em{font-style:normal;font-size:min(2.2vmin,20px);font-weight:400;color:var(--pastel5,#CDE5FF)}
+:root .chap-wx small{font-size:min(1.9vmin,17px);font-weight:300;opacity:.7;white-space:pre}
+:root .chap-top .chap-bell{margin-left:3vmin}
