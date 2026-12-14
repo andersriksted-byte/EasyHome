@@ -7095,3 +7095,23 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .md-delq b{font-weight:500}
 .md-delqb{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .md-delqb .md-del{margin-left:0}
+/* ---------- Kalender og aktiviteter (vægskærmen) – farve: lavendel (pastel3) ---------- */
+.kal-page2{--hc:var(--pastel3,#E3DDFB);--hon:#2a1f4a;--hon2:#4a3d75;--mc:var(--pastel3,#E3DDFB)}
+.kal-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.kal-body>*{flex:1;min-height:0}
+.kal-over{overflow-y:auto;border-radius:28px;padding:18px}
+.kal-cols{columns:2;column-gap:14px}
+.kal-day{break-inside:avoid;margin:0 0 14px;padding:12px;border-radius:20px;background:color-mix(in srgb,var(--text) 4%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 6%,transparent)}
+.kal-day.today{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mc) 70%,transparent),0 0 16px -6px color-mix(in srgb,var(--mc) 60%,transparent)}
+.kal-day .md-gh span{color:color-mix(in srgb,var(--mc) 60%,var(--text))}
+:root:not(.dark) .kal-day .md-gh span{color:#5b4a99}
+.kal-day .md-gh span i{font-style:normal;font-weight:300;letter-spacing:.04em;opacity:.7;margin-left:4px}
+.kal-day .md-gh em{background:color-mix(in srgb,var(--mc) 35%,transparent)}
+.kal-ev{width:100%;display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:start;border:0;border-radius:14px;background:var(--card);color:var(--text);padding:10px 12px;margin-bottom:6px;text-align:left;font:inherit;cursor:pointer;box-shadow:inset 3px 0 0 var(--c)}
+.kal-t{display:flex;flex-direction:column;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.kal-t small{font-size:12px;font-weight:300;color:var(--muted)}
+.kal-m{display:flex;flex-direction:column;min-width:0}
+.kal-m b{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kal-m small{font-size:12px;font-weight:300;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kal-none{font-size:14px;font-weight:300;color:var(--muted);padding:6px 4px}
+:root .kal-traening .seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap}

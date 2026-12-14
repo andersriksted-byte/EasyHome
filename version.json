@@ -1,5 +1,5 @@
 {
-  "version": "1.283.0",
+  "version": "1.284.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.284.0",
+      "date": "14. december 2026",
+      "title": "Kalender og aktiviteter",
+      "items": [
+        "Kalender og aktiviteter har fået billede øverst med næste aftale og knapper til Overblik, Kalender, Holdsport, KampKlar og Træning",
+        "Overblik samler de næste 7 dage fra kalenderen og træningsapps – dag for dag i to kolonner",
+        "Billedet glider ind fra startsiden ligesom på Aula og Madro"
+      ]
+    },
     {
       "version": "1.283.0",
       "date": "14. december 2026",

@@ -4226,7 +4226,10 @@ function setSolo() {
 }
 // Vægskærmen: siderne fra startsiden (Aula, Sonos, Madro, Kalender) vises uden sidemenu – en hjemknap øverst til venstre fører tilbage til startsiden.
 // EasyHome (dashboardet og dets sider) beholder sidemenuen indtil videre (brugerens plan, dec. 2026)
-const SOLO_PAGES = ['aula', 'musik', 'madro', 'kalender'];
+const SOLO_PAGES = ['aula', 'musik', 'madro', 'kalender', 'holdsport', 'kampklar', 'traening'];
+// Kalender og aktiviteter på vægskærmen: kalenderen og træningssiderne deler fotohoved og knapper
+const KAL_GROUP = ['kalender', 'holdsport', 'kampklar', 'traening'];
+const kalGroupOn = () => LY.isHub() && KAL_GROUP.includes(ui.page);
 const soloMode = () => LY.isHub() && SOLO_PAGES.includes(ui.page);
 function renderMain(keepScroll = true) {
   document.documentElement.classList.toggle('solo', soloMode()); document.documentElement.dataset.page = ui.page;
@@ -4237,7 +4240,8 @@ function renderMain(keepScroll = true) {
   showMadroFrame(ui.page === 'madro' && (!LY.isHub() || ui.mdFull)); // vægskærmen: egen Madro-side – hele appen kun, når man trykker "Åbn Madro"
   priceGauge.n = 0; // samme id'er ved hver tegning
   if (!pageAllowed(ui.page)) { ui.page = 'forside'; try { history.replaceState(null, '', location.pathname + '#forside'); } catch (e) { /* ignorer */ } }
-  const html = PAGE_RENDER[ui.page]();
+  let html = PAGE_RENDER[ui.page]();
+  if (kalGroupOn()) html = `<div class="au-page2 au-solo kal-page2">${kalHero()}<div class="kal-body kal-${ui.page}">${ui.page === 'kalender' && ui.kalOver !== false ? kalOverview() : html}</div></div>`;
   // Forsiden gemmes, når man går til en anden side, og sættes ind igen, når man kommer tilbage – så skal den ikke tegnes og måles forfra (meget langsomt på vægskærmen)
   if (m._page === 'forside' && ui.page !== 'forside' && !ui.editing && m.firstChild) m._fcache = { nodes: [...m.childNodes], rest: m._rest, sig: fsig(), y: m.scrollTop };
   else if (ui.page === 'forside' && m._page !== 'forside' && m._fcache) {
@@ -4246,7 +4250,7 @@ function renderMain(keepScroll = true) {
   }
   // Forsiden: tegn kun de kort om, der har ændret sig – ellers blinker billeder og logoer ved hver opdatering
   if (ui.page === 'forside' && patchGrid(m, html)) { seekTick(); ipTick(); if (keepScroll) m.scrollTop = y; return; }
-  if (m._page === ui.page && m.firstChild) { const tpl = document.createElement('div'); tpl.innerHTML = html; morphKids(m, tpl); } else m.innerHTML = html;
+  if ((m._page === ui.page || (LY.isHub() && KAL_GROUP.includes(m._page) && KAL_GROUP.includes(ui.page))) && m.firstChild) { const tpl = document.createElement('div'); tpl.innerHTML = html; morphKids(m, tpl); } else m.innerHTML = html;
   m._page = ui.page;
   if (ui.page === 'forside') { const g = document.getElementById('grid'); m._rest = (() => { const c = m.cloneNode(true); const gg = c.querySelector('#grid'); if (gg) gg.innerHTML = ''; return c.innerHTML; })(); if (g) [...g.children].forEach((c) => { c._src = stableSrc(c.outerHTML); }); scaleGrid(); fitCards(); trimCards(); seekTick(); }
   if (ui.page === 'indstillinger') setSolo();
@@ -5226,7 +5230,7 @@ function chapFly(im, r) {
   const put = (q, rad) => Object.assign(f.style, { left: q.left + 'px', top: q.top + 'px', width: q.width + 'px', height: q.height + 'px', borderRadius: rad });
   put(r, getComputedStyle(im.parentElement).borderRadius); document.body.appendChild(f);
   const t0 = performance.now();
-  const step = () => { const h = document.querySelector('#main .auh'); if (!h && (ui.page === 'aula' || ui.page === 'madro') && performance.now() - t0 < 600) return requestAnimationFrame(step); go(h); };
+  const step = () => { const h = document.querySelector('#main .auh'); if (!h && ['aula', 'madro', 'kalender'].includes(ui.page) && performance.now() - t0 < 600) return requestAnimationFrame(step); go(h); };
   requestAnimationFrame(() => requestAnimationFrame(step));
   const go = (hero) => {
     const t = hero ? hero.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
@@ -6323,6 +6327,46 @@ function pageMadro() {
   const view = ui.mdView || 'plan';
   return `<div class="au-page2 au-solo md-page">${mdHero(view)}${view === 'shop' ? mdShop() : view === 'book' ? mdBook() : mdPlan()}${mdRecipeView()}${mdAddSheet()}${mdShopSheet()}${mdNoteSheet()}${mdSuggestSheet()}${mdEditSheet()}</div>`;
 }
+/* ---------- Kalender og aktiviteter (vægskærmen): fotohoved + knapper; Overblik samler alle kilder ---------- */
+const KAL_IC = {
+  over: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  kalender: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',
+  holdsport: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3.5 9h17M3.5 15h17M12 3c-3 3-3 15 0 18M12 3c3 3 3 15 0 18',
+  kampklar: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7l4 3-1.5 4.5h-5L8 10z',
+  traening: 'M4 10v4M20 10v4M7 7v10M17 7v10M7 12h10'
+};
+const evSrc = (e) => (e.hs ? 'Holdsport' : e.db ? 'KampKlar' : e.ts ? 'Træning' : e.au ? 'Aula' : ((settings.calendars || []).find((c) => c.id === e.cal) || {}).name || 'Kalender');
+const evWho = (e) => { const id = (e.hs || e.ts || e.db) ? e.hsMember : ((settings.calendars || []).find((c) => c.id === e.cal) || {}).owner; const m = id && members().find((x) => x.id === id); return m ? m.name : ''; };
+// Kommende aftaler fra nu (alle kilder) – til linjen i billedet og knapperne
+function kalUpcoming(days, filt) { const now = new Date(); const today = startOfDay(now); const out = [];
+  for (let i = 0; i < days; i++) { const d = addDays(today, i); eventsOn(d, true).filter((e) => !e.todo && e.end > now && sameDay(e.start < d ? d : e.start, d) && (!filt || filt(e))).sort((x, y) => (y.allDay - x.allDay) || (x.start - y.start)).forEach((e) => out.push([d, e])); }
+  return out; }
+const kalWhen = (d, e) => { const t = startOfDay(new Date()); const dl = sameDay(d, t) ? 'i dag' : sameDay(d, addDays(t, 1)) ? 'i morgen' : DAYS_LONG[d.getDay()]; return e.allDay ? dl : `${dl} ${hhmm(e.start)}`; };
+function kalHero() {
+  const page = ui.page; const view = page === 'kalender' ? (ui.kalOver !== false ? 'over' : 'kalender') : page;
+  const up = kalUpcoming(8); const timed = up.find(([, e]) => !e.allDay) || up[0];
+  const c = (t) => `<span class="auh-c">${esc(t)}</span>`;
+  const line = timed ? `Næste: ${esc(timed[1].title.replace(/^[^\wæøåÆØÅ]+\s*/, ''))} ${c(kalWhen(timed[0], timed[1]))}${evWho(timed[1]) ? `<i class="auh-sep"></i>${esc(evWho(timed[1]))}` : ''}` : 'Ingen aftaler de næste dage';
+  const nToday = up.filter(([d]) => sameDay(d, new Date())).length;
+  const next = (f) => { const x = kalUpcoming(14, f)[0]; if (!x) return 'intet planlagt'; const [d, e] = x; const t = startOfDay(new Date());
+    return (sameDay(d, t) ? 'i dag' : sameDay(d, addDays(t, 1)) ? 'i morgen' : DAYS[d.getDay()]) + (e.allDay ? '' : ' ' + hhmm(e.start)); };
+  const tabs = [['over', 'Overblik', nToday ? `${nToday} i dag` : 'fri i dag'], ['kalender', 'Kalender', `uge ${isoWeek(new Date())}`]]
+    .concat(svcUsed('holdsport') && pageOn('holdsport') ? [['holdsport', 'Holdsport', next((e) => e.hs)]] : [])
+    .concat(svcUsed('kampklar') && pageOn('kampklar') ? [['kampklar', 'KampKlar', next((e) => e.db)]] : [])
+    .concat(svcUsed('traening') && pageOn('traening') ? [['traening', 'Træning', next((e) => e.ts)]] : []);
+  return `<section class="auh kalh"><img alt="" src="chap5.jpg?v=${APP_VERSION}" style="object-position:50% 45%;filter:brightness(.7)"${window.__chapFlying ? ' class="nf"' : window.__auhOk3 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk3=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
+    <div class="auh-tx"><small>Familiens aftaler</small><b>Kalender og aktiviteter</b><span>${line}</span></div></section>
+  <nav class="auh-tabs kal-tabs" style="--n:${tabs.length};--i:${Math.max(0, tabs.findIndex((t) => t[0] === view))}"><i class="auh-ind"></i>${tabs.map(([v, l, s]) => `<button class="auh-t${view === v ? ' on' : ''}" data-act="kalTab" data-v="${v}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${KAL_IC[v]}"/></svg><b>${l}</b><small>${esc(s)}</small></button>`).join('')}</nav>`;
+}
+// Overblik: de næste 7 dage fra alle kilder, dag for dag
+function kalOverview() {
+  const today = startOfDay(new Date()); const up = kalUpcoming(7); const byDay = new Map();
+  up.forEach(([d, e]) => { const k = isoDay(d); if (!byDay.has(k)) byDay.set(k, { d, evs: [] }); byDay.get(k).evs.push(e); });
+  const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(today, i)).map((d) => byDay.get(isoDay(d)) || { d, evs: [] });
+  const dayHead = (d) => sameDay(d, today) ? 'I dag' : sameDay(d, addDays(today, 1)) ? 'I morgen' : cap(DAYS_LONG[d.getDay()]);
+  return `<section class="card kal-over"><div class="kal-cols">${days.map(({ d, evs }) => `<div class="kal-day${sameDay(d, today) ? ' today' : ''}"><div class="md-gh"><span>${esc(dayHead(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><em>${evs.length || '–'}</em></div>
+    ${evs.length ? evs.map((e) => `<button class="kal-ev" ${evRef(e)} style="--c:${esc(e.color || '#888')}"><span class="kal-t">${e.allDay ? 'Hele dagen' : `${hhmm(e.start)}${e.end ? `<small>${hhmm(e.end)}</small>` : ''}`}</span><span class="kal-m"><b>${esc(e.title)}</b><small>${esc([evWho(e), evSrc(e), e.location].filter(Boolean).join(' · '))}</small></span></button>`).join('') : '<div class="kal-none">Ingen aftaler</div>'}</div>`).join('')}</div></section>`;
+}
 // Beskeder samles i tråde: svar (Sv:/Vs:/Re:/Fw:) står sammen med den oprindelige besked
 const AU_RE = /^\s*(?:(?:sv|vs|re|fw|fwd|svar|aw|vedr|videresendt)\s*(?:\[\d+\])?\s*[:.]\s*)+/i; // "Sv:", "Vs.", "Re:", "SV: Vs." osv.
 const auSubj = (s) => String(s || '').replace(AU_RE, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -6640,6 +6684,7 @@ const act = {
   mdChkReset: (b) => { if (ui.mdDone) delete ui.mdDone[b.dataset.id]; renderMain(false); },
   mdQClear: () => { mdQClear(); renderMain(false); },
   mdFClear: () => { ui.mdF = {}; renderMain(false); },
+  kalTab: (b) => { const v = b.dataset.v; if (v === 'over' || v === 'kalender') { ui.kalOver = v === 'over'; if (ui.page !== 'kalender') act.nav({ dataset: { page: 'kalender', direct: '1' } }); else renderMain(false); } else act.nav({ dataset: { page: v, direct: '1' } }); },
   mdNoteOpen: (b) => { ui.mdNote = { e: b.dataset.e, w: b.dataset.w, t: b.dataset.t, sub: b.dataset.sub }; ui.mdDelAsk = null; renderMain(false); },
   mdNoteClose: () => { ui.mdNote = null; ui.mdDelAsk = null; renderMain(false); },
   mdDel: async (b) => { const eid = b.dataset.e; if (ui.mdDelAsk !== eid) { ui.mdDelAsk = eid; renderMain(false); clearTimeout(ui.mdDelT); ui.mdDelT = setTimeout(() => { if (ui.mdDelAsk === eid) { ui.mdDelAsk = null; renderMain(false); } }, 4000); return; }
@@ -6832,8 +6877,8 @@ const act = {
     renderMain(false); },
   podAdd: (b) => { const r = ((ui.podRes || {}).items || [])[+b.dataset.i]; if (!r) return; const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== r.feed).concat({ name: r.name, author: r.author, image: r.image, feed: r.feed }); save(); toast(r.name + ' er tilføjet under Musik → Podcasts'); renderMain(false); },
   podRm: (b) => { const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== b.dataset.id); save(); renderMain(false); },
-  chapGo: (b) => { const pg = b.dataset.page; const im = b.querySelector('img:not(.chap-logo)'); const r = b.getBoundingClientRect();
-    window.__chapFlyAt = Date.now(); window.__chapFlying = !!im && (pg === 'aula' || pg === 'madro') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  chapGo: (b) => { const pg = b.dataset.page; if (pg === 'kalender') ui.kalOver = true; const im = b.querySelector('img:not(.chap-logo)'); const r = b.getBoundingClientRect();
+    window.__chapFlyAt = Date.now(); window.__chapFlying = !!im && (pg === 'aula' || pg === 'madro' || pg === 'kalender') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (window.__chapFlying && ui.page === pg) { const hi = document.querySelector('#main .auh img'); if (hi) { hi.classList.add('nf'); hi.classList.remove('in'); } } // siden lå allerede bag startsiden: skjul dens billede, så der kun er ét
     if (ui.page !== pg) act.nav({ dataset: { page: pg, direct: '1' } });
     chapFly(im, r); chapClose(); },
