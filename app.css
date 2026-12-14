@@ -7064,3 +7064,7 @@ html.solo .hdr-menu{display:none}
 .md-srt .md-cb{display:block;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--text) 30%,transparent)}
 .md-share{color:color-mix(in srgb,var(--good) 80%,var(--text))!important;font-weight:400!important;white-space:normal!important}
 .md-sr .md-dt b{font-size:20px}
+.md-srb{display:flex;align-items:center;gap:8px}
+.md-mv{display:flex;flex-direction:column;gap:4px}
+.md-mv .chip{height:34px;min-width:44px;padding:0 10px}
+.md-mv .chip:disabled{opacity:.25}

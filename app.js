@@ -6279,7 +6279,7 @@ function mdSuggestSheet() {
     ${S.rows.length ? `<div class="md-sugrows">${S.rows.map((x, i) => { const r = (MD.state.all || []).find((y) => y.id === x.rid) || { title: x.title };
       return `<div class="md-sr${x.on ? '' : ' off'}"><button class="md-srt" data-act="mdSugT" data-i="${i}" aria-label="Med på madplanen"><i class="md-cb"></i></button><span class="md-ph" ${mdArt(r)}>${mdImg(r)}</span>
         <span class="md-dt"><span class="md-dk">${esc(cap(DAYS_LONG[x.date.getDay()]))} <i>${x.date.getDate()}/${x.date.getMonth() + 1}</i></span><b>${esc(r.title)}</b>${x.shared.length ? `<small class="md-share">♻ Bruger igen: ${esc(x.shared.slice(0, 4).join(', '))}</small>` : `<small>${esc([r.time, r.theme].filter(Boolean).join(' · '))}</small>`}${mdLikes(x.rid)}</span>
-        <button class="chip" data-act="mdSugSwap" data-i="${i}">↻ Byt</button></div>`; }).join('')}</div>
+        <span class="md-srb"><span class="md-mv"><button class="chip" data-act="mdSugMove" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Flyt en dag tidligere">▲</button><button class="chip" data-act="mdSugMove" data-i="${i}" data-d="1" ${i < S.rows.length - 1 ? '' : 'disabled'} aria-label="Flyt en dag senere">▼</button></span><button class="chip" data-act="mdSugSwap" data-i="${i}">↻ Byt</button></span></div>`; }).join('')}</div>
       <div class="md-sheetbtn"><button class="btn primary md-put" data-act="mdSugGo" ${n ? '' : 'disabled'}>Sæt ${n} ${n === 1 ? 'ret' : 'retter'} på madplanen</button></div>` : '<div class="md-clean">Alle dage har allerede en ret ✓</div>'}</article></div>`;
 }
 // Vælg ingredienser til indkøbslisten (én eller flere retter) – fravalgt fra start: det, man sikkert har, og det, der allerede står på listen
@@ -6623,6 +6623,11 @@ const act = {
   mdSuggest: () => { const today = startOfDay(new Date()); const mon = addDays(MD.mondayOf(today), 7 * (ui.mdWk || 0)); const dates = []; const keep = [];
     for (let i = 0; i < 7; i++) { const d = addDays(mon, i); const ms = MD.mealsOn(d); ms.forEach((m) => { if (m.id) keep.push(m.id); }); if (d >= today && !ms.length) dates.push(d); }
     ui.mdSug = { dates, keep, rows: MD.suggestWeek(dates, { keepIds: keep }).map((x) => ({ ...x, on: true })) }; renderMain(false); },
+  mdSugMove: (b) => { const S = ui.mdSug; if (!S) return; const i = +b.dataset.i; const j = i + +b.dataset.d; if (j < 0 || j >= S.rows.length) return;
+    // retterne bytter dag (datoerne bliver stående) – derefter regnes "Bruger igen" om efter den nye rækkefølge
+    const R = S.rows.slice(); [R[i], R[j]] = [R[j], R[i]];
+    const re = MD.suggestWeek(S.dates, { keepIds: S.keep, fixed: R.map((x) => x.rid) });
+    S.rows = re.map((x, k) => ({ ...x, on: R[k].on, tried: R[k].tried, alts: R[k].alts })); renderMain(false); },
   mdSugClose: () => { ui.mdSug = null; renderMain(false); },
   mdSugT: (b) => { const r = ui.mdSug && ui.mdSug.rows[+b.dataset.i]; if (r) r.on = !r.on; renderMain(false); },
   mdSugSwap: (b) => { const S = ui.mdSug; if (!S) return; const i = +b.dataset.i; const row = S.rows[i]; const others = S.rows.filter((_, j) => j !== i).map((x) => x.rid);
