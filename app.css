@@ -7482,3 +7482,7 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 :root{--subtab-w:150px}
 .ts-tabsbar .tp-seg{grid-template-columns:repeat(3,var(--subtab-w))}
 .kal-page2 .hs-bar>.hs-view{grid-template-columns:repeat(2,var(--subtab-w))}
+/* Rettelse: den valgte knaps markering skal have præcis samme størrelse og plads som knappen
+   (gitteret regner % af indholdsbredden, markeringen af hele bredden inkl. 18px kant i hver side) */
+:root .au-solo>.auh-tabs{grid-template-columns:repeat(var(--n),calc((100% - 60px) / 7))!important}
+:root .au-solo>.auh-tabs .auh-ind{--tw:calc((100% - 36px - 60px) / 7);width:var(--tw)!important;top:0!important;height:auto!important;aspect-ratio:1/0.92;left:calc(18px + ((100% - 36px) - var(--n) * var(--tw) - (var(--n) - 1) * 10px) / 2)!important}
