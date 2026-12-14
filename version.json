@@ -1,5 +1,5 @@
 {
-  "version": "1.273.0",
+  "version": "1.273.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.273.1",
+      "date": "14. december 2026",
+      "title": "Madplanen fylder skærmen",
+      "items": [
+        "Ugens dage bliver større og bruger hele pladsen ned til bunden af skærmen"
+      ]
+    },
     {
       "version": "1.273.0",
       "date": "14. december 2026",
