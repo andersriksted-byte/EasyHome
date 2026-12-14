@@ -7549,7 +7549,7 @@ let swipe = null; let swipedAt = 0;
 document.addEventListener('pointerdown', (e) => {
   if (ui.editing || e.target.closest('.hours, input, .handle')) return; // timeoversigten scroller selv vandret
   const card = e.target.closest('.w'); const scope = card && SWIPE_SCOPE[card.dataset.wid];
-  if (!scope) { const pg = e.target.closest('[data-swipe]'); if (!pg) return; swipe = { x: e.clientX, y: e.clientY, scope: pg.dataset.swipe }; return; }
+  if (!scope) { const pg = e.target.closest('[data-swipe]'); if (!pg) return; if (e.pointerType === 'touch' && pg.dataset.swipe === 'cal') return; swipe = { x: e.clientX, y: e.clientY, scope: pg.dataset.swipe }; return; }
   swipe = { x: e.clientX, y: e.clientY, scope };
 }, true);
 document.addEventListener('pointerup', (e) => {
@@ -7560,6 +7560,12 @@ document.addEventListener('pointerup', (e) => {
   act.wStep({ dataset: { scope: sc, dir: dx < 0 ? '1' : '-1' } });
 }, true);
 document.addEventListener('pointercancel', () => { swipe = null; }, true);
+// Kalenderen med finger: touch-hændelser (en lodret scroll i ugen må ikke afbryde et vandret swipe til næste/forrige uge)
+(() => { let t = null;
+  document.addEventListener('touchstart', (e) => { const pg = e.touches.length === 1 && e.target.closest && e.target.closest('[data-swipe="cal"]'); t = pg ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() } : null; }, { passive: true, capture: true });
+  document.addEventListener('touchend', (e) => { if (!t) return; const c = e.changedTouches[0]; const dx = c.clientX - t.x; const dy = c.clientY - t.y; const quick = Date.now() - t.at < 1000; t = null;
+    if (!quick || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.2) return; swipedAt = Date.now(); act.wStep({ dataset: { scope: 'cal', dir: dx < 0 ? '1' : '-1' } }); }, { passive: true, capture: true });
+})();
 // Dagens vits og Dagens viden: et tryk på kortet viser den næste (knapper som "Vis svar"/"Vis pointen" virker som før)
 document.addEventListener('click', (e) => {
   if (ui.editing || Date.now() - swipedAt < 400) return;
