@@ -1,5 +1,5 @@
 {
-  "version": "1.256.11",
+  "version": "1.257.0",
   "files": [
     "index.html",
     "app.js",
@@ -51,9 +51,21 @@
     "sonos-logo.png",
     "sonos-logo-hvid.png",
     "outfit.woff2",
-    "outfit-ext.woff2"
+    "outfit-ext.woff2",
+    "chap2.jpg",
+    "chap3.jpg"
   ],
   "notes": [
+    {
+      "version": "1.257.0",
+      "date": "14. december 2026",
+      "title": "Ny startside på vægskærmen",
+      "items": [
+        "Vægskærmen starter nu på fem store fotoknapper: EasyHome, Aula, Sonos, Madro og Kalender og aktiviteter",
+        "Når pauseskærmen lukkes, toner startsiden blødt frem",
+        "Knappen Start i sidemenuen fører tilbage til startsiden"
+      ]
+    },
     {
       "version": "1.256.11",
       "date": "14. december 2026",

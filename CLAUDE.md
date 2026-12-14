@@ -38,6 +38,7 @@ Brugeren har vist AViiHub-dashboardet (Henrik Baron Vejrup) og "Vininvestoren"-s
 - **Leg med farver:** farven bæres af skriften (ord, tal, etiketter) mere end af flader. I Lys-temaet skal pastellerne have en mørkere skrift-udgave for at kunne læses.
 - **Stemningsskærme:** fx musik som pauseskærm (drejende plade, tyndt ur), fotokapitler, Mad med stort foto.
 - Serif-tal (som i vinkælderen) er IKKE besluttet – Outfit gælder, indtil brugeren vælger andet.
+- **Startside på vægskærmen (aftalt dec. 2026):** fem fotoknapper på tværs (01 EasyHome · Skovgårdsparken 14 → forsiden, 02 Aula, 03 Sonos, 04 Madro, 05 Kalender og aktiviteter). Mørk og fotografisk – en bevidst undtagelse fra Regelsæt E, ligesom musik-pauseskærmen. Faste billeder i roden (chap1–5.jpg), valgt af brugeren. Vises ved start og når pauseskærmen lukkes (toner ind over 1 sek.). Kun på vægskærmen.
 - Pauseskærmens musik/billeder skiftes direkte på pauseskærmen (brugerens ønske: "nemt fra gang til gang") – samme valg som under Indstillinger → Pauseskærm.
 
 ## Designregler fra brugeren

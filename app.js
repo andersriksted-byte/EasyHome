@@ -408,7 +408,7 @@ function wxChip(w) {
 
 // Værktøjer nederst i menuen (over Indstillinger): lys/mørk skærm, hold skærmen tændt og – på forsiden – tilpas forside
 function navToolsHtml() {
-  return `<div class="nav-tools">${`<button class="nav-tool nav-theme${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}" title="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}">${svg(isDarkTheme(currentThemeId()) ? 'sunon' : 'sunoff', 22)}</button><button class="nav-tool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt – tryk for at lade den slukke' : 'Hold skærmen tændt'}" title="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>`}${ui.page === 'forside' ? `<button class="nav-tool nav-edit${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}<span class="lbl">${ui.editing ? 'Færdig' : 'Tilpas forside'}</span></button>` : ''}${svcUsed('billeder') && PH.shown().length && !isPhone() ? `<button class="nav-tool" data-act="phSaverNow" aria-label="Start pauseskærm" title="Pauseskærm">${svg('billede', 22)}<span class="lbl">Pauseskærm</span></button>` : ''}${LY.isHub() ? `<button class="nav-tool nav-close nav-off" aria-label="Sluk skærmen – hold knappen nede i 3 sekunder" title="Hold nede for at slukke"><i class="off-ring"></i>${ico('power', 22)}<span class="lbl">Sluk</span></button>` : ''}</div>`;
+  return `<div class="nav-tools">${`<button class="nav-tool nav-theme${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}" title="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}">${svg(isDarkTheme(currentThemeId()) ? 'sunon' : 'sunoff', 22)}</button><button class="nav-tool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt – tryk for at lade den slukke' : 'Hold skærmen tændt'}" title="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>`}${ui.page === 'forside' ? `<button class="nav-tool nav-edit${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}<span class="lbl">${ui.editing ? 'Færdig' : 'Tilpas forside'}</span></button>` : ''}${LY.isHub() ? `<button class="nav-tool" data-act="chapShow" aria-label="Startside" title="Startside">${svg('forside', 22)}<span class="lbl">Start</span></button>` : ''}${svcUsed('billeder') && PH.shown().length && !isPhone() ? `<button class="nav-tool" data-act="phSaverNow" aria-label="Start pauseskærm" title="Pauseskærm">${svg('billede', 22)}<span class="lbl">Pauseskærm</span></button>` : ''}${LY.isHub() ? `<button class="nav-tool nav-close nav-off" aria-label="Sluk skærmen – hold knappen nede i 3 sekunder" title="Hold nede for at slukke"><i class="off-ring"></i>${ico('power', 22)}<span class="lbl">Sluk</span></button>` : ''}</div>`;
 }
 function renderHeader() {
   const now = new Date();
@@ -5162,6 +5162,26 @@ function phMusTap(t) {
   if (k === 'vup' || k === 'vdn') { const v = Math.max(0, Math.min(100, (S.nowPlaying().volume || 0) + (k === 'vup' ? 4 : -4))); S.state.volume = { ...(S.state.volume || {}), volume: v }; phMusTick(phCfg(), Date.now()); sonosDo(() => S.setVolume(v)); return true; }
   sonosDo(k === 'play' ? S.togglePlay : k === 'next' ? S.next : S.prev); setTimeout(() => phMusTick(phCfg(), Date.now()), 500); return true;
 }
+// Startside (kun vægskærmen): fem fotoknapper på tværs af skærmen – vises ved start og når pauseskærmen lukkes (billederne toner ind over 1 sekund)
+const CHAP = [
+  { n: '01', t: 'EasyHome', s: 'Skovgårdsparken 14', page: 'forside', img: 'chap1.jpg' },
+  { n: '02', t: 'Aula', s: 'Skole og lektier', page: 'aula', img: 'chap2.jpg' },
+  { n: '03', t: 'Sonos', s: 'Musik i huset', page: 'musik', img: 'chap3.jpg', pos: '50% 52%' },
+  { n: '04', t: 'Madro', s: 'Madplan og indkøb', page: 'madro', img: 'chap4.jpg' },
+  { n: '05', t: 'Kalender og aktiviteter', s: 'Familiens aftaler', page: 'kalender', img: 'chap5.jpg' }
+];
+function chapOpen() {
+  if (!LY.isHub()) return;
+  document.getElementById('chap')?.remove();
+  const el = document.createElement('div'); el.id = 'chap'; el.className = 'chap'; el.setAttribute('data-nocap', '');
+  const d = new Date();
+  el.innerHTML = `<div class="chap-top"><b>${hhmm(d)}</b><span>${esc(cap(longDate(d)))}</span></div>
+<div class="chap-list">${CHAP.map((c) => `<button class="chap-t" data-act="chapGo" data-page="${c.page}"><img alt="" style="object-position:${c.pos || '50% 50%'}" src="${c.img}?v=${APP_VERSION}" onload="this.classList.add('in')" onerror="this.remove()"><i class="chap-sh"></i>
+<span class="chap-n">${c.n}</span><span class="chap-tx"><b>${esc(c.t)}</b><small>${esc(c.s)}</small></span><span class="chap-go"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button>`).join('')}</div>`;
+  document.body.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  clearInterval(chapOpen.t); chapOpen.t = setInterval(() => { const t = el.querySelector('.chap-top b'); if (!document.body.contains(el)) { clearInterval(chapOpen.t); return; } const n = new Date(); t.textContent = hhmm(n); }, 15000);
+}
+function chapClose() { const el = document.getElementById('chap'); if (!el) return; el.classList.remove('show'); el.classList.add('out'); setTimeout(() => el.remove(), 450); }
 function phSaverOpen() {
   // Nyt tilfældigt billede hver gang pauseskærmen tændes (ikke det, der stod sidst)
   PHS.idx++; PHS.at = Date.now();
@@ -5170,7 +5190,7 @@ function phSaverOpen() {
   el.innerHTML = (md !== 'weather' ? phBox('full') : '') + (corner ? '<div class="wxc" id="wxc" data-wxc><div class="wxc-ui" id="wxcUi"></div></div>' : '') + (md === 'weather' || corner ? '<div class="wxs" id="wxs"><canvas class="wxs-cv"></canvas><div class="wxs-ui" id="wxsUi"></div></div>' : '') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '') + '<div class="ph-info" id="phInfo"></div><div class="ph-news" id="phNews"></div>';
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('show')); phPaint(true); phTick();
 }
-function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
+function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
@@ -6371,6 +6391,8 @@ const act = {
     renderMain(false); },
   podAdd: (b) => { const r = ((ui.podRes || {}).items || [])[+b.dataset.i]; if (!r) return; const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== r.feed).concat({ name: r.name, author: r.author, image: r.image, feed: r.feed }); save(); toast(r.name + ' er tilføjet under Musik → Podcasts'); renderMain(false); },
   podRm: (b) => { const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== b.dataset.id); save(); renderMain(false); },
+  chapGo: (b) => { const pg = b.dataset.page; chapClose(); if (ui.page !== pg) act.nav({ dataset: { page: pg } }); },
+  chapShow: () => chapOpen(),
   sEp: (b) => { const d = ui.mx; const ep = d && d.eps && d.eps[+b.dataset.i]; if (!ep) return; mxClose(); toast('Starter ' + ep.title + ' …'); sonosDo(() => S.playEpisode(d.f, d.pod, ep)); },
   sEpNew: () => { const d = ui.mx; if (!d) return; mxClose(); if (d.fav) { S.markFav(d.fav); sonosDo(async () => { const pod = await S.playFav(d.fav); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); } else sonosDo(() => S.playPodcast(d.f)); },
   sQueue: () => mxQueue(),
@@ -7121,6 +7143,7 @@ function boot() {
   M.onMediaLoaded(() => softRender());
   TM.onTimerChange(() => { renderHeader(); if (ui.page === 'forside') softRender(); });
   setInterval(timerTick, 1000);
+  if (LY.isHub()) setTimeout(chapOpen, 0); // vægskærmen starter på fotoknapperne
   applyWakeLock(); document.addEventListener('pointerdown', () => { if (settings.keepAwake && !wakeLock && !LY.isHub()) applyWakeLock(); }, { passive: true });
   MD.onMadroChange(() => { if (['forside', 'kalender', 'indstillinger'].includes(ui.page)) softRender(); });
   SF.onSomfyChange(() => { if (ui.page === 'somfy' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'screens'))) softRender(); });

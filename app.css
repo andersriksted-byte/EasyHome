@@ -6626,3 +6626,22 @@ body,button,input,select,textarea,svg text{font-family:Outfit,-apple-system,"Hel
 :root.ds2 .ph-saver .pm.play .pm-rings i:nth-child(2){animation-delay:-2.33s}
 :root.ds2 .ph-saver .pm.play .pm-rings i:nth-child(3){animation-delay:-4.66s}
 :root.ds2 .ph-saver .pm-rings i{border-width:1.5px}
+/* Startside på vægskærmen: fem fotoknapper på tværs (mørk og fotografisk – bevidst undtagelse fra Regelsæt E, brugerens valg dec. 2026) */
+:root .chap{position:fixed;inset:0;z-index:4000;background:#050506;color:#fff;font-family:Outfit,system-ui,sans-serif;display:flex;flex-direction:column;gap:1.6vmin;padding:3vmin 3vmin 3vmin;opacity:0;transition:opacity 1s ease}
+:root .chap.show{opacity:1}
+:root .chap.out{transition:opacity .4s ease}
+:root .chap-top{display:flex;align-items:baseline;gap:2.4vmin;padding:0 1vmin}
+:root .chap-top b{font-size:min(6vmin,64px);font-weight:200;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+:root .chap-top span{font-size:min(2vmin,19px);font-weight:300;opacity:.65}
+:root .chap-list{flex:1;min-height:0;display:grid;grid-template-rows:repeat(5,1fr);gap:1.6vmin}
+:root .chap-t{position:relative;overflow:hidden;border:0;padding:0;border-radius:min(3vmin,28px);background:#16171a;color:#fff;cursor:pointer;text-align:left;font:inherit;display:block;min-height:0;isolation:isolate}
+:root .chap-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity 1s ease,transform 1.6s ease;z-index:-2}
+:root .chap-t img.in{opacity:1;transform:scale(1)}
+:root .chap-sh{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.35) 45%,rgba(0,0,0,.05) 75%),linear-gradient(0deg,rgba(0,0,0,.45),transparent 55%)}
+:root .chap-n{position:absolute;left:4vmin;top:3vmin;font-size:min(1.8vmin,16px);font-weight:500;letter-spacing:.24em;opacity:.8}
+:root .chap-tx{position:absolute;left:4vmin;right:14vmin;bottom:3vmin;display:flex;flex-direction:column;gap:.6vmin}
+:root .chap-tx b{font-size:min(6vmin,64px);font-weight:500;letter-spacing:-.02em;line-height:1.12;padding-bottom:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root .chap-tx small{font-size:min(1.8vmin,16px);font-weight:500;letter-spacing:.22em;text-transform:uppercase;opacity:.8}
+:root .chap-go{position:absolute;right:3vmin;bottom:3vmin;width:min(8vmin,72px);height:min(8vmin,72px);border-radius:50%;display:grid;place-items:center;background:var(--pastel1,#E6F57A);color:#111;box-shadow:0 6px 20px -6px color-mix(in srgb,var(--pastel1,#E6F57A) 70%,transparent)}
+:root .chap-t:active{transform:scale(.99)}
+@media (orientation:landscape){.chap-tx b{font-size:min(5vmin,54px)}}
