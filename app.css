@@ -7561,3 +7561,28 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .tdh .td-arch,.tdh .td-turnus{border-radius:28px}
 :root.ds2 .kal-page2 .seg button.on,:root.ds2 .kal-page2 .seg button[aria-pressed=true]{background:var(--mc)!important;color:#2a1f4a!important;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--mc) 80%,transparent)!important}
 .tdh-ed.col>input{flex:none!important}
+/* Overblik: Samlet / Tidslinje */
+.kal-lay{position:absolute;right:0;display:inline-grid!important;grid-template-columns:repeat(2,110px);width:auto!important;margin:0!important}
+.kal-dayhead{position:relative}
+.ktl{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:58px repeat(var(--n),minmax(0,1fr));column-gap:10px;row-gap:0;align-content:start}
+.ktl-c0{position:sticky;top:0}
+.ktl-h{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--pc) 10%,var(--card));border-radius:16px 16px 0 0;padding:10px 10px 8px!important;margin:0!important}
+.ktl-t{font-size:15px;font-weight:300;color:var(--muted);padding:12px 0 0;text-align:right;border-top:1px solid color-mix(in srgb,var(--text) 6%,transparent)}
+.ktl-cell{display:flex;flex-direction:column;gap:6px;padding:6px 6px;background:color-mix(in srgb,var(--pc) 4%,transparent);border-top:1px solid color-mix(in srgb,var(--text) 6%,transparent);min-height:20px}
+.ktl-cell .kal-ev{grid-template-columns:1fr;gap:4px;align-items:start;padding:10px 11px;border-radius:14px;position:relative;margin:0}
+.ktl-cell .kal-ev::after{content:"";position:absolute;top:11px;right:11px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.ktl-cell .kal-t{flex-direction:row;align-items:baseline;gap:2px;font-size:19px;font-weight:300}
+.ktl-cell .kal-t small{font-size:12px;color:var(--muted)}
+.ktl-cell .kal-m b{font-size:15px;font-weight:500;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ktl-cell .kal-m small{font-size:12px;font-weight:300}
+.ktl-cell .kal-ev.next .kal-m b,.ktl-cell .kal-ev.next .kal-t{color:#2a1f4a}
+.ktl-cell .kal-td{grid-template-columns:30px minmax(0,1fr);align-items:center;padding:8px 10px}
+.ktl-cell .kal-td::after{display:none}
+.ktl-cell .kal-ev{background:color-mix(in srgb,var(--text) 6%,var(--card));box-shadow:none;color:var(--text)}
+.ktl-cell .kal-ev.next{background:var(--mc);color:#2a1f4a;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--mc) 80%,transparent)}
+.ktl-cell .kal-ev.next .kal-m small,.ktl-cell .kal-ev.next .kal-t small{color:#5a4d85}
+.ktl-cell .kal-ev.run{background:linear-gradient(90deg,var(--track) 0 var(--p),color-mix(in srgb,var(--mc,var(--pastel3)) 70%,var(--card)) var(--p) 100%)!important;box-shadow:0 0 14px -4px color-mix(in srgb,var(--mc) 65%,transparent)}
+:root.dark .ktl-cell .kal-ev.run{background:linear-gradient(90deg,color-mix(in srgb,var(--text) 6%,var(--card)) 0 var(--p),color-mix(in srgb,var(--mc,var(--pastel3)) 38%,var(--card)) var(--p) 100%)!important}
+.ktl-cell .kal-ev.past{opacity:.45}
+.ktl-cell .kal-td{background:color-mix(in srgb,var(--text) 4%,transparent)}
+.ktl-cell .kal-td.done .kal-m b{text-decoration:line-through;opacity:.5}

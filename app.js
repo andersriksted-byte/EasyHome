@@ -6468,6 +6468,16 @@ function kalDayDone(x) { const { evs, tds } = kalDayItems(x); const now = new Da
   return evs.every((e) => e.allDay ? startOfDay(addDays(x, 1)) <= now : e.end <= now) && tds.every((t) => t.done); }
 const kalAutoOff = () => (kalDayDone(startOfDay(new Date())) ? 1 : 0); // dagens indhold er klaret → vis i morgen
 const kalOff = () => (ui.kalDay == null ? kalAutoOff() : Math.max(KAL_MIN, Math.min(KAL_MAX, ui.kalDay)));
+// Tidslinje: aftalerne står på tværs i kronologisk rækkefølge – én række pr. starttidspunkt, tomme tider springes over
+function kalTimeline(cols, evs, todos, evCard, tdCard) {
+  const keyOf = (e) => (e.allDay ? -1 : e.start.getHours() * 60 + e.start.getMinutes());
+  const slots = [...new Set(evs.map(keyOf))].sort((a, b) => a - b);
+  const lbl = (k) => (k < 0 ? 'Hele dagen' : `${pad(Math.floor(k / 60))}:${pad(k % 60)}`);
+  const head = `<span class="ktl-c0"></span>${cols.map((m) => `<div class="kal-ph ktl-h" style="--pc:${esc(m.color || '#888')}"><b>${esc(m.name)}</b><em>${evs.filter((e) => kalOwner(e) === m.id).length + todos.filter((t) => t.who.includes(m.id) || (!m.id && t.who.every((w) => !w))).length || ''}</em></div>`).join('')}`;
+  const rows = slots.map((k) => `<span class="ktl-t">${lbl(k)}</span>${cols.map((m) => { const es = evs.filter((e) => keyOf(e) === k && kalOwner(e) === m.id); return `<div class="ktl-cell" style="--pc:${esc(m.color || '#888')}">${es.map(evCard).join('')}</div>`; }).join('')}`).join('');
+  const tdRow = todos.length ? `<span class="ktl-t">To do</span>${cols.map((m) => { const ts = todos.filter((t) => t.who.includes(m.id) || (!m.id && t.who.every((w) => !w))); return `<div class="ktl-cell td">${ts.map(tdCard).join('')}</div>`; }).join('')}` : '';
+  return `<div class="ktl" style="--n:${cols.length}">${head}${rows || `<span></span><div class="kal-none" style="grid-column:2/-1"><span>☀︎</span>Ingen aftaler</div>`}${tdRow}</div>`;
+}
 function kalOverview() {
   const today = startOfDay(new Date()); const off = kalOff(); const d = addDays(today, off); const now = new Date();
   const dayLbl = (x) => sameDay(x, today) ? 'I dag' : sameDay(x, addDays(today, 1)) ? 'I morgen' : sameDay(x, addDays(today, -1)) ? 'I går' : cap(DAYS[x.getDay()]);
@@ -6486,8 +6496,8 @@ function kalOverview() {
     return `<div class="kal-pc" style="--pc:${esc(m.color || '#888')}"><div class="kal-ph"><span class="kal-av">${esc(m.id ? initials(m.name) : '★')}</span><b>${esc(m.name)}</b><em>${es.length + ts.length || ''}</em></div>
       ${es.map(evCard).join('')}${ts.length ? `<div class="kal-tds"><div class="kal-tdh">To do</div>${ts.map(tdCard).join('')}</div>` : ''}${!es.length && !ts.length ? '<div class="kal-none"><span>☀︎</span>Fri</div>' : ''}</div>`; };
   return `<section class="card kal-over kal-swipe"><div class="kal-days">${chips}</div>
-    <div class="kal-dayhead"><button class="arr" data-act="kalDay" data-v="${off - 1}" ${off > KAL_MIN ? '' : 'disabled'} aria-label="Dagen før">‹</button><span class="kal-dl"><small>${esc(dayLbl(d) === cap(DAYS[d.getDay()]) ? DAYS_LONG[d.getDay()] : dayLbl(d))}</small><b>${d.getDate()}. ${esc(MONTHS[d.getMonth()])}</b></span>${dDone ? '<em class="kal-cnt kal-ok">✓ Fuldendt</em>' : ''}<em class="kal-cnt">${evs.length + todos.length ? `${evs.length + todos.length} ${evs.length + todos.length === 1 ? 'aftale' : 'aftaler'}` : 'Ingen aftaler'}</em><button class="arr" data-act="kalDay" data-v="${off + 1}" ${off < KAL_MAX ? '' : 'disabled'} aria-label="Dagen efter">›</button></div>
-    <div class="kal-people" style="--n:${cols.length}">${cols.map(col).join('')}</div></section>`;
+    <div class="kal-dayhead"><button class="arr" data-act="kalDay" data-v="${off - 1}" ${off > KAL_MIN ? '' : 'disabled'} aria-label="Dagen før">‹</button><span class="kal-dl"><small>${esc(dayLbl(d) === cap(DAYS[d.getDay()]) ? DAYS_LONG[d.getDay()] : dayLbl(d))}</small><b>${d.getDate()}. ${esc(MONTHS[d.getMonth()])}</b></span>${dDone ? '<em class="kal-cnt kal-ok">✓ Fuldendt</em>' : ''}<em class="kal-cnt">${evs.length + todos.length ? `${evs.length + todos.length} ${evs.length + todos.length === 1 ? 'aftale' : 'aftaler'}` : 'Ingen aftaler'}</em><button class="arr" data-act="kalDay" data-v="${off + 1}" ${off < KAL_MAX ? '' : 'disabled'} aria-label="Dagen efter">›</button><div class="seg kal-lay"><button class="${settings.kalLay === 'time' ? '' : 'on'}" data-act="kalLay" data-v="stack">Samlet</button><button class="${settings.kalLay === 'time' ? 'on' : ''}" data-act="kalLay" data-v="time">Tidslinje</button></div></div>
+    ${settings.kalLay === 'time' ? kalTimeline(cols, evs, todos, evCard, tdCard) : `<div class="kal-people" style="--n:${cols.length}">${cols.map(col).join('')}</div>`}</section>`;
 }
 // Swipe mellem dagene i Overblik – i hele kortet (touch-hændelser, så en lille lodret bevægelse ikke afbryder swipet)
 (() => { let x0 = null; let y0 = 0; let t0 = 0;
@@ -7301,6 +7311,7 @@ const act = {
   trRadius: (b) => { settings.trafik = { ...TR.cfg(), radius: +b.dataset.v }; save(); renderMain(false); },
   trRoadworks: () => { const c = TR.cfg(); settings.trafik = { ...c, roadworks: !c.roadworks }; save(); renderMain(false); },
   customRm: (b) => { settings.news.custom = settings.news.custom.filter((c) => c.id !== b.dataset.id); settings.news.sources = settings.news.sources.filter((x) => x !== b.dataset.id); save(); N.clearNewsCache(); renderMain(); loadNews(); },
+  kalLay: (b) => { settings.kalLay = b.dataset.v === 'time' ? 'time' : ''; save(); renderMain(false); },
   kalTd: (b) => { const was = b.classList.contains('done'); if (b.dataset.k === 'c') TD.toggleChore(b.dataset.id, b.dataset.key, b.dataset.by || settings.me || ''); else { const it = TD.items().find((i) => i.id === b.dataset.id) || {}; TD.toggleItem(b.dataset.id, doneByDefault(it.who)); } if (!was) toast('Godt klaret ✓'); bellRefresh(); renderMain(false); },
   calPriv: (b) => { const c = settings.calendars.find((x) => x.id === b.dataset.id); if (!c) return; c.priv = !c.priv; save(); C.clearCalCache(); renderMain(false); loadCal(); },
   calAdd: () => { const colors = ['#D0563C', '#4C78D0', '#D9A400', '#2E9D5B', '#7A5AC8']; const c = { id: uid(), name: 'Ny kalender', color: colors[settings.calendars.length % colors.length], url: '' }; settings.calendars.push(c); ui.calEdit = c.id; save(); renderMain(); setTimeout(() => { const el = document.querySelectorAll('.calname'); if (el.length) { el[el.length - 1].focus(); el[el.length - 1].select(); } }, 50); },
