@@ -6163,7 +6163,7 @@ function mdPlan() {
   const rest = days.filter((d) => !sameDay(d, big));
   const cell = (d) => { const ms = MD.mealsOn(d); const past = d < startOfDay(now);
     if (!ms.length) return `<div class="md-dc empty${past ? ' past' : ''}"><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><span class="md-none">Ingen ret</span></div>`;
-    return ms.map((m) => `<button class="md-dc${past ? ' past' : ''}" ${act(m)}><span class="md-ph" ${mdArt(m)}>${mdImg(m)}</span><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><b>${esc(m.title)}</b>${m.status && m.status.cls === 'wait' ? st(m) : m.time ? `<small>${esc(m.time)}</small>` : ''}</button>`).join(''); };
+    return ms.map((m) => `<button class="md-dc ov${past ? ' past' : ''}" ${act(m)} ${mdArt(m)}>${mdImg(m)}<i class="auh-sh"></i>${m.status && m.status.cls === 'wait' ? st(m) : ''}<span class="md-tt"><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><b>${esc(m.title)}</b>${m.time ? `<small>${esc(m.time)}</small>` : ''}</span></button>`).join(''); };
   return `<section class="card md-card"><div class="md-wk"><button class="chip${!ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="0">Denne uge</button><button class="chip${ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="1">Næste uge</button><span class="muted">Uge ${isoWeek(mon)}</span></div>
     ${hero}<div class="md-grid2">${rest.map(cell).join('')}</div></section>`;
 }

@@ -1,5 +1,5 @@
 {
-  "version": "1.272.0",
+  "version": "1.272.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.272.1",
+      "date": "14. december 2026",
+      "title": "Madplanen",
+      "items": [
+        "Ugens dage står nu som lave billedkort med navnet i billedet – hele ugen er på skærmen"
+      ]
+    },
     {
       "version": "1.272.0",
       "date": "14. december 2026",
