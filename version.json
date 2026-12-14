@@ -1,5 +1,5 @@
 {
-  "version": "1.296.3",
+  "version": "1.296.4",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.296.4",
+      "date": "14. december 2026",
+      "title": "Venteliste på knappen",
+      "items": [
+        "Står du på venteliste til dit næste hold, viser Claus Sloth-knappen det – fx \"⏳ ons 08:00 · nr. 2\""
+      ]
+    },
     {
       "version": "1.296.3",
       "date": "14. december 2026",
