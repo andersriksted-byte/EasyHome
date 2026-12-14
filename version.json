@@ -1,5 +1,5 @@
 {
-  "version": "1.258.5",
+  "version": "1.259.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.259.0",
+      "date": "14. december 2026",
+      "title": "Ny Aula på vægskærmen",
+      "items": [
+        "Aula har fået et stort billede øverst med, hvornår børnene har fri",
+        "Firkantede knapper til Overblik, Beskeder, Opslag, Skema, Lektier, Fravær og Kalender – med nye beskeder, timen der er i gang og ugens lektier skrevet på knappen"
+      ]
+    },
     {
       "version": "1.258.5",
       "date": "14. december 2026",

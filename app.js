@@ -5920,6 +5920,43 @@ function aulaAbsence(kid, kids) {
   return `<div class="au-two ab-two"><section class="card au-col ab-form" style="--kc:${esc(kc)}"><div class="ao-h"><i style="--c:#F59E0B">🏫</i><b>Meld fravær</b></div><div class="ab-body">${who}${when}</div>${send}</section>${list}</div>`;
 }
 /* ---------- Aula: Overblik (forside) – beskeder, dagens skema og lektier i tre vinduer ---------- */
+// Aula på vægskærmen: fotohoved (billedet fra startsiden) med det vigtigste lige nu, og en række firkantede knapper
+// med ikon, navn og en lille levende linje (fri-tid, nye beskeder, time i gang …)
+const AU_IC = {
+  over: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  besk: 'M3 6h18v12H3zM3 7l9 6 9-6',
+  opslag: 'M9 3h6l-1 6 4 3H6l4-3zM12 12v9',
+  skema: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7v5l3 2',
+  lektier: 'M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z',
+  fravaer: 'M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM5 21v-1a6 6 0 0 1 9-5M16 16l5 5M21 16l-5 5',
+  kal: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4'
+};
+function auHero(kid, kids, lockKid, view, unread) {
+  const now = new Date(); const who = kid ? [kid] : kids; const today = startOfDay(now);
+  const lessons = (k) => AU.state.events.filter((x) => x.type === 'lesson' && x.start && sameDay(x.start, today) && (x.kids || []).includes(k.id)).sort((a, b) => a.start - b.start);
+  const dayOf = (k) => { const ls = lessons(k); if (!ls.length) return null; const z = ls[ls.length - 1].end || ls[ls.length - 1].start; return { ls, z, cur: ls.find((x) => x.start <= now && x.end > now), next: ls.find((x) => x.start > now) }; };
+  const c = (t) => `<span class="auh-c">${esc(t)}</span>`;
+  // Linjen under titlen: hvornår har børnene fri
+  const line = who.map((k) => { const d = dayOf(k); const n = esc(auFirst(k));
+    if (!d) return `${n} har ingen timer i dag`;
+    if (now >= d.z) return `${n} har fri siden ${c(hhmm(d.z))}`;
+    return `${n}${d.cur ? ` har ${esc(d.cur.title)} nu ·` : ''} fri kl. ${c(hhmm(d.z))}`; }).join('<i class="auh-sep"></i>');
+  // Små levende linjer på knapperne
+  const d0 = who.length === 1 ? dayOf(who[0]) : null;
+  const friTxt = who.length === 1 ? (d0 ? (now >= d0.z ? 'fri nu' : 'fri ' + hhmm(d0.z)) : 'ingen timer') : `${who.length} børn`;
+  const anyCur = who.map(dayOf).filter(Boolean); const cur = anyCur.map((d) => d.cur).find(Boolean); const nxt = anyCur.map((d) => d.next).filter(Boolean).sort((a, b) => a.start - b.start)[0];
+  const skTxt = cur ? `${cur.title} nu` : nxt ? `næste ${hhmm(nxt.start)}` : anyCur.length ? 'fri' : 'ingen timer';
+  const B = auBin(); const seen = AU.seenAt();
+  const nPost = AU.state.posts.filter((x) => !B.bin.includes(x.id) && !B.gone.includes(x.id) && x.at && x.at.getTime() > seen).length;
+  const mon = addDays(today, -((today.getDay() + 6) % 7)); const H = AU.homework[isoWeekKey(mon)];
+  const nHw = H && H.persons ? who.reduce((s, k) => { const P = H.persons.find((q) => q.kid === k.id || auFirst({ name: q.name }).toLowerCase() === auFirst(k).toLowerCase()); return s + (P ? P.days.reduce((a, D) => a + (D ? D.tasks.filter((t) => t.type === 'task').length : 0), 0) : 0); }, 0) : null;
+  const tabs = [['over', 'Overblik', friTxt, ''], ['besk', 'Beskeder', unread ? `${unread} ${unread === 1 ? 'ny' : 'nye'}` : 'alt læst', unread ? 'hot' : ''], ['opslag', 'Opslag', nPost ? `${nPost} ${nPost === 1 ? 'nyt' : 'nye'}` : '', nPost ? 'hot' : ''],
+    ['skema', 'Skema', skTxt, cur ? 'live' : ''], ['lektier', 'Lektier', nHw == null ? '' : nHw ? `${nHw} denne uge` : 'ingen', ''], ['fravaer', 'Fravær', '', ''], ['kal', 'Kalender', '', '']];
+  const chips = lockKid ? '' : [{ id: null, name: 'Alle' }].concat(kids).map((k) => `<button class="auh-kid${(kid ? kid.id : null) === k.id ? ' on' : ''}" data-act="auKid" data-v="${k.id || ''}">${esc(k.id ? auFirst(k) : 'Alle')}</button>`).join('');
+  return `<section class="auh"><img alt="" src="chap2.jpg?v=${APP_VERSION}" onload="this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
+    ${chips ? `<div class="auh-kids">${chips}</div>` : ''}<div class="auh-tx"><small>Skole og lektier</small><b>Aula</b><span>${line}</span></div></section>
+  <nav class="auh-tabs" style="--n:${tabs.length}">${tabs.map(([v, l, s, cls]) => `<button class="auh-t${view === v ? ' on' : ''}" data-act="auView" data-v="${v}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${AU_IC[v]}"/></svg><b>${l}</b><small class="${cls}">${esc(s)}</small></button>`).join('')}</nav>`;
+}
 function aulaOverview(kid, kids, forKid) {
   const now = new Date(); const who = kid ? [kid] : kids;
   const lessonsOn = (k, d) => AU.state.events.filter((x) => x.type === 'lesson' && x.start && sameDay(x.start, d) && (x.kids || []).includes(k.id)).sort((a, b) => a.start - b.start);
@@ -6115,7 +6152,7 @@ function pageAula() {
     body = `<section class="card au-col au-wide"><div class="au-list">${soon.map((x) => { const ks = aulaKids(x.kids); return `<div class="au-ev${x.response === 'waiting' ? ' ask' : ''}"><b>${esc(cap(DAYS[x.start.getDay()]).slice(0, 3))} ${x.start.getDate()}/${x.start.getMonth() + 1}${x.allDay ? '' : ' ' + hhmm(x.start)}</b><span>${x.response === 'waiting' ? '❗ ' : ''}${esc(x.title)}</span><small>${esc([ks.map((k) => auFirst(k)).join(', '), x.place].filter(Boolean).join(' · '))}</small></div>`; }).join('') || '<div class="empty">Ingen kommende begivenheder.</div>'}</div></section>`;
   }
   if (ui.auSeenShown === undefined && view === 'opslag') { ui.auSeenShown = AU.seenAt(); AU.markSeen(); }
-  return `<div class="au-page2">${top}${body}${AU.state.errors.length ? `<div class="small err">${esc(AU.state.errors.join(' · '))}</div>` : ''}</div>`;
+  return `<div class="au-page2${soloMode() ? ' au-solo' : ''}">${soloMode() ? auHero(kid, kids, lockKid, view, unread) : top}${body}${AU.state.errors.length ? `<div class="small err">${esc(AU.state.errors.join(' · '))}</div>` : ''}</div>`;
 }
 // TrainSoft: egne bookede hold i kalenderen
 // Træningscentrene som adresse til ruten (kalenderen viser kun centrets navn og salen)
