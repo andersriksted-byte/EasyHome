@@ -7364,3 +7364,20 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .kal-page2 .tg-ev .tg-who{color:var(--muted)!important}
 .tg-nowall span{font-style:normal}
 .kal-page2 .tg-body{touch-action:pan-y}
+/* Kalender på vægskærmen: ugen øverst, en lille månedskalender med 3 måneder i bredden nederst */
+.kal-page2 .cal-page>.ts-right{order:1;flex:1 1 auto}
+.kal-page2 .cal-page>.cal-top{order:2;flex:none;padding:12px 16px;gap:12px;align-items:flex-start}
+.kal-page2 .cal-top .cal-ctl{width:auto;flex:none}
+.kal-page2 .cal-top .cal-ctl .ts-mnav{display:flex;flex-direction:column;gap:8px}
+.kal-page2 .cal-top .cal-ctl .ts-mnav>span{display:none}
+.kal-page2 .cal-top .cal-ctl .arr{width:40px;height:40px;border-radius:50%}
+.kal-page2 .cal-top .cal-ctl .linkbtn{font-size:12px;padding:4px 6px}
+.kal-page2 .cal-top .ts-lsc{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px}
+.kal-page2 .cal-top .ts-lsc>.ts-mon:nth-child(3){display:block!important}
+.kal-page2 .cal-top .ts-mh{font-size:14px;font-weight:400;margin-bottom:2px}
+.kal-page2 .cal-top .ts-mg{gap:1px}
+.kal-page2 .cal-top .ts-mg small{font-size:9px}
+.kal-page2 .cal-top .ts-cd,.kal-page2 .cal-top .cal-wk{height:22px;font-size:12px;border-radius:7px}
+.kal-page2 .cal-top .cal-wk{font-size:9px}
+.kal-page2 .cal-mg{grid-template-columns:18px repeat(7,minmax(0,1fr))!important}
+.kal-page2 .cal-top .cal-dots{transform:scale(.75)}
