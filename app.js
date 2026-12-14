@@ -5125,7 +5125,7 @@ function wxsPaint(restart) {
 }
 // Musik på pauseskærmen: spiller Sonos (det rum, skærmen hænger i, fx Køkken), fylder musikken skærmen – coveret som en plade, der drejer,
 // lysringe og et levende equalizer-bånd. Knappen nederst skifter mellem musik og billeder (valget huskes, samme valg som under Indstillinger → Pauseskærm).
-const phMusOn = (c = phCfg()) => c.mus !== false && svcUsed('musik') && S.state.connected && (() => { const np = S.nowPlaying(); if (np.playing && (np.title || np.image)) { PHS.musSeen = Date.now(); return true; } return !!PHS.mus && Date.now() - (PHS.musSeen || 0) < 20000; })();
+const phMusOn = (c = phCfg()) => (c.mus !== false || PHS.musForce) && svcUsed('musik') && S.state.connected && (() => { const np = S.nowPlaying(); if (np.playing && (np.title || np.image)) { PHS.musSeen = Date.now(); return true; } return !!PHS.mus && Date.now() - (PHS.musSeen || 0) < 20000; })();
 const phMusAvail = () => svcUsed('musik') && S.state.connected && (() => { const np = S.nowPlaying(); return np.playing && (np.title || np.image); })();
 const mmss = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}:${pad(t % 60)}`; };
 const PM_EQ = Array.from({ length: 44 }, (_, i) => { const r = (k) => Math.abs(Math.sin((i + 1) * 12.9898 * k) * 43758.5453) % 1; return `<i style="--h:${(0.25 + r(1) * 0.75).toFixed(2)};animation-duration:${(0.55 + r(2) * 0.9).toFixed(2)}s;animation-delay:-${(r(3) * 1.4).toFixed(2)}s"></i>`; }).join('');
@@ -5170,7 +5170,7 @@ ${np.next && np.next.title ? `<div class="pm-nx"><small>Næste</small><b>${esc(n
 }
 function phMusTap(t) {
   const b = t && t.closest && t.closest('[data-mtg],[data-mctl]'); if (!b) return false;
-  if (b.dataset.mtg !== undefined) { const c = phCfg(); settings.photos = { ...c, mus: c.mus === false }; save(); PHS.musSeen = Date.now(); phMusTick(phCfg(), Date.now()); if (ui.page === 'indstillinger') softRender(); return true; }
+  if (b.dataset.mtg !== undefined) { const c = phCfg(); if (PHS.musForce) { PHS.musForce = false; settings.photos = { ...c, mus: false }; } else settings.photos = { ...c, mus: c.mus === false }; save(); PHS.musSeen = Date.now(); phMusTick(phCfg(), Date.now()); if (ui.page === 'indstillinger') softRender(); return true; }
   const k = b.dataset.mctl;
   if (k === 'vup' || k === 'vdn') { const v = Math.max(0, Math.min(100, (S.nowPlaying().volume || 0) + (k === 'vup' ? 4 : -4))); S.state.volume = { ...(S.state.volume || {}), volume: v }; phMusTick(phCfg(), Date.now()); sonosDo(() => S.setVolume(v)); return true; }
   sonosDo(k === 'play' ? S.togglePlay : k === 'next' ? S.next : S.prev); setTimeout(() => phMusTick(phCfg(), Date.now()), 500); return true;
@@ -5191,14 +5191,22 @@ function chapOpen() {
   el.innerHTML = `<div class="chap-top"><b>${hhmm(d)}</b><span>${esc(cap(longDate(d)))}</span><span class="bell-wrap chap-bell" id="bellWrapChap"></span></div>
 <div class="chap-list">${CHAP.map((c, i) => { const priv = i === 0 && settings.chapImg1; const sub = i === 0 ? settings.chapSub || '' : c.s;
   return `<button class="chap-t" data-act="chapGo" data-page="${c.page}"><img alt="" style="object-position:${c.pos || '50% 50%'};filter:brightness(${c.dim || .9})"${priv ? ' data-ph1="1"' : ` src="${c.img}?v=${APP_VERSION}"`} onload="this.classList.add('in')" onerror="this.remove()"><i class="chap-sh"></i>
-<span class="chap-tx">${c.logo ? `<img class="chap-logo" src="${c.logo}?v=${APP_VERSION}" alt="${esc(c.t)}">` : `<b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`}</span><span class="chap-go"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button>`; }).join('')}</div>`;
+<span class="chap-tx">${c.logo ? `<img class="chap-logo" src="${c.logo}?v=${APP_VERSION}" alt="${esc(c.t)}">` : `<b>${esc(c.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`}</span>${c.page === 'musik' ? '<span class="chap-vin" data-act="chapMus" aria-label="Vis musikken" hidden><i></i></span>' : ''}<span class="chap-go"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button>`; }).join('')}</div>`;
   document.body.appendChild(el); ui.bellOpen = false; renderBell(); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
   // Husets eget billede hentes fra jeres server (bag login) – det ligger ikke i den offentlige kode
   const pi = el.querySelector('img[data-ph1]'); if (pi) { const id = settings.chapImg1; const u = PH.cached(id); if (u) pi.src = u; else PH.url(id).then((x) => { pi.src = x; }).catch(() => pi.remove()); }
-  clearInterval(chapOpen.t); chapOpen.t = setInterval(() => { const t = el.querySelector('.chap-top b'); if (!document.body.contains(el)) { clearInterval(chapOpen.t); return; } const n = new Date(); t.textContent = hhmm(n); }, 15000);
+  chapVinyl();
+  clearInterval(chapOpen.t); chapOpen.t = setInterval(() => { if (!document.body.contains(el)) { clearInterval(chapOpen.t); return; } const t = el.querySelector('.chap-top>b'); t.textContent = hhmm(new Date()); chapVinyl(); }, 2000);
 }
 // Tryk på en besked i startsidens klokke: luk startsiden, så man ser det, beskeden åbner
 document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('#chap .bell-pop [data-act]'); if (t && !t.closest('[data-act="msgHide"],[data-act="msgMore"]')) chapClose(); }, true);
+// Sonos-knappen: en lille plade drejer, mens der spilles musik – tryk på den åbner musik-pauseskærmen
+function chapVinyl() {
+  const v = document.querySelector('#chap .chap-vin'); if (!v) return;
+  const np = svcUsed('musik') && S.state.connected ? S.nowPlaying() : null; const on = !!(np && np.playing);
+  v.hidden = !on; if (!on) return;
+  const i = v.firstElementChild; const img = np.image || ''; if (i._img !== img) { i._img = img; i.style.backgroundImage = img ? `url('${img.replace(/'/g, '%27')}')` : ''; }
+}
 function chapClose() { const el = document.getElementById('chap'); if (!el) return; const bw = document.getElementById('bellWrapChap'); if (bw) bw.id = ''; ui.bellOpen = false; setTimeout(renderBell, 0); el.classList.remove('show'); el.classList.add('out'); setTimeout(() => el.remove(), 450); }
 function phSaverOpen() {
   // Nyt tilfældigt billede hver gang pauseskærmen tændes (ikke det, der stod sidst)
@@ -5208,7 +5216,7 @@ function phSaverOpen() {
   el.innerHTML = (md !== 'weather' ? phBox('full') : '') + (corner ? '<div class="wxc" id="wxc" data-wxc><div class="wxc-ui" id="wxcUi"></div></div>' : '') + (md === 'weather' || corner ? '<div class="wxs" id="wxs"><canvas class="wxs-cv"></canvas><div class="wxs-ui" id="wxsUi"></div></div>' : '') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '') + '<div class="ph-info" id="phInfo"></div><div class="ph-news" id="phNews"></div>';
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('show')); phPaint(true); phTick();
 }
-function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
+function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; PHS.musForce = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
@@ -6415,6 +6423,7 @@ const act = {
   podRm: (b) => { const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== b.dataset.id); save(); renderMain(false); },
   chapGo: (b) => { const pg = b.dataset.page; chapClose(); if (ui.page !== pg) act.nav({ dataset: { page: pg, direct: '1' } }); },
   chapShow: () => chapOpen(),
+  chapMus: () => { PHS.musForce = true; phSaverOpen(); },
   sEp: (b) => { const d = ui.mx; const ep = d && d.eps && d.eps[+b.dataset.i]; if (!ep) return; mxClose(); toast('Starter ' + ep.title + ' …'); sonosDo(() => S.playEpisode(d.f, d.pod, ep)); },
   sEpNew: () => { const d = ui.mx; if (!d) return; mxClose(); if (d.fav) { S.markFav(d.fav); sonosDo(async () => { const pod = await S.playFav(d.fav); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); } else sonosDo(() => S.playPodcast(d.f)); },
   sQueue: () => mxQueue(),
