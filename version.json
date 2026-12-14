@@ -1,5 +1,5 @@
 {
-  "version": "1.296.2",
+  "version": "1.296.3",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.296.3",
+      "date": "14. december 2026",
+      "title": "Overflødig knap fjernet",
+      "items": [
+        "Den ensomme \"Alle\"-knap på Holdsport og DBU KampKlar vises kun, når der er flere personer at vælge imellem"
+      ]
+    },
     {
       "version": "1.296.2",
       "date": "14. december 2026",
