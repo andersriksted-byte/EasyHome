@@ -7277,3 +7277,6 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .kal-page2 small{font-weight:300}
 .kal-page2 .kal-dc b,.kal-page2 .cb-h b,.kal-page2 .kal-dl b{font-weight:300}
 .kal-page2 .cb-h small,.kal-page2 .kal-dl small,.kal-page2 .cu-dh span,.kal-page2 .hs-dh,.kal-page2 .ts-mg small{font-weight:500}
+.kal-page2 .cb-r{padding:12px 12px;gap:3px}
+.kal-page2 .cb-r .cu-t{font-size:19px}
+.kal-page2 .cb-r .cu-m b{font-size:15px}

@@ -2443,7 +2443,7 @@ function pageKalender() {
         ${menu ? `<div class="cal-menu">${menu}</div>` : ''}
       </div>
       ${calLegend(cals)}
-    </section>`}${ph ? '' : `<section class="card cal-up">${upHtml}</section>`}</div>`;
+    </section>`}${ph || kalGroupOn() ? '' : `<section class="card cal-up">${upHtml}</section>`}</div>`;
 }
 // Ugen som timegitter: heldagsaftaler øverst, aftaler placeret efter klokkeslæt, dagens menu nederst
 const CAL_HH0 = 52; // højde pr. time i px (udgangspunkt)
