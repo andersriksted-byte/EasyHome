@@ -1,5 +1,5 @@
 {
-  "version": "1.294.4",
+  "version": "1.294.5",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.294.5",
+      "date": "14. december 2026",
+      "title": "Ikon på To do",
+      "items": [
+        "To do-knappen i Kalender og aktiviteter har fået sit ikon"
+      ]
+    },
     {
       "version": "1.294.4",
       "date": "14. december 2026",
