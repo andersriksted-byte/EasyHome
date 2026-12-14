@@ -4477,15 +4477,18 @@ function scaleGrid() {
   if (Math.abs(k - 1) > 0.01) { wrap.style.width = (W / k) + 'px'; wrap.style.zoom = k; }
   if (phone || !grid) return; // telefon: kvadratiske kort, man scroller
   // Rækkehøjden tilpasses skærmen: Store viser 2 rækker, Mellem 3 og Små 4 uden at scrolle
-  const m = $('#main'); const cs = getComputedStyle(m);
+  const eh = wrap.closest('.eh-body'); // vægskærmen: dashboardet ligger under EasyHome-fotohovedet – højden er det, der er tilbage i siden
+  const m = eh || $('#main'); const cs = getComputedStyle(m);
   let above = 0; [...m.children].forEach((el) => { if (el === wrap || el.classList.contains('editpanel') || el.offsetParent === null) return; if (el.compareDocumentPosition(wrap) & Node.DOCUMENT_POSITION_FOLLOWING) above += el.getBoundingClientRect().height + (parseFloat(getComputedStyle(m).rowGap) || 0); });
   const avail = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - above;
   const gap = (parseFloat(getComputedStyle(grid).rowGap) || gap0) * k;
   // Høj skærm (fx iPad på højkant): flere rækker, så kortene beholder samme form som på en liggende skærm
   const base = { 3: 2, 4: 3, 5: 4 }[gcols()] || 3; const ratio = avail / W;
   const nrows = ratio > 0.85 ? Math.max(base, Math.round(base * ratio / 0.7)) : base;
-  const row = (avail - (nrows - 1) * gap) / nrows;
+  let row = (avail - (nrows - 1) * gap) / nrows;
   if (row > 90) grid.style.gridAutoRows = (row / k) + 'px';
+  // EasyHome: alle kort skal kunne ses uden at scrolle – fylder opstillingen flere rækker, gøres rækkerne lavere
+  if (eh && !ui.editing) { const used = (getComputedStyle(grid).gridTemplateRows || '').split(' ').filter((x) => parseFloat(x) > 0).length; if (used > nrows) { row = (avail - (used - 1) * gap) / used; if (row > 40) grid.style.gridAutoRows = (row / k) + 'px'; } }
   requestAnimationFrame(padBottom); watchMain();
 }
 // Sikring: det nederste kort skal altid kunne scrolles helt fri af nyhedsbjælken (nogle Android-browsere regner højden forkert med zoom)

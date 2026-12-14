@@ -1,5 +1,5 @@
 {
-  "version": "1.304.0",
+  "version": "1.304.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,15 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.304.1",
+      "date": "15. december 2026",
+      "title": "Hele Dashboardet på én skærm",
+      "items": [
+        "Alle kort på Dashboard kan ses uden at scrolle – både i Små, Mellem og Store visning",
+        "Rækkerne tilpasser sig pladsen under fotohovedet"
+      ]
+    },
     {
       "version": "1.304.0",
       "date": "15. december 2026",
