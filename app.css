@@ -7478,3 +7478,7 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .kal-page2 .hs-bar>.hs-view{display:inline-grid;grid-template-columns:repeat(2,150px);width:auto;margin:0}
 .kal-page2 .hs-bar>.hs-view>button{white-space:nowrap}
 .kal-page2 .hs-bar>.tr-chips{justify-content:center;align-self:stretch}
+/* Fælles opsætning for underfaner (aftalt dec. 2026): centreret øverst, lige brede knapper på 150px */
+:root{--subtab-w:150px}
+.ts-tabsbar .tp-seg{grid-template-columns:repeat(3,var(--subtab-w))}
+.kal-page2 .hs-bar>.hs-view{grid-template-columns:repeat(2,var(--subtab-w))}
