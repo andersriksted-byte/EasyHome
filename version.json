@@ -1,5 +1,5 @@
 {
-  "version": "1.294.5",
+  "version": "1.295.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.295.0",
+      "date": "14. december 2026",
+      "title": "Ny To do-side",
+      "items": [
+        "Øverst: skriv en ny to do og vælg Én gang eller Gentages – med hvornår, hvem og hvor tit",
+        "Gentagne to do'er kan gå på skift mellem flere (tallet viser rækkefølgen)",
+        "Nedenunder to lister: Enkeltstående (forsinket, i dag, denne uge, senere) og Gentagne – tryk for at rette"
+      ]
+    },
     {
       "version": "1.294.5",
       "date": "14. december 2026",

@@ -1206,7 +1206,55 @@ function pageTodo() {
   };
   const weekCard = TD.chores().length ? `<details class="card td-turnus"${ui.tdTurnus ? ' open' : ''}><summary data-act="tdTurnus"><b>Turnus · uge ${isoWeek(ws)}</b></summary><div class="sechead2"><span></span><span class="parrows"><button class="arr" data-act="todoWeek" data-dir="-1" aria-label="Ugen før">‹</button><button class="arr" data-act="todoWeek" data-dir="1" aria-label="Ugen efter">›</button></span></div>
     <div class="tdl-legend">${TD.chores().map((c) => `<span>${esc(c.icon || '✅')} ${esc(c.title)}</span>`).join('')}</div><div class="tdl">${days.map(dayRow).join('')}</div></details>` : '';
+  if (kalGroupOn()) return tdHub(who, rows, when2, archive, weekCard);
   return top + `<div class="td-page">${todayStrip}${main}${archive}${weekCard}</div>`;
+}
+// ===== To do på vægskærmen: en indskrivningsside – "Ny to do" øverst (én gang eller gentages), og to overskuelige lister =====
+const TDC_ICONS = ['✅', '🐕', '🍽️', '🧹', '🪣', '🗑️', '🧺', '🛏️', '🌱', '🚗', '🛒', '📚'];
+const tdcState = () => (ui.tdc = ui.tdc || { t: '', mode: 'once', due: '', who: [], every: 'week', day: 6, icon: '✅' });
+function tdHub(who, rows, when2, archive, weekCard) {
+  const c = tdcState(); const today = startOfDay(new Date());
+  const iso = (d) => TD.iso(d); const sat = addDays(today, (6 - today.getDay() + 7) % 7 || 7); const mon = addDays(TD.monday(today), 7);
+  const chip = (act, v, on, label, extra = '') => `<button class="tdc-chip${on ? ' on' : ''}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${on}"${extra}>${label}</button>`;
+  const whoChips = members().map((m) => { const on = c.who.includes(m.id); const n = c.who.indexOf(m.id); return `<button class="tdc-who${on ? ' on' : ''}" data-act="tdcWho" data-v="${esc(m.id)}" aria-pressed="${on}" style="--c:${esc(m.color)}"><i>${esc(initials(m.name))}</i>${esc(m.name)}${on && c.mode === 'rep' && c.who.length > 1 ? `<em>${n + 1}</em>` : ''}</button>`; }).join('');
+  const dueOpts = [['', 'Ingen dato'], [iso(today), 'I dag'], [iso(addDays(today, 1)), 'I morgen'], [iso(sat), 'Weekend'], [iso(mon), 'Næste uge']];
+  const custom = c.due && !dueOpts.some(([v]) => v === c.due);
+  const once = `<div class="tdc-row"><span class="tdc-l">Hvornår</span><div class="tdc-chips">${dueOpts.map(([v, l]) => chip('tdcDue', v, c.due === v, l)).join('')}<label class="tdc-chip tdc-date${custom ? ' on' : ''}">${custom ? esc(`${TD.fromIso(c.due).getDate()}. ${MONTHS[TD.fromIso(c.due).getMonth()].slice(0, 3)}`) : 'Vælg dato'}<input type="date" data-tdcdate value="${esc(c.due)}" aria-label="Vælg dato"></label></div></div>`;
+  const wk = ['week', '2weeks', '3weeks'].includes(c.every);
+  const rep = `<div class="tdc-row"><span class="tdc-l">Hvor tit</span><div class="tdc-chips">${TD.EVERY.map(([v, l]) => chip('tdcEvery', v, c.every === v, l)).join('')}</div></div>
+    ${wk ? `<div class="tdc-row"><span class="tdc-l">Senest</span><div class="tdc-chips">${[1, 2, 3, 4, 5, 6, 0].map((d) => chip('tdcDay', d, +c.day === d, cap(DAYS[d]).slice(0, 3))).join('')}</div></div>` : ''}
+    <div class="tdc-row"><span class="tdc-l">Ikon</span><div class="tdc-chips tdc-ics">${TDC_ICONS.map((ic) => chip('tdcIcon', ic, c.icon === ic, ic)).join('')}</div></div>`;
+  const presets = c.mode === 'rep' ? `<div class="tdc-pre">${TD.PRESETS.filter((p) => !TD.chores().some((x) => x.title === p.title)).map((p, i) => `<button class="tdc-chip ghost" data-act="tdcPreset" data-v="${TD.PRESETS.indexOf(p)}">${esc(p.icon)} ${esc(p.title)}</button>`).join('')}</div>` : '';
+  const whoLbl = c.mode === 'rep' ? (c.who.length > 1 ? 'På skift' : 'Hvem') : 'Hvem';
+  const composer = `<section class="card tdc">
+    <div class="tdc-top"><small class="tdc-k">Ny to do</small><div class="seg tdc-seg"><button class="${c.mode === 'once' ? 'on' : ''}" data-act="tdcMode" data-v="once">Én gang</button><button class="${c.mode === 'rep' ? 'on' : ''}" data-act="tdcMode" data-v="rep">Gentages</button></div></div>
+    <div class="tdc-in"><span class="tdc-ic">${esc(c.mode === 'rep' ? c.icon : '📝')}</span><input type="text" data-tdctitle value="${esc(c.t)}" placeholder="${c.mode === 'rep' ? 'Fx Tømme opvaskemaskine' : 'Fx Ring til tandlægen'}" autocomplete="off" enterkeyhint="done" aria-label="Hvad skal gøres"><button class="tdc-add" data-act="tdcAdd"${c.t.trim() ? '' : ' disabled'}>Tilføj</button></div>
+    ${presets}
+    ${c.mode === 'rep' ? rep : once}
+    <div class="tdc-row"><span class="tdc-l">${whoLbl}</span><div class="tdc-chips">${whoChips}${chip('tdcWho', '', !c.who.length, 'Alle')}</div></div>
+  </section>`;
+  // Enkeltstående: grupperet efter hvornår
+  const items = rows.filter((r) => r.kind === 'item');
+  const wEnd = addDays(TD.monday(today), 7);
+  const grp = [['Forsinket', (r) => r.late], ['I dag', (r) => !r.late && r.due && sameDay(r.due, today)], ['Denne uge', (r) => !r.late && r.due && r.due > today && r.due < wEnd], ['Senere', (r) => !r.late && r.due && r.due >= wEnd], ['Uden dato', (r) => !r.due]];
+  const iRow = (r) => { const ed = ui.tdEdit === r.key; return `<div class="tdh-r${r.late ? ' late' : ''}${ed ? ' ed' : ''}">${tdCheck(false, `data-act="todoItem" data-id="${esc(r.id)}"`, 'Udført: ' + r.title)}<button class="tdh-m" data-act="tdEdit" data-k="${esc(r.key)}"><b>${esc(r.title)}</b>${r.due ? `<small>${esc(when2(r))}</small>` : ''}</button>${tdAv(r.who)}
+    ${ed ? `<div class="tdh-ed"><input type="text" value="${esc(r.title)}" data-tdf="title" data-kind="item" data-id="${esc(r.id)}" aria-label="Tekst"><input type="date" value="${r.due ? TD.iso(r.due) : ''}" data-tdf="due" data-kind="item" data-id="${esc(r.id)}" aria-label="Hvornår">${tdWhoPick('item', r.id, r.who)}<button class="tdh-del" data-act="todoRm" data-id="${esc(r.id)}">Slet</button><button class="tdh-ok" data-act="tdEdit" data-k="">Færdig</button></div>` : ''}</div>`; };
+  const oneList = items.length ? grp.map(([l, f]) => { const xs = items.filter(f); return xs.length ? `<div class="tdh-g"><div class="tdh-gh${l === 'Forsinket' ? ' late' : ''}">${l}<span>${xs.length}</span></div>${xs.map(iRow).join('')}</div>` : ''; }).join('') : '<div class="tdh-none">Ingen enkeltstående to do</div>';
+  // Gentagne: faste pligter (og husets opgaver)
+  const everyL = (e) => (TD.EVERY.find(([v]) => v === e) || [, ''])[1];
+  const cRow = (ch) => { const ed = ui.tdChEdit === ch.id; const occ = TD.occurrence(ch, today); const nowWho = occ ? TD.whoFor(ch, occ) : ''; const ppl = (ch.people || []).filter(Boolean); const wkc = ['week', '2weeks', '3weeks'].includes(ch.every);
+    const sub = [everyL(ch.every) + (wkc ? ` · senest ${DAYS[ch.day ?? 6]}` : ''), ppl.length > 1 ? 'på skift' : ''].filter(Boolean).join(' · ');
+    return `<div class="tdh-r rep${ed ? ' ed' : ''}"><span class="tdh-ic">${esc(ch.icon || '✅')}</span><button class="tdh-m" data-act="tdChEdit" data-v="${esc(ch.id)}"><b>${esc(ch.title)}</b><small>${esc(sub)}</small></button>${nowWho ? tdAv(nowWho) : ppl.length ? tdAv(ppl) : ''}
+    ${ed ? `<div class="tdh-ed col"><input type="text" value="${esc(ch.title)}" data-tdch="title" data-id="${esc(ch.id)}" aria-label="Tekst">
+      <div class="tdc-chips">${TD.EVERY.map(([v, l]) => chip('tdChSet', v, ch.every === v, l, ` data-id="${esc(ch.id)}" data-k="every"`)).join('')}</div>
+      ${wkc ? `<div class="tdc-chips">${[1, 2, 3, 4, 5, 6, 0].map((d) => chip('tdChSet', d, +(ch.day ?? 6) === d, cap(DAYS[d]).slice(0, 3), ` data-id="${esc(ch.id)}" data-k="day"`)).join('')}</div>` : ''}
+      <div class="tdc-chips">${members().map((m) => { const on = ppl.includes(m.id); return `<button class="tdc-who${on ? ' on' : ''}" data-act="tdChWho" data-id="${esc(ch.id)}" data-v="${esc(m.id)}" aria-pressed="${on}" style="--c:${esc(m.color)}"><i>${esc(initials(m.name))}</i>${esc(m.name)}${on && ppl.length > 1 ? `<em>${ppl.indexOf(m.id) + 1}</em>` : ''}</button>`; }).join('')}</div>
+      <div class="tdh-btns"><button class="tdh-del${ui.tdChRm === ch.id ? ' ask' : ''}" data-act="tdChRm" data-id="${esc(ch.id)}">${ui.tdChRm === ch.id ? 'Slet – sikker?' : 'Slet'}</button><button class="tdh-ok" data-act="tdChEdit" data-v="">Færdig</button></div></div>` : ''}</div>`; };
+  const house = rows.filter((r) => r.kind === 'house' && r.act);
+  const hRow = (r) => `<div class="tdh-r rep">${tdCheck(false, `data-act="houseDone" data-id="${esc(r.id)}"`, 'Udført: ' + r.title)}<span class="tdh-m"><b>${esc(r.icon)} ${esc(r.title)}</b><small>Huset · ${esc(r.freq.toLowerCase())}${r.due ? ' · ' + esc(when2(r)) : ''}</small></span>${tdAv(r.who)}</div>`;
+  const repList = (TD.chores().length ? TD.chores().map(cRow).join('') : '<div class="tdh-none">Ingen gentagne to do</div>') + (house.length ? `<div class="tdh-gh">Huset<span>${house.length}</span></div>${house.map(hRow).join('')}` : '');
+  const undo = ui.houseUndo ? `<button class="linkbtn" data-act="houseUndo" data-id="${esc(ui.houseUndo)}">Fortryd</button>` : '';
+  return `<div class="tdh">${composer}<div class="tdh-cols"><section class="card tdh-col"><div class="tdh-k">Enkeltstående<span>${items.length}</span>${undo}</div>${oneList}</section><section class="card tdh-col"><div class="tdh-k">Gentagne<span>${TD.chores().length}</span></div>${repList}</section></div>${archive}${weekCard}</div>`;
 }
 // Husets kalender: vedligehold, der skal gøres nu (forsinkede bliver hængende) – og hvad der kommer
 const hsWhen = (x) => { const d = x.s.end; if (x.s.late) return `⚠️ ${x.s.daysLate < 7 ? x.s.daysLate + ' dage' : Math.round(x.s.daysLate / 7) + ' uger'} over tid`; return `Senest ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
@@ -7262,6 +7310,21 @@ const act = {
   todoItem: (b) => { const was = b.classList.contains('on'); const it = TD.items().find((i) => i.id === b.dataset.id) || {}; TD.toggleItem(b.dataset.id, doneByDefault(it.who)); if (!was) toast('Godt klaret ✓'); bellRefresh(); renderMain(); },
   todoRm: (b) => { TD.removeItem(b.dataset.id); bellRefresh(); renderMain(); },
   todoWho: (b) => { ui.tdWho = b.dataset.id; ui.tdNewWho = undefined; renderMain(); },
+  tdcMode: (b) => { tdcState().mode = b.dataset.v; renderMain(false); },
+  tdcDue: (b) => { tdcState().due = b.dataset.v; renderMain(false); },
+  tdcEvery: (b) => { tdcState().every = b.dataset.v; renderMain(false); },
+  tdcDay: (b) => { tdcState().day = +b.dataset.v; renderMain(false); },
+  tdcIcon: (b) => { tdcState().icon = b.dataset.v; renderMain(false); },
+  tdcWho: (b) => { const c = tdcState(); const v = b.dataset.v; c.who = !v ? [] : c.who.includes(v) ? c.who.filter((x) => x !== v) : c.who.concat(v); renderMain(false); },
+  tdcPreset: (b) => { const p = TD.PRESETS[+b.dataset.v]; if (!p) return; const c = tdcState(); Object.assign(c, { t: p.title, icon: p.icon, every: p.every, day: p.day ?? 6 }); renderMain(false); },
+  tdcAdd: () => { const c = tdcState(); const t = (document.querySelector('[data-tdctitle]') || {}).value || c.t; if (!t.trim()) return;
+    if (c.mode === 'rep') { const ch = TD.addChore({ title: t.trim(), icon: c.icon, every: c.every, mode: 'turnus', day: c.day }); ch.people = c.who.slice(); ch.first = c.who[0] || ''; TD.setChore(ch.id, 'people', ch.people); toast(`${t.trim()} er tilføjet – ${(TD.EVERY.find(([v]) => v === c.every) || [, ''])[1].toLowerCase()}`); }
+    else { TD.addItem({ title: t.trim(), who: c.who.length > 1 ? c.who.slice() : c.who[0] || '', due: c.due }); toast(`${t.trim()} er tilføjet`); }
+    c.t = ''; bellRefresh(); renderMain(false); setTimeout(() => { const i = document.querySelector('[data-tdctitle]'); if (i) { i.value = ''; } }, 0); },
+  tdChEdit: (b) => { ui.tdChEdit = ui.tdChEdit === b.dataset.v || !b.dataset.v ? null : b.dataset.v; ui.tdChRm = null; renderMain(false); },
+  tdChSet: (b) => { const k = b.dataset.k; TD.setChore(b.dataset.id, k, k === 'day' ? +b.dataset.v : b.dataset.v); renderMain(false); },
+  tdChWho: (b) => { const ch = TD.chores().find((x) => x.id === b.dataset.id); if (!ch) return; const v = b.dataset.v; const l = (ch.people || []).filter(Boolean); const nl = l.includes(v) ? l.filter((x) => x !== v) : l.concat(v); TD.setChore(ch.id, 'first', nl[0] || ''); TD.setChore(ch.id, 'people', nl); renderMain(false); },
+  tdChRm: (b) => { const id = b.dataset.id; if (ui.tdChRm !== id) { ui.tdChRm = id; renderMain(false); return; } TD.removeChore(id); ui.tdChRm = null; ui.tdChEdit = null; bellRefresh(); renderMain(false); },
   tdEdit: (b) => { ui.tdEdit = ui.tdEdit === b.dataset.k || !b.dataset.k ? null : b.dataset.k; renderMain(false); },
   tdTurnus: () => { ui.tdTurnus = !ui.tdTurnus; },
   tdMonth: (b, e) => { if (e) e.preventDefault(); const k = +b.dataset.k; const m0 = new Date().getFullYear() * 12 + new Date().getMonth(); ui.tdMonths = { ...(ui.tdMonths || {}), [k]: !tdMonthOpen(k, m0) }; renderMain(false); },
@@ -7458,6 +7521,12 @@ document.addEventListener('input', (e) => {
   if (t.hasAttribute && t.hasAttribute('data-seekbar')) { ui.seeking = true; const el = t.closest('.mseek'); el.querySelector('[data-seekpos]').textContent = fmtMs(+t.value); el.querySelector('[data-seekleft]').textContent = '−' + fmtMs(+t.max - +t.value); }
   if (t.hasAttribute && t.hasAttribute('data-look-alpha')) { L.setLook({ alpha: +t.value }); const lab = t.previousElementSibling; if (lab) lab.textContent = t.value + ' %'; }
 });
+// Ny to do: teksten huskes, mens man skriver (uden at tegne siden om), Enter tilføjer
+document.addEventListener('input', (e) => { const t = e.target; if (!t.dataset || t.dataset.tdctitle === undefined) return; tdcState().t = t.value; const b = document.querySelector('.tdc-add'); if (b) b.disabled = !t.value.trim(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.tdctitle !== undefined) { e.preventDefault(); act.tdcAdd(); } });
+document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset) return;
+  if (t.dataset.tdcdate !== undefined) { tdcState().due = t.value; renderMain(false); }
+  else if (t.dataset.tdch === 'title' && t.value.trim()) { TD.setChore(t.dataset.id, 'title', t.value.trim()); renderMain(false); } });
 document.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; if (e.target.id === 'geoQ') act.geoSearch(); else if (e.target.id === 'haQ') act.haSave(); else if (e.target.id === 'trAddr') { e.target.blur(); act.trAddrGo(); } else if (e.target.dataset && e.target.dataset.place !== undefined) e.target.blur(); });
 document.addEventListener('submit', (e) => {
   const tf = e.target.closest('[data-todoadd]');

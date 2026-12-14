@@ -7505,3 +7505,59 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .kal-todo .arr{width:var(--h-ctl);height:var(--h-ctl);border-radius:50%}
 .kal-todo .td-page{max-width:none!important;width:100%}
 .kal-todo .td-turnus summary,.kal-todo .td-turnus>b,.kal-todo .td-turnus .sechead2 b{font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--mc) 45%,var(--muted))}
+/* ===== To do som indskrivningsside (vægskærmen) ===== */
+.tdh{display:flex;flex-direction:column;gap:12px;font-weight:300}
+.tdc{padding:18px 20px!important;display:flex;flex-direction:column;gap:12px}
+.tdc-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tdc-k,.tdh-k{font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--mc) 45%,var(--muted))}
+.tdc-seg{display:inline-grid!important;grid-template-columns:repeat(2,var(--subtab-w,150px));width:auto!important;margin:0!important}
+.tdc-in{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:18px;background:color-mix(in srgb,var(--text) 5%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 7%,transparent)}
+.tdc-in:focus-within{box-shadow:inset 0 0 0 2px var(--mc)}
+.tdc-ic{font-size:24px;flex:none}
+.tdc-in input{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;font-size:22px;font-weight:300;height:var(--h-btn);outline:none}
+.tdc-add{flex:none;height:var(--h-btn);padding:0 26px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:500;background:var(--mc);color:#2a1f4a;cursor:pointer;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--mc) 80%,transparent)}
+.tdc-add:disabled{opacity:.4;box-shadow:none}
+.tdc-row{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:10px}
+.tdc-l{font-size:13px;font-weight:400;color:var(--muted)}
+.tdc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tdc-chip{position:relative;height:var(--h-ctl);padding:0 14px;border:0;border-radius:14px;font:inherit;font-size:15px;font-weight:400;background:color-mix(in srgb,var(--text) 6%,var(--card));color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tdc-chip.on{background:var(--mc);color:#2a1f4a;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--mc) 80%,transparent)}
+.tdc-chip.ghost{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 12%,transparent);font-weight:300}
+.tdc-ics .tdc-chip{width:var(--h-ctl);padding:0;justify-content:center;font-size:18px}
+.tdc-date input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.tdc-pre{display:flex;flex-wrap:wrap;gap:6px}
+.tdc-who{height:var(--h-ctl);padding:0 14px 0 5px;border:0;border-radius:20px;font:inherit;font-size:15px;font-weight:400;background:color-mix(in srgb,var(--text) 6%,var(--card));color:var(--text);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.tdc-who i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:500;background:color-mix(in srgb,var(--c) 30%,var(--card));color:var(--text)}
+.tdc-who.on{background:color-mix(in srgb,var(--c) 22%,var(--card));box-shadow:inset 0 0 0 2px var(--c)}
+.tdc-who.on i{background:var(--c);color:#fff}
+.tdc-who em{font-style:normal;font-size:12px;font-weight:500;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;background:var(--c);color:#fff}
+.tdh-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.tdh-col{padding:16px 16px 18px!important;display:flex;flex-direction:column;gap:6px}
+.tdh-k{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.tdh-k span,.tdh-gh span{font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.tdh-k .linkbtn{margin-left:auto;letter-spacing:0;text-transform:none}
+.tdh-g{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.tdh-gh{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:6px 4px 2px}
+.tdh-gh.late{color:var(--hot,#E5484D)}
+.tdh-r{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:color-mix(in srgb,var(--text) 4%,var(--card))}
+.tdh-r.late{background:color-mix(in srgb,var(--hot,#E5484D) 9%,var(--card))}
+.tdh-r.ed{box-shadow:inset 0 0 0 2px var(--mc)}
+.tdh-r .tdchk{flex:none;border-radius:50%}
+.tdh-ic{flex:none;width:32px;text-align:center;font-size:20px}
+.tdh-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;border:0;background:none;color:var(--text);font:inherit;text-align:left;padding:2px 0;cursor:pointer}
+.tdh-m b{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdh-m small{font-size:13px;font-weight:300;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdh-ed{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0 2px}
+.tdh-ed.col{flex-direction:column;align-items:stretch}
+.tdh-ed input[type=text],.tdh-ed input[type=date]{height:var(--h-ctl);border-radius:12px;border:0;padding:0 12px;font:inherit;font-weight:300;background:var(--card);color:var(--text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent)}
+.tdh-ed input[type=text]{flex:1 1 220px}
+.tdh-btns{display:flex;gap:8px;justify-content:flex-end}
+.tdh-del,.tdh-ok{height:var(--h-ctl);padding:0 16px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:400;cursor:pointer}
+.tdh-del{background:none;color:var(--hot,#E5484D);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hot,#E5484D) 40%,transparent)}
+.tdh-del.ask{background:var(--hot,#E5484D);color:#fff}
+.tdh-ok{background:var(--mc);color:#2a1f4a;margin-left:auto}
+.tdh-btns .tdh-ok{margin-left:0}
+.tdh-none{font-size:14px;color:var(--muted);padding:10px 4px}
+.tdh .td-arch,.tdh .td-turnus{border-radius:28px}
+:root.ds2 .kal-page2 .seg button.on,:root.ds2 .kal-page2 .seg button[aria-pressed=true]{background:var(--mc)!important;color:#2a1f4a!important;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--mc) 80%,transparent)!important}
+.tdh-ed.col>input{flex:none!important}
