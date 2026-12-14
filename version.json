@@ -1,5 +1,5 @@
 {
-  "version": "1.269.0",
+  "version": "1.269.1",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,14 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.269.1",
+      "date": "14. december 2026",
+      "title": "Madro-knapperne",
+      "items": [
+        "Knapperne på Madro har samme størrelse som på Aula og står i midten"
+      ]
+    },
     {
       "version": "1.269.0",
       "date": "14. december 2026",

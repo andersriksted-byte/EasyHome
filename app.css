@@ -6900,3 +6900,7 @@ html.solo .hdr-menu{display:none}
 :root .auh img.md-logo{position:static;inset:auto;width:auto;height:clamp(54px,6vw,84px);opacity:1;transform:none;z-index:auto;filter:drop-shadow(0 2px 12px rgba(0,0,0,.7));object-fit:contain;object-position:left center;max-width:62%;align-self:flex-start;margin:2px 0 6px -1%}
 :root .md-tabs .auh-t{aspect-ratio:auto;height:clamp(110px,11vh,140px)}
 :root .auh img.md-logo{height:clamp(70px,9vw,112px);max-width:72%}
+/* Madro: tre knapper i samme størrelse som Aulas (1/7 af bredden), stillet i midten */
+:root .md-tabs{grid-template-columns:repeat(3,calc((100% - 60px) / 7));justify-content:center}
+:root .md-tabs .auh-t{aspect-ratio:1/0.92;height:auto}
+:root .md-tabs .auh-ind{width:calc((100% - 60px) / 7);left:calc((100% - 3 * (100% - 60px) / 7 - 20px) / 2)}
