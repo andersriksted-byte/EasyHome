@@ -1,5 +1,5 @@
 {
-  "version": "1.279.0",
+  "version": "1.280.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,16 @@
     "madro-logo.png"
   ],
   "notes": [
+    {
+      "version": "1.280.0",
+      "date": "14. december 2026",
+      "title": "Foreslå ugens madplan",
+      "items": [
+        "\"✨ Foreslå uge\" på madplanen foreslår retter til de ledige dage",
+        "Retterne vælges, så det, I køber til én ret, kan bruges igen i en anden – fx resten af fløden eller kødet",
+        "Byt en ret, fravælg den, eller sæt dem alle på madplanen med ét tryk"
+      ]
+    },
     {
       "version": "1.279.0",
       "date": "14. december 2026",

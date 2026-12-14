@@ -7053,3 +7053,14 @@ html.solo .hdr-menu{display:none}
 .md-sug{margin:-4px 0 16px}
 .md-sugl{display:flex;flex-wrap:wrap;gap:8px}
 .md-sugl .chip{height:42px;padding:0 16px;font-size:15px;font-weight:400}
+/* Forslag til ugen */
+.md-sugsheet .md-sh .chip{margin-left:auto}
+.md-sugrows{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.md-sr{display:grid;grid-template-columns:auto 120px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px;border-radius:18px;background:color-mix(in srgb,var(--text) 4%,var(--card))}
+.md-sr .md-ph{width:120px;aspect-ratio:4/3;border-radius:12px}
+.md-sr.off{opacity:.45}
+.md-srt{border:0;background:none;padding:4px;cursor:pointer}
+.md-sr:not(.off) .md-srt .md-cb{background:var(--mc);border-color:var(--mc);box-shadow:0 0 10px -2px color-mix(in srgb,var(--mc) 70%,transparent)}
+.md-srt .md-cb{display:block;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--text) 30%,transparent)}
+.md-share{color:color-mix(in srgb,var(--good) 80%,var(--text))!important;font-weight:400!important;white-space:normal!important}
+.md-sr .md-dt b{font-size:20px}

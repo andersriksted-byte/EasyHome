@@ -318,3 +318,27 @@ export function suggestions(q) {
   const sc = list.map((x) => ({ ...x, s: score(x) })).filter((x) => x.s > 0); const strong = sc.filter((x) => x.s >= 2).length;
   return sc.filter((x) => x.s >= 2 || strong < 5).sort((a, b) => b.s - a.s || b.f - a.f || a.k.length - b.k.length || a.n.localeCompare(b.n, 'da')).slice(0, 12);
 }
+
+/* ---------- Foreslå ugens madplan: retterne vælges, så indkøb kan bruges igen (rester fra én ret bruges i en anden) ---------- */
+const STOP = ['hakket', 'hakkede', 'frisk', 'friske', 'revet', 'revne', 'dåse', 'fintsnittet', 'finthakket', 'stor', 'store', 'lille', 'små', 'skiver', 'i', 'og', 'til', 'eller', 'groft', 'tørret', 'tørrede', 'kogte', 'kogt', 'evt'];
+const COMMONW = new Set(['løg', 'hvidløg', 'smør', 'mel', 'hvedemel', 'mælk', 'æg', 'vand']); // findes i næsten alt – tæller lidt
+const ingKeys = (name) => { const w = normN(name).split(' ').filter((x) => x && !STOP.includes(x)); return w.length ? [w.join(' '), w[w.length - 1]] : []; };
+function keysOf(rid) { const r = state.recipes[rid] || {}; const out = new Map();
+  (r.ingredients || []).forEach((i) => { if (PANTRY.includes(normN(i.name)) || isSpice(i.name, i.unit)) return; const ks = ingKeys(i.name); if (!ks.length) return; out.set(ks[1], i.name); });
+  return out; }
+export function suggestWeek(dates, opts = {}) {
+  const planned = new Set(); const baseKeys = new Map();
+  Object.values(state.plans).forEach((l) => (l || []).forEach((e) => { if (e.recipeId) planned.add(e.recipeId); }));
+  (opts.keepIds || []).forEach((rid) => keysOf(rid).forEach((v, k) => baseKeys.set(k, v)));
+  const pool = (state.all || []).filter((r) => mealMatch(r, 'Aftensmad') && (state.recipes[r.id] || {}).ingredients && !planned.has(r.id) && !(opts.skip || []).includes(r.id));
+  const chosen = []; const used = new Map(baseKeys); let lastType = '';
+  const score = (r) => { const K = keysOf(r.id); let shared = []; K.forEach((v, k) => { if (used.has(k)) shared.push(v); });
+    const s = shared.reduce((a, n) => a + (COMMONW.has(ingKeys(n)[1]) ? 0.3 : 2), 0) + likers(r.id).length * 0.8 - (recipeTypes(r.id)[0] && recipeTypes(r.id)[0] === lastType ? 1.5 : 0) + Math.random() * 0.6;
+    return { r, s, shared: shared.filter((n) => !COMMONW.has(ingKeys(n)[1])) }; };
+  const out = [];
+  dates.forEach((d, i) => { const ranked = pool.filter((r) => !chosen.includes(r.id)).map(score).sort((a, b) => b.s - a.s);
+    const fixed = opts.fixed && opts.fixed[i]; const pick = fixed ? ranked.find((x) => x.r.id === fixed) || score(pool.find((r) => r.id === fixed) || ranked[0].r) : ranked[0];
+    if (!pick) return; chosen.push(pick.r.id); keysOf(pick.r.id).forEach((v, k) => used.set(k, v)); lastType = recipeTypes(pick.r.id)[0] || '';
+    out.push({ date: d, rid: pick.r.id, title: pick.r.title, shared: pick.shared, alts: ranked.slice(0, 8).map((x) => x.r.id) }); });
+  return out;
+}

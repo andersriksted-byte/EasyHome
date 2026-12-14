@@ -6170,7 +6170,7 @@ function mdPlan() {
     if (!ms.length) return past ? `<div class="md-dc empty past"><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><span class="md-none">Ingen ret</span></div>`
       : `<button class="md-dc empty add" data-act="mdAddDay" data-d="${d.getTime()}"><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><span class="md-plus">＋</span></button>`;
     return ms.map((m) => `<button class="md-dc ov${past ? ' past' : ''}" ${act(m)} ${mdArt(m)}>${mdImg(m)}<i class="auh-sh"></i>${m.status && m.status.cls !== 'none' ? st(m) : ''}<span class="md-tt"><span class="md-dk">${esc(dayLbl(d))} <i>${d.getDate()}/${d.getMonth() + 1}</i></span><b>${esc(m.title)}</b>${m.time || m.sub ? `<small>${esc(m.time || m.sub)}</small>` : ''}</span></button>`).join(''); };
-  return `<section class="card md-card md-plan"><div class="md-wk"><button class="chip${!ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="0">Denne uge</button><button class="chip${ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="1">Næste uge</button><span class="muted">Uge ${isoWeek(mon)}</span><button class="chip md-addbtn" data-act="mdAddDay" data-d="">＋ Tilføj</button><button class="chip md-shopbtn" data-act="mdShopWeek">🛒 Handl ind</button></div>
+  return `<section class="card md-card md-plan"><div class="md-wk"><button class="chip${!ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="0">Denne uge</button><button class="chip${ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="1">Næste uge</button><span class="muted">Uge ${isoWeek(mon)}</span><button class="chip md-addbtn" data-act="mdAddDay" data-d="">＋ Tilføj</button><button class="chip md-shopbtn" data-act="mdShopWeek">🛒 Handl ind</button><button class="chip md-sugbtn" data-act="mdSuggest">✨ Foreslå uge</button></div>
     ${ui.mdLay === 'b' ? `<div class="md-strip">${hero}${rest.map(cell).join('')}</div>` : `${hero}<div class="md-grid2${ui.mdLay === 'a' ? ' lay-a' : ''}">${rest.map(cell).join('')}</div>`}</section>`;
 }
 function mdShop() {
@@ -6270,6 +6270,18 @@ function mdNoteSheet() {
     <div class="md-sh"><b>${esc(N.t)}</b><button class="au-nx" data-act="mdNoteClose" aria-label="Luk">✕</button></div>${N.sub ? `<p class="md-nsub">${esc(N.sub)}</p>` : ''}
     <div class="md-sheetbtn">${mdDelBtn(N.w, N.e)}</div></article></div>`;
 }
+// Forslag til ugens madplan: ledige dage fra i dag, retter der deler indkøb (rester bruges igen)
+function mdSuggestSheet() {
+  const S = ui.mdSug; if (!S) return '';
+  const n = S.rows.filter((r) => r.on).length;
+  return `<div class="au-noteov" data-act="mdSugClose"><article class="md-sheet md-sugsheet" data-act="auNoteStay" role="dialog" aria-label="Forslag til ugens madplan">
+    <div class="md-sh"><b>Forslag til ugen</b><button class="chip" data-act="mdSuggest" data-again="1">↻ Nyt forslag</button><button class="au-nx" data-act="mdSugClose" aria-label="Luk">✕</button></div>
+    ${S.rows.length ? `<div class="md-sugrows">${S.rows.map((x, i) => { const r = (MD.state.all || []).find((y) => y.id === x.rid) || { title: x.title };
+      return `<div class="md-sr${x.on ? '' : ' off'}"><button class="md-srt" data-act="mdSugT" data-i="${i}" aria-label="Med på madplanen"><i class="md-cb"></i></button><span class="md-ph" ${mdArt(r)}>${mdImg(r)}</span>
+        <span class="md-dt"><span class="md-dk">${esc(cap(DAYS_LONG[x.date.getDay()]))} <i>${x.date.getDate()}/${x.date.getMonth() + 1}</i></span><b>${esc(r.title)}</b>${x.shared.length ? `<small class="md-share">♻ Bruger igen: ${esc(x.shared.slice(0, 4).join(', '))}</small>` : `<small>${esc([r.time, r.theme].filter(Boolean).join(' · '))}</small>`}${mdLikes(x.rid)}</span>
+        <button class="chip" data-act="mdSugSwap" data-i="${i}">↻ Byt</button></div>`; }).join('')}</div>
+      <div class="md-sheetbtn"><button class="btn primary md-put" data-act="mdSugGo" ${n ? '' : 'disabled'}>Sæt ${n} ${n === 1 ? 'ret' : 'retter'} på madplanen</button></div>` : '<div class="md-clean">Alle dage har allerede en ret ✓</div>'}</article></div>`;
+}
 // Vælg ingredienser til indkøbslisten (én eller flere retter) – fravalgt fra start: det, man sikkert har, og det, der allerede står på listen
 function mdShopSheet() {
   const S = ui.mdShop; if (!S) return '';
@@ -6285,7 +6297,7 @@ function pageMadro() {
   if (!LY.isHub()) return '';
   MD.start();
   const view = ui.mdView || 'plan';
-  return `<div class="au-page2 au-solo md-page">${mdHero(view)}${view === 'shop' ? mdShop() : view === 'book' ? mdBook() : mdPlan()}${mdRecipeView()}${mdAddSheet()}${mdShopSheet()}${mdNoteSheet()}</div>`;
+  return `<div class="au-page2 au-solo md-page">${mdHero(view)}${view === 'shop' ? mdShop() : view === 'book' ? mdBook() : mdPlan()}${mdRecipeView()}${mdAddSheet()}${mdShopSheet()}${mdNoteSheet()}${mdSuggestSheet()}</div>`;
 }
 // Beskeder samles i tråde: svar (Sv:/Vs:/Re:/Fw:) står sammen med den oprindelige besked
 const AU_RE = /^\s*(?:(?:sv|vs|re|fw|fwd|svar|aw|vedr|videresendt)\s*(?:\[\d+\])?\s*[:.]\s*)+/i; // "Sv:", "Vs.", "Re:", "SV: Vs." osv.
@@ -6608,6 +6620,19 @@ const act = {
   mdNoteClose: () => { ui.mdNote = null; ui.mdDelAsk = null; renderMain(false); },
   mdDel: async (b) => { const eid = b.dataset.e; if (ui.mdDelAsk !== eid) { ui.mdDelAsk = eid; renderMain(false); clearTimeout(ui.mdDelT); ui.mdDelT = setTimeout(() => { if (ui.mdDelAsk === eid) { ui.mdDelAsk = null; renderMain(false); } }, 4000); return; }
     ui.mdDelAsk = null; try { await MD.removeFromPlan(b.dataset.w, eid); toast('Fjernet fra madplanen'); ui.mdRec = null; ui.mdRecE = null; ui.mdNote = null; } catch (e) { toast('Madro: ' + e.message); } renderMain(false); },
+  mdSuggest: () => { const today = startOfDay(new Date()); const mon = addDays(MD.mondayOf(today), 7 * (ui.mdWk || 0)); const dates = []; const keep = [];
+    for (let i = 0; i < 7; i++) { const d = addDays(mon, i); const ms = MD.mealsOn(d); ms.forEach((m) => { if (m.id) keep.push(m.id); }); if (d >= today && !ms.length) dates.push(d); }
+    ui.mdSug = { dates, keep, rows: MD.suggestWeek(dates, { keepIds: keep }).map((x) => ({ ...x, on: true })) }; renderMain(false); },
+  mdSugClose: () => { ui.mdSug = null; renderMain(false); },
+  mdSugT: (b) => { const r = ui.mdSug && ui.mdSug.rows[+b.dataset.i]; if (r) r.on = !r.on; renderMain(false); },
+  mdSugSwap: (b) => { const S = ui.mdSug; if (!S) return; const i = +b.dataset.i; const row = S.rows[i]; const others = S.rows.filter((_, j) => j !== i).map((x) => x.rid);
+    const alts = row.alts.filter((id) => id !== row.rid && !others.includes(id)); row.tried = (row.tried || []).concat(row.rid);
+    const next = alts.find((id) => !row.tried.includes(id)) || alts[0]; if (!next) return;
+    // genberegn delte indkøb for den nye ret ud fra resten af ugen
+    const fixed = S.rows.map((x, j) => (j === i ? next : x.rid)); const re = MD.suggestWeek(S.dates, { keepIds: S.keep, fixed });
+    S.rows = re.map((x, j) => ({ ...x, on: S.rows[j] ? S.rows[j].on : true, tried: S.rows[j] && S.rows[j].tried, alts: j === i ? row.alts : (S.rows[j] || x).alts })); renderMain(false); },
+  mdSugGo: async (b) => { const S = ui.mdSug; if (!S) return; b.disabled = true; let n = 0;
+    try { for (const x of S.rows.filter((r) => r.on)) { const r = MD.state.recipes[x.rid] || {}; await MD.addToPlan(x.date, { recipeId: x.rid, servings: r.servings || 4 }); n++; } toast(`${n} ${n === 1 ? 'ret' : 'retter'} er sat på madplanen`); ui.mdSug = null; } catch (e) { toast('Madro: ' + e.message); b.disabled = false; } renderMain(false); },
   mdShopWeek: () => { const today = startOfDay(new Date()); const mon = addDays(MD.mondayOf(today), 7 * (ui.mdWk || 0)); const blocks = [];
     for (let i = 0; i < 7; i++) { const d = addDays(mon, i); if (d < today) continue; MD.mealsOn(d).forEach((m) => { if (m.id && (!m.status || m.status.cls === 'none')) blocks.push({ eid: m.eid, wk: m.wk, title: m.title, label: cap(DAYS_LONG[d.getDay()]), rows: MD.shopRows(m.id, m.servings) }); }); }
     ui.mdShop = { blocks }; renderMain(false); },
