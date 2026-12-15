@@ -1,5 +1,5 @@
 {
-  "version": "1.326.11",
+  "version": "1.327.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.327.0",
+      "date": "15. december 2026",
+      "title": "Kameraerne kender forskel på personer, biler og dyr",
+      "items": [
+        "Kun UniFi's genkendelse af personer, biler, dyr og pakker tæller som aktivitet – ikke blade, regn og lys",
+        "Kameraet viser, hvad der blev set, fx “🚶 Person · 2 min”",
+        "Kræver den nye app til skærmen (tryk “Opdater appen”)"
+      ]
+    },
     {
       "version": "1.326.11",
       "date": "15. december 2026",

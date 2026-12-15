@@ -90,6 +90,7 @@ final class Cam {
                     case "camMotion": {
                         ensureWs();
                         JSONObject mo = new JSONObject(); for (java.util.Map.Entry<String, Long> e : motionAt.entrySet()) mo.put(e.getKey(), e.getValue());
+                        JSONObject kd = new JSONObject(); for (java.util.Map.Entry<String, String> e : motionKind.entrySet()) kd.put(e.getKey(), e.getValue()); out.put("kind", kd);
                         out.put("motion", mo); out.put("ws", wsState + " · " + wsN + " beskeder" + (wsLast.isEmpty() ? "" : " · " + wsLast));
                         break;
                     }
@@ -220,6 +221,8 @@ final class Cam {
     private static final ConcurrentHashMap<String, Long> motionAt = new ConcurrentHashMap<>();
     private static final java.util.Set<String> knownIds = ConcurrentHashMap.newKeySet();
     private static final ConcurrentHashMap<String, String> eventDev = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, String> eventKind = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, String> motionKind = new ConcurrentHashMap<>();
     private volatile Thread wsThread; private volatile boolean wsStop = false; private volatile SSLSocket wsSock;
     private volatile String wsState = "ikke startet"; private volatile int wsN = 0; private volatile String wsLast = "";
 
@@ -299,7 +302,15 @@ final class Cam {
             if ((dev.isEmpty() || !knownIds.contains(dev)) && !evId.isEmpty() && eventDev.containsKey(evId)) dev = eventDev.get(evId);
             if (dev.isEmpty() || !knownIds.contains(dev)) { dev = ""; java.util.regex.Matcher mt = java.util.regex.Pattern.compile("\"([0-9a-fA-F]{20,40})\"").matcher(txt); while (mt.find()) if (knownIds.contains(mt.group(1))) { dev = mt.group(1); break; } }
             if (!dev.isEmpty() && !evId.isEmpty()) { if (eventDev.size() > 500) eventDev.clear(); eventDev.put(evId, dev); }
-            if (!dev.isEmpty() && !"remove".equals(m.optString("type"))) { motionAt.put(dev, System.currentTimeMillis()); wsLast += " · " + dev.substring(Math.max(0, dev.length() - 4)); }
+            // Kun UniFi's smarte genkendelse tæller (person, bil, dyr, pakke) og ringeklokken – ikke almindelig bevægelse (blade, regn, lys)
+            String kind = "";
+            JSONArray sd = it.optJSONArray("smartDetectTypes"); if (sd != null && sd.length() > 0) kind = sd.optString(0, "");
+            if (kind.isEmpty() && "ring".equals(type)) kind = "ring";
+            if (kind.isEmpty() && type.startsWith("smartDetect") && eventKind.get(evId) == null) kind = "smart";
+            if (kind.isEmpty() && !evId.isEmpty() && eventKind.containsKey(evId)) kind = eventKind.get(evId);
+            if (!kind.isEmpty() && !evId.isEmpty()) { if (eventKind.size() > 500) eventKind.clear(); eventKind.put(evId, kind); }
+            if (!kind.isEmpty()) wsLast += " " + kind;
+            if (!dev.isEmpty() && !kind.isEmpty() && !"remove".equals(m.optString("type"))) { motionAt.put(dev, System.currentTimeMillis()); motionKind.put(dev, kind); wsLast += " · " + dev.substring(Math.max(0, dev.length() - 4)); }
         } catch (Exception e) { wsLast = "ulæselig"; }
     }
 

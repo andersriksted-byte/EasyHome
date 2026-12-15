@@ -4,19 +4,21 @@ import { native, isHub } from './lys.js';
 
 export const state = { checked: false, configured: false, host: '', cams: [], err: '', snaps: {}, snapAt: {}, busy: false, motionAt: (() => { try { return JSON.parse(localStorage.getItem('easyhome.camMotion') || '{}') || {}; } catch (e) { return {}; } })(),
   // Billedet fra seneste bevægelse pr. kamera (gemmes kun på denne skærm)
-  motionSnap: (() => { try { return JSON.parse(localStorage.getItem('easyhome.camMotionSnap') || '{}') || {}; } catch (e) { return {}; } })() };
+  motionSnap: (() => { try { return JSON.parse(localStorage.getItem('easyhome.camMotionSnap') || '{}') || {}; } catch (e) { return {}; } })(),
+  // Hvad UniFi genkendte sidst pr. kamera: person, vehicle, animal, package, ring
+  motionKind: (() => { try { return JSON.parse(localStorage.getItem('easyhome.camKind') || '{}') || {}; } catch (e) { return {}; } })() };
 // Bevægelse: hvert nyt stillbillede sammenlignes med det forrige i lille størrelse (32×18 gråtoner) – en tydelig forskel tæller som bevægelse
 const prevPix = {}; let cv = null;
 function motionCheck(id, src, onMotion) {
   // Får appen UniFi's egne bevægelsesbeskeder, bruges kun dem: skærmens billedsammenligning giver falsk aktivitet i mørke, regn og ved julelys
-  if (state.unifiOk) return;
+  if (state.unifiOk || /^forbundet · [1-9]/.test(state.ws || '')) return; // UniFi's egne beskeder kommer igennem: brug kun dem
   const im = new Image(); im.onload = () => { try {
     cv = cv || Object.assign(document.createElement('canvas'), { width: 32, height: 18 }); const g = cv.getContext('2d', { willReadFrequently: true });
     g.drawImage(im, 0, 0, 32, 18); const d = g.getImageData(0, 0, 32, 18).data; const px = new Uint8Array(576);
     for (let i = 0; i < 576; i++) px[i] = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10;
     const p = prevPix[id]; prevPix[id] = px; if (!p) return;
     let changed = 0; for (let i = 0; i < 576; i++) if (Math.abs(px[i] - p[i]) > 28) changed++;
-    if (changed > 576 * 0.03) { state.motionAt[id] = Date.now(); state.motionSnap[id] = src; try { localStorage.setItem('easyhome.camMotion', JSON.stringify(state.motionAt)); } catch (e) { /* */ }
+    if (changed > 576 * 0.03) { state.motionAt[id] = Date.now(); delete state.motionKind[id]; state.motionSnap[id] = src; try { localStorage.setItem('easyhome.camMotion', JSON.stringify(state.motionAt)); } catch (e) { /* */ }
       try { localStorage.setItem('easyhome.camMotionSnap', JSON.stringify(state.motionSnap)); } catch (e) { /* fuld: billedet bevares i hukommelsen */ } if (onMotion) onMotion(id); }
   } catch (e) { /* ignorer */ } }; im.src = src;
 }
@@ -49,7 +51,7 @@ export function protectMotion() {
 export async function motion() {
   try { const r = await native('camMotion', {}, 5000); state.ws = r.ws || state.ws;
     // Første gang UniFi's beskeder virker: glem de gamle (måske falske) tider fra billedsammenligningen
-    if (state.unifiOk && !localStorage.getItem('easyhome.camMotionSrc')) { state.motionAt = {}; state.motionSnap = {}; try { localStorage.setItem('easyhome.camMotionSrc', 'unifi'); localStorage.setItem('easyhome.camMotion', '{}'); localStorage.setItem('easyhome.camMotionSnap', '{}'); } catch (e) { /* */ } } if (r.motion && Object.keys(r.motion).length) state.unifiOk = true; (state.cams || []).forEach((c) => { const t = r.motion && r.motion[c.id]; if (t) c.lastMotion = Math.max(+c.lastMotion || 0, t); }); return protectMotion(); }
+    if (state.unifiOk && !localStorage.getItem('easyhome.camMotionSrc')) { state.motionAt = {}; state.motionSnap = {}; try { localStorage.setItem('easyhome.camMotionSrc', 'unifi'); localStorage.setItem('easyhome.camMotion', '{}'); localStorage.setItem('easyhome.camMotionSnap', '{}'); } catch (e) { /* */ } } if (r.motion && Object.keys(r.motion).length) state.unifiOk = true; if (r.kind) { Object.assign(state.motionKind, r.kind); try { localStorage.setItem('easyhome.camKind', JSON.stringify(state.motionKind)); } catch (e) { /* */ } } (state.cams || []).forEach((c) => { const t = r.motion && r.motion[c.id]; if (t) c.lastMotion = Math.max(+c.lastMotion || 0, t); }); return protectMotion(); }
   catch (e) { if (/Ukendt/.test(e.message)) state.noMotionOp = true; throw e; }
 }
 export async function list() {

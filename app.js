@@ -5868,8 +5868,10 @@ CM.setOnMotion((id) => { const src = CM.state.motionSnap[id];
   if (ui.camBig && id !== ui.camBig && document.querySelector('.cam-hero')) softRender(); });
 // Seneste aktivitet på et kamera: "nu", "for 12 min siden", "kl. 14:05", "i går 22:10" eller "13. dec"
 // Kort udgave til kortene på forsiden: "Nu", "3 min siden", "kl. 14:05", "i går 22:10", "13. dec"
+const CAM_KIND = { person: '🚶 Person', vehicle: '🚗 Bil', animal: '🐾 Dyr', package: '📦 Pakke', ring: '🔔 Ringede', licensePlate: '🚗 Bil', face: '🚶 Person' };
 function camActShort(id) {
-  const t = CM.state.motionAt[id]; if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); const d = new Date(t);
+  const t = CM.state.motionAt[id]; if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); const d = new Date(t); const k = CAM_KIND[CM.state.motionKind[id]];
+  if (k) return `${k} · ${m < 1 ? 'nu' : m < 60 ? `${m} min` : sameDay(d, new Date()) ? hhmm(d) : `${d.getDate()}/${d.getMonth() + 1}`}`;
   if (m < 1) return 'Aktivitet nu'; if (m < 60) return `${m} min siden`; if (sameDay(d, new Date())) return `kl. ${hhmm(d)}`;
   if (sameDay(d, addDays(new Date(), -1))) return `i går ${hhmm(d)}`; return `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`;
 }
