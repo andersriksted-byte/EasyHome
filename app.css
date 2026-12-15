@@ -8172,3 +8172,15 @@ body:has(#phSaver):has(#updBanner) .upd-banner.upd-app{bottom:290px}
 /* Mens sidens knapper glider ind fra startsiden: intet levende glas (det skulle ellers sløres om i hvert billede) */
 :root.au-in .au-solo>.auh-tabs .auh-t::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--card) 92%,transparent)!important}
 :root.au-in #main{overflow-x:hidden}
+
+/* Stemme: "Hvad har Freya af opgaver i dag?" */
+.vi-box{max-width:min(720px,92vw);width:720px}
+.vi-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}.vi-top .kal-av{width:52px;height:52px;font-size:18px;background:var(--pc);color:#fff;border-radius:50%;display:grid;place-items:center;box-shadow:0 6px 18px -6px color-mix(in srgb,var(--pc) 60%,transparent)}
+.vi-top small{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.vi-top b{font-size:30px;font-weight:400}
+.vi-list{max-height:60vh;overflow:auto;display:grid;gap:14px}
+.vi-h{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--pc) 60%,var(--text));margin-bottom:6px}
+.vi-r{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--text) 5%,transparent);margin-bottom:6px}
+.vi-r i{font-style:normal;font-size:20px;line-height:1.2}.vi-r b{display:block;font-size:18px;font-weight:500}.vi-r small{display:block;font-size:15px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vi-r.late b{color:#E5484D}
+.vi-none{font-size:20px;padding:24px 0;color:var(--muted)}
+.vi-box .va-btns{display:flex;justify-content:flex-end;margin-top:14px}.vi-box .va-btns .btn{min-height:var(--h-btn,48px);padding:0 28px;font-size:16px}

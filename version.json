@@ -1,5 +1,5 @@
 {
-  "version": "1.325.8",
+  "version": "1.326.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,17 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.326.0",
+      "date": "15. december 2026",
+      "title": "Spørg skærmen om dagens opgaver",
+      "items": [
+        "Sig fx “Hvad har Freya af opgaver i dag?” – så vises hendes aktiviteter og to do'er, der ikke er klaret endnu",
+        "To do'er, der er for sent, står med rødt",
+        "Lektierne til næste skoledag står med fra Aula",
+        "Virker også med “i morgen”"
+      ]
+    },
     {
       "version": "1.325.8",
       "date": "15. december 2026",

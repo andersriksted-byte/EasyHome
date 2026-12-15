@@ -3140,6 +3140,38 @@ async function vaMenuSuggest(wk) {
   if (!Object.keys(MD.state.recipes || {}).length) { toast('Kogebogen er ikke hentet endnu – prøv igen om lidt'); renderMain(false); return; }
   act.mdSuggest();
 }
+const vaBig = (a, b) => { const g = (x) => { const r = []; for (let i = 0; i < x.length - 1; i++) r.push(x.slice(i, i + 2)); return r; }; const A = g(a); const B = g(b); if (!A.length || !B.length) return 0; let h = 0; const bb = B.slice(); A.forEach((x) => { const i = bb.indexOf(x); if (i >= 0) { h++; bb.splice(i, 1); } }); return 2 * h / (A.length + B.length); };
+// Et familiemedlem nævnt ved fornavn ("freya", "freyas")
+function vaPerson(t) {
+  const ws = t.split(/[^a-zæøå0-9]+/i);
+  return members().find((m) => { const f = vaNorm((m.name || '').split(' ')[0]); return f.length > 1 && ws.some((w) => w === f || w === f + 's' || (f.length > 4 && w.length > 3 && vaBig(w, f) > .75)); }) || null;
+}
+// Overblik for én person: dagens aftaler, der ikke er overstået, to do'er, der ikke er krydset af (også dem, der er for sent), og lektier til næste skoledag
+async function vaShowDay(m, off) {
+  const now = new Date(); const d = addDays(startOfDay(now), off); const first = m.name.split(' ')[0];
+  const evs = kalDayItems(d).evs.filter((e) => kalOwner(e) === m.id && (e.allDay ? true : e.end > now)).sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
+  const tds = svcUsed('todo') ? kalTodos(d).filter((x) => x.who.includes(m.id) && !x.done) : [];
+  const late = svcUsed('todo') ? TD.items().filter((i) => i.due && !i.done && TD.fromIso(i.due) < startOfDay(d) && TD.whoList(i.who).includes(m.id)).map((i) => ({ title: i.title, late: true })) : [];
+  let nx = addDays(d, 1); while (nx.getDay() === 0 || nx.getDay() === 6) nx = addDays(nx, 1);
+  let hw = []; const kid = svcUsed('aula') ? aulaKidOf(m.id) : null;
+  if (kid) { const mon = addDays(startOfDay(nx), -((nx.getDay() + 6) % 7)); const wk = isoWeekKey(mon); const H = AU.homework[wk];
+    if (!H || !H.persons) await AU.loadHomework(wk).catch(() => {}); hw = auHwDay(kid, nx); }
+  const nxL = sameDay(nx, addDays(startOfDay(now), 1)) ? 'i morgen' : DAYS_LONG[nx.getDay()];
+  const row = (ic, a, b, cls = '') => `<div class="vi-r${cls}"><i>${ic}</i><span><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}</span></div>`;
+  const sec = (h, rows) => rows.length ? `<div class="vi-s"><div class="vi-h">${esc(h)}</div>${rows.join('')}</div>` : '';
+  const body = sec(off ? 'Aktiviteter i morgen' : 'Aktiviteter i dag', evs.map((e) => row('📅', e.title, [e.allDay ? 'Hele dagen' : `${hhmm(e.start)}–${hhmm(e.end)}`, e.location].filter(Boolean).join(' · '))))
+    + sec('To do', [...late.map((x) => row('⏰', x.title, 'For sent', ' late')), ...tds.map((x) => row('☐', x.title.replace(/^\S+\s/, (w) => /\p{Extended_Pictographic}/u.test(w) ? '' : w), ''))])
+    + (kid ? sec(`Lektier til ${nxL}`, hw.map((h) => row('📚', h.subject || (h.type === 'assignment' ? 'Opgave' : 'Lektie'), h.text))) : '');
+  const empty = !evs.length && !tds.length && !late.length && !hw.length;
+  let el = document.getElementById('vaInfo'); el?.remove();
+  el = document.createElement('div'); el.id = 'vaInfo'; el.className = 'upd-modal va-modal'; el.setAttribute('role', 'dialog');
+  el.innerHTML = `<div class="upd-box va-in vi-box" style="--pc:${esc(m.color || '#8E5BD0')}"><div class="vi-top"><span class="kal-av">${esc(initials(m.name))}</span><span><small>${off ? 'I morgen' : 'I dag'}</small><b>${esc(first)}</b></span></div>
+    ${empty ? `<div class="vi-none">✓ Intet udestående${kid ? ` – og ingen lektier til ${esc(nxL)}` : ''}</div>` : `<div class="vi-list">${body}</div>`}
+    <div class="va-btns"><button class="btn primary" id="viOk">Luk</button></div></div>`;
+  document.body.appendChild(el);
+  const close = () => { el.remove(); clearTimeout(tm); }; const tm = setTimeout(close, 90000);
+  el.querySelector('#viOk').addEventListener('click', close); el.addEventListener('click', (ev) => { if (ev.target === el) close(); });
+}
 async function vaPlan(text) {
   const t = vaNorm(text);
   // "Kom med et forslag til ugens menu / næste uges madplan" → Madros ugeforslag (der vælges og gemmes i forslaget)
@@ -3147,6 +3179,10 @@ async function vaPlan(text) {
     const nx = /\bnæste uge|\bnæste uges/.test(t) ? 1 : 0;
     return [{ ok: true, sure: true, ic: '✨', txt: `Lav et forslag til ${nx ? 'næste uges' : 'ugens'} madplan`, run: async () => vaMenuSuggest(nx) }];
   }
+  // "Hvad har Freya af opgaver i dag?" → hendes aktiviteter og to do'er, der ikke er afsluttet, og lektier til næste skoledag
+  { const m = vaPerson(t); if (m && /\b(opgave\w*|aktivitet\w*|to ?do\w*|lektie\w*|program\w*|plan\w*|aftale\w*|skal|lave|har|gøre|foregår|sker)\b/.test(t) && /^(hvad|hvilke|hvilken|har|skal|vis|fortæl|hvordan|hvornår)\b|\?$/.test(t.trim() + (/[?]/.test(text) ? '?' : ''))) {
+    const tm = /\bi morgen\b/.test(t) ? 1 : 0;
+    return [{ ok: true, sure: true, info: true, ic: '📋', txt: `Vis ${m.name.split(' ')[0]}s opgaver ${tm ? 'i morgen' : 'i dag'}`, run: async () => vaShowDay(m, tm) }]; } }
   if (vaIsShop(t)) return [{ ok: true, ic: '🛒', txt: 'Lav en indkøbsliste/madplan ud fra det sagte – du ser den, før den gemmes', madro: true, run: async () => { mdRevIngest(text); mdRevRender(); } }];
   const parts = text.split(/\s*(?:,|\bog så\b|\bog\b|\bsamt\b)\s*(?=(?:tænd|sluk|dæmp|skru|spil|afspil|sæt|start|jeg vil|kan du|vil du|høre|lytte|stop|pause)\w*)/i).filter((x) => x.trim());
   const out = [];
@@ -3179,7 +3215,7 @@ async function vaInterpret(text) { VOX.st = { heard: text, work: true, acts: [] 
 function vaMaybeAuto() {
   const st = VOX.st; if (!st || !st.acts || !st.acts.length) return;
   // Indkøb/madplan: direkte videre til Madros rettevindue (der rettes og gemmes) – intet ekstra Udfør-tryk
-  if (st.acts.length === 1 && st.acts[0].madro && st.acts[0].ok) { const a = st.acts[0]; VOX.st = null; vaRender(); a.run().catch((e) => toast(e.message)); return; }
+  if (st.acts.length === 1 && (st.acts[0].madro || st.acts[0].info) && st.acts[0].ok) { const a = st.acts[0]; VOX.st = null; vaRender(); a.run().catch((e) => toast(e.message)); return; }
   if (!st.acts.every((a) => a.ok && a.sure && !a.madro)) return;
   st.auto = true; vaRender();
   st.autoT = setTimeout(() => { if (VOX.st === st) { const b = document.querySelector('#vaBox [data-act=vaGo]'); if (b) act.vaGo(b); } }, 1500);
@@ -5710,7 +5746,7 @@ function phSaverClose() { const el = document.getElementById('phSaver'); PHS.sav
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
   // Stemmen virker oven på pauseskærmen: mikrofonen og bekræftelsesvinduerne må trykkes, uden at pauseskærmen lukker
-  if (e.target && e.target.closest && e.target.closest('#vaBox, #mdRev, .ph-mic, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
+  if (e.target && e.target.closest && e.target.closest('#vaBox, #vaInfo, #mdRev, .ph-mic, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
   // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
   // Trykket når aldrig det, der ligger bagved
   if (PHS.saver) {
