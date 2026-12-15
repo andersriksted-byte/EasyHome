@@ -6543,6 +6543,24 @@ function auSlide(d) {
     { duration: 420, delay: Math.min(i, 3) * 40, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
 }
 // Når billedet fra startsiden er landet: titel, knapper og indhold bygger sig op
+// Fra startsiden: sidens knapper og kasser glider blødt ind fra siderne, mens startsiden toner ud.
+// Kun store blokke (højst 7 knapper + 6 kasser), kun transform/opacity, og glasset slås fra imens – så hakker det ikke på vægskærmen
+function auSideIn() {
+  if (!auMotion()) return;
+  const root = document.querySelector('#main .au-solo'); if (!root) return;
+  const E = 'cubic-bezier(.22,1,.36,1)'; const anims = [];
+  document.documentElement.classList.add('au-in');
+  const tabs = [...root.querySelectorAll(':scope > .auh-tabs > .auh-t')];
+  tabs.forEach((el, i) => anims.push(el.animate([{ opacity: 0, transform: `translate3d(${i < tabs.length / 2 ? -90 : 90}px,0,0)` }, { opacity: 1, transform: 'translate3d(0,0,0)' }],
+    { duration: 1000, delay: 250 + Math.abs(i - (tabs.length - 1) / 2) * 70, easing: E, fill: 'backwards' })));
+  const ind = root.querySelector(':scope > .auh-tabs > .auh-ind'); if (ind) anims.push(ind.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 700, easing: 'ease', fill: 'backwards' }));
+  let blocks = [...root.children].filter((el) => !el.matches('.auh, .auh-tabs'));
+  blocks = blocks.flatMap((el) => el.matches('.eh-body, .kal-body') ? [...el.children] : [el]).filter((el) => el.offsetHeight > 0 && el.getBoundingClientRect().top < innerHeight).slice(0, 6);
+  blocks.forEach((el, i) => anims.push(el.animate([{ opacity: 0, transform: `translate3d(${i % 2 ? 120 : -120}px,0,0)` }, { opacity: 1, transform: 'translate3d(0,0,0)' }],
+    { duration: 1100, delay: 450 + i * 110, easing: E, fill: 'backwards' })));
+  Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(() => document.documentElement.classList.remove('au-in'));
+  setTimeout(() => document.documentElement.classList.remove('au-in'), 3500);
+}
 function auEnter() {
   if (!auMotion()) return;
   const E = 'cubic-bezier(.2,.7,.2,1)';
@@ -7655,7 +7673,7 @@ const act = {
     if (ui.page !== pg) act.nav({ dataset: { page: pg, direct: '1' } });
     const hi = document.querySelector('#main .auh img'); if (hi) hi.classList.add('in', 'nf');
     const ready = hi && hi.decode ? Promise.race([hi.decode().catch(() => {}), new Promise((r) => setTimeout(r, 700))]) : Promise.resolve();
-    ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => chapClose(true)))); },
+    ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { auSideIn(); chapClose(true); }))); },
   chapShow: () => chapOpen(),
   chapLys: () => { chapClose(); act.nav({ dataset: { page: 'lys', direct: '1' } }); },
   chapMus: () => { PHS.musForce = true; phSaverOpen(); },

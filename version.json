@@ -1,5 +1,5 @@
 {
-  "version": "1.325.4",
+  "version": "1.325.5",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.325.5",
+      "date": "15. december 2026",
+      "title": "Knapper og kasser glider ind",
+      "items": [
+        "Når du går fra startsiden til en side, glider knapperne og kasserne blødt ind fra siderne, mens startsiden toner ud"
+      ]
+    },
     {
       "version": "1.325.4",
       "date": "15. december 2026",

@@ -8168,3 +8168,7 @@ body:has(#phSaver) .upd-banner{bottom:190px}
 body:has(#phSaver) .upd-banner.upd-app{bottom:280px}
 body:has(#updBanner) .upd-banner.upd-app{bottom:178px}
 body:has(#phSaver):has(#updBanner) .upd-banner.upd-app{bottom:290px}
+
+/* Mens sidens knapper glider ind fra startsiden: intet levende glas (det skulle ellers sløres om i hvert billede) */
+:root.au-in .au-solo>.auh-tabs .auh-t::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--card) 92%,transparent)!important}
+:root.au-in #main{overflow-x:hidden}
