@@ -5454,7 +5454,7 @@ function phMusTick(c, now) {
 <div class="pm-top"><div class="pm-left"><div class="pm-clock"><b id="pmClk"></b><span id="pmDate"></span></div><div class="pm-wx" id="pmWx"></div></div></div>
 <div class="pm-viz"></div>
 <div class="pm-info"><div class="pm-kick"><b id="pmLeft"></b><span>${svg('musik', 14)} ${esc(np.group || 'Sonos')}</span></div><b class="pm-ti">${esc(np.title || '')}</b><span class="pm-ar">${esc(np.artist || '')}</span>
-${np.next && np.next.title ? `<div class="pm-nx"><small>Næste</small><b>${esc(np.next.title)}</b>${np.next.artist ? `<span> · ${esc(np.next.artist)}</span>` : ''}</div>` : ''}</div>
+</div>
 <div class="pm-ctl"><div class="pm-pl"><button class="pm-b" data-mctl="prev" aria-label="Forrige">${fillSvg('prev', 30)}</button><button class="pm-b main" data-mctl="play" aria-label="Afspil/pause" id="pmPlay"></button><button class="pm-b" data-mctl="next" aria-label="Næste">${fillSvg('next', 30)}</button></div>
 <div class="pm-vol"><button class="pm-b sm" data-mctl="vdn" aria-label="Lavere">−</button><b id="pmVol"></b><button class="pm-b sm" data-mctl="vup" aria-label="Højere">+</button></div></div>
 <div class="pm-tgw"><button class="pm-tg" data-mctl="open">${svg('musik', 20)}<span>Sonos</span></button><button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button></div>`;
@@ -5464,7 +5464,7 @@ ${np.next && np.next.title ? `<div class="pm-nx"><small>Næste</small><b>${esc(n
   const ck = document.getElementById('pmClk'); if (ck) ck.textContent = hhmm(d);
   const dt = document.getElementById('pmDate'); if (dt) dt.textContent = cap(longDate(d));
   // Nedtælling til nummeret er færdigt (radio har ingen længde – så står der bare Spiller nu)
-  const lf = document.getElementById('pmLeft'); if (lf) lf.textContent = p ? '−' + mmss(p.dur - p.pos) : 'Spiller nu';
+  const lf = document.getElementById('pmLeft'); if (lf) lf.textContent = p ? '−' + (() => { const t = Math.max(0, Math.round((p.dur - p.pos) / 1000)); return t >= 3600 ? `${Math.floor(t / 3600)}:${pad(Math.floor(t / 60) % 60)}:${pad(t % 60)}` : mmss(p.dur - p.pos); })() : 'Spiller nu';
   const bar = document.getElementById('pmBar'); if (bar) bar.style.width = p ? Math.min(100, (p.pos / p.dur) * 100).toFixed(2) + '%' : '0%';
   const vo = document.getElementById('pmVol'); if (vo) vo.textContent = np.volume == null ? '–' : String(np.volume);
   // Vejret (opdateres, når tallene ændrer sig)

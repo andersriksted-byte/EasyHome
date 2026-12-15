@@ -1,5 +1,5 @@
 {
-  "version": "1.317.0",
+  "version": "1.317.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.317.1",
+      "date": "15. december 2026",
+      "title": "Roligere musik-pauseskærm",
+      "items": [
+        "“Næste” er fjernet fra musik-pauseskærmen",
+        "Lange udsendelser viser tiden tilbage i timer og minutter, fx −1:51:00"
+      ]
+    },
     {
       "version": "1.317.0",
       "date": "15. december 2026",
