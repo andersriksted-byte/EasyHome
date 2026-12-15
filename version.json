@@ -1,5 +1,5 @@
 {
-  "version": "1.312.3",
+  "version": "1.312.4",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.312.4",
+      "date": "15. december 2026",
+      "title": "Hurtigt valg efter jeres vaner",
+      "items": [
+        "Sonos: Hurtigt valg viser de kanaler og playlister, I lytter mest til – den lærer, jo mere I bruger den"
+      ]
+    },
     {
       "version": "1.312.3",
       "date": "15. december 2026",

@@ -2973,6 +2973,11 @@ const MU_IC = {
 };
 // Vinylplade: coveret som etiket i midten; pladen drejer og pickup-armen ligger på, når der spilles
 const muVinyl = (img, on, cls = '') => `<div class="mu-vin${on ? ' on' : ''} ${cls}"><div class="mu-disc"><i class="mu-lbl"${img ? ` style="background-image:url('${esc(img)}')"` : ''}></i><i class="mu-hole"></i></div><svg class="mu-arm" viewBox="0 0 100 160" aria-hidden="true"><circle cx="70" cy="18" r="15" fill="#2b2b2f"/><circle cx="70" cy="18" r="9" fill="#cfd0d4"/><path d="M70 18 L74 96 L48 138" fill="none" stroke="#d6d7db" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="132" width="22" height="13" rx="3" transform="rotate(-32 45 138)" fill="#1e1e22" stroke="#9a9ba0" stroke-width="1.5"/></svg></div>`;
+// Hvad lytter I mest til? Vægskærmen tæller minutter for hver favorit, der spiller (+5 for et tryk). Gemmes kun på skærmen
+const MU_PLAYS = 'easyhome.muPlays';
+const muPlays = () => { try { return JSON.parse(localStorage.getItem(MU_PLAYS) || '{}') || {}; } catch (e) { return {}; } };
+const muPlay = (id, n) => { if (!id) return; const m = muPlays(); m[id] = (m[id] || 0) + n; try { localStorage.setItem(MU_PLAYS, JSON.stringify(m)); } catch (e) { /* fuld */ } };
+setInterval(() => { try { if (!S.state.connected || !S.nowPlaying().playing) return; muPlay(S.playingFavId(), 1); } catch (e) { /* ignorer */ } }, 60000);
 function muHub(np, grp) {
   const views = ['nu', 'rum', 'radio', 'playlist', 'podcast', 'other'];
   const v = views.includes(ui.muView) ? ui.muView : 'nu';
@@ -2988,7 +2993,11 @@ function muHub(np, grp) {
   let body = '';
   if (v === 'nu') {
     const ctl = `<div class="ctl"><button class="mode" data-act="sShuffle" aria-pressed="${!!np.modes.shuffle}" aria-label="Bland sangene">${svg('shuffle', 22)}</button><button data-act="sPrev" aria-label="Forrige">${fillSvg('prev', 22)}</button><button class="pbig" data-act="sPlay" aria-label="${np.playing ? 'Pause' : 'Afspil'}">${fillSvg(np.playing ? 'pause' : 'play', 30)}</button><button data-act="sNext" aria-label="Næste">${fillSvg('next', 22)}</button><button class="mode" data-act="sRepeat" aria-pressed="${!!(np.modes.repeat || np.modes.repeatOne)}" aria-label="Gentag">${svg('repeat', 22)}${np.modes.repeatOne ? '<i>1</i>' : ''}</button></div>`;
-    const quick = grp.radio.concat(grp.playlist).slice(0, 12).join('');
+    // Hurtigt valg: de 18 favoritter, I har lyttet mest til (radio, playlister og andet) – derefter resten i den sædvanlige rækkefølge
+    const pm = muPlays(); const nowFav = S.playingFavId();
+    const items = S.favorites().map((f) => ({ id: f.id, h: favLogo('sFav', f.id, f.name, S.art(f), S.favKind(f), f.id === nowFav) }))
+      .concat(S.state.playlists.map((pl) => ({ id: pl.id, h: favLogo('sPlaylist', pl.id, pl.name, S.art(pl), 'playlist', false) })));
+    const quick = items.map((x, i) => ({ ...x, i, n: pm[x.id] || 0 })).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, 18).map((x) => x.h).join('');
     body = `<section class="card mu-now${np.playing ? ' on' : ''}">
       <div class="mu-stage">${muVinyl(np.image, np.playing, 'big')}<div class="mu-cover" style="${np.image ? `background-image:url('${esc(np.image)}')` : ''}"></div></div>
       <div class="mu-info"><small class="mu-lab">${esc(np.group || '')}</small><b class="mu-tt">${esc(np.title || 'Intet spiller')}</b><span class="mu-ar">${esc(np.artist || '')}</span>
@@ -7326,7 +7335,7 @@ const act = {
   sEpNew: () => { const d = ui.mx; if (!d) return; mxClose(); if (d.fav) { S.markFav(d.fav); sonosDo(async () => { const pod = await S.playFav(d.fav); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); } else sonosDo(() => S.playPodcast(d.f)); },
   sQueue: () => mxQueue(),
   sQJump: (b) => { const n = +b.dataset.n; mxClose(); sonosDo(() => S.queueJump(n)); },
-  sFav: (b) => { const f = S.favById(b.dataset.id); if (S.isSeriesFav(f)) { mxEpisodes({ name: f.name, image: S.art(f) }, f.id); return; } S.markFav(b.dataset.id); sonosDo(async () => { const pod = await S.playFav(b.dataset.id); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); },
+  sFav: (b) => { muPlay(b.dataset.id, 5); const f = S.favById(b.dataset.id); if (S.isSeriesFav(f)) { mxEpisodes({ name: f.name, image: S.art(f) }, f.id); return; } S.markFav(b.dataset.id); sonosDo(async () => { const pod = await S.playFav(b.dataset.id); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); },
   sGroup: (b) => { const cg = S.currentGroup(); if (cg) { const np = S.nowPlaying(); S.state.groupMeta[cg.id] = { title: np.title, image: np.image }; } S.controlGroup(b.dataset.id); S.state.playerVol = {}; S.state.meta = null; renderMain(false); loadSonos(); },
   sGroupPlay: (b) => { sonosDo(() => S.toggleGroupPlay(b.dataset.id)); renderMain(false); },
   sReload: () => loadSonos(true),
@@ -7338,7 +7347,7 @@ const act = {
   },
   sAll: () => sonosDo(() => S.setMembers(S.state.players.map((p) => p.id))),
   sOnly: () => { const cg = S.currentGroup(); if (cg) sonosDo(() => S.setMembers([cg.coordinatorId])); },
-  sPlaylist: (b) => sonosDo(() => S.playPlaylist(b.dataset.id)),
+  sPlaylist: (b) => { muPlay(b.dataset.id, 5); sonosDo(() => S.playPlaylist(b.dataset.id)); },
   sConnect: async () => { try { await S.startLogin(); } catch (e) { toast('Kunne ikke starte Sonos-login: ' + e.message); } },
   sLogout: async () => { try { await S.logout(); toast('Sonos afbrudt'); renderAll(); } catch (e) { toast(e.message); } },
   testConn: async () => {
