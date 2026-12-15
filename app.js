@@ -5844,7 +5844,7 @@ function camStart() {
   // Hvor gammelt er billedet? Vises øverst på hvert kamera på Overvågning – rødt, hvis det ikke er blevet opdateret i et stykke tid
   setInterval(() => { document.querySelectorAll('[data-camact]').forEach((el) => { const id = el.dataset.camact; const txt = el.dataset.short ? camActShort(id) : camActTxt(id); if (el.textContent !== txt) el.textContent = txt; const t = CM.state.motionAt[id]; el.classList.toggle('now', !!t && Date.now() - t < 5 * 60000); });
     document.querySelectorAll('[data-camdiag]').forEach((el) => { const st = CM.state; const sa = Math.max(0, ...Object.values(st.snapAt || {})); const tt = (t) => t ? `${hhmm(new Date(t))}:${String(new Date(t).getSeconds()).padStart(2, '0')}` : '–';
-      el.textContent = `Billede ${tt(sa)} · UniFi ${st.listN || 0}× ${tt(st.listAt)} · bevægelse ${st.motionSeenAt ? tt(st.motionSeenAt) : 'aldrig'} · app ${appBuild() || '?'}${document.hidden ? ' · skjult' : ''}${st.err ? ' · ' + st.err : ''}`; });
+      el.textContent = `Billede ${tt(sa)} · UniFi ${st.listN || 0}× ${tt(st.listAt)} · bevægelse ${st.motionSeenAt ? tt(st.motionSeenAt) : 'aldrig'} · app ${appBuild() || '?'} · hændelser: ${st.ws || '–'}${document.hidden ? ' · skjult' : ''}${st.err ? ' · ' + st.err : ''}`; });
     document.querySelectorAll('[data-camage]').forEach((el) => { const t = CM.state.snapAt[el.dataset.camage]; const s = t ? Math.round((Date.now() - t) / 1000) : null;
     const txt = s == null ? 'Henter …' : s < 5 ? 'Live billede' : s < 60 ? `${s} sek. gammelt` : `${Math.round(s / 60)} min. gammelt`; if (el.textContent !== txt) el.textContent = txt; el.classList.toggle('old', s == null || s >= 10); }); }, 1000);
   let camListTick = 0;

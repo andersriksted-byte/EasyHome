@@ -9,6 +9,12 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.net.SocketTimeoutException;
+import java.security.SecureRandom;
+import java.util.concurrent.ConcurrentHashMap;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -46,7 +52,7 @@ final class Cam {
 
     Cam(Activity a) { act = a; p = a.getSharedPreferences("cam", Activity.MODE_PRIVATE); }
 
-    void close() { pool.shutdownNow(); }
+    void close() { pool.shutdownNow(); wsStop = true; try { if (wsSock != null) wsSock.close(); } catch (Exception ignored) { } }
 
     static boolean isCam(String op) { return op != null && op.startsWith("cam"); }
 
@@ -78,6 +84,8 @@ final class Cam {
                         break;
                     case "camList":
                         out.put("cameras", cameras(host(), key(), p.getString("pin", ""), false));
+                        ensureWs();
+                        out.put("ws", wsState + " · " + wsN + " beskeder" + (wsLast.isEmpty() ? "" : " · " + wsLast));
                         break;
                     case "camSnap": {
                         String id = safeId(in.optString("cid"));
@@ -131,10 +139,11 @@ final class Cam {
         for (int i = 0; i < a.length(); i++) {
             JSONObject c = a.optJSONObject(i); if (c == null) continue;
             JSONObject o = new JSONObject();
+            knownIds.add(c.optString("id"));
             o.put("id", c.optString("id")); o.put("name", c.optString("name")); o.put("state", c.optString("state"));
             o.put("model", c.optString("modelKey", c.optString("type", "")));
             // Sidste bevægelse ifølge Protect (ms) – så skærmen kan vise den, selv når den ikke selv har set bevægelsen
-            long lm = c.optLong("lastMotion", c.optLong("lastMotionAt", 0)); if (lm > 0) o.put("lastMotion", lm);
+            long lm = Math.max(c.optLong("lastMotion", c.optLong("lastMotionAt", 0)), motionAt.containsKey(c.optString("id")) ? motionAt.get(c.optString("id")) : 0L); if (lm > 0) o.put("lastMotion", lm);
             // Protects officielle adgang giver ikke tidspunktet, men om der er bevægelse lige nu
             if (c.optBoolean("isMotionDetected", false)) o.put("motionNow", true);
             out.put(o);
@@ -198,6 +207,103 @@ final class Cam {
             while ((n = is.read(b)) > 0) { bo.write(b, 0, n); if (bo.size() > 8_000_000) throw new IllegalStateException("For stort svar"); }
             return bo.toByteArray();
         } finally { c.disconnect(); }
+    }
+
+    // ---------- Bevægelse i realtid: Protects hændelser over WebSocket (subscribe/events) ----------
+    // Protect melder hver bevægelse som en hændelse; tidspunktet gemmes pr. kamera og sendes med camList som lastMotion.
+    private static final ConcurrentHashMap<String, Long> motionAt = new ConcurrentHashMap<>();
+    private static final java.util.Set<String> knownIds = ConcurrentHashMap.newKeySet();
+    private volatile Thread wsThread; private volatile boolean wsStop = false; private volatile SSLSocket wsSock;
+    private volatile String wsState = "ikke startet"; private volatile int wsN = 0; private volatile String wsLast = "";
+
+    private synchronized void ensureWs() {
+        if (wsThread != null && wsThread.isAlive()) return;
+        if (p.getString("key", "").isEmpty()) return;
+        wsStop = false;
+        wsThread = new Thread(() -> {
+            long wait = 5000;
+            while (!wsStop) {
+                try { wsRun(); wait = 5000; } catch (Exception e) { wsState = "fejl: " + e.getMessage(); }
+                try { Thread.sleep(wait); } catch (InterruptedException ie) { return; }
+                wait = Math.min(wait * 2, 60000);
+            }
+        }, "protect-ws");
+        wsThread.setDaemon(true); wsThread.start();
+    }
+
+    private SSLSocketFactory sslFactory(String pin) throws Exception {
+        SSLContext ctx = SSLContext.getInstance("TLS");
+        ctx.init(null, new TrustManager[]{ new X509TrustManager() {
+            public void checkClientTrusted(X509Certificate[] ch, String t) { }
+            public void checkServerTrusted(X509Certificate[] ch, String t) throws java.security.cert.CertificateException {
+                String fp; try { fp = hex(MessageDigest.getInstance("SHA-256").digest(ch[0].getEncoded())); } catch (Exception e) { throw new java.security.cert.CertificateException(e); }
+                if (!fp.equals(pin)) throw new java.security.cert.CertificateException("NVR'ens certifikat er skiftet");
+            }
+            public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+        } }, null);
+        return ctx.getSocketFactory();
+    }
+
+    private void wsRun() throws Exception {
+        String h = host(); String hostOnly = h; int port = 443;
+        int ci = h.lastIndexOf(':'); if (ci > 0 && !h.endsWith("]") && h.indexOf(':') == ci) { hostOnly = h.substring(0, ci); port = Integer.parseInt(h.substring(ci + 1)); }
+        wsState = "forbinder";
+        SSLSocket so = (SSLSocket) sslFactory(p.getString("pin", "")).createSocket(hostOnly, port);
+        wsSock = so;
+        try {
+            so.setSoTimeout(15000); so.startHandshake();
+            byte[] kb = new byte[16]; new SecureRandom().nextBytes(kb); String wkey = Base64.encodeToString(kb, Base64.NO_WRAP);
+            String req = "GET " + BASE + "/subscribe/events HTTP/1.1\r\nHost: " + h + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: " + wkey
+                + "\r\nSec-WebSocket-Version: 13\r\nX-API-KEY: " + key() + "\r\n\r\n";
+            OutputStream os = so.getOutputStream(); os.write(req.getBytes(StandardCharsets.UTF_8)); os.flush();
+            DataInputStream in = new DataInputStream(so.getInputStream());
+            String status = readLine(in); String line;
+            while ((line = readLine(in)) != null && !line.isEmpty()) { /* overskrifter */ }
+            if (status == null || !status.contains(" 101")) throw new IllegalStateException("Protect svarede " + (status == null ? "intet" : status.replaceAll("^HTTP/\\S+\\s*", "")));
+            wsState = "forbundet"; so.setSoTimeout(45000);
+            ByteArrayOutputStream msg = new ByteArrayOutputStream(); int misses = 0;
+            while (!wsStop) {
+                int b0, b1;
+                try { b0 = in.read(); } catch (SocketTimeoutException te) { if (++misses > 2) throw new IllegalStateException("ingen svar"); sendFrame(os, 0x9, new byte[0]); continue; }
+                if (b0 < 0) throw new IllegalStateException("lukket");
+                misses = 0; b1 = in.readUnsignedByte();
+                int op = b0 & 0x0F; boolean fin = (b0 & 0x80) != 0; long len = b1 & 0x7F;
+                if (len == 126) len = in.readUnsignedShort(); else if (len == 127) len = in.readLong();
+                byte[] mask = null; if ((b1 & 0x80) != 0) { mask = new byte[4]; in.readFully(mask); }
+                if (len > 2_000_000) throw new IllegalStateException("for stor besked");
+                byte[] pl = new byte[(int) len]; in.readFully(pl);
+                if (mask != null) for (int i = 0; i < pl.length; i++) pl[i] ^= mask[i % 4];
+                if (op == 0x8) throw new IllegalStateException("lukket af Protect");
+                if (op == 0x9) { sendFrame(os, 0xA, pl); continue; }
+                if (op == 0xA) continue;
+                if (op == 0x1 || op == 0x2 || op == 0x0) { msg.write(pl); if (fin) { onEvent(new String(msg.toByteArray(), StandardCharsets.UTF_8)); msg.reset(); } }
+            }
+        } finally { try { so.close(); } catch (Exception ignored) { } wsSock = null; }
+    }
+
+    private void onEvent(String txt) {
+        wsN++;
+        try {
+            JSONObject m = new JSONObject(txt); JSONObject it = m.optJSONObject("item"); if (it == null) it = m;
+            String type = it.optString("type", m.optString("type", "")); String dev = it.optString("device", it.optString("deviceId", it.optString("camera", "")));
+            wsLast = (m.optString("type", "") + " " + type).trim();
+            if (dev.isEmpty() || !knownIds.contains(dev)) { dev = ""; java.util.regex.Matcher mt = java.util.regex.Pattern.compile("\"([0-9a-fA-F]{20,40})\"").matcher(txt); while (mt.find()) if (knownIds.contains(mt.group(1))) { dev = mt.group(1); break; } }
+            if (!dev.isEmpty() && !"remove".equals(m.optString("type"))) motionAt.put(dev, System.currentTimeMillis());
+        } catch (Exception e) { wsLast = "ulæselig"; }
+    }
+
+    private static void sendFrame(OutputStream os, int op, byte[] pl) throws Exception {
+        ByteArrayOutputStream f = new ByteArrayOutputStream(); f.write(0x80 | op);
+        byte[] mk = new byte[4]; new SecureRandom().nextBytes(mk);
+        if (pl.length < 126) f.write(0x80 | pl.length); else { f.write(0x80 | 126); f.write((pl.length >> 8) & 0xFF); f.write(pl.length & 0xFF); }
+        f.write(mk); for (int i = 0; i < pl.length; i++) f.write(pl[i] ^ mk[i % 4]);
+        synchronized (os) { os.write(f.toByteArray()); os.flush(); }
+    }
+
+    private static String readLine(DataInputStream in) throws Exception {
+        StringBuilder sb = new StringBuilder(); int c;
+        while ((c = in.read()) >= 0) { if (c == '\n') break; if (c != '\r') sb.append((char) c); if (sb.length() > 8192) break; }
+        return c < 0 && sb.length() == 0 ? null : sb.toString();
     }
 
     private static String hex(byte[] b) { StringBuilder s = new StringBuilder(); for (byte x : b) s.append(String.format("%02x", x)); return s.toString(); }

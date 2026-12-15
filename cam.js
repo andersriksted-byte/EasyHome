@@ -44,7 +44,7 @@ export function protectMotion() {
   return any;
 }
 export async function list() {
-  try { const r = await native('camList', {}, 15000); state.cams = r.cameras || []; state.err = ''; state.listAt = Date.now(); state.listN = (state.listN || 0) + 1; if (state.cams.some((c) => c.motionNow)) state.motionSeenAt = Date.now(); protectMotion(); }
+  try { const r = await native('camList', {}, 15000); state.cams = r.cameras || []; state.err = ''; state.listAt = Date.now(); state.ws = r.ws || ''; state.listN = (state.listN || 0) + 1; if (state.cams.some((c) => c.motionNow)) state.motionSeenAt = Date.now(); protectMotion(); }
   catch (e) { state.err = e.message; throw e; }
   return state.cams;
 }
