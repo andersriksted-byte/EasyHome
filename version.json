@@ -1,5 +1,5 @@
 {
-  "version": "1.312.1",
+  "version": "1.312.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.312.2",
+      "date": "15. december 2026",
+      "title": "Sonos: rumvalg i første tryk",
+      "items": [
+        "Når du vælger et rum under Sonos, skifter skærmen med det samme – den springer ikke længere tilbage til det gamle rum"
+      ]
+    },
     {
       "version": "1.312.1",
       "date": "15. december 2026",

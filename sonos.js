@@ -172,6 +172,8 @@ export async function refresh(detail = true) {
     locFind();
     const ip = locIp(); let pb;
     let lp = null; if (ip) { try { lp = await locPoll(ip); } catch (e) { LOC.at = 0; } }
+    // Er der valgt et andet rum, mens vi ventede på svar, så smid svaret væk (ellers springer skærmen tilbage til det gamle rum)
+    if (curGid() !== gid) return refresh(detail);
     if (lp) {
       // Lokalt: tilstand, position og lydstyrke hver gang – titel/cover fra cloud kun når nummeret skifter (eller hvert 3. minut)
       state.localMeta = { title: lp.lm.title, artist: lp.lm.artist, art: LOC.art[lp.lm.art] || '' }; locArt(lp.lm.art);
@@ -181,11 +183,12 @@ export async function refresh(detail = true) {
       if (lp.title !== LOC.title || lp.st !== LOC.st || Date.now() < LOC.force || (noInfo && Date.now() - LOC.metaAt > 15000) || Date.now() - LOC.metaAt > 3 * 60000 || !state.meta) { // Nyt nummer, og det er det, der stod som næste: vis det (og dets cover) med det samme, mens resten hentes
         const nx0 = m0.nextItem && m0.nextItem.track; const lt = String((lp.lm && lp.lm.title) || '').trim().toLowerCase();
         if (lp.title !== LOC.title && nx0 && lt && String(nx0.name || '').trim().toLowerCase() === lt) { state.meta = { ...m0, currentItem: m0.nextItem, nextItem: null }; onArt(); }
-        LOC.title = lp.title; LOC.st = lp.st; LOC.metaAt = Date.now(); state.meta = await api(`/groups/${gid}/playbackMetadata`); }
+        LOC.title = lp.title; LOC.st = lp.st; LOC.metaAt = Date.now(); const mt = await api(`/groups/${gid}/playbackMetadata`); if (curGid() !== gid) return refresh(detail); state.meta = mt; }
     } else {
       const [meta, pb0, vol] = await Promise.all([
         api(`/groups/${gid}/playbackMetadata`), api(`/groups/${gid}/playback`), api(`/groups/${gid}/groupVolume`)
       ]);
+      if (curGid() !== gid) return refresh(detail);
       pb = pb0; state.meta = meta; state.playback = pb; state.pbAt = Date.now(); state.volume = vol; state.error = null;
     }
     const g = currentGroup();
