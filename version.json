@@ -1,5 +1,5 @@
 {
-  "version": "1.326.2",
+  "version": "1.326.3",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.326.3",
+      "date": "15. december 2026",
+      "title": "Ét tryk til opdateringer",
+      "items": [
+        "Det nye står nu direkte i boksen “Ny opdatering klar”",
+        "Tryk Opdater – så er det klaret, uden et “Fint” bagefter"
+      ]
+    },
     {
       "version": "1.326.2",
       "date": "15. december 2026",

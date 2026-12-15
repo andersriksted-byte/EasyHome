@@ -8166,8 +8166,7 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 body:has(#phSaver) .upd-banner{bottom:190px}
 :root .upd-banner.upd-app{bottom:178px}
 body:has(#phSaver) .upd-banner.upd-app{bottom:280px}
-body:has(#updBanner) .upd-banner.upd-app{bottom:178px}
-body:has(#phSaver):has(#updBanner) .upd-banner.upd-app{bottom:290px}
+body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 
 /* Mens sidens knapper glider ind fra startsiden: intet levende glas (det skulle ellers sløres om i hvert billede) */
 :root.au-in .au-solo>.auh-tabs .auh-t::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--card) 92%,transparent)!important}
@@ -8188,3 +8187,10 @@ body:has(#phSaver):has(#updBanner) .upd-banner.upd-app{bottom:290px}
 /* Startsiden: mikrofon i toppen ved siden af klokken (samme runde knap) */
 :root .chap-top .chap-mic{margin-left:auto;align-self:center}
 :root .chap-top .chap-mic+.chap-bell{margin-left:14px}
+
+/* "Ny opdatering klar" med det nye i samme boks */
+:root .upd-banner.upd-rich{flex-direction:column;align-items:stretch;gap:10px;width:min(720px,calc(100vw - 32px));padding:16px 16px 16px 24px}
+.upd-rich .upd-top{display:flex;align-items:center;gap:18px}.upd-rich .upd-top>div{flex:1;min-width:0}
+.upd-rich .upd-list{max-height:34vh;overflow:auto;display:grid;gap:10px;padding-right:6px}
+.upd-rich .upd-list h4{margin:0 0 2px;font-size:17px;font-weight:600}
+.upd-rich .upd-list ul{margin:0;padding-left:20px;font-size:16px;line-height:1.45;opacity:.85}

@@ -2,7 +2,7 @@
 // Ved hver ny version: hæv APP_VERSION her OG "version" i version.json, og skriv noterne i version.json.
 import { esc } from './util.js';
 
-export const APP_VERSION = '1.326.2';
+export const APP_VERSION = '1.326.3';
 const SEEN_KEY = 'easyhome.seenVersion';
 const CHECK_EVERY = 2 * 60000;
 
@@ -25,15 +25,20 @@ function notesHtml(notes) {
     <ul>${(n.items || []).map((i) => `<li>${esc(i)}</li>`).join('')}</ul></section>`).join('');
 }
 
-// Banner: "Ny opdatering klar"
+// Banner: "Ny opdatering klar" – med det nye direkte i boksen, så ét tryk på Opdater er nok (intet "Fint" bagefter)
 function showBanner(info) {
-  if (document.getElementById('updBanner')) return;
-  const latest = (info.notes || [])[0];
-  const b = el(`<div class="upd-banner" id="updBanner" role="alert">
-    <div><b>Ny opdatering klar</b><span>${latest ? esc(latest.title) : 'Version ' + esc(info.version)}</span></div>
-    <button class="btn primary" id="updGo">Opdater</button></div>`);
-  document.body.appendChild(b);
-  b.querySelector('#updGo').addEventListener('click', () => applyUpdate(info));
+  const notes = (info.notes || []).filter((n) => cmp(n.version, APP_VERSION) > 0).slice(0, 6);
+  const html = `<div class="upd-top"><div><b>Ny opdatering klar</b><span>${notes.length > 1 ? `${notes.length} nye ændringer` : notes.length ? 'Det er nyt' : 'Version ' + esc(info.version)}</span></div>
+    <button class="btn primary" id="updGo">Opdater</button></div>
+    ${notes.length ? `<div class="upd-list">${notes.map((n) => `<section><h4>${esc(n.title)}</h4><ul>${(n.items || []).map((i) => `<li>${esc(i)}</li>`).join('')}</ul></section>`).join('')}</div>` : ''}`;
+  let b = document.getElementById('updBanner');
+  if (b && b.dataset.v === info.version) return;
+  if (!b) { b = el('<div class="upd-banner upd-rich" id="updBanner" role="alert"></div>'); document.body.appendChild(b); }
+  b.dataset.v = info.version; b.innerHTML = html;
+  b.querySelector('#updGo').addEventListener('click', () => {
+    try { localStorage.setItem(SEEN_KEY, info.version); } catch (e) { /* ignorer */ } // det nye er allerede vist i boksen
+    applyUpdate(info);
+  });
 }
 
 // Henter alle filer på ny (så browserens cache ikke giver den gamle version) og genstarter
