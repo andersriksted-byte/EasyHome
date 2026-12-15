@@ -5918,10 +5918,10 @@ function wKamera(size, h = 1, wd = 1, x = {}) {
     const big = (ma[byMotion[0].id] ? byMotion[0] : cs.find((c) => c.id === ui.camBig)) || cs[0]; ui.camBig = big.id;
     const rest = cs.filter((c) => c !== big).slice(0, 3);
     const mv = ma[big.id] && Date.now() - ma[big.id] < 5 * 60000 ? `<span class="cam-mv">Bevægelse ${hhmm(new Date(ma[big.id]))}</span>` : '';
-    return head + `<div class="cam-hero w" style="--rn:${rest.length}"><div class="cam-big">${camTile(big, true, 'dash')}</div><div class="cam-side">${rest.map((c) => camTile(c, false, 'dash-s')).join('')}</div></div>`;
+    return head + `<div class="cam-hero w" style="--rn:${rest.length}"><div class="cam-big">${camTile(big, false, 'dash')}</div><div class="cam-side">${rest.map((c) => camTile(c, false, 'dash-s')).join('')}</div></div>`;
   }
   const cols = camCols(cs.length, wd * 16, h * 9); const small = Math.ceil(cs.length / cols) > h; // lave felter: kun en rød prik ved bevægelse
-  return head + `<div class="cam-grid w" style="--cc:${cols}">${cs.map((c) => camTile(c, cs.length === 1 && wd * h >= 6, small ? 'dash-s' : 'dash')).join('')}</div>`;
+  return head + `<div class="cam-grid w" style="--cc:${cols}">${cs.map((c) => camTile(c, false, small ? 'dash-s' : 'dash')).join('')}</div>`;
 }
 function camSettings() {
   const hub = CM.available();
