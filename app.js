@@ -5680,7 +5680,7 @@ function chapVinyl() {
   const i = v.firstElementChild; const img = np.image || ''; if (i._img !== img) { i._img = img; i.style.backgroundImage = img ? `url('${img.replace(/'/g, '%27')}')` : ''; }
 }
 // Glidende overgang: knappens foto glider op og bliver til sidens fotohoved (eller fylder skærmen og toner ud)
-function chapClose() { const el = document.getElementById('chap'); if (!el) return; const bw = document.getElementById('bellWrapChap'); if (bw) bw.id = ''; ui.bellOpen = false; setTimeout(renderBell, 0); el.classList.remove('show'); el.classList.add('out'); setTimeout(() => el.remove(), 900); }
+function chapClose(slow) { const el = document.getElementById('chap'); if (!el) return; const bw = document.getElementById('bellWrapChap'); if (bw) bw.id = ''; ui.bellOpen = false; setTimeout(renderBell, 0); el.id = ''; el.classList.add(slow ? 'fade2' : 'out'); setTimeout(() => el.remove(), slow ? 2100 : 500); }
 function phSaverOpen() {
   // Nyt tilfældigt billede hver gang pauseskærmen tændes (ikke det, der stod sidst)
   PHS.idx++; PHS.at = Date.now();
@@ -7648,13 +7648,14 @@ const act = {
   podRmAsk: (b) => { const id = b.dataset.id; if (ui.podRmAsk !== id) { ui.podRmAsk = id; renderMain(false); setTimeout(() => { if (ui.podRmAsk === id) { ui.podRmAsk = null; renderMain(false); } }, 4000); return; } ui.podRmAsk = null; act.podRm(b); },
   podRm: (b) => { const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== b.dataset.id); save(); renderMain(false); },
   chapGo: (b) => { const pg = b.dataset.page; if (pg === 'kalender') { ui.kalOver = true; ui.kalDay = null; }
-    // Overgang: startsiden zoomer blødt forbi (den valgte knap løftes, resten toner bort), mens sidens fotohoved toner frem og indholdet bygger sig op
+    // Overgang (brugerens ønske): siden tegnes færdig bag startsiden, og først derefter toner startsiden roligt ud over 2 sek. –
+    // kun gennemsigtighed på ét lag, så grafikkortet klarer det alene, og billedet toner over i sidens fotohoved uden hak
     window.__chapFlying = false; window.__chapFlyAt = 0;
+    const el = document.getElementById('chap'); if (el) el.style.pointerEvents = 'none';
     if (ui.page !== pg) act.nav({ dataset: { page: pg, direct: '1' } });
-    const hi = document.querySelector('#main .auh img');
-    if (hi && auMotion()) { hi.classList.remove('in', 'nf'); void hi.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { if (hi.complete && hi.naturalWidth) hi.classList.add('in'); })); }
-    if (document.querySelector('#main .auh')) auEnter();
-    b.classList.add('pick'); chapClose(); },
+    const hi = document.querySelector('#main .auh img'); if (hi) hi.classList.add('in', 'nf');
+    const ready = hi && hi.decode ? Promise.race([hi.decode().catch(() => {}), new Promise((r) => setTimeout(r, 700))]) : Promise.resolve();
+    ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => chapClose(true)))); },
   chapShow: () => chapOpen(),
   chapLys: () => { chapClose(); act.nav({ dataset: { page: 'lys', direct: '1' } }); },
   chapMus: () => { PHS.musForce = true; phSaverOpen(); },

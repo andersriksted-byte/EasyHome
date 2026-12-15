@@ -1,5 +1,5 @@
 {
-  "version": "1.325.1",
+  "version": "1.325.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.325.2",
+      "date": "15. december 2026",
+      "title": "Rolig overgang fra startsiden",
+      "items": [
+        "Startsiden toner nu roligt over i siden på 2 sekunder",
+        "Siden er klar bagved, før overgangen starter – så der ikke er hak undervejs"
+      ]
+    },
     {
       "version": "1.325.1",
       "date": "15. december 2026",
