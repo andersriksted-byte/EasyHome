@@ -1,5 +1,5 @@
 {
-  "version": "1.327.0",
+  "version": "1.327.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.327.1",
+      "date": "15. december 2026",
+      "title": "Kø og Apple Music",
+      "items": [
+        "“+” ved et nummer spiller det som det næste – spiller der radio eller podcast, starter nummeret med det samme",
+        "Søg (Apple Music), køen og covers forsvinder ikke længere, hvis skærmen mister højttalerne et øjeblik",
+        "Tryk på “Næste” for at se hele køen"
+      ]
+    },
     {
       "version": "1.327.0",
       "date": "15. december 2026",

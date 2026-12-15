@@ -3043,7 +3043,7 @@ function muHub(np, grp) {
       <div class="mu-info"><small class="mu-lab">${esc(np.group || '')}</small><b class="mu-tt">${esc(np.title || 'Intet spiller')}</b><span class="mu-ar">${esc(np.artist || '')}</span>
         ${seekBar()}${ctl}
         ${np.volume !== null ? `<label class="vol mu-vol"><span>Lyd</span><input type="range" min="0" max="100" value="${np.volume}" data-vol aria-label="Lydstyrke for hele gruppen"></label>` : ''}
-        ${np.next ? `<div class="mu-next"><i style="${np.next.image ? `background-image:url('${esc(np.next.image)}')` : ''}"></i><span><small>Næste</small><b>${esc(np.next.title)}</b><em>${esc(np.next.artist || '')}</em></span>${S.canQueue() ? `<button class="mq-btn" data-act="sQueue">${svg('todo', 16)}<span>Kø</span></button>` : ''}</div>` : S.canQueue() ? `<div class="mu-next"><button class="mq-btn" data-act="sQueue">${svg('todo', 16)}<span>Kø</span></button></div>` : ''}
+        ${np.next ? `<div class="mu-next"${S.canQueue() ? ' data-act="sQueue" role="button"' : ''}><i style="${np.next.image ? `background-image:url('${esc(np.next.image)}')` : ''}"></i><span><small>Næste</small><b>${esc(np.next.title)}</b><em>${esc(np.next.artist || '')}</em></span>${S.canQueue() ? `<button class="mq-btn" data-act="sQueue">${svg('todo', 16)}<span>Kø</span></button>` : ''}</div>` : S.canQueue() ? `<div class="mu-next"><button class="mq-btn" data-act="sQueue">${svg('todo', 16)}<span>Kø</span></button></div>` : ''}
       </div></section>
       ${quick ? `<section class="card mu-quick"><div class="mu-sh">Hurtigt valg</div><div class="mlogos mu-qrow">${quick}</div></section>` : ''}`;
   } else if (v === 'sog') {
@@ -7762,7 +7762,7 @@ const act = {
   amClear: () => { ui.amRes = null; ui.amQ = ''; renderMain(false); },
   amPlay: (b) => { const R = ui.amRes || {}; const k = b.dataset.k; const t = (k === 'r' ? lsGet(AM_REC) : k === 'a' ? R.albums : k === 't' ? R.radio : R.songs || [])[+b.dataset.i]; if (!t) return;
     muZone(t.title + (t.artist ? ' – ' + t.artist : ''), t.img, async () => { toast('Starter ' + t.title + ' …'); try { await (t.radio ? S.playRadio(t) : S.playApple(t)); amRemember(t); [800, 2500, 5000].forEach((ms) => setTimeout(() => loadSonos(), ms)); } catch (e) { toast(e.message); } }); },
-  amQueue: async (b) => { const t = ((ui.amRes || {}).songs || [])[+b.dataset.i]; if (!t) return; try { await S.playApple(t, true); toast(t.title + ' er sat i kø'); } catch (e) { toast(e.message); } },
+  amQueue: async (b) => { const t = ((ui.amRes || {}).songs || [])[+b.dataset.i]; if (!t) return; b.disabled = true; try { const r = await S.playApple(t, true); amRemember(t); toast(r === 'next' ? `${t.title} spiller som det næste` : `Spiller ${t.title}`); [800, 2500].forEach((ms) => setTimeout(() => S.refresh().then(softRender).catch(() => {}), ms)); } catch (e) { toast(e.message); } finally { b.disabled = false; } },
   zoneT: (b) => { const Z = ui.zone; if (!Z) return; const p = b.dataset.pid; Z.sel = Z.sel.includes(p) ? Z.sel.filter((x) => x !== p) : Z.sel.concat(p); muZoneRender(); },
   zoneAll: () => { const Z = ui.zone; if (!Z) return; const ids = S.state.players.map((p) => p.id); Z.sel = Z.sel.length === ids.length ? [] : ids; muZoneRender(); },
   zoneX: () => muZoneClose(),

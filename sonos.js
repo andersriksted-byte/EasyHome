@@ -4,12 +4,14 @@ import { native as nat, isHub } from './lys.js';
 
 // ---- Lokalt (kun vægskærmen med appen): status og styring direkte på husets net via UPnP – ingen trafik til serveren.
 // Sonos' cloud bruges stadig til favoritter, grupper og coverbilleder, men meget sjældnere.
-const LOC = { ips: {}, at: 0, finding: null, title: '', metaAt: 0, force: 0 };
+// Højttalernes adresser huskes på skærmen, så Søg (Apple Music), køen og covers virker med det samme – også hvis søgningen på nettet fejler en gang
+const LOC = { ips: (() => { try { return JSON.parse(localStorage.getItem('easyhome.sonosIps') || '{}') || {}; } catch (e) { return {}; } })(), at: 0, finding: null, title: '', metaAt: 0, force: 0 };
 // Efter et tryk (favorit, playliste …): hent titel og cover ved hver opdatering de næste 15 sek., så skiftet vises med det samme
 export function justChanged() { LOC.force = Date.now() + 15000; LOC.metaAt = 0; }
 function locFind() {
-  if (!isHub() || LOC.finding || (Date.now() - LOC.at < (Object.keys(LOC.ips).length ? 15 * 60000 : 2 * 60000))) return LOC.finding;
-  LOC.finding = nat('sonosFind', { ms: 2500 }, 9000).then((r) => { const m = {}; (r.players || []).forEach((p) => { m[p.id] = p.ip; }); if (Object.keys(m).length) LOC.ips = m; })
+  if (!isHub() || LOC.finding || (Date.now() - LOC.at < (LOC.found ? 15 * 60000 : 30000))) return LOC.finding;
+  LOC.finding = nat('sonosFind', { ms: 3500 }, 12000).then((r) => { const m = {}; (r.players || []).forEach((p) => { m[p.id] = p.ip; });
+    if (Object.keys(m).length) { LOC.ips = { ...LOC.ips, ...m }; LOC.found = true; try { localStorage.setItem('easyhome.sonosIps', JSON.stringify(LOC.ips)); } catch (e) { /* */ } } })
     .catch(() => {}).finally(() => { LOC.at = Date.now(); LOC.finding = null; });
   return LOC.finding;
 }
@@ -500,11 +502,18 @@ export async function playApple(t, add = false) {
     if (isAlbum) ['0004206calbum%3a', '1004206calbum%3a'].forEach((pre) => variants.push({ tok, key: pre + t.album, uri: `x-rincon-cpcontainer:${pre}${t.album}?sid=204&flags=8300&sn=${acc.sn}`, cls: 'object.container.album.musicAlbum' }));
     else [8224, 8232].forEach((fl) => variants.push({ tok, key: `10032020song%3a${t.id}`, uri: `x-sonos-http:song%3a${t.id}.mp4?sid=204&flags=${fl}&sn=${acc.sn}`, cls: 'object.item.audioItem.musicTrack' }));
   });
+  // "+": spilles som det næste i køen. Spiller højttaleren ikke fra køen (radio, podcast) eller er den stoppet, startes nummeret i stedet
+  let pos = 0;
+  if (add) {
+    const [ti, pi, mi] = await Promise.all([soap(ip, AVT, 'GetTransportInfo', { InstanceID: 0 }).catch(() => ''), soap(ip, AVT, 'GetPositionInfo', { InstanceID: 0 }).catch(() => ''), soap(ip, AVT, 'GetMediaInfo', { InstanceID: 0 }).catch(() => '')]);
+    const fromQueue = /^x-rincon-queue:/.test(unesc(xv(mi, 'CurrentURI'))); const playing = /PLAYING|TRANSITIONING|PAUSED/.test(xv(ti, 'CurrentTransportState'));
+    if (!fromQueue || !playing) add = false; else pos = (+xv(pi, 'Track') || 0) + 1;
+  }
   if (!add) await soap(ip, AVT, 'RemoveAllTracksFromQueue', { InstanceID: 0 }).catch(() => {});
   let ok = false, last = null;
   for (const v of variants) {
     const meta = `<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/"><item id="${v.key}" parentID="" restricted="true"><dc:title>${xe(t.title)}</dc:title><upnp:class>${v.cls}</upnp:class><desc id="cdudn" nameSpace="urn:schemas-rinconnetworks-com:metadata-1-0/">${xe(v.tok)}</desc></item></DIDL-Lite>`;
-    try { await soap(ip, AVT, 'AddURIToQueue', { InstanceID: 0, EnqueuedURI: v.uri, EnqueuedURIMetaData: meta, DesiredFirstTrackNumberEnqueued: 0, EnqueueAsNext: 0 }); ok = true; break; }
+    try { await soap(ip, AVT, 'AddURIToQueue', { InstanceID: 0, EnqueuedURI: v.uri, EnqueuedURIMetaData: meta, DesiredFirstTrackNumberEnqueued: add ? pos : 0, EnqueueAsNext: add ? 1 : 0 }); ok = true; break; }
     catch (e) { last = e; }
   }
   if (!ok) { try { localStorage.removeItem(AM_KEY); } catch (e) { /* */ } throw new Error('Sonos ville ikke spille nummeret' + (last && /804/.test(last.message) ? ' (Apple Music svarer ikke på jeres konto)' : '')); }
@@ -521,7 +530,7 @@ export async function playApple(t, add = false) {
       throw new Error(`Højttaleren spiller ikke: ${st} · ${stat} · spor ${xv(pi, 'Track')} · ${tu || '–'} · ${cu || '–'} · ${ip}`);
     }
   }
-  justChanged(); state.meta = null;
+  justChanged(); state.meta = null; return add ? 'next' : 'play';
 }
 export async function searchApple(q) {
   const u = (e, n) => 'https://itunes.apple.com/search?' + new URLSearchParams({ term: q, media: 'music', entity: e, limit: String(n), country: 'dk' });
