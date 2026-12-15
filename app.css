@@ -8144,3 +8144,4 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .va-bar::after{content:"";position:absolute;inset:0;background:var(--mc);box-shadow:0 0 10px var(--mc);transform-origin:left;animation:vaBar 1.5s linear forwards}
 @keyframes vaBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .va-f[hidden]{display:none}
+.muh .auh-tx{max-width:92%!important}

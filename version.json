@@ -1,5 +1,5 @@
 {
-  "version": "1.323.0",
+  "version": "1.323.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.323.1",
+      "date": "15. december 2026",
+      "title": "Sonos: renere top",
+      "items": [
+        "Vinylpladen i toppen af Sonos-siden er fjernet – pladen findes under Nu spiller"
+      ]
+    },
     {
       "version": "1.323.0",
       "date": "15. december 2026",

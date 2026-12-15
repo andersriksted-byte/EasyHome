@@ -3026,7 +3026,7 @@ function muHub(np, grp) {
     .concat(['radio', 'playlist', 'podcast'].filter((k) => grp[k].length || k === 'podcast').map((k) => [k, FAVK[k][1], `${grp[k].length} ${k === 'radio' ? 'kanaler' : k === 'playlist' ? 'lister' : k === 'podcast' ? 'serier' : 'favoritter'}`]));
   const vi = Math.max(0, tabs.findIndex((t) => t[0] === v));
   const hero = `<section class="auh muh"><img alt="" src="chap3.jpg?v=${APP_VERSION}" style="object-position:50% 52%;filter:brightness(.62)"${window.__chapFlying ? ' class="nf"' : window.__auhOk4 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk4=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
-    <div class="auh-tx"><small>${np.playing ? 'Spiller nu' : 'Musik i huset'}</small><b>${esc(np.title || 'Sonos')}</b><span>${line}</span></div>${muVinyl(np.image, np.playing, 'hero')}</section>
+    <div class="auh-tx"><small>${np.playing ? 'Spiller nu' : 'Musik i huset'}</small><b>${esc(np.title || 'Sonos')}</b><span>${line}</span></div></section>
   <nav class="auh-tabs mu-tabs" style="--n:${tabs.length};--i:${vi}"><i class="auh-ind"></i>${tabs.map(([k, l, sub]) => `<button class="auh-t${v === k ? ' on' : ''}" data-act="muTab" data-v="${k}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${MU_IC[k]}"/></svg><b>${esc(l)}</b><small>${esc(sub)}</small></button>`).join('')}</nav>`;
   let body = '';
   if (v === 'nu') {
