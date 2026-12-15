@@ -464,29 +464,44 @@ export async function seekBy(delta) { const p = position(); if (p) movedTo(Math.
 // ---------- Apple Music: søg i Apples katalog og spil direkte på højttaleren (kun vægskærmen, via husets net) ----------
 // Sonos' cloud kan ikke spille et vilkårligt nummer, men højttaleren kan, når den får Apple Musics adresse for nummeret
 // og jeres kontonummer hos Sonos (findes i en gemt Apple Music-favorit).
-const AM_KEY = 'easyhome.amSn';
+const AM_KEY = 'easyhome.amAcc2';
 export const canApple = () => !!locIp();
-async function amSn() {
-  try { const c = localStorage.getItem(AM_KEY); if (c) return c; } catch (e) { /* */ }
+// Jeres Apple Music-konto hos Sonos: kontonummer (sn) og kontonøgle (desc), aflæst i en gemt Apple Music-favorit/playliste
+async function amAcc() {
+  try { const c = JSON.parse(localStorage.getItem(AM_KEY) || 'null'); if (c && c.sn) return c; } catch (e) { /* */ }
   const ip = locIp(); if (!ip) throw new Error('Kun på vægskærmen');
   const CD = ['/MediaServer/ContentDirectory/Control', 'ContentDirectory'];
   for (const obj of ['FV:2', 'SQ:', 'R:0/0']) {
     try { const x = await soap(ip, CD, 'Browse', { ObjectID: obj, BrowseFlag: 'BrowseDirectChildren', Filter: '*', StartingIndex: 0, RequestedCount: 200, SortCriteria: '' });
-      const d = unesc(unesc(xv(x, 'Result'))); const m = /sid=204[^"<\s]*?sn=(\d+)/.exec(d) || /sn=(\d+)[^"<\s]*?sid=204/.exec(d);
-      if (m) { try { localStorage.setItem(AM_KEY, m[1]); } catch (e) { /* */ } return m[1]; } } catch (e) { /* prøv næste */ }
+      const d = unesc(unesc(unesc(xv(x, 'Result'))));
+      const items = d.split(/<item |<container /).filter((it) => /sid=204\b/.test(it));
+      for (const it of items) { const sn = (/sn=(\d+)/.exec(it) || [])[1]; if (!sn) continue;
+        const tok = (/(SA_RINCON52231_[^<]+)/.exec(it) || [])[1] || '';
+        const acc = { sn, tok }; try { localStorage.setItem(AM_KEY, JSON.stringify(acc)); } catch (e) { /* */ } return acc; }
+    } catch (e) { /* prøv næste */ }
   }
   throw new Error('Gem et nummer fra Apple Music som favorit i Sonos-appen, så kan easyHome finde jeres konto');
 }
 const xe = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-// Spil et nummer (t = { id, title }) eller et album (t = { album: id, title }) – nu, eller sat bagerst i køen
+// Spil et nummer (t = { id, title }) eller et album (t = { album: id, title }) – nu, eller sat bagerst i køen.
+// Sonos-adresserne for Apple Music findes i flere udgaver; de prøves efter tur, til højttaleren tager imod
 export async function playApple(t, add = false) {
   const g = currentGroup(); const ip = locIp(); if (!g || !ip) throw new Error('Kun på vægskærmen');
-  const sn = await amSn();
-  const isAlbum = !!t.album; const key = isAlbum ? `1004206calbum%3a${t.album}` : `10032020song%3a${t.id}`;
-  const uri = isAlbum ? `x-rincon-cpcontainer:${key}?sid=204&flags=8300&sn=${sn}` : `x-sonos-http:song%3a${t.id}.mp4?sid=204&flags=8224&sn=${sn}`;
-  const meta = `<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/"><item id="${key}" parentID="" restricted="true"><dc:title>${xe(t.title)}</dc:title><upnp:class>${isAlbum ? 'object.container.album.musicAlbum' : 'object.item.audioItem.musicTrack'}</upnp:class><desc id="cdudn" nameSpace="urn:schemas-rinconnetworks-com:metadata-1-0/">SA_RINCON52231_X_#Svc52231-0-Token</desc></item></DIDL-Lite>`;
-  if (!add) await soap(ip, AVT, 'RemoveAllTracksFromQueue', { InstanceID: 0 });
-  await soap(ip, AVT, 'AddURIToQueue', { InstanceID: 0, EnqueuedURI: uri, EnqueuedURIMetaData: meta, DesiredFirstTrackNumberEnqueued: 0, EnqueueAsNext: 0 });
+  const acc = await amAcc(); const isAlbum = !!t.album;
+  const toks = [...new Set([acc.tok, 'SA_RINCON52231_X_#Svc52231-0-Token'].filter(Boolean))];
+  const variants = [];
+  toks.forEach((tok) => {
+    if (isAlbum) ['0004206calbum%3a', '1004206calbum%3a'].forEach((pre) => variants.push({ tok, key: pre + t.album, uri: `x-rincon-cpcontainer:${pre}${t.album}?sid=204&flags=8300&sn=${acc.sn}`, cls: 'object.container.album.musicAlbum' }));
+    else [8224, 8232].forEach((fl) => variants.push({ tok, key: `10032020song%3a${t.id}`, uri: `x-sonos-http:song%3a${t.id}.mp4?sid=204&flags=${fl}&sn=${acc.sn}`, cls: 'object.item.audioItem.musicTrack' }));
+  });
+  if (!add) await soap(ip, AVT, 'RemoveAllTracksFromQueue', { InstanceID: 0 }).catch(() => {});
+  let ok = false, last = null;
+  for (const v of variants) {
+    const meta = `<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/"><item id="${v.key}" parentID="" restricted="true"><dc:title>${xe(t.title)}</dc:title><upnp:class>${v.cls}</upnp:class><desc id="cdudn" nameSpace="urn:schemas-rinconnetworks-com:metadata-1-0/">${xe(v.tok)}</desc></item></DIDL-Lite>`;
+    try { await soap(ip, AVT, 'AddURIToQueue', { InstanceID: 0, EnqueuedURI: v.uri, EnqueuedURIMetaData: meta, DesiredFirstTrackNumberEnqueued: 0, EnqueueAsNext: 0 }); ok = true; break; }
+    catch (e) { last = e; }
+  }
+  if (!ok) { try { localStorage.removeItem(AM_KEY); } catch (e) { /* */ } throw new Error('Sonos ville ikke spille nummeret' + (last && /804/.test(last.message) ? ' (Apple Music svarer ikke på jeres konto)' : '')); }
   if (!add) { await soap(ip, AVT, 'SetAVTransportURI', { InstanceID: 0, CurrentURI: `x-rincon-queue:${g.coordinatorId}#0`, CurrentURIMetaData: '' }); await soap(ip, AVT, 'Play', { InstanceID: 0, Speed: 1 }); }
   justChanged(); state.meta = null;
 }

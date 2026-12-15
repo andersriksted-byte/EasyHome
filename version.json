@@ -1,5 +1,5 @@
 {
-  "version": "1.315.1",
+  "version": "1.315.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.315.2",
+      "date": "15. december 2026",
+      "title": "Apple Music: afspilning rettet",
+      "items": [
+        "Søgte numre og albums fra Apple Music bruger nu jeres egen Apple Music-konto hos Sonos, så de kan afspilles"
+      ]
+    },
     {
       "version": "1.315.1",
       "date": "15. december 2026",
