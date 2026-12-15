@@ -6314,7 +6314,9 @@ function auHero(kid, kids, lockKid, view, unread) {
   const friTxt = who.length === 1 ? (nx0 ? `${nx0.when === 'i morgen' ? 'i morgen' : nx0.when.slice(0, 3)} ${hhmm(nx0.at)}` : d0 ? (now >= d0.z ? 'fri nu' : 'fri ' + hhmm(d0.z)) : 'ingen timer') : `${who.length} børn`;
   const anyCur = who.map(dayOf).filter(Boolean); const cur = anyCur.map((d) => d.cur).find(Boolean); const nxt = anyCur.map((d) => d.next).filter(Boolean).sort((a, b) => a.start - b.start)[0];
   const nxAll = who.map(nextStart).filter(Boolean).sort((a, b) => a.at - b.at)[0];
-  const skTxt = cur ? `${cur.title} nu` : nxt ? `næste ${hhmm(nxt.start)}` : nxAll ? `${nxAll.when === 'i morgen' ? 'i morgen' : nxAll.when.slice(0, 3)} ${hhmm(nxAll.at)}` : anyCur.length ? 'fri' : 'ingen timer';
+  // Flere børn: hver pige med forbogstav, fx "O Tysk · F Musik"
+  const skOne = (k) => { const d = dayOf(k); if (!d) return 'fri'; if (d.cur) return d.cur.title; if (d.next) return hhmm(d.next.start); return 'fri'; };
+  const skTxt = who.length > 1 && anyCur.length ? who.map((k) => `${auFirst(k).slice(0, 1)} ${skOne(k)}`).join(' · ') : cur ? `${cur.title} nu` : nxt ? `næste ${hhmm(nxt.start)}` : nxAll ? `${nxAll.when === 'i morgen' ? 'i morgen' : nxAll.when.slice(0, 3)} ${hhmm(nxAll.at)}` : anyCur.length ? 'fri' : 'ingen timer';
   const B = auBin(); const seen = AU.seenAt();
   const nPost = AU.state.posts.filter((x) => !B.bin.includes(x.id) && !B.gone.includes(x.id) && x.at && x.at.getTime() > seen).length;
   const mon = addDays(today, -((today.getDay() + 6) % 7)); const H = AU.homework[isoWeekKey(mon)];

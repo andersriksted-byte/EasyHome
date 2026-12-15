@@ -1,5 +1,5 @@
 {
-  "version": "1.311.6",
+  "version": "1.311.7",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.311.7",
+      "date": "15. december 2026",
+      "title": "Skema for begge piger",
+      "items": [
+        "Skema-knappen på Aula viser begge pigers timer, når Alle er valgt – fx “O Tysk · F Musik”"
+      ]
+    },
     {
       "version": "1.311.6",
       "date": "15. december 2026",
