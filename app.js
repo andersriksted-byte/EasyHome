@@ -2902,6 +2902,34 @@ function mxShow(html) {
 const mxHead = (img, kick, title) => `<div class="mx-head"><i class="mx-art" style="${img ? `background-image:url('${esc(img)}')` : ''}"></i><div class="mx-ht"><small>${esc(kick)}</small><b>${esc(title)}</b></div><button class="mx-x" data-close aria-label="Luk">×</button></div>`;
 const mxDate = (t) => { if (!t) return ''; const d = new Date(t); const now = new Date(); return sameDay(d, now) ? 'I dag' : sameDay(d, addDays(now, -1)) ? 'I går' : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}${d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : ''}`; };
 const mxDur = (s) => (s ? (s >= 3600 ? `${Math.floor(s / 3600)} t ${Math.round((s % 3600) / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`) : '');
+// "Hvor skal det spille?": når en kilde vælges, spørges der først, hvilke rum der skal spille. Rummene i den gruppe,
+// skærmen styrer nu, er valgt på forhånd. Afspil samler de valgte rum i én gruppe og starter kilden dér
+function muZone(title, img, run) {
+  const cg = S.currentGroup(); let sel = cg ? (cg.playerIds || []).slice() : [];
+  if (!sel.length) sel = S.state.groups.filter((g) => /PLAYING/.test(g.playbackState || '')).flatMap((g) => g.playerIds || []).slice(0, 1);
+  ui.zone = { sel, title, img, run }; muZoneRender();
+}
+function muZoneClose() { document.getElementById('zoneModal')?.remove(); ui.zone = null; }
+function muZoneRender() {
+  const Z = ui.zone; if (!Z) return muZoneClose();
+  let m = document.getElementById('zoneModal');
+  if (!m) { m = document.createElement('div'); m.className = 'upd-modal zone-modal'; m.id = 'zoneModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m);
+    m.addEventListener('click', (ev) => { if (ev.target === m) muZoneClose(); }); }
+  const pl = S.state.players.slice().sort((a, b) => a.name.localeCompare(b.name, 'da'));
+  const busy = (pid) => { const g = S.groupOfPlayer(pid); const gi = g ? S.groupInfo(g) : null; return gi && gi.playing ? (gi.title || 'Spiller') : ''; };
+  const all = pl.length && pl.every((p) => Z.sel.includes(p.id));
+  m.innerHTML = `<div class="upd-box zone-box"><div class="zone-h"><i style="${Z.img ? `background-image:url('${esc(Z.img)}')` : ''}"></i><span><small>Hvor skal det spille?</small><b>${esc(Z.title)}</b></span></div>
+    <div class="zone-list">${pl.map((p) => { const on = Z.sel.includes(p.id); const b = busy(p.id); return `<button class="zone-r${on ? ' on' : ''}" data-act="zoneT" data-pid="${esc(p.id)}"><i>${on ? '✓' : ''}</i><span><b>${esc(p.name)}</b><small>${esc(b ? '♪ ' + b : 'Ledig')}</small></span></button>`; }).join('')}</div>
+    <div class="zone-f"><button class="zone-all" data-act="zoneAll">${all ? 'Fravælg alle' : 'Hele huset'}</button><span></span><button class="btn big" data-act="zoneX">Fortryd</button><button class="btn big primary" data-act="zoneGo"${Z.sel.length ? '' : ' disabled'}>▶ Afspil${Z.sel.length > 1 ? ` i ${Z.sel.length} rum` : Z.sel.length ? ' i ' + esc(S.playerName(Z.sel[0])) : ''}</button></div></div>`;
+}
+// Saml de valgte rum i én gruppe (styres herefter fra skærmen)
+async function muZoneApply(sel) {
+  const want = sel.slice().sort().join(); const cg = S.currentGroup();
+  if (cg && (cg.playerIds || []).slice().sort().join() === want) return;
+  if (!cg || !(cg.playerIds || []).some((p) => sel.includes(p))) S.anchorTo(sel[0]);
+  const g = S.currentGroup(); if (g && (g.playerIds || []).slice().sort().join() === want) return;
+  await S.setMembers(sel);
+}
 async function mxEpisodes(f, favId) {
   ui.mx = { f, fav: favId }; const tok = ui.mx;
   mxShow(mxHead(f.image, 'Podcast', f.name) + `<button class="btn primary mx-new" data-act="sEpNew">${fillSvg('play', 16)} Afspil nyeste</button><div class="mx-list"><div class="empty">Henter afsnit …</div></div>`);
@@ -7316,7 +7344,7 @@ const act = {
   navHide: (b) => { const k = settings.me || ''; const all = { ...(settings.navHide || {}) }; const h = new Set(all[k] || []); if (h.has(b.dataset.id)) h.delete(b.dataset.id); else h.add(b.dataset.id); all[k] = [...h]; settings.navHide = all; save(); renderNav(); renderMain(false); },
   navMove: (b) => { const ids = navAll().map((p) => p.id); const i = ids.indexOf(b.dataset.id); const j = i + +b.dataset.d; if (i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; settings.navOrder = ids; save(); renderNav(); renderMain(); },
   spStar: (b) => { const id = b.dataset.id; const l = (settings.spStar || []).filter((x) => x !== id); if (b.getAttribute('aria-pressed') !== 'true') l.push(id); settings.spStar = l.slice(-200); save(); renderMain(false); },
-  sPod: (b) => { const pc = ((settings.sonos || {}).podcasts || []).find((x) => x.feed === b.dataset.id); if (!pc) { toast('Podcasten findes ikke længere'); return; } mxEpisodes(pc, null); },
+  sPod: (b) => { const pc = ((settings.sonos || {}).podcasts || []).find((x) => x.feed === b.dataset.id); if (!pc) { toast('Podcasten findes ikke længere'); return; } muZone(pc.name, pc.image, () => mxEpisodes(pc, null)); },
   sPodOld: (b) => { const pc = ((settings.sonos || {}).podcasts || []).find((x) => x.feed === b.dataset.id); if (!pc) return; toast('Starter ' + pc.name + ' …');
     sonosDo(async () => { const pod = await S.playPodcast(pc); if (pod && pod.single) toast(`Spiller nyeste afsnit af ${pod.name}`); else if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); },
   podSearch: async () => { const q = (document.getElementById('podQ') || {}).value || ''; ui.podQ = q; if (q.trim().length < 2) return; ui.podRes = { busy: true, items: [] }; renderMain(false);
@@ -7341,7 +7369,7 @@ const act = {
   sEpNew: () => { const d = ui.mx; if (!d) return; mxClose(); if (d.fav) { S.markFav(d.fav); sonosDo(async () => { const pod = await S.playFav(d.fav); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); } else sonosDo(() => S.playPodcast(d.f)); },
   sQueue: () => mxQueue(),
   sQJump: (b) => { const n = +b.dataset.n; mxClose(); sonosDo(() => S.queueJump(n)); },
-  sFav: (b) => { muPlay(b.dataset.id, 5); const f = S.favById(b.dataset.id); if (S.isSeriesFav(f)) { mxEpisodes({ name: f.name, image: S.art(f) }, f.id); return; } S.markFav(b.dataset.id); sonosDo(async () => { const pod = await S.playFav(b.dataset.id); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); },
+  sFav: (b) => { const id = b.dataset.id; const f = S.favById(id); if (!f) return; muZone(f.name, S.art(f), () => { muPlay(id, 5); if (S.isSeriesFav(f)) { mxEpisodes({ name: f.name, image: S.art(f) }, f.id); return; } S.markFav(id); sonosDo(async () => { const pod = await S.playFav(id); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); }); },
   sGroup: (b) => { const cg = S.currentGroup(); if (cg) { const np = S.nowPlaying(); S.state.groupMeta[cg.id] = { title: np.title, image: np.image }; } S.controlGroup(b.dataset.id); S.state.playerVol = {}; S.state.meta = null; renderMain(false); loadSonos(); },
   // Afspil direkte fra rumvælgeren: det, der lå i rummet sidst, fortsætter. Ligger der intet, siges det i stedet for en fejl
   sGroupPlay: async (b) => { const id = b.dataset.id; const g = S.state.groups.find((x) => x.id === id); const name = g ? S.groupInfo(g).label : 'rummet';
@@ -7357,7 +7385,13 @@ const act = {
   },
   sAll: () => sonosDo(() => S.setMembers(S.state.players.map((p) => p.id))),
   sOnly: () => { const cg = S.currentGroup(); if (cg) sonosDo(() => S.setMembers([cg.coordinatorId])); },
-  sPlaylist: (b) => { muPlay(b.dataset.id, 5); sonosDo(() => S.playPlaylist(b.dataset.id)); },
+  sPlaylist: (b) => { const id = b.dataset.id; const pl = S.state.playlists.find((x) => x.id === id) || {}; muZone(pl.name || 'Playliste', S.art(pl), () => { muPlay(id, 5); sonosDo(() => S.playPlaylist(id)); }); },
+  zoneT: (b) => { const Z = ui.zone; if (!Z) return; const p = b.dataset.pid; Z.sel = Z.sel.includes(p) ? Z.sel.filter((x) => x !== p) : Z.sel.concat(p); muZoneRender(); },
+  zoneAll: () => { const Z = ui.zone; if (!Z) return; const ids = S.state.players.map((p) => p.id); Z.sel = Z.sel.length === ids.length ? [] : ids; muZoneRender(); },
+  zoneX: () => muZoneClose(),
+  zoneGo: async (b) => { const Z = ui.zone; if (!Z || !Z.sel.length) return; b.disabled = true; b.textContent = 'Samler rummene …';
+    try { await muZoneApply(Z.sel); } catch (e) { toast('Kunne ikke samle rummene: ' + e.message); }
+    const run = Z.run; muZoneClose(); S.state.playerVol = {}; renderMain(false); run(); },
   sConnect: async () => { try { await S.startLogin(); } catch (e) { toast('Kunne ikke starte Sonos-login: ' + e.message); } },
   sLogout: async () => { try { await S.logout(); toast('Sonos afbrudt'); renderAll(); } catch (e) { toast(e.message); } },
   testConn: async () => {

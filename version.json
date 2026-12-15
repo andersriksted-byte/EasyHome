@@ -1,5 +1,5 @@
 {
-  "version": "1.313.1",
+  "version": "1.314.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.314.0",
+      "date": "15. december 2026",
+      "title": "Vælg rum, når du sætter musik på",
+      "items": [
+        "Når du trykker på en kanal, playliste eller podcast, spørger Sonos: “Hvor skal det spille?”",
+        "Vælg ét eller flere rum – eller hele huset – og tryk Afspil. Rummene samles automatisk",
+        "Rummene, der spiller nu, er valgt på forhånd, og du kan se, hvad de andre rum spiller"
+      ]
+    },
     {
       "version": "1.313.1",
       "date": "15. december 2026",
