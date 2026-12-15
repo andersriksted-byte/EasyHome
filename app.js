@@ -5860,7 +5860,7 @@ CM.setOnMotion((id) => { const src = CM.state.motionSnap[id];
   // Nyt bevægelsesbillede: skift billedet på forsiden med det samme (uden at tegne siden om), og ret teksten
   const ims = document.querySelectorAll(`img[data-camm="${id}"]`); ims.forEach((i) => { if (src && i.getAttribute('src') !== src) i.src = src; });
   document.querySelectorAll(`[data-camact="${id}"]`).forEach((el) => { el.textContent = el.dataset.short ? camActShort(id) : camActTxt(id); el.classList.add('now'); });
-  if ((!ims.length && document.querySelector('#grid [data-wid=kamera]')) || (ui.camBig && id !== ui.camBig && document.querySelector('.cam-hero'))) softRender(); });
+  if (ui.camBig && id !== ui.camBig && document.querySelector('.cam-hero')) softRender(); });
 // Seneste aktivitet på et kamera: "nu", "for 12 min siden", "kl. 14:05", "i går 22:10" eller "13. dec"
 // Kort udgave til kortene på forsiden: "Nu", "3 min siden", "kl. 14:05", "i går 22:10", "13. dec"
 function camActShort(id) {
@@ -5879,8 +5879,8 @@ function camActTxt(id) {
 function camTile(c, hq, act = false) {
   const off = c.state && c.state !== 'CONNECTED'; const t = CM.state.motionAt[c.id]; const fresh = t && Date.now() - t < 5 * 60000;
   // Forsiden: billedet fra seneste bevægelse og hvornår – kameraet hentes stadig i baggrunden, så ny bevægelse fanges
-  if (act === 'dash' || act === 'dash-s') { const ms = CM.state.motionSnap[c.id]; const small = act === 'dash-s';
-    return `<button class="cam-t${ms || CM.state.snaps[c.id] ? ' ok' : ''}${off ? ' off' : ''}" data-act="camLive" data-id="${esc(c.id)}" aria-label="Se ${esc(c.name)} live">${ms ? `<img data-camm="${esc(c.id)}" alt="" src="${ms}"><i data-cam="${esc(c.id)}" hidden></i>` : camImg(c, hq)}<span class="cam-n"><i class="cam-dot${small && fresh ? ' mv' : ''}"></i>${esc(c.name)}</span>${off ? '<span class="cam-off">Offline</span>' : t && !small ? `<span class="cam-act cam-actw${fresh ? ' now' : ''}" data-camact="${esc(c.id)}" data-short="1">${esc(camActShort(c.id))}</span>` : ''}</button>`; }
+  if (act === 'dash' || act === 'dash-s') { const small = act === 'dash-s'; // altid levende billede (nyt hvert 10. sek.) + hvornår der sidst var bevægelse
+    return `<button class="cam-t${CM.state.snaps[c.id] ? ' ok' : ''}${off ? ' off' : ''}" data-act="camLive" data-id="${esc(c.id)}" aria-label="Se ${esc(c.name)} live">${camImg(c, hq)}<span class="cam-n"><i class="cam-dot${small && fresh ? ' mv' : ''}"></i>${esc(c.name)}</span>${off ? '<span class="cam-off">Offline</span>' : t && !small ? `<span class="cam-act cam-actw${fresh ? ' now' : ''}" data-camact="${esc(c.id)}" data-short="1">${esc(camActShort(c.id))}</span>` : ''}</button>`; }
   return `<button class="cam-t${CM.state.snaps[c.id] ? ' ok' : ''}${off ? ' off' : ''}" data-act="camLive" data-id="${esc(c.id)}" aria-label="Se ${esc(c.name)} live">${camImg(c, hq)}<span class="cam-n"><i class="cam-dot"></i>${esc(c.name)}</span>${off ? '<span class="cam-off">Offline</span>' : ''}${act && !off ? `<span class="cam-act${fresh ? ' now' : ''}">${esc(camActTxt(c.id))}</span><span class="cam-age" data-camage="${esc(c.id)}"></span>` : ''}</button>`;
 }
 function camEmpty() {

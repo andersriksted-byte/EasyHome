@@ -1,5 +1,5 @@
 {
-  "version": "1.326.4",
+  "version": "1.326.5",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.326.5",
+      "date": "15. december 2026",
+      "title": "Levende kamerabilleder igen",
+      "items": [
+        "Kameraerne på dashboardet viser igen et nyt billede hvert 10. sekund",
+        "Det store billede skifter til det kamera, der sidst har set bevægelse",
+        "Tiden for seneste aktivitet står stadig i hjørnet"
+      ]
+    },
     {
       "version": "1.326.4",
       "date": "15. december 2026",
