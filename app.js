@@ -6535,8 +6535,9 @@ const auMotion = () => soloMode() && !matchMedia('(prefers-reduced-motion: reduc
 function auSlide(d) {
   if (!auMotion()) return;
   const els = [...document.querySelectorAll('#main .au-solo > :not(.auh):not(.auh-tabs)')];
-  els.forEach((el, i) => el.animate([{ opacity: 0, transform: d ? `translateX(${d * 60}px)` : 'translateY(24px)' }, { opacity: 1, transform: 'none' }],
-    { duration: 460, delay: i * 50, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
+  // Blød ind-glidning: kort vej, let opbremsning, kun opacity/transform (klares af grafikkortet); højst 4 blokke forskudt
+  els.forEach((el, i) => el.animate([{ opacity: 0, transform: d ? `translate3d(${d * 34}px,0,0)` : 'translate3d(0,16px,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }],
+    { duration: 420, delay: Math.min(i, 3) * 40, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
 }
 // Når billedet fra startsiden er landet: titel, knapper og indhold bygger sig op
 function auEnter() {
@@ -8115,6 +8116,19 @@ document.addEventListener('click', (e) => {
     if (ui.editing && b.closest('.editpanel, #grid, .shapegrid, .shapes')) {
       b.classList.add('pending', 'tapped');
       requestAnimationFrame(() => setTimeout(() => { let r; try { r = act[b.dataset.act](b, e); } finally { Promise.resolve(r).finally(() => b.classList.remove('pending', 'tapped')); } }, 0));
+      return;
+    }
+    // Menuknapperne under fotohovedet: markeringen glider med det samme (på grafikkortet), og først når den er i gang,
+    // tegnes den nye visning – så hakker overgangen ikke, selv om siden er tung at tegne på vægskærmen
+    if (b.classList.contains('auh-t') && !b.classList.contains('on') && b.closest('.au-solo > .auh-tabs') && auMotion()) {
+      const nav = b.parentElement; const tabs = [...nav.querySelectorAll(':scope > .auh-t')]; const ni = tabs.indexOf(b); const oi = tabs.findIndex((t) => t.classList.contains('on'));
+      nav.style.setProperty('--i', ni); tabs.forEach((t) => t.classList.toggle('on', t === b));
+      requestAnimationFrame(() => setTimeout(() => {
+        const before = new Set(document.getAnimations());
+        act[b.dataset.act](b, e);
+        const slid = document.getAnimations().some((a) => !before.has(a) && a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#main .au-solo') && !a.effect.target.closest('.auh-tabs, .auh'));
+        if (!slid) auSlide(oi < 0 ? 0 : Math.sign(ni - oi));
+      }, 0));
       return;
     }
     act[b.dataset.act](b, e);

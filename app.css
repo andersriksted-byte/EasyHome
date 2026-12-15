@@ -8145,3 +8145,10 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 @keyframes vaBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .va-f[hidden]{display:none}
 .muh .auh-tx{max-width:92%!important}
+
+/* Glidende menuknapper (dec. 2026): glasset ligger på et ::before-lag under markeringen, så markeringen ikke skal sløres om i hvert billede, mens den glider (det var det, der hakkede på vægskærmen) */
+:root .au-solo>.auh-tabs .auh-t{z-index:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:transparent!important;box-shadow:none!important}
+:root .au-solo>.auh-tabs .auh-t::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:0;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 10px 24px -16px rgba(0,0,0,.45),inset 0 0 0 1px color-mix(in srgb,var(--text) 6%,transparent);transition:opacity .35s ease}
+:root .au-solo>.auh-tabs .auh-t.on::before{opacity:0}
+:root .au-solo>.auh-tabs .auh-ind{z-index:1!important;will-change:transform;transition:transform .45s cubic-bezier(.22,1,.36,1)!important}
+:root .au-solo>.auh-tabs .auh-t>*{z-index:3}

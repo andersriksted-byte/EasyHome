@@ -1,5 +1,5 @@
 {
-  "version": "1.324.0",
+  "version": "1.324.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.324.1",
+      "date": "15. december 2026",
+      "title": "Blødere skift mellem menuerne",
+      "items": [
+        "Markeringen glider nu blødt hen til den knap, du trykker på – den starter med det samme",
+        "Det nye indhold glider roligt ind i stedet for at hakke",
+        "Gælder alle sider med knapper under fotoet: EasyHome, Aula, Sonos, Madro og Kalender"
+      ]
+    },
     {
       "version": "1.324.0",
       "date": "15. december 2026",
