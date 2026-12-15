@@ -1,5 +1,5 @@
 {
-  "version": "1.311.2",
+  "version": "1.311.3",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.311.3",
+      "date": "15. december 2026",
+      "title": "Fravær og lys",
+      "items": [
+        "Meld fravær: Hele dagen, Udvalgte timer, Selv valgt tid og Flere dage står som faner på én række",
+        "Lys: en lampe, der ikke svarer, tælles ikke længere med som tændt nogen steder"
+      ]
+    },
     {
       "version": "1.311.2",
       "date": "15. december 2026",
