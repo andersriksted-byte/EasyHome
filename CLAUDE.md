@@ -51,7 +51,7 @@ Brugeren har vist AViiHub-dashboardet (Henrik Baron Vejrup) og "Vininvestoren"-s
 
 ## Stemme (aftalt dec. 2026)
 - Vægskærmen har en mikrofon nederst (og på pauseskærmen) og i alle tekstfelter (diktér). Talegenkendelsen sker i Android-appen (op "listen").
-- **Intet udføres uden bekræftelse:** stemmen viser altid, hvad den hørte, og en beskrevet handling, som brugeren kan bekræfte (Udfør), rette (ret teksten/fravælg/tal igen) eller annullere. Gælder alle nye stemmekommandoer.
+- **Bekræftelse (ændret af brugeren dec. 2026):** stemmen viser altid, hvad den hørte, og en beskrevet handling. Er kommandoen tydelig (rum/lampe fundet, sikker match på musik), udføres den med det samme efter et kort "Udfører …" med Fortryd (1,5 sek.). Er den i tvivl, venter den på Udfør (ret teksten/fravælg/tal igen/annullér). Indkøb og madplan går altid gennem Madros rettevindue. Gælder alle nye stemmekommandoer (sæt `sure` på handlingen).
 - Bekræftelsesvinduerne skal kunne bruges oven på pauseskærmen uden at lukke den.
 
 ## Designregler fra brugeren

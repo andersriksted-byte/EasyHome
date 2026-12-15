@@ -8139,3 +8139,8 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .dict-mic.on{background:#E5484D;color:#fff;animation:tbPulse 1.2s ease-in-out infinite}
 /* Mikrofonen på pauseskærmen: nederst i midten, lige over knapperne i bunden */
 .ph-mic{left:50%!important;right:auto!important;top:auto!important;bottom:calc(4vmin + min(5.5vmin,50px) + 40px)!important;transform:translateX(-50%)!important;width:58px!important;height:58px!important}
+.va-fauto{grid-template-columns:auto 1fr!important;align-items:center}
+.va-bar{height:6px;border-radius:99px;background:color-mix(in srgb,var(--text) 10%,transparent);position:relative;overflow:hidden}
+.va-bar::after{content:"";position:absolute;inset:0;background:var(--mc);box-shadow:0 0 10px var(--mc);transform-origin:left;animation:vaBar 1.5s linear forwards}
+@keyframes vaBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.va-f[hidden]{display:none}

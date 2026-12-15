@@ -3100,11 +3100,11 @@ async function vaLight(c) {
   const where = all ? 'hele huset' : room || (lamp && lyName(lamp)) || '';
   if (!macs.length) return { ok: false, txt: 'Jeg ved ikke, hvilket rum lyset skal ' + (/sluk/.test(t) ? 'slukkes' : 'tændes') + ' i' };
   const pct = /(\d{1,3})\s*(%|procent)/.exec(t); const col = LY_COLS.find(([, n]) => t.includes(n.toLowerCase())); const wh = LY_WHITE.find(([, n]) => t.includes(n.toLowerCase()));
-  if (/\bsluk/.test(t)) return { ok: true, ic: '💡', txt: `Sluk lyset i ${where}`, run: async () => lyDo(macs, { state: false }) };
+  if (/\bsluk/.test(t)) return { ok: true, sure: true, ic: '💡', txt: `Sluk lyset i ${where}`, run: async () => lyDo(macs, { state: false }) };
   const p = { state: true }; if (pct) p.dimming = Math.max(10, Math.min(100, +pct[1])); else if (/dæmp|svagt|lavt|hyggeligt/.test(t)) p.dimming = 30; else if (/fuldt|kraftigt|max|helt op/.test(t)) p.dimming = 100;
   if (col) { const h = col[0]; Object.assign(p, { r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16) }); } else if (wh) p.temp = wh[0];
   if ((col || wh) && !p.dimming) p.dimming = 100;
-  return { ok: true, ic: '💡', txt: `${/dæmp/.test(t) ? 'Dæmp' : 'Tænd'} lyset i ${where}${p.dimming && p.dimming < 100 ? ' til ' + p.dimming + ' %' : ''}${col ? ' · ' + col[1].toLowerCase() : wh ? ' · ' + wh[1].toLowerCase() : ''}`, run: async () => lyDo(macs, p) };
+  return { ok: true, sure: true, ic: '💡', txt: `${/dæmp/.test(t) ? 'Dæmp' : 'Tænd'} lyset i ${where}${p.dimming && p.dimming < 100 ? ' til ' + p.dimming + ' %' : ''}${col ? ' · ' + col[1].toLowerCase() : wh ? ' · ' + wh[1].toLowerCase() : ''}`, run: async () => lyDo(macs, p) };
 }
 async function vaMusic(c) {
   const t = vaNorm(c); const pl = (S.state.players || []); const room = vaFind(t, pl.map((p) => p.name)); const pid = room ? (pl.find((p) => p.name === room) || {}).id : null;
@@ -3112,21 +3112,21 @@ async function vaMusic(c) {
   const where = room || (S.groupInfo(S.currentGroup()) || {}).label || '';
   const toRoom = async () => { if (pid) { try { await muZoneApply([pid]); } catch (e) { S.anchorTo(pid); } } };
   const playing = () => S.nowPlaying().playing;
-  if (/\b(stop|stands|pause|sluk for musikken|sluk musikken)\b/.test(t)) return { ok: true, ic: '⏸', txt: `Sæt musikken på pause i ${where}`, run: async () => { if (pid) S.anchorTo(pid); if (playing()) await S.togglePlay(); } };
+  if (/\b(stop|stands|pause|sluk for musikken|sluk musikken)\b/.test(t)) return { ok: true, sure: true, ic: '⏸', txt: `Sæt musikken på pause i ${where}`, run: async () => { if (pid) S.anchorTo(pid); if (playing()) await S.togglePlay(); } };
   const vol = /(?:lydstyrke|lyden|volumen)\D*(\d{1,3})/.exec(t);
-  if (vol) return { ok: true, ic: '🔊', txt: `Sæt lydstyrken til ${Math.min(100, +vol[1])} i ${where}`, run: async () => { if (pid) S.anchorTo(pid); await S.setVolume(Math.min(100, +vol[1])); } };
-  if (/skru (op|ned)|højere|lavere/.test(t)) { const up = /op|højere/.test(t); return { ok: true, ic: '🔊', txt: `Skru ${up ? 'op' : 'ned'} for lyden i ${where}`, run: async () => { if (pid) S.anchorTo(pid); await S.setVolume((S.nowPlaying().volume || 20) + (up ? 8 : -8)); } }; }
+  if (vol) return { ok: true, sure: true, ic: '🔊', txt: `Sæt lydstyrken til ${Math.min(100, +vol[1])} i ${where}`, run: async () => { if (pid) S.anchorTo(pid); await S.setVolume(Math.min(100, +vol[1])); } };
+  if (/skru (op|ned)|højere|lavere/.test(t)) { const up = /op|højere/.test(t); return { ok: true, sure: true, ic: '🔊', txt: `Skru ${up ? 'op' : 'ned'} for lyden i ${where}`, run: async () => { if (pid) S.anchorTo(pid); await S.setVolume((S.nowPlaying().volume || 20) + (up ? 8 : -8)); } }; }
   let q = vaRoomWords(t, room).replace(/\b(jeg|vi|vil|gerne|kunne|godt|tænke|mig|os|at|høre|lytte|til|spil|spille|afspil|sæt|sætte|noget|musik|musikken|med|af|på|i|for|lidt|lige|tak|du|kan|må|nummeret|sangen)\b/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!q) return { ok: true, ic: '▶', txt: `Spil videre i ${where}`, run: async () => { if (pid) S.anchorTo(pid); if (!playing()) await S.togglePlay(); } };
+  if (!q) return { ok: true, sure: !!room, ic: '▶', txt: `Spil videre i ${where}`, run: async () => { if (pid) S.anchorTo(pid); if (!playing()) await S.togglePlay(); } };
   // Først jeres favoritter (radio, playlister), så Apple Music – opslaget sker nu, afspilningen først efter Udfør
   const dice = (a, b) => { const g = (x) => { const r = []; for (let i = 0; i < x.length - 1; i++) r.push(x.slice(i, i + 2)); return r; }; const A = g(a), B = g(b).slice(); if (!A.length || !B.length) return 0; let h = 0; A.forEach((x) => { const k = B.indexOf(x); if (k >= 0) { h++; B.splice(k, 1); } }); return (2 * h) / (A.length + g(b).length); };
   const fav = S.favorites().map((f) => [f, dice(vaNorm(f.name).replace(/\s/g, ''), q.replace(/\s/g, ''))]).sort((a, b) => b[1] - a[1])[0];
-  if (fav && fav[1] >= 0.72) return { ok: true, ic: '📻', img: S.art(fav[0]), txt: `Spil ${fav[0].name} i ${where}`, run: async () => { await toRoom(); S.markFav(fav[0].id); await S.playFav(fav[0].id); muPlay(fav[0].id, 5); } };
+  if (fav && fav[1] >= 0.72) return { ok: true, sure: fav[1] >= 0.85, ic: '📻', img: S.art(fav[0]), txt: `Spil ${fav[0].name} i ${where}`, run: async () => { await toRoom(); S.markFav(fav[0].id); await S.playFav(fav[0].id); muPlay(fav[0].id, 5); } };
   if (!S.canApple()) return { ok: false, txt: `Fandt ikke “${q}” blandt jeres favoritter` };
   const res = await S.searchApple(q); const words = q.split(' ');
   const song = res.songs.map((x) => [x, words.filter((w) => vaNorm(x.title + ' ' + x.artist).includes(w)).length]).sort((a, b) => b[1] - a[1])[0];
   if (!song) return { ok: false, txt: `Fandt ikke “${q}” i Apple Music` };
-  return { ok: true, ic: '🎵', img: song[0].img, txt: `Spil ${song[0].title} – ${song[0].artist} i ${where}`, run: async () => { await toRoom(); await S.playApple(song[0]); amRemember(song[0]); } };
+  return { ok: true, sure: words.length >= 2 && song[1] === words.length, ic: '🎵', img: song[0].img, txt: `Spil ${song[0].title} – ${song[0].artist} i ${where}`, run: async () => { await toRoom(); await S.playApple(song[0]); amRemember(song[0]); } };
 }
 async function vaPlan(text) {
   const t = vaNorm(text);
@@ -3152,12 +3152,19 @@ function vaRender() {
   if (!m) { m = document.createElement('div'); m.id = 'vaBox'; m.className = 'upd-modal va-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m);
     m.addEventListener('input', (ev) => { if (ev.target.id === 'vaText' && VOX.st) VOX.st.heard = ev.target.value; }); }
   const acts = (st.acts || []); const sel = acts.filter((a) => a.ok && a.on !== false).length;
-  m.innerHTML = `<div class="upd-box va-in"><div class="va-h"><i class="va-orb${st.busy ? ' on' : ''}">${st.busy ? '<i class="md-wave"><i></i><i></i><i></i><i></i></i>' : '🎤'}</i><span><small>${st.busy ? 'Jeg lytter …' : st.work ? 'Et øjeblik …' : 'Det hørte jeg'}</small></span></div>
+  m.innerHTML = `<div class="upd-box va-in"><div class="va-h"><i class="va-orb${st.busy ? ' on' : ''}">${st.busy ? '<i class="md-wave"><i></i><i></i><i></i><i></i></i>' : '🎤'}</i><span><small>${st.busy ? 'Jeg lytter …' : st.work ? 'Et øjeblik …' : st.auto ? 'Udfører …' : 'Det hørte jeg'}</small></span></div>
     ${st.busy ? '' : `<div class="va-heard"><input id="vaText" value="${esc(st.heard || '')}" aria-label="Det sagte – ret hvis nødvendigt" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-act=vaRedo]').click()}"><button class="va-redo" data-act="vaRedo">Forstå igen</button></div>`}
     ${acts.length ? `<div class="va-sub">Det vil jeg gøre</div><div class="va-acts">${acts.map((a, i) => a.ok ? `<button class="va-act${a.on === false ? ' off' : ''}" data-act="vaTog" data-i="${i}"><i class="va-ck">${a.on === false ? '' : '✓'}</i>${a.img ? `<i class="va-img" style="background-image:url('${esc(a.img)}')"></i>` : `<i class="va-ic">${a.ic || '•'}</i>`}<span>${esc(a.txt)}</span></button>` : `<div class="va-act no"><i class="va-ic">✗</i><span>${esc(a.txt)}</span></div>`).join('')}</div>` : ''}
-    <div class="va-f"><button class="btn big" data-act="vaX">Annullér</button><button class="btn big" data-act="vaAgain"${st.busy ? ' disabled' : ''}>🎤 Tal igen</button><button class="btn big primary" data-act="vaGo"${sel && !st.busy && !st.work ? '' : ' disabled'}>Udfør${sel > 1 ? ` (${sel})` : ''}</button></div></div>`;
+    ${st.auto ? `<div class="va-f va-fauto"><button class="btn big" data-act="vaX">Fortryd</button><i class="va-bar"></i></div>` : ''}<div class="va-f"${st.auto ? ' hidden' : ''}><button class="btn big" data-act="vaX">Annullér</button><button class="btn big" data-act="vaAgain"${st.busy ? ' disabled' : ''}>🎤 Tal igen</button><button class="btn big primary" data-act="vaGo"${sel && !st.busy && !st.work ? '' : ' disabled'}>Udfør${sel > 1 ? ` (${sel})` : ''}</button></div></div>`;
 }
-async function vaInterpret(text) { VOX.st = { heard: text, work: true, acts: [] }; vaRender(); const acts = await vaPlan(text); if (!VOX.st) return; VOX.st = { heard: text, acts }; vaRender(); }
+async function vaInterpret(text) { VOX.st = { heard: text, work: true, acts: [] }; vaRender(); const acts = await vaPlan(text); if (!VOX.st) return; VOX.st = { heard: text, acts }; vaRender(); vaMaybeAuto(); }
+// Tydelige kommandoer udføres med det samme (kort "Udfører …" med Fortryd); er skærmen i tvivl, venter den på Udfør
+function vaMaybeAuto() {
+  const st = VOX.st; if (!st || !st.acts || !st.acts.length) return;
+  if (!st.acts.every((a) => a.ok && a.sure && !a.madro)) return;
+  st.auto = true; vaRender();
+  st.autoT = setTimeout(() => { if (VOX.st === st) { const b = document.querySelector('#vaBox [data-act=vaGo]'); if (b) act.vaGo(b); } }, 1500);
+}
 let vaBusy = false;
 async function vaListen() {
   if (vaBusy) return; vaBusy = true; VOX.st = { busy: true }; vaRender();
@@ -3166,7 +3173,7 @@ async function vaListen() {
     const alts = [...new Set([r.text].concat(r.alts || []).filter(Boolean))].slice(0, 3);
     if (alts.length > 1) { VOX.st = { heard: alts[0], work: true, acts: [] }; vaRender(); let best = null;
       for (const a of alts) { const acts = await vaPlan(a).catch(() => []); const sc = acts.filter((x) => x.ok).length * 10 - acts.filter((x) => !x.ok).length; if (!best || sc > best.sc) best = { a, acts, sc }; }
-      if (VOX.st) { VOX.st = { heard: best.a, acts: best.acts }; vaRender(); } }
+      if (VOX.st) { VOX.st = { heard: best.a, acts: best.acts }; vaRender(); vaMaybeAuto(); } }
     else await vaInterpret(r.text); }
   catch (e) { VOX.st = { heard: '', acts: [{ ok: false, txt: /svarer ikke|Ukendt|unknown/i.test(e.message) ? 'Opdater appen på skærmen for at bruge stemmen' : e.message }] }; vaRender(); }
   vaBusy = false;
@@ -7460,9 +7467,9 @@ const act = {
   // Tal ind → opsummering i et vindue, hvor varerne kan rettes, før de sendes til indkøbslisten
   vaMic: () => vaListen(),
   vaAgain: () => vaListen(),
-  vaX: () => { VOX.st = null; vaRender(); },
+  vaX: () => { if (VOX.st && VOX.st.autoT) clearTimeout(VOX.st.autoT); VOX.st = null; vaRender(); },
   vaRedo: () => { const t = (document.getElementById('vaText') || {}).value || ''; if (t.trim()) vaInterpret(t.trim()); },
-  vaTog: (b) => { const a = ((VOX.st || {}).acts || [])[+b.dataset.i]; if (!a) return; a.on = a.on === false; vaRender(); },
+  vaTog: (b) => { if (VOX.st && VOX.st.autoT) { clearTimeout(VOX.st.autoT); VOX.st.auto = false; } const a = ((VOX.st || {}).acts || [])[+b.dataset.i]; if (!a) return; a.on = a.on === false; vaRender(); },
   vaGo: async (b) => { const acts = ((VOX.st || {}).acts || []).filter((a) => a.ok && a.on !== false); if (!acts.length) return; b.disabled = true; b.textContent = 'Udfører …';
     const fails = []; for (const a of acts) { try { await a.run(); } catch (e) { fails.push(a.txt + ': ' + e.message); } }
     VOX.st = null; vaRender(); toast(fails.length ? fails.join(' · ') : acts.length === 1 && acts[0].madro ? 'Tjek listen og gem' : 'Udført ✓'); softRender(); },

@@ -1,5 +1,5 @@
 {
-  "version": "1.322.4",
+  "version": "1.323.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.323.0",
+      "date": "15. december 2026",
+      "title": "Stemmen handler med det samme",
+      "items": [
+        "Tydelige kommandoer (fx “tænd lyset i køkkenet”) udføres med det samme – du kan nå at trykke Fortryd",
+        "Er skærmen i tvivl, spørger den først og venter på Udfør"
+      ]
+    },
     {
       "version": "1.322.4",
       "date": "15. december 2026",
