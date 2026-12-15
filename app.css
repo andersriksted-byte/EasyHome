@@ -8021,3 +8021,6 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .w[data-wid=elpris] .elw .elbar span{font-size:12px;bottom:-19px}
 .w[data-wid=elpris] .elw .elbar .elmid{top:-18px}
 .w[data-wid=elpris] .elw .elbar.midn{margin-left:4px}
+.cam-age{position:absolute;right:12px;top:12px;height:26px;padding:0 10px;display:inline-flex;align-items:center;border-radius:99px;font-size:12px;font-weight:400;color:#fff;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cam-age:empty{display:none}
+.cam-age.old{background:color-mix(in srgb,#E5484D 75%,transparent)}

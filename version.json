@@ -1,5 +1,5 @@
 {
-  "version": "1.312.2",
+  "version": "1.312.3",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.312.3",
+      "date": "15. december 2026",
+      "title": "Kameraer opdateres oftere",
+      "items": [
+        "Overvågning henter billederne hurtigere, så de er nye hvert andet sekund",
+        "Hvert kamera viser, hvor nyt billedet er – rødt, hvis det er mere end 10 sekunder gammelt"
+      ]
+    },
     {
       "version": "1.312.2",
       "date": "15. december 2026",

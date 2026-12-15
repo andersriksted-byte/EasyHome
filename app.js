@@ -5590,6 +5590,9 @@ function camStart() {
   CM.status().then(() => { softRender(); setTimeout(() => camFetch(true), 60); });
   // Nye stillbilleder hvert andet sekund, mens kameraerne er på skærmen (opdaterer kun billederne – ikke hele siden)
   let camTick = 0;
+  // Hvor gammelt er billedet? Vises øverst på hvert kamera på Overvågning – rødt, hvis det ikke er blevet opdateret i et stykke tid
+  setInterval(() => { document.querySelectorAll('[data-camage]').forEach((el) => { const t = CM.state.snapAt[el.dataset.camage]; const s = t ? Math.round((Date.now() - t) / 1000) : null;
+    const txt = s == null ? 'Henter …' : s < 5 ? 'Live billede' : s < 60 ? `${s} sek. gammelt` : `${Math.round(s / 60)} min. gammelt`; if (el.textContent !== txt) el.textContent = txt; el.classList.toggle('old', s == null || s >= 10); }); }, 1000);
   camT = setInterval(() => {
     if (document.hidden || !CM.state.configured || BLACK || PHS.saver) return;
     // Kamera-siden: nyt billede hvert 2. sekund. Kortet på forsiden: hvert 10. sekund – men kameraer uden billede hentes med det samme
@@ -5610,7 +5613,7 @@ function camActTxt(id) {
 }
 function camTile(c, hq, act = false) {
   const off = c.state && c.state !== 'CONNECTED'; const t = CM.state.motionAt[c.id]; const fresh = t && Date.now() - t < 5 * 60000;
-  return `<button class="cam-t${CM.state.snaps[c.id] ? ' ok' : ''}${off ? ' off' : ''}" data-act="camLive" data-id="${esc(c.id)}" aria-label="Se ${esc(c.name)} live">${camImg(c, hq)}<span class="cam-n"><i class="cam-dot"></i>${esc(c.name)}</span>${off ? '<span class="cam-off">Offline</span>' : ''}${act && !off ? `<span class="cam-act${fresh ? ' now' : ''}">${esc(camActTxt(c.id))}</span>` : ''}</button>`;
+  return `<button class="cam-t${CM.state.snaps[c.id] ? ' ok' : ''}${off ? ' off' : ''}" data-act="camLive" data-id="${esc(c.id)}" aria-label="Se ${esc(c.name)} live">${camImg(c, hq)}<span class="cam-n"><i class="cam-dot"></i>${esc(c.name)}</span>${off ? '<span class="cam-off">Offline</span>' : ''}${act && !off ? `<span class="cam-act${fresh ? ' now' : ''}">${esc(camActTxt(c.id))}</span><span class="cam-age" data-camage="${esc(c.id)}"></span>` : ''}</button>`;
 }
 function camEmpty() {
   if (!CM.available()) return 'Kameraerne vises på skærmen med easyHome-appen.';
@@ -5627,7 +5630,7 @@ function pageKamera() {
   if (!cs.length) return top + `<section class="card"><div class="empty">${camEmpty()}</div></section>`;
   // Alle kameraer på én skærm uden scroll: vælg det antal kolonner, der giver de største billeder
   // Vægskærmen: kameraerne to og to (fx 4 i 2×2) med seneste aktivitet på hvert billede
-  if (ehGroupOn()) return `<div class="ptitle cam-ptop">${cs.length > 1 ? `<button class="btn primary cam-all" data-act="camLiveAll">${svg('kamera', 20)} Alle live</button>` : ''}</div><div class="cam-grid page cam-2x" style="--cc:${cs.length > 1 ? 2 : 1}">${cs.map((c) => camTile(c, true, true)).join('')}</div>`;
+  if (ehGroupOn()) return `<div class="ptitle cam-ptop">${cs.length > 1 ? `<button class="btn primary cam-all" data-act="camLiveAll">${svg('kamera', 20)} Alle live</button>` : ''}</div><div class="cam-grid page cam-2x" style="--cc:${cs.length > 1 ? 2 : 1}">${cs.map((c) => camTile(c, false, true)).join('')}</div>`;
   const H = Math.max(300, innerHeight - 330); const cols = camCols(cs.length, innerWidth - (settings.navOpen ? 300 : 160), H); const rows = Math.ceil(cs.length / cols);
   return top + `<div class="cam-grid page" style="--cc:${cols};--cr:${rows};height:${H}px">${cs.map((c) => camTile(c, cs.length <= 2, true)).join('')}</div>`;
 }
