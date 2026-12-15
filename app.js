@@ -2985,7 +2985,7 @@ function muHub(np, grp) {
   const c = (t) => `<span class="auh-c">${esc(t)}</span>`;
   const line = np.title ? `${esc(np.artist || np.source || '')}${np.artist || np.source ? '<i class="auh-sep"></i>' : ''}${c(np.group || '')}` : 'Intet spiller lige nu';
   const tabs = [['nu', 'Nu spiller', np.title ? (np.playing ? np.title : 'på pause') : 'intet'], ['rum', 'Rum', playingN ? `${playingN} spiller` : `${(S.state.players || []).length} rum`]]
-    .concat(['radio', 'playlist', 'podcast', 'other'].filter((k) => grp[k].length).map((k) => [k, FAVK[k][1], `${grp[k].length} ${k === 'radio' ? 'kanaler' : k === 'playlist' ? 'lister' : k === 'podcast' ? 'serier' : 'favoritter'}`]));
+    .concat(['radio', 'playlist', 'podcast', 'other'].filter((k) => grp[k].length || k === 'podcast').map((k) => [k, FAVK[k][1], `${grp[k].length} ${k === 'radio' ? 'kanaler' : k === 'playlist' ? 'lister' : k === 'podcast' ? 'serier' : 'favoritter'}`]));
   const vi = Math.max(0, tabs.findIndex((t) => t[0] === v));
   const hero = `<section class="auh muh"><img alt="" src="chap3.jpg?v=${APP_VERSION}" style="object-position:50% 52%;filter:brightness(.62)"${window.__chapFlying ? ' class="nf"' : window.__auhOk4 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk4=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
     <div class="auh-tx"><small>${np.playing ? 'Spiller nu' : 'Musik i huset'}</small><b>${esc(np.title || 'Sonos')}</b><span>${line}</span></div>${muVinyl(np.image, np.playing, 'hero')}</section>
@@ -3007,6 +3007,16 @@ function muHub(np, grp) {
       </div></section>
       ${quick ? `<section class="card mu-quick"><div class="mu-sh">Hurtigt valg</div><div class="mlogos mu-qrow">${quick}</div></section>` : ''}`;
   } else if (v === 'rum') body = sonosRooms();
+  else if (v === 'podcast') {
+    // Podcasts: søg, tilføj og fjern direkte her (undtagelse fra "kun under Indstillinger", aftalt dec. 2026)
+    const mine = (settings.sonos || {}).podcasts || []; const R = ui.podRes;
+    const res = R ? (R.busy ? '<div class="mu-pmsg">Søger …</div>' : R.err ? `<div class="mu-pmsg err">${esc(R.err)}</div>` : !R.items.length ? '<div class="mu-pmsg">Ingen podcasts fundet</div>'
+      : `<div class="mu-pres">${R.items.map((r, i) => { const have = mine.some((x) => x.feed === r.feed); return `<div class="mu-pr"><i style="${r.image ? `background-image:url('${esc(r.image)}')` : ''}"></i><span><b>${esc(r.name)}</b><small>${esc(r.author || '')}</small></span>${have ? '<em>Tilføjet ✓</em>' : `<button class="mu-padd" data-act="podAdd" data-i="${i}">+ Tilføj</button>`}</div>`; }).join('')}</div>`) : '';
+    const favPods = S.favorites().filter((f) => S.favKind(f) === 'podcast').map((f) => `<div class="mu-pt">${favLogo('sFav', f.id, f.name, S.art(f), 'podcast', f.id === S.playingFavId())}<span>${esc(f.name)}</span></div>`);
+    const own = mine.map((pc) => `<div class="mu-pt">${favLogo('sPod', pc.feed, pc.name, pc.image, 'podcast', false)}<span>${esc(pc.name)}</span><button class="mu-prm${ui.podRmAsk === pc.feed ? ' ask' : ''}" data-act="podRmAsk" data-id="${esc(pc.feed)}" aria-label="Fjern ${esc(pc.name)}">${ui.podRmAsk === pc.feed ? 'Fjern?' : '×'}</button></div>`);
+    body = `<section class="card mu-favs mu-pods"><div class="mu-psearch"><input type="search" id="podQ" placeholder="Søg podcast – fx Genstart, Zetland, Politiken" value="${esc(ui.podQ || '')}" aria-label="Søg podcast" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}"><button class="mu-pgo" data-act="podSearch">Søg</button>${R ? '<button class="mu-pclr" data-act="podClear" aria-label="Luk søgning">×</button>' : ''}</div>
+      ${res}<div class="mu-sh">🎙️ Jeres podcasts</div><div class="mu-grid mu-pgrid">${own.concat(favPods).join('') || '<div class="mu-pmsg">Søg en podcast frem ovenfor og tryk Tilføj</div>'}</div></section>`;
+  }
   else body = `<section class="card mu-favs"><div class="mu-sh">${FAVK[v][0]} ${FAVK[v][1]}<button class="chipbtn" data-act="sReload" aria-label="Opdater">${svg('refresh', 16)}</button></div><div class="mlogos mu-grid">${grp[v].join('')}</div></section>`;
   return `<div class="au-page2 au-solo mu-page2${np.playing ? ' playing' : ''}">${hero}<div class="mu-body mu-${v}">${body}${S.state.error ? `<div class="err">${esc(S.state.error)}</div>` : ''}</div></div>`;
 }
@@ -4331,12 +4341,6 @@ function pageIndstillinger() {
       ${S.state.players.length ? (() => { const names = [...new Set(S.state.players.map((x) => x.name))].sort((a, b) => a.localeCompare(b, 'da')); const pr = S.prefRooms();
         const sel = (i) => `<select data-sonospref="${i}" aria-label="${i + 1}. valg">${i ? '<option value="">Ingen</option>' : ''}${names.map((n) => `<option${(pr[i] || '') === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
         return `<section class="card"><b>Denne skærm viser</b><div class="form"><label class="f">Spiller der flere steder: først<br>${sel(0)}</label><label class="f">Ellers<br>${sel(1)}</label></div></section>`; })() : ''}
-      <section class="card wide"><b>Podcasts</b>
-        <div class="row" style="flex-wrap:nowrap"><input type="search" id="podQ" placeholder="Søg podcast – fx Politiken, Genstart, Zetland" value="${esc(ui.podQ || '')}" aria-label="Søg podcast" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}"><button class="btn primary" data-act="podSearch">Søg</button></div>
-        ${ui.podRes ? (ui.podRes.busy ? '<div class="muted small">Søger …</div>' : ui.podRes.err ? `<div class="small err">${esc(ui.podRes.err)}</div>` : !ui.podRes.items.length ? '<div class="muted small">Ingen podcasts fundet.</div>'
-          : `<div class="pod-res">${ui.podRes.items.map((r, i) => { const have = ((settings.sonos || {}).podcasts || []).some((x) => x.feed === r.feed); return `<div class="pod-r"><span class="pod-img" style="${r.image ? `background-image:url('${esc(r.image)}')` : ''}"></span><span class="pod-t"><b>${esc(r.name)}</b><small>${esc(r.author)}</small></span>${have ? '<span class="small muted">Tilføjet ✓</span>' : `<button class="btn line" data-act="podAdd" data-i="${i}">+ Tilføj</button>`}</div>`; }).join('')}</div>`) : ''}
-        ${((settings.sonos || {}).podcasts || []).length ? `<div class="pod-mine">${settings.sonos.podcasts.map((x) => `<div class="pod-r"><span class="pod-img" style="${x.image ? `background-image:url('${esc(x.image)}')` : ''}"></span><span class="pod-t"><b>${esc(x.name)}</b><small>${esc(x.author || '')}</small></span><button class="btn line" data-act="podRm" data-id="${esc(x.feed)}">Fjern</button></div>`).join('')}</div>` : ''}
-        <details class="fold"><summary>Hvorfor mangler en podcast?</summary><p class="small">Sonos viser kun det, der er gemt som Sonos-favorit. Podcasts, du følger i fx Apple Podcasts, Spotify eller Podimo-appen, kommer ikke med. Søg dem frem her – så afspilles hele serien (nyeste først) direkte på Sonos. Podcasts bag betalingsmur (fx Podimo) kan ikke findes.</p></details></section>
       <section class="card wide"><b>Favoritter</b>
         ${!S.state.connected ? '<div class="muted">Sonos er ikke forbundet.</div>' : !fav.length ? '<div class="muted">Ingen favoritter i Sonos endnu.</div>' : `<div class="favorder">${fav.map((f, i) => `<div class="forow${hidden.includes(f.id) ? ' off' : ''}">
           <span class="foart" style="background-color:${logoColor(f.name)};${S.art(f) && !BAD_IMG.has(S.art(f)) ? `background-image:url('${esc(S.art(f))}')` : ''}">${S.art(f) && !BAD_IMG.has(S.art(f)) ? '' : esc((f.name || '?').slice(0, 2))}</span><b title="${esc(f.name)}">${esc(f.name)}</b>
@@ -7321,7 +7325,9 @@ const act = {
     try { const r = await fetch('https://itunes.apple.com/search?' + new URLSearchParams({ term: q.trim(), media: 'podcast', entity: 'podcast', limit: '15', country: 'dk' })); const j = await r.json(); ui.podRes = { items: (j.results || []).filter((x) => x.feedUrl).map(mapIt) }; }
     catch (e) { try { const j = await (await workerFetch('/podcast/search?q=' + encodeURIComponent(q.trim()))).json(); ui.podRes = { items: j.results || [], err: j.error || '' }; } catch (e2) { ui.podRes = { items: [], err: 'Søgningen virker ikke lige nu: ' + e2.message }; } }
     renderMain(false); },
-  podAdd: (b) => { const r = ((ui.podRes || {}).items || [])[+b.dataset.i]; if (!r) return; const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== r.feed).concat({ name: r.name, author: r.author, image: r.image, feed: r.feed }); save(); toast(r.name + ' er tilføjet under Musik → Podcasts'); renderMain(false); },
+  podAdd: (b) => { const r = ((ui.podRes || {}).items || [])[+b.dataset.i]; if (!r) return; const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== r.feed).concat({ name: r.name, author: r.author, image: r.image, feed: r.feed }); save(); toast(r.name + ' er tilføjet'); renderMain(false); },
+  podClear: () => { ui.podRes = null; ui.podQ = ''; renderMain(false); },
+  podRmAsk: (b) => { const id = b.dataset.id; if (ui.podRmAsk !== id) { ui.podRmAsk = id; renderMain(false); setTimeout(() => { if (ui.podRmAsk === id) { ui.podRmAsk = null; renderMain(false); } }, 4000); return; } ui.podRmAsk = null; act.podRm(b); },
   podRm: (b) => { const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== b.dataset.id); save(); renderMain(false); },
   chapGo: (b) => { const pg = b.dataset.page; if (pg === 'kalender') { ui.kalOver = true; ui.kalDay = null; } const im = b.querySelector('img:not(.chap-logo)'); const r = b.getBoundingClientRect();
     window.__chapFlyAt = Date.now(); window.__chapFlying = !!im && (pg === 'aula' || pg === 'madro' || pg === 'kalender' || pg === 'forside') && !matchMedia('(prefers-reduced-motion: reduce)').matches;

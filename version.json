@@ -1,5 +1,5 @@
 {
-  "version": "1.312.4",
+  "version": "1.313.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.313.0",
+      "date": "15. december 2026",
+      "title": "Podcasts direkte på Sonos-siden",
+      "items": [
+        "Sonos → Podcasts: søg efter en podcast, og tilføj den med ét tryk",
+        "Fjern en podcast med krydset i hjørnet (tryk to gange for at bekræfte)",
+        "Podcasts er flyttet ud af Indstillinger"
+      ]
+    },
     {
       "version": "1.312.4",
       "date": "15. december 2026",

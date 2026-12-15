@@ -8024,3 +8024,22 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .cam-age{position:absolute;right:12px;top:12px;height:26px;padding:0 10px;display:inline-flex;align-items:center;border-radius:99px;font-size:12px;font-weight:400;color:#fff;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .cam-age:empty{display:none}
 .cam-age.old{background:color-mix(in srgb,#E5484D 75%,transparent)}
+/* Sonos → Podcasts: søg, tilføj og fjern direkte på siden */
+.mu-pods{gap:12px}
+.mu-psearch{display:flex;gap:8px}
+.mu-psearch input{flex:1;height:var(--h-btn,48px);padding:0 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:inherit;font-size:17px;font-weight:300}
+.mu-pgo{height:var(--h-btn,48px);padding:0 22px;border:0;border-radius:16px;font:inherit;font-size:16px;font-weight:400;cursor:pointer;color:#0d3a31;background:var(--mc);box-shadow:0 6px 18px -6px color-mix(in srgb,var(--mc) 65%,transparent)}
+.mu-pclr{width:var(--h-btn,48px);height:var(--h-btn,48px);border:0;border-radius:16px;font-size:22px;cursor:pointer;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
+.mu-pmsg{font-size:15px;color:var(--muted);padding:6px 2px}.mu-pmsg.err{color:#E5484D}
+.mu-pres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:36%;overflow-y:auto;overscroll-behavior:contain;flex:none}
+.mu-pr{display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;background:color-mix(in srgb,var(--text) 5%,transparent);min-width:0}
+.mu-pr>i{flex:none;width:56px;height:56px;border-radius:12px;background:color-mix(in srgb,var(--text) 8%,transparent) center/cover}
+.mu-pr>span{flex:1;min-width:0;display:flex;flex-direction:column}.mu-pr b{font-size:15px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mu-pr small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-pr em{font-style:normal;font-size:13px;color:var(--muted);white-space:nowrap}
+.mu-padd{flex:none;height:var(--h-ctl,40px);padding:0 14px;border:0;border-radius:12px;font:inherit;font-size:14px;cursor:pointer;color:#0d3a31;background:var(--mc)}
+.mu-pt{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0}
+.mu-pt>span{font-size:13px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-pt .mlogo{width:100%!important;height:auto!important;aspect-ratio:1}.mu-pt .mlogo>i{width:100%!important;height:100%!important;border-radius:18px!important}
+.mu-prm{position:absolute;top:6px;right:6px;min-width:32px;height:32px;padding:0 8px;border:0;border-radius:99px;font:inherit;font-size:18px;line-height:1;cursor:pointer;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+.mu-prm.ask{font-size:13px;background:#E5484D}
+.mu-pgrid .mu-pmsg{grid-column:1/-1}
