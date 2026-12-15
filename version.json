@@ -1,5 +1,5 @@
 {
-  "version": "1.325.7",
+  "version": "1.325.8",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.325.8",
+      "date": "15. december 2026",
+      "title": "Kameraernes aktivitet direkte fra UniFi",
+      "items": [
+        "Skærmen spørger UniFi hvert 10. sekund, om et kamera ser bevægelse – også under pauseskærmen",
+        "Billedet fra bevægelsen hentes med det samme",
+        "Kræver den nye app til skærmen (tryk “Opdater appen”)"
+      ]
+    },
     {
       "version": "1.325.7",
       "date": "15. december 2026",

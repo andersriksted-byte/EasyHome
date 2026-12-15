@@ -5805,8 +5805,8 @@ function camStart() {
     const txt = s == null ? 'Henter …' : s < 5 ? 'Live billede' : s < 60 ? `${s} sek. gammelt` : `${Math.round(s / 60)} min. gammelt`; if (el.textContent !== txt) el.textContent = txt; el.classList.toggle('old', s == null || s >= 10); }); }, 1000);
   let camListTick = 0;
   camT = setInterval(() => {
-    // Hvert minut: spørg Protect, hvornår hvert kamera sidst så bevægelse (kun en lille liste på jeres eget net – også under pauseskærmen)
-    if (CM.state.configured && !document.hidden && !BLACK && ++camListTick % 30 === 1) CM.list().then(() => { if (CM.state.motionNew && Object.keys(CM.state.motionNew).length && !PHS.saver && document.querySelector('[data-cam]')) camFetch(false); }).catch(() => {});
+    // Hvert 10. sek.: spørg Protect, om et kamera ser bevægelse lige nu (kun en lille liste på jeres eget net – også under pauseskærmen)
+    if (CM.state.configured && !document.hidden && !BLACK && ++camListTick % 5 === 1) CM.list().then(() => { Object.keys(CM.state.motionNew || {}).forEach((id) => CM.snap(id, false).catch(() => {})); }).catch(() => {}); // billedet af bevægelsen hentes med det samme – også under pauseskærmen
     if (document.hidden || !CM.state.configured || BLACK || PHS.saver) return;
     // Kamera-siden: nyt billede hvert 2. sekund. Kortet på forsiden: hvert 10. sekund – men kameraer uden billede hentes med det samme
     if (ui.page !== 'kamera' && (camTick = (camTick + 1) % 5)) { camFetch(true); return; }

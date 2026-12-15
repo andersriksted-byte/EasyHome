@@ -135,6 +135,8 @@ final class Cam {
             o.put("model", c.optString("modelKey", c.optString("type", "")));
             // Sidste bevægelse ifølge Protect (ms) – så skærmen kan vise den, selv når den ikke selv har set bevægelsen
             long lm = c.optLong("lastMotion", c.optLong("lastMotionAt", 0)); if (lm > 0) o.put("lastMotion", lm);
+            // Protects officielle adgang giver ikke tidspunktet, men om der er bevægelse lige nu
+            if (c.optBoolean("isMotionDetected", false)) o.put("motionNow", true);
             out.put(o);
         }
         return out;
