@@ -7884,3 +7884,24 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .eh-body.eh-bilen .tv-kpis b small{font-size:12px}
 .eh-body.eh-bilen .tv-kpis>span>small{font-size:11px}
 .eh-body.eh-bilen>.tv>.tv-use .tv-days{flex:1;height:auto;min-height:70px}
+/* Sport: ingen kampe i dag → de næste kampe */
+.sp-next{display:flex;flex-direction:column;gap:12px}
+.sp-nexth{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:300;color:var(--muted);font-size:15px}
+.sp-nextgo{height:var(--h-ctl,40px);padding:0 16px;border:0;border-radius:99px;font:inherit;font-size:15px;font-weight:300;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent);cursor:pointer}
+.sp-nextgo b{font-weight:400}
+/* Farvehjul på lyssiden */
+.ly-wheel{position:relative;width:100%;max-width:340px;aspect-ratio:1;justify-self:center;align-self:start;border-radius:50%;touch-action:none;cursor:pointer;
+  background:radial-gradient(closest-side,#fff,rgba(255,255,255,.75) 30%,rgba(255,255,255,0) 100%),conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);
+  box-shadow:0 0 0 6px color-mix(in srgb,var(--text) 6%,transparent),0 10px 30px -10px rgba(0,0,0,.5)}
+.ly-wk{position:absolute;left:var(--x,50%);top:var(--y,50%);width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:var(--kc,#fff);border:4px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 16px -2px var(--kc,#fff);pointer-events:none;transition:left .15s,top .15s}
+.ly-wheel.drag .ly-wk{transition:none;width:48px;height:48px;margin:-24px 0 0 -24px}
+.lyx-c .ly-pan>.ly-wheel{grid-column:2;grid-row:2 / span 2}
+.hu-c .ly-pan>.ly-wheel{grid-column:1 / -1;max-width:300px}
+/* Kameraer på vægskærmen: 2×2 med seneste aktivitet */
+.cam-grid.cam-2x{grid-template-rows:none!important;height:auto!important;align-content:start}
+.cam-grid.cam-2x .cam-t{aspect-ratio:4/3!important;height:auto!important;border-radius:22px;overflow:hidden}
+.cam-grid.cam-2x .cam-t img{object-fit:cover!important;width:100%;height:100%}
+.cam-act{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:300;color:#fff;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cam-act.now{background:color-mix(in srgb,#E5484D 80%,transparent);box-shadow:0 0 14px -2px rgba(229,72,77,.7);font-weight:400}
+.cam-act.now::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:tbPulse 1.4s infinite}
+.cam-ptop{justify-content:flex-end;min-height:0;margin-bottom:10px}

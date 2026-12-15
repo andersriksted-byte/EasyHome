@@ -1609,6 +1609,25 @@ function spPicker() {
   const fbL = (fb.leagues || []); const spOn = (settings.sport && settings.sport.on) || [];
   return ui.spPick ? `<div class="sp-pick"><div class="sp-pick-h"><b>Ligaer og sportsgrene</b><button class="btn primary" data-act="spPick">Færdig</button></div><div class="choices">${[{ id: 'nat', name: 'Landsholdet' }].concat(FB.LEAGUES).map((L) => `<button class="pill" data-act="fbLeague" data-id="${L.id}" aria-pressed="${fbL.includes(L.id)}">${fbL.includes(L.id) ? '✓' : '+'} ⚽ ${esc(L.name)}</button>`).join('')}${SP.SPORTS.map((x) => `<button class="pill" data-act="spToggle" data-id="${x.id}" aria-pressed="${spOn.includes(x.id)}">${spOn.includes(x.id) ? '✓' : '+'} ${x.ico} ${esc(x.name)}</button>`).join('')}</div></div>` : '';
 }
+// Næste dag med fodboldkampe i de valgte ligaer (+ favoritholdenes kampe): kampene grupperet pr. turnering
+function spNextFbDay(day) {
+  const fb = settings.football || {};
+  const lgs = [...new Set([...(fb.leagues || []), ...(fb.follow || []), ...(fb.teams || []).map((t) => t.lg)])].filter((lg) => lg && lg !== 'nat' && FB.LEAGUES.some((L) => L.id === lg));
+  const ids = (fb.teams || []).map((t) => t.id);
+  const favMs = (FB.state.matches || []).filter((m) => ids.includes(m.home.id) || ids.includes(m.away.id));
+  for (let i = 1; i <= 60; i++) {
+    const d = addDays(day, i);
+    if (i === 1 || d.getDate() === 1) lgs.forEach((lg) => { if (!FB.monthLoaded(lg, d)) FB.loadMonths(lg, [d], 6 * 3600000).then((n) => { if (n && ui.page === 'sport') softRender(); }); });
+    const seen = new Set(); const ms = [];
+    lgs.forEach((lg) => FB.matchesOn(lg, d).forEach((m) => { if (!seen.has(m.id)) { seen.add(m.id); ms.push(m); } }));
+    favMs.filter((m) => sameDay(m.date, d)).forEach((m) => { if (!seen.has(m.id)) { seen.add(m.id); ms.push(m); } });
+    if (!ms.length) continue;
+    const g = new Map(); ms.sort((a, b) => a.date - b.date).forEach((m) => { const k = m.comp || 'Kampe'; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
+    const fav = (m) => (ids.includes(m.home.id) ? m.home.id : ids.includes(m.away.id) ? m.away.id : '');
+    return { day: d, html: [...g.entries()].map(([k, xs]) => spCard('⚽', k, '', `<div class="sp-list">${xs.map((m) => spTeamRow({ kind: 'fb', m }, fav(m))).join('')}</div>`, false, 'fb:' + (xs[0].lg || 'x'))).join('') };
+  }
+  return null;
+}
 function pageSport() {
   const day = spDay(); const off = ui.spOff || 0; const today = startOfDay(new Date());
   // Dagsliste: syv dage omkring den valgte
@@ -1676,7 +1695,7 @@ function pageSport() {
   const f = ui.spFilter || '';
   // Vælg ligaer og sportsgrene direkte her (samme valg som under Indstillinger → Sport)
   const picker = spPicker();
-  const chips = (comps.length ? `<div class="sp-filter"><button class="sp-fchip${f ? '' : ' on'}" data-act="spFilter" data-k=""><i class="lv-dot"></i> Live</button>${comps.map((c) => `<button class="sp-fchip${f === c.key ? ' on' : ''}" data-act="spFilter" data-k="${c.key}" style="--sc:${SP_COL[c.col] || 'var(--accent)'}">${c.ico} ${esc(c.name)}${cards.some((x) => x.key === c.key && x.live) ? '<i class="lv-dot"></i>' : ''}</button>`).join('')}${(fb.teams || []).length ? `<button class="sp-fchip${f === 'prog' ? ' on' : ''}" data-act="spFilter" data-k="prog" style="--sc:${SP_COL.fb || 'var(--accent)'}">📅 Kampprogram</button>` : ''}<button class="sp-fchip sp-edit${ui.spPick ? ' on' : ''}" data-act="spPick" aria-label="Vælg ligaer">✎ Ligaer</button></div>` : `<div class="sp-filter"><button class="sp-fchip sp-edit" data-act="spPick">✎ Vælg ligaer</button></div>`) + picker;
+  const chips = (comps.length ? `<div class="sp-filter"><button class="sp-fchip${f ? '' : ' on'}" data-act="spFilter" data-k="" style="--sc:#E5484D"><i class="lv-dot"></i> Live</button>${comps.map((c) => `<button class="sp-fchip${f === c.key ? ' on' : ''}" data-act="spFilter" data-k="${c.key}" style="--sc:${SP_COL[c.col] || 'var(--accent)'}">${c.ico} ${esc(c.name)}${cards.some((x) => x.key === c.key && x.live) ? '<i class="lv-dot"></i>' : ''}</button>`).join('')}${(fb.teams || []).length ? `<button class="sp-fchip${f === 'prog' ? ' on' : ''}" data-act="spFilter" data-k="prog" style="--sc:${SP_COL.fb || 'var(--accent)'}">📅 Kampprogram</button>` : ''}<button class="sp-fchip sp-edit${ui.spPick ? ' on' : ''}" data-act="spPick" aria-label="Vælg ligaer">✎ Ligaer</button></div>` : `<div class="sp-filter"><button class="sp-fchip sp-edit" data-act="spPick">✎ Vælg ligaer</button></div>`) + picker;
   const dnav = `<div class="sp-rnav"><button class="arr" data-act="spDay" data-dir="-1" ${off <= -7 ? 'disabled' : ''} aria-label="Dagen før">‹</button><div class="sp-rlab${off ? '' : ' cur'}"><span>${off === 0 ? 'I dag' : off === 1 ? 'I morgen' : off === -1 ? 'I går' : cap(DAYS[day.getDay()])}</span><b>${cap(DAYS_LONG[day.getDay()])} ${day.getDate()}. ${MONTHS[day.getMonth()]}</b></div><button class="arr" data-act="spDay" data-dir="1" ${off >= 365 ? 'disabled' : ''} aria-label="Dagen efter">›</button><button class="sp-today${off ? '' : ' at'}" data-act="spDay" data-dir="0">I dag</button></div>`;
   live.sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0));
   if (f === 'prog') return `<div class="sp-page">${head(chips, { label: 'Kampprogram', cnav: '' })}${spProgram()}</div>`;
@@ -1685,7 +1704,12 @@ function pageSport() {
     return `<div class="sp-page">${head(chips, { label: c.name })}${spCompView(c, day, cards.filter((x) => x.key === f), live.filter((x) => x.key === f), '')}</div>`; }
   const err = errs.length ? `<div class="small err">Kunne ikke hente: ${esc(errs.join(', '))}</div>` : '';
   const alt = { label: '' };
-  if (!cards.length) return `<div class="sp-page">${head(chips, alt)}${err}<div class="sp-cgw sp-allw"><div class="empty">${waiting ? 'Henter …' : `Ingen kampe ${sameDay(day, today) ? 'i dag' : 'denne dag'}`}</div></div></div>`;
+  if (!cards.length) {
+    // Ingen kampe denne dag: vis den næste dag med kampe i de ligaer, I følger (op til 60 dage frem)
+    const nx = !waiting && hasFb ? spNextFbDay(day) : null;
+    if (nx) return `<div class="sp-page">${head(chips, alt)}${err}<div class="sp-cgw sp-allw sp-next"><div class="sp-nexth"><span>Ingen kampe ${sameDay(day, today) ? 'i dag' : 'denne dag'} · næste kampe</span><button class="sp-nextgo" data-act="spDayTo" data-off="${Math.round((startOfDay(nx.day) - today) / 864e5)}"><b>${esc(cap(DAYS_LONG[nx.day.getDay()]))} ${nx.day.getDate()}. ${esc(MONTHS[nx.day.getMonth()])}</b> ›</button></div>${nx.html}</div></div>`;
+    return `<div class="sp-page">${head(chips, alt)}${err}<div class="sp-cgw sp-allw"><div class="empty">${waiting ? 'Henter …' : `Ingen kampe ${sameDay(day, today) ? 'i dag' : 'denne dag'}`}</div></div></div>`;
+  }
   const shown = cards.slice().sort((a, b) => (b.live ? 1 : 0) - (a.live ? 1 : 0));
   live.sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0));
   const lv = live;
@@ -4870,14 +4894,31 @@ const lyTile = (l) => `<div class="ly-l${l.on ? ' on' : ''}${lyGone(l) ? ' gone'
   <button class="ly-lt" data-act="lyTog" data-mac="${l.mac}" aria-pressed="${l.on}"><i class="ly-bulb">${svg('lys', 22)}</i><b>${esc(lyName(l))}</b><small>${lyGone(l) ? 'Ingen forbindelse' : l.on ? (l.dimm === false ? 'Tændt' : l.dim + ' %') : 'Slukket'}</small></button>
   ${l.dimm === false ? '' : `<label class="ly-lbar" style="--v:${l.on ? lyPos(l.dim) : 0}%"><i></i><b></b><input class="ly-ldim" type="range" min="10" max="100" step="5" value="${l.dim || 100}" data-lydim="${l.mac}" aria-label="Lysstyrke for ${esc(lyName(l))}"></label>
   <button class="ly-more" data-act="lySel" data-k="${l.mac}" aria-label="Lysstyrke og farve for ${esc(lyName(l))}">${svg('palette', 16)}</button>`}</div>`;
+// Farvehjul: farven rundt i hjulet, mætning fra midten (hvid) og ud. Knappen viser den nuværende farve.
+function lyCWheel(key, cur) {
+  let x = 50, y = 50, col = '#fff';
+  if (cur.on && cur.rgb) { const [r, g, b] = cur.rgb; const M = Math.max(r, g, b), m = Math.min(r, g, b); const sat = M ? (M - m) / M : 0; const h = lyHue(cur.rgb) * Math.PI / 180;
+    x = 50 + 50 * sat * Math.sin(h); y = 50 - 50 * sat * Math.cos(h); col = `rgb(${r},${g},${b})`; }
+  return `<div class="ly-wheel" data-lywheel="${esc(key)}" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--kc:${col}" role="slider" aria-label="Farve"><i class="ly-wk"></i></div>`;
+}
+const lyWheelRgb = (el, e) => { const r = el.getBoundingClientRect(); const dx = (e.clientX - r.left) / r.width - 0.5, dy = (e.clientY - r.top) / r.height - 0.5;
+  const sat = Math.min(1, Math.hypot(dx, dy) * 2); let h = Math.atan2(dx, -dy) * 180 / Math.PI; if (h < 0) h += 360;
+  const hc = lyHueRgb(h); const c = hc.map((v) => Math.round(255 - (255 - v) * sat));
+  el.style.setProperty('--x', (50 + 50 * sat * Math.sin(h * Math.PI / 180)).toFixed(1) + '%'); el.style.setProperty('--y', (50 - 50 * sat * Math.cos(h * Math.PI / 180)).toFixed(1) + '%'); el.style.setProperty('--kc', `rgb(${c})`);
+  return c; };
+{ let wEl = null, wLast = 0, wC = null;
+  const send = () => { if (!wEl || !wC) return; const ms = lyMacs(wEl.dataset.lywheel).filter((m) => (LY.state.lamps[m] || {}).color); const cur = LY.state.lamps[ms[0]] || {}; lyDo(ms, { state: true, r: wC[0], g: wC[1], b: wC[2], dimming: cur.dim || 100 }); wLast = Date.now(); };
+  document.addEventListener('pointerdown', (e) => { const el = e.target.closest && e.target.closest('[data-lywheel]'); if (!el) return; e.preventDefault(); wEl = el; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (x) { /* */ } wC = lyWheelRgb(el, e); send(); });
+  document.addEventListener('pointermove', (e) => { if (!wEl) return; wC = lyWheelRgb(wEl, e); if (Date.now() - wLast > 300) send(); });
+  const up = () => { if (!wEl) return; send(); wEl.classList.remove('drag'); wEl = null; };
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); }
 function lyPanel(key) {
   const ls = lyMacs(key).map((m) => LY.state.lamps[m]).filter(Boolean); if (!ls.length) return '';
   const dl = ls.filter((l) => l.dimm !== false); if (!dl.length) return '';
   const cur = dl.find((l) => l.on) || dl[0]; const dim = cur.on ? cur.dim : 0;
   return `<div class="ly-pan"><label class="ly-dim" style="--v:${cur.on ? lyPos(cur.dim) : 0}%"><i class="ly-fill"></i><b class="ly-knob"></b><input type="range" min="10" max="100" step="5" value="${cur.dim || 100}" data-lydim="${esc(key)}" aria-label="Lysstyrke"><span class="ly-dimv">${svg('lys', 18)}<b>${cur.on ? cur.dim + ' %' : 'Slukket'}</b></span></label>
     ${ls.some((l) => l.white) ? `<div class="ly-cs">${LY_WHITE.filter(([t]) => ls.some((l) => l.white && (lyTmin(l.mac) <= t || l.color))).map(([t, n]) => `<button class="ly-c${cur.on && (cur.temp === t || (t === 2200 && lyHygRgb(cur)) || (lyCalKey(t) && lyCal(cur.mac, lyCalKey(t)) !== null && cur.rgb && lyWarmRgb(lyCal(cur.mac, lyCalKey(t))).every((x, i) => Math.abs(x - cur.rgb[i]) < 10))) ? ' on' : ''}" data-act="lyTemp" data-k="${esc(key)}" data-v="${t}" style="--k:${lyTempCol(t)}"><i></i><span>${n}</span></button>`).join('')}</div>` : ''}
-    ${ls.some((l) => l.color) ? `<div class="ly-cs dots">${LY_COLS.map(([h, n]) => `<button class="ly-c dot${cur.on && cur.rgb && '#' + cur.rgb.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase() === h ? ' on' : ''}" data-act="lyRgb" data-k="${esc(key)}" data-v="${h}" style="--k:${h}" aria-label="${n}"><i></i></button>`).join('')}</div>` : ''}
-    ${ls.some((l) => l.color) ? `<label class="ly-hue" style="--v:${cur.on && cur.rgb ? lyHue(cur.rgb) / 3.6 : 0}%"><b></b><input type="range" min="0" max="359" step="1" value="${cur.on && cur.rgb ? Math.round(lyHue(cur.rgb)) : 0}" data-lyhue="${esc(key)}" aria-label="Farve"></label>` : ''}</div>`;
+    ${ls.some((l) => l.color) ? lyCWheel(key, cur) : ''}</div>`;
 }
 function lyRoomCard(r) {
   const on = r.lamps.filter((l) => l.on).length; const key = 'room:' + r.name; const selLamp = r.lamps.find((l) => l.mac === ui.lySel);
@@ -5508,9 +5549,18 @@ function camStart() {
 }
 const camImg = (c, hq) => `<img data-cam="${esc(c.id)}"${hq ? ' data-hq="1"' : ''} alt="" ${CM.state.snaps[c.id] ? `src="${CM.state.snaps[c.id]}"` : ''}>`;
 CM.setOnMotion((id) => { if (ui.camBig && id !== ui.camBig && document.querySelector('.cam-hero')) softRender(); });
-function camTile(c, hq) {
-  const off = c.state && c.state !== 'CONNECTED';
-  return `<button class="cam-t${CM.state.snaps[c.id] ? ' ok' : ''}${off ? ' off' : ''}" data-act="camLive" data-id="${esc(c.id)}" aria-label="Se ${esc(c.name)} live">${camImg(c, hq)}<span class="cam-n"><i class="cam-dot"></i>${esc(c.name)}</span>${off ? '<span class="cam-off">Offline</span>' : ''}</button>`;
+// Seneste aktivitet på et kamera: "nu", "for 12 min siden", "kl. 14:05", "i går 22:10" eller "13. dec"
+function camActTxt(id) {
+  const t = CM.state.motionAt[id]; if (!t) return 'Ingen aktivitet set';
+  const m = Math.round((Date.now() - t) / 60000); const d = new Date(t);
+  if (m < 1) return 'Aktivitet nu'; if (m < 60) return `Aktivitet for ${m} min siden`;
+  if (sameDay(d, new Date())) return `Seneste aktivitet kl. ${hhmm(d)}`;
+  if (sameDay(d, addDays(new Date(), -1))) return `Seneste aktivitet i går ${hhmm(d)}`;
+  return `Seneste aktivitet ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`;
+}
+function camTile(c, hq, act = false) {
+  const off = c.state && c.state !== 'CONNECTED'; const t = CM.state.motionAt[c.id]; const fresh = t && Date.now() - t < 5 * 60000;
+  return `<button class="cam-t${CM.state.snaps[c.id] ? ' ok' : ''}${off ? ' off' : ''}" data-act="camLive" data-id="${esc(c.id)}" aria-label="Se ${esc(c.name)} live">${camImg(c, hq)}<span class="cam-n"><i class="cam-dot"></i>${esc(c.name)}</span>${off ? '<span class="cam-off">Offline</span>' : ''}${act && !off ? `<span class="cam-act${fresh ? ' now' : ''}">${esc(camActTxt(c.id))}</span>` : ''}</button>`;
 }
 function camEmpty() {
   if (!CM.available()) return 'Kameraerne vises på skærmen med easyHome-appen.';
@@ -5526,8 +5576,10 @@ function pageKamera() {
   const top = `<div class="ptitle"><h1>Kameraer</h1>${cs.length > 1 ? `<button class="btn primary cam-all" data-act="camLiveAll">${svg('kamera', 20)} Alle live</button>` : ''}</div>`;
   if (!cs.length) return top + `<section class="card"><div class="empty">${camEmpty()}</div></section>`;
   // Alle kameraer på én skærm uden scroll: vælg det antal kolonner, der giver de største billeder
+  // Vægskærmen: kameraerne to og to (fx 4 i 2×2) med seneste aktivitet på hvert billede
+  if (ehGroupOn()) return `<div class="ptitle cam-ptop">${cs.length > 1 ? `<button class="btn primary cam-all" data-act="camLiveAll">${svg('kamera', 20)} Alle live</button>` : ''}</div><div class="cam-grid page cam-2x" style="--cc:${cs.length > 1 ? 2 : 1}">${cs.map((c) => camTile(c, true, true)).join('')}</div>`;
   const H = Math.max(300, innerHeight - 330); const cols = camCols(cs.length, innerWidth - (settings.navOpen ? 300 : 160), H); const rows = Math.ceil(cs.length / cols);
-  return top + `<div class="cam-grid page" style="--cc:${cols};--cr:${rows};height:${H}px">${cs.map((c) => camTile(c, cs.length <= 2)).join('')}</div>`;
+  return top + `<div class="cam-grid page" style="--cc:${cols};--cr:${rows};height:${H}px">${cs.map((c) => camTile(c, cs.length <= 2, true)).join('')}</div>`;
 }
 function wKamera(size, h = 1, wd = 1, x = {}) {
   camStart();

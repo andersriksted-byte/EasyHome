@@ -1,5 +1,5 @@
 {
-  "version": "1.308.0",
+  "version": "1.309.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.309.0",
+      "date": "15. december 2026",
+      "title": "Farvehjul, kameraer og næste kampe",
+      "items": [
+        "Lys: vælg farven på et farvehjul – træk fingeren rundt, og lampen følger med",
+        "Overvågning: kameraerne står to og to, og hvert billede viser, hvornår der sidst var aktivitet",
+        "Sport: er der ingen kampe den dag, vises de næste kampe i de ligaer, I følger"
+      ]
+    },
     {
       "version": "1.308.0",
       "date": "15. december 2026",
