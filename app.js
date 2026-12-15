@@ -6642,12 +6642,31 @@ function mdSplitSpeech(text) {
   });
   return out.map((x) => x.replace(/^(\d+(?:[.,]\d+)?\s*(?:[a-zæøå]+\s+)?)?(.)/, (m, a, c) => (a || '') + c.toUpperCase())).filter((x) => x.length > 1);
 }
+// Find en opskrift i kogebogen ud fra et indtalt navn (tåler stavefejl som "osso bucho" for "Osso buco")
+function mdFindRecipe(name) {
+  const n = (x) => MD.normN(x).replace(/[^a-zæøå0-9]/g, '');
+  const big = (x) => { const a = []; for (let i = 0; i < x.length - 1; i++) a.push(x.slice(i, i + 2)); return a; };
+  const dice = (a, b) => { const A = big(a), B = big(b); if (!A.length || !B.length) return 0; let hit = 0; const bb = B.slice(); A.forEach((g) => { const k = bb.indexOf(g); if (k >= 0) { hit++; bb.splice(k, 1); } }); return (2 * hit) / (A.length + B.length); };
+  const q = n(name); let best = null, bs = 0;
+  Object.entries(MD.state.recipes || {}).forEach(([id, r]) => { const t = n(r.title); if (!t) return; const sc = t === q ? 2 : (t.includes(q) || q.includes(t)) && Math.min(t.length, q.length) >= 4 ? 1.5 : dice(t, q); if (sc > bs) { bs = sc; best = id; } });
+  return bs >= 0.62 ? best : null;
+}
 async function mdRevListen() {
   ui.mdMic = 'busy'; if (!ui.mdRev) ui.mdRev = { items: [], heard: [] }; mdRevRender(); renderMain(false);
   try {
     const r = await LY.native('listen', {}, 25000);
     const R = ui.mdRev || (ui.mdRev = { items: [], heard: [] });
-    R.heard.push(r.text); mdSplitSpeech(r.text).forEach((x) => { if (!R.items.some((y) => y.toLowerCase() === x.toLowerCase())) R.items.push(x); });
+    R.heard.push(r.text);
+    // "Jeg skal lave osso buco" / "ingredienser til lasagne" → ingredienserne fra opskriften i jeres kogebog
+    const dm = /(?:skal|vil|gerne|ska)\s+lave\s+(.+)|\blave\s+(.+)|opskrift(?:en)?\s+på\s+(.+)|ingredienser(?:ne)?\s+til\s+(.+)/i.exec(r.text);
+    const dish = dm ? (dm[1] || dm[2] || dm[3] || dm[4] || '').replace(/\b(i aften|i morgen|til aften|på lørdag|på søndag|til \d+( personer)?)\b.*$/i, '').trim() : '';
+    const rid = dish ? mdFindRecipe(dish) : null;
+    const add = (x) => { if (x && !R.items.some((y) => y.toLowerCase() === x.toLowerCase())) R.items.push(x); };
+    if (rid) { const rc = MD.state.recipes[rid] || {}; R.from = (R.from || []).concat(rc.title);
+      MD.shopRows(rid).filter((x) => x.on).forEach((x) => add(`${x.amount != null ? String(x.amount).replace('.', ',') + ' ' : ''}${x.unit ? x.unit + ' ' : ''}${x.name}`.replace(/^./, (c) => c.toUpperCase())));
+      const skip = MD.shopRows(rid).filter((x) => !x.on).map((x) => x.name); if (skip.length) R.skipped = (R.skipped || []).concat(skip); }
+    else if (dish) { R.missing = dish; }
+    if (!rid) mdSplitSpeech(dish ? r.text.slice(0, dm.index) : r.text).forEach(add);
   } catch (e) { toast(/svarer ikke|Ukendt|unknown/i.test(e.message) ? 'Opdater appen på skærmen for at tale varer ind' : e.message); if (ui.mdRev && !ui.mdRev.items.length && !ui.mdRev.heard.length) ui.mdRev = null; }
   ui.mdMic = null; mdRevRender(); renderMain(false);
 }
@@ -6660,6 +6679,8 @@ function mdRevRender() {
   const busy = ui.mdMic === 'busy';
   m.innerHTML = `<div class="upd-box md-rev"><div class="md-rh"><i>🛒</i><span><small>${busy ? 'Jeg lytter …' : 'Skal dette på indkøbslisten?'}</small><b>${R.items.length ? `${R.items.length} ${R.items.length === 1 ? 'vare' : 'varer'}` : busy ? 'Sig, hvad I mangler' : 'Ingen varer endnu'}</b></span></div>
     ${R.heard.length ? `<div class="md-rheard">${R.heard.map((h) => `“${esc(h)}”`).join(' · ')}</div>` : ''}
+    ${(R.from || []).length ? `<div class="md-rfrom">📖 Ingredienser fra ${R.from.map(esc).join(', ')}${(R.skipped || []).length ? ` · har I sikkert: ${esc(R.skipped.join(', '))}` : ''}</div>` : ''}
+    ${R.missing ? `<div class="md-rfrom miss">“${esc(R.missing)}” findes ikke i jeres kogebog</div>` : ''}
     <div class="md-rlist">${R.items.map((x, i) => `<div class="md-rrow"><input value="${esc(x)}" data-rev="${i}" aria-label="Vare ${i + 1}" enterkeyhint="done"><button class="md-rdel" data-act="mdRevDel" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}</div>
     <div class="md-rtools"><button class="md-rmic${busy ? ' on' : ''}" data-act="mdRevMic">${busy ? '<i class="md-wave"><i></i><i></i><i></i><i></i></i> Lytter …' : '🎤 Tal mere'}</button><button class="md-radd" data-act="mdRevAdd">＋ Skriv en vare</button></div>
     <div class="md-rfoot"><button class="btn big" data-act="mdRevX">Fortryd</button><button class="btn big primary" data-act="mdRevSend"${R.items.length ? '' : ' disabled'}>Send til indkøbslisten</button></div></div>`;

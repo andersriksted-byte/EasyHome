@@ -8103,3 +8103,5 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .md-rfoot{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.md-rfoot .btn{height:var(--h-btn,48px);justify-content:center}
 .md-rfoot .btn.primary{background:var(--mc);color:#3d2208;box-shadow:0 6px 18px -6px color-mix(in srgb,var(--mc) 65%,transparent)}
 .md-rfoot .btn.primary:disabled{opacity:.45;box-shadow:none}
+.md-rfrom{font-size:14px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--pastel4,#FFD4A8) 22%,transparent)}
+.md-rfrom.miss{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--muted)}
