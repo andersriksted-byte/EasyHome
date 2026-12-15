@@ -3021,12 +3021,14 @@ function muHub(np, grp) {
   const v = views.includes(ui.muView) ? ui.muView : 'nu';
   const groups = S.state.groups || []; const playingN = groups.filter((g) => /PLAYING|BUFFERING/.test(g.playbackState || '')).length;
   const c = (t) => `<span class="auh-c">${esc(t)}</span>`;
-  const line = np.title ? `${esc(np.artist || np.source || '')}${np.artist || np.source ? '<i class="auh-sep"></i>' : ''}${c(np.group || '')}` : 'Intet spiller lige nu';
+  // Øverst med fed: kunstner/podcastens navn – nummeret eller udsendelsen står småt under (som på musik-pauseskærmen)
+  const big = np.title ? (np.artist || np.source || np.title) : 'Sonos'; const sub = np.title && np.title !== big ? np.title : '';
+  const line = np.title ? `${sub ? `<span class="muh-ti">${esc(sub)}</span>${np.group ? '<i class="auh-sep"></i>' : ''}` : ''}${np.group ? c(np.group) : ''}` : 'Intet spiller lige nu';
   const tabs = [['nu', 'Nu spiller', np.title ? (np.playing ? np.title : 'på pause') : 'intet']].concat(S.canApple() ? [['sog', 'Søg', 'musik og radio']] : []).concat([['rum', 'Rum', playingN ? `${playingN} spiller` : `${(S.state.players || []).length} rum`]])
     .concat(['radio', 'playlist', 'podcast'].filter((k) => grp[k].length || k === 'podcast').map((k) => [k, FAVK[k][1], `${grp[k].length} ${k === 'radio' ? 'kanaler' : k === 'playlist' ? 'lister' : k === 'podcast' ? 'serier' : 'favoritter'}`]));
   const vi = Math.max(0, tabs.findIndex((t) => t[0] === v));
   const hero = `<section class="auh muh"><img alt="" src="chap3.jpg?v=${APP_VERSION}" style="object-position:50% 52%;filter:brightness(.62)"${window.__chapFlying ? ' class="nf"' : window.__auhOk4 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk4=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
-    <div class="auh-tx"><small>${np.playing ? 'Spiller nu' : 'Musik i huset'}</small><b>${esc(np.title || 'Sonos')}</b><span>${line}</span></div></section>
+    <div class="auh-tx"><small>${np.playing ? 'Spiller nu' : 'Musik i huset'}</small><b>${esc(big)}</b><span>${line}</span></div></section>
   <nav class="auh-tabs mu-tabs" style="--n:${tabs.length};--i:${vi}"><i class="auh-ind"></i>${tabs.map(([k, l, sub]) => `<button class="auh-t${v === k ? ' on' : ''}" data-act="muTab" data-v="${k}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${MU_IC[k]}"/></svg><b>${esc(l)}</b><small>${esc(sub)}</small></button>`).join('')}</nav>`;
   let body = '';
   if (v === 'nu') {
@@ -3128,9 +3130,11 @@ async function vaMusic(c) {
   if (!song) return { ok: false, txt: `Fandt ikke “${q}” i Apple Music` };
   return { ok: true, sure: words.length >= 2 && song[1] === words.length, ic: '🎵', img: song[0].img, txt: `Spil ${song[0].title} – ${song[0].artist} i ${where}`, run: async () => { await toRoom(); await S.playApple(song[0]); amRemember(song[0]); } };
 }
+// Indkøb/madplan: "tilføj ketchup til indkøbssedlen", "vi mangler mælk", "skriv æg på listen", "køb kaffe"
+const vaIsShop = (t) => /indkøb|indkøbsl|indkøbssed|handlelist|handleseddel|shoppingl|seddel|sedlen|menuen|madplan|skal lave|ingredienser|opskrift|\bpå listen\b|\btil listen\b/.test(t) || /^(?:tilføj|køb|husk at købe|vi mangler|jeg mangler|vi skal have|vi skal bruge|skriv)\b/.test(t) && !/\b(tænd|sluk|dæmp|lys|lyset|lampe|spil|afspil|høre|musik|radio|podcast)\w*/.test(t);
 async function vaPlan(text) {
   const t = vaNorm(text);
-  if (/indkøb|indkøbslist|handle|menuen|madplan|skal lave|ingredienser|opskrift/.test(t)) return [{ ok: true, ic: '🛒', txt: 'Lav en indkøbsliste/madplan ud fra det sagte – du ser den, før den gemmes', madro: true, run: async () => { mdRevIngest(text); mdRevRender(); } }];
+  if (vaIsShop(t)) return [{ ok: true, ic: '🛒', txt: 'Lav en indkøbsliste/madplan ud fra det sagte – du ser den, før den gemmes', madro: true, run: async () => { mdRevIngest(text); mdRevRender(); } }];
   const parts = text.split(/\s*(?:,|\bog så\b|\bog\b|\bsamt\b)\s*(?=(?:tænd|sluk|dæmp|skru|spil|afspil|sæt|start|jeg vil|kan du|vil du|høre|lytte|stop|pause)\w*)/i).filter((x) => x.trim());
   const out = [];
   for (const c of parts) {
@@ -3161,6 +3165,8 @@ async function vaInterpret(text) { VOX.st = { heard: text, work: true, acts: [] 
 // Tydelige kommandoer udføres med det samme (kort "Udfører …" med Fortryd); er skærmen i tvivl, venter den på Udfør
 function vaMaybeAuto() {
   const st = VOX.st; if (!st || !st.acts || !st.acts.length) return;
+  // Indkøb/madplan: direkte videre til Madros rettevindue (der rettes og gemmes) – intet ekstra Udfør-tryk
+  if (st.acts.length === 1 && st.acts[0].madro && st.acts[0].ok) { const a = st.acts[0]; VOX.st = null; vaRender(); a.run().catch((e) => toast(e.message)); return; }
   if (!st.acts.every((a) => a.ok && a.sure && !a.madro)) return;
   st.auto = true; vaRender();
   st.autoT = setTimeout(() => { if (VOX.st === st) { const b = document.querySelector('#vaBox [data-act=vaGo]'); if (b) act.vaGo(b); } }, 1500);
@@ -6764,7 +6770,7 @@ function mdSplitSpeech(text) {
   const parts = String(text || '').toLowerCase().replace(/[.!?]/g, ' ').split(/\s*(?:,|;|\bog så\b|\bog\b|\bsamt\b|\bplus\b|\bderudover\b)\s*/).map((x) => x.trim()).filter(Boolean);
   const out = [];
   parts.forEach((p) => {
-    const w = p.split(/\s+/).filter((x) => !/^(jeg|vi|du|i|vil|gerne|have|skal|bruge|købe|køb|hent|hente|noget|nogle|lidt|også|husk|huske|tilføj|mangler|mangle|der|det|er|så|lige|altså|øh|øhm|hmm|måske|da|tak|indkøbslisten|listen|på|til|ny|nyt|nye)$/.test(x));
+    const w = p.split(/\s+/).filter((x) => !/^(jeg|vi|du|i|vil|gerne|have|skal|bruge|købe|køb|hent|hente|noget|nogle|lidt|også|husk|huske|tilføj|mangler|mangle|der|det|er|så|lige|altså|øh|øhm|hmm|måske|da|tak|indkøbslisten|indkøbslist|indkøbsliste|indkøbsseddel|indkøbssedlen|indkøbs|seddel|sedlen|handlelisten|handlesedlen|shoppinglisten|listen|på|til|ny|nyt|nye|skriv|sæt|læg|venligst)$/.test(x));
     let cur = [], hasHead = false;
     const flush = () => { if (cur.length) out.push(cur.join(' ')); cur = []; hasHead = false; };
     w.forEach((x, i) => {

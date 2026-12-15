@@ -1,5 +1,5 @@
 {
-  "version": "1.323.1",
+  "version": "1.323.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.323.2",
+      "date": "15. december 2026",
+      "title": "Indkøb med stemmen og Sonos-toppen",
+      "items": [
+        "“Tilføj ketchup til indkøbssedlen” virker nu – også “vi mangler mælk” og “køb kaffe”",
+        "Indkøb går direkte til Madros rettevindue uden et ekstra tryk",
+        "Øverst på Sonos-siden står kunstner eller podcast med fed – nummeret eller udsendelsen småt under"
+      ]
+    },
     {
       "version": "1.323.1",
       "date": "15. december 2026",
