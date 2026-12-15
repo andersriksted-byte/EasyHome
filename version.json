@@ -1,5 +1,5 @@
 {
-  "version": "1.315.3",
+  "version": "1.316.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.316.0",
+      "date": "15. december 2026",
+      "title": "Apple Music: senest spillet og rettelse",
+      "items": [
+        "Søg viser senest søgte ord og senest spillede numre og albums, når du åbner den",
+        "Tryk på et tidligere søgeord for at søge igen – eller på et nummer for at spille det",
+        "Fejl rettet: numre blev sendt til højttaleren som albums, så de ikke kunne spille"
+      ]
+    },
     {
       "version": "1.315.3",
       "date": "15. december 2026",

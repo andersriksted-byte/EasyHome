@@ -509,6 +509,6 @@ export async function searchApple(q) {
   const u = (e, n) => 'https://itunes.apple.com/search?' + new URLSearchParams({ term: q, media: 'music', entity: e, limit: String(n), country: 'dk' });
   const [a, b] = await Promise.all([fetch(u('song', 30)).then((r) => r.json()), fetch(u('album', 10)).then((r) => r.json()).catch(() => ({}))]);
   const big = (x) => String(x || '').replace(/\/\d+x\d+bb\./, '/300x300bb.');
-  return { songs: (a.results || []).filter((x) => x.trackId).map((x) => ({ id: x.trackId, title: x.trackName, artist: x.artistName, album: x.collectionName, img: big(x.artworkUrl100), ms: x.trackTimeMillis || 0 })),
+  return { songs: (a.results || []).filter((x) => x.trackId).map((x) => ({ id: x.trackId, title: x.trackName, artist: x.artistName, albumName: x.collectionName, img: big(x.artworkUrl100), ms: x.trackTimeMillis || 0 })),
     albums: (b.results || []).filter((x) => x.collectionId).map((x) => ({ album: x.collectionId, title: x.collectionName, artist: x.artistName, img: big(x.artworkUrl100), n: x.trackCount || 0 })) };
 }
