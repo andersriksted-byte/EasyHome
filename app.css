@@ -7951,3 +7951,9 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .ab-mode>button{height:var(--h-ctl,40px);padding:0 8px!important;border-radius:12px!important;background:none!important;color:var(--muted)!important;font-size:15px!important;font-weight:400!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ab-mode>button.on{background:var(--kc,var(--text))!important;color:#fff!important;box-shadow:0 0 12px -2px color-mix(in srgb,var(--kc,#6366F1) 60%,transparent)}
 .ab-quick{display:flex;justify-content:flex-end;gap:16px}
+/* Fravær: hvilket fravær der allerede er meldt på timen */
+.ab-regw{align-self:flex-start;margin-top:4px;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:400;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text)}
+.ab-regw.c1{background:color-mix(in srgb,#F5C518 22%,transparent)}
+.ab-regw.c3{background:color-mix(in srgb,#38BDF8 22%,transparent)}
+.ab-regw.c2{background:color-mix(in srgb,#E5484D 25%,transparent)}
+.ab-l.reg{border-width:1px!important}

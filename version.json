@@ -1,5 +1,5 @@
 {
-  "version": "1.311.3",
+  "version": "1.311.4",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.311.4",
+      "date": "15. december 2026",
+      "title": "Se hvilket fravær der er meldt",
+      "items": [
+        "Timer med fravær viser nu, hvad der er meldt – fx “🤒 Sygdom · far” eller “🏖️ Lovligt”, og om det afventer skolen"
+      ]
+    },
     {
       "version": "1.311.3",
       "date": "15. december 2026",
