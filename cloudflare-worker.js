@@ -1821,6 +1821,14 @@ async function teslaApi(env, path, opt = {}) {
   if (!r.ok) throw new Error((j && (j.error_description || j.error)) || ('Tesla svarede ' + r.status));
   return j;
 }
+// Væk bilen og vent, til den er online (tjekker hvert 2,5 sek. i op til ca. 40 sek.). Er den allerede vågen, sker der intet.
+async function teslaWakeWait(env, vin) {
+  const state = async () => { try { const v = await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(vin), {}); return ((v && v.response) || {}).state || ''; } catch (e) { return ''; } };
+  if ((await state()) === 'online') return true;
+  try { await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(vin) + '/wake_up', { method: 'POST', body: '{}' }); } catch (e) { /* prøver alligevel at vente */ }
+  for (let i = 0; i < 16; i++) { await new Promise((r) => setTimeout(r, 2500)); if ((await state()) === 'online') return true; }
+  return false;
+}
 async function teslaRegister(env, req, app) {
   await teslaKey(env);
   const t = await teslaForm({ grant_type: 'client_credentials', client_id: app.id, client_secret: app.secret, audience: TESLA_API, scope: TESLA_SCOPES.replace('offline_access ', '') });
@@ -2196,8 +2204,10 @@ async function tesla(req, env, path, ctx) {
     const vin = d && d.car && d.car.vin; if (!vin) return json(env, { error: 'Ingen bil fundet' }, 400);
     const cmd = { start: ['charge_start', {}], stop: ['charge_stop', {}], limit: ['set_charge_limit', { percent: Math.max(50, Math.min(100, +b.percent || 80)) }],
       lock: ['door_lock', {}], unlock: ['door_unlock', {}], climate_on: ['auto_conditioning_start', {}], climate_off: ['auto_conditioning_stop', {}], flash: ['flash_lights', {}], honk: ['honk_horn', {}] }[b.cmd];
-    if (b.cmd === 'wake') { try { await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(vin) + '/wake_up', { method: 'POST', body: '{}' }); TESLA_MEM.data = null; await env.DASH_KV.delete('tesla_last'); return json(env, { ok: true }); } catch (e) { return json(env, { error: e.message }, 502); } }
+    if (b.cmd === 'wake') { const ok = await teslaWakeWait(env, vin); TESLA_MEM.data = null; await env.DASH_KV.delete('tesla_last'); return ok ? json(env, { ok: true }) : json(env, { error: 'Bilen vågnede ikke – prøv igen om lidt' }, 504); }
     if (!cmd) return json(env, { error: 'Ukendt kommando' }, 400);
+    // Sover bilen, vækkes den først (op til ca. 40 sek.), så låse op, klima og opladning virker med det samme
+    if (!(await teslaWakeWait(env, vin))) return json(env, { error: 'Bilen vågnede ikke – prøv igen om lidt' }, 504);
     // Kører bilen, må intet forstyrre køreturen: dyt, blink, lås, klima osv. afvises (kun ladegrænsen må ændres).
     // Tjekkes både ud fra den gemte tilstand og – for de forstyrrende kommandoer – med et frisk opslag hos Tesla.
     if (b.cmd !== 'limit') {
@@ -2211,7 +2221,11 @@ async function tesla(req, env, path, ctx) {
     }
     try {
       const r = await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(vin) + '/command/' + cmd[0], { method: 'POST', body: JSON.stringify(cmd[1]) });
-      if (r.asleep) return json(env, { error: 'Bilen sover – åbn Tesla-appen for at vække den' }, 409);
+      if (r.asleep) { // faldt i søvn igen undervejs: væk og prøv én gang til
+        if (await teslaWakeWait(env, vin)) { const r2 = await teslaApi(env, '/api/1/vehicles/' + encodeURIComponent(vin) + '/command/' + cmd[0], { method: 'POST', body: JSON.stringify(cmd[1]) });
+          if (!r2.asleep && !((r2.response || {}).result === false)) { TESLA_MEM.data = null; await env.DASH_KV.delete('tesla_last'); return json(env, { ok: true }); } }
+        return json(env, { error: 'Bilen vågnede ikke – prøv igen om lidt' }, 504);
+      }
       const res = r.response || {}; if (res.result === false) return json(env, { error: res.reason || 'Bilen afviste kommandoen' }, 409);
       TESLA_MEM.data = null; await env.DASH_KV.delete('tesla_last'); return json(env, { ok: true });
     } catch (e) { return json(env, { error: /command protocol|signed/i.test(e.message) ? 'signed' : e.message }, 502); }

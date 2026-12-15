@@ -1,5 +1,5 @@
 {
-  "version": "1.307.0",
+  "version": "1.308.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.308.0",
+      "date": "15. december 2026",
+      "title": "Ny Tesla-side",
+      "items": [
+        "Tesla-siden har fået nyt udseende: bilen står stort med batteri, status og knapper ved siden af – og alt kan ses uden at rulle",
+        "Sover bilen, bliver den automatisk vækket, når I trykker Lås op eller Start klima",
+        "Elpris-kortet på dashboardet står pænt igen og lægger sig ikke oven i overskriften"
+      ]
+    },
     {
       "version": "1.307.0",
       "date": "15. december 2026",

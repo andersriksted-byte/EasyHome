@@ -1844,7 +1844,7 @@ function wElpris(size, h = 1, wd = 1) {
   for (let t = ahead.length ? ahead[ahead.length - 1].t.getTime() + 3600000 : n0.getTime(); t < n24; t += 3600000) { const e = EL.estimate(new Date(t)); if (e !== null) ahead.push({ t: new Date(t), price: e, est: true }); }
   if (wd === 1) { const hs1 = ahead; return head + `<div class="elv">${big}${advice}${mm}${priceBars(hs1, { labels: true, split: true, every: 6 })}</div>`; }
   const hs = ahead;
-  return head + `<div class="elw"><div class="elleft">${big}${advice}${h >= 2 ? mm : ''}${ahead.some((x) => x.est) ? '<div class="small muted">Stiplet = anslået · priserne kommer ved 13-tiden</div>' : ''}</div>${priceBars(hs, { labels: true, split: true, every: hs.length > 12 ? 3 : 2 })}</div>`;
+  return head + `<div class="elw"><div class="elleft">${big}${advice}${h >= 2 ? mm : ''}</div>${priceBars(hs, { labels: true, split: true, every: hs.length > 12 ? 3 : 2 })}</div>`;
 }
 // Billig strøm: anbefalede starttider for husets store strømslugere de næste 24 timer + en tidslinje
 const APPLIANCES = [
@@ -5708,82 +5708,87 @@ function pageBilen() {
   const agoTxt = (t) => { const m = Math.max(1, Math.round((Date.now() - t) / 60000)); return m < 60 ? `${m} min` : m < 48 * 60 ? `${Math.floor(m / 60)} t${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `${Math.round(m / 1440)} dage`; };
   const stateHtml = `<div class="tp-state ${driving ? 'drive' : 'park'}"><span class="tp-sbadge">${driving ? '🚗 Kører' : '🅿️ Parkeret'}</span><span class="tp-sinfo">${driving ? `${loc.speed ? loc.speed + ' km/t' : ''}` : parkedSince ? `holdt stille i ${agoTxt(parkedSince)}` : ''}${!away ? (driving ? '' : ' · hjemme') : ''}</span>${homeOk ? `<span class="tp-shome">🏠 <b>${esc(durTxt(homeRt.min))}</b> hjem${homeRt.km ? ' · ' + String(homeRt.km).replace('.', ',') + ' km' : ''}</span>` : ''}</div>`;
   const busy = TE.state.cmdBusy || driving ? ' disabled' : ''; const B = (v) => (TE.state.cmdBusy === v ? ' busy' : '');
+  const waking = TE.state.cmdBusy && !car.online; // bilen sover: kommandoen vækker den først
   const upd = `<span class="tp-upd">${TE.state.dataAt ? 'Opdateret ' + hhmm(new Date(TE.state.dataAt)) : ''}<button class="tp-rf" data-act="teRefresh" aria-label="Opdatér">↻</button></span>`;
-  // Øverst: batteri og status – med de vigtigste knapper lige under
+  const lbl = (t, r = '') => `<div class="tv-lbl"><span>${esc(t)}</span>${r ? `<small>${r}</small>` : ''}</div>`;
+  const kpi = (v, l) => `<span><b>${v}</b><small>${esc(l)}</small></span>`;
+  const own = (settings.tesla || {}).photo; const photo = own || `bilen.webp?v=${APP_VERSION}`;
+  // Øverst: bilen, batteri, status og de vigtigste knapper
   const chips = [
-    lk.locked === false ? ['🔓', 'Ulåst', 'warn'] : lk.locked ? ['🔒', 'Låst', ''] : null,
-    ['📍', where, ''],
-
-    cl.inside != null ? ['🌡️', `${Math.round(cl.inside)}° inde`, cl.on ? 'on' : ''] : null,
-    lk.sentry ? ['👁️', 'Vagttilstand', ''] : null,
-    lk.odo ? ['🛣️', `${lk.odo.toLocaleString('da-DK')} km`, ''] : null,
-    !car.online ? ['💤', 'Sover', ''] : null
-  ].filter(Boolean).map(([i, t, k]) => `<span class="tp-chip ${k}"><i>${i}</i>${esc(t)}</span>`).join('');
-  const lockBtn = lk.locked === false ? `<button class="tp-act warn${B('lock')}" data-act="teCmd" data-v="lock"${busy}><i>${TI.lock}</i><b>Lås bilen</b><small>Bilen er ulåst</small></button>`
-    : ui.teConfirm === 'unlock' ? `<button class="tp-act danger${B('unlock')}" data-act="teCmd" data-v="unlock"${busy}><i>${TI.unlock}</i><b>Lås op?</b><small>Tryk igen for at låse op</small></button>`
-      : `<button class="tp-act${B('unlock')}" data-act="teAsk" data-v="unlock"${busy}><i>${TI.unlock}</i><b>Lås op</b><small>Bilen er låst</small></button>`;
-  const climBtn = `<button class="tp-act${cl.on ? ' on' : ''}${B(cl.on ? 'climate_off' : 'climate_on')}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy}><i>${TI.fan}</i><b>${cl.on ? 'Sluk klima' : 'Start klima'}</b><small>${cl.inside != null ? `Inde ${Math.round(cl.inside)}°${cl.set != null ? ' · mål ' + Math.round(cl.set) + '°' : ''}` : 'Varm eller køl bilen'}</small></button>`;
-  const hero = `<section class="card tp-hero${charging ? ' on' : ''}">
-    <div class="tp-bat">${teslaRing(c, charging)}<div class="tp-bat-in"><b>${c.level ?? '–'}<small>%</small></b>${c.range ? `<span>${c.range} km</span>` : ''}</div></div>
-    <div class="tp-info"><div class="tp-ihead"><div class="tp-name">${esc(car.name || 'Bilen')}</div>${stateHtml}<div class="tp-status">${charging ? '⚡ ' : ''}${esc(teslaLine(car))}</div><div class="tp-chips">${chips}</div></div>
-      ${driving ? '<div class="tp-drive">🚗 Bilen kører – knapperne virker igen, når den holder parkeret</div>' : ''}
-      <div class="tp-acts${driving ? ' off' : ''}">${lockBtn}${climBtn}
-        ${!car.online ? `<button class="tp-act${B('wake')}" data-act="teCmd" data-v="wake"${busy}><i>${TI.wake}</i><b>Væk bilen</b><small>Så den svarer</small></button>` : ''}</div>
+    lk.locked === false ? ['Ulåst', 'warn'] : lk.locked ? ['Låst', 'ok'] : null,
+    lk.open ? ['Dør åben', 'warn'] : null, lk.windows ? ['Vindue åbent', 'warn'] : null,
+    cl.inside != null ? [`${Math.round(cl.inside)}° inde${cl.outside != null ? ' · ' + Math.round(cl.outside) + '° ude' : ''}`, cl.on ? 'on' : ''] : null,
+    lk.sentry ? ['Vagttilstand', ''] : null,
+    !car.online ? ['Sover', ''] : null
+  ].filter(Boolean).map(([t, k]) => `<span class="tv-chip ${k}"><i></i>${esc(t)}</span>`).join('');
+  const sub = (t) => `<small>${esc(t)}</small>`;
+  const wk = (t) => (waking ? 'Vækker bilen …' : t);
+  const lockBtn = lk.locked === false ? `<button class="tv-btn warn${B('lock')}" data-act="teCmd" data-v="lock"${busy}>${TI.lock}<span>${TE.state.cmdBusy === 'lock' ? wk('Låser …') : 'Lås bilen'}${sub('Bilen er ulåst')}</span></button>`
+    : ui.teConfirm === 'unlock' ? `<button class="tv-btn danger${B('unlock')}" data-act="teCmd" data-v="unlock"${busy}>${TI.unlock}<span>Lås op?${sub('Tryk igen')}</span></button>`
+      : `<button class="tv-btn${B('unlock')}" data-act="teAsk" data-v="unlock"${busy}>${TI.unlock}<span>${TE.state.cmdBusy === 'unlock' ? wk('Låser op …') : 'Lås op'}${sub(car.online ? 'Bilen er låst' : 'Vækkes først')}</span></button>`;
+  const cv = cl.on ? 'climate_off' : 'climate_on';
+  const climBtn = `<button class="tv-btn primary${cl.on ? ' on' : ''}${B(cv)}" data-act="teCmd" data-v="${cv}"${busy}>${TI.fan}<span>${TE.state.cmdBusy === cv ? wk(cl.on ? 'Slukker …' : 'Starter …') : cl.on ? 'Sluk klima' : 'Start klima'}${sub(cl.inside != null ? `Inde ${Math.round(cl.inside)}°${cl.set != null ? ' · mål ' + Math.round(cl.set) + '°' : ''}` : car.online ? 'Varm eller køl bilen' : 'Vækkes først')}</span></button>`;
+  const stIc = charging ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>' : plugged ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/></svg>' : driving ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg>';
+  const placeTxt = driving ? `Kører${loc.speed ? ' · ' + loc.speed + ' km/t' : ''}` : `Parkeret${!away && loc ? ' hjemme' : ''}${parkedSince ? ' · ' + agoTxt(parkedSince) : ''}`;
+  const hero = `<section class="card tv-hero${charging ? ' on' : ''}">
+    <div class="tv-hl">${lbl(car.name || 'Bilen', esc(placeTxt))}
+      <div class="tv-stage"><i class="tv-spot"></i><div class="tv-car" style="background-image:url('${esc(photo)}')"></div></div></div>
+    <div class="tv-hr">
+      <div class="tv-num"><b>${c.level ?? '–'}<small>%</small></b>${c.range ? `<span>${c.range}<small> km</small></span>` : ''}</div>
+      ${teslaBar(c)}
+      <div class="tb-st tv-st${charging ? ' on' : plugged ? ' pl' : ''}"><i>${stIc}</i><span>${esc(teslaLine(car))}</span></div>
+      <div class="tv-chips">${chips}</div>
+      ${driving ? '<div class="tv-note">Bilen kører – knapperne virker igen, når den holder stille</div>' : ''}
+      <div class="tv-acts${driving ? ' off' : ''}">${lockBtn}${climBtn}</div>
       ${ui.teErr ? `<div class="tp-err">${esc(ui.teErr === 'signed' ? 'Bilen kræver underskrevne kommandoer.' : ui.teErr)}</div>` : ''}${TE.state.err ? `<div class="tp-err">${esc(TE.state.err)}</div>` : ''}
-      ${lk.open ? '<div class="tp-err">⚠️ En dør eller bagklappen står åben</div>' : ''}${lk.windows ? '<div class="tp-err">⚠️ Et vindue står åbent</div>' : ''}</div></section>`;
-  // Opladning: start/stop, ladegrænse og hvad den nuværende opladning koster
-  const lim = [60, 70, 80, 90, 100].map((v) => `<button class="tp-seg${c.limit === v ? ' on' : ''}" data-act="teLimit" data-v="${v}"${busy}>${v}</button>`).join('');
-  const go = charging ? `<button class="tp-go stop${B('stop')}" data-act="teCmd" data-v="stop"${busy}>■ Stop opladning</button>`
-    : `<button class="tp-go${B('start')}" data-act="teCmd" data-v="start"${busy || !plugged ? ' disabled' : ''}>⚡ ${plugged ? 'Start opladning' : 'Kablet er ikke sat i'}</button>`;
-  const kpi = (v, l) => `<span><b>${v}</b><small>${l}</small></span>`;
+    </div></section>`;
+  // Opladning
+  const lim = [60, 70, 80, 90, 100].map((v) => `<button class="tv-seg${c.limit === v ? ' on' : ''}" data-act="teLimit" data-v="${v}"${busy}>${v}</button>`).join('');
+  const go = charging ? `<button class="tv-go stop${B('stop')}" data-act="teCmd" data-v="stop"${busy}>Stop opladning</button>`
+    : `<button class="tv-go${B('start')}" data-act="teCmd" data-v="start"${busy || !plugged ? ' disabled' : ''}>${plugged ? 'Start opladning' : 'Kablet er ikke sat i'}</button>`;
   const done = charging && c.toFull ? new Date(Date.now() + c.toFull * 60000) : null;
-  const charge = `<section class="card tp-charge"><div class="tp-h"><b>Opladning</b>${sess && sess.kwh ? `<small>${charging ? 'Nu' : 'Seneste'} · startet ${hhmm(new Date(sess.start))}</small>` : ''}</div>
-    ${go}
-    <div class="tp-kpis">${charging ? kpi(`${(+c.kw || 0).toLocaleString('da-DK')} kW`, 'effekt') + kpi(done ? hhmm(done) : '–', 'færdig') : ''}${sess && sess.kwh ? kpi(esc(kwhTxt(sess.kwh)), 'ladet') + kpi(esc(teKr(cost)), fixed ? 'fast pris' : 'efter timepris') : !charging ? kpi(`${c.limit || '–'} %`, 'ladegrænse') + kpi(c.range ? c.range + ' km' : '–', 'rækkevidde') : ''}</div>
-    <div class="tp-limw"><small>Ladegrænse · %</small><div class="tp-segs">${lim}</div></div></section>`;
-  // Placering på kort
-  const map = `<section class="card tp-loc"><div class="tp-h"><b>${esc(where)}${homeOk ? `<span class="tp-homet">🏠 ${esc(homeTxt)}${homeRt.traffic && homeRt.delayMin >= 3 ? ` <em>+${homeRt.delayMin} min pga. trafik</em>` : ''}</span>` : ''}</b>${loc ? `<a class="linkbtn ext" href="https://maps.apple.com/?ll=${loc.lat},${loc.lon}&q=${encodeURIComponent(car.name || 'Bilen')}" target="_blank" rel="noopener">Åbn i Kort ›</a>` : ''}</div>
-    ${loc && hm ? '<div class="tp-map" id="teMap"></div>' : '<div class="empty">Bilen har ikke sendt sin placering endnu.</div>'}${lk.odo ? `<div class="tp-foot">${lk.odo.toLocaleString('da-DK')} km kørt</div>` : ''}</section>`;
+  const ck = charging ? [kpi(`${(+c.kw || 0).toLocaleString('da-DK')}<small> kW</small>`, 'effekt'), kpi(done ? hhmm(done) : '–', 'færdig')] : [kpi(`${c.limit || '–'}<small> %</small>`, 'ladegrænse'), kpi(c.range ? `${c.range}<small> km</small>` : '–', 'rækkevidde')];
+  if (sess && sess.kwh) ck.push(kpi(esc(kwhTxt(sess.kwh)), 'ladet'), kpi(esc(teKr(cost)), fixed ? 'fast pris' : 'efter timepris'));
+  const charge = `<section class="card tv-charge">${lbl('Opladning', sess && sess.kwh ? `${charging ? 'Nu' : 'Seneste'} · startet ${hhmm(new Date(sess.start))}` : '')}
+    <div class="tv-kpis">${ck.join('')}</div>
+    <div class="tv-limw"><small>Ladegrænse</small><div class="tv-segs">${lim}</div></div>${go}</section>`;
+  // Placering
+  const map = `<section class="card tv-loc">${lbl('Placering', loc ? `<a class="tv-ext" href="https://maps.apple.com/?ll=${loc.lat},${loc.lon}&q=${encodeURIComponent(car.name || 'Bilen')}" target="_blank" rel="noopener">Åbn i Kort ›</a>` : '')}
+    <div class="tv-where"><b>${esc(where || '–')}</b>${homeOk ? `<span>${esc(homeTxt)}${homeRt.traffic && homeRt.delayMin >= 3 ? ` · +${homeRt.delayMin} min pga. trafik` : ''}</span>` : ''}</div>
+    ${loc && hm ? '<div class="tv-map" id="teMap"></div>' : '<div class="empty">Ingen placering endnu</div>'}</section>`;
   if (loc && hm) setTimeout(() => { const el = document.getElementById('teMap'); if (el) TRM.sync(el, { home: hm, dest: { lat: loc.lat, lon: loc.lon, icon: NAV_LOGO.bilen, car: true }, route: homeOk && homeRt.points ? homeRt.points : null, items: [], flow: false, dark: document.documentElement.style.colorScheme === 'dark' }); }, 0);
-  // Tidligere opladninger med en lille søjle pr. opladning
+  // Tidligere opladninger
   const hist = TE.sessions(); const mx = Math.max(1, ...hist.map((x) => x.kwh || 0));
-  const histHtml = hist.length ? `<section class="card tp-hist"><div class="tp-h"><b>Tidligere opladninger</b><small>${hist.length}</small></div><div class="tp-hl">${hist.map((x) => { const cc = teslaCost(x); const d = new Date(x.start);
-    return `<div class="tp-hr"><span class="tp-hd"><b>${esc(cap(DAYS[d.getDay()]))} ${d.getDate()}. ${esc(MONTHS[d.getMonth()].slice(0, 3))}</b><small>kl. ${hhmm(d)}</small></span><span class="tp-hb"><i style="width:${Math.round(((x.kwh || 0) / mx) * 100)}%"></i></span><b>${esc(kwhTxt(x.kwh))}</b><b class="tp-hc">${esc(teKr(cc))}</b></div>`; }).join('')}</div></section>` : '';
-  // Forbrug: km og brugte % pr. dag (workeren logger kilometertæller og batteri) → km pr. opladning og Wh/km
+  const histHtml = `<section class="card tv-hist">${lbl('Tidligere opladninger', hist.length ? String(hist.length) : '')}${hist.length ? `<div class="tv-hl2">${hist.map((x) => { const cc = teslaCost(x); const d = new Date(x.start);
+    return `<div class="tv-hrow"><span class="tv-hd">${esc(cap(DAYS[d.getDay()]).slice(0, 3))} ${d.getDate()}. ${esc(MONTHS[d.getMonth()].slice(0, 3))}<small>${hhmm(d)}</small></span><span class="tv-hb"><i style="width:${Math.round(((x.kwh || 0) / mx) * 100)}%"></i></span><b>${esc(kwhTxt(x.kwh))}</b><b class="tv-hc">${esc(teKr(cc))}</b></div>`; }).join('')}</div>` : '<div class="empty">Ingen endnu</div>'}</section>`;
+  // Kørsel og forbrug
   const dv = car.drive || { days: {}, samples: [] }; let use = '';
   {
     const today0 = startOfDay(new Date()); const dayKey = (d) => TD.iso(d);
     const last = (n) => [...Array(n)].map((_, k) => addDays(today0, -(n - 1 - k)));
-    const d30 = last(30).map((d) => dv.days[dayKey(d)] || { km: 0, pct: 0 }); const km30 = d30.reduce((a, x) => a + x.km, 0); const pct30 = d30.reduce((a, x) => a + x.pct, 0);
+    const d30 = last(30).map((d) => dv.days[dayKey(d)] || { km: 0, pct: 0 }); const km30 = d30.reduce((a, x) => a + x.km, 0);
     const ses = TE.sessions().filter((x) => x.from != null && x.to != null && x.to > x.from + 5 && x.kwh);
-    const capKwh = ses.length ? ses.reduce((a, x) => a + x.kwh, 0) / ses.reduce((a, x) => a + (x.to - x.from), 0) * 100 : null; // kWh pr. 100 % (inkl. ladetab)
-    // Km pr. % batteri: kun dage/stykker uden opladning undervejs (ekm). Ældre dage uden ekm bruges ikke. Reserve: de enkelte målinger.
+    const capKwh = ses.length ? ses.reduce((a, x) => a + x.kwh, 0) / ses.reduce((a, x) => a + (x.to - x.from), 0) * 100 : null;
     const ekm30 = d30.reduce((a, x) => a + (x.ekm || 0), 0); const epct30 = d30.reduce((a, x) => a + (x.ekm ? x.pct : 0), 0);
     const fromSamples = (() => { const sm = dv.samples || []; let km = 0, pct = 0; for (let k = sm.length - 1; k > 0 && km < 400; k--) { const dk = sm[k].o - sm[k - 1].o; const dl = sm[k - 1].l - sm[k].l; if (dk > 0 && dk < 500 && dl >= 0) { km += dk; pct += dl; } } return pct >= 5 ? km / pct : null; })();
-    let kmPct = epct30 >= 5 ? ekm30 / epct30 : fromSamples; if (kmPct && (kmPct < 1.5 || kmPct > 9)) kmPct = null; // urealistisk – vis hellere ingenting
+    let kmPct = epct30 >= 5 ? ekm30 / epct30 : fromSamples; if (kmPct && (kmPct < 1.5 || kmPct > 9)) kmPct = null;
     const full = kmPct ? Math.round(kmPct * 100) : null;
     const wh = kmPct && capKwh ? Math.round((capKwh * 10) / kmPct) : null;
-    const sinceKm = dv.since && dv.last ? Math.round(dv.last.odo - dv.since.odo) : null; const sincePct = dv.since && dv.last ? Math.max(0, dv.since.level - dv.last.level) : null;
     const d14 = last(14).map((d) => ({ d, km: (dv.days[dayKey(d)] || {}).km || 0 })); const mk = Math.max(1, ...d14.map((x) => x.km));
-    // Rækkevidde nu, regnet ud fra forbruget på de seneste 15, 150 og 300 km (kun fald i batteri, mens bilen har kørt)
     const rangeFrom = (target) => { const sm = dv.samples || []; let km = 0, pct = 0;
-      // Stykker, hvor bilen er blevet ladet undervejs (batteriet steg), springes helt over – ellers tæller km uden at batteriforbruget gør
       for (let k = sm.length - 1; k > 0 && km < target; k--) { const dk = sm[k].o - sm[k - 1].o; const dl = sm[k - 1].l - sm[k].l; if (dk > 0 && dk < 500 && dl >= 0) { km += dk; pct += dl; } }
       if (km < target * 0.7 || pct < Math.max(2, target / 60) || c.level == null) return null;
-      const kmPerPct = km / pct; if (kmPerPct < 1.5 || kmPerPct > 9) return null; // urealistisk (fx afrunding på få km) – vis hellere ingenting
-      return Math.round(kmPerPct * c.level); };
-    const rng = [15, 150, 300].map((t) => [t, rangeFrom(t)]);
-    const rngHtml = `<div class="tp-rng"><b>Km tilbage på batteriet</b><div class="tp-kpis">${rng.map(([t, v]) => kpi(v ? `≈ ${v} km` : '–', `ud fra seneste ${t} km`)).join('')}${c.range ? kpi(`${c.range} km`, 'Teslas eget bud') : ''}</div></div>`;
-    use = `<section class="card tp-use"><div class="tp-h"><b>Kørsel og forbrug</b><small>seneste 30 dage</small></div>${rngHtml}
-      <div class="tp-rng"><b>Forbrug</b></div><div class="tp-kpis">${kpi(full ? `≈ ${full} km` : '–', 'på en fuld opladning')}${kpi(c.limit && kmPct ? `≈ ${Math.round(kmPct * c.limit)} km` : '–', `ved ${c.limit || 80} % ladegrænse`)}${kpi(wh ? `${wh} Wh/km` : '–', 'forbrug')}${kpi(`${Math.round(km30).toLocaleString('da-DK')} km`, 'kørt')}</div>
-      ${sinceKm !== null && !charging ? (() => { const lastS = TE.sessions()[0]; const ld = lastS ? new Date(lastS.start) : null;
-        const kwhU = capKwh && sincePct ? (capKwh * sincePct) / 100 : null; const whT = kwhU && sinceKm > 5 ? Math.round((kwhU * 1000) / sinceKm) : null;
-        return `<div class="tp-since2"><div class="tp-sh"><b>Siden bilen sidst blev ladet</b>${ld ? `<small>${esc(cap(DAYS[ld.getDay()]))} ${ld.getDate()}. ${esc(MONTHS[ld.getMonth()].slice(0, 3))} kl. ${hhmm(ld)}${lastS.to ? ` · til ${Math.round(lastS.to)} %` : ''}</small>` : ''}</div>
-          <div class="tp-kpis">${kpi(`${sinceKm.toLocaleString('da-DK')} km`, 'kørt siden')}${kpi(`${Math.round(sincePct)} %`, 'af batteriet brugt')}${kwhU ? kpi(`≈ ${kwhU.toLocaleString('da-DK', { maximumFractionDigits: 1 })} kWh`, 'strøm brugt') : ''}${whT ? kpi(`${whT} Wh/km`, 'forbrug på de km') : ''}</div></div>`; })() : ''}
-      <div class="tp-days">${d14.map((x) => `<span title="${x.d.getDate()}/${x.d.getMonth() + 1}: ${Math.round(x.km)} km"><i style="height:${Math.round((x.km / mk) * 100)}%"></i><small>${cap(DAYS[x.d.getDay()]).slice(0, 1)}</small></span>`).join('')}</div>
-      ${!full ? '<div class="tp-foot">Måles fra i dag – tallene kommer, efterhånden som bilen kører og lader.</div>' : ''}</section>`;
+      const kmPerPct = km / pct; if (kmPerPct < 1.5 || kmPerPct > 9) return null; return Math.round(kmPerPct * c.level); };
+    const r15 = rangeFrom(15), r150 = rangeFrom(150), r300 = rangeFrom(300);
+    const v = (n, u = 'km') => (n ? `${n.toLocaleString('da-DK')}<small> ${u}</small>` : '–');
+    use = `<section class="card tv-use">${lbl('Kørsel og forbrug', 'seneste 30 dage')}
+      <div class="tv-sub">Km tilbage nu</div>
+      <div class="tv-kpis k4">${kpi(v(r15), 'seneste 15 km')}${kpi(v(r150), 'seneste 150 km')}${kpi(v(r300), 'seneste 300 km')}${kpi(v(c.range), 'Teslas eget bud')}</div>
+      <div class="tv-sub">Forbrug</div>
+      <div class="tv-kpis k4">${kpi(v(full), 'på fuld opladning')}${kpi(v(c.limit && kmPct ? Math.round(kmPct * c.limit) : null), `ved ${c.limit || 80} %`)}${kpi(v(wh, 'Wh/km'), 'forbrug')}${kpi(v(Math.round(km30)), 'kørt')}</div>
+      <div class="tv-days">${d14.map((x, k) => `<span class="${k === 13 ? 'now' : ''}"><em>${x.km >= 1 ? Math.round(x.km) : ''}</em><i style="height:${Math.max(x.km ? 4 : 0, Math.round((x.km / mk) * 100))}%"></i><small>${cap(DAYS[x.d.getDay()]).slice(0, 1)}</small></span>`).join('')}</div></section>`;
   }
-  return head(upd) + `<div class="tp fit v2">${hero}${charge}${use}${map}${histHtml.replace('<section class="card tp-hist">', '<section class="card tp-hist" data-n="' + hist.length + '">') || '<section class="card tp-hist"><div class="tp-h"><b>Tidligere opladninger</b></div><div class="empty">Ingen endnu.</div></section>'}</div>`;
+  return head(upd) + `<div class="tv${charging ? ' on' : ''}">${hero}${charge}${map}${use}${histHtml}</div>`;
 }
 function teslaSettings() {
   const st = TE.state.status; if (st === null && hasProxy()) loadTesla();
@@ -7499,8 +7504,8 @@ const act = {
   teRefresh: () => { TE.load(true).then(() => softRender()); },
   teAsk: (b) => { ui.teConfirm = b.dataset.v; renderMain(false); clearTimeout(ui.teConfirmT); ui.teConfirmT = setTimeout(() => { ui.teConfirm = ''; if (['bilen', 'forside'].includes(ui.page)) renderMain(false); }, 5000); },
   teCmd: async (b) => { const v = b.dataset.v; ui.teErr = ''; ui.teConfirm = ''; renderMain(false);
-    const MSG = { start: 'Opladningen starter', stop: 'Opladningen stopper', lock: 'Bilen låses', unlock: 'Bilen låses op', climate_on: 'Klimaet tændes', climate_off: 'Klimaet slukkes', flash: 'Bilen blinker', honk: 'Bilen dytter', wake: 'Bilen vækkes …' };
-    try { await TE.cmd(v); toast(MSG[v] || 'OK'); if (v === 'wake') setTimeout(() => TE.load(true).then(() => softRender()), 20000); } catch (e) { ui.teErr = e.message; } renderMain(false); },
+    const MSG = { start: 'Opladningen starter', stop: 'Opladningen stopper', lock: 'Bilen låses', unlock: 'Bilen låses op', climate_on: 'Klimaet tændes', climate_off: 'Klimaet slukkes', flash: 'Bilen blinker', honk: 'Bilen dytter', wake: 'Bilen er vågen' };
+    if (TE.state.car && !TE.state.car.online) toast('Vækker bilen …'); try { await TE.cmd(v); toast(MSG[v] || 'OK'); } catch (e) { ui.teErr = e.message; } renderMain(false); },
   teLimit: async (b) => { ui.teErr = ''; try { await TE.cmd('limit', { percent: +b.dataset.v }); toast('Ladegrænse ' + b.dataset.v + ' %'); } catch (e) { ui.teErr = e.message; } renderMain(false); },
   accToggle: (b) => { const A = settings.access = settings.access || {}; const K = A.kids = A.kids || {}; const id = b.dataset.id;
     if (K[id]) delete K[id]; else K[id] = { off: [], settings: false }; save(); renderMain(false); },
