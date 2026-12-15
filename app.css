@@ -8184,3 +8184,7 @@ body:has(#phSaver):has(#updBanner) .upd-banner.upd-app{bottom:290px}
 .vi-r.late b{color:#E5484D}
 .vi-none{font-size:20px;padding:24px 0;color:var(--muted)}
 .vi-box .va-btns{display:flex;justify-content:flex-end;margin-top:14px}.vi-box .va-btns .btn{min-height:var(--h-btn,48px);padding:0 28px;font-size:16px}
+
+/* Startsiden: mikrofon i toppen ved siden af klokken (samme runde knap) */
+:root .chap-top .chap-mic{margin-left:auto;align-self:center}
+:root .chap-top .chap-mic+.chap-bell{margin-left:14px}

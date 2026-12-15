@@ -1,5 +1,5 @@
 {
-  "version": "1.326.1",
+  "version": "1.326.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.326.2",
+      "date": "15. december 2026",
+      "title": "Mikrofon på startsiden",
+      "items": [
+        "Startsiden har nu en mikrofon øverst ved siden af klokken"
+      ]
+    },
     {
       "version": "1.326.1",
       "date": "15. december 2026",
