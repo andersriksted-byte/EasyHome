@@ -1,5 +1,5 @@
 {
-  "version": "1.311.4",
+  "version": "1.311.5",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.311.5",
+      "date": "15. december 2026",
+      "title": "Fejlfinding af fraværsprocent",
+      "items": [
+        "Indstillinger → Aula har et fold-ud-punkt “Fraværsdata fra skolen”, så vi kan finde, hvor skolen gemmer fraværsprocenten"
+      ]
+    },
     {
       "version": "1.311.4",
       "date": "15. december 2026",

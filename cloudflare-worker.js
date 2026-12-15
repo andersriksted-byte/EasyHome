@@ -970,11 +970,15 @@ async function muAbsence(req, env, ctx, path) {
       const stats = {};
       const nums = (o, pre, out, depth) => { if (!o || typeof o !== 'object' || depth > 3) return; for (const [k, v] of Object.entries(o)) { if (k === 'fravaerRegistreringer') continue; const key = pre ? pre + '.' + k : k;
         if (typeof v === 'number' && /procent|pct|percent|lektion|antal|kategori|aarsag|total|samlet/i.test(key)) out[key] = v; else if (typeof v === 'string' && /^(aarsag|kategori)/i.test(k) && v.length < 60) out[key] = v; else if (v && typeof v === 'object') nums(v, key, out, depth + 1); } };
-      (per.elever || []).forEach((e) => { const o = {}; nums(e, '', o, 0); stats[e.personGuid] = o; });
+      // Feltnavne (kun navne, ingen værdier) til fejlfinding af, hvor skolen lægger procenterne
+      const keysOf = (o, pre, out, depth) => { if (!o || typeof o !== 'object' || depth > 2) return; for (const [k, v] of Object.entries(o)) { if (k === 'fravaerRegistreringer') continue; const key = pre ? pre + '.' + k : k; out.push(key + ':' + (Array.isArray(v) ? 'liste' + v.length : typeof v)); if (v && typeof v === 'object' && !Array.isArray(v)) keysOf(v, key, out, depth + 1); else if (Array.isArray(v) && v[0] && typeof v[0] === 'object') keysOf(v[0], key + '[0]', out, depth + 1); } };
+      const topKeys = []; keysOf(per, '', topKeys, 0);
+      (per.elever || []).forEach((e) => { const o = {}; nums(e, '', o, 0); const ks = []; keysOf(e, '', ks, 0); o.__keys = ks.slice(0, 80).join(' '); stats[e.personGuid] = o; });
+      stats.__top = { __keys: topKeys.filter((k) => !k.startsWith('elever')).slice(0, 40).join(' ') };
       try { const st = await muCall(env, '/api/elev/fravaer/hentfravaersstatistik', { personGuider: kids.map((k) => k.guid), fra: { dato: muIso(sy + '-08-01', '00:00') }, til: { dato: muIso(now.toISOString().slice(0, 10), '23:59') } });
         const list = Array.isArray(st) ? st : st.elever || st.statistik || [];
         (Array.isArray(list) ? list : []).forEach((e) => { const g = e.personGuid || e.elevGuid; if (!g) return; const o = stats[g] || (stats[g] = {}); nums(e, 'st', o, 0); });
-      } catch (e) { /* ikke alle skoler har statistikken */ }
+      } catch (e) { stats.__top.__stat = String(e.message || e).slice(0, 80); }
       const out = { kids, groups, stats, at: Date.now() };
       ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=300' } })));
       return json(env, out);

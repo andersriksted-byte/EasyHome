@@ -6031,7 +6031,8 @@ function aulaSettings() {
     <button class="svc2-r${a.skema ? ' on' : ''}" data-act="auToggle" data-k="skema" role="switch" aria-checked="${!!a.skema}" style="--tc:${AULA_C}"><i class="tab-ic">${svg('skole', 18)}</i><b>Vis skemaet (timer)</b><span class="tgl" aria-hidden="true"><i></i></span></button>
     
     ${AU.state.errors && AU.state.errors.length ? `<div class="small err">${esc(AU.state.errors.join(' · '))}</div>` : ''}
-    ${ui.auMsg ? `<div class="small ${ui.auMsg.err ? 'err' : 'muted'}">${esc(ui.auMsg.text)}</div>` : ''}</section>`;
+    ${ui.auMsg ? `<div class="small ${ui.auMsg.err ? 'err' : 'muted'}">${esc(ui.auMsg.text)}</div>` : ''}
+    <details class="mx-fold"><summary>Fraværsdata fra skolen</summary><div class="small mu-diag">${Object.entries(AU.mu.stats || {}).map(([g, o]) => `<p><b>${esc(g === '__top' ? 'Fælles' : (AU.mu.kids.find((m) => m.guid === g) || {}).name || '?')}</b><br>${Object.entries(o).map(([k, v]) => `${esc(k)} = ${esc(String(v))}`).join('<br>')}</p>`).join('') || 'Ingen data endnu – åbn Fravær på Aula-siden først'}</div></details></section>`;
 }
 const auWhen = (d) => { if (!d) return ''; const k = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000); return k === 0 ? 'I dag ' + hhmm(d) : k === 1 ? 'I går ' + hhmm(d) : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
 // Skraldespand til læste Aula-opslag: { [person]: { bin: [id], gone: [id] } }
@@ -6165,8 +6166,8 @@ function muPct(guid) {
   const st = (AU.mu.stats || {})[guid]; if (!st) return null; const o = {};
   const put = (txt, v) => { if (typeof v !== 'number' || !isFinite(v)) return; if (v > 0 && v <= 1 && !/procent/i.test(txt)) v *= 100; const t = txt.toLowerCase();
     const k = /syg/.test(t) ? 'syg' : /ekstra|frihed|fri\b/.test(t) ? 'fri' : /ulovlig/.test(t) ? 'ulov' : /samlet|total|ialt|i alt/.test(t) ? 'tot' : ''; if (k && o[k] == null) o[k] = v; };
-  Object.entries(st).forEach(([key, v]) => { if (!/procent|pct|percent/i.test(key) || typeof v !== 'number') return;
-    const pre = key.slice(0, key.lastIndexOf('.') + 1); const lab = Object.entries(st).find(([k2, v2]) => typeof v2 === 'string' && k2.startsWith(pre) && k2.slice(pre.length).indexOf('.') < 0);
+  Object.entries(st).forEach(([key, v]) => { if (key.startsWith('__') || !/procent|pct|percent/i.test(key) || typeof v !== 'number') return;
+    const pre = key.slice(0, key.lastIndexOf('.') + 1); const lab = Object.entries(st).find(([k2, v2]) => typeof v2 === 'string' && !k2.startsWith('__') && k2.startsWith(pre) && k2.slice(pre.length).indexOf('.') < 0);
     put(lab ? lab[1] + ' ' + key : key, v); });
   if (o.tot == null && (o.syg != null || o.fri != null)) o.tot = (o.syg || 0) + (o.fri || 0) + (o.ulov || 0);
   return Object.keys(o).length ? o : null;
