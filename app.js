@@ -3075,9 +3075,15 @@ const vaNorm = (x) => String(x || '').toLowerCase().replace(/[.,!?]/g, ' ').repl
 // Find et rum/en afspiller i sætningen: "i køkkenet" → "Køkken" (bestemt form, -et/-en/-n, tåles)
 function vaFind(text, names) {
   const t = ' ' + vaNorm(text) + ' '; let best = null;
-  names.forEach((n) => { const b = vaNorm(n); if (!b) return; const forms = [b, b + 'et', b + 'en', b + 'n', b + 'e', b.replace(/e$/, 'et')];
+  names.forEach((n) => { const b = vaNorm(n); if (!b) return; const forms = [b, b + 'et', b + 'en', b + 'n', b + 'e', b.replace(/e$/, 'et'), b.replace(/e$/, 'en')];
     if (forms.some((f) => t.includes(' ' + f + ' ')) && (!best || b.length > vaNorm(best).length)) best = n; });
-  return best;
+  if (best) return best;
+  // Tåler at talegenkendelsen staver rummet lidt forkert ("køkken" / "kjøkkenet", "lille badeværelse" / "lille bad")
+  const dice = (a, b) => { const g = (x) => { const r = []; for (let i = 0; i < x.length - 1; i++) r.push(x.slice(i, i + 2)); return r; }; const A = g(a), B0 = g(b), B = B0.slice(); if (!A.length || !B.length) return 0; let h = 0; A.forEach((x) => { const k = B.indexOf(x); if (k >= 0) { h++; B.splice(k, 1); } }); return (2 * h) / (A.length + B0.length); };
+  const words = vaNorm(text).split(' '); let bs = 0;
+  names.forEach((n) => { const b = vaNorm(n).replace(/\s/g, ''); const k = vaNorm(n).split(' ').length;
+    for (let i = 0; i + k <= words.length; i++) { const w = words.slice(i, i + k).join('').replace(/(et|en)$/, ''); const sc = dice(w, b.replace(/e$/, '')); if (sc > bs) { bs = sc; best = n; } } });
+  return bs >= 0.72 ? best : null;
 }
 const vaRoomWords = (t, name) => { if (!name) return t; const b = vaNorm(name); return vaNorm(t).replace(new RegExp(`\\b(?:i|på|inde i|ude i|ude på)?\\s*(?:${[b + 'et', b + 'en', b + 'n', b].map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g'), ' ').replace(/\s+/g, ' ').trim(); };
 // Hver forståelse giver en beskrevet handling { txt, run } – intet udføres, før brugeren har trykket Udfør
@@ -3120,13 +3126,14 @@ async function vaMusic(c) {
 async function vaPlan(text) {
   const t = vaNorm(text);
   if (/indkøb|indkøbslist|handle|menuen|madplan|skal lave|ingredienser|opskrift/.test(t)) return [{ ok: true, ic: '🛒', txt: 'Lav en indkøbsliste/madplan ud fra det sagte – du ser den, før den gemmes', madro: true, run: async () => { mdRevIngest(text); mdRevRender(); } }];
-  const parts = text.split(/\s*(?:,|\bog så\b|\bog\b)\s*(?=(?:tænd|sluk|dæmp|skru|spil|afspil|sæt|jeg vil|høre|stop|pause)\b)/i).filter((x) => x.trim());
+  const parts = text.split(/\s*(?:,|\bog så\b|\bog\b|\bsamt\b)\s*(?=(?:tænd|sluk|dæmp|skru|spil|afspil|sæt|start|jeg vil|kan du|vil du|høre|lytte|stop|pause)\w*)/i).filter((x) => x.trim());
   const out = [];
   for (const c of parts) {
     const n = vaNorm(c);
     try {
-      if (/\b(lys|lyset|lampe|lamper|lamperne)\b/.test(n) || (/\b(tænd|sluk|dæmp)\b/.test(n) && !/musik|sonos|radio/.test(n))) out.push(await vaLight(c));
-      else if (/\b(høre|spil|spille|afspil|musik|radio|sang|pause|stop|lydstyrke|skru op|skru ned)\b/.test(n)) out.push(await vaMusic(c));
+      const musicy = /\b(høre|hør|lytte|spil\w*|afspil\w*|musik\w*|radio|sang\w*|nummer\w*|album|playliste|podcast|pause|stop\w*|lydstyrke|lyden|skru op|skru ned|start musik\w*|sonos)\b/.test(n);
+      if (!musicy && (/\b(lys|lyset|lampe\w*|loftlampe\w*)\b/.test(n) || /\b(tænd\w*|sluk\w*|dæmp\w*)\b/.test(n))) out.push(await vaLight(c));
+      else if (musicy) out.push(await vaMusic(c));
       else out.push({ ok: false, txt: `Forstod ikke “${c.trim()}”` });
     } catch (e) { out.push({ ok: false, txt: e.message }); }
   }
@@ -3149,7 +3156,13 @@ async function vaInterpret(text) { VOX.st = { heard: text, work: true, acts: [] 
 let vaBusy = false;
 async function vaListen() {
   if (vaBusy) return; vaBusy = true; VOX.st = { busy: true }; vaRender();
-  try { const r = await LY.native('listen', {}, 25000); await vaInterpret(r.text); }
+  try { const r = await LY.native('listen', {}, 25000);
+    // Talegenkendelsen giver op til 3 bud på, hvad der blev sagt – vælg det, der giver flest forståede handlinger
+    const alts = [...new Set([r.text].concat(r.alts || []).filter(Boolean))].slice(0, 3);
+    if (alts.length > 1) { VOX.st = { heard: alts[0], work: true, acts: [] }; vaRender(); let best = null;
+      for (const a of alts) { const acts = await vaPlan(a).catch(() => []); const sc = acts.filter((x) => x.ok).length * 10 - acts.filter((x) => !x.ok).length; if (!best || sc > best.sc) best = { a, acts, sc }; }
+      if (VOX.st) { VOX.st = { heard: best.a, acts: best.acts }; vaRender(); } }
+    else await vaInterpret(r.text); }
   catch (e) { VOX.st = { heard: '', acts: [{ ok: false, txt: /svarer ikke|Ukendt|unknown/i.test(e.message) ? 'Opdater appen på skærmen for at bruge stemmen' : e.message }] }; vaRender(); }
   vaBusy = false;
 }

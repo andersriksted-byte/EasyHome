@@ -1,5 +1,5 @@
 {
-  "version": "1.322.0",
+  "version": "1.322.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.322.1",
+      "date": "15. december 2026",
+      "title": "Stemmen forstår mere",
+      "items": [
+        "Skærmen vælger det bedste af flere bud på, hvad der blev sagt",
+        "Rum genkendes, selvom de bliver stavet lidt forkert, og flere måder at sige tænd, sluk og spil forstås"
+      ]
+    },
     {
       "version": "1.322.0",
       "date": "15. december 2026",
