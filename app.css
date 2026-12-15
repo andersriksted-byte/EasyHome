@@ -8088,3 +8088,18 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .md-heard{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--text) 6%,transparent);font-weight:300}
 .md-heard>span{font-size:14px;color:var(--muted);font-style:italic}
 .md-hchips{display:flex;flex-wrap:wrap;gap:6px}.md-hchips b{font-weight:400;font-size:14px;padding:6px 12px;border-radius:99px;background:color-mix(in srgb,var(--pastel4,#FFD4A8) 30%,transparent)}
+/* Madro: opsummering af indtalte varer */
+.md-rev{width:min(620px,92vw);max-height:86vh;display:flex;flex-direction:column;gap:14px;padding:24px!important;border-radius:28px!important;font-weight:300;--mc:var(--pastel4,#FFD4A8)}
+.md-rh{display:flex;align-items:center;gap:14px}.md-rh>i{font-style:normal;font-size:34px}
+.md-rh small{display:block;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.md-rh b{font-size:26px;font-weight:400}
+.md-rheard{font-size:14px;font-style:italic;color:var(--muted);line-height:1.4}
+.md-rlist{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0}
+.md-rrow{display:flex;gap:6px}
+.md-rrow input{flex:1;height:var(--h-btn,48px);padding:0 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:inherit;font-size:18px;font-weight:300}
+.md-rdel{flex:none;width:var(--h-btn,48px);height:var(--h-btn,48px);border:0;border-radius:14px;font-size:22px;cursor:pointer;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
+.md-rtools{display:flex;gap:8px}
+.md-rmic,.md-radd{height:var(--h-ctl,40px);padding:0 16px;border:0;border-radius:99px;font:inherit;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
+.md-rmic{background:var(--mc);color:#3d2208}.md-rmic.on{background:#E5484D;color:#fff}
+.md-rfoot{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.md-rfoot .btn{height:var(--h-btn,48px);justify-content:center}
+.md-rfoot .btn.primary{background:var(--mc);color:#3d2208;box-shadow:0 6px 18px -6px color-mix(in srgb,var(--mc) 65%,transparent)}
+.md-rfoot .btn.primary:disabled{opacity:.45;box-shadow:none}

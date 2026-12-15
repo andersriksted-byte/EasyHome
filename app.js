@@ -6609,7 +6609,7 @@ function mdShop() {
   const sug = MD.suggestions(ui.mdSq || '');
   const sugHtml = sug.length ? `<div class="md-sug"><span class="md-gk">${ui.mdSq ? 'Forslag' : 'Ofte købt'}</span><div class="md-sugl">${sug.map((s) => `<button class="chip" data-act="mdSug" data-v="${esc(cap(s.n))}">＋ ${esc(cap(s.n))}</button>`).join('')}</div></div>` : '';
   return `<section class="card md-card"><form class="md-add" onsubmit="return false"><input id="mdAddIn" type="text" placeholder="Tilføj vare, fx 2 l mælk" autocomplete="off" enterkeyhint="done" value="${esc(ui.mdSq || '')}" oninput="__mdSq(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.querySelector('button').click()}"><button class="btn primary" data-act="mdAdd">Tilføj</button>${LY.isHub() ? `<button class="md-mic${ui.mdMic ? ' on' : ''}" data-act="mdMic" aria-label="Tal varer ind">${ui.mdMic === 'busy' ? '<i class="md-wave"><i></i><i></i><i></i><i></i></i>' : '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'}</button>` : ''}</form>
-    ${ui.mdHeard ? `<div class="md-heard"><span>🎤 “${esc(ui.mdHeard.text)}”</span><div class="md-hchips">${ui.mdHeard.items.map((x) => `<b>${esc(x)}</b>`).join('')}</div></div>` : ''}
+
     ${sugHtml}${seg}
     ${order.length ? `<div class="md-glist">${order.map((k) => `<div class="md-grp"><div class="md-gh"><span>${esc(head(k))}</span><em>${groups[k].filter((x) => !x.checked).length || '✓'}</em></div><div class="md-its">${groups[k].slice().sort((x, y) => (x.checked ? 1 : 0) - (y.checked ? 1 : 0)).map((x) => it(x, G === 'dish' && k !== OTHER ? k : null)).join('')}</div></div>`).join('')}</div>` : done.length ? '<div class="md-clean">Alle varer er fundet – tryk <b>Afslut indkøb</b></div>' : '<div class="md-clean">Listen er tom</div>'}
     ${done.length ? `<div class="md-foot"><button class="chip" data-act="mdFoundT">${showFound ? 'Skjul fundne varer ▴' : `Vis fundne varer (${done.length}) ▾`}</button><button class="btn primary md-put md-finish${ui.mdFinAsk ? ' ask' : ''}" data-act="mdFinish">${ui.mdFinAsk ? 'Tryk igen for at afslutte' : `Afslut indkøb · ${done.length} ${done.length === 1 ? 'vare' : 'varer'}`}</button></div>` : ''}</section>`;
@@ -6628,7 +6628,7 @@ function mdSplitSpeech(text) {
   const parts = String(text || '').toLowerCase().replace(/[.!?]/g, ' ').split(/\s*(?:,|;|\bog så\b|\bog\b|\bsamt\b|\bplus\b|\bderudover\b)\s*/).map((x) => x.trim()).filter(Boolean);
   const out = [];
   parts.forEach((p) => {
-    const w = p.split(/\s+/).filter((x) => !/^(jeg|vil|gerne|have|skal|bruge|købe|noget|lidt|også|husk|tilføj)$/.test(x));
+    const w = p.split(/\s+/).filter((x) => !/^(jeg|vi|du|i|vil|gerne|have|skal|bruge|købe|køb|hent|hente|noget|nogle|lidt|også|husk|huske|tilføj|mangler|mangle|der|det|er|så|lige|altså|øh|øhm|hmm|måske|da|tak|indkøbslisten|listen|på|til|ny|nyt|nye)$/.test(x));
     let cur = [], hasHead = false;
     const flush = () => { if (cur.length) out.push(cur.join(' ')); cur = []; hasHead = false; };
     w.forEach((x, i) => {
@@ -6641,6 +6641,28 @@ function mdSplitSpeech(text) {
     flush();
   });
   return out.map((x) => x.replace(/^(\d+(?:[.,]\d+)?\s*(?:[a-zæøå]+\s+)?)?(.)/, (m, a, c) => (a || '') + c.toUpperCase())).filter((x) => x.length > 1);
+}
+async function mdRevListen() {
+  ui.mdMic = 'busy'; if (!ui.mdRev) ui.mdRev = { items: [], heard: [] }; mdRevRender(); renderMain(false);
+  try {
+    const r = await LY.native('listen', {}, 25000);
+    const R = ui.mdRev || (ui.mdRev = { items: [], heard: [] });
+    R.heard.push(r.text); mdSplitSpeech(r.text).forEach((x) => { if (!R.items.some((y) => y.toLowerCase() === x.toLowerCase())) R.items.push(x); });
+  } catch (e) { toast(/svarer ikke|Ukendt|unknown/i.test(e.message) ? 'Opdater appen på skærmen for at tale varer ind' : e.message); if (ui.mdRev && !ui.mdRev.items.length && !ui.mdRev.heard.length) ui.mdRev = null; }
+  ui.mdMic = null; mdRevRender(); renderMain(false);
+}
+function mdRevClose() { document.getElementById('mdRev')?.remove(); ui.mdRev = null; }
+function mdRevRender() {
+  const R = ui.mdRev; if (!R) return mdRevClose();
+  let m = document.getElementById('mdRev');
+  if (!m) { m = document.createElement('div'); m.className = 'upd-modal md-rev-modal'; m.id = 'mdRev'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m);
+    m.addEventListener('input', (ev) => { const i = ev.target.dataset && ev.target.dataset.rev; if (i != null && ui.mdRev) ui.mdRev.items[+i] = ev.target.value; }); }
+  const busy = ui.mdMic === 'busy';
+  m.innerHTML = `<div class="upd-box md-rev"><div class="md-rh"><i>🛒</i><span><small>${busy ? 'Jeg lytter …' : 'Skal dette på indkøbslisten?'}</small><b>${R.items.length ? `${R.items.length} ${R.items.length === 1 ? 'vare' : 'varer'}` : busy ? 'Sig, hvad I mangler' : 'Ingen varer endnu'}</b></span></div>
+    ${R.heard.length ? `<div class="md-rheard">${R.heard.map((h) => `“${esc(h)}”`).join(' · ')}</div>` : ''}
+    <div class="md-rlist">${R.items.map((x, i) => `<div class="md-rrow"><input value="${esc(x)}" data-rev="${i}" aria-label="Vare ${i + 1}" enterkeyhint="done"><button class="md-rdel" data-act="mdRevDel" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}</div>
+    <div class="md-rtools"><button class="md-rmic${busy ? ' on' : ''}" data-act="mdRevMic">${busy ? '<i class="md-wave"><i></i><i></i><i></i><i></i></i> Lytter …' : '🎤 Tal mere'}</button><button class="md-radd" data-act="mdRevAdd">＋ Skriv en vare</button></div>
+    <div class="md-rfoot"><button class="btn big" data-act="mdRevX">Fortryd</button><button class="btn big primary" data-act="mdRevSend"${R.items.length ? '' : ' disabled'}>Send til indkøbslisten</button></div></div>`;
 }
 window.__mdAQ = (v) => { if (ui.mdAdd) ui.mdAdd.q = v; renderMain(false); };
 const mdSearch = (fn, val, ph) => `<label class="md-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" placeholder="${ph}" autocomplete="off" enterkeyhint="search" oninput="${fn}(this.value)" value="${esc(val || '')}">${val ? `<button type="button" class="md-qx" data-act="mdQClear" aria-label="Ryd søgning">✕</button>` : ''}</label>`;
@@ -7262,17 +7284,16 @@ const act = {
   mdWk: (b) => { ui.mdWk = +b.dataset.v; renderMain(); },
   mdMeal: (b) => { ui.mdMeal = b.dataset.v; renderMain(); },
   mdTick: (b) => { MD.toggleItem(b.dataset.id); },
-  mdMic: async () => {
-    if (ui.mdMic) return; ui.mdMic = 'busy'; ui.mdHeard = null; renderMain(false);
-    try {
-      const r = await LY.native('listen', {}, 20000);
-      const items = mdSplitSpeech(r.text);
-      ui.mdHeard = { text: r.text, items }; ui.mdMic = null; renderMain(false);
-      for (const it of items) await MD.addItem(it);
-      toast(items.length ? `${items.length} ${items.length === 1 ? 'vare' : 'varer'} på listen` : 'Jeg forstod ingen varer – prøv igen');
-      setTimeout(() => { ui.mdHeard = null; renderMain(false); }, 8000);
-    } catch (e) { ui.mdMic = null; toast(/svarer ikke|Ukendt|unknown/i.test(e.message) ? 'Opdater appen på skærmen for at tale varer ind' : e.message); renderMain(false); }
-  },
+  // Tal ind → opsummering i et vindue, hvor varerne kan rettes, før de sendes til indkøbslisten
+  mdMic: async () => { if (ui.mdMic) return; mdRevListen(); },
+  mdRevMic: () => { if (!ui.mdMic) mdRevListen(); },
+  mdRevDel: (b) => { const R = ui.mdRev; if (!R) return; R.items.splice(+b.dataset.i, 1); mdRevRender(); },
+  mdRevAdd: () => { const R = ui.mdRev; if (!R) return; R.items.push(''); mdRevRender(); setTimeout(() => { const ins = document.querySelectorAll('#mdRev input'); ins[ins.length - 1]?.focus(); }, 30); },
+  mdRevX: () => mdRevClose(),
+  mdRevSend: async (b) => { const R = ui.mdRev; if (!R) return; const items = R.items.map((x) => x.trim()).filter(Boolean); if (!items.length) { mdRevClose(); return; }
+    b.disabled = true; b.textContent = 'Sender …';
+    try { for (const it of items) await MD.addItem(it); toast(`${items.length} ${items.length === 1 ? 'vare' : 'varer'} på indkøbslisten`); mdRevClose(); renderMain(false); }
+    catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Send til indkøbslisten'; } },
   mdAdd: async () => { const i = document.getElementById('mdAddIn'); const v = i && i.value.trim(); if (!v) { i && i.focus(); return; } i.value = ''; ui.mdSq = ''; renderMain(false); try { await MD.addItem(v); } catch (e) { toast('Madro: ' + e.message); } },
   mdSug: async (b) => { const i = document.getElementById('mdAddIn'); if (i) i.value = ''; ui.mdSq = ''; renderMain(false); try { await MD.addItem(b.dataset.v); toast(b.dataset.v + ' er på listen'); } catch (e) { toast('Madro: ' + e.message); } },
   mdEditClose: () => { ui.mdEdit = null; ui.mdItemDelAsk = false; renderMain(false); },

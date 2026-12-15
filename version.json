@@ -1,5 +1,5 @@
 {
-  "version": "1.318.0",
+  "version": "1.319.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.319.0",
+      "date": "15. december 2026",
+      "title": "Tal med indkøbslisten",
+      "items": [
+        "Tryk på mikrofonen i Madro → Indkøb, og fortæl, hvad I mangler – skærmen laver en liste og spørger, om det er rigtigt",
+        "Ret, slet eller skriv varer, eller tryk “Tal mere”",
+        "Først når I trykker “Send til indkøbslisten”, kommer varerne på listen"
+      ]
+    },
     {
       "version": "1.318.0",
       "date": "15. december 2026",
