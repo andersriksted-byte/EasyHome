@@ -3008,13 +3008,15 @@ const muPlays = () => { try { return JSON.parse(localStorage.getItem(MU_PLAYS) |
 const muPlay = (id, n) => { if (!id) return; const m = muPlays(); m[id] = (m[id] || 0) + n; try { localStorage.setItem(MU_PLAYS, JSON.stringify(m)); } catch (e) { /* fuld */ } };
 setInterval(() => { try { if (!S.state.connected || !S.nowPlaying().playing) return; muPlay(S.playingFavId(), 1); } catch (e) { /* ignorer */ } }, 60000);
 function muHub(np, grp) {
-  const views = ['nu', 'sog', 'rum', 'radio', 'playlist', 'podcast', 'other'];
+  const views = ['nu', 'sog', 'rum', 'radio', 'playlist', 'podcast'];
+  // "Andet" findes ikke som menupunkt (brugerens valg) – de favoritter står under Playlister
+  grp = { ...grp, playlist: grp.playlist.concat(grp.other || []), other: [] };
   const v = views.includes(ui.muView) ? ui.muView : 'nu';
   const groups = S.state.groups || []; const playingN = groups.filter((g) => /PLAYING|BUFFERING/.test(g.playbackState || '')).length;
   const c = (t) => `<span class="auh-c">${esc(t)}</span>`;
   const line = np.title ? `${esc(np.artist || np.source || '')}${np.artist || np.source ? '<i class="auh-sep"></i>' : ''}${c(np.group || '')}` : 'Intet spiller lige nu';
   const tabs = [['nu', 'Nu spiller', np.title ? (np.playing ? np.title : 'på pause') : 'intet']].concat(S.canApple() ? [['sog', 'Søg', 'Apple Music']] : []).concat([['rum', 'Rum', playingN ? `${playingN} spiller` : `${(S.state.players || []).length} rum`]])
-    .concat(['radio', 'playlist', 'podcast', 'other'].filter((k) => grp[k].length || k === 'podcast').map((k) => [k, FAVK[k][1], `${grp[k].length} ${k === 'radio' ? 'kanaler' : k === 'playlist' ? 'lister' : k === 'podcast' ? 'serier' : 'favoritter'}`]));
+    .concat(['radio', 'playlist', 'podcast'].filter((k) => grp[k].length || k === 'podcast').map((k) => [k, FAVK[k][1], `${grp[k].length} ${k === 'radio' ? 'kanaler' : k === 'playlist' ? 'lister' : k === 'podcast' ? 'serier' : 'favoritter'}`]));
   const vi = Math.max(0, tabs.findIndex((t) => t[0] === v));
   const hero = `<section class="auh muh"><img alt="" src="chap3.jpg?v=${APP_VERSION}" style="object-position:50% 52%;filter:brightness(.62)"${window.__chapFlying ? ' class="nf"' : window.__auhOk4 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk4=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
     <div class="auh-tx"><small>${np.playing ? 'Spiller nu' : 'Musik i huset'}</small><b>${esc(np.title || 'Sonos')}</b><span>${line}</span></div>${muVinyl(np.image, np.playing, 'hero')}</section>
