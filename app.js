@@ -6031,8 +6031,7 @@ function aulaSettings() {
     <button class="svc2-r${a.skema ? ' on' : ''}" data-act="auToggle" data-k="skema" role="switch" aria-checked="${!!a.skema}" style="--tc:${AULA_C}"><i class="tab-ic">${svg('skole', 18)}</i><b>Vis skemaet (timer)</b><span class="tgl" aria-hidden="true"><i></i></span></button>
     
     ${AU.state.errors && AU.state.errors.length ? `<div class="small err">${esc(AU.state.errors.join(' · '))}</div>` : ''}
-    ${ui.auMsg ? `<div class="small ${ui.auMsg.err ? 'err' : 'muted'}">${esc(ui.auMsg.text)}</div>` : ''}
-    <details class="mx-fold"><summary>Fraværsdata fra skolen</summary><div class="small mu-diag">${Object.entries(AU.mu.stats || {}).map(([g, o]) => `<p><b>${esc(g === '__top' ? 'Fælles' : (AU.mu.kids.find((m) => m.guid === g) || {}).name || '?')}</b><br>${Object.entries(o).map(([k, v]) => `${esc(k)} = ${esc(String(v))}`).join('<br>')}</p>`).join('') || 'Ingen data endnu – åbn Fravær på Aula-siden først'}</div></details></section>`;
+    ${ui.auMsg ? `<div class="small ${ui.auMsg.err ? 'err' : 'muted'}">${esc(ui.auMsg.text)}</div>` : ''}</section>`;
 }
 const auWhen = (d) => { if (!d) return ''; const k = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000); return k === 0 ? 'I dag ' + hhmm(d) : k === 1 ? 'I går ' + hhmm(d) : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
 // Skraldespand til læste Aula-opslag: { [person]: { bin: [id], gone: [id] } }

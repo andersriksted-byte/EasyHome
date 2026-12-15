@@ -1,5 +1,5 @@
 {
-  "version": "1.311.5",
+  "version": "1.311.6",
   "files": [
     "index.html",
     "app.js",
@@ -61,11 +61,11 @@
   ],
   "notes": [
     {
-      "version": "1.311.5",
+      "version": "1.311.6",
       "date": "15. december 2026",
-      "title": "Fejlfinding af fraværsprocent",
+      "title": "Oprydning",
       "items": [
-        "Indstillinger → Aula har et fold-ud-punkt “Fraværsdata fra skolen”, så vi kan finde, hvor skolen gemmer fraværsprocenten"
+        "Fejlfindingen under Indstillinger → Aula er fjernet igen"
       ]
     },
     {
