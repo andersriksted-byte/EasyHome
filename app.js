@@ -241,7 +241,7 @@ const placeById = (id) => settings.places.find((p) => p.id === id) || home();
 const ui = { n1Idx: 0, n1At: Date.now(), sfMsg: '', inspIdx: 0, inspAt: Date.now(), calEdit: null, famMsg: null, cdIdx: 0, cdAt: Date.now(), cdMsg: null, bgMsg: null, sizeFor: null, newsIdx: 0, newsAt: Date.now(), feedMsg: null, feedDraft: null, page: pageFromHash(), setTab: 'familie', wPlace: null, fpPlace: 0, fpTouched: 0, editing: false, calWeek: 0, geo: null, geoMsg: '', tick: 0, connMsg: '' };
 function pageFromHash() { const h = location.hash.slice(1); return [...PAGES.map((p) => p.id), 'indstillinger'].includes(h) && (h === 'indstillinger' || pageOn(h)) ? h : 'forside'; }
 
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), String(msg).length > 80 ? 15000 : 2600); }
 
 /* ---------- Hjælpere ---------- */
 function lighten(hex, amt = 0.72) {
@@ -7417,7 +7417,7 @@ const act = {
   zoneX: () => muZoneClose(),
   zoneGo: async (b) => { const Z = ui.zone; if (!Z || !Z.sel.length) return; b.disabled = true; b.textContent = 'Samler rummene …';
     try { await muZoneApply(Z.sel); } catch (e) { toast('Kunne ikke samle rummene: ' + e.message); }
-    const run = Z.run; muZoneClose(); S.state.playerVol = {}; if (ui.page === 'musik') ui.muView = 'nu'; renderMain(false); run(); },
+    const run = Z.run; muZoneClose(); S.state.playerVol = {}; renderMain(false); run(); },
   sConnect: async () => { try { await S.startLogin(); } catch (e) { toast('Kunne ikke starte Sonos-login: ' + e.message); } },
   sLogout: async () => { try { await S.logout(); toast('Sonos afbrudt'); renderAll(); } catch (e) { toast(e.message); } },
   testConn: async () => {

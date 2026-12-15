@@ -502,7 +502,19 @@ export async function playApple(t, add = false) {
     catch (e) { last = e; }
   }
   if (!ok) { try { localStorage.removeItem(AM_KEY); } catch (e) { /* */ } throw new Error('Sonos ville ikke spille nummeret' + (last && /804/.test(last.message) ? ' (Apple Music svarer ikke på jeres konto)' : '')); }
-  if (!add) { await soap(ip, AVT, 'SetAVTransportURI', { InstanceID: 0, CurrentURI: `x-rincon-queue:${g.coordinatorId}#0`, CurrentURIMetaData: '' }); await soap(ip, AVT, 'Play', { InstanceID: 0, Speed: 1 }); }
+  if (!add) {
+    await soap(ip, AVT, 'SetAVTransportURI', { InstanceID: 0, CurrentURI: `x-rincon-queue:${g.coordinatorId}#0`, CurrentURIMetaData: '' });
+    await wait(300); await soap(ip, AVT, 'Seek', { InstanceID: 0, Unit: 'TRACK_NR', Target: 1 }).catch(() => {});
+    await soap(ip, AVT, 'Play', { InstanceID: 0, Speed: 1 });
+    // Tjek efter et par sekunder, om højttaleren faktisk spiller – ellers vis, hvad den svarer (til fejlfinding)
+    await wait(3500);
+    const [ti, pi, mi] = await Promise.all([soap(ip, AVT, 'GetTransportInfo', { InstanceID: 0 }), soap(ip, AVT, 'GetPositionInfo', { InstanceID: 0 }), soap(ip, AVT, 'GetMediaInfo', { InstanceID: 0 }).catch(() => '')]);
+    const st = xv(ti, 'CurrentTransportState'), stat = xv(ti, 'CurrentTransportStatus');
+    if (!/PLAYING|TRANSITIONING/.test(st)) {
+      const tu = unesc(xv(pi, 'TrackURI')).slice(0, 70), cu = unesc(xv(mi, 'CurrentURI')).slice(0, 50);
+      throw new Error(`Højttaleren spiller ikke: ${st} · ${stat} · spor ${xv(pi, 'Track')} · ${tu || '–'} · ${cu || '–'} · ${ip}`);
+    }
+  }
   justChanged(); state.meta = null;
 }
 export async function searchApple(q) {
