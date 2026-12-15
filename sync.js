@@ -8,6 +8,7 @@ let onFirst = () => {};
 export const onFirstSync = (fn) => { onFirst = fn; };
 let pushTimer = null;
 let busy = false;
+let lastSig = null, lastPushAt = 0;
 export const syncState = { ok: null, last: null, msg: '' };
 
 const syncedOnce = () => { try { return localStorage.getItem(SYNCED_KEY) === '1'; } catch (e) { return false; } };
@@ -20,7 +21,11 @@ async function push(force = false) {
     // Sikring: en skærm uden familiemedlemmer må aldrig overskrive fælles indstillinger, der har familiemedlemmer
     const mine = ((settings.family || {}).members || []).length;
     if (!mine) { const r = await (await workerFetch('/settings')).json().catch(() => null); const theirs = (((r && r.data) || {}).family || {}).members || []; if (theirs.length) { applyShared(r.data, r.updatedAt || Date.now()); markSynced(); onRemoteChange(); return; } }
-    await workerFetch('/settings', { method: 'POST', body: JSON.stringify({ updatedAt: settings.updatedAt || Date.now(), data: sharedSettings() }) });
+    // Spar på serverens skrivninger (højst 1.000 om dagen): send kun, når de fælles indstillinger faktisk er ændret
+    const data = sharedSettings(); const sig = JSON.stringify(data);
+    if (sig === lastSig) { markSynced(); syncState.ok = true; return; }
+    await workerFetch('/settings', { method: 'POST', body: JSON.stringify({ updatedAt: settings.updatedAt || Date.now(), data }) });
+    lastSig = sig; lastPushAt = Date.now();
     markSynced(); syncState.ok = true; syncState.last = new Date(); syncState.msg = '';
   } catch (e) { syncState.ok = false; syncState.msg = e.message; }
 }
@@ -32,7 +37,7 @@ export async function syncNow() {
     const r = await (await workerFetch('/settings')).json();
     const local = settings.updatedAt || 0;
     if (r && r.data && (!syncedOnce() || (r.updatedAt || 0) > local)) {
-      applyShared(r.data, r.updatedAt || Date.now());
+      applyShared(r.data, r.updatedAt || Date.now()); try { lastSig = JSON.stringify(sharedSettings()); } catch (e) { /* */ }
       markSynced(); syncState.ok = true; syncState.last = new Date(); syncState.msg = '';
       onRemoteChange();
     } else if (!r || !r.data || local > (r.updatedAt || 0)) {
@@ -47,7 +52,7 @@ export async function syncNow() {
 export function startSync(onChange) {
   onRemoteChange = onChange || onRemoteChange;
   screenId();
-  onSaved(() => { clearTimeout(pushTimer); pushTimer = setTimeout(push, 1500); pushScreen(); });
+  onSaved(() => { clearTimeout(pushTimer); pushTimer = setTimeout(push, Math.max(4000, 30000 - (Date.now() - lastPushAt))); pushScreen(); }); // samler hurtige ændringer, højst ca. én skrivning pr. 30 sek.
   syncNow().then(() => { pushScreen(); onFirst(); });
   // Hvert minut – men ikke når siden ligger skjult i baggrunden (fx en fane på Mac'en); den henter med det samme, når den vises igen
   // Om natten (se app.js) kun hvert 10. minut

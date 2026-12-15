@@ -1605,7 +1605,7 @@ async function el(req, env, path, ctx) {
     // Priserne hentes fra elprisenligenu.dk (én fil pr. dag, ingen strenge grænser). Kun manglende dage og i går–i morgen hentes.
     const lastT = saved.records.length ? Date.parse(saved.records[saved.records.length - 1].t) : 0;
     const needTomorrow = lastT < Date.now() + 12 * 3600000; // morgendagens priser kommer ved 13-tiden
-    if (Date.now() - saved.at > (needTomorrow ? 15 : 120) * 60000) {
+    if (Date.now() - Math.max(saved.at, EL_MEM[key] || 0) > (needTomorrow ? 15 : 120) * 60000) {
       const have = new Set(saved.records.map((r) => r.t.slice(0, 10)));
       const dk = (d) => new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Copenhagen' }));
       const days = [];
@@ -1614,10 +1614,13 @@ async function el(req, env, path, ctx) {
       const res = await Promise.all(days.slice(-40).map((d) => fetch(`https://www.elprisenligenu.dk/api/v1/prices/${d}_${area}.json`, { cf: { cacheTtl: 600 } }).then((r) => (r.ok ? r.json() : [])).catch(() => [])));
       res.flat().forEach((x) => { if (x && typeof x.DKK_per_kWh === 'number') { const t = new Date(x.time_start).toISOString(); m.set(t, { t, p: x.DKK_per_kWh * 1000 }); } });
       const cut = Date.now() - 40 * 86400000;
+      const before = saved.records.length + '|' + (saved.records[saved.records.length - 1] || {}).t;
       saved.records = [...m.values()].filter((r) => Date.parse(r.t) > cut).sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
       saved.at = Date.now();
-      if (saved.records.length) await env.DASH_KV.put(key, JSON.stringify(saved));
-      else return json(env, { error: 'Kunne ikke hente elpriser lige nu' }, 502);
+      // Skriv kun, når der er kommet nye priser (ellers stod den og skrev hvert kvarter hele formiddagen)
+      if (!saved.records.length) return json(env, { error: 'Kunne ikke hente elpriser lige nu' }, 502);
+      if (before !== saved.records.length + '|' + (saved.records[saved.records.length - 1] || {}).t) { try { await env.DASH_KV.put(key, JSON.stringify(saved)); } catch (e) { /* */ } }
+      EL_MEM[key] = saved.at;
     }
     return json(env, { area, records: saved.records, at: saved.at });
   }
@@ -1796,6 +1799,7 @@ const TESLA_AUTH = 'https://auth.tesla.com/oauth2/v3/authorize';
 const TESLA_TOKEN = 'https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token';
 const TESLA_API = 'https://fleet-api.prd.eu.vn.cloud.tesla.com';
 const TESLA_SCOPES = 'openid offline_access vehicle_device_data vehicle_location vehicle_cmds vehicle_charging_cmds';
+const EL_MEM = {}; // hvornår elpriserne sidst blev tjekket (uden ændringer)
 let TESLA_MEM = { tok: null, data: null, at: 0, err: '' };
 const teslaHost = (req) => new URL(req.url).host;
 async function teslaKey(env) {
@@ -1849,7 +1853,7 @@ async function teslaRegister(env, req, app) {
 // Opladningen: kWh pr. time i den igangværende opladning (så prisen kan regnes ud med timeprisen) + de seneste afsluttede
 async function teslaTrack(env, v) {
   const cs = v.charge_state || {}; const now = Date.now(); const hour = Math.floor(now / 3600000) * 3600000;
-  const log = (await env.DASH_KV.get('tesla_sess', 'json')) || { cur: null, done: [] };
+  const log = TESLA_MEM.sess || (await env.DASH_KV.get('tesla_sess', 'json')) || { cur: null, done: [] }; TESLA_MEM.sess = log; // hukommelsen først – lageret skrives kun af og til
   const added = +cs.charge_energy_added || 0; const charging = cs.charging_state === 'Charging';
   let cur = log.cur;
   if (cur && (added < cur.last - 0.05)) { log.done.unshift({ ...cur, end: cur.end || now }); cur = null; } // ny opladning
@@ -1859,12 +1863,15 @@ async function teslaTrack(env, v) {
     const d = Math.max(0, added - cur.last); cur.hours[hour] = +((cur.hours[hour] || 0) + d).toFixed(3); cur.last = added; cur.kwh = added; cur.end = charging ? 0 : now;
   } else if (cur && !charging && !cur.end) cur.end = now;
   log.cur = cur; log.done = log.done.slice(0, 30);
-  await env.DASH_KV.put('tesla_sess', JSON.stringify(log)); return log;
+  // Skriv kun ved start/slut på en opladning eller højst hvert 30. minut undervejs (lageret tåler kun 1.000 skrivninger om dagen)
+  const sig = JSON.stringify([!!log.cur, log.cur && log.cur.end, log.done.length]);
+  if (sig !== TESLA_MEM.sessSig || now - (TESLA_MEM.sessAt || 0) > 30 * 60000) { try { await env.DASH_KV.put('tesla_sess', JSON.stringify(log)); TESLA_MEM.sessSig = sig; TESLA_MEM.sessAt = now; } catch (e) { /* prøves igen næste gang */ } }
+  return log;
 }
 // Kørsel: kilometertæller og batteri ved hver måling → km og brugte % pr. dag (Tesla giver ikke selv et forbrugstal)
 async function teslaDrive(env, car) {
   const odo = car.lock && (car.lock.odoKm || car.lock.odo); const lv = car.charge && car.charge.level; if (!odo || lv == null) return null;
-  const d = (await env.DASH_KV.get('tesla_drive', 'json')) || { last: null, days: {}, since: null };
+  const d = TESLA_MEM.drive || (await env.DASH_KV.get('tesla_drive', 'json')) || { last: null, days: {}, since: null }; TESLA_MEM.drive = d;
   const day = new Date(Date.now() + 3600000).toISOString().slice(0, 10); // ca. dansk dato
   if (d.last) {
     const km = odo - d.last.odo; const used = d.last.level - lv;
@@ -1873,12 +1880,14 @@ async function teslaDrive(env, car) {
   }
   // Enkelte målinger (til "rækkevidde ud fra de seneste 15/150/300 km"): gemmes, når km-tæller eller batteri har ændret sig
   d.samples = d.samples || []; const ls = d.samples[d.samples.length - 1];
-  if (!ls || Math.abs(ls.o - odo) >= 0.1 || ls.l !== lv) { d.samples.push({ t: Date.now(), o: +odo.toFixed(1), l: lv }); if (d.samples.length > 600) d.samples = d.samples.slice(-600); }
+  if (!ls || Math.abs(ls.o - odo) >= 0.1 || lv < ls.l) { d.samples.push({ t: Date.now(), o: +odo.toFixed(1), l: lv }); if (d.samples.length > 600) d.samples = d.samples.slice(-600); }
   // Siden sidste opladning: nulstilles, når batteriet er steget
   if (!d.since || (d.last && lv > d.last.level + 1)) d.since = { at: Date.now(), odo, level: lv };
   d.last = { at: Date.now(), odo, level: lv };
   const keys = Object.keys(d.days).sort(); keys.slice(0, Math.max(0, keys.length - 120)).forEach((k) => delete d.days[k]);
-  await env.DASH_KV.put('tesla_drive', JSON.stringify(d)); return d;
+  // Skriv kun, når der er kørt (km-tæller ændret) – eller højst hver 6. time
+  if (!TESLA_MEM.driveOdo || Math.abs(TESLA_MEM.driveOdo - odo) >= 0.1 || Date.now() - (TESLA_MEM.driveAt || 0) > 6 * 3600000) { try { await env.DASH_KV.put('tesla_drive', JSON.stringify(d)); TESLA_MEM.driveOdo = odo; TESLA_MEM.driveAt = Date.now(); } catch (e) { /* */ } }
+  return d;
 }
 async function teslaData(env, force) {
   const last = TESLA_MEM.data || await env.DASH_KV.get('tesla_last', 'json');
@@ -1907,7 +1916,9 @@ async function teslaData(env, force) {
     }
   }
   const out = { at: Date.now(), car: carOut };
-  TESLA_MEM.data = out; await env.DASH_KV.put('tesla_last', JSON.stringify(out)); return out;
+  // tesla_last i lageret højst hvert 30. minut (hukommelsen bærer imellem) – ellers blev det op til 288 skrivninger på en lade-dag
+  TESLA_MEM.data = out; if (Date.now() - (TESLA_MEM.lastKvAt || 0) > 30 * 60000) { try { await env.DASH_KV.put('tesla_last', JSON.stringify(out)); TESLA_MEM.lastKvAt = Date.now(); } catch (e) { /* */ } }
+  return out;
 }
 
 /* ---------- Vand (Forsyning Online – fx Morud Vandværk) ----------
@@ -2470,6 +2481,8 @@ const APP = {
             const day = new Date().toISOString().slice(0, 10);
             if (old && old.data && (n(old.data) > n(parsed.data) || !(await env.DASH_KV.get('settings_bak_' + day)))) await env.DASH_KV.put('settings_bak_' + day + (n(old.data) > n(parsed.data) ? '_' + Date.now() : ''), oldRaw, { expirationTtl: 60 * 86400 });
           } catch (e) { /* sikkerhedskopi må aldrig stoppe en gemning */ }
+          // Uændrede indstillinger skrives ikke igen (sparer af de 1.000 daglige skrivninger)
+          try { const cur = await env.DASH_KV.get('shared_settings', 'json'); if (cur && JSON.stringify(cur.data || {}) === JSON.stringify(parsed.data || {})) return json(env, { ok: true, same: true }); } catch (e) { /* skriv alligevel */ }
           await env.DASH_KV.put('shared_settings', JSON.stringify({ updatedAt: parsed.updatedAt || Date.now(), data: parsed.data || {} }));
           return json(env, { ok: true });
         }
