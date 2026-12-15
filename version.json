@@ -1,5 +1,5 @@
 {
-  "version": "1.322.1",
+  "version": "1.322.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.322.2",
+      "date": "15. december 2026",
+      "title": "Musik-pauseskærm: kunstner øverst",
+      "items": [
+        "Kunstneren eller podcastens navn står øverst med fed skrift – nummeret eller udsendelsen står nedenunder"
+      ]
+    },
     {
       "version": "1.322.1",
       "date": "15. december 2026",
