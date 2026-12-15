@@ -1,5 +1,5 @@
 {
-  "version": "1.326.7",
+  "version": "1.326.8",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.326.8",
+      "date": "15. december 2026",
+      "title": "Kameraerne virker",
+      "items": [
+        "Kameraerne opdager bevægelse – det store billede skifter til kameraet med seneste aktivitet",
+        "Den orange fejlsøgningslinje er fjernet igen"
+      ]
+    },
     {
       "version": "1.326.7",
       "date": "15. december 2026",

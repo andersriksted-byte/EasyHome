@@ -5843,8 +5843,6 @@ function camStart() {
   let camTick = 0;
   // Hvor gammelt er billedet? Vises øverst på hvert kamera på Overvågning – rødt, hvis det ikke er blevet opdateret i et stykke tid
   setInterval(() => { document.querySelectorAll('[data-camact]').forEach((el) => { const id = el.dataset.camact; const txt = el.dataset.short ? camActShort(id) : camActTxt(id); if (el.textContent !== txt) el.textContent = txt; const t = CM.state.motionAt[id]; el.classList.toggle('now', !!t && Date.now() - t < 5 * 60000); });
-    document.querySelectorAll('[data-camdiag]').forEach((el) => { const st = CM.state; const sa = Math.max(0, ...Object.values(st.snapAt || {})); const tt = (t) => t ? `${hhmm(new Date(t))}:${String(new Date(t).getSeconds()).padStart(2, '0')}` : '–';
-      el.textContent = `Billede ${tt(sa)} · UniFi ${st.listN || 0}× ${tt(st.listAt)} · bevægelse ${st.motionSeenAt ? tt(st.motionSeenAt) : 'aldrig'} · app ${appBuild() || '?'} · hændelser: ${st.ws || '–'}${document.hidden ? ' · skjult' : ''}${st.err ? ' · ' + st.err : ''}`; });
     document.querySelectorAll('[data-camage]').forEach((el) => { const t = CM.state.snapAt[el.dataset.camage]; const s = t ? Math.round((Date.now() - t) / 1000) : null;
     const txt = s == null ? 'Henter …' : s < 5 ? 'Live billede' : s < 60 ? `${s} sek. gammelt` : `${Math.round(s / 60)} min. gammelt`; if (el.textContent !== txt) el.textContent = txt; el.classList.toggle('old', s == null || s >= 10); }); }, 1000);
   let camListTick = 0;
@@ -5907,10 +5905,7 @@ function pageKamera() {
 function wKamera(size, h = 1, wd = 1, x = {}) {
   camStart();
   const all = CM.state.cams; const cs = x.cam ? all.filter((c) => c.id === x.cam) : all;
-  // MIDLERTIDIG fejlsøgning (dec. 2026): billede hentet, spørgsmål til UniFi og bevægelse meldt – fjernes, når bevægelse virker
-  const st = CM.state; const sa = Math.max(0, ...Object.values(st.snapAt || {})); const tt = (t) => t ? `${hhmm(new Date(t))}:${String(new Date(t).getSeconds()).padStart(2, '0')}` : '–';
-  const diag = LY.isHub() ? `<span class="cam-diag" data-camdiag>Billede ${tt(sa)} · UniFi ${st.listN || 0}× ${tt(st.listAt)} · bevægelse ${st.motionSeenAt ? tt(st.motionSeenAt) : 'aldrig'} · app ${esc(String(appBuild() || '?'))}</span>` : '';
-  const head = cardHead(cs.length === 1 ? cs[0].name : 'Kameraer', `${diag}${all.length > 1 && !x.cam ? `<button class="linkbtn" data-act="camLiveAll">Alle live</button>` : ''}`);
+  const head = cardHead(cs.length === 1 ? cs[0].name : 'Kameraer', all.length > 1 && !x.cam ? `<button class="linkbtn" data-act="camLiveAll">Alle live</button>` : '');
   if (!cs.length) return head + `<div class="empty small">${camEmpty()}</div>`;
   // Bredt kort (fx 4×2): ét stort kamera til venstre – det med seneste bevægelse – og op til 3 små til højre
   if (cs.length >= 2 && wd >= 3 && h >= 2 && wd / h >= 1.5) {
@@ -5932,7 +5927,7 @@ function camSettings() {
     <label class="f">API-nøgle<input type="password" id="camKey" autocomplete="off" placeholder="${st.configured ? '•••••••• (gemt i appen)' : ''}"></label></div>
     <div class="row"><button class="btn primary" data-act="camSetup" ${ui.camBusy ? 'disabled' : ''}>${ui.camBusy ? 'Forbinder …' : st.configured ? 'Gem' : 'Forbind'}</button>${st.configured ? `<button class="btn line" data-act="camForget">${ui.camForgetAsk ? 'Tryk igen' : 'Glem'}</button>` : ''}</div>
     ${st.err ? `<div class="small err">${esc(st.err)}</div>` : ''}
-    ${st.configured ? `<div class="small muted">App build ${esc(String(appBuild() || '?'))}${ui.apkLatest ? ` (nyeste ${esc(String(ui.apkLatest))})` : ''} · Spurgt om bevægelse ${st.listN || 0} gange, sidst ${st.listAt ? hhmm(new Date(st.listAt)) + ':' + String(new Date(st.listAt).getSeconds()).padStart(2, '0') : 'aldrig'} · Bevægelse meldt af UniFi: ${st.motionSeenAt ? hhmm(new Date(st.motionSeenAt)) : 'aldrig'}</div>` : ''}
+    ${st.configured ? `<div class="small muted">App build ${esc(String(appBuild() || '?'))}${ui.apkLatest ? ` (nyeste ${esc(String(ui.apkLatest))})` : ''} · Spurgt om bevægelse ${st.listN || 0} gange, sidst ${st.listAt ? hhmm(new Date(st.listAt)) + ':' + String(new Date(st.listAt).getSeconds()).padStart(2, '0') : 'aldrig'} · Hændelser fra UniFi: ${esc(st.ws || '–')}</div>` : ''}
     <details class="howto"><summary>Sådan laver du en API-nøgle</summary><ol class="small"><li>Åbn UniFi Protect i browseren.</li><li>Indstillinger → Control Plane → Integrations.</li><li>Tryk Create API Key, giv den et navn (fx easyHome), og kopiér nøglen.</li><li>Sæt den ind her på skærmen sammen med NVR'ens adresse.</li></ol></details></section>
   <section class="card"><div class="sechead2"><b>Kameraer</b>${st.configured ? '<button class="btn line" data-act="camRefresh">Opdater</button>' : ''}</div>${st.cams.length ? `<div class="cam-set">${st.cams.map((c) => `<div class="cam-srow"><i class="cam-dot${c.state && c.state !== 'CONNECTED' ? ' off' : ''}"></i><b>${esc(c.name)}</b><span class="small muted">${esc(c.model || '')}</span></div>`).join('')}</div>` : `<div class="muted small">${st.configured ? 'Ingen kameraer fundet' : 'Ikke forbundet'}</div>`}</section>`;
 }
