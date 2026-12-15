@@ -75,12 +75,12 @@ export async function deleteThread(t) { await deleteThreads([t]); }
 export async function deleteThreads(list) { if (!list.length) return; await call('delete', { items: list.map((t) => ({ id: t.id, sub: t.sub || t.id })) }); const ids = list.map((t) => t.id); state.threads = state.threads.filter((x) => !ids.includes(x.id)); ids.forEach((id) => { delete threads[id]; }); }
 
 // Skolens fravær i MinUddannelse (samme sted som Aulas "Meld fravær"): børn, registreret fravær, indmeld og slet
-export const mu = { kids: [], groups: [], at: 0, err: '', busy: false };
+export const mu = { kids: [], groups: [], stats: {}, at: 0, err: '', busy: false };
 export async function loadMu(force = false) {
   if (!hasProxy() || mu.busy) return false;
   if (!force && mu.at && Date.now() - mu.at < 5 * 60000) return false;
   mu.busy = true;
-  try { const j = await call('mu' + (force ? '?force=1' : '')); mu.kids = j.kids || []; mu.groups = j.groups || []; mu.err = ''; mu.at = Date.now(); return true; }
+  try { const j = await call('mu' + (force ? '?force=1' : '')); mu.kids = j.kids || []; mu.groups = j.groups || []; mu.stats = j.stats || {}; mu.err = ''; mu.at = Date.now(); return true; }
   catch (e) { mu.err = e.message; mu.at = Date.now(); return true; } finally { mu.busy = false; }
 }
 export async function reportMu(o) { const j = await call('mu/report', o); mu.at = 0; await loadMu(true); return j; }

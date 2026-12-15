@@ -6160,6 +6160,18 @@ function absNoteTime(A, names) {
   const v = absNvTime[A.nv || 0] || 'Læge';
   return v === 'Syg' ? `${names} er væk ${z} pga. sygdom.` : `${names} skal ${v === 'Læge' ? 'til læge' : 'til tandlæge'} og er væk ${z}.`;
 }
+// Fraværsprocent fra MinUddannelse: { syg, fri, ulov, tot } (tal i %), eller null hvis skolen ikke giver den
+function muPct(guid) {
+  const st = (AU.mu.stats || {})[guid]; if (!st) return null; const o = {};
+  const put = (txt, v) => { if (typeof v !== 'number' || !isFinite(v)) return; if (v > 0 && v <= 1 && !/procent/i.test(txt)) v *= 100; const t = txt.toLowerCase();
+    const k = /syg/.test(t) ? 'syg' : /ekstra|frihed|fri\b/.test(t) ? 'fri' : /ulovlig/.test(t) ? 'ulov' : /samlet|total|ialt|i alt/.test(t) ? 'tot' : ''; if (k && o[k] == null) o[k] = v; };
+  Object.entries(st).forEach(([key, v]) => { if (!/procent|pct|percent/i.test(key) || typeof v !== 'number') return;
+    const pre = key.slice(0, key.lastIndexOf('.') + 1); const lab = Object.entries(st).find(([k2, v2]) => typeof v2 === 'string' && k2.startsWith(pre) && k2.slice(pre.length).indexOf('.') < 0);
+    put(lab ? lab[1] + ' ' + key : key, v); });
+  if (o.tot == null && (o.syg != null || o.fri != null)) o.tot = (o.syg || 0) + (o.fri || 0) + (o.ulov || 0);
+  return Object.keys(o).length ? o : null;
+}
+const pctTxt = (v) => (v == null ? '' : v.toLocaleString('da-DK', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %');
 function aulaAbsence(kid, kids) {
   if (!AU.mu.at && !AU.mu.busy) AU.loadMu().then(() => { if (ui.page === 'aula') renderMain(false); });
   if (!AU.mu.kids.length) return `<div class="card"><div class="empty">${AU.mu.err ? 'MinUddannelse: ' + esc(AU.mu.err) : 'Henter fravær fra skolen …'}</div></div>`;
@@ -6218,8 +6230,11 @@ function aulaAbsence(kid, kids) {
     return `<div class="ab-log${g.pending ? ' pend' : ''}"><span class="ab-cal"><small>${esc(MONTHS[d.getMonth()].slice(0, 3))}</small><b>${d.getDate()}</b></span>
       <span class="ab-lgt"><b>${ABS_CAT[g.cat] || '📝'} ${esc(g.why)}${kid ? '' : ' · ' + esc(nm(g))}</b><small>${esc(lsum(g))}</small><i>${esc([g.by && 'Meldt af ' + g.by.toLowerCase(), g.pending ? 'afventer godkendelse' : ''].filter(Boolean).join(' · '))}</i></span>
       ${g.del && g.day >= today ? `<button class="chip au-rdb${ui.absDel === key ? ' danger' : ''}" data-act="absDel" data-v="${key}">${ui.absDel === key ? 'Slet?' : '🗑'}</button>` : ''}</div>`; };
+  const pcs = AU.mu.kids.filter((m) => sk.includes(m.guid)).map((m) => [m, muPct(m.guid)]).filter(([, p]) => p && p.tot != null);
+  const pc1 = pcs.length === 1 ? pcs[0][1] : null;
   const list = `<section class="card au-col"><div class="ao-h"><i style="--c:#64748B">🗂️</i><b>Fravær i skoleåret${kid ? ' · ' + esc(auFirst(kid)) : ''}</b></div>
-    <div class="ab-stats"><span><i>🤒</i><b>${days(1)}</b><small>dage syg</small></span><span><i>🏖️</i><b>${days(3)}</b><small>dage fri</small></span><span><i>⚠️</i><b>${days(2)}</b><small>ulovligt</small></span></div>
+    <div class="ab-stats"><span><i>🤒</i><b>${days(1)}</b><small>dage syg</small>${pc1 && pc1.syg != null ? `<em>${pctTxt(pc1.syg)}</em>` : ''}</span><span><i>🏖️</i><b>${days(3)}</b><small>dage fri</small>${pc1 && pc1.fri != null ? `<em>${pctTxt(pc1.fri)}</em>` : ''}</span><span><i>⚠️</i><b>${days(2)}</b><small>ulovligt</small>${pc1 && pc1.ulov != null ? `<em>${pctTxt(pc1.ulov)}</em>` : ''}</span></div>
+    ${pcs.length ? `<div class="ab-pct">${pcs.map(([m, p]) => `<span><small>Samlet fravær${pcs.length > 1 || !kid ? ' · ' + esc(m.name) : ''}</small><b>${pctTxt(p.tot)}</b></span>`).join('')}</div>` : ''}
     <div class="au-list ab-logs">${gs.slice(0, 60).map(card).join('') || '<div class="empty">Intet fravær registreret</div>'}</div></section>`;
   return `<div class="au-two ab-two"><section class="card au-col ab-form" style="--kc:${esc(kc)}"><div class="ao-h"><i style="--c:#F59E0B">🏫</i><b>Meld fravær</b></div><div class="ab-body">${who}${when}</div>${send}</section>${list}</div>${modal}`;
 }

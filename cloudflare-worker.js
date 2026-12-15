@@ -966,7 +966,16 @@ async function muAbsence(req, env, ctx, path) {
           if (x.lektion) g.lessons.push({ n: +x.lektion || x.lektion, fag: x.lektionFagbetegnelse || '', fra: x.lektionFraTid || '', til: x.lektionTilTid || '' }); });
         Object.values(by).forEach((g) => { g.lessons.sort((a, b) => a.n - b.n); groups.push(g); }); });
       groups.sort((a, b) => b.day.localeCompare(a.day));
-      const out = { kids, groups, at: Date.now() };
+      // Fraværsprocenter (som i MinUddannelse): kun tal, hvis navn handler om procent/lektioner – ingen personoplysninger
+      const stats = {};
+      const nums = (o, pre, out, depth) => { if (!o || typeof o !== 'object' || depth > 3) return; for (const [k, v] of Object.entries(o)) { if (k === 'fravaerRegistreringer') continue; const key = pre ? pre + '.' + k : k;
+        if (typeof v === 'number' && /procent|pct|percent|lektion|antal|kategori|aarsag|total|samlet/i.test(key)) out[key] = v; else if (typeof v === 'string' && /^(aarsag|kategori)/i.test(k) && v.length < 60) out[key] = v; else if (v && typeof v === 'object') nums(v, key, out, depth + 1); } };
+      (per.elever || []).forEach((e) => { const o = {}; nums(e, '', o, 0); stats[e.personGuid] = o; });
+      try { const st = await muCall(env, '/api/elev/fravaer/hentfravaersstatistik', { personGuider: kids.map((k) => k.guid), fra: { dato: muIso(sy + '-08-01', '00:00') }, til: { dato: muIso(now.toISOString().slice(0, 10), '23:59') } });
+        const list = Array.isArray(st) ? st : st.elever || st.statistik || [];
+        (Array.isArray(list) ? list : []).forEach((e) => { const g = e.personGuid || e.elevGuid; if (!g) return; const o = stats[g] || (stats[g] = {}); nums(e, 'st', o, 0); });
+      } catch (e) { /* ikke alle skoler har statistikken */ }
+      const out = { kids, groups, stats, at: Date.now() };
       ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=300' } })));
       return json(env, out);
     }
