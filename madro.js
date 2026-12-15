@@ -385,3 +385,5 @@ export async function removeDishItems(title, added) {
       items.push({ ...x, from, parts, amount }); });
     tx.set(ref, { items, updatedAt: Date.now() }, { merge: true }); });
 }
+// Er ordet en kendt vare? (bruges til at dele en indtalt sætning op i varer: "2 liter mælk toastbrød og remoulade")
+export const isProduct = (w) => { const n = normN(w); if (n.length < 2) return false; return COMMON.includes(n) || guessCat(n) !== 'Andet'; };

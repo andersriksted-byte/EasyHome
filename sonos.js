@@ -229,6 +229,12 @@ export function nowPlaying() {
   const L = (localSonos() && state.localMeta) || {};
   const title = item ? item.name : (container.name || m.streamInfo || L.title || '');
   const artist = item && item.artist ? item.artist.name : (m.streamInfo && item ? m.streamInfo : (container.service ? container.service.name : (L.artist || '')));
+  // Podcasts: vis seriens navn (fx "Formiddag med Simpson") i stedet for udgiveren ("DR LYD")
+  const isPod = /podcast|show|program|episode/i.test((container.type || '') + ' ' + ((item && item.type) || ''));
+  const show = isPod ? ((item && item.album && item.album.name) || (container.name && container.name !== (item && item.name) ? container.name : '') || L.album) : '';
+  // Uden kunstner (typisk podcast/radio-program): seriens/kanalens navn frem for tjenestens navn ("DR LYD")
+  const noArtist = !(item && item.artist && item.artist.name) && container.name && container.name !== title;
+  const artistOut = show || (noArtist ? container.name : artist);
   // Intet cover? Så vises ikonet for den favorit, der spilles fra (fx radiokanalens logo)
   const favImg = () => { const id = currentFav(false); const f = id && state.favorites.find((x) => x.id === id); return f ? art(f) : ''; };
   // Nummerets eget cover først (fra Sonos, fra højttaleren eller slået op på kunstner + titel) – playlistens billede kun som reserve.
@@ -242,7 +248,7 @@ export function nowPlaying() {
   const modes = (state.playback && state.playback.playModes) || {};
   // TV-lyd (soundbar/line-in) er ikke musik – fx skal pauseskærmen så vise billeder
   const tv = /linein|line_in|hometheater|home_theater|htastream|\btv\b/i.test([container.type, container.id && container.id.objectId, m.currentItem && m.currentItem.track && m.currentItem.track.type, L.uri].filter(Boolean).join(' ')) || /^\s*(tv|tv[ -]?(audio|lyd)|line[ -]?in|lydindgang)\s*$/i.test(title || '');
-  return { tv, title, artist, image, playing, group: group ? (group.playerIds || []).map(playerName).sort((a, b) => a.localeCompare(b, 'da')).join(' + ') : '', volume: state.volume ? state.volume.volume : null, next, source: container.name && container.name !== title ? container.name : '', modes };
+  return { tv, title, artist: artistOut, image, playing, group: group ? (group.playerIds || []).map(playerName).sort((a, b) => a.localeCompare(b, 'da')).join(' + ') : '', volume: state.volume ? state.volume.volume : null, next, source: container.name && container.name !== title ? container.name : '', modes };
 }
 
 const gid = () => curGid();

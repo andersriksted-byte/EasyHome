@@ -6608,7 +6608,8 @@ function mdShop() {
   const seg = `<div class="md-seg md-gseg">${[['cat', 'Kategori'], ['store', 'Butik'], ['dish', 'Ret']].map(([v, l]) => `<button class="chip${G === v ? ' on' : ''}" data-act="mdGroup" data-v="${v}">${l}</button>`).join('')}<span class="muted md-cnt">${open.length} ${open.length === 1 ? 'vare' : 'varer'}</span></div>`;
   const sug = MD.suggestions(ui.mdSq || '');
   const sugHtml = sug.length ? `<div class="md-sug"><span class="md-gk">${ui.mdSq ? 'Forslag' : 'Ofte købt'}</span><div class="md-sugl">${sug.map((s) => `<button class="chip" data-act="mdSug" data-v="${esc(cap(s.n))}">＋ ${esc(cap(s.n))}</button>`).join('')}</div></div>` : '';
-  return `<section class="card md-card"><form class="md-add" onsubmit="return false"><input id="mdAddIn" type="text" placeholder="Tilføj vare, fx 2 l mælk" autocomplete="off" enterkeyhint="done" value="${esc(ui.mdSq || '')}" oninput="__mdSq(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.querySelector('button').click()}"><button class="btn primary" data-act="mdAdd">Tilføj</button></form>
+  return `<section class="card md-card"><form class="md-add" onsubmit="return false"><input id="mdAddIn" type="text" placeholder="Tilføj vare, fx 2 l mælk" autocomplete="off" enterkeyhint="done" value="${esc(ui.mdSq || '')}" oninput="__mdSq(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.querySelector('button').click()}"><button class="btn primary" data-act="mdAdd">Tilføj</button>${LY.isHub() ? `<button class="md-mic${ui.mdMic ? ' on' : ''}" data-act="mdMic" aria-label="Tal varer ind">${ui.mdMic === 'busy' ? '<i class="md-wave"><i></i><i></i><i></i><i></i></i>' : '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'}</button>` : ''}</form>
+    ${ui.mdHeard ? `<div class="md-heard"><span>🎤 “${esc(ui.mdHeard.text)}”</span><div class="md-hchips">${ui.mdHeard.items.map((x) => `<b>${esc(x)}</b>`).join('')}</div></div>` : ''}
     ${sugHtml}${seg}
     ${order.length ? `<div class="md-glist">${order.map((k) => `<div class="md-grp"><div class="md-gh"><span>${esc(head(k))}</span><em>${groups[k].filter((x) => !x.checked).length || '✓'}</em></div><div class="md-its">${groups[k].slice().sort((x, y) => (x.checked ? 1 : 0) - (y.checked ? 1 : 0)).map((x) => it(x, G === 'dish' && k !== OTHER ? k : null)).join('')}</div></div>`).join('')}</div>` : done.length ? '<div class="md-clean">Alle varer er fundet – tryk <b>Afslut indkøb</b></div>' : '<div class="md-clean">Listen er tom</div>'}
     ${done.length ? `<div class="md-foot"><button class="chip" data-act="mdFoundT">${showFound ? 'Skjul fundne varer ▴' : `Vis fundne varer (${done.length}) ▾`}</button><button class="btn primary md-put md-finish${ui.mdFinAsk ? ' ask' : ''}" data-act="mdFinish">${ui.mdFinAsk ? 'Tryk igen for at afslutte' : `Afslut indkøb · ${done.length} ${done.length === 1 ? 'vare' : 'varer'}`}</button></div>` : ''}</section>`;
@@ -6620,6 +6621,27 @@ const mdHit = (r, q) => { const toks = String(q || '').toLowerCase().split(/\s+/
   const h = [r.title, r.theme, (R.themes || []).join(' '), (R.ingredients || []).map((i) => i.name).join(' ')].join(' ').toLowerCase(); return toks.every((t) => h.includes(t)); };
 window.__mdQ = (v) => { ui.mdQ = v; renderMain(false); };
 window.__mdF = (k, v) => { ui.mdF = { ...(ui.mdF || {}), [k]: k === 'max' ? (+v || 0) : v }; renderMain(false); };
+// Tal varer ind: "2 liter mælk, toastbrød og remoulade" → ["2 l mælk", "Toastbrød", "Remoulade"]
+const MD_NUM = { en: 1, et: 1, én: 1, ét: 1, to: 2, tre: 3, fire: 4, fem: 5, seks: 6, syv: 7, otte: 8, ni: 9, ti: 10, elleve: 11, tolv: 12, halv: 0.5, halvanden: 1.5 };
+const MD_UNIT = { liter: 'l', litre: 'l', deciliter: 'dl', centiliter: 'cl', milliliter: 'ml', gram: 'g', kilo: 'kg', kilogram: 'kg', stykker: 'stk', stykke: 'stk', styk: 'stk', pakker: 'pk', pakke: 'pk', poser: 'pose', dåser: 'ds', dåse: 'ds', bakker: 'bakke', flasker: 'fl', flaske: 'fl', bundter: 'bdt', bundt: 'bdt' };
+function mdSplitSpeech(text) {
+  const parts = String(text || '').toLowerCase().replace(/[.!?]/g, ' ').split(/\s*(?:,|;|\bog så\b|\bog\b|\bsamt\b|\bplus\b|\bderudover\b)\s*/).map((x) => x.trim()).filter(Boolean);
+  const out = [];
+  parts.forEach((p) => {
+    const w = p.split(/\s+/).filter((x) => !/^(jeg|vil|gerne|have|skal|bruge|købe|noget|lidt|også|husk|tilføj)$/.test(x));
+    let cur = [], hasHead = false;
+    const flush = () => { if (cur.length) out.push(cur.join(' ')); cur = []; hasHead = false; };
+    w.forEach((x, i) => {
+      const isNum = /^\d+([.,]\d+)?$/.test(x) || (MD_NUM[x] !== undefined && i + 1 < w.length && !MD.isProduct(x));
+      // Ny vare: et tal efter en færdig vare, eller en kendt vare lige efter en anden kendt vare
+      if (cur.length && hasHead && (isNum || MD.isProduct(x))) flush();
+      cur.push(isNum && MD_NUM[x] !== undefined ? String(MD_NUM[x]) : MD_UNIT[x] && cur.length && /^\d/.test(cur[cur.length - 1]) ? MD_UNIT[x] : x);
+      if (!isNum && !MD_UNIT[x] && MD.isProduct(x)) hasHead = true;
+    });
+    flush();
+  });
+  return out.map((x) => x.replace(/^(\d+(?:[.,]\d+)?\s*(?:[a-zæøå]+\s+)?)?(.)/, (m, a, c) => (a || '') + c.toUpperCase())).filter((x) => x.length > 1);
+}
 window.__mdAQ = (v) => { if (ui.mdAdd) ui.mdAdd.q = v; renderMain(false); };
 const mdSearch = (fn, val, ph) => `<label class="md-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" placeholder="${ph}" autocomplete="off" enterkeyhint="search" oninput="${fn}(this.value)" value="${esc(val || '')}">${val ? `<button type="button" class="md-qx" data-act="mdQClear" aria-label="Ryd søgning">✕</button>` : ''}</label>`;
 // Søgningen ryddes (feltet tømmes med det samme – også det, der er skrevet)
@@ -7240,6 +7262,17 @@ const act = {
   mdWk: (b) => { ui.mdWk = +b.dataset.v; renderMain(); },
   mdMeal: (b) => { ui.mdMeal = b.dataset.v; renderMain(); },
   mdTick: (b) => { MD.toggleItem(b.dataset.id); },
+  mdMic: async () => {
+    if (ui.mdMic) return; ui.mdMic = 'busy'; ui.mdHeard = null; renderMain(false);
+    try {
+      const r = await LY.native('listen', {}, 20000);
+      const items = mdSplitSpeech(r.text);
+      ui.mdHeard = { text: r.text, items }; ui.mdMic = null; renderMain(false);
+      for (const it of items) await MD.addItem(it);
+      toast(items.length ? `${items.length} ${items.length === 1 ? 'vare' : 'varer'} på listen` : 'Jeg forstod ingen varer – prøv igen');
+      setTimeout(() => { ui.mdHeard = null; renderMain(false); }, 8000);
+    } catch (e) { ui.mdMic = null; toast(/svarer ikke|Ukendt|unknown/i.test(e.message) ? 'Opdater appen på skærmen for at tale varer ind' : e.message); renderMain(false); }
+  },
   mdAdd: async () => { const i = document.getElementById('mdAddIn'); const v = i && i.value.trim(); if (!v) { i && i.focus(); return; } i.value = ''; ui.mdSq = ''; renderMain(false); try { await MD.addItem(v); } catch (e) { toast('Madro: ' + e.message); } },
   mdSug: async (b) => { const i = document.getElementById('mdAddIn'); if (i) i.value = ''; ui.mdSq = ''; renderMain(false); try { await MD.addItem(b.dataset.v); toast(b.dataset.v + ' er på listen'); } catch (e) { toast('Madro: ' + e.message); } },
   mdEditClose: () => { ui.mdEdit = null; ui.mdItemDelAsk = false; renderMain(false); },

@@ -1,5 +1,5 @@
 {
-  "version": "1.317.2",
+  "version": "1.318.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.318.0",
+      "date": "15. december 2026",
+      "title": "Tal indkøb ind",
+      "items": [
+        "Madro → Indkøb har fået en mikrofonknap: tryk og sig fx “2 liter mælk, toastbrød og remoulade” – varerne kommer på listen",
+        "Kræver den nye app til skærmen (der kommer en besked om den)",
+        "Når en podcast spiller, står seriens navn i stedet for fx DR LYD"
+      ]
+    },
     {
       "version": "1.317.2",
       "date": "15. december 2026",

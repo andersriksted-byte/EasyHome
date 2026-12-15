@@ -8079,3 +8079,12 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .am-qs{display:flex;flex-wrap:wrap;gap:8px}
 .am-q{height:var(--h-ctl,40px);padding:0 16px;border:0;border-radius:99px;font:inherit;font-size:15px;font-weight:300;cursor:pointer;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
 .am-radio .am-alb i{background-size:contain;background-repeat:no-repeat;background-color:#fff}
+/* Madro: tal varer ind */
+.md-mic{flex:none;width:var(--h-btn,48px);height:var(--h-btn,48px);border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#3d2208;background:var(--pastel4,#FFD4A8);box-shadow:0 6px 18px -6px color-mix(in srgb,var(--pastel4,#FFD4A8) 70%,transparent)}
+.md-mic.on{background:#E5484D;color:#fff;animation:tbPulse 1.2s ease-in-out infinite}
+.md-wave{display:flex;align-items:center;gap:3px;height:20px}.md-wave i{width:3px;height:100%;border-radius:2px;background:currentColor;animation:mdWave .9s ease-in-out infinite}
+.md-wave i:nth-child(2){animation-delay:.15s}.md-wave i:nth-child(3){animation-delay:.3s}.md-wave i:nth-child(4){animation-delay:.45s}
+@keyframes mdWave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.md-heard{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--text) 6%,transparent);font-weight:300}
+.md-heard>span{font-size:14px;color:var(--muted);font-style:italic}
+.md-hchips{display:flex;flex-wrap:wrap;gap:6px}.md-hchips b{font-weight:400;font-size:14px;padding:6px 12px;border-radius:99px;background:color-mix(in srgb,var(--pastel4,#FFD4A8) 30%,transparent)}

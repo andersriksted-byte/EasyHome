@@ -187,6 +187,12 @@ public class MainActivity extends Activity {
                             });
                             return;
                         }
+                        // Tal ind (fx indkøb i Madro): Androids egen talegenkendelse på dansk – svarer med det, der blev sagt
+                        if (in != null && "listen".equals(in.optString("op"))) {
+                            final Object id = in.opt("id");
+                            ui.post(() -> listen(id, reply));
+                            return;
+                        }
                         if (in != null && Cam.isCam(in.optString("op"))) {
                             cam.handle(in, out -> ui.post(() -> { try { reply.postMessage(out); } catch (Exception ignored) { } }));
                             return;
@@ -322,8 +328,58 @@ public class MainActivity extends Activity {
         else if (!String.valueOf(web.getUrl()).startsWith(APP_URL)) web.loadUrl(APP_URL);
     }
 
+    // ---------- Talegenkendelse ----------
+    private android.speech.SpeechRecognizer speech;
+    private void listenReply(androidx.webkit.JavaScriptReplyProxy reply, Object id, String json) {
+        try { org.json.JSONObject o = new org.json.JSONObject(json); o.put("id", id); reply.postMessage(o.toString()); } catch (Exception ignored) { }
+    }
+    private void listen(Object id, androidx.webkit.JavaScriptReplyProxy reply) {
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{ android.Manifest.permission.RECORD_AUDIO }, 77);
+            listenReply(reply, id, "{\"ok\":false,\"error\":\"Tillad mikrofonen, og tryk igen\",\"need\":\"permission\"}");
+            return;
+        }
+        if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this) && !(android.os.Build.VERSION.SDK_INT >= 31 && android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(this))) {
+            listenReply(reply, id, "{\"ok\":false,\"error\":\"Skærmen har ingen talegenkendelse (Google-appen mangler)\"}");
+            return;
+        }
+        try { if (speech != null) speech.destroy(); } catch (Exception ignored) { }
+        boolean cloud = android.speech.SpeechRecognizer.isRecognitionAvailable(this);
+        if (!cloud && android.os.Build.VERSION.SDK_INT >= 31) speech = android.speech.SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
+        else speech = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
+        final boolean[] done = { false };
+        speech.setRecognitionListener(new android.speech.RecognitionListener() {
+            public void onReadyForSpeech(Bundle b) { }
+            public void onBeginningOfSpeech() { }
+            public void onRmsChanged(float v) { }
+            public void onBufferReceived(byte[] b) { }
+            public void onEndOfSpeech() { }
+            public void onPartialResults(Bundle b) { }
+            public void onEvent(int t, Bundle b) { }
+            public void onError(int e) {
+                if (done[0]) return; done[0] = true;
+                String msg = e == android.speech.SpeechRecognizer.ERROR_NO_MATCH || e == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "Jeg hørte ikke noget – prøv igen" : e == android.speech.SpeechRecognizer.ERROR_NETWORK || e == android.speech.SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "Talegenkendelsen kræver internet" : e == android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "Tillad mikrofonen, og tryk igen" : "Talegenkendelsen fejlede (" + e + ")";
+                listenReply(reply, id, "{\"ok\":false,\"error\":" + org.json.JSONObject.quote(msg) + "}");
+            }
+            public void onResults(Bundle b) {
+                if (done[0]) return; done[0] = true;
+                java.util.ArrayList<String> r = b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                org.json.JSONArray a = new org.json.JSONArray(); if (r != null) for (String x : r) a.put(x);
+                listenReply(reply, id, "{\"ok\":true,\"text\":" + org.json.JSONObject.quote(r != null && !r.isEmpty() ? r.get(0) : "") + ",\"alts\":" + a + "}");
+            }
+        });
+        Intent it = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        it.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        it.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "da-DK");
+        it.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+        it.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+        it.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+        try { speech.startListening(it); } catch (Exception e) { listenReply(reply, id, "{\"ok\":false,\"error\":" + org.json.JSONObject.quote("Mikrofonen kunne ikke startes") + "}"); }
+    }
+
     @Override
     protected void onDestroy() {
+        try { if (speech != null) speech.destroy(); } catch (Exception ignored) { }
         wiz.close();
         cam.close();
         web.destroy();
