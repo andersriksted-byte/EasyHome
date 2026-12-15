@@ -8078,3 +8078,4 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .am-add{flex:none;width:var(--h-ctl,40px);height:var(--h-ctl,40px);border:0;border-radius:12px;font-size:20px;cursor:pointer;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
 .am-qs{display:flex;flex-wrap:wrap;gap:8px}
 .am-q{height:var(--h-ctl,40px);padding:0 16px;border:0;border-radius:99px;font:inherit;font-size:15px;font-weight:300;cursor:pointer;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
+.am-radio .am-alb i{background-size:contain;background-repeat:no-repeat;background-color:#fff}

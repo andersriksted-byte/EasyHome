@@ -2300,6 +2300,19 @@ const APP = {
         const j = await (await fetch('https://itunes.apple.com/search?' + new URLSearchParams({ term: q, media: 'podcast', entity: 'podcast', limit: '12', country: 'dk' }))).json().catch(() => ({}));
         return json(env, { results: (j.results || []).filter((x) => x.feedUrl).map((x) => ({ name: x.collectionName, author: x.artistName || '', image: x.artworkUrl600 || x.artworkUrl100 || '', feed: x.feedUrl })) });
       }
+      // Radiostationer: søg i TuneIn (Sonos' indbyggede radio) og find en direkte stream-adresse som reserve
+      if (path === '/radio/search') {
+        const q = (new URL(req.url).searchParams.get('q') || '').trim().slice(0, 100); if (q.length < 2) return json(env, { results: [] });
+        const j = await (await fetch('https://opml.radiotime.com/Search.ashx?' + new URLSearchParams({ query: q, render: 'json', types: 'station', formats: 'mp3,aac' }), { headers: { 'Accept-Language': 'da-DK,da;q=0.9' } })).json().catch(() => ({}));
+        const out = []; const walk = (a) => (a || []).forEach((x) => { if (x.children) walk(x.children); else if (/^s\d+$/.test(x.guide_id || '') && (x.item === 'station' || x.type === 'audio')) out.push({ id: x.guide_id, name: x.text || '', sub: x.subtext || '', img: (x.image || '').replace(/^http:/, 'https:') }); });
+        walk(j.body); return json(env, { results: out.slice(0, 30) });
+      }
+      if (path === '/radio/stream') {
+        const id = (new URL(req.url).searchParams.get('id') || ''); if (!/^s\d+$/.test(id)) return json(env, { error: 'Ukendt station' }, 400);
+        const j = await (await fetch('https://opml.radiotime.com/Tune.ashx?' + new URLSearchParams({ id, render: 'json', formats: 'mp3,aac' }))).json().catch(() => ({}));
+        const u = ((j.body || []).find((x) => x.url && !/\.(m3u|pls)(\?|$)/i.test(x.url)) || (j.body || [])[0] || {}).url || '';
+        return json(env, { url: u });
+      }
       if (path === '/route') return await route(req, env, ctx);
       if (path === '/geocode') { const q = (new URL(req.url).searchParams.get('q') || '').trim().slice(0, 200); if (!q) return json(env, { error: 'Mangler adresse' }, 400); return json(env, { found: await geocode(env, q) }); }
       if (path === '/health') return json(env, { ok: true, sonosConfigured: sonosReady(env), version: 4, podcast: true });

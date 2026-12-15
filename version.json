@@ -1,5 +1,5 @@
 {
-  "version": "1.316.1",
+  "version": "1.317.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.317.0",
+      "date": "15. december 2026",
+      "title": "Søg i radiostationer",
+      "items": [
+        "Søg på Sonos-siden finder nu også radiostationer – fx Radio 100, NOVA eller BBC Radio 2",
+        "Tryk på en station, vælg rum og tryk Afspil",
+        "Stationer, du har spillet, kommer på listen Senest spillet"
+      ]
+    },
     {
       "version": "1.316.1",
       "date": "15. december 2026",

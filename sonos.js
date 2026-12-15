@@ -524,3 +524,28 @@ export async function searchApple(q) {
   return { songs: (a.results || []).filter((x) => x.trackId).map((x) => ({ id: x.trackId, title: x.trackName, artist: x.artistName, albumName: x.collectionName, img: big(x.artworkUrl100), ms: x.trackTimeMillis || 0 })),
     albums: (b.results || []).filter((x) => x.collectionId).map((x) => ({ album: x.collectionId, title: x.collectionName, artist: x.artistName, img: big(x.artworkUrl100), n: x.trackCount || 0 })) };
 }
+
+// ---------- Radio: søg i TuneIn og spil stationen direkte på højttaleren (kun vægskærmen) ----------
+export async function searchRadio(q) { const j = await (await workerFetch('/radio/search?q=' + encodeURIComponent(q))).json(); return j.results || []; }
+export async function playRadio(st) {
+  const g = currentGroup(); const ip = locIp(); if (!g || !ip) throw new Error('Kun på vægskærmen');
+  const n = st.id.slice(1); const tries = [];
+  // 1) TuneIn gennem Sonos (navn, logo og program vises som ved en favorit)
+  tries.push({ uri: `x-sonosapi-stream:s${n}?sid=254&flags=8224&sn=0`, meta: `<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/"><item id="F00092020s${n}" parentID="L" restricted="true"><dc:title>${xe(st.name)}</dc:title><upnp:class>object.item.audioItem.audioBroadcast</upnp:class><desc id="cdudn" nameSpace="urn:schemas-rinconnetworks-com:metadata-1-0/">SA_RINCON65031_</desc></item></DIDL-Lite>` });
+  let last = null;
+  for (let i = 0; i < 2; i++) {
+    let t = tries[i];
+    if (!t) { // 2) Reserve: stationens egen stream direkte
+      try { const j = await (await workerFetch('/radio/stream?id=' + st.id)).json(); if (!j.url) break; t = { uri: 'x-rincon-mp3radio://' + j.url.replace(/^https?:\/\//, ''), meta: `<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/"><item id="R:0/0/0" parentID="R:0/0" restricted="true"><dc:title>${xe(st.name)}</dc:title><upnp:class>object.item.audioItem.audioBroadcast</upnp:class><desc id="cdudn" nameSpace="urn:schemas-rinconnetworks-com:metadata-1-0/">SA_RINCON65031_</desc></item></DIDL-Lite>` }; } catch (e) { break; }
+    }
+    try {
+      await soap(ip, AVT, 'SetAVTransportURI', { InstanceID: 0, CurrentURI: t.uri, CurrentURIMetaData: t.meta });
+      await soap(ip, AVT, 'Play', { InstanceID: 0, Speed: 1 });
+      await wait(3500);
+      const st2 = xv(await soap(ip, AVT, 'GetTransportInfo', { InstanceID: 0 }), 'CurrentTransportState');
+      if (/PLAYING|TRANSITIONING/.test(st2)) { justChanged(); state.meta = null; return; }
+      last = new Error('Højttaleren spiller ikke stationen (' + st2 + ')');
+    } catch (e) { last = e; }
+  }
+  throw last || new Error('Stationen kunne ikke spilles');
+}

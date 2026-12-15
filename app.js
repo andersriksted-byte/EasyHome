@@ -3011,7 +3011,8 @@ setInterval(() => { try { if (!S.state.connected || !S.nowPlaying().playing) ret
 const AM_REC = 'easyhome.amRecent', AM_QS = 'easyhome.amQs';
 const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]') || []; } catch (e) { return []; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* fuld */ } };
-const amRemember = (t) => { const key = t.album ? 'a' + t.album : 's' + t.id; lsSet(AM_REC, [t].concat(lsGet(AM_REC).filter((x) => (x.album ? 'a' + x.album : 's' + x.id) !== key)).slice(0, 16)); };
+const amKey = (x) => (x.radio ? 'r' + x.id : x.album ? 'a' + x.album : 's' + x.id);
+const amRemember = (t) => { const key = amKey(t); lsSet(AM_REC, [t].concat(lsGet(AM_REC).filter((x) => amKey(x) !== key)).slice(0, 16)); };
 const amRememberQ = (q) => lsSet(AM_QS, [q].concat(lsGet(AM_QS).filter((x) => x.toLowerCase() !== q.toLowerCase())).slice(0, 8));
 function muHub(np, grp) {
   const views = ['nu', 'sog', 'rum', 'radio', 'playlist', 'podcast'];
@@ -3021,7 +3022,7 @@ function muHub(np, grp) {
   const groups = S.state.groups || []; const playingN = groups.filter((g) => /PLAYING|BUFFERING/.test(g.playbackState || '')).length;
   const c = (t) => `<span class="auh-c">${esc(t)}</span>`;
   const line = np.title ? `${esc(np.artist || np.source || '')}${np.artist || np.source ? '<i class="auh-sep"></i>' : ''}${c(np.group || '')}` : 'Intet spiller lige nu';
-  const tabs = [['nu', 'Nu spiller', np.title ? (np.playing ? np.title : 'på pause') : 'intet']].concat(S.canApple() ? [['sog', 'Søg', 'Apple Music']] : []).concat([['rum', 'Rum', playingN ? `${playingN} spiller` : `${(S.state.players || []).length} rum`]])
+  const tabs = [['nu', 'Nu spiller', np.title ? (np.playing ? np.title : 'på pause') : 'intet']].concat(S.canApple() ? [['sog', 'Søg', 'musik og radio']] : []).concat([['rum', 'Rum', playingN ? `${playingN} spiller` : `${(S.state.players || []).length} rum`]])
     .concat(['radio', 'playlist', 'podcast'].filter((k) => grp[k].length || k === 'podcast').map((k) => [k, FAVK[k][1], `${grp[k].length} ${k === 'radio' ? 'kanaler' : k === 'playlist' ? 'lister' : k === 'podcast' ? 'serier' : 'favoritter'}`]));
   const vi = Math.max(0, tabs.findIndex((t) => t[0] === v));
   const hero = `<section class="auh muh"><img alt="" src="chap3.jpg?v=${APP_VERSION}" style="object-position:50% 52%;filter:brightness(.62)"${window.__chapFlying ? ' class="nf"' : window.__auhOk4 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk4=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
@@ -3046,13 +3047,13 @@ function muHub(np, grp) {
   } else if (v === 'sog') {
     // Søg i Apple Music: numre og albums – tryk ▶ for at spille (vælg rum), + for at sætte bagerst i køen
     let body0 = ''; const R = ui.amRes; const dur = (ms) => (ms ? `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}` : '');
-    const res = !R ? '' : R.busy ? '<div class="mu-pmsg">Søger …</div>' : R.err ? `<div class="mu-pmsg err">${esc(R.err)}</div>` : !R.songs.length && !R.albums.length ? '<div class="mu-pmsg">Intet fundet</div>'
-      : `${R.albums.length ? `<div class="mu-sh">Albums</div><div class="am-albs">${R.albums.map((a, i) => `<button class="am-alb" data-act="amPlay" data-k="a" data-i="${i}"><i style="background-image:url('${esc(a.img)}')"></i><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></button>`).join('')}</div>` : ''}
+    const res = !R ? '' : R.busy ? '<div class="mu-pmsg">Søger …</div>' : R.err ? `<div class="mu-pmsg err">${esc(R.err)}</div>` : !R.songs.length && !R.albums.length && !(R.radio || []).length ? '<div class="mu-pmsg">Intet fundet</div>'
+      : `${(R.radio || []).length ? `<div class="mu-sh">Radiostationer</div><div class="am-albs am-radio">${R.radio.map((x, i) => `<button class="am-alb" data-act="amPlay" data-k="t" data-i="${i}"><i style="${x.img ? `background-image:url('${esc(x.img)}')` : ''}"></i><b>${esc(x.name)}</b><small>${esc(x.sub || 'Radio')}</small></button>`).join('')}</div>` : ''}${R.albums.length ? `<div class="mu-sh">Albums</div><div class="am-albs">${R.albums.map((a, i) => `<button class="am-alb" data-act="amPlay" data-k="a" data-i="${i}"><i style="background-image:url('${esc(a.img)}')"></i><b>${esc(a.title)}</b><small>${esc(a.artist)}</small></button>`).join('')}</div>` : ''}
         ${R.songs.length ? `<div class="mu-sh">Numre</div><div class="am-songs">${R.songs.map((t, i) => `<div class="am-song"><button class="am-sp" data-act="amPlay" data-k="s" data-i="${i}"><i style="background-image:url('${esc(t.img)}')"></i><span><b>${esc(t.title)}</b><small>${esc(t.artist)} · ${esc(t.albumName || '')}</small></span><em>${dur(t.ms)}</em></button><button class="am-add" data-act="amQueue" data-i="${i}" aria-label="Sæt ${esc(t.title)} i kø">+</button></div>`).join('')}</div>` : ''}`;
     if (!R) { const rec = lsGet(AM_REC); const qs = lsGet(AM_QS);
       body0 = `${qs.length ? `<div class="mu-sh">Senest søgt</div><div class="am-qs">${qs.map((q, i) => `<button class="am-q" data-act="amQ" data-i="${i}">${esc(q)}</button>`).join('')}</div>` : ''}
-        ${rec.length ? `<div class="mu-sh">Senest spillet</div><div class="am-songs">${rec.map((t, i) => `<div class="am-song"><button class="am-sp" data-act="amPlay" data-k="r" data-i="${i}"><i style="background-image:url('${esc(t.img)}')"></i><span><b>${esc(t.title)}</b><small>${esc(t.album ? 'Album · ' + (t.artist || '') : (t.artist || '') + (t.albumName ? ' · ' + t.albumName : ''))}</small></span></button></div>`).join('')}</div>` : (qs.length ? '' : '<div class="mu-pmsg">Søg efter en sang, kunstner eller et album</div>')}`; }
-    body = `<section class="card mu-favs mu-pods am-wrap"><div class="mu-psearch"><input type="search" id="amQ" placeholder="Søg sang, kunstner eller album – fx Kim Larsen Susan himmelblå" value="${esc(ui.amQ || '')}" aria-label="Søg i Apple Music" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}"><button class="mu-pgo" data-act="amSearch">Søg</button>${R ? '<button class="mu-pclr" data-act="amClear" aria-label="Ryd">×</button>' : ''}</div><div class="am-res">${R ? res : body0}</div></section>`;
+        ${rec.length ? `<div class="mu-sh">Senest spillet</div><div class="am-songs">${rec.map((t, i) => `<div class="am-song"><button class="am-sp" data-act="amPlay" data-k="r" data-i="${i}"><i style="background-image:url('${esc(t.img)}')"></i><span><b>${esc(t.title)}</b><small>${esc(t.radio ? 'Radio' + (t.sub ? ' · ' + t.sub : '') : t.album ? 'Album · ' + (t.artist || '') : (t.artist || '') + (t.albumName ? ' · ' + t.albumName : ''))}</small></span></button></div>`).join('')}</div>` : (qs.length ? '' : '<div class="mu-pmsg">Søg efter en sang, kunstner eller et album</div>')}`; }
+    body = `<section class="card mu-favs mu-pods am-wrap"><div class="mu-psearch"><input type="search" id="amQ" placeholder="Søg sang, kunstner, album eller radiostation" value="${esc(ui.amQ || '')}" aria-label="Søg i Apple Music" onkeydown="if(event.key==='Enter'){event.preventDefault();this.nextElementSibling.click()}"><button class="mu-pgo" data-act="amSearch">Søg</button>${R ? '<button class="mu-pclr" data-act="amClear" aria-label="Ryd">×</button>' : ''}</div><div class="am-res">${R ? res : body0}</div></section>`;
   } else if (v === 'rum') body = sonosRooms();
   else if (v === 'podcast') {
     // Podcasts: søg, tilføj og fjern direkte her (undtagelse fra "kun under Indstillinger", aftalt dec. 2026)
@@ -7406,11 +7407,12 @@ const act = {
   sOnly: () => { const cg = S.currentGroup(); if (cg) sonosDo(() => S.setMembers([cg.coordinatorId])); },
   sPlaylist: (b) => { const id = b.dataset.id; const pl = S.state.playlists.find((x) => x.id === id) || {}; muZone(pl.name || 'Playliste', S.art(pl), () => { muPlay(id, 5); sonosDo(() => S.playPlaylist(id)); }); },
   amSearch: async () => { const q = ((document.getElementById('amQ') || {}).value || '').trim(); ui.amQ = q; if (q.length < 2) return; ui.amRes = { busy: true, songs: [], albums: [] }; renderMain(false);
-    try { ui.amRes = await S.searchApple(q); amRememberQ(q); } catch (e) { ui.amRes = { songs: [], albums: [], err: 'Søgningen virker ikke lige nu' }; } renderMain(false); },
+    const [a, r] = await Promise.all([S.searchApple(q).catch(() => null), S.searchRadio(q).catch(() => [])]);
+    ui.amRes = a ? { ...a, radio: (r || []).map((x) => ({ ...x, radio: true, title: x.name, img: x.img })) } : { songs: [], albums: [], radio: [], err: 'Søgningen virker ikke lige nu' }; if (a) amRememberQ(q); renderMain(false); },
   amQ: (b) => { const q = lsGet(AM_QS)[+b.dataset.i]; if (!q) return; const el = document.getElementById('amQ'); if (el) el.value = q; act.amSearch(); },
   amClear: () => { ui.amRes = null; ui.amQ = ''; renderMain(false); },
-  amPlay: (b) => { const R = ui.amRes || {}; const t = (b.dataset.k === 'r' ? lsGet(AM_REC) : b.dataset.k === 'a' ? R.albums : R.songs || [])[+b.dataset.i]; if (!t) return;
-    muZone(t.title + (t.artist ? ' – ' + t.artist : ''), t.img, async () => { toast('Starter ' + t.title + ' …'); try { await S.playApple(t); amRemember(t); [800, 2500, 5000].forEach((ms) => setTimeout(() => loadSonos(), ms)); } catch (e) { toast(e.message); } }); },
+  amPlay: (b) => { const R = ui.amRes || {}; const k = b.dataset.k; const t = (k === 'r' ? lsGet(AM_REC) : k === 'a' ? R.albums : k === 't' ? R.radio : R.songs || [])[+b.dataset.i]; if (!t) return;
+    muZone(t.title + (t.artist ? ' – ' + t.artist : ''), t.img, async () => { toast('Starter ' + t.title + ' …'); try { await (t.radio ? S.playRadio(t) : S.playApple(t)); amRemember(t); [800, 2500, 5000].forEach((ms) => setTimeout(() => loadSonos(), ms)); } catch (e) { toast(e.message); } }); },
   amQueue: async (b) => { const t = ((ui.amRes || {}).songs || [])[+b.dataset.i]; if (!t) return; try { await S.playApple(t, true); toast(t.title + ' er sat i kø'); } catch (e) { toast(e.message); } },
   zoneT: (b) => { const Z = ui.zone; if (!Z) return; const p = b.dataset.pid; Z.sel = Z.sel.includes(p) ? Z.sel.filter((x) => x !== p) : Z.sel.concat(p); muZoneRender(); },
   zoneAll: () => { const Z = ui.zone; if (!Z) return; const ids = S.state.players.map((p) => p.id); Z.sel = Z.sel.length === ids.length ? [] : ids; muZoneRender(); },
