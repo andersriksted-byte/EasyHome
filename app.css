@@ -8137,3 +8137,5 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 /* Diktér i tekstfelter */
 .dict-mic{position:fixed;z-index:8000;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#0d3a31;background:var(--pastel2,#BFEFE0);box-shadow:0 4px 12px -4px rgba(0,0,0,.4)}
 .dict-mic.on{background:#E5484D;color:#fff;animation:tbPulse 1.2s ease-in-out infinite}
+/* Mikrofonen på pauseskærmen: nederst i midten, lige over knapperne i bunden */
+.ph-mic{left:50%!important;right:auto!important;top:auto!important;bottom:calc(4vmin + min(5.5vmin,50px) + 40px)!important;transform:translateX(-50%)!important;width:58px!important;height:58px!important}

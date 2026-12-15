@@ -1,5 +1,5 @@
 {
-  "version": "1.322.2",
+  "version": "1.322.3",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.322.3",
+      "date": "15. december 2026",
+      "title": "Mikrofonen på pauseskærmen",
+      "items": [
+        "Mikrofonen på pauseskærmen sidder nu nederst i midten"
+      ]
+    },
     {
       "version": "1.322.2",
       "date": "15. december 2026",
