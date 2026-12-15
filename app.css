@@ -7944,3 +7944,5 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 /* Fravær: "Meldes" = det, der bliver sendt nu · "Meldt" = allerede registreret hos skolen */
 .ab-l.reg{border-color:color-mix(in srgb,var(--text) 25%,transparent)!important;background:color-mix(in srgb,var(--text) 8%,var(--bg))!important}
 .ab-l .ab-lt em.r{color:var(--muted)}
+.ab-rng input{font-size:18px}
+.ab-rn{align-self:center;padding-top:18px;font-size:15px;font-weight:300;color:var(--muted)}

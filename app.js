@@ -6185,7 +6185,7 @@ function aulaAbsence(kid, kids) {
   if (!A.sel || !A.sel.length || (kid && A.forKid !== kid.id)) { const m = muKidOf(kid || kids[0]); A.sel = [(m || AU.mu.kids[0]).guid]; A.forKid = kid ? kid.id : null; }
   const color = (m) => { const ak = aulaKidOfMu(m); const mm = ak && aulaMember(ak); return (mm && mm.color) || '#6366F1'; };
   const one = A.sel.length === 1 ? aulaKidOfMu(AU.mu.kids.find((m) => m.guid === A.sel[0])) : null;
-  const single = !A.to || A.to === A.from; if (!single || !one) { if (A.mode !== 'day') { A.mode = 'day'; A.lessons = []; } }
+  const single = !A.to || A.to === A.from; if (!one && (A.mode === 'lessons' || A.mode === 'time')) { A.mode = 'day'; A.lessons = []; } if (!single && A.mode !== 'range') { A.mode = 'range'; A.lessons = []; }
   const lessons = absLessons(one, A.from); const span = A.mode === 'lessons' ? absSpan(A, one) : [];
   const shown = kid ? AU.mu.kids.filter((m) => m.guid === (muKidOf(kid) || {}).guid) : AU.mu.kids;
   const kc = color(AU.mu.kids.find((m) => m.guid === A.sel[0]));
@@ -6196,9 +6196,11 @@ function aulaAbsence(kid, kids) {
   const strip = absDays().map((iso) => { const d = new Date(iso + 'T12:00'); const inR = A.to ? iso >= A.from && iso <= A.to : iso === A.from; const n = absLessons(one, iso).length;
     const has = AU.mu.groups.some((g) => g.day === iso && A.sel.includes(g.kid));
     return `<button class="ab-day${inR ? ' on' : ''}${has ? ' has' : ''}" data-act="absDay" data-v="${iso}"><small>${esc(cap(DAYS[d.getDay()]).slice(0, 3))}</small><b>${d.getDate()}</b><i>${n ? n + ' t' : ''}</i></button>`; }).join('');
-  const blocks = !single ? `<div class="ab-range">📅 ${esc(absDate(A.from))} – ${esc(absDate(A.to))} · hele dage <button class="linkbtn" data-act="absDay" data-v="${A.from}">Kun én dag</button></div>`
-    : !one ? '<div class="ab-range">Hele dagen for begge</div>'
-    : `<div class="ab-mode"><button class="${A.mode === 'day' ? 'on' : ''}" data-act="absMode" data-v="day">Hele dagen</button>${lessons.length ? `<button class="${A.mode === 'lessons' ? 'on' : ''}" data-act="absMode" data-v="lessons">Udvalgte timer</button>` : ''}<button class="${A.mode === 'time' ? 'on' : ''}" data-act="absMode" data-v="time">Selv valgt tid</button>
+  const wdays = (a, b) => { let n = 0; for (let d = new Date(a + 'T12:00'); isoDay(d) <= b; d = addDays(d, 1)) if (d.getDay() % 6) n++; return n; };
+  const rangeHtml = `<div class="ab-time ab-rng"><label><small>Fra dato</small><input type="date" data-abs="from" value="${esc(A.from)}"></label><span>–</span><label><small>Til dato</small><input type="date" data-abs="to" min="${esc(A.from)}" value="${esc(A.to || A.from)}"></label><b class="ab-rn">${wdays(A.from, A.to || A.from)} skoledage · hele dage</b></div>`;
+  const blocks = A.mode === 'range' ? `<div class="ab-mode"><button data-act="absMode" data-v="day">Hele dagen</button>${one && lessons.length ? '<button data-act="absMode" data-v="lessons">Udvalgte timer</button>' : ''}${one ? '<button data-act="absMode" data-v="time">Selv valgt tid</button>' : ''}<button class="on" data-act="absMode" data-v="range">Flere dage</button></div>${rangeHtml}`
+    : !one ? `<div class="ab-mode"><button class="on" data-act="absMode" data-v="day">Hele dagen</button><button data-act="absMode" data-v="range">Flere dage</button></div>`
+    : `<div class="ab-mode"><button class="${A.mode === 'day' ? 'on' : ''}" data-act="absMode" data-v="day">Hele dagen</button>${lessons.length ? `<button class="${A.mode === 'lessons' ? 'on' : ''}" data-act="absMode" data-v="lessons">Udvalgte timer</button>` : ''}<button class="${A.mode === 'time' ? 'on' : ''}" data-act="absMode" data-v="time">Selv valgt tid</button><button data-act="absMode" data-v="range">Flere dage</button>
       ${A.mode === 'lessons' ? '<span class="ab-quick"><button class="linkbtn" data-act="absQuick" data-v="late">Kommer senere</button><button class="linkbtn" data-act="absQuick" data-v="early">Går tidligt</button></span>' : ''}</div>
       ${A.mode === 'time' ? `<div class="ab-time"><label><small>Fra</small><input type="time" step="300" data-abs="tFrom" value="${esc(A.tFrom)}"></label><span>–</span><label><small>Til</small><input type="time" step="300" data-abs="tTo" value="${esc(A.tTo)}"></label>${A.tTo <= A.tFrom ? '<span class="small err">Til skal være efter fra</span>' : ''}</div>` : ''}
       ${lessons.length ? `<div class="ab-ls${A.mode === 'lessons' ? ' pick' : ''}">${lessons.map((x) => { const on = A.mode === 'lessons' ? span.includes(x) : A.mode === 'time' ? absInTime(A, x) : false; const t = (x.teachers || []).find((y) => !y.sub) || (x.teachers || [])[0];
@@ -7395,8 +7397,8 @@ const act = {
   absKid: (b) => { const A = ui.abs; const g = b.dataset.v; A.sel = A.sel.includes(g) ? (A.sel.length > 1 ? A.sel.filter((x) => x !== g) : A.sel) : A.sel.concat(g); A.lessons = []; A.mode = 'day'; A.confirm = false; A.sent = ''; renderMain(false); },
   absNv: (b) => { const A = ui.abs; A.nv = +b.dataset.v; A.noteEdited = false; A.confirm = false; renderMain(false); },
   absWhy: (b) => { const A = ui.abs; A.nv = 0; A.noteEdited = false; A.why = +b.dataset.v; A.confirm = false; A.sent = ''; renderMain(false); },
-  absDay: (b) => { const A = ui.abs; const v = b.dataset.v; if (A.from && !A.to && v > A.from && A.mode !== 'lessons' && A.rangeArm) { A.to = v; A.rangeArm = false; } else { A.from = v; A.to = ''; A.lessons = []; A.rangeArm = true; } A.confirm = false; A.sent = ''; renderMain(false); },
-  absMode: (b) => { const A = ui.abs; A.nv = 0; A.noteEdited = false; A.mode = b.dataset.v; A.lessons = []; A.confirm = false; renderMain(false); },
+  absDay: (b) => { const A = ui.abs; const v = b.dataset.v; if (A.mode === 'range') { if (A.rangeArm && v > A.from) { A.to = v; A.rangeArm = false; } else { A.from = v; if (!A.to || A.to < v) A.to = v; A.rangeArm = true; } A.confirm = false; A.sent = ''; renderMain(false); return; } if (A.from && !A.to && v > A.from && A.mode !== 'lessons' && A.rangeArm) { A.to = v; A.rangeArm = false; } else { A.from = v; A.to = ''; A.lessons = []; A.rangeArm = true; } A.confirm = false; A.sent = ''; renderMain(false); },
+  absMode: (b) => { const A = ui.abs; A.nv = 0; A.noteEdited = false; A.mode = b.dataset.v; A.lessons = []; A.confirm = false; if (A.mode === 'range') { if (!A.to || A.to === A.from) { let d = new Date(A.from + 'T12:00'); let n = 1; while (n < 5) { d = addDays(d, 1); if (d.getDay() % 6) n++; } A.to = isoDay(d); } } else A.to = ''; renderMain(false); },
   absLesson: (b) => { const A = ui.abs; if (A.mode !== 'lessons') { A.mode = 'lessons'; A.lessons = []; } const id = +b.dataset.v; A.lessons = A.lessons.includes(id) ? A.lessons.filter((x) => x !== id) : A.lessons.concat(id); A.confirm = false; renderMain(false); },
   absQuick: (b) => { const A = ui.abs; const k = aulaKidOfMu(AU.mu.kids.find((m) => m.guid === A.sel[0])); const ls = absLessons(k, A.from); const now = new Date(); const sel = absSpan(A, k);
     if (b.dataset.v === 'early') { const from = sel.length ? ls.indexOf(sel[0]) : Math.max(0, ls.findIndex((x) => x.start > now)); A.lessons = ls.slice(from < 0 ? 0 : from).map((x) => x.id); }
@@ -7859,7 +7861,7 @@ document.addEventListener('change', (e) => {
   else if (t.dataset.tsset !== undefined) { settings.trainsoft = { ...(settings.trainsoft || {}), [t.dataset.tsset]: t.value }; save(); mergeTS(); renderMain(false); }
   else if (t.dataset.abs !== undefined && ui.abs) { const A = ui.abs; const k = t.dataset.abs;
     if (k === 'pick') { if (t.value) { A.from = t.value; A.to = ''; A.lessons = []; renderMain(false); } }
-    else { A[k] = t.value; if (k === 'note') A.noteEdited = true; A.confirm = false; if (k === 'tFrom' || k === 'tTo') renderMain(false); } }
+    else { A[k] = t.value; if (k === 'note') A.noteEdited = true; A.confirm = false; if (k === 'from' || k === 'to') { if (!A.to || A.to < A.from) A.to = A.from; A.lessons = []; A.sent = ''; } if (['tFrom', 'tTo', 'from', 'to'].includes(k)) renderMain(false); } }
   else if (t.dataset.aumap !== undefined) { const a = settings.aula || {}; settings.aula = { ...a, map: { ...(a.map || {}), [t.dataset.aumap]: t.value } }; save(); mergeAula(); renderMain(false); }
   else if (t.dataset.tdf !== undefined) { const k = t.dataset.tdf; const v = k === 'title' ? t.value.trim() : t.value; if (k === 'title' && !v) return;
     if (t.dataset.kind === 'item') TD.setItem(t.dataset.id, k, v); else HS2.set(t.dataset.id, { [k]: v }); bellRefresh(); softRender(); }
