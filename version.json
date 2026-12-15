@@ -1,5 +1,5 @@
 {
-  "version": "1.326.9",
+  "version": "1.326.10",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.326.10",
+      "date": "15. december 2026",
+      "title": "Kameraernes aktivitet kommer fra UniFi",
+      "items": [
+        "Aktivitet kommer nu kun fra UniFi's egen bevægelsesmelding – ikke længere falsk aktivitet fra mørke og julelys på terrassen",
+        "Også de små kameraer viser, hvornår der sidst var aktivitet",
+        "Kræver den nye app til skærmen (tryk “Opdater appen”)"
+      ]
+    },
     {
       "version": "1.326.9",
       "date": "15. december 2026",

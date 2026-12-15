@@ -8,6 +8,8 @@ export const state = { checked: false, configured: false, host: '', cams: [], er
 // Bevægelse: hvert nyt stillbillede sammenlignes med det forrige i lille størrelse (32×18 gråtoner) – en tydelig forskel tæller som bevægelse
 const prevPix = {}; let cv = null;
 function motionCheck(id, src, onMotion) {
+  // Får appen UniFi's egne bevægelsesbeskeder, bruges kun dem: skærmens billedsammenligning giver falsk aktivitet i mørke, regn og ved julelys
+  if (/^forbundet/.test(state.ws || '')) return;
   const im = new Image(); im.onload = () => { try {
     cv = cv || Object.assign(document.createElement('canvas'), { width: 32, height: 18 }); const g = cv.getContext('2d', { willReadFrequently: true });
     g.drawImage(im, 0, 0, 32, 18); const d = g.getImageData(0, 0, 32, 18).data; const px = new Uint8Array(576);
@@ -45,7 +47,9 @@ export function protectMotion() {
 }
 // Bevægelse fra appens lytning på UniFi (billigt – ingen forespørgsel til NVR'en)
 export async function motion() {
-  try { const r = await native('camMotion', {}, 5000); state.ws = r.ws || state.ws; (state.cams || []).forEach((c) => { const t = r.motion && r.motion[c.id]; if (t) c.lastMotion = Math.max(+c.lastMotion || 0, t); }); return protectMotion(); }
+  try { const r = await native('camMotion', {}, 5000); state.ws = r.ws || state.ws;
+    // Første gang UniFi's beskeder virker: glem de gamle (måske falske) tider fra billedsammenligningen
+    if (/^forbundet/.test(state.ws) && !localStorage.getItem('easyhome.camMotionSrc')) { state.motionAt = {}; state.motionSnap = {}; try { localStorage.setItem('easyhome.camMotionSrc', 'unifi'); localStorage.setItem('easyhome.camMotion', '{}'); localStorage.setItem('easyhome.camMotionSnap', '{}'); } catch (e) { /* */ } } (state.cams || []).forEach((c) => { const t = r.motion && r.motion[c.id]; if (t) c.lastMotion = Math.max(+c.lastMotion || 0, t); }); return protectMotion(); }
   catch (e) { if (/Ukendt/.test(e.message)) state.noMotionOp = true; throw e; }
 }
 export async function list() {

@@ -219,6 +219,7 @@ final class Cam {
     // Protect melder hver bevægelse som en hændelse; tidspunktet gemmes pr. kamera og sendes med camList som lastMotion.
     private static final ConcurrentHashMap<String, Long> motionAt = new ConcurrentHashMap<>();
     private static final java.util.Set<String> knownIds = ConcurrentHashMap.newKeySet();
+    private static final ConcurrentHashMap<String, String> eventDev = new ConcurrentHashMap<>();
     private volatile Thread wsThread; private volatile boolean wsStop = false; private volatile SSLSocket wsSock;
     private volatile String wsState = "ikke startet"; private volatile int wsN = 0; private volatile String wsLast = "";
 
@@ -293,8 +294,12 @@ final class Cam {
             JSONObject m = new JSONObject(txt); JSONObject it = m.optJSONObject("item"); if (it == null) it = m;
             String type = it.optString("type", m.optString("type", "")); String dev = it.optString("device", it.optString("deviceId", it.optString("camera", "")));
             wsLast = (m.optString("type", "") + " " + type).trim();
+            // "update"-beskeder har kun hændelsens id – kameraet slås op fra den "add", der startede hændelsen
+            String evId = it.optString("id", "");
+            if ((dev.isEmpty() || !knownIds.contains(dev)) && !evId.isEmpty() && eventDev.containsKey(evId)) dev = eventDev.get(evId);
             if (dev.isEmpty() || !knownIds.contains(dev)) { dev = ""; java.util.regex.Matcher mt = java.util.regex.Pattern.compile("\"([0-9a-fA-F]{20,40})\"").matcher(txt); while (mt.find()) if (knownIds.contains(mt.group(1))) { dev = mt.group(1); break; } }
-            if (!dev.isEmpty() && !"remove".equals(m.optString("type"))) motionAt.put(dev, System.currentTimeMillis());
+            if (!dev.isEmpty() && !evId.isEmpty()) { if (eventDev.size() > 500) eventDev.clear(); eventDev.put(evId, dev); }
+            if (!dev.isEmpty() && !"remove".equals(m.optString("type"))) { motionAt.put(dev, System.currentTimeMillis()); wsLast += " · " + dev.substring(Math.max(0, dev.length() - 4)); }
         } catch (Exception e) { wsLast = "ulæselig"; }
     }
 
