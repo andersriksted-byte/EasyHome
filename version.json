@@ -1,5 +1,5 @@
 {
-  "version": "1.323.2",
+  "version": "1.324.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.324.0",
+      "date": "15. december 2026",
+      "title": "Madplan-forslag med stemmen",
+      "items": [
+        "Sig “kom med et forslag til ugens menu” – så åbner Madro med et forslag til ugen",
+        "“Næste uges madplan” giver forslag til næste uge",
+        "Retter kan byttes, flyttes og fravælges, før de sættes på madplanen"
+      ]
+    },
     {
       "version": "1.323.2",
       "date": "15. december 2026",

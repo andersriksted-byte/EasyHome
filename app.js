@@ -3132,8 +3132,21 @@ async function vaMusic(c) {
 }
 // Indkøb/madplan: "tilføj ketchup til indkøbssedlen", "vi mangler mælk", "skriv æg på listen", "køb kaffe"
 const vaIsShop = (t) => /indkøb|indkøbsl|indkøbssed|handlelist|handleseddel|shoppingl|seddel|sedlen|menuen|madplan|skal lave|ingredienser|opskrift|\bpå listen\b|\btil listen\b/.test(t) || /^(?:tilføj|køb|husk at købe|vi mangler|jeg mangler|vi skal have|vi skal bruge|skriv)\b/.test(t) && !/\b(tænd|sluk|dæmp|lys|lyset|lampe|spil|afspil|høre|musik|radio|podcast)\w*/.test(t);
+async function vaMenuSuggest(wk) {
+  if (typeof PHS !== 'undefined' && PHS.saver) phSaverClose();
+  act.mdOpen({ dataset: { sub: '' } }); ui.mdWk = wk;
+  // Vent på kogebogen (Madro hentes først, når siden åbnes)
+  for (let i = 0; i < 40 && !Object.keys(MD.state.recipes || {}).length; i++) await new Promise((r) => setTimeout(r, 250));
+  if (!Object.keys(MD.state.recipes || {}).length) { toast('Kogebogen er ikke hentet endnu – prøv igen om lidt'); renderMain(false); return; }
+  act.mdSuggest();
+}
 async function vaPlan(text) {
   const t = vaNorm(text);
+  // "Kom med et forslag til ugens menu / næste uges madplan" → Madros ugeforslag (der vælges og gemmes i forslaget)
+  if (/(?:^|\s)(forslag|foreslå|forslå|find på|idéer|ideer)/.test(t) && /\b(menu\w*|madplan\w*|aftensmad\w*|ugens mad|uges mad|mad til ugen)\b/.test(t)) {
+    const nx = /\bnæste uge|\bnæste uges/.test(t) ? 1 : 0;
+    return [{ ok: true, sure: true, ic: '✨', txt: `Lav et forslag til ${nx ? 'næste uges' : 'ugens'} madplan`, run: async () => vaMenuSuggest(nx) }];
+  }
   if (vaIsShop(t)) return [{ ok: true, ic: '🛒', txt: 'Lav en indkøbsliste/madplan ud fra det sagte – du ser den, før den gemmes', madro: true, run: async () => { mdRevIngest(text); mdRevRender(); } }];
   const parts = text.split(/\s*(?:,|\bog så\b|\bog\b|\bsamt\b)\s*(?=(?:tænd|sluk|dæmp|skru|spil|afspil|sæt|start|jeg vil|kan du|vil du|høre|lytte|stop|pause)\w*)/i).filter((x) => x.trim());
   const out = [];
