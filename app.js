@@ -2880,8 +2880,8 @@ function sonosRooms() {
   const tile = (g) => { const gi = S.groupInfo(g); const mine = g === cg;
     const head = `<button class="sgt-main" ${mine ? 'disabled' : `data-act="sGroup" data-id="${esc(g.id)}"`} aria-label="${mine ? esc(gi.label) : 'Styr ' + esc(gi.label)}">
         <span class="sgt-art" style="${gi.image ? `background-image:url('${esc(gi.image)}')` : ''}">${gi.image ? '' : svg('musik', 20)}</span>
-        <span class="sgt-tx"><b>${esc(gi.label)}</b><span>${gi.playing ? '<i class="eq"><i></i><i></i><i></i></i>' : ''}${esc(gi.title || (gi.playing ? 'Spiller' : 'Intet spiller'))}</span></span></button>
-      ${!mine && (gi.title || gi.playing) ? `<button class="sgt-play" data-act="sGroupPlay" data-id="${esc(g.id)}" aria-label="${gi.playing ? 'Pause' : 'Afspil'} i ${esc(gi.label)}">${fillSvg(gi.playing ? 'pause' : 'play', 16)}</button>` : ''}`;
+        <span class="sgt-tx"><b>${esc(gi.label)}</b><span>${gi.playing ? '<i class="eq"><i></i><i></i><i></i></i>' : ''}${esc(gi.title ? (gi.playing ? gi.title : 'Klar: ' + gi.title) : (gi.playing ? 'Spiller' : 'Intet spiller'))}</span></span></button>
+      <button class="sgt-play${gi.playing ? ' on' : ''}" data-act="sGroupPlay" data-id="${esc(g.id)}" aria-label="${gi.playing ? 'Pause' : 'Afspil'} i ${esc(gi.label)}">${fillSvg(gi.playing ? 'pause' : 'play', 16)}</button>`;
     if (!mine) return `<div class="sgt">${head}</div>`;
     const rows = members.slice().sort(byName).map((pid) => { const vol = S.state.playerVol[pid];
       return `<div class="sgr"><b>${esc(S.playerName(pid))}</b>${vol !== undefined && vol !== null ? `<input class="rslider" type="range" min="0" max="100" value="${vol}" data-pvol="${esc(pid)}" aria-label="Lydstyrke i ${esc(S.playerName(pid))}">` : '<span></span>'}
@@ -7343,7 +7343,11 @@ const act = {
   sQJump: (b) => { const n = +b.dataset.n; mxClose(); sonosDo(() => S.queueJump(n)); },
   sFav: (b) => { muPlay(b.dataset.id, 5); const f = S.favById(b.dataset.id); if (S.isSeriesFav(f)) { mxEpisodes({ name: f.name, image: S.art(f) }, f.id); return; } S.markFav(b.dataset.id); sonosDo(async () => { const pod = await S.playFav(b.dataset.id); if (pod && pod.count) toast(`${pod.count} afsnit af ${pod.name} er sat i kø`); }); },
   sGroup: (b) => { const cg = S.currentGroup(); if (cg) { const np = S.nowPlaying(); S.state.groupMeta[cg.id] = { title: np.title, image: np.image }; } S.controlGroup(b.dataset.id); S.state.playerVol = {}; S.state.meta = null; renderMain(false); loadSonos(); },
-  sGroupPlay: (b) => { sonosDo(() => S.toggleGroupPlay(b.dataset.id)); renderMain(false); },
+  // Afspil direkte fra rumvælgeren: det, der lå i rummet sidst, fortsætter. Ligger der intet, siges det i stedet for en fejl
+  sGroupPlay: async (b) => { const id = b.dataset.id; const g = S.state.groups.find((x) => x.id === id); const name = g ? S.groupInfo(g).label : 'rummet';
+    try { await S.toggleGroupPlay(id); S.state.groupsAt = 0; S.justChanged(); [400, 1500, 3500].forEach((ms) => setTimeout(() => loadSonos(), ms)); }
+    catch (e) { if (g) g.playbackState = 'PLAYBACK_STATE_IDLE'; toast(`Der ligger ikke noget klar i ${name} – vælg en kanal eller playliste`); }
+    renderMain(false); },
   sReload: () => loadSonos(true),
   sMember: (b) => {
     const cg = S.currentGroup(); if (!cg) return;

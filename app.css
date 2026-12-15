@@ -8043,3 +8043,4 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .mu-prm{position:absolute;top:6px;right:6px;min-width:32px;height:32px;padding:0 8px;border:0;border-radius:99px;font:inherit;font-size:18px;line-height:1;cursor:pointer;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
 .mu-prm.ask{font-size:13px;background:#E5484D}
 .mu-pgrid .mu-pmsg{grid-column:1/-1}
+.sgt-play.on{background:var(--mc,var(--accent));color:#0d3a31;box-shadow:0 0 12px -2px color-mix(in srgb,var(--mc,var(--accent)) 70%,transparent)}

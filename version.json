@@ -1,5 +1,5 @@
 {
-  "version": "1.313.0",
+  "version": "1.313.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.313.1",
+      "date": "15. december 2026",
+      "title": "Afspil direkte fra rumvælgeren",
+      "items": [
+        "Hvert rum under Sonos har en afspil-knap – det, der lå klar fra sidst, fortsætter med ét tryk",
+        "Rum på pause viser “Klar: …”, så I kan se, hvad der starter"
+      ]
+    },
     {
       "version": "1.313.0",
       "date": "15. december 2026",
