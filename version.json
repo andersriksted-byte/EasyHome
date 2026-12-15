@@ -1,5 +1,5 @@
 {
-  "version": "1.326.3",
+  "version": "1.326.4",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.326.4",
+      "date": "15. december 2026",
+      "title": "Kameraer holder øje hele tiden",
+      "items": [
+        "Skærmen følger nu kameraernes bevægelse hele tiden – også fra startsiden og pauseskærmen",
+        "Under Indstillinger → Kameraer står det, hvornår skærmen sidst spurgte UniFi, og hvornår UniFi sidst meldte bevægelse"
+      ]
+    },
     {
       "version": "1.326.3",
       "date": "15. december 2026",

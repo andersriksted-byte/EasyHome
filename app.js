@@ -5411,6 +5411,8 @@ function phTick() {
   document.querySelectorAll('img[data-pht]:not([src])').forEach((i) => { const id = i.dataset.pht; i.setAttribute('src', PH.cached(id, true) || 'data:,'); PH.url(id, true).then((u) => { i.src = u; }).catch(() => {}); });
   // Sluk skærmen helt efter X minutter uden berøring (kun skærmen med appen, og kun når den må slukke helt – ingen dæmpning). Øjet forhindrer det.
   if (settings.screenOff && LY.isHub()) { offFetch(); if (ui.offAdmin === true && !settings.keepAwake && !BLACK && !ui.editing && !kitchenPlaying() && now - PHS.last > settings.screenOff * 60000) blackOn(); }
+  // Kameraernes bevægelse følges altid på vægskærmen – også når kortet eller Overvågning ikke er fremme
+  if (LY.isHub() && svcUsed('kamera') && !camT && CM.available()) camStart();
   // Pauseskærm: efter X minutter uden berøring (ikke på telefoner og ikke mens forsiden tilpasses)
   if (c.saver && !PHS.saver && (nPh || phMode() === 'weather' || phMusOn(c)) && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
   // Mod indbrænding: ur, nyheder og kasserne flytter sig lidt hvert minut (op til ca. 30 px i hver retning)
@@ -5925,6 +5927,7 @@ function camSettings() {
     <label class="f">API-nøgle<input type="password" id="camKey" autocomplete="off" placeholder="${st.configured ? '•••••••• (gemt i appen)' : ''}"></label></div>
     <div class="row"><button class="btn primary" data-act="camSetup" ${ui.camBusy ? 'disabled' : ''}>${ui.camBusy ? 'Forbinder …' : st.configured ? 'Gem' : 'Forbind'}</button>${st.configured ? `<button class="btn line" data-act="camForget">${ui.camForgetAsk ? 'Tryk igen' : 'Glem'}</button>` : ''}</div>
     ${st.err ? `<div class="small err">${esc(st.err)}</div>` : ''}
+    ${st.configured ? `<div class="small muted">App build ${esc(String(appBuild() || '?'))}${ui.apkLatest ? ` (nyeste ${esc(String(ui.apkLatest))})` : ''} · Spurgt om bevægelse ${st.listN || 0} gange, sidst ${st.listAt ? hhmm(new Date(st.listAt)) + ':' + String(new Date(st.listAt).getSeconds()).padStart(2, '0') : 'aldrig'} · Bevægelse meldt af UniFi: ${st.motionSeenAt ? hhmm(new Date(st.motionSeenAt)) : 'aldrig'}</div>` : ''}
     <details class="howto"><summary>Sådan laver du en API-nøgle</summary><ol class="small"><li>Åbn UniFi Protect i browseren.</li><li>Indstillinger → Control Plane → Integrations.</li><li>Tryk Create API Key, giv den et navn (fx easyHome), og kopiér nøglen.</li><li>Sæt den ind her på skærmen sammen med NVR'ens adresse.</li></ol></details></section>
   <section class="card"><div class="sechead2"><b>Kameraer</b>${st.configured ? '<button class="btn line" data-act="camRefresh">Opdater</button>' : ''}</div>${st.cams.length ? `<div class="cam-set">${st.cams.map((c) => `<div class="cam-srow"><i class="cam-dot${c.state && c.state !== 'CONNECTED' ? ' off' : ''}"></i><b>${esc(c.name)}</b><span class="small muted">${esc(c.model || '')}</span></div>`).join('')}</div>` : `<div class="muted small">${st.configured ? 'Ingen kameraer fundet' : 'Ikke forbundet'}</div>`}</section>`;
 }
