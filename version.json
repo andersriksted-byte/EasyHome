@@ -1,5 +1,5 @@
 {
-  "version": "1.325.5",
+  "version": "1.325.6",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.325.6",
+      "date": "15. december 2026",
+      "title": "Skærmen bliver tændt, mens der er musik",
+      "items": [
+        "Så længe musikken spiller i køkkenet, slukker skærmen ikke",
+        "Pauseskærmen kommer stadig som normalt"
+      ]
+    },
     {
       "version": "1.325.5",
       "date": "15. december 2026",

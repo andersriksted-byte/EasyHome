@@ -5370,7 +5370,7 @@ function phTick() {
   // Miniaturer i Indstillinger
   document.querySelectorAll('img[data-pht]:not([src])').forEach((i) => { const id = i.dataset.pht; i.setAttribute('src', PH.cached(id, true) || 'data:,'); PH.url(id, true).then((u) => { i.src = u; }).catch(() => {}); });
   // Sluk skærmen helt efter X minutter uden berøring (kun skærmen med appen, og kun når den må slukke helt – ingen dæmpning). Øjet forhindrer det.
-  if (settings.screenOff && LY.isHub()) { offFetch(); if (ui.offAdmin === true && !settings.keepAwake && !BLACK && !ui.editing && now - PHS.last > settings.screenOff * 60000) blackOn(); }
+  if (settings.screenOff && LY.isHub()) { offFetch(); if (ui.offAdmin === true && !settings.keepAwake && !BLACK && !ui.editing && !kitchenPlaying() && now - PHS.last > settings.screenOff * 60000) blackOn(); }
   // Pauseskærm: efter X minutter uden berøring (ikke på telefoner og ikke mens forsiden tilpasses)
   if (c.saver && !PHS.saver && (nPh || phMode() === 'weather' || phMusOn(c)) && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
   // Mod indbrænding: ur, nyheder og kasserne flytter sig lidt hvert minut (op til ca. 30 px i hver retning)
@@ -5454,6 +5454,10 @@ function renderRow() {
 const quietNight = () => { const h = new Date().getHours(); return h < 6 && Date.now() - (PHS.last || 0) > 10 * 60000; };
 const nightly = (fn, nightMs) => { let last = 0; return (...a) => { if (quietNight() && Date.now() - last < nightMs) return; last = Date.now(); return fn(...a); }; };
 window.__ehNight = quietNight;
+// Så længe musikken spiller i køkkenet, slukker skærmen ikke (brugerens ønske) – pauseskærmen kører stadig som normalt
+function kitchenPlaying() {
+  try { return svcUsed('musik') && S.state.groups.some((g) => { const gi = S.groupInfo(g); return gi.playing && /køkken/i.test(gi.label); }); } catch (e) { return false; }
+}
 function blackOn() {
   if (BLACK) return;
   if (LY.isHub()) { offFetch(); if (ui.offAdmin !== true) { toast('Slå "Sluk skærmen helt" til under Indstillinger → Server og skærme'); return; } } /* aldrig bare dæmpet lys */
