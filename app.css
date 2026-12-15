@@ -8110,3 +8110,30 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .md-rprow>i{font-style:normal;font-size:24px}.md-rprow>span{flex:1;min-width:0;display:flex;flex-direction:column}
 .md-rprow b{font-size:18px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.md-rprow small{font-size:13px;color:var(--muted)}
 .md-rday{flex:none;width:var(--h-ctl,40px);height:var(--h-ctl,40px);border:0;border-radius:12px;font-size:20px;cursor:pointer;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
+/* Stemmeassistent: mikrofon i bunden og på pauseskærmen, bekræftelsesvindue */
+.ftool.fmic{color:var(--onAccent,#0d3a31);background:var(--pastel2,#BFEFE0);box-shadow:0 0 12px -2px color-mix(in srgb,var(--pastel2,#BFEFE0) 65%,transparent)}
+.ph-mic{position:fixed;right:28px;top:50%;transform:translateY(-50%);z-index:60;width:64px;height:64px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);cursor:pointer}
+.va-modal,.md-rev-modal{z-index:7000!important}
+.va-in{width:min(660px,92vw);max-height:86vh;display:flex;flex-direction:column;gap:14px;padding:24px!important;border-radius:28px!important;font-weight:300;--mc:var(--pastel2,#BFEFE0)}
+.va-h{display:flex;align-items:center;gap:14px}
+.va-orb{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:24px;background:var(--mc);color:#0d3a31}
+.va-orb.on{background:#E5484D;color:#fff;animation:tbPulse 1.2s ease-in-out infinite}
+.va-h small{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.va-heard{display:flex;gap:8px}
+.va-heard input{flex:1;height:var(--h-btn,48px);padding:0 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:inherit;font-size:18px;font-weight:300;font-style:italic}
+.va-redo{flex:none;height:var(--h-btn,48px);padding:0 16px;border:0;border-radius:14px;font:inherit;font-size:15px;cursor:pointer;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
+.va-sub{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--mc) 70%,var(--text))}
+.va-acts{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0}
+.va-act{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border:0;border-radius:16px;text-align:left;font:inherit;font-size:17px;color:var(--text);cursor:pointer;background:color-mix(in srgb,var(--mc) 16%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mc) 60%,transparent)}
+.va-act.off{background:color-mix(in srgb,var(--text) 5%,transparent);box-shadow:none;color:var(--muted);text-decoration:line-through}
+.va-act.no{cursor:default;background:color-mix(in srgb,#E5484D 12%,transparent);box-shadow:none;color:var(--text)}
+.va-ck{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;background:var(--mc);color:#0d3a31}
+.va-act.off .va-ck{background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 30%,transparent)}
+.va-ic{flex:none;font-style:normal;font-size:22px;width:40px;text-align:center}
+.va-img{flex:none;width:44px;height:44px;border-radius:10px;background:center/cover}
+.va-f{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}.va-f .btn{height:var(--h-btn,48px);justify-content:center}
+.va-f .btn.primary{background:var(--mc);color:#0d3a31;box-shadow:0 6px 18px -6px color-mix(in srgb,var(--mc) 65%,transparent)}
+.va-f .btn:disabled{opacity:.45;box-shadow:none}
+/* Diktér i tekstfelter */
+.dict-mic{position:fixed;z-index:8000;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#0d3a31;background:var(--pastel2,#BFEFE0);box-shadow:0 4px 12px -4px rgba(0,0,0,.4)}
+.dict-mic.on{background:#E5484D;color:#fff;animation:tbPulse 1.2s ease-in-out infinite}

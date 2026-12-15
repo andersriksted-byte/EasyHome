@@ -49,6 +49,11 @@ Brugeren har vist AViiHub-dashboardet (Henrik Baron Vejrup) og "Vininvestoren"-s
 - **Sidemenuen er fjernet på vægskærmen (dec. 2026):** lys/mørk, øjet (dvale), pauseskærm, Indstillinger og sluk (hold 3 sek.) ligger i bunden til højre ved musikken ("i første omgang" – brugeren vil finde endelige pladser senere). Telefon/Mac har stadig sidemenuen.
 - Pauseskærmens musik/billeder skiftes direkte på pauseskærmen (brugerens ønske: "nemt fra gang til gang") – samme valg som under Indstillinger → Pauseskærm.
 
+## Stemme (aftalt dec. 2026)
+- Vægskærmen har en mikrofon nederst (og på pauseskærmen) og i alle tekstfelter (diktér). Talegenkendelsen sker i Android-appen (op "listen").
+- **Intet udføres uden bekræftelse:** stemmen viser altid, hvad den hørte, og en beskrevet handling, som brugeren kan bekræfte (Udfør), rette (ret teksten/fravælg/tal igen) eller annullere. Gælder alle nye stemmekommandoer.
+- Bekræftelsesvinduerne skal kunne bruges oven på pauseskærmen uden at lukke den.
+
 ## Designregler fra brugeren
 - **Kort (widgets): oplæg før upload.** Når et kort laves eller ændres, gennemgås ALLE størrelser (mindst 1×1, 2×1, 1×2, 2×2, 3×1, 3×2 og de største, kortet kan få – dvs. alle fire former tiny/wide/tall/big), og hver størrelse får sin bedst mulige opstilling. Brugeren får skærmbilleder af kortet i alle størrelserne (gerne samlet på ét billede) sammen med besked om opdateringen, så der kan justeres bagefter. Der pushes uden at vente på godkendelse (ændret dec. 2026).
 - Ændringer af indstillinger (steder, kilder, kalendere, forbindelser osv.) sker KUN under Indstillinger. Forsiden og de andre sider viser og styrer (fx afspil, skift sted med pile) – de har ingen "tilføj"- eller opsætningsknapper.

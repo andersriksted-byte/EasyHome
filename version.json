@@ -1,5 +1,5 @@
 {
-  "version": "1.321.0",
+  "version": "1.322.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.322.0",
+      "date": "15. december 2026",
+      "title": "Tal til skærmen",
+      "items": [
+        "Mikrofonen nederst (og på pauseskærmen): sig fx “Spil Fru Sauterne med Kim Larsen i køkkenet og tænd lyset i køkkenet”",
+        "Skærmen viser, hvad den hørte, og hvad den vil gøre – intet sker, før I trykker Udfør (eller retter, taler igen eller annullerer)",
+        "Alle tekstfelter har en mikrofon, så I kan indtale teksten i stedet for at skrive"
+      ]
+    },
     {
       "version": "1.321.0",
       "date": "15. december 2026",

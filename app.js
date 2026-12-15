@@ -410,7 +410,7 @@ function wxChip(w) {
 // Vægskærmen uden sidemenu: lys/mørk, øjet (dvale), pauseskærm, indstillinger og sluk ligger i bunden ved musikken
 function ftrToolsHtml() {
   const dark = isDarkTheme(currentThemeId());
-  return `<span class="ftools"><button class="ftool${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${dark ? 'Lys skærm' : 'Mørk skærm'}">${svg(dark ? 'sunon' : 'sunoff', 22)}</button><button class="ftool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må gå i dvale'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>${svcUsed('billeder') && PH.shown().length ? `<button class="ftool" data-act="phSaverNow" aria-label="Start pauseskærm">${svg('billede', 22)}</button>` : ''}<button class="ftool${ui.page === 'indstillinger' ? ' on' : ''}" data-act="nav" data-page="indstillinger" data-direct="1" aria-label="Indstillinger">${svg('indstillinger', 22)}</button><button class="ftool nav-off" aria-label="Sluk skærmen – hold nede i 3 sekunder"><i class="off-ring"></i>${ico('power', 22)}</button></span>`;
+  return `<span class="ftools">${LY.isHub() ? `<button class="ftool fmic" data-act="vaMic" aria-label="Tal til skærmen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>` : ''}<button class="ftool${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${dark ? 'Lys skærm' : 'Mørk skærm'}">${svg(dark ? 'sunon' : 'sunoff', 22)}</button><button class="ftool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må gå i dvale'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>${svcUsed('billeder') && PH.shown().length ? `<button class="ftool" data-act="phSaverNow" aria-label="Start pauseskærm">${svg('billede', 22)}</button>` : ''}<button class="ftool${ui.page === 'indstillinger' ? ' on' : ''}" data-act="nav" data-page="indstillinger" data-direct="1" aria-label="Indstillinger">${svg('indstillinger', 22)}</button><button class="ftool nav-off" aria-label="Sluk skærmen – hold nede i 3 sekunder"><i class="off-ring"></i>${ico('power', 22)}</button></span>`;
 }
 function navToolsHtml() {
   return `<div class="nav-tools">${`<button class="nav-tool nav-theme${settings.themeForce ? ' on' : ''}" data-act="themeFlip" aria-label="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}" title="${isDarkTheme(currentThemeId()) ? 'Lys skærm' : 'Mørk skærm'}">${svg(isDarkTheme(currentThemeId()) ? 'sunon' : 'sunoff', 22)}</button><button class="nav-tool${settings.keepAwake ? ' on' : ''}" data-act="awake" aria-pressed="${!!settings.keepAwake}" aria-label="${settings.keepAwake ? 'Skærmen holdes tændt – tryk for at lade den slukke' : 'Hold skærmen tændt'}" title="${settings.keepAwake ? 'Skærmen holdes tændt' : 'Skærmen må slukke'}">${svg(settings.keepAwake ? 'awakeon' : 'awakeoff', 22)}</button>`}${ui.page === 'forside' ? `<button class="nav-tool nav-edit${ui.editing ? ' on' : ''}" data-act="edit" aria-pressed="${ui.editing}" aria-label="${ui.editing ? 'Færdig med at tilpasse forsiden' : 'Tilpas forside'}" title="${ui.editing ? 'Færdig' : 'Tilpas forside'}">${ui.editing ? ico('check', 22) : ico('edit', 22)}<span class="lbl">${ui.editing ? 'Færdig' : 'Tilpas forside'}</span></button>` : ''}${svcUsed('billeder') && PH.shown().length && !isPhone() ? `<button class="nav-tool" data-act="phSaverNow" aria-label="Start pauseskærm" title="Pauseskærm">${svg('billede', 22)}<span class="lbl">Pauseskærm</span></button>` : ''}${LY.isHub() ? `<button class="nav-tool nav-close nav-off" aria-label="Sluk skærmen – hold knappen nede i 3 sekunder" title="Hold nede for at slukke"><i class="off-ring"></i>${ico('power', 22)}<span class="lbl">Sluk</span></button>` : ''}</div>`;
@@ -3069,6 +3069,114 @@ function muHub(np, grp) {
   return `<div class="au-page2 au-solo mu-page2${np.playing ? ' playing' : ''}">${hero}<div class="mu-body mu-${v}">${body}${S.state.error ? `<div class="err">${esc(S.state.error)}</div>` : ''}</div></div>`;
 }
 
+
+/* ---------- Stemmeassistent på vægskærmen: mikrofonen nederst forstår musik, lys, indkøb og madplan ---------- */
+const vaNorm = (x) => String(x || '').toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
+// Find et rum/en afspiller i sætningen: "i køkkenet" → "Køkken" (bestemt form, -et/-en/-n, tåles)
+function vaFind(text, names) {
+  const t = ' ' + vaNorm(text) + ' '; let best = null;
+  names.forEach((n) => { const b = vaNorm(n); if (!b) return; const forms = [b, b + 'et', b + 'en', b + 'n', b + 'e', b.replace(/e$/, 'et')];
+    if (forms.some((f) => t.includes(' ' + f + ' ')) && (!best || b.length > vaNorm(best).length)) best = n; });
+  return best;
+}
+const vaRoomWords = (t, name) => { if (!name) return t; const b = vaNorm(name); return vaNorm(t).replace(new RegExp(`\\b(?:i|på|inde i|ude i|ude på)?\\s*(?:${[b + 'et', b + 'en', b + 'n', b].map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g'), ' ').replace(/\s+/g, ' ').trim(); };
+// Hver forståelse giver en beskrevet handling { txt, run } – intet udføres, før brugeren har trykket Udfør
+async function vaLight(c) {
+  const t = vaNorm(c); const rooms = lyRooms().map((r) => r.name).filter((n) => n !== 'Uden rum');
+  const all = /\b(alt|alle|hele huset|overalt|alle lamper|alt lyset)\b/.test(t);
+  const room = all ? null : vaFind(t, rooms); const lamp = !room && !all ? LY.list().find((l) => vaFind(t, [lyName(l)])) : null;
+  const macs = all ? lyMacs('all') : room ? lyMacs('room:' + room) : lamp ? [lamp.mac] : [];
+  const where = all ? 'hele huset' : room || (lamp && lyName(lamp)) || '';
+  if (!macs.length) return { ok: false, txt: 'Jeg ved ikke, hvilket rum lyset skal ' + (/sluk/.test(t) ? 'slukkes' : 'tændes') + ' i' };
+  const pct = /(\d{1,3})\s*(%|procent)/.exec(t); const col = LY_COLS.find(([, n]) => t.includes(n.toLowerCase())); const wh = LY_WHITE.find(([, n]) => t.includes(n.toLowerCase()));
+  if (/\bsluk/.test(t)) return { ok: true, ic: '💡', txt: `Sluk lyset i ${where}`, run: async () => lyDo(macs, { state: false }) };
+  const p = { state: true }; if (pct) p.dimming = Math.max(10, Math.min(100, +pct[1])); else if (/dæmp|svagt|lavt|hyggeligt/.test(t)) p.dimming = 30; else if (/fuldt|kraftigt|max|helt op/.test(t)) p.dimming = 100;
+  if (col) { const h = col[0]; Object.assign(p, { r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16) }); } else if (wh) p.temp = wh[0];
+  if ((col || wh) && !p.dimming) p.dimming = 100;
+  return { ok: true, ic: '💡', txt: `${/dæmp/.test(t) ? 'Dæmp' : 'Tænd'} lyset i ${where}${p.dimming && p.dimming < 100 ? ' til ' + p.dimming + ' %' : ''}${col ? ' · ' + col[1].toLowerCase() : wh ? ' · ' + wh[1].toLowerCase() : ''}`, run: async () => lyDo(macs, p) };
+}
+async function vaMusic(c) {
+  const t = vaNorm(c); const pl = (S.state.players || []); const room = vaFind(t, pl.map((p) => p.name)); const pid = room ? (pl.find((p) => p.name === room) || {}).id : null;
+  if (!pid && !S.currentGroup()) return { ok: false, txt: 'Sig hvilket rum musikken skal spille i' };
+  const where = room || (S.groupInfo(S.currentGroup()) || {}).label || '';
+  const toRoom = async () => { if (pid) { try { await muZoneApply([pid]); } catch (e) { S.anchorTo(pid); } } };
+  const playing = () => S.nowPlaying().playing;
+  if (/\b(stop|stands|pause|sluk for musikken|sluk musikken)\b/.test(t)) return { ok: true, ic: '⏸', txt: `Sæt musikken på pause i ${where}`, run: async () => { if (pid) S.anchorTo(pid); if (playing()) await S.togglePlay(); } };
+  const vol = /(?:lydstyrke|lyden|volumen)\D*(\d{1,3})/.exec(t);
+  if (vol) return { ok: true, ic: '🔊', txt: `Sæt lydstyrken til ${Math.min(100, +vol[1])} i ${where}`, run: async () => { if (pid) S.anchorTo(pid); await S.setVolume(Math.min(100, +vol[1])); } };
+  if (/skru (op|ned)|højere|lavere/.test(t)) { const up = /op|højere/.test(t); return { ok: true, ic: '🔊', txt: `Skru ${up ? 'op' : 'ned'} for lyden i ${where}`, run: async () => { if (pid) S.anchorTo(pid); await S.setVolume((S.nowPlaying().volume || 20) + (up ? 8 : -8)); } }; }
+  let q = vaRoomWords(t, room).replace(/\b(jeg|vi|vil|gerne|kunne|godt|tænke|mig|os|at|høre|lytte|til|spil|spille|afspil|sæt|sætte|noget|musik|musikken|med|af|på|i|for|lidt|lige|tak|du|kan|må|nummeret|sangen)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!q) return { ok: true, ic: '▶', txt: `Spil videre i ${where}`, run: async () => { if (pid) S.anchorTo(pid); if (!playing()) await S.togglePlay(); } };
+  // Først jeres favoritter (radio, playlister), så Apple Music – opslaget sker nu, afspilningen først efter Udfør
+  const dice = (a, b) => { const g = (x) => { const r = []; for (let i = 0; i < x.length - 1; i++) r.push(x.slice(i, i + 2)); return r; }; const A = g(a), B = g(b).slice(); if (!A.length || !B.length) return 0; let h = 0; A.forEach((x) => { const k = B.indexOf(x); if (k >= 0) { h++; B.splice(k, 1); } }); return (2 * h) / (A.length + g(b).length); };
+  const fav = S.favorites().map((f) => [f, dice(vaNorm(f.name).replace(/\s/g, ''), q.replace(/\s/g, ''))]).sort((a, b) => b[1] - a[1])[0];
+  if (fav && fav[1] >= 0.72) return { ok: true, ic: '📻', img: S.art(fav[0]), txt: `Spil ${fav[0].name} i ${where}`, run: async () => { await toRoom(); S.markFav(fav[0].id); await S.playFav(fav[0].id); muPlay(fav[0].id, 5); } };
+  if (!S.canApple()) return { ok: false, txt: `Fandt ikke “${q}” blandt jeres favoritter` };
+  const res = await S.searchApple(q); const words = q.split(' ');
+  const song = res.songs.map((x) => [x, words.filter((w) => vaNorm(x.title + ' ' + x.artist).includes(w)).length]).sort((a, b) => b[1] - a[1])[0];
+  if (!song) return { ok: false, txt: `Fandt ikke “${q}” i Apple Music` };
+  return { ok: true, ic: '🎵', img: song[0].img, txt: `Spil ${song[0].title} – ${song[0].artist} i ${where}`, run: async () => { await toRoom(); await S.playApple(song[0]); amRemember(song[0]); } };
+}
+async function vaPlan(text) {
+  const t = vaNorm(text);
+  if (/indkøb|indkøbslist|handle|menuen|madplan|skal lave|ingredienser|opskrift/.test(t)) return [{ ok: true, ic: '🛒', txt: 'Lav en indkøbsliste/madplan ud fra det sagte – du ser den, før den gemmes', madro: true, run: async () => { mdRevIngest(text); mdRevRender(); } }];
+  const parts = text.split(/\s*(?:,|\bog så\b|\bog\b)\s*(?=(?:tænd|sluk|dæmp|skru|spil|afspil|sæt|jeg vil|høre|stop|pause)\b)/i).filter((x) => x.trim());
+  const out = [];
+  for (const c of parts) {
+    const n = vaNorm(c);
+    try {
+      if (/\b(lys|lyset|lampe|lamper|lamperne)\b/.test(n) || (/\b(tænd|sluk|dæmp)\b/.test(n) && !/musik|sonos|radio/.test(n))) out.push(await vaLight(c));
+      else if (/\b(høre|spil|spille|afspil|musik|radio|sang|pause|stop|lydstyrke|skru op|skru ned)\b/.test(n)) out.push(await vaMusic(c));
+      else out.push({ ok: false, txt: `Forstod ikke “${c.trim()}”` });
+    } catch (e) { out.push({ ok: false, txt: e.message }); }
+  }
+  return out;
+}
+// Bekræftelsesvinduet: hvad blev hørt (kan rettes), og hvad skærmen vil gøre (kan fravælges) – Udfør, Tal igen eller Annullér
+const VOX = { st: null };
+function vaRender() {
+  const st = VOX.st; let m = document.getElementById('vaBox');
+  if (!st) { m?.remove(); return; }
+  if (!m) { m = document.createElement('div'); m.id = 'vaBox'; m.className = 'upd-modal va-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m);
+    m.addEventListener('input', (ev) => { if (ev.target.id === 'vaText' && VOX.st) VOX.st.heard = ev.target.value; }); }
+  const acts = (st.acts || []); const sel = acts.filter((a) => a.ok && a.on !== false).length;
+  m.innerHTML = `<div class="upd-box va-in"><div class="va-h"><i class="va-orb${st.busy ? ' on' : ''}">${st.busy ? '<i class="md-wave"><i></i><i></i><i></i><i></i></i>' : '🎤'}</i><span><small>${st.busy ? 'Jeg lytter …' : st.work ? 'Et øjeblik …' : 'Det hørte jeg'}</small></span></div>
+    ${st.busy ? '' : `<div class="va-heard"><input id="vaText" value="${esc(st.heard || '')}" aria-label="Det sagte – ret hvis nødvendigt" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-act=vaRedo]').click()}"><button class="va-redo" data-act="vaRedo">Forstå igen</button></div>`}
+    ${acts.length ? `<div class="va-sub">Det vil jeg gøre</div><div class="va-acts">${acts.map((a, i) => a.ok ? `<button class="va-act${a.on === false ? ' off' : ''}" data-act="vaTog" data-i="${i}"><i class="va-ck">${a.on === false ? '' : '✓'}</i>${a.img ? `<i class="va-img" style="background-image:url('${esc(a.img)}')"></i>` : `<i class="va-ic">${a.ic || '•'}</i>`}<span>${esc(a.txt)}</span></button>` : `<div class="va-act no"><i class="va-ic">✗</i><span>${esc(a.txt)}</span></div>`).join('')}</div>` : ''}
+    <div class="va-f"><button class="btn big" data-act="vaX">Annullér</button><button class="btn big" data-act="vaAgain"${st.busy ? ' disabled' : ''}>🎤 Tal igen</button><button class="btn big primary" data-act="vaGo"${sel && !st.busy && !st.work ? '' : ' disabled'}>Udfør${sel > 1 ? ` (${sel})` : ''}</button></div></div>`;
+}
+async function vaInterpret(text) { VOX.st = { heard: text, work: true, acts: [] }; vaRender(); const acts = await vaPlan(text); if (!VOX.st) return; VOX.st = { heard: text, acts }; vaRender(); }
+let vaBusy = false;
+async function vaListen() {
+  if (vaBusy) return; vaBusy = true; VOX.st = { busy: true }; vaRender();
+  try { const r = await LY.native('listen', {}, 25000); await vaInterpret(r.text); }
+  catch (e) { VOX.st = { heard: '', acts: [{ ok: false, txt: /svarer ikke|Ukendt|unknown/i.test(e.message) ? 'Opdater appen på skærmen for at bruge stemmen' : e.message }] }; vaRender(); }
+  vaBusy = false;
+}
+
+// Diktér i alle tekstfelter på vægskærmen: når et felt er valgt, kommer en mikrofon i højre side af feltet.
+// Det sagte sættes ind, hvor markøren står (aldrig i adgangskodefelter)
+{ let dEl = null, dBtn = null, dBusy = false;
+  const ok = (el) => el && LY.isHub() && ((el.tagName === 'TEXTAREA') || (el.tagName === 'INPUT' && /^(text|search|email|url|tel|)$/i.test(el.type || ''))) && !el.readOnly && !el.disabled && !el.closest('.no-dict');
+  const place = () => { if (!dBtn || !dEl || !document.contains(dEl)) return hide(); const r = dEl.getBoundingClientRect(); if (!r.width) return hide();
+    const sz = Math.min(44, Math.max(32, Math.min(r.height - 6, 44))); dBtn.style.cssText = `left:${r.right - sz - 6}px;top:${r.top + (Math.min(r.height, 60) - sz) / 2}px;width:${sz}px;height:${sz}px`; };
+  const hide = () => { if (dBusy) return; dBtn?.remove(); dBtn = null; dEl = null; };
+  document.addEventListener('focusin', (e) => { const el = e.target; if (!ok(el)) return; dEl = el;
+    if (!dBtn) { dBtn = document.createElement('button'); dBtn.type = 'button'; dBtn.className = 'dict-mic'; dBtn.setAttribute('aria-label', 'Indtal tekst'); dBtn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'; document.body.appendChild(dBtn);
+      dBtn.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, true); // feltet beholder fokus
+      dBtn.addEventListener('click', async (ev) => { ev.preventDefault(); ev.stopPropagation(); const el2 = dEl; if (!el2 || dBusy) return; dBusy = true; dBtn.classList.add('on');
+        try { const r = await LY.native('listen', {}, 25000); const t = String(r.text || '').trim();
+          if (t) { const a = el2.selectionStart ?? el2.value.length, b = el2.selectionEnd ?? el2.value.length; const pre = el2.value.slice(0, a), post = el2.value.slice(b);
+            const ins = (pre && !/\s$/.test(pre) ? ' ' : '') + (pre.trim() ? t : t.replace(/^./, (c) => c.toUpperCase()));
+            el2.value = pre + ins + post; const pos = (pre + ins).length; try { el2.setSelectionRange(pos, pos); } catch (x) { /* */ }
+            el2.dispatchEvent(new Event('input', { bubbles: true })); el2.dispatchEvent(new Event('change', { bubbles: true })); }
+        } catch (er) { toast(/svarer ikke|Ukendt|unknown/i.test(er.message) ? 'Opdater appen på skærmen for at indtale tekst' : er.message); }
+        dBusy = false; dBtn?.classList.remove('on'); el2.focus(); }); }
+    place(); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!dBusy && (!document.activeElement || document.activeElement !== dEl)) hide(); }, 150));
+  window.addEventListener('scroll', () => place(), true); window.addEventListener('resize', () => place());
+}
+
 /* ---------- Træning (TrainSoft) ---------- */
 const tsShort = (t) => String(t || '').replace(/^Small Group - /i, '').replace(/ - \d+ deltagere$/i, '');
 const tsDayLbl = (d) => { const k = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000); return k === 0 ? 'I dag' : k === 1 ? 'I morgen' : `${cap(DAYS[d.getDay()])} ${d.getDate()}/${d.getMonth() + 1}`; };
@@ -5555,6 +5663,7 @@ function phSaverOpen() {
   const md = phMode(); const corner = md === 'photos' && phCfg().wx; PHS.wxSel = -1; PHS.wxOn = false; PHS.wxBig = false; PHS.wxAnim = 0;
   el.innerHTML = (md !== 'weather' ? phBox('full') : '') + (corner ? '<div class="wxc" id="wxc" data-wxc><div class="wxc-ui" id="wxcUi"></div></div>' : '') + (md === 'weather' || corner ? '<div class="wxs" id="wxs"><canvas class="wxs-cv"></canvas><div class="wxs-ui" id="wxsUi"></div></div>' : '') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '') + '<div class="ph-info" id="phInfo"></div><div class="ph-news" id="phNews"></div>';
   if (phCfg().clock) el.classList.add('tl'); // vejret står under uret (som på musikpauseskærmen)
+  if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-mic" data-act="vaMic" aria-label="Tal til skærmen"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`);
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('show')); phPaint(true);
   PHS.wxMin = -1; if (corner) wxcPaint(); // vejret tegnes med det samme – også når pauseskærmen åbnes igen inden for samme minut
   phTick();
@@ -5563,6 +5672,8 @@ function phSaverClose() { const el = document.getElementById('phSaver'); PHS.sav
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
+  // Stemmen virker oven på pauseskærmen: mikrofonen og bekræftelsesvinduerne må trykkes, uden at pauseskærmen lukker
+  if (e.target && e.target.closest && e.target.closest('#vaBox, #mdRev, .ph-mic, .dict-mic')) return;
   // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
   // Trykket når aldrig det, der ligger bagved
   if (PHS.saver) {
@@ -6659,23 +6770,21 @@ function mdFindRecipe(name) {
   Object.entries(MD.state.recipes || {}).forEach(([id, r]) => { const t = n(r.title); if (!t) return; const sc = t === q ? 2 : (t.includes(q) || q.includes(t)) && Math.min(t.length, q.length) >= 4 ? 1.5 : dice(t, q); if (sc > bs) { bs = sc; best = id; } });
   return bs >= 0.62 ? best : null;
 }
-async function mdRevListen() {
-  ui.mdMic = 'busy'; if (!ui.mdRev) ui.mdRev = { items: [], heard: [] }; mdRevRender(); renderMain(false);
-  try {
-    const r = await LY.native('listen', {}, 25000);
-    const R = ui.mdRev || (ui.mdRev = { items: [], heard: [] });
-    R.heard.push(r.text);
+// Behandl en indtalt sætning til Madro: retter til madplanen, ingredienser fra kogebogen og løse varer
+function mdRevIngest(text) {
+  const R = ui.mdRev || (ui.mdRev = { items: [], heard: [] });
+    R.heard.push(text);
     // "Læg spaghetti og pølser på menuen i morgen" → ret på madplanen (opskrift fra kogebogen, ellers som note)
-    const pm = /(?:læg|lægge|sæt|sætte|skriv|tilføj|put)\s+(.+?)\s+(?:på|ind på|til)\s+(?:menuen|madplanen|planen|aftensmaden)\s*(.*)$/i.exec(r.text) || /^(?:.*?\b)?(.+?)\s+på\s+(?:menuen|madplanen)\s*(.*)$/i.exec(r.text);
+    const pm = /(?:læg|lægge|sæt|sætte|skriv|tilføj|put)\s+(.+?)\s+(?:på|ind på|til)\s+(?:menuen|madplanen|planen|aftensmaden)\s*(.*)$/i.exec(text) || /^(?:.*?\b)?(.+?)\s+på\s+(?:menuen|madplanen)\s*(.*)$/i.exec(text);
     if (pm) {
       let dish = pm[1].replace(/^(jeg vil gerne|vil du|kan du|du skal|gerne)\s+/i, '').trim(); let when = pm[2] || '';
       const dw = /\b(i dag|i aften|i morgen|i overmorgen|(?:på |om )?(mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag))\b/i.exec(dish); if (dw) { when = dw[0] + ' ' + when; dish = dish.replace(dw[0], '').trim(); }
       const date = mdSpeechDay(when); const rid2 = mdFindRecipe(dish);
       (R.plan || (R.plan = [])).push({ date: date.getTime(), rid: rid2, title: rid2 ? (MD.state.recipes[rid2] || {}).title : dish.replace(/^./, (c) => c.toUpperCase()) });
-      ui.mdMic = null; mdRevRender(); renderMain(false); return;
+      return;
     }
     // "Jeg skal lave osso buco" / "ingredienser til lasagne" → ingredienserne fra opskriften i jeres kogebog
-    const dm = /(?:skal|vil|gerne|ska)\s+lave\s+(.+)|\blave\s+(.+)|opskrift(?:en)?\s+på\s+(.+)|ingredienser(?:ne)?\s+til\s+(.+)/i.exec(r.text);
+    const dm = /(?:skal|vil|gerne|ska)\s+lave\s+(.+)|\blave\s+(.+)|opskrift(?:en)?\s+på\s+(.+)|ingredienser(?:ne)?\s+til\s+(.+)/i.exec(text);
     const dish = dm ? (dm[1] || dm[2] || dm[3] || dm[4] || '').replace(/\b(i aften|i morgen|til aften|på lørdag|på søndag|til \d+( personer)?)\b.*$/i, '').trim() : '';
     const rid = dish ? mdFindRecipe(dish) : null;
     const add = (x) => { if (x && !R.items.some((y) => y.toLowerCase() === x.toLowerCase())) R.items.push(x); };
@@ -6683,7 +6792,14 @@ async function mdRevListen() {
       MD.shopRows(rid).filter((x) => x.on).forEach((x) => add(`${x.amount != null ? String(x.amount).replace('.', ',') + ' ' : ''}${x.unit ? x.unit + ' ' : ''}${x.name}`.replace(/^./, (c) => c.toUpperCase())));
       const skip = MD.shopRows(rid).filter((x) => !x.on).map((x) => x.name); if (skip.length) R.skipped = (R.skipped || []).concat(skip); }
     else if (dish) { R.missing = dish; }
-    if (!rid) mdSplitSpeech(dish ? r.text.slice(0, dm.index) : r.text).forEach(add);
+    if (!rid) mdSplitSpeech(dish ? text.slice(0, dm.index) : text).forEach(add);
+}
+async function mdRevListen() {
+  ui.mdMic = 'busy'; if (!ui.mdRev) ui.mdRev = { items: [], heard: [] }; mdRevRender(); renderMain(false);
+  try {
+    const r = await LY.native('listen', {}, 25000);
+    const R = ui.mdRev || (ui.mdRev = { items: [], heard: [] });
+    mdRevIngest(r.text);
   } catch (e) { toast(/svarer ikke|Ukendt|unknown/i.test(e.message) ? 'Opdater appen på skærmen for at tale varer ind' : e.message); if (ui.mdRev && !ui.mdRev.items.length && !ui.mdRev.heard.length) ui.mdRev = null; }
   ui.mdMic = null; mdRevRender(); renderMain(false);
 }
@@ -7324,6 +7440,14 @@ const act = {
   mdMeal: (b) => { ui.mdMeal = b.dataset.v; renderMain(); },
   mdTick: (b) => { MD.toggleItem(b.dataset.id); },
   // Tal ind → opsummering i et vindue, hvor varerne kan rettes, før de sendes til indkøbslisten
+  vaMic: () => vaListen(),
+  vaAgain: () => vaListen(),
+  vaX: () => { VOX.st = null; vaRender(); },
+  vaRedo: () => { const t = (document.getElementById('vaText') || {}).value || ''; if (t.trim()) vaInterpret(t.trim()); },
+  vaTog: (b) => { const a = ((VOX.st || {}).acts || [])[+b.dataset.i]; if (!a) return; a.on = a.on === false; vaRender(); },
+  vaGo: async (b) => { const acts = ((VOX.st || {}).acts || []).filter((a) => a.ok && a.on !== false); if (!acts.length) return; b.disabled = true; b.textContent = 'Udfører …';
+    const fails = []; for (const a of acts) { try { await a.run(); } catch (e) { fails.push(a.txt + ': ' + e.message); } }
+    VOX.st = null; vaRender(); toast(fails.length ? fails.join(' · ') : acts.length === 1 && acts[0].madro ? 'Tjek listen og gem' : 'Udført ✓'); softRender(); },
   mdMic: async () => { if (ui.mdMic) return; mdRevListen(); },
   mdRevMic: () => { if (!ui.mdMic) mdRevListen(); },
   mdRevDel: (b) => { const R = ui.mdRev; if (!R) return; R.items.splice(+b.dataset.i, 1); mdRevRender(); },
