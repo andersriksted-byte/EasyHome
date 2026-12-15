@@ -8195,3 +8195,10 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .upd-rich .upd-list h4{margin:0 0 2px;font-size:17px;font-weight:600}
 .upd-rich .upd-list ul{margin:0;padding-left:20px;font-size:16px;line-height:1.45;opacity:.85}
 .cam-act.cam-actw.sm{top:6px;right:6px;height:22px;padding:0 8px;font-size:11px}
+
+/* "+" ved et nummer: Spil nu / som næste / bagest i køen */
+.amq-box{display:grid;gap:10px;width:min(460px,90vw)}
+.amq-box .btn{min-height:var(--h-btn,48px);font-size:17px;justify-content:center}
+.amq-top{display:flex;gap:14px;align-items:center;margin-bottom:6px}.amq-top i{width:64px;height:64px;border-radius:16px;background:center/cover;flex:none}
+.amq-top b{display:block;font-size:20px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.amq-top small{color:var(--muted);font-size:15px}
+.amq-top span{min-width:0}

@@ -5752,7 +5752,7 @@ function phSaverClose() { const el = document.getElementById('phSaver'); PHS.sav
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
   // Stemmen virker oven på pauseskærmen: mikrofonen og bekræftelsesvinduerne må trykkes, uden at pauseskærmen lukker
-  if (e.target && e.target.closest && e.target.closest('#vaBox, #vaInfo, #mdRev, .ph-mic, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
+  if (e.target && e.target.closest && e.target.closest('#vaBox, #vaInfo, #amQm, #mdRev, .ph-mic, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
   // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
   // Trykket når aldrig det, der ligger bagved
   if (PHS.saver) {
@@ -7762,7 +7762,16 @@ const act = {
   amClear: () => { ui.amRes = null; ui.amQ = ''; renderMain(false); },
   amPlay: (b) => { const R = ui.amRes || {}; const k = b.dataset.k; const t = (k === 'r' ? lsGet(AM_REC) : k === 'a' ? R.albums : k === 't' ? R.radio : R.songs || [])[+b.dataset.i]; if (!t) return;
     muZone(t.title + (t.artist ? ' – ' + t.artist : ''), t.img, async () => { toast('Starter ' + t.title + ' …'); try { await (t.radio ? S.playRadio(t) : S.playApple(t)); amRemember(t); [800, 2500, 5000].forEach((ms) => setTimeout(() => loadSonos(), ms)); } catch (e) { toast(e.message); } }); },
-  amQueue: async (b) => { const t = ((ui.amRes || {}).songs || [])[+b.dataset.i]; if (!t) return; b.disabled = true; try { const r = await S.playApple(t, true); amRemember(t); toast(r === 'next' ? `${t.title} spiller som det næste` : `Spiller ${t.title}`); [800, 2500].forEach((ms) => setTimeout(() => S.refresh().then(softRender).catch(() => {}), ms)); } catch (e) { toast(e.message); } finally { b.disabled = false; } },
+  // "+": vælg Spil nu / Spil som næste / Sæt bagest i køen
+  amQueue: (b) => { const i = +b.dataset.i; const t = ((ui.amRes || {}).songs || [])[i]; if (!t) return;
+    document.getElementById('amQm')?.remove();
+    const el = document.createElement('div'); el.id = 'amQm'; el.className = 'upd-modal va-modal'; el.setAttribute('role', 'dialog');
+    el.innerHTML = `<div class="upd-box va-in amq-box"><div class="amq-top"><i style="background-image:url('${esc(t.img)}')"></i><span><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></span></div>
+      <button class="btn primary" data-m="now">${fillSvg('play', 16)} Spil nu</button><button class="btn" data-m="next">Spil som næste</button><button class="btn" data-m="end">Sæt bagest i køen</button><button class="btn ghost" data-m="">Annullér</button></div>`;
+    document.body.appendChild(el);
+    const close = () => el.remove();
+    el.addEventListener('click', async (ev) => { if (ev.target === el) return close(); const m = ev.target.closest('[data-m]'); if (!m) return; close(); const mode = m.dataset.m; if (!mode) return;
+      try { const r = await S.playApple(t, mode === 'now' ? false : mode); amRemember(t); toast(r === 'next' ? `${t.title} spiller som det næste` : r === 'end' ? `${t.title} er sat bagest i køen` : `Spiller ${t.title}`); [800, 2500].forEach((ms) => setTimeout(() => S.refresh().then(softRender).catch(() => {}), ms)); } catch (e) { toast(e.message); } }); },
   zoneT: (b) => { const Z = ui.zone; if (!Z) return; const p = b.dataset.pid; Z.sel = Z.sel.includes(p) ? Z.sel.filter((x) => x !== p) : Z.sel.concat(p); muZoneRender(); },
   zoneAll: () => { const Z = ui.zone; if (!Z) return; const ids = S.state.players.map((p) => p.id); Z.sel = Z.sel.length === ids.length ? [] : ids; muZoneRender(); },
   zoneX: () => muZoneClose(),

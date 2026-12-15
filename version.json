@@ -1,5 +1,5 @@
 {
-  "version": "1.327.1",
+  "version": "1.327.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.327.2",
+      "date": "15. december 2026",
+      "title": "Vælg hvornår nummeret skal spille",
+      "items": [
+        "Tryk “+” ved et nummer og vælg: Spil nu, Spil som næste eller Sæt bagest i køen"
+      ]
+    },
     {
       "version": "1.327.1",
       "date": "15. december 2026",
