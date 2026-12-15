@@ -5575,17 +5575,26 @@ async function phUploadFiles(files) {
 
 /* ---------- Kameraer (UniFi Protect via easyHome-appen) ---------- */
 let camT = 0;
+// Henter nye stillbilleder til de kameraer, der står på skærmen. Kameraer uden billede endnu hentes med det samme – først i lav
+// kvalitet (hurtigt), så der straks er noget at se; det store billede skifter til høj kvalitet ved næste runde
+function camFetch(onlyMissing) {
+  const imgs = [...document.querySelectorAll('img[data-cam]')]; const ids = [...new Set(imgs.map((i) => i.dataset.cam))];
+  ids.forEach((id) => { const has = !!CM.state.snaps[id]; if (onlyMissing && has) return;
+    const hq = has && imgs.some((i) => i.dataset.cam === id && i.dataset.hq);
+    CM.snap(id, hq).then((src) => { if (!src) return; document.querySelectorAll(`img[data-cam="${id}"]`).forEach((i) => { if (i.getAttribute('src') !== src) i.src = src; i.closest('.cam-t')?.classList.add('ok'); }); }); });
+}
+let camKickT = 0;
 function camStart() {
-  if (camT || !svcUsed('kamera') || !CM.available()) return;
-  CM.status().then(() => softRender());
+  if (camT) { if (CM.state.configured && !camKickT) camKickT = setTimeout(() => { camKickT = 0; camFetch(true); }, 60); return; }
+  if (!svcUsed('kamera') || !CM.available()) return;
+  CM.status().then(() => { softRender(); setTimeout(() => camFetch(true), 60); });
   // Nye stillbilleder hvert andet sekund, mens kameraerne er på skærmen (opdaterer kun billederne – ikke hele siden)
   let camTick = 0;
   camT = setInterval(() => {
     if (document.hidden || !CM.state.configured || BLACK || PHS.saver) return;
-    // Kamera-siden: nyt billede hvert 2. sekund. Kortet på forsiden: hvert 10. sekund (sparer skærmen for arbejde)
-    if (ui.page !== 'kamera' && (camTick = (camTick + 1) % 5)) return;
-    const imgs = [...document.querySelectorAll('img[data-cam]')]; const ids = [...new Set(imgs.map((i) => i.dataset.cam))];
-    ids.forEach((id) => CM.snap(id, imgs.some((i) => i.dataset.cam === id && i.dataset.hq)).then((src) => { if (!src) return; document.querySelectorAll(`img[data-cam="${id}"]`).forEach((i) => { if (i.getAttribute('src') !== src) i.src = src; i.closest('.cam-t')?.classList.add('ok'); }); }));
+    // Kamera-siden: nyt billede hvert 2. sekund. Kortet på forsiden: hvert 10. sekund – men kameraer uden billede hentes med det samme
+    if (ui.page !== 'kamera' && (camTick = (camTick + 1) % 5)) { camFetch(true); return; }
+    camFetch(false);
   }, 2000);
 }
 const camImg = (c, hq) => `<img data-cam="${esc(c.id)}"${hq ? ' data-hq="1"' : ''} alt="" ${CM.state.snaps[c.id] ? `src="${CM.state.snaps[c.id]}"` : ''}>`;

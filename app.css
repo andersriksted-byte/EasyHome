@@ -8013,3 +8013,11 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .mu-qrow .mlogo>i,.mu-grid .mlogo>i{width:100%!important;height:100%!important;border-radius:18px!important}
 .mu-qrow .mlogo.playing>i,.mu-grid .mlogo.playing>i{box-shadow:0 0 0 3px var(--mc),0 0 18px -2px color-mix(in srgb,var(--mc) 70%,transparent)}
 .mu-page2 .auh-t.on{background:var(--mc)}
+/* Elpris (bredt kort): søjlerne bruger hele kortets højde – også pladsen ved siden af overskriften – og er bredere */
+.w[data-wid=elpris] .elw{margin-top:-46px}
+.w[data-wid=elpris] .elw>.elleft{padding-top:46px}
+.w[data-wid=elpris] .elw>.elbars{padding-top:20px;gap:3px;padding-bottom:20px}
+.w[data-wid=elpris] .elw .elbar i{border-radius:5px 5px 2px 2px}
+.w[data-wid=elpris] .elw .elbar span{font-size:12px;bottom:-19px}
+.w[data-wid=elpris] .elw .elbar .elmid{top:-18px}
+.w[data-wid=elpris] .elw .elbar.midn{margin-left:4px}
