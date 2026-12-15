@@ -7407,7 +7407,7 @@ const act = {
   zoneX: () => muZoneClose(),
   zoneGo: async (b) => { const Z = ui.zone; if (!Z || !Z.sel.length) return; b.disabled = true; b.textContent = 'Samler rummene …';
     try { await muZoneApply(Z.sel); } catch (e) { toast('Kunne ikke samle rummene: ' + e.message); }
-    const run = Z.run; muZoneClose(); S.state.playerVol = {}; renderMain(false); run(); },
+    const run = Z.run; muZoneClose(); S.state.playerVol = {}; if (ui.page === 'musik') ui.muView = 'nu'; renderMain(false); run(); },
   sConnect: async () => { try { await S.startLogin(); } catch (e) { toast('Kunne ikke starte Sonos-login: ' + e.message); } },
   sLogout: async () => { try { await S.logout(); toast('Sonos afbrudt'); renderAll(); } catch (e) { toast(e.message); } },
   testConn: async () => {
