@@ -1,5 +1,5 @@
 {
-  "version": "1.322.3",
+  "version": "1.322.4",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.322.4",
+      "date": "15. december 2026",
+      "title": "Mikrofonen starter i første tryk",
+      "items": [
+        "Mikrofonen virker nu ved første tryk – fejler den ved opstart, prøver den selv igen",
+        "Den nye app til skærmen gør det endnu mere stabilt (der kommer en besked om den)"
+      ]
+    },
     {
       "version": "1.322.3",
       "date": "15. december 2026",

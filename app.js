@@ -3070,6 +3070,11 @@ function muHub(np, grp) {
 }
 
 
+// Lyt én gang – fejler talegenkendelsen ved opstart (første tryk), prøves der stille igen én gang
+async function voiceListen(ms = 25000) {
+  try { return await LY.native('listen', {}, ms); }
+  catch (e) { if (/hørte ikke|Tillad|internet|ingen talegenkendelse|svarer ikke/i.test(e.message)) throw e; await new Promise((r) => setTimeout(r, 350)); return LY.native('listen', {}, ms); }
+}
 /* ---------- Stemmeassistent på vægskærmen: mikrofonen nederst forstår musik, lys, indkøb og madplan ---------- */
 const vaNorm = (x) => String(x || '').toLowerCase().replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
 // Find et rum/en afspiller i sætningen: "i køkkenet" → "Køkken" (bestemt form, -et/-en/-n, tåles)
@@ -3156,7 +3161,7 @@ async function vaInterpret(text) { VOX.st = { heard: text, work: true, acts: [] 
 let vaBusy = false;
 async function vaListen() {
   if (vaBusy) return; vaBusy = true; VOX.st = { busy: true }; vaRender();
-  try { const r = await LY.native('listen', {}, 25000);
+  try { const r = await voiceListen();
     // Talegenkendelsen giver op til 3 bud på, hvad der blev sagt – vælg det, der giver flest forståede handlinger
     const alts = [...new Set([r.text].concat(r.alts || []).filter(Boolean))].slice(0, 3);
     if (alts.length > 1) { VOX.st = { heard: alts[0], work: true, acts: [] }; vaRender(); let best = null;
@@ -3178,7 +3183,7 @@ async function vaListen() {
     if (!dBtn) { dBtn = document.createElement('button'); dBtn.type = 'button'; dBtn.className = 'dict-mic'; dBtn.setAttribute('aria-label', 'Indtal tekst'); dBtn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'; document.body.appendChild(dBtn);
       dBtn.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, true); // feltet beholder fokus
       dBtn.addEventListener('click', async (ev) => { ev.preventDefault(); ev.stopPropagation(); const el2 = dEl; if (!el2 || dBusy) return; dBusy = true; dBtn.classList.add('on');
-        try { const r = await LY.native('listen', {}, 25000); const t = String(r.text || '').trim();
+        try { const r = await voiceListen(); const t = String(r.text || '').trim();
           if (t) { const a = el2.selectionStart ?? el2.value.length, b = el2.selectionEnd ?? el2.value.length; const pre = el2.value.slice(0, a), post = el2.value.slice(b);
             const ins = (pre && !/\s$/.test(pre) ? ' ' : '') + (pre.trim() ? t : t.replace(/^./, (c) => c.toUpperCase()));
             el2.value = pre + ins + post; const pos = (pre + ins).length; try { el2.setSelectionRange(pos, pos); } catch (x) { /* */ }
@@ -6810,7 +6815,7 @@ function mdRevIngest(text) {
 async function mdRevListen() {
   ui.mdMic = 'busy'; if (!ui.mdRev) ui.mdRev = { items: [], heard: [] }; mdRevRender(); renderMain(false);
   try {
-    const r = await LY.native('listen', {}, 25000);
+    const r = await voiceListen();
     const R = ui.mdRev || (ui.mdRev = { items: [], heard: [] });
     mdRevIngest(r.text);
   } catch (e) { toast(/svarer ikke|Ukendt|unknown/i.test(e.message) ? 'Opdater appen på skærmen for at tale varer ind' : e.message); if (ui.mdRev && !ui.mdRev.items.length && !ui.mdRev.heard.length) ui.mdRev = null; }

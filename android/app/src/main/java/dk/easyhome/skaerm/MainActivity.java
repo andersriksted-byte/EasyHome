@@ -343,11 +343,13 @@ public class MainActivity extends Activity {
             listenReply(reply, id, "{\"ok\":false,\"error\":\"Skærmen har ingen talegenkendelse (Google-appen mangler)\"}");
             return;
         }
-        try { if (speech != null) speech.destroy(); } catch (Exception ignored) { }
-        boolean cloud = android.speech.SpeechRecognizer.isRecognitionAvailable(this);
-        if (!cloud && android.os.Build.VERSION.SDK_INT >= 31) speech = android.speech.SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
-        else speech = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
-        final boolean[] done = { false };
+        // Genkenderen laves én gang og genbruges (en ny hver gang gav en fejl ved første tryk)
+        if (speech == null) {
+            boolean cloud = android.speech.SpeechRecognizer.isRecognitionAvailable(this);
+            if (!cloud && android.os.Build.VERSION.SDK_INT >= 31) speech = android.speech.SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
+            else speech = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
+        } else { try { speech.cancel(); } catch (Exception ignored) { } }
+        final boolean[] done = { false }; final boolean[] retried = { false }; final Intent[] lastIntent = { null };
         speech.setRecognitionListener(new android.speech.RecognitionListener() {
             public void onReadyForSpeech(Bundle b) { }
             public void onBeginningOfSpeech() { }
@@ -357,7 +359,12 @@ public class MainActivity extends Activity {
             public void onPartialResults(Bundle b) { }
             public void onEvent(int t, Bundle b) { }
             public void onError(int e) {
-                if (done[0]) return; done[0] = true;
+                if (done[0]) return;
+                // Første gang kan genkendelsen melde "optaget"/"klientfejl", før den er klar – prøv selv igen én gang
+                if (!retried[0] && (e == android.speech.SpeechRecognizer.ERROR_CLIENT || e == android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY || e == 11)) {
+                    retried[0] = true; ui.postDelayed(() -> { try { speech.cancel(); speech.startListening(lastIntent[0]); } catch (Exception ignored) { } }, 400); return;
+                }
+                done[0] = true;
                 String msg = e == android.speech.SpeechRecognizer.ERROR_NO_MATCH || e == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "Jeg hørte ikke noget – prøv igen" : e == android.speech.SpeechRecognizer.ERROR_NETWORK || e == android.speech.SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "Talegenkendelsen kræver internet" : e == android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "Tillad mikrofonen, og tryk igen" : "Talegenkendelsen fejlede (" + e + ")";
                 listenReply(reply, id, "{\"ok\":false,\"error\":" + org.json.JSONObject.quote(msg) + "}");
             }
@@ -374,6 +381,7 @@ public class MainActivity extends Activity {
         it.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 3);
         it.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
         it.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+        lastIntent[0] = it;
         try { speech.startListening(it); } catch (Exception e) { listenReply(reply, id, "{\"ok\":false,\"error\":" + org.json.JSONObject.quote("Mikrofonen kunne ikke startes") + "}"); }
     }
 
