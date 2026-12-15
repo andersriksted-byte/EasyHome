@@ -3692,7 +3692,7 @@ function allMessages() {
   }
   // Tjenester, der ikke virker
   // Ny udgave af appen på vægskærmen: tryk for at opdatere
-  if (LY.isHub()) { apkCheck(); const me = appBuild(); if (ui.apkLatest && me && me < ui.apkLatest) out.push({ key: 'app:' + ui.apkLatest, app: 'system', color: '#64748B', icon: 'indstillinger', title: `Ny app til skærmen: build ${ui.apkLatest}`, text: `Skærmen har build ${me} · tryk for at opdatere`, at: new Date(), act: 'data-act="appUpdate"' }); }
+  if (LY.isHub()) { apkCheck(); const me = appBuild(); if (ui.apkLatest && me && me < ui.apkLatest) out.push({ key: 'app:' + ui.apkLatest, app: 'system', color: '#64748B', icon: 'indstillinger', title: `Ny app til skærmen: build ${ui.apkLatest}`, text: `Skærmen har build ${me} · tryk for at opdatere`, at: new Date(), act: 'data-act="appUpdate"' }); appBanner(ui.apkLatest && me && me < ui.apkLatest ? ui.apkLatest : 0); }
   if (svcUsed('traening')) Object.entries(tsPromo()).forEach(([id, p]) => out.push({ key: 'tsup:' + id, app: 'traening', color: '#16A34A', icon: 'traening', title: `Du er kommet med på ${p.title}`, text: `Fra ventelisten · ${tsDayLbl(new Date(p.start))} kl. ${hhmm(new Date(p.start))}`, at: new Date(p.t), act: 'data-act="nav" data-page="traening"' }));
   svcProblems().forEach((p) => out.push({ key: 'sv:' + p.id + ':' + p.text, app: 'system', page: ((SERVICES.find((x) => x.id === p.id) || {}).pages || [])[0] || '', color: '#64748B', icon: (SERVICES.find((x) => x.id === p.id) || {}).icon || 'indstillinger', title: `${p.name} virker ikke`, text: `${p.text} · siden ${hhmm(new Date(p.since))}`, at: new Date(p.since), urgent: p.id === 'server', act: p.page ? `data-act="nav" data-page="${p.page}"` : `data-act="setTabGo" data-tab="${tabOfSvc(p.id)}"` }));
   // Hvornår kom beskeden? Beskeder og opslag har selv et tidspunkt – ellers det øjeblik, skærmen første gang så den
@@ -5693,12 +5693,20 @@ function phSaverOpen() {
   PHS.wxMin = -1; if (corner) wxcPaint(); // vejret tegnes med det samme – også når pauseskærmen åbnes igen inden for samme minut
   phTick();
 }
+// Ny app til skærmen: samme boks som "Ny opdatering klar" – også oven på pauseskærmen, så den kan godkendes derfra
+function appBanner(build) {
+  let b = document.getElementById('updAppBanner');
+  if (!build) { b?.remove(); return; } if (b) return;
+  b = document.createElement('div'); b.className = 'upd-banner upd-app'; b.id = 'updAppBanner'; b.setAttribute('role', 'alert');
+  b.innerHTML = `<div><b>Ny app til skærmen</b><span>Build ${esc(String(build))}</span></div><button class="btn primary" data-act="appUpdate">Opdater appen</button>`;
+  document.body.appendChild(b);
+}
 function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; PHS.musForce = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
   // Stemmen virker oven på pauseskærmen: mikrofonen og bekræftelsesvinduerne må trykkes, uden at pauseskærmen lukker
-  if (e.target && e.target.closest && e.target.closest('#vaBox, #mdRev, .ph-mic, .dict-mic')) return;
+  if (e.target && e.target.closest && e.target.closest('#vaBox, #mdRev, .ph-mic, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
   // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
   // Trykket når aldrig det, der ligger bagved
   if (PHS.saver) {

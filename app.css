@@ -8164,3 +8164,11 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 :root .chap.out .chap-t:not(.pick){opacity:0;transform:scale(.94)}
 :root .chap.out .chap-t.pick{transform:scale(1.04);box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
 :root .au-solo>.auh img{transition:opacity 1.1s cubic-bezier(.4,0,.2,1),transform 1.8s cubic-bezier(.22,1,.36,1)}
+
+/* Opdateringsbokse ligger oven på pauseskærmen (og over dens mikrofon); app-opdateringen står over side-opdateringen, hvis begge er der */
+:root .upd-banner{z-index:6500!important}
+body:has(#phSaver) .upd-banner{bottom:190px}
+:root .upd-banner.upd-app{bottom:178px}
+body:has(#phSaver) .upd-banner.upd-app{bottom:280px}
+body:has(#updBanner) .upd-banner.upd-app{bottom:178px}
+body:has(#phSaver):has(#updBanner) .upd-banner.upd-app{bottom:290px}
