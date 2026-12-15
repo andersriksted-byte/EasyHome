@@ -6172,6 +6172,11 @@ function muPct(guid) {
   return Object.keys(o).length ? o : null;
 }
 const pctTxt = (v) => (v == null ? '' : v.toLocaleString('da-DK', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %');
+// Er der allerede registreret fravær hos skolen for denne time? (hele dagen, eller en lektion der starter samme tid)
+function absRegistered(k, iso, x) {
+  const m = muKidOf(k); if (!m) return false;
+  return AU.mu.groups.some((g) => g.kid === m.guid && g.day === iso && (!g.lessons.length || g.lessons.some((l) => String(l.fra || '').slice(0, 5) === hhmm(x.start))));
+}
 function aulaAbsence(kid, kids) {
   if (!AU.mu.at && !AU.mu.busy) AU.loadMu().then(() => { if (ui.page === 'aula') renderMain(false); });
   if (!AU.mu.kids.length) return `<div class="card"><div class="empty">${AU.mu.err ? 'MinUddannelse: ' + esc(AU.mu.err) : 'Henter fravær fra skolen …'}</div></div>`;
@@ -6196,8 +6201,9 @@ function aulaAbsence(kid, kids) {
     : `<div class="ab-mode"><button class="${A.mode === 'day' ? 'on' : ''}" data-act="absMode" data-v="day">Hele dagen</button>${lessons.length ? `<button class="${A.mode === 'lessons' ? 'on' : ''}" data-act="absMode" data-v="lessons">Udvalgte timer</button>` : ''}<button class="${A.mode === 'time' ? 'on' : ''}" data-act="absMode" data-v="time">Selv valgt tid</button>
       ${A.mode === 'lessons' ? '<span class="ab-quick"><button class="linkbtn" data-act="absQuick" data-v="late">Kommer senere</button><button class="linkbtn" data-act="absQuick" data-v="early">Går tidligt</button></span>' : ''}</div>
       ${A.mode === 'time' ? `<div class="ab-time"><label><small>Fra</small><input type="time" step="300" data-abs="tFrom" value="${esc(A.tFrom)}"></label><span>–</span><label><small>Til</small><input type="time" step="300" data-abs="tTo" value="${esc(A.tTo)}"></label>${A.tTo <= A.tFrom ? '<span class="small err">Til skal være efter fra</span>' : ''}</div>` : ''}
-      ${lessons.length ? `<div class="ab-ls${A.mode === 'lessons' ? ' pick' : ''}">${lessons.map((x) => { const on = A.mode === 'day' || (A.mode === 'lessons' ? span.includes(x) : absInTime(A, x)); const t = (x.teachers || []).find((y) => !y.sub) || (x.teachers || [])[0];
-        return `<button class="ab-l${on ? ' off' : ''}" data-act="absLesson" data-v="${x.id}"><span class="ab-lt">${hhmm(x.start)}${x.end ? `–${hhmm(x.end)}` : ''}${on ? '<em>Fravær</em>' : ''}</span><b>${esc(x.title)}</b><small>${esc([x.place, t && (t.i || t.n)].filter(Boolean).join(' · '))}</small></button>`; }).join('')}</div>` : '<div class="small muted ab-nol">Ingen timer i skemaet den dag</div>'}`;
+      ${lessons.length ? `<div class="ab-ls${A.mode === 'lessons' ? ' pick' : ''}">${lessons.map((x) => { const on = A.mode === 'lessons' ? span.includes(x) : A.mode === 'time' ? absInTime(A, x) : false; const t = (x.teachers || []).find((y) => !y.sub) || (x.teachers || [])[0];
+        const reg = absRegistered(one, A.from, x);
+        return `<button class="ab-l${on ? ' off' : ''}${reg ? ' reg' : ''}" data-act="absLesson" data-v="${x.id}"><span class="ab-lt">${hhmm(x.start)}${x.end ? `–${hhmm(x.end)}` : ''}${reg ? '<em class="r">Meldt</em>' : on ? '<em>Meldes</em>' : ''}</span><b>${esc(x.title)}</b><small>${esc([x.place, t && (t.i || t.n)].filter(Boolean).join(' · '))}</small></button>`; }).join('')}</div>` : '<div class="small muted ab-nol">Ingen timer i skemaet den dag</div>'}`;
   const when = `<div class="ab-step"><span class="ab-n">2</span><div class="ab-strip">${strip}<label class="ab-other" title="Anden dato">📆<input type="date" data-abs="pick" aria-label="Anden dato"></label></div>${blocks}</div>`;
   // 3 · Note og send
   const names = AU.mu.kids.filter((m) => A.sel.includes(m.guid)).map((m) => m.name).join(' og ');

@@ -7941,3 +7941,6 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .ab-pct{display:flex;gap:8px;flex-wrap:wrap}
 .ab-pct span{flex:1;min-width:150px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--text) 6%,transparent)}
 .ab-pct small{font-size:13px;color:var(--muted);font-weight:300}.ab-pct b{font-size:26px;font-weight:300}
+/* Fravær: "Meldes" = det, der bliver sendt nu · "Meldt" = allerede registreret hos skolen */
+.ab-l.reg{border-color:color-mix(in srgb,var(--text) 25%,transparent)!important;background:color-mix(in srgb,var(--text) 8%,var(--bg))!important}
+.ab-l .ab-lt em.r{color:var(--muted)}
