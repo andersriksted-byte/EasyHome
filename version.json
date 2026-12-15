@@ -1,5 +1,5 @@
 {
-  "version": "1.311.7",
+  "version": "1.312.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.312.0",
+      "date": "15. december 2026",
+      "title": "Ny Sonos-side med vinyl",
+      "items": [
+        "Sonos har fået fotohoved og knapper som de andre sider: Nu spiller, Rum, Radio, Playlister og Podcasts",
+        "Nu spiller viser coveret med en vinylplade, der drejer, og pickup-armen lægger sig på, når musikken spiller",
+        "Radio, playlister og podcasts står som store logoer – tryk for at spille"
+      ]
+    },
     {
       "version": "1.311.7",
       "date": "15. december 2026",

@@ -2942,6 +2942,7 @@ function pageMusik() {
   // Hver gruppe (radio, playlister, andet) ruller for sig, når der er flere favoritter, end der er plads til
   const sec = (k) => (grp[k].length ? `<div class="mgrp-sec"><div class="mgrp-h">${FAVK[k][0]} ${FAVK[k][1]}</div><div class="mlogos mgrp-list">${grp[k].join('')}</div></div>` : '');
   const favs = sec('radio') + sec('playlist') + sec('podcast') + sec('other');
+  if (LY.isHub() && !ipSkin()) return muHub(np, grp);
   return `<div class="music">
     ${ipSkin() ? `<section class="player mplayer ip-host">${ipodHtml()}</section>` : ''}<section class="player mplayer${ipSkin() ? ' ip-off' : ''}">
       <div class="art" style="${np.image ? `background-image:url('${esc(np.image)}')` : ''}"></div>
@@ -2959,6 +2960,46 @@ function pageMusik() {
     </section>
     ${S.state.error ? `<div class="err" style="grid-column:1/-1">${esc(S.state.error)}</div>` : ''}
   </div>`;
+}
+
+/* ---------- Sonos på vægskærmen: fotohoved, vinylplade og knapper (samme opbygning som Aula og Kalender) ---------- */
+const MU_IC = {
+  nu: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5zM12 6a6 6 0 0 1 6 6',
+  rum: 'M4 6h7v12H4zM13 6h7v12h-7zM7.5 14a1.5 1.5 0 1 0 0 .01M16.5 14a1.5 1.5 0 1 0 0 .01M7.5 9h0M16.5 9h0',
+  radio: 'M4 9h16v11H4zM8 9l9-5M8 15a2 2 0 1 0 0 .01M14 13h3M14 16h3',
+  playlist: 'M4 6h11M4 11h11M4 16h7M17 18a2 2 0 1 0 0-.01M19 18V7l3-1',
+  podcast: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6',
+  other: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z'
+};
+// Vinylplade: coveret som etiket i midten; pladen drejer og pickup-armen ligger på, når der spilles
+const muVinyl = (img, on, cls = '') => `<div class="mu-vin${on ? ' on' : ''} ${cls}"><div class="mu-disc"><i class="mu-lbl"${img ? ` style="background-image:url('${esc(img)}')"` : ''}></i><i class="mu-hole"></i></div><svg class="mu-arm" viewBox="0 0 100 160" aria-hidden="true"><circle cx="70" cy="18" r="15" fill="#2b2b2f"/><circle cx="70" cy="18" r="9" fill="#cfd0d4"/><path d="M70 18 L74 96 L48 138" fill="none" stroke="#d6d7db" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="132" width="22" height="13" rx="3" transform="rotate(-32 45 138)" fill="#1e1e22" stroke="#9a9ba0" stroke-width="1.5"/></svg></div>`;
+function muHub(np, grp) {
+  const views = ['nu', 'rum', 'radio', 'playlist', 'podcast', 'other'];
+  const v = views.includes(ui.muView) ? ui.muView : 'nu';
+  const groups = S.state.groups || []; const playingN = groups.filter((g) => /PLAYING|BUFFERING/.test(g.playbackState || '')).length;
+  const c = (t) => `<span class="auh-c">${esc(t)}</span>`;
+  const line = np.title ? `${esc(np.artist || np.source || '')}${np.artist || np.source ? '<i class="auh-sep"></i>' : ''}${c(np.group || '')}` : 'Intet spiller lige nu';
+  const tabs = [['nu', 'Nu spiller', np.title ? (np.playing ? np.title : 'på pause') : 'intet'], ['rum', 'Rum', playingN ? `${playingN} spiller` : `${(S.state.players || []).length} rum`]]
+    .concat(['radio', 'playlist', 'podcast', 'other'].filter((k) => grp[k].length).map((k) => [k, FAVK[k][1], `${grp[k].length} ${k === 'radio' ? 'kanaler' : k === 'playlist' ? 'lister' : k === 'podcast' ? 'serier' : 'favoritter'}`]));
+  const vi = Math.max(0, tabs.findIndex((t) => t[0] === v));
+  const hero = `<section class="auh muh"><img alt="" src="chap3.jpg?v=${APP_VERSION}" style="object-position:50% 52%;filter:brightness(.62)"${window.__chapFlying ? ' class="nf"' : window.__auhOk4 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk4=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
+    <div class="auh-tx"><small>${np.playing ? 'Spiller nu' : 'Musik i huset'}</small><b>${esc(np.title || 'Sonos')}</b><span>${line}</span></div>${muVinyl(np.image, np.playing, 'hero')}</section>
+  <nav class="auh-tabs mu-tabs" style="--n:${tabs.length};--i:${vi}"><i class="auh-ind"></i>${tabs.map(([k, l, sub]) => `<button class="auh-t${v === k ? ' on' : ''}" data-act="muTab" data-v="${k}"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${MU_IC[k]}"/></svg><b>${esc(l)}</b><small>${esc(sub)}</small></button>`).join('')}</nav>`;
+  let body = '';
+  if (v === 'nu') {
+    const ctl = `<div class="ctl"><button class="mode" data-act="sShuffle" aria-pressed="${!!np.modes.shuffle}" aria-label="Bland sangene">${svg('shuffle', 22)}</button><button data-act="sPrev" aria-label="Forrige">${fillSvg('prev', 22)}</button><button class="pbig" data-act="sPlay" aria-label="${np.playing ? 'Pause' : 'Afspil'}">${fillSvg(np.playing ? 'pause' : 'play', 30)}</button><button data-act="sNext" aria-label="Næste">${fillSvg('next', 22)}</button><button class="mode" data-act="sRepeat" aria-pressed="${!!(np.modes.repeat || np.modes.repeatOne)}" aria-label="Gentag">${svg('repeat', 22)}${np.modes.repeatOne ? '<i>1</i>' : ''}</button></div>`;
+    const quick = grp.radio.concat(grp.playlist).slice(0, 12).join('');
+    body = `<section class="card mu-now${np.playing ? ' on' : ''}">
+      <div class="mu-stage">${muVinyl(np.image, np.playing, 'big')}<div class="mu-cover" style="${np.image ? `background-image:url('${esc(np.image)}')` : ''}"></div></div>
+      <div class="mu-info"><small class="mu-lab">${esc(np.group || '')}</small><b class="mu-tt">${esc(np.title || 'Intet spiller')}</b><span class="mu-ar">${esc(np.artist || '')}</span>
+        ${seekBar()}${ctl}
+        ${np.volume !== null ? `<label class="vol mu-vol"><span>Lyd</span><input type="range" min="0" max="100" value="${np.volume}" data-vol aria-label="Lydstyrke for hele gruppen"></label>` : ''}
+        ${np.next ? `<div class="mu-next"><i style="${np.next.image ? `background-image:url('${esc(np.next.image)}')` : ''}"></i><span><small>Næste</small><b>${esc(np.next.title)}</b><em>${esc(np.next.artist || '')}</em></span>${S.canQueue() ? `<button class="mq-btn" data-act="sQueue">${svg('todo', 16)}<span>Kø</span></button>` : ''}</div>` : S.canQueue() ? `<div class="mu-next"><button class="mq-btn" data-act="sQueue">${svg('todo', 16)}<span>Kø</span></button></div>` : ''}
+      </div></section>
+      ${quick ? `<section class="card mu-quick"><div class="mu-sh">Hurtigt valg</div><div class="mlogos mu-qrow">${quick}</div></section>` : ''}`;
+  } else if (v === 'rum') body = sonosRooms();
+  else body = `<section class="card mu-favs"><div class="mu-sh">${FAVK[v][0]} ${FAVK[v][1]}<button class="chipbtn" data-act="sReload" aria-label="Opdater">${svg('refresh', 16)}</button></div><div class="mlogos mu-grid">${grp[v].join('')}</div></section>`;
+  return `<div class="au-page2 au-solo mu-page2${np.playing ? ' playing' : ''}">${hero}<div class="mu-body mu-${v}">${body}${S.state.error ? `<div class="err">${esc(S.state.error)}</div>` : ''}</div></div>`;
 }
 
 /* ---------- Træning (TrainSoft) ---------- */
@@ -7067,6 +7108,7 @@ const act = {
   mdFClear: () => { ui.mdF = {}; renderMain(false); },
   kalDay: (b) => { const v = Math.max(KAL_MIN, Math.min(KAL_MAX, +b.dataset.v || 0)); const d = Math.sign(v - kalOff()); ui.kalDay = v; renderMain(false); if (d) auSlide(d); },
   ehTab: (b) => { const v = b.dataset.v; const pg = v === 'bil' ? (svcUsed('tesla') && pageOn('bilen') ? 'bilen' : 'trafik') : v; act.nav({ dataset: { page: pg, direct: '1' } }); },
+  muTab: (b) => { ui.muView = b.dataset.v; renderMain(false); },
   kalTab: (b) => { const v = b.dataset.v; if (v === 'over' || v === 'kalender') { ui.kalOver = v === 'over'; if (ui.page !== 'kalender') act.nav({ dataset: { page: 'kalender', direct: '1' } }); else renderMain(false); } else act.nav({ dataset: { page: v, direct: '1' } }); },
   mdNoteOpen: (b) => { ui.mdNote = { e: b.dataset.e, w: b.dataset.w, t: b.dataset.t, sub: b.dataset.sub }; ui.mdDelAsk = null; renderMain(false); },
   mdNoteClose: () => { ui.mdNote = null; ui.mdDelAsk = null; renderMain(false); },

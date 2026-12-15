@@ -7957,3 +7957,59 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .ab-regw.c3{background:color-mix(in srgb,#38BDF8 22%,transparent)}
 .ab-regw.c2{background:color-mix(in srgb,#E5484D 25%,transparent)}
 .ab-l.reg{border-width:1px!important}
+/* ===== Sonos på vægskærmen: fotohoved med vinylplade, knapper og en "nu spiller"-scene ===== */
+.mu-page2{--hc:var(--pastel2,#BFEFE0);--hon:#0d3a31;--hon2:#245a50;--mc:var(--pastel2,#BFEFE0);--accent:var(--mc);--onAccent:#0d3a31;--ca:var(--mc)}
+.mu-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;font-weight:300;overflow:hidden}
+.mu-body b,.mu-body strong{font-weight:400}
+.mu-body.mu-rum{overflow-y:auto}
+/* Vinylplade */
+.mu-vin{position:relative;aspect-ratio:1;flex:none}
+.mu-disc{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,transparent 31%,#0b0b0c 31.5%,#0b0b0c 33%,transparent 33.3%),
+    repeating-radial-gradient(circle,#141416 0 1.2px,#1d1d20 1.2px 2.6px),#111;
+  box-shadow:0 18px 40px -12px rgba(0,0,0,.7),inset 0 0 0 2px rgba(255,255,255,.04)}
+.mu-disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,255,255,.14) 12%,transparent 18% 50%,rgba(255,255,255,.1) 60%,transparent 68%)}
+.mu-lbl{position:absolute;inset:31%;border-radius:50%;background:var(--mc) center/cover no-repeat;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.mu-hole{position:absolute;left:50%;top:50%;width:4%;height:4%;margin:-2% 0 0 -2%;border-radius:50%;background:#0b0b0c;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.mu-vin.on .mu-disc{animation:muSpin 3.2s linear infinite}
+@keyframes muSpin{to{transform:rotate(360deg)}}
+.mu-arm{position:absolute;right:-8%;top:-6%;width:30%;height:auto;transform-origin:70% 11%;transform:rotate(22deg);transition:transform 1.2s cubic-bezier(.3,.7,.3,1);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+.mu-vin.on .mu-arm{transform:rotate(0deg)}
+/* Fotohoved: pladen i højre side */
+.muh .mu-vin.hero{position:absolute;right:5%;top:50%;width:min(34%,250px);transform:translateY(-58%);z-index:2}
+.muh .mu-vin.hero .mu-arm{display:none}
+.muh .auh-tx{max-width:60%}
+.muh .auh-tx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-page2.playing .muh .mu-vin.hero{filter:drop-shadow(0 0 22px color-mix(in srgb,var(--mc) 45%,transparent))}
+/* Nu spiller */
+.mu-now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center;padding:28px!important;border-radius:28px;position:relative;overflow:hidden;flex:none}
+.mu-now::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 25% 45%,color-mix(in srgb,var(--mc) 22%,transparent),transparent 55%);pointer-events:none}
+.mu-stage{position:relative;aspect-ratio:1;max-width:440px;width:100%;justify-self:center}
+.mu-stage .mu-vin.big{position:absolute;inset:0 0 0 18%}
+.mu-cover{position:absolute;left:0;top:10%;width:72%;aspect-ratio:1;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--mc) 70%,#0d3a31),#0d3a31) center/cover no-repeat;box-shadow:0 22px 40px -14px rgba(0,0,0,.65);transition:transform .8s}
+.mu-now:not(.on) .mu-stage .mu-vin.big{inset:0 0 0 8%}
+.mu-info{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0}
+.mu-lab{font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--mc) 70%,var(--text))}
+:root:not(.dark) .mu-lab{color:color-mix(in srgb,var(--mc) 35%,#0d3a31)}
+.mu-tt{font-size:34px;font-weight:300!important;line-height:1.12;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mu-ar{font-size:18px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-now .ctl{display:flex;align-items:center;gap:10px}
+.mu-now .ctl button{width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);cursor:pointer}
+.mu-now .ctl .mode[aria-pressed=true]{color:var(--mc);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mc) 70%,transparent)}
+.mu-now .ctl .pbig{width:76px;height:76px;background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 100%,#fff 20%),var(--mc));color:#0d3a31;box-shadow:0 8px 24px -6px color-mix(in srgb,var(--mc) 65%,transparent)}
+.mu-vol{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}.mu-vol input{flex:1}
+.mu-next{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--text) 5%,transparent)}
+.mu-next>i{flex:none;width:44px;height:44px;border-radius:10px;background:color-mix(in srgb,var(--text) 8%,transparent) center/cover}
+.mu-next>span{flex:1;min-width:0;display:flex;flex-direction:column}.mu-next small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mu-next b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mu-next em{font-style:normal;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Hurtigt valg og favoritter */
+.mu-sh{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--mc) 70%,var(--text));margin-bottom:12px}
+:root:not(.dark) .mu-sh{color:color-mix(in srgb,var(--mc) 35%,#0d3a31)}
+.mu-quick{flex:1;min-height:0;overflow:hidden;border-radius:28px}
+.mu-qrow{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;overflow:hidden}
+.mu-favs{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:28px}
+.mu-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;overflow-y:auto;align-content:start;min-height:0;overscroll-behavior:contain;padding:4px}
+.mu-qrow .mlogo,.mu-grid .mlogo{width:100%!important;height:auto!important;aspect-ratio:1}
+.mu-qrow .mlogo>i,.mu-grid .mlogo>i{width:100%!important;height:100%!important;border-radius:18px!important}
+.mu-qrow .mlogo.playing>i,.mu-grid .mlogo.playing>i{box-shadow:0 0 0 3px var(--mc),0 0 18px -2px color-mix(in srgb,var(--mc) 70%,transparent)}
+.mu-page2 .auh-t.on{background:var(--mc)}
