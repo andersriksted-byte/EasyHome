@@ -43,6 +43,11 @@ export function protectMotion() {
   if (any) try { localStorage.setItem('easyhome.camMotion', JSON.stringify(state.motionAt)); } catch (e) { /* */ }
   return any;
 }
+// Bevægelse fra appens lytning på UniFi (billigt – ingen forespørgsel til NVR'en)
+export async function motion() {
+  try { const r = await native('camMotion', {}, 5000); state.ws = r.ws || state.ws; (state.cams || []).forEach((c) => { const t = r.motion && r.motion[c.id]; if (t) c.lastMotion = Math.max(+c.lastMotion || 0, t); }); return protectMotion(); }
+  catch (e) { if (/Ukendt/.test(e.message)) state.noMotionOp = true; throw e; }
+}
 export async function list() {
   try { const r = await native('camList', {}, 15000); state.cams = r.cameras || []; state.err = ''; state.listAt = Date.now(); state.ws = r.ws || ''; state.listN = (state.listN || 0) + 1; if (state.cams.some((c) => c.motionNow)) state.motionSeenAt = Date.now(); protectMotion(); }
   catch (e) { state.err = e.message; throw e; }

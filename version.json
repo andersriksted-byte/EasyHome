@@ -1,5 +1,5 @@
 {
-  "version": "1.326.8",
+  "version": "1.326.9",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.326.9",
+      "date": "15. december 2026",
+      "title": "Levende kameraer",
+      "items": [
+        "Det store kamerabillede opdateres nu hvert 2. sekund, de små hvert 6. sekund",
+        "Det store billede skifter med det samme til kameraet, hvor der sker noget",
+        "Kræver den nye app til skærmen (tryk “Opdater appen”)"
+      ]
+    },
     {
       "version": "1.326.8",
       "date": "15. december 2026",

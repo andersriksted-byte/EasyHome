@@ -5828,9 +5828,9 @@ async function phUploadFiles(files) {
 let camT = 0;
 // Henter nye stillbilleder til de kameraer, der står på skærmen. Kameraer uden billede endnu hentes med det samme – først i lav
 // kvalitet (hurtigt), så der straks er noget at se; det store billede skifter til høj kvalitet ved næste runde
-function camFetch(onlyMissing) {
+function camFetch(onlyMissing, only) {
   const imgs = [...document.querySelectorAll('[data-cam]')]; const ids = [...new Set(imgs.map((i) => i.dataset.cam))];
-  ids.forEach((id) => { const has = !!CM.state.snaps[id]; if (onlyMissing && has) return;
+  ids.forEach((id) => { const has = !!CM.state.snaps[id]; if (onlyMissing && has) return; if (only && !only(id)) return;
     const hq = has && imgs.some((i) => i.dataset.cam === id && i.dataset.hq);
     CM.snap(id, hq).then((src) => { if (!src) return; document.querySelectorAll(`img[data-cam="${id}"]`).forEach((i) => { if (i.getAttribute('src') !== src) i.src = src; i.closest('.cam-t')?.classList.add('ok'); }); }); });
 }
@@ -5847,12 +5847,17 @@ function camStart() {
     const txt = s == null ? 'Henter …' : s < 5 ? 'Live billede' : s < 60 ? `${s} sek. gammelt` : `${Math.round(s / 60)} min. gammelt`; if (el.textContent !== txt) el.textContent = txt; el.classList.toggle('old', s == null || s >= 10); }); }, 1000);
   let camListTick = 0;
   camT = setInterval(() => {
-    // Hvert 10. sek.: spørg Protect, om et kamera ser bevægelse lige nu (kun en lille liste på jeres eget net – også under pauseskærmen)
-    if (CM.state.configured && !document.hidden && !BLACK && ++camListTick % 5 === 1) CM.list().then(() => { Object.keys(CM.state.motionNew || {}).forEach((id) => CM.snap(id, false).catch(() => {})); }).catch(() => {}); // billedet af bevægelsen hentes med det samme – også under pauseskærmen
+    const live = CM.state.configured && !document.hidden && !BLACK;
+    // Hvert 2. sek.: hvilke kameraer har UniFi meldt bevægelse på (appen lytter på UniFi's beskeder – intet kald til NVR'en).
+    // Ældre app uden camMotion: kameralisten hvert 10. sek. i stedet. Kameralisten hentes ellers hvert minut.
+    camListTick++;
+    if (live && CM.state.noMotionOp !== true) CM.motion().then(() => { Object.keys(CM.state.motionNew || {}).forEach((id) => CM.snap(id, false).catch(() => {})); }).catch(() => {});
+    if (live && camListTick % (CM.state.noMotionOp === true ? 5 : 30) === 1) CM.list().then(() => { Object.keys(CM.state.motionNew || {}).forEach((id) => CM.snap(id, false).catch(() => {})); }).catch(() => {});
     if (document.hidden || !CM.state.configured || BLACK || PHS.saver) return;
-    // Kamera-siden: nyt billede hvert 2. sekund. Kortet på forsiden: hvert 10. sekund – men kameraer uden billede hentes med det samme
-    if (ui.page !== 'kamera' && (camTick = (camTick + 1) % 5)) { camFetch(true); return; }
-    camFetch(false);
+    // Levende billeder: Overvågning og det store kamera på forsiden hvert 2. sek., de små kameraer på forsiden hvert 6. sek. (skåner vægskærmen)
+    camTick = (camTick + 1) % 3;
+    if (ui.page === 'kamera') { camFetch(false); return; }
+    camFetch(false, (id) => camTick === 0 || id === ui.camBig);
   }, 2000);
 }
 const camImg = (c, hq) => `<img data-cam="${esc(c.id)}"${hq ? ' data-hq="1"' : ''} alt="" ${CM.state.snaps[c.id] ? `src="${CM.state.snaps[c.id]}"` : ''}>`;

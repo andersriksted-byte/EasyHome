@@ -87,6 +87,12 @@ final class Cam {
                         ensureWs();
                         out.put("ws", wsState + " · " + wsN + " beskeder" + (wsLast.isEmpty() ? "" : " · " + wsLast));
                         break;
+                    case "camMotion": {
+                        ensureWs();
+                        JSONObject mo = new JSONObject(); for (java.util.Map.Entry<String, Long> e : motionAt.entrySet()) mo.put(e.getKey(), e.getValue());
+                        out.put("motion", mo); out.put("ws", wsState + " · " + wsN + " beskeder" + (wsLast.isEmpty() ? "" : " · " + wsLast));
+                        break;
+                    }
                     case "camSnap": {
                         String id = safeId(in.optString("cid"));
                         byte[] img = http("GET", BASE + "/cameras/" + id + "/snapshot?highQuality=" + in.optBoolean("hq", false), null);
