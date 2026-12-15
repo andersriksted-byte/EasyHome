@@ -1,5 +1,5 @@
 {
-  "version": "1.324.1",
+  "version": "1.325.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.325.0",
+      "date": "15. december 2026",
+      "title": "Kameraer med seneste aktivitet og ny overgang",
+      "items": [
+        "Kameraerne på dashboardet viser billedet fra sidste gang, der var bevægelse – og hvornår (“kl. 11:40”, “3 min siden”)",
+        "Er der bevægelse lige nu, lyser kameraet rødt og billedet skifter med det samme",
+        "Fra startsiden: knappen løftes, startsiden zoomer blødt væk, og siden toner frem bagved"
+      ]
+    },
     {
       "version": "1.324.1",
       "date": "15. december 2026",

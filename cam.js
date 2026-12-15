@@ -2,7 +2,9 @@
 // Appen taler med NVR'en på det lokale net; API-nøglen ligger kun i appen og kommer aldrig tilbage til siden.
 import { native, isHub } from './lys.js';
 
-export const state = { checked: false, configured: false, host: '', cams: [], err: '', snaps: {}, snapAt: {}, busy: false, motionAt: (() => { try { return JSON.parse(localStorage.getItem('easyhome.camMotion') || '{}') || {}; } catch (e) { return {}; } })() };
+export const state = { checked: false, configured: false, host: '', cams: [], err: '', snaps: {}, snapAt: {}, busy: false, motionAt: (() => { try { return JSON.parse(localStorage.getItem('easyhome.camMotion') || '{}') || {}; } catch (e) { return {}; } })(),
+  // Billedet fra seneste bevægelse pr. kamera (gemmes kun på denne skærm)
+  motionSnap: (() => { try { return JSON.parse(localStorage.getItem('easyhome.camMotionSnap') || '{}') || {}; } catch (e) { return {}; } })() };
 // Bevægelse: hvert nyt stillbillede sammenlignes med det forrige i lille størrelse (32×18 gråtoner) – en tydelig forskel tæller som bevægelse
 const prevPix = {}; let cv = null;
 function motionCheck(id, src, onMotion) {
@@ -12,7 +14,8 @@ function motionCheck(id, src, onMotion) {
     for (let i = 0; i < 576; i++) px[i] = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10;
     const p = prevPix[id]; prevPix[id] = px; if (!p) return;
     let changed = 0; for (let i = 0; i < 576; i++) if (Math.abs(px[i] - p[i]) > 28) changed++;
-    if (changed > 576 * 0.03) { state.motionAt[id] = Date.now(); try { localStorage.setItem('easyhome.camMotion', JSON.stringify(state.motionAt)); } catch (e) { /* */ } if (onMotion) onMotion(id); }
+    if (changed > 576 * 0.03) { state.motionAt[id] = Date.now(); state.motionSnap[id] = src; try { localStorage.setItem('easyhome.camMotion', JSON.stringify(state.motionAt)); } catch (e) { /* */ }
+      try { localStorage.setItem('easyhome.camMotionSnap', JSON.stringify(state.motionSnap)); } catch (e) { /* fuld: billedet bevares i hukommelsen */ } if (onMotion) onMotion(id); }
   } catch (e) { /* ignorer */ } }; im.src = src;
 }
 export let onMotion = null; export const setOnMotion = (f) => { onMotion = f; };

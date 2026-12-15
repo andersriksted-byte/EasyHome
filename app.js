@@ -5680,26 +5680,7 @@ function chapVinyl() {
   const i = v.firstElementChild; const img = np.image || ''; if (i._img !== img) { i._img = img; i.style.backgroundImage = img ? `url('${img.replace(/'/g, '%27')}')` : ''; }
 }
 // Glidende overgang: knappens foto glider op og bliver til sidens fotohoved (eller fylder skærmen og toner ud)
-function chapFly(im, r) {
-  if (!im || !im.src || matchMedia('(prefers-reduced-motion: reduce)').matches) { window.__chapFlying = false; return; }
-  setTimeout(() => { if (window.__chapFlying) { window.__chapFlying = false; document.querySelector('#main .auh img')?.classList.add('in'); } }, 2500);
-  const f = document.createElement('div'); f.className = 'chap-fly';
-  f.innerHTML = `<img alt="" src="${im.src}" style="object-position:${im.style.objectPosition || '50% 50%'};filter:${im.style.filter || 'none'}">`;
-  const put = (q, rad) => Object.assign(f.style, { left: q.left + 'px', top: q.top + 'px', width: q.width + 'px', height: q.height + 'px', borderRadius: rad });
-  put(r, getComputedStyle(im.parentElement).borderRadius); document.body.appendChild(f);
-  const t0 = performance.now();
-  const step = () => { const h = document.querySelector('#main .auh'); if (!h && ['aula', 'madro', 'kalender', 'forside'].includes(ui.page) && performance.now() - t0 < 600) return requestAnimationFrame(step); go(h); };
-  requestAnimationFrame(() => requestAnimationFrame(step));
-  const go = (hero) => {
-    const t = hero ? hero.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
-    f.classList.add('go'); put(t, hero ? '28px' : '0px'); if (hero) auEnter();
-    if (hero) f.querySelector('img').style.filter = 'brightness(.8)';
-    setTimeout(() => { window.__chapFlying = false; // billedet er landet: sidens eget billede vises først nu, og det glidende toner ud oven på det
-      const hi = document.querySelector('#main .auh img'); if (hi) hi.classList.add('in', 'nf');
-      f.classList.add('done'); setTimeout(() => f.remove(), 450); }, 720);
-  };
-}
-function chapClose() { const el = document.getElementById('chap'); if (!el) return; const bw = document.getElementById('bellWrapChap'); if (bw) bw.id = ''; ui.bellOpen = false; setTimeout(renderBell, 0); el.classList.remove('show'); el.classList.add('out'); setTimeout(() => el.remove(), 450); }
+function chapClose() { const el = document.getElementById('chap'); if (!el) return; const bw = document.getElementById('bellWrapChap'); if (bw) bw.id = ''; ui.bellOpen = false; setTimeout(renderBell, 0); el.classList.remove('show'); el.classList.add('out'); setTimeout(() => el.remove(), 900); }
 function phSaverOpen() {
   // Nyt tilfældigt billede hver gang pauseskærmen tændes (ikke det, der stod sidst)
   PHS.idx++; PHS.at = Date.now();
@@ -5794,7 +5775,7 @@ let camT = 0;
 // Henter nye stillbilleder til de kameraer, der står på skærmen. Kameraer uden billede endnu hentes med det samme – først i lav
 // kvalitet (hurtigt), så der straks er noget at se; det store billede skifter til høj kvalitet ved næste runde
 function camFetch(onlyMissing) {
-  const imgs = [...document.querySelectorAll('img[data-cam]')]; const ids = [...new Set(imgs.map((i) => i.dataset.cam))];
+  const imgs = [...document.querySelectorAll('[data-cam]')]; const ids = [...new Set(imgs.map((i) => i.dataset.cam))];
   ids.forEach((id) => { const has = !!CM.state.snaps[id]; if (onlyMissing && has) return;
     const hq = has && imgs.some((i) => i.dataset.cam === id && i.dataset.hq);
     CM.snap(id, hq).then((src) => { if (!src) return; document.querySelectorAll(`img[data-cam="${id}"]`).forEach((i) => { if (i.getAttribute('src') !== src) i.src = src; i.closest('.cam-t')?.classList.add('ok'); }); }); });
@@ -5807,7 +5788,8 @@ function camStart() {
   // Nye stillbilleder hvert andet sekund, mens kameraerne er på skærmen (opdaterer kun billederne – ikke hele siden)
   let camTick = 0;
   // Hvor gammelt er billedet? Vises øverst på hvert kamera på Overvågning – rødt, hvis det ikke er blevet opdateret i et stykke tid
-  setInterval(() => { document.querySelectorAll('[data-camage]').forEach((el) => { const t = CM.state.snapAt[el.dataset.camage]; const s = t ? Math.round((Date.now() - t) / 1000) : null;
+  setInterval(() => { document.querySelectorAll('[data-camact]').forEach((el) => { const id = el.dataset.camact; const txt = el.dataset.short ? camActShort(id) : camActTxt(id); if (el.textContent !== txt) el.textContent = txt; const t = CM.state.motionAt[id]; el.classList.toggle('now', !!t && Date.now() - t < 5 * 60000); });
+    document.querySelectorAll('[data-camage]').forEach((el) => { const t = CM.state.snapAt[el.dataset.camage]; const s = t ? Math.round((Date.now() - t) / 1000) : null;
     const txt = s == null ? 'Henter …' : s < 5 ? 'Live billede' : s < 60 ? `${s} sek. gammelt` : `${Math.round(s / 60)} min. gammelt`; if (el.textContent !== txt) el.textContent = txt; el.classList.toggle('old', s == null || s >= 10); }); }, 1000);
   camT = setInterval(() => {
     if (document.hidden || !CM.state.configured || BLACK || PHS.saver) return;
@@ -5817,8 +5799,18 @@ function camStart() {
   }, 2000);
 }
 const camImg = (c, hq) => `<img data-cam="${esc(c.id)}"${hq ? ' data-hq="1"' : ''} alt="" ${CM.state.snaps[c.id] ? `src="${CM.state.snaps[c.id]}"` : ''}>`;
-CM.setOnMotion((id) => { if (ui.camBig && id !== ui.camBig && document.querySelector('.cam-hero')) softRender(); });
+CM.setOnMotion((id) => { const src = CM.state.motionSnap[id];
+  // Nyt bevægelsesbillede: skift billedet på forsiden med det samme (uden at tegne siden om), og ret teksten
+  const ims = document.querySelectorAll(`img[data-camm="${id}"]`); ims.forEach((i) => { if (src && i.getAttribute('src') !== src) i.src = src; });
+  document.querySelectorAll(`[data-camact="${id}"]`).forEach((el) => { el.textContent = el.dataset.short ? camActShort(id) : camActTxt(id); el.classList.add('now'); });
+  if ((!ims.length && document.querySelector('#grid [data-wid=kamera]')) || (ui.camBig && id !== ui.camBig && document.querySelector('.cam-hero'))) softRender(); });
 // Seneste aktivitet på et kamera: "nu", "for 12 min siden", "kl. 14:05", "i går 22:10" eller "13. dec"
+// Kort udgave til kortene på forsiden: "Nu", "3 min siden", "kl. 14:05", "i går 22:10", "13. dec"
+function camActShort(id) {
+  const t = CM.state.motionAt[id]; if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); const d = new Date(t);
+  if (m < 1) return 'Aktivitet nu'; if (m < 60) return `${m} min siden`; if (sameDay(d, new Date())) return `kl. ${hhmm(d)}`;
+  if (sameDay(d, addDays(new Date(), -1))) return `i går ${hhmm(d)}`; return `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`;
+}
 function camActTxt(id) {
   const t = CM.state.motionAt[id]; if (!t) return 'Ingen aktivitet set';
   const m = Math.round((Date.now() - t) / 60000); const d = new Date(t);
@@ -5829,6 +5821,9 @@ function camActTxt(id) {
 }
 function camTile(c, hq, act = false) {
   const off = c.state && c.state !== 'CONNECTED'; const t = CM.state.motionAt[c.id]; const fresh = t && Date.now() - t < 5 * 60000;
+  // Forsiden: billedet fra seneste bevægelse og hvornår – kameraet hentes stadig i baggrunden, så ny bevægelse fanges
+  if (act === 'dash' || act === 'dash-s') { const ms = CM.state.motionSnap[c.id]; const small = act === 'dash-s';
+    return `<button class="cam-t${ms || CM.state.snaps[c.id] ? ' ok' : ''}${off ? ' off' : ''}" data-act="camLive" data-id="${esc(c.id)}" aria-label="Se ${esc(c.name)} live">${ms ? `<img data-camm="${esc(c.id)}" alt="" src="${ms}"><i data-cam="${esc(c.id)}" hidden></i>` : camImg(c, hq)}<span class="cam-n"><i class="cam-dot${small && fresh ? ' mv' : ''}"></i>${esc(c.name)}</span>${off ? '<span class="cam-off">Offline</span>' : t && !small ? `<span class="cam-act cam-actw${fresh ? ' now' : ''}" data-camact="${esc(c.id)}" data-short="1">${esc(camActShort(c.id))}</span>` : ''}</button>`; }
   return `<button class="cam-t${CM.state.snaps[c.id] ? ' ok' : ''}${off ? ' off' : ''}" data-act="camLive" data-id="${esc(c.id)}" aria-label="Se ${esc(c.name)} live">${camImg(c, hq)}<span class="cam-n"><i class="cam-dot"></i>${esc(c.name)}</span>${off ? '<span class="cam-off">Offline</span>' : ''}${act && !off ? `<span class="cam-act${fresh ? ' now' : ''}">${esc(camActTxt(c.id))}</span><span class="cam-age" data-camage="${esc(c.id)}"></span>` : ''}</button>`;
 }
 function camEmpty() {
@@ -5861,10 +5856,10 @@ function wKamera(size, h = 1, wd = 1, x = {}) {
     const big = (ma[byMotion[0].id] ? byMotion[0] : cs.find((c) => c.id === ui.camBig)) || cs[0]; ui.camBig = big.id;
     const rest = cs.filter((c) => c !== big).slice(0, 3);
     const mv = ma[big.id] && Date.now() - ma[big.id] < 5 * 60000 ? `<span class="cam-mv">Bevægelse ${hhmm(new Date(ma[big.id]))}</span>` : '';
-    return head + `<div class="cam-hero w" style="--rn:${rest.length}"><div class="cam-big">${camTile(big, true)}${mv}</div><div class="cam-side">${rest.map((c) => camTile(c, false)).join('')}</div></div>`;
+    return head + `<div class="cam-hero w" style="--rn:${rest.length}"><div class="cam-big">${camTile(big, true, 'dash')}</div><div class="cam-side">${rest.map((c) => camTile(c, false, 'dash-s')).join('')}</div></div>`;
   }
-  const cols = camCols(cs.length, wd * 16, h * 9);
-  return head + `<div class="cam-grid w" style="--cc:${cols}">${cs.map((c) => camTile(c, cs.length === 1 && wd * h >= 6)).join('')}</div>`;
+  const cols = camCols(cs.length, wd * 16, h * 9); const small = Math.ceil(cs.length / cols) > h; // lave felter: kun en rød prik ved bevægelse
+  return head + `<div class="cam-grid w" style="--cc:${cols}">${cs.map((c) => camTile(c, cs.length === 1 && wd * h >= 6, small ? 'dash-s' : 'dash')).join('')}</div>`;
 }
 function camSettings() {
   const hub = CM.available();
@@ -6543,10 +6538,10 @@ function auSlide(d) {
 function auEnter() {
   if (!auMotion()) return;
   const E = 'cubic-bezier(.2,.7,.2,1)';
-  [...document.querySelectorAll('#main .auh-tx > *, #main .auh-kids')].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 380 + i * 70, easing: E, fill: 'backwards' }));
-  [...document.querySelectorAll('#main .auh-t')].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(26px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 520 + i * 45, easing: E, fill: 'backwards' }));
-  document.querySelector('#main .auh-ind')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 520, fill: 'backwards' });
-  [...document.querySelectorAll('#main .au-solo > :not(.auh):not(.auh-tabs)')].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(36px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 760 + i * 90, easing: E, fill: 'backwards' }));
+  [...document.querySelectorAll('#main .auh-tx > *, #main .auh-kids')].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 160 + i * 70, easing: E, fill: 'backwards' }));
+  [...document.querySelectorAll('#main .auh-t')].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(26px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 260 + i * 40, easing: E, fill: 'backwards' }));
+  document.querySelector('#main .auh-ind')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 300, fill: 'backwards' });
+  [...document.querySelectorAll('#main .au-solo > :not(.auh):not(.auh-tabs)')].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(36px)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: 380 + Math.min(i, 4) * 70, easing: E, fill: 'backwards' }));
 }
 // Lektier fra ugeplanen til en bestemt dag for et barn (lektier og opgaver – ikke noter). Henter ugen, hvis den mangler.
 function auHwDay(k, d) {
@@ -7644,11 +7639,14 @@ const act = {
   podClear: () => { ui.podRes = null; ui.podQ = ''; renderMain(false); },
   podRmAsk: (b) => { const id = b.dataset.id; if (ui.podRmAsk !== id) { ui.podRmAsk = id; renderMain(false); setTimeout(() => { if (ui.podRmAsk === id) { ui.podRmAsk = null; renderMain(false); } }, 4000); return; } ui.podRmAsk = null; act.podRm(b); },
   podRm: (b) => { const so = settings.sonos; so.podcasts = (so.podcasts || []).filter((x) => x.feed !== b.dataset.id); save(); renderMain(false); },
-  chapGo: (b) => { const pg = b.dataset.page; if (pg === 'kalender') { ui.kalOver = true; ui.kalDay = null; } const im = b.querySelector('img:not(.chap-logo)'); const r = b.getBoundingClientRect();
-    window.__chapFlyAt = Date.now(); window.__chapFlying = !!im && (pg === 'aula' || pg === 'madro' || pg === 'kalender' || pg === 'forside') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (window.__chapFlying && ui.page === pg) { const hi = document.querySelector('#main .auh img'); if (hi) { hi.classList.add('nf'); hi.classList.remove('in'); } } // siden lå allerede bag startsiden: skjul dens billede, så der kun er ét
+  chapGo: (b) => { const pg = b.dataset.page; if (pg === 'kalender') { ui.kalOver = true; ui.kalDay = null; }
+    // Overgang: startsiden zoomer blødt forbi (den valgte knap løftes, resten toner bort), mens sidens fotohoved toner frem og indholdet bygger sig op
+    window.__chapFlying = false; window.__chapFlyAt = 0;
     if (ui.page !== pg) act.nav({ dataset: { page: pg, direct: '1' } });
-    chapFly(im, r); chapClose(); },
+    const hi = document.querySelector('#main .auh img');
+    if (hi && auMotion()) { hi.classList.remove('in', 'nf'); void hi.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { if (hi.complete && hi.naturalWidth) hi.classList.add('in'); })); }
+    if (document.querySelector('#main .auh')) auEnter();
+    b.classList.add('pick'); chapClose(); },
   chapShow: () => chapOpen(),
   chapLys: () => { chapClose(); act.nav({ dataset: { page: 'lys', direct: '1' } }); },
   chapMus: () => { PHS.musForce = true; phSaverOpen(); },
