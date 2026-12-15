@@ -1,5 +1,5 @@
 {
-  "version": "1.311.0",
+  "version": "1.311.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.311.1",
+      "date": "15. december 2026",
+      "title": "Meldt fravær vises på timerne",
+      "items": [
+        "Timer, hvor skolen allerede har registreret fravær, er markeret med “Meldt” igen"
+      ]
+    },
     {
       "version": "1.311.0",
       "date": "15. december 2026",

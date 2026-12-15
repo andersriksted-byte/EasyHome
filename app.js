@@ -6175,7 +6175,10 @@ const pctTxt = (v) => (v == null ? '' : v.toLocaleString('da-DK', { minimumFract
 // Er der allerede registreret fravær hos skolen for denne time? (hele dagen, eller en lektion der starter samme tid)
 function absRegistered(k, iso, x) {
   const m = muKidOf(k); if (!m) return false;
-  return AU.mu.groups.some((g) => g.kid === m.guid && g.day === iso && (!g.lessons.length || g.lessons.some((l) => String(l.fra || '').slice(0, 5) === hhmm(x.start))));
+  const t = x.start.getHours() * 60 + x.start.getMinutes(); const nr = absLessons(k, iso).indexOf(x) + 1;
+  // Skolens tid kan stå som "08:10", "08:10:00", "2026-12-15T08:10:00" eller "0810" – ellers bruges lektionens nummer
+  const mins = (v) => { const a = String(v || '').match(/(\d{1,2}):(\d{2})(?!.*\d{1,2}:\d{2})/) || String(v || '').match(/^(\d{2})(\d{2})$/); return a ? +a[1] * 60 + +a[2] : null; };
+  return AU.mu.groups.some((g) => g.kid === m.guid && g.day === iso && (!g.lessons.length || g.lessons.some((l) => { const f = mins(l.fra); return f != null ? Math.abs(f - t) <= 5 : +l.n === nr; })));
 }
 function aulaAbsence(kid, kids) {
   if (!AU.mu.at && !AU.mu.busy) AU.loadMu().then(() => { if (ui.page === 'aula') renderMain(false); });
