@@ -1,5 +1,5 @@
 {
-  "version": "1.326.5",
+  "version": "1.326.6",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.326.6",
+      "date": "15. december 2026",
+      "title": "Fejlsøgning på kameraerne",
+      "items": [
+        "Kamerakortet viser midlertidigt en lille orange linje, så vi kan finde ud af, hvorfor bevægelse ikke opdages"
+      ]
+    },
     {
       "version": "1.326.5",
       "date": "15. december 2026",
