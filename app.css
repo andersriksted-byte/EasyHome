@@ -8168,3 +8168,5 @@ body:has(#phSaver) .upd-banner{bottom:190px}
 body:has(#phSaver) .upd-banner.upd-app{bottom:280px}
 body:has(#updBanner) .upd-banner.upd-app{bottom:178px}
 body:has(#phSaver):has(#updBanner) .upd-banner.upd-app{bottom:290px}
+/* Startsiden: den snurrende plade på Sonos-knappen står ca. 2/3 inde fra venstre, midt i højden */
+:root .chap-vin{left:66.7%;right:auto;top:50%;transform:translate(-50%,-50%)}

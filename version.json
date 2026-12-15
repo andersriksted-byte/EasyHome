@@ -1,5 +1,5 @@
 {
-  "version": "1.325.2",
+  "version": "1.325.3",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.325.3",
+      "date": "15. december 2026",
+      "title": "Pladen på startsiden",
+      "items": [
+        "Den snurrende plade på Sonos-knappen står nu længere inde – midt i højden"
+      ]
+    },
     {
       "version": "1.325.2",
       "date": "15. december 2026",
