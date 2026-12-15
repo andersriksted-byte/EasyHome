@@ -3144,7 +3144,11 @@ const vaBig = (a, b) => { const g = (x) => { const r = []; for (let i = 0; i < x
 // Et familiemedlem nævnt ved fornavn ("freya", "freyas")
 function vaPerson(t) {
   const ws = t.split(/[^a-zæøå0-9]+/i);
-  return members().find((m) => { const f = vaNorm((m.name || '').split(' ')[0]); return f.length > 1 && ws.some((w) => w === f || w === f + 's' || (f.length > 4 && w.length > 3 && vaBig(w, f) > .75)); }) || null;
+  // Lyd-ens stavemåder tæller som samme navn: Freya/Freja, Carl/Karl, Sophie/Sofie, Mathias/Matias, Ellie/Elly …
+  const key = (x) => vaNorm(x).replace(/ph/g, 'f').replace(/th/g, 't').replace(/ck/g, 'k').replace(/c(?=[aou]|$)/g, 'k').replace(/c/g, 's').replace(/w/g, 'v').replace(/z/g, 's').replace(/x/g, 'ks').replace(/q/g, 'k')
+    .replace(/ie$/, 'i').replace(/y$/, 'i').replace(/ey$/, 'i').replace(/y/g, 'j').replace(/h(?![aeiouyæøå])/g, '').replace(/(.)\1+/g, '$1');
+  const wk = ws.map(key);
+  return members().find((m) => { const f = key((m.name || '').split(' ')[0]); return f.length > 1 && wk.some((w) => w === f || w === f + 's' || (f.length > 4 && w.length > 3 && vaBig(w, f) > .75)); }) || null;
 }
 // Overblik for én person: dagens aftaler, der ikke er overstået, to do'er, der ikke er krydset af (også dem, der er for sent), og lektier til næste skoledag
 async function vaShowDay(m, off) {
