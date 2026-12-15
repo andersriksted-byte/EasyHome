@@ -7769,3 +7769,20 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .eh-bilen .tp-loc .tp-map,.eh-bilen .tp-loc>div:last-child{flex:1 1 auto;min-height:0;height:auto!important}
 .eh-bilen .tp-hl,.eh-bilen .tp-use>*:last-child{min-height:0;overflow:auto}
 .eh-bilen .tp>.tp-use{grid-column:1 / -1!important;grid-row:3!important}.eh-bilen .tp>.tp-hero{grid-column:1!important;grid-row:1!important}.eh-bilen .tp>.tp-loc{grid-column:2!important;grid-row:1!important}.eh-bilen .tp>.tp-charge{grid-column:1!important;grid-row:2!important}.eh-bilen .tp>.tp-hist{grid-column:2!important;grid-row:2!important}
+/* Bil-kortet: jeres eget billede af bilen og en tydelig statuslinje (lader / tilsluttet / parkeret) */
+.tb-ph{background-size:contain!important;background-position:center!important}
+.tb-st{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;font-weight:300;color:var(--muted);line-height:1.25}
+.tb-st i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--muted);background:color-mix(in srgb,var(--text) 7%,transparent)}
+.tb-st i svg{width:16px;height:16px}
+.tb-st span{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tb-st.on{color:var(--text)}
+.tb-st.on i{background:var(--pastel4,#FFD4A8);color:#3d2208;box-shadow:0 0 12px -2px color-mix(in srgb,var(--pastel4,#FFD4A8) 70%,transparent);animation:tbPulse 2.4s ease-in-out infinite}
+.tb-st.pl i{color:var(--text);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pastel4,#FFD4A8) 70%,transparent)}
+@keyframes tbPulse{0%,100%{box-shadow:0 0 8px -2px color-mix(in srgb,var(--pastel4,#FFD4A8) 55%,transparent)}50%{box-shadow:0 0 16px 0 color-mix(in srgb,var(--pastel4,#FFD4A8) 80%,transparent)}}
+.tb-tall.narrow .tb-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tb-tall.narrow .tb-b{width:100%;justify-content:center}
+.tb .tb-pct small{white-space:nowrap}
+/* Fodbold-kortet krymper kampene, hvis der er flere end der er plads til */
+.fb-days.k1{gap:6px}.fb-days.k1 .fb-tiles{gap:5px}.fb-days.k1 .fb-tile{padding:5px 6px 4px}.fb-days.k1 .fb-tile .fb-t img{width:34px!important;height:34px!important}.fb-days.k1 .fb-tile .fb-mid{font-size:16px!important}.fb-days.k1 .fb-row{padding-top:3px;padding-bottom:3px}
+.fb-days.k2{gap:4px}.fb-days.k2 .fb-tiles{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px}.fb-days.k2 .fb-tile{padding:4px 5px 3px}.fb-days.k2 .fb-tile .fb-t img{width:26px!important;height:26px!important}.fb-days.k2 .fb-tile .fb-mid{font-size:14px!important;min-width:36px}.fb-days.k2 .fb-sub{font-size:10px}.fb-days.k2 .fb-row{padding-top:2px;padding-bottom:2px}.fb-days.k2 .fb-row .fb-t img{width:22px;height:22px}
+.fb-days.k3{gap:3px}.fb-days.k3 .fb-tiles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:3px}.fb-days.k3 .fb-tile{padding:3px 4px 2px}.fb-days.k3 .fb-tile .fb-t img{width:20px!important;height:20px!important}.fb-days.k3 .fb-tile .fb-mid{font-size:12px!important;min-width:30px}.fb-days.k3 .fb-sub{font-size:9px;margin:0}.fb-days.k3 .fb-row .fb-t img{width:18px;height:18px}.fb-days.k3 .fb-when{font-size:10px}

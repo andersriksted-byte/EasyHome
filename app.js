@@ -4451,7 +4451,15 @@ function patchGrid(m, html) {
 // Sørg for at kort som kalenderen altid viser alt: først kompakt visning, derefter scroll inde i kortet (størrelsen ændres aldrig)
 // Elementer i de valgte kort (eller i alle kort på forsiden)
 const inCards = (cards, sel) => cards ? cards.flatMap((c) => [...c.querySelectorAll(sel)]) : [...document.querySelectorAll('#grid .w ' + sel)];
+// Fodbold-kortet: er der flere kampe, end der er plads til, gøres kampene mindre (op til 3 trin), så alle kan ses
+function fitFootball(cards) {
+  (cards || [...document.querySelectorAll('#grid .w[data-wid=fodbold]')]).filter((c) => c.matches && c.matches('[data-wid=fodbold]')).forEach((card) => {
+    const d = card.querySelector('.fb-days'); if (!d) return; d.classList.remove('k1', 'k2', 'k3');
+    for (const k of ['k1', 'k2', 'k3']) { if (d.scrollHeight <= d.clientHeight + 2) break; d.classList.remove('k1', 'k2', 'k3'); d.classList.add(k); }
+  });
+}
 function fitCards(cards) {
+  requestAnimationFrame(() => fitFootball(cards));
   const grid = document.getElementById('grid'); if (!grid) return;
   const cell = parseFloat(getComputedStyle(grid).gridAutoRows) || 240;
   const gap = parseFloat(getComputedStyle(grid).rowGap) || 16;
@@ -5628,23 +5636,29 @@ function wBilen(size, h = 1, wd = 1) {
   const lockTxt = lk.locked === false ? 'Ulåst' : lk.locked ? 'Låst' : '';
   const lockChip = `<span class="tb-chip${lk.locked === false || lk.open || lk.windows ? ' warn' : lk.locked ? ' ok' : ''}"><i class="tb-dot"></i>${lockTxt ? esc(lockTxt) + ' · ' : ''}${esc(shut)}</span>`;
   const plugChip = `<span class="tb-chip${charging ? ' good' : plugged ? ' ok' : ''}"><i class="tb-dot"></i>${charging ? `Lader ${(+c.kw || 0).toLocaleString('da-DK')} kW` : plugged ? 'Tilsluttet' : 'Ikke tilsluttet'}</span>`;
-  const photo = (settings.tesla || {}).photo; if (photo) setTimeout(carPhotoFix, 0);
+  const own = (settings.tesla || {}).photo; if (own) setTimeout(carPhotoFix, 0);
+  const photo = own || `bilen.webp?v=${APP_VERSION}`; // jeres eget billede af bilen (bilen.webp) – kan skiftes under Indstillinger → Bilen
   // Uden eget billede vises intet billede – kortet bruger pladsen til tallet i stedet
-  const ph = photo ? `<button class="tb-ph" data-act="nav" data-page="bilen" aria-label="Åbn Bilen" style="background-image:url('${photo}')"></button>` : `<button class="tb-ph tb-ill" data-act="nav" data-page="bilen" aria-label="Åbn Bilen">${CAR_ILL}</button>`;
+  const ph = `<button class="tb-ph" data-act="nav" data-page="bilen" aria-label="Åbn Bilen" style="background-image:url('${photo}')"></button>`;
   const plugTxt = charging ? `lader ${(+c.kw || 0).toLocaleString('da-DK')} kW` : plugged ? 'tilsluttet' : 'ikke tilsluttet';
-  const pct = `<span class="tb-pct"><b data-nocap>${c.level ?? '–'}</b><i>%</i>${c.range ? `<small>${c.range} km${kind === 'tiny' ? '' : ' · ' + plugTxt}</small>` : ''}</span>`;
+  const pct = `<span class="tb-pct"><b data-nocap>${c.level ?? '–'}</b><i>%</i>${c.range ? `<small>${c.range} km</small>` : ''}</span>`;
+  // Hvad sker der lige nu – på sin egen linje, så det kan læses: lader (med effekt og hvornår den er færdig), tilsluttet eller parkeret
+  const stIc = charging ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>' : plugged ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg>' : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M10 17V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg>';
+  const status = `<div class="tb-st${charging ? ' on' : plugged ? ' pl' : ''}"><i>${stIc}</i><span>${esc(teslaLine(car))}</span></div>`;
   const lockAct = lk.locked === false ? `data-act="teCmd" data-v="lock"` : ui.teConfirm === 'unlock' ? `data-act="teCmd" data-v="unlock"` : `data-act="teAsk" data-v="unlock"`;
   const lockLbl = lk.locked === false ? 'Lås' : ui.teConfirm === 'unlock' ? 'Lås op?' : 'Lås op';
   const lockB = (ic) => `<button class="tb-b${ui.teConfirm === 'unlock' ? ' danger' : ''}${ic ? ' ic' : ''}" ${lockAct}${busy} aria-label="${lockLbl}">${lk.locked === false ? TI.lock : TI.unlock}${ic ? '' : `<span>${lockLbl}</span>`}</button>`;
   const climB = (ic) => `<button class="tb-b gold${cl.on ? ' on' : ''}${ic ? ' ic' : ''}" data-act="teCmd" data-v="${cl.on ? 'climate_off' : 'climate_on'}"${busy} aria-label="${cl.on ? 'Sluk klima' : 'Start klima'}">${TI.fan}${ic ? '' : `<span>${cl.on ? 'Sluk klima' : 'Start klima'}${tIn && !cl.on ? '' : tIn ? ` · ${tIn}` : ''}</span>`}</button>`;
   const line = `<span class="tb-line">${c.limit ? `<b>Lad til ${c.limit} %</b>` : ''}${charging || plugged ? `${c.limit ? ' · ' : ''}${esc(teslaLine(car))}` : ''}</span>`;
   const err = ui.teErr ? `<span class="te-sub err">${esc(ui.teErr)}</span>` : '';
-  const head = cardHead('Bilen', kind === 'tiny' ? '' : lockChip);
+  const lockShort = `<span class="tb-chip${lk.locked === false || lk.open || lk.windows ? ' warn' : lk.locked ? ' ok' : ''}"><i class="tb-dot"></i>${esc(lk.locked === false ? 'Ulåst' : lk.open || lk.windows ? 'Åben' : lk.locked ? 'Låst' : '')}</span>`;
+  const head = cardHead('Bilen', kind === 'tiny' ? '' : wd < 2 ? lockShort : lockChip);
   // 1×1: kun batteriet – bil, tal og bjælke (et tryk åbner Bilen)
   if (kind === 'tiny') return head + `<div class="tb tb-tiny${charging ? ' on' : ''}">${ph}${pct}${teslaBar(c)}</div>`;
-  if (kind === 'wide') return head + `<div class="tb tb-wide${charging ? ' on' : ''}" style="--pw:${wd >= 3 ? 34 : 38}%">${ph}<div class="tb-col"><div class="tb-row">${pct}<span class="tb-icbs">${lockB(true)}${climB(true)}</span></div>${teslaBar(c)}</div></div>`;
-  if (kind === 'tall') return head + `<div class="tb tb-tall${charging ? ' on' : ''}">${ph}${pct}${teslaBar(c)}<div class="tb-btns tbt">${lockB(true)}${climB()}</div>${err}</div>`;
-  return head + `<div class="tb tb-big${charging ? ' on' : ''}">${ph}<div class="tb-row">${pct}</div>${teslaBar(c)}<div class="tb-btns">${lockB()}${climB()}</div>${err}</div>`;
+  if (kind === 'wide') return head + `<div class="tb tb-wide${charging ? ' on' : ''}" style="--pw:${wd >= 3 ? 34 : 38}%">${ph}<div class="tb-col"><div class="tb-row">${pct}<span class="tb-icbs">${lockB(true)}${climB(true)}</span></div>${status}${teslaBar(c)}</div></div>`;
+  const narrow = wd < 2;
+  if (kind === 'tall') return head + `<div class="tb tb-tall${charging ? ' on' : ''}${narrow ? ' narrow' : ''}">${ph}${pct}${status}${teslaBar(c)}<div class="tb-btns tbt">${narrow ? lockB(true) + climB(true) : lockB(true) + climB()}</div>${err}</div>`;
+  return head + `<div class="tb tb-big${charging ? ' on' : ''}">${ph}<div class="tb-row">${pct}</div>${status}${teslaBar(c)}<div class="tb-btns">${lockB()}${climB()}</div>${err}</div>`;
 }
 // Billede af bilen: tom (gennemsigtig) kant skæres væk, så bilen fylder sin plads på kortet; formindskes til højst 900 px
 function carPhotoData(img, alpha) {

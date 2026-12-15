@@ -1,5 +1,5 @@
 {
-  "version": "1.306.2",
+  "version": "1.307.0",
   "files": [
     "index.html",
     "app.js",
@@ -56,9 +56,20 @@
     "chap3.jpg",
     "chap5.jpg",
     "chap4.jpg",
-    "madro-logo.png"
+    "madro-logo.png",
+    "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.307.0",
+      "date": "15. december 2026",
+      "title": "Jeres egen bil og pænere bil-kort",
+      "items": [
+        "Bil-kortet bruger jeres eget billede af bilen igen",
+        "En tydelig linje viser, hvad bilen laver: lader (med effekt og hvornår den er færdig), tilsluttet eller parkeret",
+        "Fodbold-kortet gør kampene mindre, hvis der er flere, end der er plads til"
+      ]
+    },
     {
       "version": "1.306.2",
       "date": "15. december 2026",
