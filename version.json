@@ -1,5 +1,5 @@
 {
-  "version": "1.314.0",
+  "version": "1.315.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.315.0",
+      "date": "15. december 2026",
+      "title": "Søg i Apple Music",
+      "items": [
+        "Sonos har fået knappen Søg: find en sang, kunstner eller et album fra Apple Music",
+        "Tryk på et nummer eller album, vælg rum, og det spiller – + sætter et nummer bagerst i køen",
+        "Podcastsøgningen lukker af sig selv, når en podcast er tilføjet"
+      ]
+    },
     {
       "version": "1.314.0",
       "date": "15. december 2026",

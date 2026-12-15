@@ -460,3 +460,40 @@ export function position() {
 const movedTo = (ms) => { if (state.playback) { state.playback.positionMillis = Math.max(0, ms); state.pbAt = Date.now(); } };
 export async function seek(ms) { movedTo(ms); await api(`/groups/${gid()}/playback/seek`, 'POST', { positionMillis: Math.max(0, Math.round(ms)) }); }
 export async function seekBy(delta) { const p = position(); if (p) movedTo(Math.min(p.dur, p.pos + delta)); await api(`/groups/${gid()}/playback/seekRelative`, 'POST', { deltaMillis: Math.round(delta) }); }
+
+// ---------- Apple Music: søg i Apples katalog og spil direkte på højttaleren (kun vægskærmen, via husets net) ----------
+// Sonos' cloud kan ikke spille et vilkårligt nummer, men højttaleren kan, når den får Apple Musics adresse for nummeret
+// og jeres kontonummer hos Sonos (findes i en gemt Apple Music-favorit).
+const AM_KEY = 'easyhome.amSn';
+export const canApple = () => !!locIp();
+async function amSn() {
+  try { const c = localStorage.getItem(AM_KEY); if (c) return c; } catch (e) { /* */ }
+  const ip = locIp(); if (!ip) throw new Error('Kun på vægskærmen');
+  const CD = ['/MediaServer/ContentDirectory/Control', 'ContentDirectory'];
+  for (const obj of ['FV:2', 'SQ:', 'R:0/0']) {
+    try { const x = await soap(ip, CD, 'Browse', { ObjectID: obj, BrowseFlag: 'BrowseDirectChildren', Filter: '*', StartingIndex: 0, RequestedCount: 200, SortCriteria: '' });
+      const d = unesc(unesc(xv(x, 'Result'))); const m = /sid=204[^"<\s]*?sn=(\d+)/.exec(d) || /sn=(\d+)[^"<\s]*?sid=204/.exec(d);
+      if (m) { try { localStorage.setItem(AM_KEY, m[1]); } catch (e) { /* */ } return m[1]; } } catch (e) { /* prøv næste */ }
+  }
+  throw new Error('Gem et nummer fra Apple Music som favorit i Sonos-appen, så kan easyHome finde jeres konto');
+}
+const xe = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// Spil et nummer (t = { id, title }) eller et album (t = { album: id, title }) – nu, eller sat bagerst i køen
+export async function playApple(t, add = false) {
+  const g = currentGroup(); const ip = locIp(); if (!g || !ip) throw new Error('Kun på vægskærmen');
+  const sn = await amSn();
+  const isAlbum = !!t.album; const key = isAlbum ? `1004206calbum%3a${t.album}` : `10032020song%3a${t.id}`;
+  const uri = isAlbum ? `x-rincon-cpcontainer:${key}?sid=204&flags=8300&sn=${sn}` : `x-sonos-http:song%3a${t.id}.mp4?sid=204&flags=8224&sn=${sn}`;
+  const meta = `<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/"><item id="${key}" parentID="" restricted="true"><dc:title>${xe(t.title)}</dc:title><upnp:class>${isAlbum ? 'object.container.album.musicAlbum' : 'object.item.audioItem.musicTrack'}</upnp:class><desc id="cdudn" nameSpace="urn:schemas-rinconnetworks-com:metadata-1-0/">SA_RINCON52231_X_#Svc52231-0-Token</desc></item></DIDL-Lite>`;
+  if (!add) await soap(ip, AVT, 'RemoveAllTracksFromQueue', { InstanceID: 0 });
+  await soap(ip, AVT, 'AddURIToQueue', { InstanceID: 0, EnqueuedURI: uri, EnqueuedURIMetaData: meta, DesiredFirstTrackNumberEnqueued: 0, EnqueueAsNext: 0 });
+  if (!add) { await soap(ip, AVT, 'SetAVTransportURI', { InstanceID: 0, CurrentURI: `x-rincon-queue:${g.coordinatorId}#0`, CurrentURIMetaData: '' }); await soap(ip, AVT, 'Play', { InstanceID: 0, Speed: 1 }); }
+  justChanged(); state.meta = null;
+}
+export async function searchApple(q) {
+  const u = (e, n) => 'https://itunes.apple.com/search?' + new URLSearchParams({ term: q, media: 'music', entity: e, limit: String(n), country: 'dk' });
+  const [a, b] = await Promise.all([fetch(u('song', 30)).then((r) => r.json()), fetch(u('album', 10)).then((r) => r.json()).catch(() => ({}))]);
+  const big = (x) => String(x || '').replace(/\/\d+x\d+bb\./, '/300x300bb.');
+  return { songs: (a.results || []).filter((x) => x.trackId).map((x) => ({ id: x.trackId, title: x.trackName, artist: x.artistName, album: x.collectionName, img: big(x.artworkUrl100), ms: x.trackTimeMillis || 0 })),
+    albums: (b.results || []).filter((x) => x.collectionId).map((x) => ({ album: x.collectionId, title: x.collectionName, artist: x.artistName, img: big(x.artworkUrl100), n: x.trackCount || 0 })) };
+}
