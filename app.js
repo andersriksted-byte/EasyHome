@@ -3332,7 +3332,10 @@ const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,
 // Clash med de kalendere, der er udpeget under Indstillinger → Claus Sloth ("Tjek om jeg er ledig i"); 15 min. luft før og efter
 function tsClash(x) {
   const ids = new Set(tsWishCals()); if (!ids.size || !D_cal() || !x.start) return null; const end = x.end || new Date(+x.start + 3600000); const pad = 15 * 60000;
-  const hit = D_cal().events.filter((e) => ids.has(e.cal) && !e.ts && !e.allDay && e.start < new Date(+end + pad) && e.end > new Date(+x.start - pad)).sort((a, b) => a.start - b.start)[0];
+  // Kalenderens egne kopier af Claus Sloth-holdene (bookingbekræftelser) tæller ikke – ellers overlapper holdet med sig selv
+  const mine = (TS.state.mine || []).map((m) => +m.start);
+  const copy = (e) => /claus\s*sloth|trainsoft/i.test(`${e.title || ''} ${e.location || ''} ${e.desc || e.description || ''}`) || mine.some((t) => Math.abs(t - e.start) < 5 * 60000);
+  const hit = D_cal().events.filter((e) => ids.has(e.cal) && !e.ts && !e.allDay && e.start < new Date(+end + pad) && e.end > new Date(+x.start - pad) && !copy(e)).sort((a, b) => a.start - b.start)[0];
   if (!hit) return null; const over = hit.start < end && hit.end > x.start;
   return { over, txt: `${over ? 'Overlapper med' : 'Lige op ad'} ${hit.title} ${hhmm(hit.start)}–${hhmm(hit.end)}` };
 }

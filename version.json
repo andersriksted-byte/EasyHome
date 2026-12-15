@@ -1,5 +1,5 @@
 {
-  "version": "1.327.2",
+  "version": "1.327.3",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.327.3",
+      "date": "15. december 2026",
+      "title": "Claus Sloth: ingen falske overlap",
+      "items": [
+        "Holdene står ikke længere som “overlapper” med deres egen aftale i kalenderen"
+      ]
+    },
     {
       "version": "1.327.2",
       "date": "15. december 2026",
