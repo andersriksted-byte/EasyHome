@@ -1,5 +1,5 @@
 {
-  "version": "1.311.1",
+  "version": "1.311.2",
   "files": [
     "index.html",
     "app.js",
@@ -61,7 +61,7 @@
   ],
   "notes": [
     {
-      "version": "1.311.1",
+      "version": "1.311.2",
       "date": "15. december 2026",
       "title": "Meldt fravær vises på timerne",
       "items": [

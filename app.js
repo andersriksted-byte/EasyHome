@@ -6177,7 +6177,7 @@ function absRegistered(k, iso, x) {
   const m = muKidOf(k); if (!m) return false;
   const t = x.start.getHours() * 60 + x.start.getMinutes(); const nr = absLessons(k, iso).indexOf(x) + 1;
   // Skolens tid kan stå som "08:10", "08:10:00", "2026-12-15T08:10:00" eller "0810" – ellers bruges lektionens nummer
-  const mins = (v) => { const a = String(v || '').match(/(\d{1,2}):(\d{2})(?!.*\d{1,2}:\d{2})/) || String(v || '').match(/^(\d{2})(\d{2})$/); return a ? +a[1] * 60 + +a[2] : null; };
+  const mins = (v) => { const a = String(v || '').match(/(?:^|T|\s)(\d{1,2}):(\d{2})/) || String(v || '').match(/^(\d{2})(\d{2})$/); return a ? +a[1] * 60 + +a[2] : null; };
   return AU.mu.groups.some((g) => g.kid === m.guid && g.day === iso && (!g.lessons.length || g.lessons.some((l) => { const f = mins(l.fra); return f != null ? Math.abs(f - t) <= 5 : +l.n === nr; })));
 }
 function aulaAbsence(kid, kids) {
