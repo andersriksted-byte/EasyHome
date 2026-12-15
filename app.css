@@ -8202,3 +8202,4 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .amq-top{display:flex;gap:14px;align-items:center;margin-bottom:6px}.amq-top i{width:64px;height:64px;border-radius:16px;background:center/cover;flex:none}
 .amq-top b{display:block;font-size:20px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.amq-top small{color:var(--muted);font-size:15px}
 .amq-top span{min-width:0}
+.amq-box .btn:not(.primary){background:color-mix(in srgb,var(--text) 8%,transparent)!important;color:var(--text)!important;box-shadow:none!important;background-image:none!important}

@@ -1,5 +1,5 @@
 {
-  "version": "1.327.3",
+  "version": "1.327.4",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.327.4",
+      "date": "15. december 2026",
+      "title": "Vælg højttalere ved “+”",
+      "items": [
+        "Efter Spil nu / Spil som næste / Sæt bagest i køen spørger skærmen, hvilke højttalere der skal spilles på"
+      ]
+    },
     {
       "version": "1.327.3",
       "date": "15. december 2026",

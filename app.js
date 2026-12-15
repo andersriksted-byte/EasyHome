@@ -7774,7 +7774,9 @@ const act = {
     document.body.appendChild(el);
     const close = () => el.remove();
     el.addEventListener('click', async (ev) => { if (ev.target === el) return close(); const m = ev.target.closest('[data-m]'); if (!m) return; close(); const mode = m.dataset.m; if (!mode) return;
-      try { const r = await S.playApple(t, mode === 'now' ? false : mode); amRemember(t); toast(r === 'next' ? `${t.title} spiller som det næste` : r === 'end' ? `${t.title} er sat bagest i køen` : `Spiller ${t.title}`); [800, 2500].forEach((ms) => setTimeout(() => S.refresh().then(softRender).catch(() => {}), ms)); } catch (e) { toast(e.message); } }); },
+      // Derefter: hvilke højttalere (samme rumvælger som ved et tryk på nummeret)
+      muZone(t.title + (t.artist ? ' – ' + t.artist : ''), t.img, async () => {
+        try { const r = await S.playApple(t, mode === 'now' ? false : mode); amRemember(t); toast(r === 'next' ? `${t.title} spiller som det næste` : r === 'end' ? `${t.title} er sat bagest i køen` : `Spiller ${t.title}`); [800, 2500].forEach((ms) => setTimeout(() => S.refresh().then(softRender).catch(() => {}), ms)); } catch (e) { toast(e.message); } }); }); },
   zoneT: (b) => { const Z = ui.zone; if (!Z) return; const p = b.dataset.pid; Z.sel = Z.sel.includes(p) ? Z.sel.filter((x) => x !== p) : Z.sel.concat(p); muZoneRender(); },
   zoneAll: () => { const Z = ui.zone; if (!Z) return; const ids = S.state.players.map((p) => p.id); Z.sel = Z.sel.length === ids.length ? [] : ids; muZoneRender(); },
   zoneX: () => muZoneClose(),
