@@ -1,5 +1,5 @@
 {
-  "version": "1.325.6",
+  "version": "1.325.7",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.325.7",
+      "date": "15. december 2026",
+      "title": "Rigtig tid for seneste aktivitet",
+      "items": [
+        "Kameraerne spørger nu UniFi hvert minut, hvornår der sidst var bevægelse – også når skærmen ikke kigger med",
+        "Der hentes et nyt billede med det samme, når UniFi har set bevægelse",
+        "Kræver den nye app til skærmen (tryk “Opdater appen”)"
+      ]
+    },
     {
       "version": "1.325.6",
       "date": "15. december 2026",

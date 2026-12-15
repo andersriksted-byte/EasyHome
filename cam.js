@@ -35,8 +35,16 @@ export async function setup(host, key) {
   state.configured = true; state.host = host; state.cams = r.cameras || []; state.err = ''; return state.cams;
 }
 export async function forget() { await native('camForget'); state.configured = false; state.host = ''; state.cams = []; state.snaps = {}; }
+// Protects egen "sidste bevægelse" (fra kameraet selv – også når skærmen sover). Er den nyere end det, skærmen selv har set,
+// bruges den, og der hentes et billede med det samme som bevægelsesbillede
+export function protectMotion() {
+  let any = false;
+  state.cams.forEach((c) => { const t = +c.lastMotion || 0; if (t > (state.motionAt[c.id] || 0) + 1000) { state.motionAt[c.id] = t; state.motionNew = state.motionNew || {}; state.motionNew[c.id] = true; any = true; } });
+  if (any) try { localStorage.setItem('easyhome.camMotion', JSON.stringify(state.motionAt)); } catch (e) { /* */ }
+  return any;
+}
 export async function list() {
-  try { const r = await native('camList', {}, 15000); state.cams = r.cameras || []; state.err = ''; }
+  try { const r = await native('camList', {}, 15000); state.cams = r.cameras || []; state.err = ''; protectMotion(); }
   catch (e) { state.err = e.message; throw e; }
   return state.cams;
 }
@@ -45,7 +53,8 @@ const inflight = {};
 export async function snap(id, hq = false) {
   if (inflight[id]) return state.snaps[id];
   inflight[id] = true;
-  try { const r = await native('camSnap', { cid: id, hq }, 15000); if (r.img && r.img !== state.snaps[id]) motionCheck(id, r.img, onMotion); state.snaps[id] = r.img; state.snapAt[id] = Date.now(); state.err = ''; }
+  try { const r = await native('camSnap', { cid: id, hq }, 15000); if (r.img && r.img !== state.snaps[id]) motionCheck(id, r.img, onMotion); state.snaps[id] = r.img;
+    if (r.img && state.motionNew && state.motionNew[id]) { delete state.motionNew[id]; state.motionSnap[id] = r.img; try { localStorage.setItem('easyhome.camMotionSnap', JSON.stringify(state.motionSnap)); } catch (e) { /* */ } if (onMotion) onMotion(id); } state.snapAt[id] = Date.now(); state.err = ''; }
   catch (e) { state.err = e.message; }
   finally { inflight[id] = false; }
   return state.snaps[id];

@@ -133,6 +133,8 @@ final class Cam {
             JSONObject o = new JSONObject();
             o.put("id", c.optString("id")); o.put("name", c.optString("name")); o.put("state", c.optString("state"));
             o.put("model", c.optString("modelKey", c.optString("type", "")));
+            // Sidste bevægelse ifølge Protect (ms) – så skærmen kan vise den, selv når den ikke selv har set bevægelsen
+            long lm = c.optLong("lastMotion", c.optLong("lastMotionAt", 0)); if (lm > 0) o.put("lastMotion", lm);
             out.put(o);
         }
         return out;
