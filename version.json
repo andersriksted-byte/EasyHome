@@ -1,5 +1,5 @@
 {
-  "version": "1.309.1",
+  "version": "1.310.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.310.0",
+      "date": "15. december 2026",
+      "title": "Fravær: tydeligere og selv valgt tid",
+      "items": [
+        "Timerne under Meld fravær kan læses: tid, hele fagnavnet og lokale/lærer",
+        "Ny knap “Selv valgt tid”: skriv fra og til, fx 09:20–11:05, når tiderne ikke passer med skemaet",
+        "Før fraværet sendes, vises en opsummering af barn, årsag, tid, timer og note – først når I trykker “Send til skolen”, bliver det sendt"
+      ]
+    },
     {
       "version": "1.309.1",
       "date": "15. december 2026",
