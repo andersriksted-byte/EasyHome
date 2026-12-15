@@ -1,5 +1,5 @@
 {
-  "version": "1.320.0",
+  "version": "1.321.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.321.0",
+      "date": "15. december 2026",
+      "title": "Sig retten til madplanen",
+      "items": [
+        "Sig fx “Læg spaghetti og pølser på menuen i morgen” – skærmen viser retten og dagen, og I kan flytte dagen med pilene",
+        "Retter fra kogebogen sættes på som opskrift, andre skrives på planen",
+        "Tryk “Sæt på madplanen” for at gemme"
+      ]
+    },
     {
       "version": "1.320.0",
       "date": "15. december 2026",

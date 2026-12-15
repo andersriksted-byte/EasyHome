@@ -8105,3 +8105,8 @@ select.md-inp{-webkit-appearance:none;appearance:none}
 .md-rfoot .btn.primary:disabled{opacity:.45;box-shadow:none}
 .md-rfrom{font-size:14px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--pastel4,#FFD4A8) 22%,transparent)}
 .md-rfrom.miss{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--muted)}
+.md-rplan{display:flex;flex-direction:column;gap:6px}
+.md-rprow{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:16px;background:color-mix(in srgb,var(--pastel4,#FFD4A8) 22%,transparent)}
+.md-rprow>i{font-style:normal;font-size:24px}.md-rprow>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.md-rprow b{font-size:18px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.md-rprow small{font-size:13px;color:var(--muted)}
+.md-rday{flex:none;width:var(--h-ctl,40px);height:var(--h-ctl,40px);border:0;border-radius:12px;font-size:20px;cursor:pointer;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}

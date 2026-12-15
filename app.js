@@ -6643,6 +6643,14 @@ function mdSplitSpeech(text) {
   return out.map((x) => x.replace(/^(\d+(?:[.,]\d+)?\s*(?:[a-zæøå]+\s+)?)?(.)/, (m, a, c) => (a || '') + c.toUpperCase())).filter((x) => x.length > 1);
 }
 // Find en opskrift i kogebogen ud fra et indtalt navn (tåler stavefejl som "osso bucho" for "Osso buco")
+// "i morgen", "på fredag", "i dag" → dato (ugedag = næste gang den dag kommer; i dag, hvis det er i dag)
+function mdSpeechDay(t) {
+  const d = startOfDay(new Date()); t = String(t || '').toLowerCase();
+  if (/overmorgen/.test(t)) return addDays(d, 2); if (/i morgen/.test(t)) return addDays(d, 1); if (/i dag|i aften/.test(t)) return d;
+  const names = ['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag']; const k = names.findIndex((n) => t.includes(n));
+  if (k >= 0) return addDays(d, (k - d.getDay() + 7) % 7);
+  return d;
+}
 function mdFindRecipe(name) {
   const n = (x) => MD.normN(x).replace(/[^a-zæøå0-9]/g, '');
   const big = (x) => { const a = []; for (let i = 0; i < x.length - 1; i++) a.push(x.slice(i, i + 2)); return a; };
@@ -6657,6 +6665,15 @@ async function mdRevListen() {
     const r = await LY.native('listen', {}, 25000);
     const R = ui.mdRev || (ui.mdRev = { items: [], heard: [] });
     R.heard.push(r.text);
+    // "Læg spaghetti og pølser på menuen i morgen" → ret på madplanen (opskrift fra kogebogen, ellers som note)
+    const pm = /(?:læg|lægge|sæt|sætte|skriv|tilføj|put)\s+(.+?)\s+(?:på|ind på|til)\s+(?:menuen|madplanen|planen|aftensmaden)\s*(.*)$/i.exec(r.text) || /^(?:.*?\b)?(.+?)\s+på\s+(?:menuen|madplanen)\s*(.*)$/i.exec(r.text);
+    if (pm) {
+      let dish = pm[1].replace(/^(jeg vil gerne|vil du|kan du|du skal|gerne)\s+/i, '').trim(); let when = pm[2] || '';
+      const dw = /\b(i dag|i aften|i morgen|i overmorgen|(?:på |om )?(mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag))\b/i.exec(dish); if (dw) { when = dw[0] + ' ' + when; dish = dish.replace(dw[0], '').trim(); }
+      const date = mdSpeechDay(when); const rid2 = mdFindRecipe(dish);
+      (R.plan || (R.plan = [])).push({ date: date.getTime(), rid: rid2, title: rid2 ? (MD.state.recipes[rid2] || {}).title : dish.replace(/^./, (c) => c.toUpperCase()) });
+      ui.mdMic = null; mdRevRender(); renderMain(false); return;
+    }
     // "Jeg skal lave osso buco" / "ingredienser til lasagne" → ingredienserne fra opskriften i jeres kogebog
     const dm = /(?:skal|vil|gerne|ska)\s+lave\s+(.+)|\blave\s+(.+)|opskrift(?:en)?\s+på\s+(.+)|ingredienser(?:ne)?\s+til\s+(.+)/i.exec(r.text);
     const dish = dm ? (dm[1] || dm[2] || dm[3] || dm[4] || '').replace(/\b(i aften|i morgen|til aften|på lørdag|på søndag|til \d+( personer)?)\b.*$/i, '').trim() : '';
@@ -6677,13 +6694,14 @@ function mdRevRender() {
   if (!m) { m = document.createElement('div'); m.className = 'upd-modal md-rev-modal'; m.id = 'mdRev'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m);
     m.addEventListener('input', (ev) => { const i = ev.target.dataset && ev.target.dataset.rev; if (i != null && ui.mdRev) ui.mdRev.items[+i] = ev.target.value; }); }
   const busy = ui.mdMic === 'busy';
-  m.innerHTML = `<div class="upd-box md-rev"><div class="md-rh"><i>🛒</i><span><small>${busy ? 'Jeg lytter …' : 'Skal dette på indkøbslisten?'}</small><b>${R.items.length ? `${R.items.length} ${R.items.length === 1 ? 'vare' : 'varer'}` : busy ? 'Sig, hvad I mangler' : 'Ingen varer endnu'}</b></span></div>
+  m.innerHTML = `<div class="upd-box md-rev"><div class="md-rh"><i>🛒</i><span><small>${busy ? 'Jeg lytter …' : (R.plan || []).length && !R.items.length ? 'Skal dette på madplanen?' : 'Skal dette på indkøbslisten?'}</small><b>${(R.plan || []).length && !R.items.length ? `${R.plan.length} ${R.plan.length === 1 ? 'ret' : 'retter'}` : R.items.length ? `${R.items.length} ${R.items.length === 1 ? 'vare' : 'varer'}` : busy ? 'Sig, hvad I mangler' : 'Ingen varer endnu'}</b></span></div>
     ${R.heard.length ? `<div class="md-rheard">${R.heard.map((h) => `“${esc(h)}”`).join(' · ')}</div>` : ''}
     ${(R.from || []).length ? `<div class="md-rfrom">📖 Ingredienser fra ${R.from.map(esc).join(', ')}${(R.skipped || []).length ? ` · har I sikkert: ${esc(R.skipped.join(', '))}` : ''}</div>` : ''}
     ${R.missing ? `<div class="md-rfrom miss">“${esc(R.missing)}” findes ikke i jeres kogebog</div>` : ''}
+    ${(R.plan || []).length ? `<div class="md-rplan">${R.plan.map((p, i) => { const d = new Date(p.date); return `<div class="md-rprow"><i>🍽️</i><span><b>${esc(p.title)}</b><small>${p.rid ? 'Fra kogebogen' : 'Skrives på planen'} · ${esc(cap(DAYS_LONG[d.getDay()]))} ${d.getDate()}/${d.getMonth() + 1}</small></span><button class="md-rday" data-act="mdRevDay" data-i="${i}" data-v="-1" aria-label="Dagen før">‹</button><button class="md-rday" data-act="mdRevDay" data-i="${i}" data-v="1" aria-label="Dagen efter">›</button><button class="md-rdel" data-act="mdRevPDel" data-i="${i}" aria-label="Fjern">×</button></div>`; }).join('')}</div>` : ''}
     <div class="md-rlist">${R.items.map((x, i) => `<div class="md-rrow"><input value="${esc(x)}" data-rev="${i}" aria-label="Vare ${i + 1}" enterkeyhint="done"><button class="md-rdel" data-act="mdRevDel" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}</div>
     <div class="md-rtools"><button class="md-rmic${busy ? ' on' : ''}" data-act="mdRevMic">${busy ? '<i class="md-wave"><i></i><i></i><i></i><i></i></i> Lytter …' : '🎤 Tal mere'}</button><button class="md-radd" data-act="mdRevAdd">＋ Skriv en vare</button></div>
-    <div class="md-rfoot"><button class="btn big" data-act="mdRevX">Fortryd</button><button class="btn big primary" data-act="mdRevSend"${R.items.length ? '' : ' disabled'}>Send til indkøbslisten</button></div></div>`;
+    <div class="md-rfoot"><button class="btn big" data-act="mdRevX">Fortryd</button><button class="btn big primary" data-act="mdRevSend"${R.items.length || (R.plan || []).length ? '' : ' disabled'}>${(R.plan || []).length && !R.items.length ? 'Sæt på madplanen' : (R.plan || []).length ? 'Gem på madplan og liste' : 'Send til indkøbslisten'}</button></div></div>`;
 }
 window.__mdAQ = (v) => { if (ui.mdAdd) ui.mdAdd.q = v; renderMain(false); };
 const mdSearch = (fn, val, ph) => `<label class="md-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" placeholder="${ph}" autocomplete="off" enterkeyhint="search" oninput="${fn}(this.value)" value="${esc(val || '')}">${val ? `<button type="button" class="md-qx" data-act="mdQClear" aria-label="Ryd søgning">✕</button>` : ''}</label>`;
@@ -7311,7 +7329,12 @@ const act = {
   mdRevDel: (b) => { const R = ui.mdRev; if (!R) return; R.items.splice(+b.dataset.i, 1); mdRevRender(); },
   mdRevAdd: () => { const R = ui.mdRev; if (!R) return; R.items.push(''); mdRevRender(); setTimeout(() => { const ins = document.querySelectorAll('#mdRev input'); ins[ins.length - 1]?.focus(); }, 30); },
   mdRevX: () => mdRevClose(),
-  mdRevSend: async (b) => { const R = ui.mdRev; if (!R) return; const items = R.items.map((x) => x.trim()).filter(Boolean); if (!items.length) { mdRevClose(); return; }
+  mdRevDay: (b) => { const p = ((ui.mdRev || {}).plan || [])[+b.dataset.i]; if (!p) return; p.date = addDays(new Date(p.date), +b.dataset.v).getTime(); mdRevRender(); },
+  mdRevPDel: (b) => { const R = ui.mdRev; if (!R || !R.plan) return; R.plan.splice(+b.dataset.i, 1); mdRevRender(); },
+  mdRevSend: async (b) => { const R = ui.mdRev; if (!R) return; const items = R.items.map((x) => x.trim()).filter(Boolean); const plan = R.plan || [];
+    if (plan.length) { b.disabled = true; try { for (const p of plan) { const r = p.rid ? MD.state.recipes[p.rid] || {} : null; await MD.addToPlan(new Date(p.date), p.rid ? { recipeId: p.rid, servings: r.servings || 4 } : { note: p.title }); }
+      toast(plan.length === 1 ? `${plan[0].title} er sat på ${DAYS_LONG[new Date(plan[0].date).getDay()]}` : `${plan.length} retter er sat på madplanen`); R.plan = []; } catch (e) { toast('Madro: ' + e.message); b.disabled = false; return; } }
+    if (!items.length) { mdRevClose(); renderMain(false); return; }
     b.disabled = true; b.textContent = 'Sender …';
     try { for (const it of items) await MD.addItem(it); toast(`${items.length} ${items.length === 1 ? 'vare' : 'varer'} på indkøbslisten`); mdRevClose(); renderMain(false); }
     catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Send til indkøbslisten'; } },
