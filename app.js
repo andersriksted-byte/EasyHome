@@ -1095,7 +1095,9 @@ function fbMineList(h, wd) {
   const rows = teams.map((t) => { const ms = all.filter((m) => m.home.id === t.id || m.away.id === t.id).sort((a, b) => a.date - b.date); const m = ms.find((x) => x.state === 'in') || ms.find((x) => x.state === 'pre' && !FB.pending(x)); return m ? { t, m } : null; }).filter(Boolean).sort((a, b) => a.m.date - b.m.date);
   const uniq = []; const seen = new Set(); rows.forEach((r) => { if (!seen.has(r.m.id)) { seen.add(r.m.id); uniq.push(r); } });
   if (!uniq.length) return '';
-  return `<div class="fbm${wd >= 2 ? ' wide' : ''}" data-trim>${uniq.map(({ t, m }) => { const opp = m.home.id === t.id ? m.away : m.home; const home = m.home.id === t.id;
+  // Fast gitter: 2×2-kort = 2 kolonner × 3 rækker (højere/bredere kort får flere) – rækkerne deler højden ligeligt
+  const cols = wd >= 4 ? 4 : wd >= 3 ? 3 : wd >= 2 ? 2 : 1; const nr = Math.max(1, Math.round(h * 1.5)); const shown = uniq.slice(0, cols * nr);
+  return `<div class="fbm${wd >= 2 ? ' wide' : ''} fbm-g" style="--c:${cols};--rmax:${nr}">${shown.map(({ t, m }) => { const opp = m.home.id === t.id ? m.away : m.home; const home = m.home.id === t.id;
     const lg = (x) => `<span class="fbm-s">${x.logo ? `<img class="fbm-lg" src="${esc(x.logo)}" alt="${esc(x.name)}" title="${esc(x.name)}" loading="lazy">` : `<i class="fbm-lg">${esc(x.abbr || x.name.slice(0, 3).toUpperCase())}</i>`}<em>${esc(x.short || x.name)}</em></span>`;
     const live = m.state === 'in';
     return `<div class="fbm-r ${m.state}" ${spRef({ kind: 'fb', m })}>${lg(m.home)}<span class="fbm-c"><b>${live ? `${esc(m.home.score)}–${esc(m.away.score)}` : hhmm(m.date)}</b><small>${live ? `<span class="fb-live">● ${esc(m.clock || 'Live')}</span>` : esc(fbWhen(m.date).replace(/ kl\..*/, ''))}</small></span>${lg(m.away)}<small class="fbm-comp">${esc(m.comp || '')}</small></div>`; }).join('')}</div>`;

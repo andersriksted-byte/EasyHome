@@ -1,5 +1,5 @@
 {
-  "version": "1.328.5",
+  "version": "1.328.6",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.328.6",
+      "date": "16. december 2026",
+      "title": "Plads til flere favoritkampe",
+      "items": [
+        "Favorithold har nu plads til 3 rækker med 2 kampe på et 2×2-kort – større kort får flere"
+      ]
+    },
     {
       "version": "1.328.5",
       "date": "16. december 2026",
