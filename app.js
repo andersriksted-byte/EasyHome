@@ -4648,7 +4648,7 @@ function pageIndstillinger() {
       ${ui.feedMsg ? `<div class="small ${ui.feedMsg.err ? 'err' : 'muted'}">${esc(ui.feedMsg.text)}</div>` : ''}
       ${D.news && D.news.errors.length ? `<div class="err small">Virker ikke lige nu: ${esc(D.news.errors.map((e) => e.source + ' (' + e.msg + ')').join(' · '))}</div>` : ''}</section>
     <section class="card wide"><div class="sechead2"><b>Abonnementer</b></div>
-      <label class="inl">Sider med login<input type="text" data-set="news.loginSites" value="${esc((s.news.loginSites ?? 'jp.dk'))}" placeholder="jp.dk, berlingske.dk" aria-label="Sider med login"></label>
+      <label class="inl">Sider med login<input type="text" data-set="news.loginSites" value="${esc((s.news.loginSites ?? 'jp.dk, jyllands-posten.dk'))}" placeholder="jp.dk, berlingske.dk" aria-label="Sider med login"></label>
       ${LY.isHub() ? `<div class="choices">${R.loginSites().map((d) => `<button class="btn line" data-act="webLogin" data-url="https://${esc(d)}/">Log ind på ${esc(d)}</button>`).join('')}</div>` : ''}</section>`,
     kalender: () => `
     ${calSection(s)}`,
@@ -7694,7 +7694,7 @@ const act = {
   sRepeat: () => { const m = S.nowPlaying().modes; const nx = m.repeatOne ? { repeat: false, repeatOne: false } : m.repeat ? { repeat: false, repeatOne: true } : { repeat: true, repeatOne: false }; S.setPlayModes(nx).catch(() => toast('Sonos kunne ikke skifte')); renderMain(); },
   wxDay: (b) => { ui.wxDay = +b.dataset.i; renderMain(); },
   newsView: (b) => { settings.newsView = b.dataset.v; save(); renderMain(false); },
-  newsPick: (b) => { if (LY.isHub() && R.needsLogin(b.dataset.url)) { R.openWeb(b.dataset.url).catch((e) => toast(e.message)); return; } if (isPhone()) { const it = (D.news && D.news.items || []).find((i) => i.link === b.dataset.url); R.openReader(b.dataset.url, it ? it.source : ''); return; } ui.newsSel = b.dataset.url; renderMain(); }, // telefon: artiklen åbnes i fuld skærm
+  newsPick: (b) => { if (LY.isHub() && R.needsLogin(b.dataset.url)) { R.openReader(b.dataset.url); return; } if (isPhone()) { const it = (D.news && D.news.items || []).find((i) => i.link === b.dataset.url); R.openReader(b.dataset.url, it ? it.source : ''); return; } ui.newsSel = b.dataset.url; renderMain(); }, // telefon: artiklen åbnes i fuld skærm
   newsFilter: (b) => { ui.newsFilter = b.dataset.id; ui.newsSel = null; renderMain(false); },
   sVol: (b) => {
     if (!S.state.volume) return;
