@@ -1090,7 +1090,9 @@ function fbMineList(h, wd) {
   const uniq = []; const seen = new Set(); rows.forEach((r) => { if (!seen.has(r.m.id)) { seen.add(r.m.id); uniq.push(r); } });
   if (!uniq.length) return '';
   return `<div class="fbm${wd >= 2 ? ' wide' : ''}" data-trim>${uniq.map(({ t, m }) => { const opp = m.home.id === t.id ? m.away : m.home; const home = m.home.id === t.id;
-    return `<div class="fbm-r ${m.state}" ${spRef({ kind: 'fb', m })}>${fbLogo(m.home)}<span class="fbm-m"><b>${esc((m.home.short || m.home.name))} – ${esc((m.away.short || m.away.name))}</b><span class="fbm-w">${m.state === 'in' ? `<span class="fb-live">● ${esc(m.clock || 'Live')}</span>` : esc(fbWhen(m.date))}</span><small>${esc(m.comp || '')}</small></span>${fbLogo(m.away)}</div>`; }).join('')}</div>`;
+    const lg = (x) => `<span class="fbm-s">${x.logo ? `<img class="fbm-lg" src="${esc(x.logo)}" alt="" loading="lazy">` : `<i class="fbm-lg">${esc(x.abbr || x.name.slice(0, 3).toUpperCase())}</i>`}<em>${esc(x.short || x.name)}</em></span>`;
+    const live = m.state === 'in';
+    return `<div class="fbm-r ${m.state}" ${spRef({ kind: 'fb', m })}>${lg(m.home)}<span class="fbm-c"><b>${live ? `${esc(m.home.score)}–${esc(m.away.score)}` : hhmm(m.date)}</b><small>${live ? `<span class="fb-live">● ${esc(m.clock || 'Live')}</span>` : esc(fbWhen(m.date).replace(/ kl\..*/, ''))}</small></span>${lg(m.away)}<small class="fbm-comp">${esc(m.comp || '')}</small></div>`; }).join('')}</div>`;
 }
 // Ligaerne der følges (Sport → Ligaer + favoritholdenes ligaer)
 const fbLgs = () => { const fb = settings.football || {}; return [...new Set([...(fb.leagues || []), fb.pref, ...(fb.follow || []), ...(fb.teams || []).map((t) => t.lg)])].filter((lg) => lg && lg !== 'nat' && FB.LEAGUES.some((L) => L.id === lg)); };

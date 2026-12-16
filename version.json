@@ -1,5 +1,5 @@
 {
-  "version": "1.328.2",
+  "version": "1.328.3",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.328.3",
+      "date": "16. december 2026",
+      "title": "Nyt udseende til favorithold",
+      "items": [
+        "Hver kamp står som en lille resultattavle: hold med logo og navn i hver side, tidspunktet stort i midten og dagen under"
+      ]
+    },
     {
       "version": "1.328.2",
       "date": "16. december 2026",
