@@ -8214,3 +8214,7 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 :root .chap-t[data-page=kalender]{--cc:var(--pastel3,#E3DDFB)}
 :root .chap-t .chap-go{background:var(--cc,var(--pastel1,#E6F57A));box-shadow:0 6px 20px -6px color-mix(in srgb,var(--cc,var(--pastel1,#E6F57A)) 70%,transparent)}
 :root .chap-t .chap-tx small{color:color-mix(in srgb,var(--cc,#fff) 75%,#fff)}
+/* Sport: samme lette skrift som de andre sider. Outfit findes kun op til vægt 500 – tungere vægte blev "falsk fed" (udtværet) */
+:root.ds2[data-page=sport] #main,:root.ds2[data-page=sport] #main *{font-weight:300!important}
+:root.ds2[data-page=sport] #main :is(b,strong,h1,h2,h3,h4,.ch-t,.ch-h b,.st-tm,.fb-tm,.chip,.pill,button){font-weight:500!important}
+:root.ds2[data-page=sport] #main :is(.st-row span,.fb-row span){font-weight:400!important}

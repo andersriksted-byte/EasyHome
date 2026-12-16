@@ -1,5 +1,5 @@
 {
-  "version": "1.327.9",
+  "version": "1.327.10",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.327.10",
+      "date": "16. december 2026",
+      "title": "Ny skrift på Sport",
+      "items": [
+        "Sport-siden bruger nu samme lette skrift som de andre sider – kampe og stillinger er lettere at læse"
+      ]
+    },
     {
       "version": "1.327.9",
       "date": "16. december 2026",
