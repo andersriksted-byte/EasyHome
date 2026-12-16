@@ -1,5 +1,5 @@
 {
-  "version": "1.328.6",
+  "version": "1.329.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,17 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.329.0",
+      "date": "16. december 2026",
+      "title": "Læs Jyllands-Posten med dit abonnement",
+      "items": [
+        "Artikler fra Jyllands-Posten åbner nu i skærmens egen browser, hvor du kan logge ind",
+        "Du logger ind én gang – skærmen husker det",
+        "Log ind under Indstillinger → Nyheder → Abonnementer",
+        "Kræver den nye app til skærmen (tryk “Opdater appen”)"
+      ]
+    },
     {
       "version": "1.328.6",
       "date": "16. december 2026",

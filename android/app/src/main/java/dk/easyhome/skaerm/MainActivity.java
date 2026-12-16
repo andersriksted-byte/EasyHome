@@ -193,6 +193,15 @@ public class MainActivity extends Activity {
                             ui.post(() -> listen(id, reply));
                             return;
                         }
+                        // Intern browser til sider med login (fx avisabonnementer) – login huskes på skærmen
+                        if (in != null && "web".equals(in.optString("op"))) {
+                            final Object id = in.opt("id"); final String url = in.optString("url");
+                            ui.post(() -> {
+                                try { startActivity(new Intent(this, WebActivity.class).putExtra("url", url)); } catch (Exception ignored) { }
+                                try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true}"); } catch (Exception ignored) { }
+                            });
+                            return;
+                        }
                         if (in != null && Cam.isCam(in.optString("op"))) {
                             cam.handle(in, out -> ui.post(() -> { try { reply.postMessage(out); } catch (Exception ignored) { } }));
                             return;

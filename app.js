@@ -4630,7 +4630,10 @@ function pageIndstillinger() {
       <div class="srcgrid">${Object.values(groups).flat().map((src) => `<label class="srcchip"><input type="checkbox" data-news="${esc(src.id)}" ${s.news.sources.includes(src.id) ? 'checked' : ''}>${srcIco(src.url)}<span class="srcname" title="${esc(src.name)}">${esc(src.name)}</span>${src.unverified ? '<span class="srcq" title="Afprøves">?</span>' : ''}${src.custom ? `<button class="srcx" data-act="customRm" data-id="${esc(src.id)}" aria-label="Fjern ${esc(src.name)}">×</button>` : ''}</label>`).join('')}</div>
       <div class="row" style="flex-wrap:nowrap"><input type="text" id="cName" placeholder="Egen kilde: navn" aria-label="Navn på egen kilde" value="${esc(ui.feedDraft ? ui.feedDraft.name : '')}"><input type="url" id="cUrl" placeholder="RSS- eller nyhedsside-adresse" aria-label="Adresse" value="${esc(ui.feedDraft ? ui.feedDraft.url : '')}"><button class="btn primary" data-act="customAdd">Tilføj</button></div>
       ${ui.feedMsg ? `<div class="small ${ui.feedMsg.err ? 'err' : 'muted'}">${esc(ui.feedMsg.text)}</div>` : ''}
-      ${D.news && D.news.errors.length ? `<div class="err small">Virker ikke lige nu: ${esc(D.news.errors.map((e) => e.source + ' (' + e.msg + ')').join(' · '))}</div>` : ''}</section>`,
+      ${D.news && D.news.errors.length ? `<div class="err small">Virker ikke lige nu: ${esc(D.news.errors.map((e) => e.source + ' (' + e.msg + ')').join(' · '))}</div>` : ''}</section>
+    <section class="card wide"><div class="sechead2"><b>Abonnementer</b></div>
+      <label class="inl">Sider med login<input type="text" data-set="news.loginSites" value="${esc((s.news.loginSites ?? 'jp.dk'))}" placeholder="jp.dk, berlingske.dk" aria-label="Sider med login"></label>
+      ${LY.isHub() ? `<div class="choices">${R.loginSites().map((d) => `<button class="btn line" data-act="webLogin" data-url="https://${esc(d)}/">Log ind på ${esc(d)}</button>`).join('')}</div>` : ''}</section>`,
     kalender: () => `
     ${calSection(s)}`,
     vits: () => vitsSettings(),
@@ -7816,6 +7819,7 @@ const act = {
     try { await S.toggleGroupPlay(id); S.state.groupsAt = 0; S.justChanged(); [400, 1500, 3500].forEach((ms) => setTimeout(() => loadSonos(), ms)); }
     catch (e) { if (g) g.playbackState = 'PLAYBACK_STATE_IDLE'; toast(`Der ligger ikke noget klar i ${name} – vælg en kanal eller playliste`); }
     renderMain(false); },
+  webLogin: (b) => { R.openWeb(b.dataset.url).catch((e) => toast(e.message)); },
   sReload: () => loadSonos(true),
   sMember: (b) => {
     const cg = S.currentGroup(); if (!cg) return;

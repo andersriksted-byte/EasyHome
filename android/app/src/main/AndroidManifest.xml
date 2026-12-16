@@ -51,6 +51,11 @@
             android:name=".CamActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density" />
+        <!-- Intern browser til sider med login (fx Jyllands-Posten) -->
+        <activity
+            android:name=".WebActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density" />
         <!-- Sort skærm: easyHome må slukke skærmen helt (den vækkes igen med et tryk) -->
         <receiver
             android:name=".AdminReceiver"

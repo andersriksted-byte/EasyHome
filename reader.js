@@ -2,6 +2,11 @@
 // Artiklen hentes via workeren, og Mozillas Readability (samme teknik som Safaris læsevisning) finder selve teksten.
 // Teksten vises i en "sandkasse" (iframe uden scripts), så intet fra nyhedssiden kan påvirke easyHome.
 import { fetchText, esc, settings } from './util.js';
+import { isHub, native } from './lys.js';
+// Sider med abonnement/login (fx jp.dk): åbnes i appens egen browser på vægskærmen, hvor login huskes
+export const loginSites = () => String((settings.news && settings.news.loginSites) ?? 'jp.dk').split(/[,\s]+/).map((x) => x.trim().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '').toLowerCase()).filter(Boolean);
+export function needsLogin(url) { try { const hh = new URL(url).hostname.replace(/^www\./, '').toLowerCase(); return loginSites().some((d) => hh === d || hh.endsWith('.' + d)); } catch (e) { return false; } }
+export function openWeb(url) { return native('web', { url }, 4000); }
 
 let loading = null;
 function loadReadability() {
@@ -155,6 +160,7 @@ export async function loadArticle(url, source, fallbackImg = '') {
 export const articleFrame = (a) => `<iframe sandbox="allow-scripts" title="${esc(a.title || 'Nyhed')}" srcdoc="${esc(a.doc)}"></iframe>`;
 
 export async function openReader(url, source) {
+  if (isHub() && needsLogin(url)) { openWeb(url).catch(() => {}); return; }
   close();
   const m = document.createElement('div');
   m.id = 'reader'; m.className = 'reader'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Nyhed');
@@ -187,6 +193,7 @@ export async function openReader(url, source) {
 const brHist = [];
 function closeBrowser() { const m = document.getElementById('browser'); if (m) m.remove(); brHist.length = 0; }
 export async function openBrowser(url, push = true) {
+  if (isHub() && needsLogin(url)) { openWeb(url).catch(() => {}); return; }
   let m = document.getElementById('browser');
   if (!m) {
     m = document.createElement('div'); m.id = 'browser'; m.className = 'reader browser'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Browser');
