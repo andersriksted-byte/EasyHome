@@ -1,5 +1,5 @@
 {
-  "version": "1.329.0",
+  "version": "1.329.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.329.1",
+      "date": "16. december 2026",
+      "title": "Jyllands-Posten fra nyhedssiden",
+      "items": [
+        "Også artikler valgt på Nyheder-siden åbner i browseren med dit login"
+      ]
+    },
     {
       "version": "1.329.0",
       "date": "16. december 2026",

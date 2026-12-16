@@ -7678,7 +7678,7 @@ const act = {
   sRepeat: () => { const m = S.nowPlaying().modes; const nx = m.repeatOne ? { repeat: false, repeatOne: false } : m.repeat ? { repeat: false, repeatOne: true } : { repeat: true, repeatOne: false }; S.setPlayModes(nx).catch(() => toast('Sonos kunne ikke skifte')); renderMain(); },
   wxDay: (b) => { ui.wxDay = +b.dataset.i; renderMain(); },
   newsView: (b) => { settings.newsView = b.dataset.v; save(); renderMain(false); },
-  newsPick: (b) => { if (isPhone()) { const it = (D.news && D.news.items || []).find((i) => i.link === b.dataset.url); R.openReader(b.dataset.url, it ? it.source : ''); return; } ui.newsSel = b.dataset.url; renderMain(); }, // telefon: artiklen åbnes i fuld skærm
+  newsPick: (b) => { if (LY.isHub() && R.needsLogin(b.dataset.url)) { R.openWeb(b.dataset.url).catch((e) => toast(e.message)); return; } if (isPhone()) { const it = (D.news && D.news.items || []).find((i) => i.link === b.dataset.url); R.openReader(b.dataset.url, it ? it.source : ''); return; } ui.newsSel = b.dataset.url; renderMain(); }, // telefon: artiklen åbnes i fuld skærm
   newsFilter: (b) => { ui.newsFilter = b.dataset.id; ui.newsSel = null; renderMain(false); },
   sVol: (b) => {
     if (!S.state.volume) return;
