@@ -8266,3 +8266,6 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 :root .chap-right .hdr-ic[data-act=vaMic],:root #hdr .right .hdr-ic[data-act=vaMic]{order:1}
 :root .chap-right .bell-wrap{margin:0!important}
 :root .chap-top>.chap-clk{opacity:1!important;font-weight:300!important}
+/* Favorithold: kun logoer (navnet står i logoets beskrivelse) – lidt større logoer */
+:root .fbm-s em{display:none}
+:root .fbm-r .fbm-lg{width:44px!important;height:44px!important}

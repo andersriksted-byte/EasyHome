@@ -1,5 +1,5 @@
 {
-  "version": "1.328.4",
+  "version": "1.328.5",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.328.5",
+      "date": "16. december 2026",
+      "title": "Favorithold kun med logoer",
+      "items": [
+        "Favorithold viser nu kun holdenes logoer – lidt større – uden navne"
+      ]
+    },
     {
       "version": "1.328.4",
       "date": "16. december 2026",
