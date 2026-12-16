@@ -8203,3 +8203,6 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .amq-top b{display:block;font-size:20px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.amq-top small{color:var(--muted);font-size:15px}
 .amq-top span{min-width:0}
 .amq-box .btn:not(.primary){background:color-mix(in srgb,var(--text) 8%,transparent)!important;color:var(--text)!important;box-shadow:none!important;background-image:none!important}
+
+/* Aula: egen områdefarve – koral (pastel6) */
+.aula-page2{--hc:var(--pastel6,#FFC6BE);--hon:#4a1a12;--hon2:#7a3328;--mc:var(--pastel6,#FFC6BE)}

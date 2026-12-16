@@ -400,7 +400,11 @@ export async function removePlayer(pid) {
   const rest = (g.playerIds || []).filter((x) => x !== pid); if (!rest.length) return;
   // Er det rummet, skærmen styrer fra, der tages ud, så styres der videre fra et af de andre rum
   if (pid === anchor()) setAnchor(rest[0]);
-  await api(`/groups/${g.id}/groups/modifyGroupMembers`, 'POST', { playerIdsToRemove: [pid] });
+  // Vægskærmen: bed højttaleren selv om at forlade gruppen (lokalt – virker med det samme, også hvis gruppens id lige har skiftet)
+  const ip = isHub() && pid !== g.coordinatorId && LOC.ips[pid]; // styreren selv tages ud via Sonos' cloud, så musikken flytter med til de andre rum
+  let done = false;
+  if (ip) done = await soap(ip, AVT, 'BecomeCoordinatorOfStandaloneGroup', { InstanceID: 0 }).then(() => true).catch(() => false);
+  if (!done) { await loadHousehold(); const ng = groupOfPlayer(pid) || g; await api(`/groups/${ng.id}/groups/modifyGroupMembers`, 'POST', { playerIdsToRemove: [pid] }); }
   await settle(() => { const ng = currentGroup(); return ng && !(ng.playerIds || []).includes(pid); });
 }
 export async function soloPlayer(pid) {

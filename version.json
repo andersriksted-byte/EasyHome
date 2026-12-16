@@ -1,5 +1,5 @@
 {
-  "version": "1.327.4",
+  "version": "1.327.5",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.327.5",
+      "date": "16. december 2026",
+      "title": "Aula får sin egen farve og Sonos afkobler i første forsøg",
+      "items": [
+        "Aula har fået sin egen farve – en blød koral – så den ikke ligner EasyHome",
+        "Et rum tages ud af Sonos-gruppen i første tryk – og forsvinder fra gruppen med det samme på skærmen"
+      ]
+    },
     {
       "version": "1.327.4",
       "date": "15. december 2026",
