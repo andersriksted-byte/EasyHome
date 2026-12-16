@@ -1,5 +1,5 @@
 {
-  "version": "1.328.3",
+  "version": "1.328.4",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.328.4",
+      "date": "16. december 2026",
+      "title": "Samme top på alle sider",
+      "items": [
+        "Toppen er nu ens overalt: hjemknap, ur, vejret – og mikrofon, klokke og tandhjul i højre side",
+        "Kører der en nedtælling, står den i toppen på alle sider, også på startsiden",
+        "Mikrofon og Indstillinger er flyttet fra bunden op i toppen"
+      ]
+    },
     {
       "version": "1.328.3",
       "date": "16. december 2026",

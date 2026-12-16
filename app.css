@@ -8244,3 +8244,25 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 :root .fbm-c b{font-size:22px;font-weight:300;font-variant-numeric:tabular-nums;line-height:1}
 :root .fbm-c small{font-size:12px;color:var(--muted);white-space:nowrap}
 :root .fbm-comp{grid-column:1/-1;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Fælles top: højre side med nedtælling, mikrofon, klokke og tandhjul – samme runde knapper overalt */
+:root .chap-right,:root #hdr .right{display:flex;align-items:center;gap:12px;margin-left:auto}
+:root .hdr-ic{flex:none}
+:root .hdr-ic.on{background:var(--pastel1,#E6F57A);color:#1f2a05}
+:root .hdr-tm:empty{display:none}
+:root .chap-top .chap-home{flex:none;margin-right:6px}
+:root.hub #hdr .right{display:flex!important;order:3;margin-left:0!important;gap:12px}
+:root.hub #hdr .hdr-wx{order:2;margin-left:auto!important;margin-right:2vmin}
+:root.hub #hdr .tmchip{order:0;margin:0!important}
+/* Startsidens top ser ud som toppen på siderne: ur med dato under, vejret, og knapperne til højre */
+:root .chap-top{align-items:center!important;gap:20px!important;padding:0 1vmin!important}
+:root .chap-clk{display:flex;flex-direction:column;gap:4px;line-height:1}
+:root .chap-clk>b{font-size:min(6.7vmin,72px)!important;font-weight:300!important;letter-spacing:-.03em;line-height:.9}
+:root .chap-clk>span{font-size:14px!important;opacity:.75;white-space:nowrap}
+:root .chap-top .chap-wx{margin-left:auto!important;margin-right:2vmin}
+:root .chap-right{margin-left:0!important}
+:root .chap-right .bell-wrap,:root #hdr .right .bell-wrap{order:2}
+:root .chap-right .hdr-ic[data-page=indstillinger],:root #hdr .right .hdr-ic[data-page=indstillinger]{order:3}
+:root .chap-right .hdr-tm,:root #hdr .right .hdr-tm{order:0}
+:root .chap-right .hdr-ic[data-act=vaMic],:root #hdr .right .hdr-ic[data-act=vaMic]{order:1}
+:root .chap-right .bell-wrap{margin:0!important}
+:root .chap-top>.chap-clk{opacity:1!important;font-weight:300!important}
