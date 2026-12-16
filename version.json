@@ -1,5 +1,5 @@
 {
-  "version": "1.328.1",
+  "version": "1.328.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.328.2",
+      "date": "16. december 2026",
+      "title": "Pænere favorithold",
+      "items": [
+        "Favorithold: holdnavne og tidspunkt står centreret mellem de to logoer – kampen øverst, tidspunktet under"
+      ]
+    },
     {
       "version": "1.328.1",
       "date": "16. december 2026",

@@ -8225,3 +8225,11 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .fl-tn{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:16px;background:color-mix(in srgb,var(--text) 5%,transparent);min-width:0}
 .fl-p{display:flex;justify-content:space-between;gap:8px;font-size:14px}.fl-p b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fl-p.win b{font-weight:500}.fl-p i{font-style:normal;font-variant-numeric:tabular-nums}
 .fl-big{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);gap:10px}.fl-big .lv{justify-content:center;min-height:0}
+
+/* Favorithold: logo – kamp og tidspunkt i midten (centreret, to linjer) – logo */
+:root .fbm-r{grid-template-columns:auto minmax(0,1fr) auto!important;gap:10px;text-align:center}
+:root .fbm-r .fb-t{width:36px!important;height:36px!important;flex:none}
+:root .fbm-r .fb-t img{width:100%;height:100%;object-fit:contain}
+:root .fbm-m{align-items:center;text-align:center;gap:1px}
+:root .fbm-m b{max-width:100%}
+:root .fbm-m .fbm-w{font-size:13px;font-weight:400;text-align:center;color:color-mix(in srgb,var(--text) 85%,transparent)}
