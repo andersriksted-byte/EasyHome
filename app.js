@@ -1112,7 +1112,9 @@ function spLiveFollowed() {
   const today = startOfDay(new Date()); const pl = String((settings.sport || {}).players || '').split(/[,;\n]/).map((x) => x.trim().toLowerCase()).filter(Boolean);
   const hit = (n) => { const x = String(n || '').toLowerCase(); return pl.some((p) => x.includes(p) || p.split(' ').pop().length > 3 && x.includes(p.split(' ').pop())); };
   const out = [];
-  SP.followed().filter((sp) => sp.kind !== 'f1').forEach((sp) => {
+  // Følges der spillere, tjekkes tennis (herrer og damer) også, selv om sportsgrenen ikke er slået til
+  const sps = [...new Set(SP.followed().concat(pl.length ? SP.SPORTS.filter((x) => x.kind === 'tennis') : []))];
+  sps.filter((sp) => sp.kind !== 'f1').forEach((sp) => {
     const c0 = SP.dayData(sp.id, today); const at0 = c0 && c0.at;
     SP.loadDay(sp, today).then((c) => { if (c && c.at && c.at !== at0 && !c.loading) setTimeout(softRender, 0); }).catch(() => {});
     ((c0 && c0.items) || []).filter((it) => it.state === 'in').forEach((it) => {
@@ -5205,6 +5207,8 @@ const lyHygRgb = (l) => !!l && !!l.rgb && Math.abs(l.rgb[0] - LY_HYG[0]) < 8 && 
 // Skydernes viste position (værdi 10–100 → 0–100 %)
 const lyPos = (d) => Math.max(0, Math.min(100, ((+d || 10) - 10) / 90 * 100));
 // Skyderne tegnes som almindelige felter (selve skyderen er usynlig ovenpå) – den indbyggede, farvede skyder gav sorte prikker på vægskærmen
+// Tekstfelter i Indstillinger gemmes mens der skrives – så en opdatering af siden eller en synkronisering ikke sletter det skrevne
+document.addEventListener('input', (e) => { const t = e.target; if (t && t.matches && t.matches('input[type=text][data-set], input:not([type])[data-set]')) setPath(t.dataset.set, t.value.trim()); });
 document.addEventListener('input', (e) => { const t = e.target; if (t && t.dataset && t.dataset.lydim !== undefined) { const l = t.closest('label'); if (l) l.style.setProperty('--v', lyPos(t.value) + '%'); } }, true);
 // Den lodrette skyder på Lys-siden styres med egne berøringer (den indbyggede lodrette skyder virkede ikke på skærmen – stod fast på samme værdi)
 (() => {

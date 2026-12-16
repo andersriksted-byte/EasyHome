@@ -1,5 +1,5 @@
 {
-  "version": "1.328.0",
+  "version": "1.328.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.328.1",
+      "date": "16. december 2026",
+      "title": "Spillere gemmes",
+      "items": [
+        "“Spillere du følger” gemmes nu, mens du skriver",
+        "Fulgte tennisspilleres kampe vises live, selv om tennis ikke er slået til"
+      ]
+    },
     {
       "version": "1.328.0",
       "date": "16. december 2026",
