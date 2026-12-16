@@ -1,5 +1,5 @@
 {
-  "version": "1.329.3",
+  "version": "1.329.4",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.329.4",
+      "date": "16. december 2026",
+      "title": "Logoer kan ses på mørk skærm",
+      "items": [
+        "Nyhedskildernes logoer står nu på en lys plade, så de også kan ses i de mørke temaer"
+      ]
+    },
     {
       "version": "1.329.3",
       "date": "16. december 2026",
