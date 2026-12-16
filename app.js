@@ -1094,10 +1094,14 @@ function fbMineList(h, wd) {
   const all = [...new Map((FB.state.matches || []).concat(...teams.filter((t) => t.lg && t.lg !== 'nat').map((t) => FB.roundsOf(t.lg).flat())).map((m) => [m.id, m])).values()];
   const rows = teams.map((t) => { const ms = all.filter((m) => m.home.id === t.id || m.away.id === t.id).sort((a, b) => a.date - b.date); const m = ms.find((x) => x.state === 'in') || ms.find((x) => x.state === 'pre' && !FB.pending(x)); return m ? { t, m } : null; }).filter(Boolean).sort((a, b) => a.m.date - b.m.date);
   const uniq = []; const seen = new Set(); rows.forEach((r) => { if (!seen.has(r.m.id)) { seen.add(r.m.id); uniq.push(r); } });
-  if (!uniq.length) return '';
+  const pls = spPlayerNext();
+  if (!uniq.length && !pls.length) return '';
   // Fast gitter: 2×2-kort = 2 kolonner × 3 rækker (højere/bredere kort får flere) – rækkerne deler højden ligeligt
-  const cols = wd >= 4 ? 4 : wd >= 3 ? 3 : wd >= 2 ? 2 : 1; const nr = Math.max(1, Math.round(h * 1.5)); const shown = uniq.slice(0, cols * nr);
-  return `<div class="fbm${wd >= 2 ? ' wide' : ''} fbm-g" style="--c:${cols};--rmax:${nr}">${shown.map(({ t, m }) => { const opp = m.home.id === t.id ? m.away : m.home; const home = m.home.id === t.id;
+  const cols = wd >= 4 ? 4 : wd >= 3 ? 3 : wd >= 2 ? 2 : 1; const nr = Math.max(1, Math.round(h * 1.5)); const shown = [...pls.map((it) => ({ tn: it })), ...uniq].sort((a, b) => ((a.tn || a.m).date - (b.tn || b.m).date)).slice(0, cols * nr);
+  return `<div class="fbm${wd >= 2 ? ' wide' : ''} fbm-g" style="--c:${cols};--rmax:${nr}">${shown.map(({ t, m, tn }) => {
+    if (tn) { const me = spPlayerHit(tn.p1.name) ? tn.p1 : tn.p2; const op = me === tn.p1 ? tn.p2 : tn.p1; const live = tn.state === 'in';
+      const pl = (x, mine) => `<span class="fbm-s">${x.flag ? `<img class="fbm-lg fbm-flag" src="${esc(x.flag)}" alt="">` : '<i class="fbm-lg">🎾</i>'}<em class="${mine ? 'mine' : ''}">${esc(String(x.name || '').split(' ').pop())}</em></span>`;
+      return `<div class="fbm-r fbm-tn ${tn.state}" ${spRef(tn)}>${pl(me, true)}<span class="fbm-c"><b>${live ? (me.sets || []).map((x, i) => `${esc(x.v)}-${esc((op.sets || [])[i] ? op.sets[i].v : '')}`).join(' ') || 'Live' : hhmm(tn.date)}</b><small>${live ? `<span class="fb-live">● ${esc(liveDa(tn.detail) || 'I gang')}</span>` : esc(fbWhen(tn.date).replace(/ kl\..*/, ''))}</small></span>${pl(op)}<small class="fbm-comp">🎾 ${esc([tn.tour, tn.round].filter(Boolean).join(' · '))}</small></div>`; } const opp = m.home.id === t.id ? m.away : m.home; const home = m.home.id === t.id;
     const lg = (x) => `<span class="fbm-s">${x.logo ? `<img class="fbm-lg" src="${esc(x.logo)}" alt="${esc(x.name)}" title="${esc(x.name)}" loading="lazy">` : `<i class="fbm-lg">${esc(x.abbr || x.name.slice(0, 3).toUpperCase())}</i>`}<em>${esc(x.short || x.name)}</em></span>`;
     const live = m.state === 'in';
     return `<div class="fbm-r ${m.state}" ${spRef({ kind: 'fb', m })}>${lg(m.home)}<span class="fbm-c"><b>${live ? `${esc(m.home.score)}–${esc(m.away.score)}` : hhmm(m.date)}</b><small>${live ? `<span class="fb-live">● ${esc(m.clock || 'Live')}</span>` : esc(fbWhen(m.date).replace(/ kl\..*/, ''))}</small></span>${lg(m.away)}<small class="fbm-comp">${esc(m.comp || '')}</small></div>`; }).join('')}</div>`;
@@ -1115,6 +1119,18 @@ function fbDayMatches(day) {
   fbLgs().forEach((lg) => FB.matchesOn(lg, day).forEach((m) => { if (!seen.has(m.id)) { seen.add(m.id); ms.push(m); } }));
   (FB.state.matches || []).filter((m) => sameDay(m.date, day)).forEach((m) => { if (!seen.has(m.id)) { seen.add(m.id); ms.push(m); } });
   return ms;
+}
+// Fulgte spillere (Indstillinger → Sport → Spillere du følger)
+const spPlayers = () => String((settings.sport || {}).players || '').split(/[,;\n]/).map((x) => x.trim().toLowerCase()).filter(Boolean);
+const spPlayerHit = (n) => { const x = String(n || '').toLowerCase(); return spPlayers().some((p) => x.includes(p) || (p.split(' ').pop().length > 3 && x.includes(p.split(' ').pop()))); };
+// Fulgte spilleres næste kampe (tennis): i dag og de næste tre dage, fra turneringernes kampprogram
+function spPlayerNext() {
+  if (!hasProxy() || !spPlayers().length) return [];
+  const t0 = startOfDay(new Date()); const out = []; const seen = new Set();
+  SP.SPORTS.filter((x) => x.kind === 'tennis').forEach((sp) => { for (let i = 0; i <= 3; i++) { const d = addDays(t0, i); const c0 = SP.dayData(sp.id, d); const at0 = c0 && c0.at;
+    SP.loadDay(sp, d).then((c) => { if (c && c.at && c.at !== at0 && !c.loading) setTimeout(softRender, 0); }).catch(() => {});
+    ((c0 && c0.items) || []).filter((it) => it.p1 && it.state !== 'post' && (spPlayerHit(it.p1.name) || spPlayerHit(it.p2 && it.p2.name))).forEach((it) => { if (!seen.has(it.id)) { seen.add(it.id); out.push(it); } }); } });
+  return out.sort((a, b) => (b.state === 'in') - (a.state === 'in') || a.date - b.date);
 }
 // Live fra de andre fulgte sportsgrene. Tennis/golf: kun de spillere, der følges (Indstillinger → Sport), ellers alle
 function spLiveFollowed() {
@@ -1155,7 +1171,7 @@ function wFodbold(size, h = 1, wd = 1, x = {}) {
   let show = String((x && x.show) || '');
   if (show.startsWith('t:') && !(fbDayMatches(startOfDay(new Date())).some((m) => m.state === 'in') || spLiveFollowed().length)) return wFodboldTeam(show.slice(2), h, wd);
   if (show === 'mine' || show.startsWith('t:')) { const fl = fbDayMatches(startOfDay(new Date())).filter((m) => m.state === 'in'); const sl = spLiveFollowed(); if (fl.length || sl.length) show = ''; }
-  if (show === 'mine') { if (!(fb.teams || []).length) return cardHead('Mine hold') + '<div class="empty">Vælg favorithold under Indstillinger → Fodbold.</div>'; (fb.teams || []).forEach((t) => { if (t.lg && t.lg !== 'nat') fbSeason(t.lg); }); const l = fbMineList(h, wd); return cardHead('Favorithold · næste kampe') + (l || `<div class="empty">${FB.state.at ? 'Ingen kommende kampe fundet.' : 'Henter kampe …'}</div>`); }
+  if (show === 'mine') { if (!(fb.teams || []).length && !spPlayers().length) return cardHead('Favorithold') + '<div class="empty">Vælg favorithold under Indstillinger → Fodbold.</div>'; (fb.teams || []).forEach((t) => { if (t.lg && t.lg !== 'nat') fbSeason(t.lg); }); const l = fbMineList(h, wd); return cardHead('Favorithold · næste kampe') + (l || `<div class="empty">${FB.state.at ? 'Ingen kommende kampe fundet.' : 'Henter kampe …'}</div>`); }
   if (!(fb.teams || []).length && !(fb.follow || []).length) return cardHead('Fodbold') + '<div class="empty">Vælg hold eller ligaer under Indstillinger → Fodbold.</div>';
   if (!FB.state.at) return cardHead('Fodbold') + '<div class="empty">Henter kampe …</div>';
   const { days, all, order, today } = fbDays();

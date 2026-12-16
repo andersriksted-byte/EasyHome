@@ -8276,3 +8276,9 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 :root .fbm-g .fbm-r .fbm-lg{width:min(44px,7vmin)!important;height:min(44px,7vmin)!important}
 :root .fbm-g .fbm-c b{font-size:20px}
 :root .fbm-g .fbm-comp{font-size:10px}
+
+/* Favorithold: tennisspillere (flag + efternavn) */
+:root .fbm-tn .fbm-s em{display:block!important;font-size:13px}
+:root .fbm-tn .fbm-s em.mine{font-weight:500}
+:root .fbm-tn .fbm-flag{width:34px!important;height:24px!important;border-radius:4px;object-fit:cover}
+:root .fbm-tn .fbm-c b{font-size:16px}

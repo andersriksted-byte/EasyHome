@@ -1,5 +1,5 @@
 {
-  "version": "1.329.1",
+  "version": "1.329.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.329.2",
+      "date": "16. december 2026",
+      "title": "Holger Rune på Favorithold",
+      "items": [
+        "Favorithold viser nu også de næste kampe for de tennisspillere, du følger – sammen med holdenes kampe",
+        "Mens kampen spilles, står sættene i midten"
+      ]
+    },
     {
       "version": "1.329.1",
       "date": "16. december 2026",
