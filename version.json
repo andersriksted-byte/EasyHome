@@ -1,5 +1,5 @@
 {
-  "version": "1.327.5",
+  "version": "1.327.6",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.327.6",
+      "date": "16. december 2026",
+      "title": "Ingen spøgelseslys",
+      "items": [
+        "En pære, der er slukket på kontakten, tæller ikke længere som tændt – heller ikke lige efter en opdatering"
+      ]
+    },
     {
       "version": "1.327.5",
       "date": "16. december 2026",

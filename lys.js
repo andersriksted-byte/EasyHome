@@ -45,7 +45,7 @@ function merge(arr) { (arr || []).forEach((x) => { const o = state.lamps[String(
 // der ikke svarer på søgningen lige når skærmen genstarter (fx efter en opdatering), indtil næste søgning.
 const KNOWN = 'easyhome.lyKnown';
 function saveKnown() { if (!NB) return; try { localStorage.setItem(KNOWN, JSON.stringify(Object.values(state.lamps).map((l) => ({ mac: l.mac, ip: l.ip, module: l.module, state: l.on, dimming: l.dim, temp: l.temp, ...(l.rgb ? { r: l.rgb[0], g: l.rgb[1], b: l.rgb[2] } : {}) })))); } catch (e) { /* fuld */ } }
-function loadKnown() { try { (JSON.parse(localStorage.getItem(KNOWN) || '[]') || []).forEach((x) => { const n = norm(x); if (n.mac && n.ip && !state.lamps[n.mac]) state.lamps[n.mac] = n; }); if (Object.keys(state.lamps).length) state.loaded = true; } catch (e) { /* intet */ } }
+function loadKnown() { try { (JSON.parse(localStorage.getItem(KNOWN) || '[]') || []).forEach((x) => { const n = norm(x); n.seen = 0; /* kendt fra sidst, men ikke set endnu: tæller ikke som tændt, før den svarer */ if (n.mac && n.ip && !state.lamps[n.mac]) state.lamps[n.mac] = n; }); if (Object.keys(state.lamps).length) state.loaded = true; } catch (e) { /* intet */ } }
 
 // Styreskærmen: del tilstanden med de andre skærme (kun når den har ændret sig – sparer på serverens skrivninger)
 function pushSoon() {
