@@ -8206,3 +8206,11 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 
 /* Aula: egen områdefarve – koral (pastel6) */
 .aula-page2{--hc:var(--pastel6,#FFC6BE);--hon:#4a1a12;--hon2:#7a3328;--mc:var(--pastel6,#FFC6BE)}
+/* Startsiden: hver fotoknap viser sin sides farve – kun i pilen og den lille etiket (fotoene bærer udtrykket) */
+:root .chap-t[data-page=forside]{--cc:var(--pastel1,#E6F57A)}
+:root .chap-t[data-page=aula]{--cc:var(--pastel6,#FFC6BE)}
+:root .chap-t[data-page=musik]{--cc:var(--pastel2,#C9F3DE)}
+:root .chap-t[data-page=madro]{--cc:var(--pastel4,#FFD4A8)}
+:root .chap-t[data-page=kalender]{--cc:var(--pastel3,#E3DDFB)}
+:root .chap-t .chap-go{background:var(--cc,var(--pastel1,#E6F57A));box-shadow:0 6px 20px -6px color-mix(in srgb,var(--cc,var(--pastel1,#E6F57A)) 70%,transparent)}
+:root .chap-t .chap-tx small{color:color-mix(in srgb,var(--cc,#fff) 75%,#fff)}
