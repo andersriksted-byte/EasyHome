@@ -8218,3 +8218,10 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 :root.ds2[data-page=sport] #main,:root.ds2[data-page=sport] #main *{font-weight:300!important}
 :root.ds2[data-page=sport] #main :is(b,strong,h1,h2,h3,h4,.ch-t,.ch-h b,.st-tm,.fb-tm,.chip,.pill,button){font-weight:500!important}
 :root.ds2[data-page=sport] #main :is(.st-row span,.fb-row span){font-weight:400!important}
+
+/* Fodbold-kortet: favorithold i to kolonner på brede kort; live-visning med tennis */
+.fbm.wide{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px}
+.w[data-wid=fodbold] .whead .lab:first-letter{color:inherit}
+.fl-tn{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:16px;background:color-mix(in srgb,var(--text) 5%,transparent);min-width:0}
+.fl-p{display:flex;justify-content:space-between;gap:8px;font-size:14px}.fl-p b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fl-p.win b{font-weight:500}.fl-p i{font-style:normal;font-variant-numeric:tabular-nums}
+.fl-big{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);gap:10px}.fl-big .lv{justify-content:center;min-height:0}

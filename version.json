@@ -1,5 +1,5 @@
 {
-  "version": "1.327.10",
+  "version": "1.328.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,17 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.328.0",
+      "date": "16. december 2026",
+      "title": "Dagens kampe, favorithold og live",
+      "items": [
+        "Fodboldkortet viser alle dagens kampe i de ligaer, du følger – dine hold står øverst",
+        "Nyt valg “Favorithold” viser holdenes næste kampe – to ved siden af hinanden på brede kort",
+        "Er der live kampe, skifter kortet selv til live – også fulgte tennisspillere (vælges under Indstillinger → Sport)",
+        "Radio viser programmets navn, når kanalen sender det"
+      ]
+    },
     {
       "version": "1.327.10",
       "date": "16. december 2026",

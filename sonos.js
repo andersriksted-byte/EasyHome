@@ -229,8 +229,11 @@ export function nowPlaying() {
   const item = m.currentItem && m.currentItem.track ? m.currentItem.track : null;
   const container = m.container || {};
   const L = (localSonos() && state.localMeta) || {};
-  const title = item ? item.name : (container.name || m.streamInfo || L.title || '');
-  const artist = item && item.artist ? item.artist.name : (m.streamInfo && item ? m.streamInfo : (container.service ? container.service.name : (L.artist || '')));
+  // Radio uden nummer: programmets navn (Sonos' "streamInfo" eller højttalerens streamContent) som titel, kanalen som kunstner – ikke tjenesten ("DR LYD")
+  const station = !item || /station|radio|broadcast/i.test(container.type || '');
+  const prog = station ? (m.streamInfo && m.streamInfo !== container.name ? m.streamInfo : (L.title && L.title !== container.name && L.title !== (container.service || {}).name ? L.title : '')) : '';
+  const title = item ? item.name : (prog || container.name || m.streamInfo || L.title || '');
+  const artist = item && item.artist ? item.artist.name : prog && container.name ? container.name : (m.streamInfo && item ? m.streamInfo : (container.service ? container.service.name : (L.artist || '')));
   // Podcasts: vis seriens navn (fx "Formiddag med Simpson") i stedet for udgiveren ("DR LYD")
   const isPod = /podcast|show|program|episode/i.test((container.type || '') + ' ' + ((item && item.type) || ''));
   const show = isPod ? ((item && item.album && item.album.name) || (container.name && container.name !== (item && item.name) ? container.name : '') || L.album) : '';
