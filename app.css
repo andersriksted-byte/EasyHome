@@ -8345,3 +8345,7 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .ot-ghost,.ot-n.ot-lift{display:none}
 @container (max-width:600px){.ot-board .ot-n{position:relative;left:auto;top:auto;width:auto;margin:0 0 18px}}
 .ot-sv{background:rgba(10,11,14,.9);-webkit-backdrop-filter:none;backdrop-filter:none;transform:none;transition:opacity .25s}
+/* Tavlen på pauseskærmen lukkes med en knap nederst */
+.ot-svsp{flex:1}
+.ot-svf{flex:none;display:flex;justify-content:center;padding:16px 0 calc(4vmin + 10px)}
+.ot-svc{min-width:200px;height:var(--h-btn,48px);min-height:var(--h-btn,48px);font-size:17px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28)}

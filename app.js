@@ -7224,7 +7224,7 @@ function tvRefresh() { renderMain(false); const o = document.getElementById('tvS
 function tvSaverOpen() {
   if (document.getElementById('tvSv')) return;
   const o = document.createElement('div'); o.id = 'tvSv'; o.className = 'ot-sv';
-  o.innerHTML = `<div class="ot-svh"><span class="ot-svt">Opslagstavle</span>${tvBar()}<button class="ot-svx" data-act="tvSvClose" aria-label="Luk tavlen">×</button></div><div class="ot-svb">${tvBoard()}</div>`;
+  o.innerHTML = `<div class="ot-svh"><span class="ot-svt">Opslagstavle</span>${tvBar()}<span class="ot-svsp"></span></div><div class="ot-svb">${tvBoard()}</div><div class="ot-svf"><button class="btn ot-svc" data-act="tvSvClose">Luk</button></div>`;
   document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('show'));
 }
 function tvSaverClose() { const o = document.getElementById('tvSv'); if (!o) return; o.id = ''; o.classList.remove('show'); setTimeout(() => o.remove(), 350); }

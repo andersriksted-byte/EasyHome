@@ -1,5 +1,5 @@
 {
-  "version": "1.333.0",
+  "version": "1.333.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.333.1",
+      "date": "17. december 2026",
+      "title": "Luk-knap på tavlen",
+      "items": [
+        "Tavlen på pauseskærmen lukkes nu med knappen Luk nederst på skærmen"
+      ]
+    },
     {
       "version": "1.333.0",
       "date": "17. december 2026",
