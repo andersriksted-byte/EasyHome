@@ -8284,3 +8284,7 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 :root .fbm-tn .fbm-c b{font-size:16px}
 /* Kildernes logoer (nyhedsbåndet, nyheder) står på en lys plade, så mørke logoer kan ses på mørk skærm */
 :root.dark .srcico{background:#F4F5F7;padding:2px;border-radius:5px;box-sizing:content-box}
+/* Beskeder fra klokken: helt dækkende baggrund (ikke glas) og altid øverst – også over startsidens fotoknapper */
+:root .chap-top{z-index:60!important}
+:root .bell-pop{opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--card)!important}
+:root .chap .bell-pop{background:#1A1D24!important;color:#F2F3F5!important;--text:#F2F3F5;--muted:#A9AFBA;box-shadow:0 24px 60px rgba(0,0,0,.6)!important}

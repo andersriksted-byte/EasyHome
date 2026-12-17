@@ -1,5 +1,5 @@
 {
-  "version": "1.329.4",
+  "version": "1.329.5",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.329.5",
+      "date": "17. december 2026",
+      "title": "Beskeder er nemmere at læse",
+      "items": [
+        "Beskederne fra klokken har nu en helt dækkende baggrund og ligger altid øverst – også på startsiden"
+      ]
+    },
     {
       "version": "1.329.4",
       "date": "16. december 2026",
