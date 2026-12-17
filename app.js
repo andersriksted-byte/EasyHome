@@ -4750,7 +4750,7 @@ function pageIndstillinger() {
   <div class="form" role="tabpanel" data-tab="${tab}">${SET_TABS.find((t) => t.id === tab).g ? '' : setHero(SET_TABS.find((t) => t.id === tab))}${T[tab]()}${tab === 'familie' ? accessSettings() : ''}</div></div></div>`;
 }
 
-const PAGE_RENDER = { kamera: pageKamera, lys: pageLys, huset: pageHuset, bilen: pageBilen, kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: pageMadro, forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
+const PAGE_RENDER = { tavle: pageTavle, kamera: pageKamera, lys: pageLys, huset: pageHuset, bilen: pageBilen, kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: pageMadro, forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
 
 // Madro vises som hele appen i en ramme, der bliver liggende (så den ikke genindlæses ved hver opdatering)
 let madroSub = '';
@@ -4770,14 +4770,14 @@ function setSolo() {
 }
 // Vægskærmen: siderne fra startsiden (Aula, Sonos, Madro, Kalender) vises uden sidemenu – en hjemknap øverst til venstre fører tilbage til startsiden.
 // EasyHome (dashboardet og dets sider) beholder sidemenuen indtil videre (brugerens plan, dec. 2026)
-const SOLO_PAGES = ['aula', 'musik', 'madro', 'kalender', 'todo', 'holdsport', 'kampklar', 'traening', 'forside', 'lys', 'vejr', 'stroem', 'sport', 'trafik', 'bilen', 'kamera'];
+const SOLO_PAGES = ['aula', 'musik', 'madro', 'kalender', 'todo', 'tavle', 'holdsport', 'kampklar', 'traening', 'forside', 'lys', 'vejr', 'stroem', 'sport', 'trafik', 'bilen', 'kamera'];
 // EasyHome på vægskærmen: dashboard og husets sider deler fotohoved og knapper (Bil og trafik er én knap med to underfaner)
 const EH_GROUP = ['forside', 'lys', 'vejr', 'stroem', 'sport', 'trafik', 'bilen', 'kamera'];
 const ehGroupOn = () => LY.isHub() && EH_GROUP.includes(ui.page);
 const EH_IC = {"forside": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "lys": "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z", "vejr": "M8 19h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.5 1.5A2.8 2.8 0 0 0 8 19zM9 3v1.5M3.5 8.5H2M5 5l1 1M14 5l-1 1", "stroem": "M13 2 4 14h7l-1 8 9-12h-7z", "sport": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4L12 7.5zM12 3v4.5M15.8 10.3l4.3-1.4M14.3 14.7l2.7 3.7M9.7 14.7 7 18.4M8.2 10.3 3.9 8.9", "bil": "M5 17h14M6 17v2M18 17v2M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5.5v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01M12 2.5l-1.5 2.5h3L12 7.5", "kamera": "M3 8a2 2 0 0 1 2-2h3l1.5-2h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"};
 
 // Kalender og aktiviteter på vægskærmen: kalenderen og træningssiderne deler fotohoved og knapper
-const KAL_GROUP = ['kalender', 'todo', 'holdsport', 'kampklar', 'traening'];
+const KAL_GROUP = ['kalender', 'todo', 'tavle', 'holdsport', 'kampklar', 'traening'];
 const kalGroupOn = () => LY.isHub() && KAL_GROUP.includes(ui.page);
 const soloMode = () => LY.isHub(); // vægskærmen: ingen sidemenu (dec. 2026) – værktøjerne ligger i bunden, siderne nås fra startsiden og knapperne
 function renderMain(keepScroll = true) {
@@ -5842,7 +5842,7 @@ function phSaverClose() { const el = document.getElementById('phSaver'); PHS.sav
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
   // Stemmen virker oven på pauseskærmen: mikrofonen og bekræftelsesvinduerne må trykkes, uden at pauseskærmen lukker
-  if (e.target && e.target.closest && e.target.closest('#vaBox, #vaInfo, #amQm, #mdRev, .ph-mic, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
+  if (e.target && e.target.closest && e.target.closest('#vaBox, #vaInfo, #amQm, #tvEd, #mdRev, .ph-mic, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
   // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
   // Trykket når aldrig det, der ligger bagved
   if (PHS.saver) {
@@ -7146,6 +7146,57 @@ function pageMadro() {
   const view = ui.mdView || 'plan';
   return `<div class="au-page2 au-solo md-page">${mdHero(view)}${view === 'shop' ? mdShop() : view === 'book' ? mdBook() : mdPlan()}${mdRecipeView()}${mdAddSheet()}${mdShopSheet()}${mdNoteSheet()}${mdSuggestSheet()}${mdEditSheet()}</div>`;
 }
+
+/* ---------- Opslagstavle (Kalender og aktiviteter): huskesedler og små tegninger – hvem og hvornår ---------- */
+const TV_COLORS = ['pastel1', 'pastel2', 'pastel3', 'pastel4', 'pastel5', 'pastel6'];
+const tvList = () => (Array.isArray(settings.board) ? settings.board : []);
+const tvWhen = (iso) => { const d = new Date(iso); if (isNaN(d)) return ''; const t = startOfDay(new Date());
+  return `${sameDay(d, t) ? 'I dag' : sameDay(d, addDays(t, -1)) ? 'I går' : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`} kl. ${hhmm(d)}`; };
+const tvTilt = (id) => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) | 0; return ((Math.abs(h) % 7) - 3) * 0.6; };
+function pageTavle() {
+  const list = tvList().slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(b.at).localeCompare(String(a.at)));
+  const who = (id) => members().find((m) => m.id === id);
+  const card = (n) => { const m = who(n.who);
+    return `<article class="ot-n" style="--nc:var(--${esc(n.color || 'pastel1')});--tilt:${tvTilt(n.id)}deg"><i class="ot-pin"></i>
+      <button class="ot-x${ui.tvDel === n.id ? ' sure' : ''}" data-act="tvDel" data-id="${esc(n.id)}" aria-label="Tag sedlen ned">${ui.tvDel === n.id ? 'Tag ned?' : '×'}</button>
+      ${n.img ? `<img class="ot-img" src="${n.img}" alt="Tegning">` : ''}${n.text ? `<p class="ot-tx${!n.img && n.text.length < 60 ? ' big' : ''}">${esc(n.text)}</p>` : ''}
+      <footer><span class="ot-av" style="background:${esc((m && m.color) || '#888')}">${esc(initials(m ? m.name : '?'))}</span><span><b>${esc(m ? m.name : 'Ukendt')}</b><small>${esc(tvWhen(n.at))}</small></span></footer></article>`; };
+  const bar = `<div class="ot-bar"><button class="btn primary" data-act="tvNew" data-k="note">＋ Seddel</button><button class="btn" data-act="tvNew" data-k="draw">✎ Tegning</button></div>`;
+  return `<div class="ot-page">${bar}${list.length ? `<div class="ot-board">${list.map(card).join('')}</div>` : `<div class="ot-empty"><b>Tavlen er tom</b><span>Sæt en seddel eller en tegning op</span></div>`}</div>`;
+}
+function tvEditor(kind) {
+  document.getElementById('tvEd')?.remove();
+  const el = document.createElement('div'); el.id = 'tvEd'; el.className = 'upd-modal va-modal'; el.setAttribute('role', 'dialog');
+  const st = { color: kind === 'draw' ? 'pastel5' : 'pastel1', who: settings.me || (members()[0] || {}).id || '', pen: '#1d1f24', size: 4, drawn: false };
+  const whoRow = () => members().map((m) => `<button class="chipbtn" data-w="${esc(m.id)}" aria-pressed="${st.who === m.id}"><span class="cbt">${esc(m.name)}</span></button>`).join('');
+  const colRow = () => TV_COLORS.map((c) => `<button class="ot-dot${st.color === c ? ' on' : ''}" data-c="${c}" style="background:var(--${c})" aria-label="Farve"></button>`).join('');
+  el.innerHTML = `<div class="upd-box va-in ot-ed"><div class="ot-ed-h"><b>${kind === 'draw' ? 'Ny tegning' : 'Ny seddel'}</b><small>${esc(tvWhen(new Date().toISOString()))}</small></div>
+    <div class="ot-paper" style="--nc:var(--${st.color})">${kind === 'draw' ? '<canvas width="900" height="640"></canvas>' : ''}<textarea placeholder="${kind === 'draw' ? 'Tekst under tegningen (valgfri)' : 'Skriv din seddel …'}" rows="${kind === 'draw' ? 1 : 5}" maxlength="400"></textarea></div>
+    ${kind === 'draw' ? `<div class="ot-tools">${['#1d1f24', '#E5484D', '#2F6FEB', '#1F9D55', '#F59E0B', '#8E5BD0'].map((c) => `<button class="ot-pen${st.pen === c ? ' on' : ''}" data-pen="${c}" style="background:${c}" aria-label="Pen"></button>`).join('')}<button class="btn line ot-sz" data-sz="1">Tynd</button><button class="btn line ot-sz" data-sz="2">Tyk</button><button class="btn line" data-clear="1">Ryd</button></div>` : ''}
+    <div class="ot-row"><span class="ot-lbl">Farve</span><span class="ot-cols">${colRow()}</span></div>
+    <div class="ot-row"><span class="ot-lbl">Skrevet af</span><span class="ot-who">${whoRow()}</span></div>
+    <div class="va-btns"><button class="btn line" data-x="1">Annullér</button><button class="btn primary" data-save="1">Sæt op</button></div></div>`;
+  document.body.appendChild(el);
+  const paper = el.querySelector('.ot-paper'); const ta = el.querySelector('textarea'); const cv = el.querySelector('canvas');
+  if (cv) { const g = cv.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'round'; let last = null;
+    const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); last = pt(e); g.beginPath(); g.fillStyle = st.pen; g.arc(last[0], last[1], st.size / 2, 0, 7); g.fill(); st.drawn = true; e.preventDefault(); });
+    cv.addEventListener('pointermove', (e) => { if (!last) return; const p = pt(e); g.strokeStyle = st.pen; g.lineWidth = st.size; g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => cv.addEventListener(ev, () => { last = null; }));
+  } else setTimeout(() => ta.focus(), 50);
+  el.addEventListener('click', (e) => {
+    const t = e.target.closest('button'); if (e.target === el || (t && t.dataset.x)) { el.remove(); return; } if (!t) return;
+    if (t.dataset.w !== undefined) { st.who = t.dataset.w; el.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.w === st.who)); }
+    if (t.dataset.c) { st.color = t.dataset.c; paper.style.setProperty('--nc', `var(--${st.color})`); el.querySelectorAll('.ot-dot').forEach((b) => b.classList.toggle('on', b.dataset.c === st.color)); }
+    if (t.dataset.pen) { st.pen = t.dataset.pen; el.querySelectorAll('.ot-pen').forEach((b) => b.classList.toggle('on', b === t)); }
+    if (t.dataset.sz) st.size = t.dataset.sz === '2' ? 12 : 4;
+    if (t.dataset.clear && cv) { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); st.drawn = false; }
+    if (t.dataset.save) { const text = ta.value.trim(); if (!text && !st.drawn) { toast(kind === 'draw' ? 'Tegn noget først' : 'Skriv noget først'); return; }
+      let img = ''; if (cv && st.drawn) { const sm = document.createElement('canvas'); sm.width = 450; sm.height = 320; sm.getContext('2d').drawImage(cv, 0, 0, 450, 320); img = sm.toDataURL('image/png'); }
+      const list = tvList().slice(); list.unshift({ id: uid(), kind, text, img, who: st.who, at: new Date().toISOString(), color: st.color });
+      settings.board = list.slice(0, 40); save(); el.remove(); toast('Sat op på tavlen'); renderMain(false); }
+  });
+}
 /* ---------- Kalender og aktiviteter (vægskærmen): fotohoved + knapper; Overblik samler alle kilder ---------- */
 const KAL_IC = {
   over: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
@@ -7153,7 +7204,8 @@ const KAL_IC = {
   holdsport: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3.5 9h17M3.5 15h17M12 3c-3 3-3 15 0 18M12 3c3 3 3 15 0 18',
   todo: 'M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5',
   kampklar: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7l4 3-1.5 4.5h-5L8 10z',
-  traening: 'M4 10v4M20 10v4M7 7v10M17 7v10M7 12h10'
+  traening: 'M4 10v4M20 10v4M7 7v10M17 7v10M7 12h10',
+  tavle: 'M4 4h16v16H4zM8 8h5M8 12h8M8 16h4M17 4v3'
 };
 const evSrc = (e) => (e.hs ? 'Holdsport' : e.db ? 'DBU KampKlar' : e.ts ? 'Træning' : e.au ? 'Aula' : ((settings.calendars || []).find((c) => c.id === e.cal) || {}).name || 'Kalender');
 const evWho = (e) => { const id = (e.hs || e.ts || e.db) ? e.hsMember : ((settings.calendars || []).find((c) => c.id === e.cal) || {}).owner; const m = id && members().find((x) => x.id === id); return m ? m.name : ''; };
@@ -7204,6 +7256,7 @@ function kalHero() {
     return (sameDay(d, t) ? 'i dag' : sameDay(d, addDays(t, 1)) ? 'i morgen' : DAYS[d.getDay()]) + (e.allDay ? '' : ' ' + hhmm(e.start)); };
   const tabs = [['over', 'Overblik', (() => { const n = new Date(); const x = up.find(([, e]) => !e.allDay && e.start > n); return x ? kalWhen(x[0], x[1]) : nToday ? `${nToday} i dag` : 'intet planlagt'; })()], ['kalender', 'Kalender', `uge ${isoWeek(new Date())}`]]
     .concat(svcUsed('todo') && pageOn('todo') ? [['todo', 'To do', (() => { const t = startOfDay(new Date()); const n = kalTodos(t).filter((x) => !x.done).length; return n ? `${n} i dag` : 'alt klaret'; })()]] : [])
+    .concat([['tavle', 'Opslagstavle', (() => { const n = (settings.board || []).length; return n ? `${n} ${n === 1 ? 'seddel' : 'sedler'}` : 'tom'; })()]])
     .concat(svcUsed('holdsport') && pageOn('holdsport') ? [['holdsport', 'Holdsport', next((e) => e.hs)]] : [])
     .concat(svcUsed('kampklar') && pageOn('kampklar') ? [['kampklar', 'DBU KampKlar', next((e) => e.db)]] : [])
     .concat(svcUsed('traening') && pageOn('traening') ? [['traening', 'Claus Sloth', (() => { const n = new Date(); if (!TS.state.mine && TS.state.connected !== false && hasProxy() && !window.__tsHeroLoad) { window.__tsHeroLoad = 1; loadTS(); } const x = (TS.state.mine ? tsMineNow() : []).filter((y) => y.start && y.start > n).sort((a, b) => a.start - b.start)[0]; if (!x) return next((e) => e.ts); const t = startOfDay(n); const d = startOfDay(x.start);
@@ -7594,6 +7647,9 @@ const act = {
   kalDay: (b) => { const v = Math.max(KAL_MIN, Math.min(KAL_MAX, +b.dataset.v || 0)); const d = Math.sign(v - kalOff()); ui.kalDay = v; renderMain(false); if (d) auSlide(d); },
   ehTab: (b) => { const v = b.dataset.v; const pg = v === 'bil' ? (svcUsed('tesla') && pageOn('bilen') ? 'bilen' : 'trafik') : v; act.nav({ dataset: { page: pg, direct: '1' } }); },
   muTab: (b) => { ui.muView = b.dataset.v; renderMain(false); },
+  tvNew: (b) => tvEditor(b.dataset.k),
+  tvDel: (b) => { const id = b.dataset.id; if (ui.tvDel !== id) { ui.tvDel = id; renderMain(false); setTimeout(() => { if (ui.tvDel === id) { ui.tvDel = null; renderMain(false); } }, 4000); return; }
+    ui.tvDel = null; settings.board = tvList().filter((n) => n.id !== id); save(); renderMain(false); },
   kalTab: (b) => { const v = b.dataset.v; if (v === 'over' || v === 'kalender') { ui.kalOver = v === 'over'; if (ui.page !== 'kalender') act.nav({ dataset: { page: 'kalender', direct: '1' } }); else renderMain(false); } else act.nav({ dataset: { page: v, direct: '1' } }); },
   mdNoteOpen: (b) => { ui.mdNote = { e: b.dataset.e, w: b.dataset.w, t: b.dataset.t, sub: b.dataset.sub }; ui.mdDelAsk = null; renderMain(false); },
   mdNoteClose: () => { ui.mdNote = null; ui.mdDelAsk = null; renderMain(false); },

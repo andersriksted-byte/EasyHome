@@ -1,5 +1,5 @@
 {
-  "version": "1.329.5",
+  "version": "1.330.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,17 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.330.0",
+      "date": "17. december 2026",
+      "title": "Ny opslagstavle",
+      "items": [
+        "Under Kalender og aktiviteter er der kommet en Opslagstavle",
+        "Sæt huskesedler op – eller tegn en lille tegning med fingeren",
+        "Hver seddel viser, hvem der skrev den, og hvornår",
+        "Tag en seddel ned med × (tryk to gange)"
+      ]
+    },
     {
       "version": "1.329.5",
       "date": "17. december 2026",
