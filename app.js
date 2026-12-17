@@ -5504,7 +5504,8 @@ function phTick() {
   // Kameraernes bevægelse følges altid på vægskærmen – også når kortet eller Overvågning ikke er fremme
   if (LY.isHub() && svcUsed('kamera') && !camT && CM.available()) camStart();
   // Pauseskærm: efter X minutter uden berøring (ikke på telefoner og ikke mens forsiden tilpasses)
-  if (c.saver && !PHS.saver && (nPh || phMode() === 'weather' || phMusOn(c)) && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
+  if (document.getElementById('tvEd') || document.getElementById('tvSv')) tvIdle(now);
+  if (c.saver && !PHS.saver && !document.getElementById('tvEd') && (nPh || phMode() === 'weather' || phMusOn(c)) && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
   // Mod indbrænding: ur, nyheder og kasserne flytter sig lidt hvert minut (op til ca. 30 px i hver retning)
   const sv = document.getElementById('phSaver'); const mi = Math.floor(now / 60000);
   if (sv && sv._mi !== mi) { sv._mi = mi; const r = (k) => Math.round(Math.sin(mi * 12.9898 + k * 78.233) * 43758.5453 % 1 * 30); sv.style.setProperty('--sx', r(1) + 'px'); sv.style.setProperty('--sy', r(2) + 'px'); sv.style.setProperty('--sx2', r(3) + 'px'); sv.style.setProperty('--sy2', r(4) + 'px'); }
@@ -5824,6 +5825,7 @@ function phSaverOpen() {
   const md = phMode(); const corner = md === 'photos' && phCfg().wx; PHS.wxSel = -1; PHS.wxOn = false; PHS.wxBig = false; PHS.wxAnim = 0;
   el.innerHTML = (md !== 'weather' ? phBox('full') : '') + (corner ? '<div class="wxc" id="wxc" data-wxc><div class="wxc-ui" id="wxcUi"></div></div>' : '') + (md === 'weather' || corner ? '<div class="wxs" id="wxs"><canvas class="wxs-cv"></canvas><div class="wxs-ui" id="wxsUi"></div></div>' : '') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '') + '<div class="ph-info" id="phInfo"></div><div class="ph-news" id="phNews"></div>';
   if (phCfg().clock) el.classList.add('tl'); // vejret står under uret (som på musikpauseskærmen)
+  if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-tv" data-act="tvSv" aria-label="Opslagstavle"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h5M8 12h8M8 16h4"/></svg>${tvList().length ? `<i>${tvList().length}</i>` : ''}</button>`);
   if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-mic" data-act="vaMic" aria-label="Tal til skærmen"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`);
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('show')); phPaint(true);
   PHS.wxMin = -1; if (corner) wxcPaint(); // vejret tegnes med det samme – også når pauseskærmen åbnes igen inden for samme minut
@@ -5837,12 +5839,12 @@ function appBanner(build) {
   b.innerHTML = `<div><b>Ny app til skærmen</b><span>Build ${esc(String(build))}</span></div><button class="btn primary" data-act="appUpdate">Opdater appen</button>`;
   document.body.appendChild(b);
 }
-function phSaverClose() { const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; PHS.musForce = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
+function phSaverClose() { tvSaverClose(); const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; PHS.musForce = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
   // Stemmen virker oven på pauseskærmen: mikrofonen og bekræftelsesvinduerne må trykkes, uden at pauseskærmen lukker
-  if (e.target && e.target.closest && e.target.closest('#vaBox, #vaInfo, #amQm, #tvEd, #mdRev, .ph-mic, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
+  if (e.target && e.target.closest && e.target.closest('#vaBox, #vaInfo, #amQm, #tvEd, #tvSv, #mdRev, .ph-mic, .ph-tv, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
   // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
   // Trykket når aldrig det, der ligger bagved
   if (PHS.saver) {
@@ -7153,48 +7155,73 @@ const tvList = () => (Array.isArray(settings.board) ? settings.board : []);
 const tvWhen = (iso) => { const d = new Date(iso); if (isNaN(d)) return ''; const t = startOfDay(new Date());
   return `${sameDay(d, t) ? 'I dag' : sameDay(d, addDays(t, -1)) ? 'I går' : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`} kl. ${hhmm(d)}`; };
 const tvTilt = (id) => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) | 0; return ((Math.abs(h) % 7) - 3) * 0.6; };
-function pageTavle() {
-  const list = tvList().slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(b.at).localeCompare(String(a.at)));
-  const who = (id) => members().find((m) => m.id === id);
-  const card = (n) => { const m = who(n.who);
-    return `<article class="ot-n" style="--nc:var(--${esc(n.color || 'pastel1')});--tilt:${tvTilt(n.id)}deg"><i class="ot-pin"></i>
-      <button class="ot-x${ui.tvDel === n.id ? ' sure' : ''}" data-act="tvDel" data-id="${esc(n.id)}" aria-label="Tag sedlen ned">${ui.tvDel === n.id ? 'Tag ned?' : '×'}</button>
-      ${n.img ? `<img class="ot-img" src="${n.img}" alt="Tegning">` : ''}${n.text ? `<p class="ot-tx${!n.img && n.text.length < 60 ? ' big' : ''}">${esc(n.text)}</p>` : ''}
-      <footer><span class="ot-av" style="background:${esc((m && m.color) || '#888')}">${esc(initials(m ? m.name : '?'))}</span><span><b>${esc(m ? m.name : 'Ukendt')}</b><small>${esc(tvWhen(n.at))}</small></span></footer></article>`; };
-  const bar = `<div class="ot-bar"><button class="btn primary" data-act="tvNew" data-k="note">＋ Seddel</button><button class="btn" data-act="tvNew" data-k="draw">✎ Tegning</button></div>`;
-  return `<div class="ot-page">${bar}${list.length ? `<div class="ot-board">${list.map(card).join('')}</div>` : `<div class="ot-empty"><b>Tavlen er tom</b><span>Sæt en seddel eller en tegning op</span></div>`}</div>`;
+const tvSorted = () => tvList().slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(b.at).localeCompare(String(a.at)));
+// Én seddel: tryk på sedlen = ret den; × = tag ned (andet tryk bekræfter)
+function tvCard(n) { const m = members().find((x) => x.id === n.who);
+  return `<article class="ot-n" data-act="tvEdit" data-id="${esc(n.id)}" style="--nc:var(--${esc(n.color || 'pastel1')});--tilt:${tvTilt(n.id)}deg"><i class="ot-pin"></i>
+    <button class="ot-x${ui.tvDel === n.id ? ' sure' : ''}" data-act="tvDel" data-id="${esc(n.id)}" aria-label="Tag sedlen ned">${ui.tvDel === n.id ? 'Tag ned?' : '×'}</button>
+    ${n.img ? `<img class="ot-img" src="${n.img}" alt="Tegning">` : ''}${n.text ? `<p class="ot-tx${!n.img && n.text.length < 60 ? ' big' : ''}">${esc(n.text)}</p>` : ''}
+    <footer><span class="ot-av" style="background:${esc((m && m.color) || '#888')}">${esc(initials(m ? m.name : '?'))}</span><span><b>${esc(m ? m.name : 'Ukendt')}</b><small>${esc(tvWhen(n.at))}${n.ed ? ' · rettet' : ''}</small></span></footer></article>`; }
+const tvBar = () => `<div class="ot-bar"><button class="btn primary" data-act="tvNew" data-k="note">＋ Seddel</button><button class="btn" data-act="tvNew" data-k="draw">✎ Tegning</button></div>`;
+const tvBoard = () => { const list = tvSorted(); return list.length ? `<div class="ot-board">${list.map(tvCard).join('')}</div>` : `<div class="ot-empty"><b>Tavlen er tom</b><span>Sæt en seddel eller en tegning op</span></div>`; };
+function pageTavle() { return `<div class="ot-page">${tvBar()}${tvBoard()}</div>`; }
+// Tavlen og pauseskærmens tavle tegnes forfra efter en ændring
+function tvRefresh() { renderMain(false); const o = document.getElementById('tvSv'); if (o) o.querySelector('.ot-svb').innerHTML = tvBoard();
+  const b = document.querySelector('.ph-tv'); if (b) { const n = tvList().length; let i = b.querySelector('i'); if (!n) i?.remove(); else { if (!i) { i = document.createElement('i'); b.appendChild(i); } i.textContent = n; } } }
+// Opslagstavlen oven på pauseskærmen: knappen ved mikrofonen åbner den; 2 min uden berøring = en åben seddel gemmes, og tavlen lukker
+function tvSaverOpen() {
+  if (document.getElementById('tvSv')) return;
+  const o = document.createElement('div'); o.id = 'tvSv'; o.className = 'ot-sv';
+  o.innerHTML = `<div class="ot-svh"><span class="ot-svt">Opslagstavle</span>${tvBar()}<button class="ot-svx" data-act="tvSvClose" aria-label="Luk tavlen">×</button></div><div class="ot-svb">${tvBoard()}</div>`;
+  document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('show'));
 }
-function tvEditor(kind) {
+function tvSaverClose() { const o = document.getElementById('tvSv'); if (!o) return; o.id = ''; o.classList.remove('show'); setTimeout(() => o.remove(), 350); }
+function tvIdle(now) {
+  if (now - PHS.last < 120000) return;
+  const ed = document.getElementById('tvEd'); if (ed && ed._auto) ed._auto();
+  tvSaverClose();
+}
+function tvEditor(kind, id) {
   document.getElementById('tvEd')?.remove();
+  const old = id ? tvList().find((n) => n.id === id) : null; if (old) kind = old.kind || (old.img ? 'draw' : 'note');
   const el = document.createElement('div'); el.id = 'tvEd'; el.className = 'upd-modal va-modal'; el.setAttribute('role', 'dialog');
-  const st = { color: kind === 'draw' ? 'pastel5' : 'pastel1', who: settings.me || (members()[0] || {}).id || '', pen: '#1d1f24', size: 4, drawn: false };
+  const st = { color: old ? old.color || 'pastel1' : kind === 'draw' ? 'pastel5' : 'pastel1', who: old ? old.who : settings.me || (members()[0] || {}).id || '', pen: '#1d1f24', size: 4, drawn: !!(old && old.img) };
   const whoRow = () => members().map((m) => `<button class="chipbtn" data-w="${esc(m.id)}" aria-pressed="${st.who === m.id}"><span class="cbt">${esc(m.name)}</span></button>`).join('');
   const colRow = () => TV_COLORS.map((c) => `<button class="ot-dot${st.color === c ? ' on' : ''}" data-c="${c}" style="background:var(--${c})" aria-label="Farve"></button>`).join('');
-  el.innerHTML = `<div class="upd-box va-in ot-ed"><div class="ot-ed-h"><b>${kind === 'draw' ? 'Ny tegning' : 'Ny seddel'}</b><small>${esc(tvWhen(new Date().toISOString()))}</small></div>
+  const title = old ? (kind === 'draw' ? 'Ret tegning' : 'Ret seddel') : (kind === 'draw' ? 'Ny tegning' : 'Ny seddel');
+  el.innerHTML = `<div class="upd-box va-in ot-ed"><div class="ot-ed-h"><b>${title}</b><small>${esc(tvWhen(old ? old.at : new Date().toISOString()))}</small></div>
     <div class="ot-paper" style="--nc:var(--${st.color})">${kind === 'draw' ? '<canvas width="900" height="640"></canvas>' : ''}<textarea placeholder="${kind === 'draw' ? 'Tekst under tegningen (valgfri)' : 'Skriv din seddel …'}" rows="${kind === 'draw' ? 1 : 5}" maxlength="400"></textarea></div>
     ${kind === 'draw' ? `<div class="ot-tools">${['#1d1f24', '#E5484D', '#2F6FEB', '#1F9D55', '#F59E0B', '#8E5BD0'].map((c) => `<button class="ot-pen${st.pen === c ? ' on' : ''}" data-pen="${c}" style="background:${c}" aria-label="Pen"></button>`).join('')}<button class="btn line ot-sz" data-sz="1">Tynd</button><button class="btn line ot-sz" data-sz="2">Tyk</button><button class="btn line" data-clear="1">Ryd</button></div>` : ''}
     <div class="ot-row"><span class="ot-lbl">Farve</span><span class="ot-cols">${colRow()}</span></div>
     <div class="ot-row"><span class="ot-lbl">Skrevet af</span><span class="ot-who">${whoRow()}</span></div>
-    <div class="va-btns"><button class="btn line" data-x="1">Annullér</button><button class="btn primary" data-save="1">Sæt op</button></div></div>`;
+    <div class="va-btns"><button class="btn line" data-x="1">Annullér</button><button class="btn primary" data-save="1">${old ? 'Gem' : 'Sæt op'}</button></div></div>`;
   document.body.appendChild(el);
   const paper = el.querySelector('.ot-paper'); const ta = el.querySelector('textarea'); const cv = el.querySelector('canvas');
+  if (old && old.text) ta.value = old.text;
+  let dirty = false; ta.addEventListener('input', () => { dirty = true; PHS.last = Date.now(); });
   if (cv) { const g = cv.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'round'; let last = null;
+    if (old && old.img) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, cv.width, cv.height); im.src = old.img; }
     const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
-    cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); last = pt(e); g.beginPath(); g.fillStyle = st.pen; g.arc(last[0], last[1], st.size / 2, 0, 7); g.fill(); st.drawn = true; e.preventDefault(); });
-    cv.addEventListener('pointermove', (e) => { if (!last) return; const p = pt(e); g.strokeStyle = st.pen; g.lineWidth = st.size; g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; });
+    cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); last = pt(e); g.beginPath(); g.fillStyle = st.pen; g.arc(last[0], last[1], st.size / 2, 0, 7); g.fill(); st.drawn = true; dirty = true; e.preventDefault(); });
+    cv.addEventListener('pointermove', (e) => { if (!last) return; const p = pt(e); g.strokeStyle = st.pen; g.lineWidth = st.size; g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; PHS.last = Date.now(); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => cv.addEventListener(ev, () => { last = null; }));
-  } else setTimeout(() => ta.focus(), 50);
+  } else setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 50);
+  const put = (quiet) => { const text = ta.value.trim(); if (!text && !st.drawn) { if (!quiet) toast(kind === 'draw' ? 'Tegn noget først' : 'Skriv noget først'); return false; }
+    let img = ''; if (cv && st.drawn) { const sm = document.createElement('canvas'); sm.width = 450; sm.height = 320; sm.getContext('2d').drawImage(cv, 0, 0, 450, 320); img = sm.toDataURL('image/png'); }
+    const list = tvList().slice();
+    if (old) { const i = list.findIndex((n) => n.id === old.id); const upd = { ...old, kind, text, img, who: st.who, color: st.color, ed: new Date().toISOString() }; if (i >= 0) list[i] = upd; else list.unshift(upd); }
+    else list.unshift({ id: uid(), kind, text, img, who: st.who, at: new Date().toISOString(), color: st.color });
+    settings.board = list.slice(0, 40); save(); el.remove(); toast(old ? 'Sedlen er rettet' : 'Sat op på tavlen'); tvRefresh(); return true; };
+  // Ingen berøring i 2 minutter: er der skrevet/tegnet noget, gemmes det
+  el._auto = () => { if (!(dirty || old) || !put(true)) el.remove(); };
   el.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (e.target === el || (t && t.dataset.x)) { el.remove(); return; } if (!t) return;
-    if (t.dataset.w !== undefined) { st.who = t.dataset.w; el.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.w === st.who)); }
-    if (t.dataset.c) { st.color = t.dataset.c; paper.style.setProperty('--nc', `var(--${st.color})`); el.querySelectorAll('.ot-dot').forEach((b) => b.classList.toggle('on', b.dataset.c === st.color)); }
+    if (t.dataset.w !== undefined) { st.who = t.dataset.w; dirty = true; el.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.w === st.who)); }
+    if (t.dataset.c) { st.color = t.dataset.c; dirty = true; paper.style.setProperty('--nc', `var(--${st.color})`); el.querySelectorAll('.ot-dot').forEach((b) => b.classList.toggle('on', b.dataset.c === st.color)); }
     if (t.dataset.pen) { st.pen = t.dataset.pen; el.querySelectorAll('.ot-pen').forEach((b) => b.classList.toggle('on', b === t)); }
     if (t.dataset.sz) st.size = t.dataset.sz === '2' ? 12 : 4;
-    if (t.dataset.clear && cv) { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); st.drawn = false; }
-    if (t.dataset.save) { const text = ta.value.trim(); if (!text && !st.drawn) { toast(kind === 'draw' ? 'Tegn noget først' : 'Skriv noget først'); return; }
-      let img = ''; if (cv && st.drawn) { const sm = document.createElement('canvas'); sm.width = 450; sm.height = 320; sm.getContext('2d').drawImage(cv, 0, 0, 450, 320); img = sm.toDataURL('image/png'); }
-      const list = tvList().slice(); list.unshift({ id: uid(), kind, text, img, who: st.who, at: new Date().toISOString(), color: st.color });
-      settings.board = list.slice(0, 40); save(); el.remove(); toast('Sat op på tavlen'); renderMain(false); }
+    if (t.dataset.clear && cv) { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); st.drawn = false; dirty = true; }
+    if (t.dataset.save) put(false);
   });
 }
 /* ---------- Kalender og aktiviteter (vægskærmen): fotohoved + knapper; Overblik samler alle kilder ---------- */
@@ -7648,8 +7675,11 @@ const act = {
   ehTab: (b) => { const v = b.dataset.v; const pg = v === 'bil' ? (svcUsed('tesla') && pageOn('bilen') ? 'bilen' : 'trafik') : v; act.nav({ dataset: { page: pg, direct: '1' } }); },
   muTab: (b) => { ui.muView = b.dataset.v; renderMain(false); },
   tvNew: (b) => tvEditor(b.dataset.k),
-  tvDel: (b) => { const id = b.dataset.id; if (ui.tvDel !== id) { ui.tvDel = id; renderMain(false); setTimeout(() => { if (ui.tvDel === id) { ui.tvDel = null; renderMain(false); } }, 4000); return; }
-    ui.tvDel = null; settings.board = tvList().filter((n) => n.id !== id); save(); renderMain(false); },
+  tvEdit: (b) => { if (ui.tvDel) { ui.tvDel = null; tvRefresh(); return; } tvEditor('', b.dataset.id); },
+  tvSv: () => tvSaverOpen(),
+  tvSvClose: () => tvSaverClose(),
+  tvDel: (b) => { const id = b.dataset.id; if (ui.tvDel !== id) { ui.tvDel = id; tvRefresh(); setTimeout(() => { if (ui.tvDel === id) { ui.tvDel = null; tvRefresh(); } }, 4000); return; }
+    ui.tvDel = null; settings.board = tvList().filter((n) => n.id !== id); save(); tvRefresh(); },
   kalTab: (b) => { const v = b.dataset.v; if (v === 'over' || v === 'kalender') { ui.kalOver = v === 'over'; if (ui.page !== 'kalender') act.nav({ dataset: { page: 'kalender', direct: '1' } }); else renderMain(false); } else act.nav({ dataset: { page: v, direct: '1' } }); },
   mdNoteOpen: (b) => { ui.mdNote = { e: b.dataset.e, w: b.dataset.w, t: b.dataset.t, sub: b.dataset.sub }; ui.mdDelAsk = null; renderMain(false); },
   mdNoteClose: () => { ui.mdNote = null; ui.mdDelAsk = null; renderMain(false); },

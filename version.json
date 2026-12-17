@@ -1,5 +1,5 @@
 {
-  "version": "1.330.0",
+  "version": "1.331.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.331.0",
+      "date": "17. december 2026",
+      "title": "Ret sedler og tavlen på pauseskærmen",
+      "items": [
+        "Tryk på en seddel på Opslagstavlen for at rette den – tekst, tegning, farve og hvem",
+        "Ny knap ved mikrofonen på pauseskærmen viser tavlen, så du hurtigt kan sætte en seddel op",
+        "Efter 2 minutter uden berøring gemmes sedlen, og tavlen forsvinder igen"
+      ]
+    },
     {
       "version": "1.330.0",
       "date": "17. december 2026",
