@@ -8332,3 +8332,8 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .ot-svb{flex:1;overflow:auto;padding:10px 6px 30px}
 .ot-svb .ot-empty b{color:#fff}.ot-svb .ot-empty{color:rgba(255,255,255,.7)}
 .ot-n[data-act]{cursor:pointer}
+/* Flyt sedler: gitter i læseretning (venstre→højre), løftet seddel følger fingeren */
+.ot-board{columns:auto!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px 22px;align-items:start}
+.ot-board .ot-n{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ot-n.ot-lift{opacity:.28;transform:rotate(0) scale(.96);transition:opacity .15s,transform .15s}
+.ot-ghost{position:fixed;z-index:7000;margin:0;pointer-events:none;transform:rotate(2deg) scale(1.05);box-shadow:0 26px 40px -16px rgba(0,0,0,.6)}

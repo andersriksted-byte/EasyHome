@@ -7155,7 +7155,46 @@ const tvList = () => (Array.isArray(settings.board) ? settings.board : []);
 const tvWhen = (iso) => { const d = new Date(iso); if (isNaN(d)) return ''; const t = startOfDay(new Date());
   return `${sameDay(d, t) ? 'I dag' : sameDay(d, addDays(t, -1)) ? 'I går' : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`} kl. ${hhmm(d)}`; };
 const tvTilt = (id) => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) | 0; return ((Math.abs(h) % 7) - 3) * 0.6; };
-const tvSorted = () => tvList().slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(b.at).localeCompare(String(a.at)));
+const tvSorted = () => tvList().slice().sort((a, b) => (a.ord || 0) - (b.ord || 0) || String(b.at).localeCompare(String(a.at)));
+// Flyt sedler (som på Aulas opslagstavle): hold fingeren på en seddel et øjeblik, træk den hen, hvor den skal hænge, og slip
+const TVD = {};
+function tvDragEnd(drop) {
+  clearTimeout(TVD.t); const { el, ghost, board, on } = TVD; Object.keys(TVD).forEach((k) => delete TVD[k]);
+  if (ghost) ghost.remove(); if (el) el.classList.remove('ot-lift');
+  if (!on || !board) return;
+  TVD.noClick = Date.now();
+  if (!drop) { tvRefresh(); return; }
+  const ids = [...board.querySelectorAll('.ot-n')].map((n) => n.dataset.id);
+  const map = new Map(tvList().map((n) => [n.id, n]));
+  settings.board = ids.map((id, i) => ({ ...map.get(id), ord: i })).filter((n) => n.id).concat(tvList().filter((n) => !ids.includes(n.id)));
+  save(); tvRefresh();
+}
+document.addEventListener('pointerdown', (e) => {
+  const n = e.target.closest && e.target.closest('.ot-board .ot-n'); if (!n || e.target.closest('.ot-x') || e.button > 0) return;
+  tvDragEnd(false); Object.assign(TVD, { el: n, board: n.parentElement, x: e.clientX, y: e.clientY, id: e.pointerId });
+  TVD.t = setTimeout(() => { if (TVD.el !== n) return; const r = n.getBoundingClientRect();
+    const g = n.cloneNode(true); g.removeAttribute('data-act'); g.classList.add('ot-ghost'); g.style.width = r.width + 'px'; g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
+    document.body.appendChild(g); Object.assign(TVD, { on: true, ghost: g, dx: TVD.x - r.left, dy: TVD.y - r.top }); n.classList.add('ot-lift');
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {} }, 350);
+}, true);
+document.addEventListener('pointermove', (e) => { if (TVD.el && e.pointerId === TVD.id) tvMove(e); }, true);
+function tvMove(e) {
+  if (!TVD.on) { if (Math.hypot(e.clientX - TVD.x, e.clientY - TVD.y) > 10) tvDragEnd(false); return; }
+  PHS.last = Date.now(); TVD.ghost.style.left = (e.clientX - TVD.dx) + 'px'; TVD.ghost.style.top = (e.clientY - TVD.dy) + 'px';
+  const t = document.elementFromPoint(e.clientX, e.clientY); const o = t && t.closest('.ot-n');
+  if (o && o !== TVD.el && o.parentElement === TVD.board && !o.classList.contains('ot-ghost')) { const r = o.getBoundingClientRect();
+    const after = e.clientY > r.bottom - r.height / 3 || (e.clientY > r.top + r.height / 3 && e.clientX > r.left + r.width / 2);
+    TVD.board.insertBefore(TVD.el, after ? o.nextSibling : o); }
+  // Træk mod kanten: tavlen ruller med
+  const sc = TVD.board.closest('.ot-svb, .ot-page, .au-solo, main') || document.scrollingElement; const br = sc.getBoundingClientRect();
+  if (e.clientY > br.bottom - 70) sc.scrollTop += 14; else if (e.clientY < br.top + 70) sc.scrollTop -= 14;
+}
+// Android kan afbryde pointer-hændelserne – fingeren følges så via touch
+document.addEventListener('touchmove', (e) => { if (!TVD.on) return; e.preventDefault(); const t = e.touches[0]; if (t && TVD.cancelled) tvMove({ clientX: t.clientX, clientY: t.clientY }); }, { passive: false, capture: true });
+['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, (e) => { if (!TVD.el || e.pointerId !== TVD.id) return; if (ev === 'pointercancel' && TVD.on) { TVD.cancelled = true; return; } tvDragEnd(ev === 'pointerup'); }, true));
+document.addEventListener('touchend', () => { if (TVD.on) tvDragEnd(true); }, true);
+document.addEventListener('click', (e) => { if (TVD.noClick && Date.now() - TVD.noClick < 500 && e.target.closest && e.target.closest('.ot-n')) { e.preventDefault(); e.stopPropagation(); TVD.noClick = 0; } }, true);
+document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.ot-board .ot-n')) e.preventDefault(); }, true);
 // Én seddel: tryk på sedlen = ret den; × = tag ned (andet tryk bekræfter)
 function tvCard(n) { const m = members().find((x) => x.id === n.who);
   return `<article class="ot-n" data-act="tvEdit" data-id="${esc(n.id)}" style="--nc:var(--${esc(n.color || 'pastel1')});--tilt:${tvTilt(n.id)}deg"><i class="ot-pin"></i>
@@ -7210,7 +7249,7 @@ function tvEditor(kind, id) {
     let img = ''; if (cv && st.drawn) { const sm = document.createElement('canvas'); sm.width = 450; sm.height = 320; sm.getContext('2d').drawImage(cv, 0, 0, 450, 320); img = sm.toDataURL('image/png'); }
     const list = tvList().slice();
     if (old) { const i = list.findIndex((n) => n.id === old.id); const upd = { ...old, kind, text, img, who: st.who, color: st.color, ed: new Date().toISOString() }; if (i >= 0) list[i] = upd; else list.unshift(upd); }
-    else list.unshift({ id: uid(), kind, text, img, who: st.who, at: new Date().toISOString(), color: st.color });
+    else list.unshift({ id: uid(), kind, text, img, who: st.who, at: new Date().toISOString(), color: st.color, ord: Math.min(0, ...list.map((n) => n.ord || 0)) - 1 });
     settings.board = list.slice(0, 40); save(); el.remove(); toast(old ? 'Sedlen er rettet' : 'Sat op på tavlen'); tvRefresh(); return true; };
   // Ingen berøring i 2 minutter: er der skrevet/tegnet noget, gemmes det
   el._auto = () => { if (!(dirty || old) || !put(true)) el.remove(); };

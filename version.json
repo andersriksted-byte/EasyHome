@@ -1,5 +1,5 @@
 {
-  "version": "1.331.0",
+  "version": "1.332.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.332.0",
+      "date": "17. december 2026",
+      "title": "Flyt sedlerne på tavlen",
+      "items": [
+        "Hold fingeren på en seddel på Opslagstavlen, træk den hen, hvor den skal hænge, og slip",
+        "Det virker også på tavlen på pauseskærmen",
+        "Nye sedler kommer øverst"
+      ]
+    },
     {
       "version": "1.331.0",
       "date": "17. december 2026",
