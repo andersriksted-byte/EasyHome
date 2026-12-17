@@ -7155,38 +7155,51 @@ const tvList = () => (Array.isArray(settings.board) ? settings.board : []);
 const tvWhen = (iso) => { const d = new Date(iso); if (isNaN(d)) return ''; const t = startOfDay(new Date());
   return `${sameDay(d, t) ? 'I dag' : sameDay(d, addDays(t, -1)) ? 'I går' : `${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`} kl. ${hhmm(d)}`; };
 const tvTilt = (id) => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) | 0; return ((Math.abs(h) % 7) - 3) * 0.6; };
-const tvSorted = () => tvList().slice().sort((a, b) => (a.ord || 0) - (b.ord || 0) || String(b.at).localeCompare(String(a.at)));
-// Flyt sedler (som på Aulas opslagstavle): hold fingeren på en seddel et øjeblik, træk den hen, hvor den skal hænge, og slip
+// Fri placering (som Aulas opslagstavle): hver seddel har x/y som brøkdel af tavlens bredde; ord = hvilken der ligger øverst
+const tvSorted = () => tvList().slice().sort((a, b) => (a.ord || 0) - (b.ord || 0) || String(a.at).localeCompare(String(b.at)));
+const TV_W = 0.3;
+const tvSlot = (i) => ({ x: 0.015 + (i % 3) * 0.333, y: 0.02 + Math.floor(i / 3) * 0.4 });
+const tvPos = (n, i) => (typeof n.x === 'number' && typeof n.y === 'number' ? { x: n.x, y: n.y } : tvSlot(i));
+// Første ledige plads til en ny seddel (målt på tavlen, hvis den er fremme – ellers anslået)
+function tvFreeSpot() {
+  const bd = document.querySelector('.ot-board'); const W = bd && bd.clientWidth;
+  const rs = tvSorted().map((n, i) => { const p = tvPos(n, i); const el = bd && bd.querySelector(`.ot-n[data-id="${CSS.escape(n.id)}"]`); return { ...p, h: el && W ? el.offsetHeight / W : 0.36 }; });
+  for (let y = 0.02; y < 8; y += 0.05) for (const x of [0.015, 0.348, 0.681]) if (!rs.some((r) => x < r.x + TV_W && r.x < x + TV_W && y < r.y + r.h && r.y < y + 0.36)) return { x, y };
+  return { x: 0.015, y: 0.02 };
+}
+// Tavlens højde følger sedlerne (de ligger frit)
+function tvLayout() { document.querySelectorAll('.ot-board').forEach((bd) => { let m = 0; bd.querySelectorAll('.ot-n').forEach((n) => { m = Math.max(m, n.offsetTop + n.offsetHeight); }); bd.style.height = (m + 40) + 'px'; }); }
+document.addEventListener('load', (e) => { if (e.target.classList && e.target.classList.contains('ot-img')) tvLayout(); }, true);
 const TVD = {};
 function tvDragEnd(drop) {
-  clearTimeout(TVD.t); const { el, ghost, board, on } = TVD; Object.keys(TVD).forEach((k) => delete TVD[k]);
-  if (ghost) ghost.remove(); if (el) el.classList.remove('ot-lift');
+  clearTimeout(TVD.t); const { el, board, on } = TVD; Object.keys(TVD).forEach((k) => delete TVD[k]);
+  if (el) el.classList.remove('ot-drag');
   if (!on || !board) return;
   TVD.noClick = Date.now();
   if (!drop) { tvRefresh(); return; }
-  const ids = [...board.querySelectorAll('.ot-n')].map((n) => n.dataset.id);
-  const map = new Map(tvList().map((n) => [n.id, n]));
-  settings.board = ids.map((id, i) => ({ ...map.get(id), ord: i })).filter((n) => n.id).concat(tvList().filter((n) => !ids.includes(n.id)));
+  const W = board.clientWidth; const pos = {}; board.querySelectorAll('.ot-n').forEach((n) => { pos[n.dataset.id] = { x: n.offsetLeft / W, y: n.offsetTop / W }; });
+  const top = Math.max(0, ...tvList().map((n) => n.ord || 0)) + 1;
+  settings.board = tvList().map((n) => ({ ...n, ...(pos[n.id] || {}), ...(n.id === el.dataset.id ? { ord: top } : {}) }));
   save(); tvRefresh();
 }
 document.addEventListener('pointerdown', (e) => {
   const n = e.target.closest && e.target.closest('.ot-board .ot-n'); if (!n || e.target.closest('.ot-x') || e.button > 0) return;
-  tvDragEnd(false); Object.assign(TVD, { el: n, board: n.parentElement, x: e.clientX, y: e.clientY, id: e.pointerId });
-  TVD.t = setTimeout(() => { if (TVD.el !== n) return; const r = n.getBoundingClientRect();
-    const g = n.cloneNode(true); g.removeAttribute('data-act'); g.classList.add('ot-ghost'); g.style.width = r.width + 'px'; g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
-    document.body.appendChild(g); Object.assign(TVD, { on: true, ghost: g, dx: TVD.x - r.left, dy: TVD.y - r.top }); n.classList.add('ot-lift');
+  const bd = n.parentElement; if (bd.clientWidth < 600) return; // smal skærm (telefon): sedlerne står i en liste
+  tvDragEnd(false); Object.assign(TVD, { el: n, board: bd, x: e.clientX, y: e.clientY, id: e.pointerId });
+  TVD.t = setTimeout(() => { if (TVD.el !== n) return;
+    Object.assign(TVD, { on: true, l: n.offsetLeft, tp: n.offsetTop, sl: (bd.closest('.ot-svb, .ot-page, .au-solo, main') || document.scrollingElement).scrollTop }); n.classList.add('ot-drag');
     if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {} }, 350);
 }, true);
 document.addEventListener('pointermove', (e) => { if (TVD.el && e.pointerId === TVD.id) tvMove(e); }, true);
 function tvMove(e) {
   if (!TVD.on) { if (Math.hypot(e.clientX - TVD.x, e.clientY - TVD.y) > 10) tvDragEnd(false); return; }
-  PHS.last = Date.now(); TVD.ghost.style.left = (e.clientX - TVD.dx) + 'px'; TVD.ghost.style.top = (e.clientY - TVD.dy) + 'px';
-  const t = document.elementFromPoint(e.clientX, e.clientY); const o = t && t.closest('.ot-n');
-  if (o && o !== TVD.el && o.parentElement === TVD.board && !o.classList.contains('ot-ghost')) { const r = o.getBoundingClientRect();
-    const after = e.clientY > r.bottom - r.height / 3 || (e.clientY > r.top + r.height / 3 && e.clientX > r.left + r.width / 2);
-    TVD.board.insertBefore(TVD.el, after ? o.nextSibling : o); }
+  PHS.last = Date.now(); const bd = TVD.board; const n = TVD.el; const W = bd.clientWidth;
+  const sc = bd.closest('.ot-svb, .ot-page, .au-solo, main') || document.scrollingElement;
+  const l = Math.max(0, Math.min(W - n.offsetWidth, TVD.l + e.clientX - TVD.x)); const t = Math.max(0, TVD.tp + e.clientY - TVD.y + sc.scrollTop - TVD.sl);
+  n.style.left = l + 'px'; n.style.top = t + 'px';
+  if (t + n.offsetHeight + 40 > bd.offsetHeight) bd.style.height = (t + n.offsetHeight + 40) + 'px';
   // Træk mod kanten: tavlen ruller med
-  const sc = TVD.board.closest('.ot-svb, .ot-page, .au-solo, main') || document.scrollingElement; const br = sc.getBoundingClientRect();
+  const br = sc.getBoundingClientRect();
   if (e.clientY > br.bottom - 70) sc.scrollTop += 14; else if (e.clientY < br.top + 70) sc.scrollTop -= 14;
 }
 // Android kan afbryde pointer-hændelserne – fingeren følges så via touch
@@ -7196,13 +7209,13 @@ document.addEventListener('touchend', () => { if (TVD.on) tvDragEnd(true); }, tr
 document.addEventListener('click', (e) => { if (TVD.noClick && Date.now() - TVD.noClick < 500 && e.target.closest && e.target.closest('.ot-n')) { e.preventDefault(); e.stopPropagation(); TVD.noClick = 0; } }, true);
 document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.ot-board .ot-n')) e.preventDefault(); }, true);
 // Én seddel: tryk på sedlen = ret den; × = tag ned (andet tryk bekræfter)
-function tvCard(n) { const m = members().find((x) => x.id === n.who);
-  return `<article class="ot-n" data-act="tvEdit" data-id="${esc(n.id)}" style="--nc:var(--${esc(n.color || 'pastel1')});--tilt:${tvTilt(n.id)}deg"><i class="ot-pin"></i>
+function tvCard(n, i) { const m = members().find((x) => x.id === n.who); const p = tvPos(n, i);
+  return `<article class="ot-n" data-act="tvEdit" data-id="${esc(n.id)}" style="--nc:var(--${esc(n.color || 'pastel1')});--tilt:${tvTilt(n.id)}deg;--x:${p.x.toFixed(4)};--y:${p.y.toFixed(4)};z-index:${i + 1}"><i class="ot-pin"></i>
     <button class="ot-x${ui.tvDel === n.id ? ' sure' : ''}" data-act="tvDel" data-id="${esc(n.id)}" aria-label="Tag sedlen ned">${ui.tvDel === n.id ? 'Tag ned?' : '×'}</button>
     ${n.img ? `<img class="ot-img" src="${n.img}" alt="Tegning">` : ''}${n.text ? `<p class="ot-tx${!n.img && n.text.length < 60 ? ' big' : ''}">${esc(n.text)}</p>` : ''}
     <footer><span class="ot-av" style="background:${esc((m && m.color) || '#888')}">${esc(initials(m ? m.name : '?'))}</span><span><b>${esc(m ? m.name : 'Ukendt')}</b><small>${esc(tvWhen(n.at))}${n.ed ? ' · rettet' : ''}</small></span></footer></article>`; }
 const tvBar = () => `<div class="ot-bar"><button class="btn primary" data-act="tvNew" data-k="note">＋ Seddel</button><button class="btn" data-act="tvNew" data-k="draw">✎ Tegning</button></div>`;
-const tvBoard = () => { const list = tvSorted(); return list.length ? `<div class="ot-board">${list.map(tvCard).join('')}</div>` : `<div class="ot-empty"><b>Tavlen er tom</b><span>Sæt en seddel eller en tegning op</span></div>`; };
+const tvBoard = () => { const list = tvSorted(); setTimeout(tvLayout, 0); return list.length ? `<div class="ot-board">${list.map((n, i) => tvCard(n, i)).join('')}</div>` : `<div class="ot-empty"><b>Tavlen er tom</b><span>Sæt en seddel eller en tegning op</span></div>`; };
 function pageTavle() { return `<div class="ot-page">${tvBar()}${tvBoard()}</div>`; }
 // Tavlen og pauseskærmens tavle tegnes forfra efter en ændring
 function tvRefresh() { renderMain(false); const o = document.getElementById('tvSv'); if (o) o.querySelector('.ot-svb').innerHTML = tvBoard();
@@ -7249,7 +7262,7 @@ function tvEditor(kind, id) {
     let img = ''; if (cv && st.drawn) { const sm = document.createElement('canvas'); sm.width = 450; sm.height = 320; sm.getContext('2d').drawImage(cv, 0, 0, 450, 320); img = sm.toDataURL('image/png'); }
     const list = tvList().slice();
     if (old) { const i = list.findIndex((n) => n.id === old.id); const upd = { ...old, kind, text, img, who: st.who, color: st.color, ed: new Date().toISOString() }; if (i >= 0) list[i] = upd; else list.unshift(upd); }
-    else list.unshift({ id: uid(), kind, text, img, who: st.who, at: new Date().toISOString(), color: st.color, ord: Math.min(0, ...list.map((n) => n.ord || 0)) - 1 });
+    else list.unshift({ id: uid(), kind, text, img, who: st.who, at: new Date().toISOString(), color: st.color, ord: Math.max(0, ...list.map((n) => n.ord || 0)) + 1, ...tvFreeSpot() });
     settings.board = list.slice(0, 40); save(); el.remove(); toast(old ? 'Sedlen er rettet' : 'Sat op på tavlen'); tvRefresh(); return true; };
   // Ingen berøring i 2 minutter: er der skrevet/tegnet noget, gemmes det
   el._auto = () => { if (!(dirty || old) || !put(true)) el.remove(); };

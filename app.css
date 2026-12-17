@@ -8337,3 +8337,11 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .ot-board .ot-n{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .ot-n.ot-lift{opacity:.28;transform:rotate(0) scale(.96);transition:opacity .15s,transform .15s}
 .ot-ghost{position:fixed;z-index:7000;margin:0;pointer-events:none;transform:rotate(2deg) scale(1.05);box-shadow:0 26px 40px -16px rgba(0,0,0,.6)}
+/* Fri placering + flad tegning (ingen slørede skygger, glasslør eller overgange – de gav firkanter på vægskærmen ligesom på Lys-siden) */
+.ot-board{display:block!important;position:relative;container-type:inline-size;min-height:60vh;padding:0!important;margin:6px 6px 30px}
+.ot-board .ot-n{position:absolute;left:calc(var(--x) * 100%);top:calc(var(--y) * 100cqw);width:30%;margin:0;box-shadow:0 3px 0 rgba(0,0,0,.22);transition:none}
+.ot-n.ot-drag{z-index:999!important;box-shadow:0 6px 0 rgba(0,0,0,.28);outline:3px solid color-mix(in srgb,var(--nc) 55%,#fff);transform:rotate(0)}
+.ot-pin{box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.ot-ghost,.ot-n.ot-lift{display:none}
+@container (max-width:600px){.ot-board .ot-n{position:relative;left:auto;top:auto;width:auto;margin:0 0 18px}}
+.ot-sv{background:rgba(10,11,14,.9);-webkit-backdrop-filter:none;backdrop-filter:none;transform:none;transition:opacity .25s}

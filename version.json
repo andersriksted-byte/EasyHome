@@ -1,5 +1,5 @@
 {
-  "version": "1.332.0",
+  "version": "1.333.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,17 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.333.0",
+      "date": "17. december 2026",
+      "title": "Sæt sedlerne lige hvor du vil",
+      "items": [
+        "Hold fingeren på en seddel og træk den hen, hvor den skal hænge – den bliver præcis der",
+        "Den seddel, du sidst har flyttet, ligger øverst",
+        "Nye sedler finder selv en ledig plads",
+        "Tavlen tegnes mere enkelt, så der ikke kommer firkanter på skærmen"
+      ]
+    },
     {
       "version": "1.332.0",
       "date": "17. december 2026",
