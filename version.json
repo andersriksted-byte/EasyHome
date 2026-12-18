@@ -1,5 +1,5 @@
 {
-  "version": "1.335.0",
+  "version": "1.336.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.336.0",
+      "date": "18. december 2026",
+      "title": "Papirkurv på opslagstavlen",
+      "items": [
+        "Når du flytter en seddel, kommer der en papirkurv nederst – slip sedlen på den, så tages den ned",
+        "Virker både på siden Opslagstavle og på tavlen på pauseskærmen",
+        "Krydset på sedlen virker stadig"
+      ]
+    },
     {
       "version": "1.335.0",
       "date": "18. december 2026",

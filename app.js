@@ -7204,12 +7204,20 @@ function tvFreeSpot() {
 function tvLayout() { document.querySelectorAll('.ot-board').forEach((bd) => { let m = 0; bd.querySelectorAll('.ot-n').forEach((n) => { m = Math.max(m, n.offsetTop + n.offsetHeight); }); bd.style.height = (m + 40) + 'px'; }); }
 document.addEventListener('load', (e) => { if (e.target.classList && e.target.classList.contains('ot-img')) tvLayout(); }, true);
 const TVD = {};
+// Papirkurven: vises nederst, mens en seddel flyttes – slip sedlen på den for at tage den ned
+function tvTrash(on) { let t = document.getElementById('tvTrash');
+  if (!on) { if (t) t.remove(); return; }
+  if (t) return; t = document.createElement('div'); t.id = 'tvTrash'; t.className = 'ot-trash' + (document.getElementById('tvSv') ? ' sv' : '');
+  t.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Tag ned</span>';
+  document.body.appendChild(t); }
 function tvDragEnd(drop) {
-  clearTimeout(TVD.t); const { el, board, on } = TVD; Object.keys(TVD).forEach((k) => delete TVD[k]);
-  if (el) el.classList.remove('ot-drag');
+  clearTimeout(TVD.t); const { el, board, on, hot } = TVD; Object.keys(TVD).forEach((k) => delete TVD[k]);
+  if (el) el.classList.remove('ot-drag'); tvTrash(false);
   if (!on || !board) return;
   TVD.noClick = Date.now();
   if (!drop) { tvRefresh(); return; }
+  // Sluppet over papirkurven: sedlen tages ned
+  if (hot) { settings.board = tvList().filter((n) => n.id !== el.dataset.id); save(); tvRefresh(); toast('Sedlen er taget ned'); return; }
   const W = board.clientWidth; const pos = {}; board.querySelectorAll('.ot-n').forEach((n) => { pos[n.dataset.id] = { x: n.offsetLeft / W, y: n.offsetTop / W }; });
   const top = Math.max(0, ...tvList().map((n) => n.ord || 0)) + 1;
   settings.board = tvList().map((n) => ({ ...n, ...(pos[n.id] || {}), ...(n.id === el.dataset.id ? { ord: top } : {}) }));
@@ -7220,7 +7228,7 @@ document.addEventListener('pointerdown', (e) => {
   const bd = n.parentElement; if (bd.clientWidth < 600) return; // smal skærm (telefon): sedlerne står i en liste
   tvDragEnd(false); Object.assign(TVD, { el: n, board: bd, x: e.clientX, y: e.clientY, id: e.pointerId });
   TVD.t = setTimeout(() => { if (TVD.el !== n) return;
-    Object.assign(TVD, { on: true, l: n.offsetLeft, tp: n.offsetTop, sl: (bd.closest('.ot-svb, .ot-page, .au-solo, main') || document.scrollingElement).scrollTop }); n.classList.add('ot-drag');
+    Object.assign(TVD, { on: true, l: n.offsetLeft, tp: n.offsetTop, sl: (bd.closest('.ot-svb, .ot-page, .au-solo, main') || document.scrollingElement).scrollTop }); n.classList.add('ot-drag'); tvTrash(true);
     if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {} }, 350);
 }, true);
 document.addEventListener('pointermove', (e) => { if (TVD.el && e.pointerId === TVD.id) tvMove(e); }, true);
@@ -7230,6 +7238,8 @@ function tvMove(e) {
   const sc = bd.closest('.ot-svb, .ot-page, .au-solo, main') || document.scrollingElement;
   const l = Math.max(0, Math.min(W - n.offsetWidth, TVD.l + e.clientX - TVD.x)); const t = Math.max(0, TVD.tp + e.clientY - TVD.y + sc.scrollTop - TVD.sl);
   n.style.left = l + 'px'; n.style.top = t + 'px';
+  const tr = document.getElementById('tvTrash'); if (tr) { const r = tr.getBoundingClientRect(); const hot = e.clientX > r.left - 20 && e.clientX < r.right + 20 && e.clientY > r.top - 20 && e.clientY < r.bottom + 20;
+    if (hot !== !!TVD.hot) { TVD.hot = hot; tr.classList.toggle('hot', hot); n.classList.toggle('ot-bin', hot); } }
   if (t + n.offsetHeight + 40 > bd.offsetHeight) bd.style.height = (t + n.offsetHeight + 40) + 'px';
   // Træk mod kanten: tavlen ruller med
   const br = sc.getBoundingClientRect();

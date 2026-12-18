@@ -8368,3 +8368,8 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .vi-box .kal-av svg{width:24px;height:24px}
 .vi-box .va-btns.sv-c{justify-content:center}.vi-box .va-btns.sv-c .btn{min-width:200px}
 .vi-box[style*="pastel3"] .kal-av{color:#24262b}
+/* Papirkurv mens en seddel flyttes (nederst i midten) */
+.ot-trash{position:fixed;z-index:7100;left:50%;bottom:calc(4vmin + 30px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:120px;height:120px;border-radius:50%;background:color-mix(in srgb,var(--card,#1d1f24) 92%,transparent);color:var(--muted,#aaa);border:2px dashed color-mix(in srgb,var(--text,#fff) 30%,transparent);font:500 14px Outfit,system-ui,sans-serif;pointer-events:none}
+.ot-trash.sv{bottom:calc(4vmin + 90px);background:#1d1f24;color:#ccc}
+.ot-trash.hot{background:#E5484D;color:#fff;border:2px solid #E5484D;width:136px;height:136px}
+.ot-n.ot-bin{opacity:.55}
