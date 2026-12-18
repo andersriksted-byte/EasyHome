@@ -1,5 +1,5 @@
 {
-  "version": "1.334.1",
+  "version": "1.334.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.334.2",
+      "date": "18. december 2026",
+      "title": "Blød overgang til pauseskærmen",
+      "items": [
+        "Pauseskærmen toner nu blødt ind over 2 sekunder – ligesom skiftet mellem de andre skærme"
+      ]
+    },
     {
       "version": "1.334.1",
       "date": "18. december 2026",

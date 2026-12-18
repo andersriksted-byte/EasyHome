@@ -5829,7 +5829,7 @@ function phSaverOpen() {
   if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-bellb" data-act="svBell" aria-label="Beskeder">${BELL_SVG}<i hidden></i></button>`);
   if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-tv" data-act="tvSv" aria-label="Opslagstavle"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h5M8 12h8M8 16h4"/></svg>${tvList().length ? `<i>${tvList().length}</i>` : ''}</button>`);
   if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-mic" data-act="vaMic" aria-label="Tal til skærmen"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`);
-  document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('show')); phPaint(true);
+  document.body.appendChild(el); void el.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show'))); phPaint(true); // toner ind over 2 sek. (som skiftet fra startsiden)
   PHS.wxMin = -1; if (corner) wxcPaint(); // vejret tegnes med det samme – også når pauseskærmen åbnes igen inden for samme minut
   phTick(); svBellCount();
 }
@@ -5841,7 +5841,7 @@ function appBanner(build) {
   b.innerHTML = `<div><b>Ny app til skærmen</b><span>Build ${esc(String(build))}</span></div><button class="btn primary" data-act="appUpdate">Opdater appen</button>`;
   document.body.appendChild(b);
 }
-function phSaverClose() { tvSaverClose(); document.getElementById('svBell')?.remove(); const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; PHS.musForce = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
+function phSaverClose() { tvSaverClose(); document.getElementById('svBell')?.remove(); const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; PHS.musForce = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.style.transition = 'opacity .4s'; el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }

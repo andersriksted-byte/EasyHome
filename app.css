@@ -8357,3 +8357,5 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .sb-box{width:min(720px,94vw);max-height:80vh;display:flex;flex-direction:column;gap:14px}
 .sb-body{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:12px}
 .sb-box .va-btns{display:flex;justify-content:center}.sb-box .va-btns .btn{min-width:200px;height:var(--h-btn,48px)}
+/* Pauseskærmen toner ind over 2 sek. – samme bløde fade som mellem de andre skærme */
+.ph-saver{transition:opacity 2s ease}
