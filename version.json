@@ -1,5 +1,5 @@
 {
-  "version": "1.334.0",
+  "version": "1.334.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.334.1",
+      "date": "18. december 2026",
+      "title": "Hjemknappen på startsiden",
+      "items": [
+        "Hjemknappen på startsiden går nu direkte til pauseskærmen – uden at vise Dashboard et øjeblik"
+      ]
+    },
     {
       "version": "1.334.0",
       "date": "18. december 2026",
