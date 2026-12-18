@@ -54,6 +54,7 @@ Brugeren har vist AViiHub-dashboardet (Henrik Baron Vejrup) og "Vininvestoren"-s
 - Vægskærmen har en mikrofon nederst (og på pauseskærmen) og i alle tekstfelter (diktér). Talegenkendelsen sker i Android-appen (op "listen").
 - **Bekræftelse (ændret af brugeren dec. 2026):** stemmen viser altid, hvad den hørte, og en beskrevet handling. Er kommandoen tydelig (rum/lampe fundet, sikker match på musik), udføres den med det samme efter et kort "Udfører …" med Fortryd (1,5 sek.). Er den i tvivl, venter den på Udfør (ret teksten/fravælg/tal igen/annullér). Indkøb og madplan går altid gennem Madros rettevindue. Gælder alle nye stemmekommandoer (sæt `sure` på handlingen).
 - Bekræftelsesvinduerne skal kunne bruges oven på pauseskærmen uden at lukke den.
+- Pauseskærmens knapper nederst (dec. 2026): Overblik (dagens overblik for familien) · Opslagstavle · mikrofon · klokke – alle åbner oven på pauseskærmen.
 
 ## Designregler fra brugeren
 - **Kort (widgets): oplæg før upload.** Når et kort laves eller ændres, gennemgås ALLE størrelser (mindst 1×1, 2×1, 1×2, 2×2, 3×1, 3×2 og de største, kortet kan få – dvs. alle fire former tiny/wide/tall/big), og hver størrelse får sin bedst mulige opstilling. Brugeren får skærmbilleder af kortet i alle størrelserne (gerne samlet på ét billede) sammen med besked om opdateringen, så der kan justeres bagefter. Der pushes uden at vente på godkendelse (ændret dec. 2026).

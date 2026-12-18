@@ -1,5 +1,5 @@
 {
-  "version": "1.334.2",
+  "version": "1.335.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.335.0",
+      "date": "18. december 2026",
+      "title": "Dagens overblik på pauseskærmen",
+      "items": [
+        "Ny kalenderknap nederst på pauseskærmen viser dagens overblik for hele familien",
+        "Aktiviteter, aftensmad, to do'er og lektier til næste skoledag – samlet ét sted",
+        "Pauseskærmen bliver ved, mens du kigger"
+      ]
+    },
     {
       "version": "1.334.2",
       "date": "18. december 2026",

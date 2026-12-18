@@ -8359,3 +8359,12 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .sb-box .va-btns{display:flex;justify-content:center}.sb-box .va-btns .btn{min-width:200px;height:var(--h-btn,48px)}
 /* Pauseskærmen toner ind over 2 sek. – samme bløde fade som mellem de andre skærme */
 .ph-saver{transition:opacity 2s ease}
+/* Fire knapper på pauseskærmen, samlet i midten: overblik · tavle · mikrofon · klokke */
+.ph-day{position:fixed;z-index:60;bottom:calc(4vmin + min(5.5vmin,50px) + 40px);left:calc(50% - 29px - 123px);width:58px;height:58px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);cursor:pointer}
+.ph-day svg{width:24px;height:24px}
+.ph-saver .ph-tv{left:calc(50% - 29px - 41px)}
+.ph-saver .ph-mic{left:calc(50% + 41px)!important}
+.ph-saver .ph-bellb{left:calc(50% - 29px + 123px)}
+.vi-box .kal-av svg{width:24px;height:24px}
+.vi-box .va-btns.sv-c{justify-content:center}.vi-box .va-btns.sv-c .btn{min-width:200px}
+.vi-box[style*="pastel3"] .kal-av{color:#24262b}

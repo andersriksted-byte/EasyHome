@@ -3258,6 +3258,36 @@ async function vaShowDay(m, off) {
   const close = () => { el.remove(); clearTimeout(tm); }; const tm = setTimeout(close, 90000);
   el.querySelector('#viOk').addEventListener('click', close); el.addEventListener('click', (ev) => { if (ev.target === el) close(); });
 }
+// Dagens overblik for hele familien (knappen på pauseskærmen): aktiviteter, aftensmad, to do og lektier til næste skoledag
+async function svDayOpen() {
+  const now = new Date(); const d = startOfDay(now); const ms = members(); const who = (id) => ms.find((m) => m.id === id);
+  const evs = kalDayItems(d).evs.filter((e) => (e.allDay ? true : e.end > now)).sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
+  const tds = svcUsed('todo') ? kalTodos(d).filter((x) => !x.done) : [];
+  const late = svcUsed('todo') ? TD.items().filter((i) => i.due && !i.done && TD.fromIso(i.due) < d) : [];
+  let meal = null; try { if (svcUsed('madro') && MD.mealsOn) meal = MD.mealsOn(now).filter((m) => !m.note || m.title)[0]; } catch (e) { meal = null; }
+  let nx = addDays(d, 1); while (nx.getDay() === 0 || nx.getDay() === 6) nx = addDays(nx, 1);
+  const nxL = sameDay(nx, addDays(d, 1)) ? 'i morgen' : DAYS_LONG[nx.getDay()];
+  const hw = [];
+  if (svcUsed('aula')) { const mon = addDays(startOfDay(nx), -((nx.getDay() + 6) % 7)); const wk = isoWeekKey(mon); const H = AU.homework[wk];
+    if (!H || !H.persons) await AU.loadHomework(wk).catch(() => {});
+    ms.forEach((m) => { const k = aulaKidOf(m.id); if (k) auHwDay(k, nx).forEach((h) => hw.push({ m, h })); }); }
+  const names = (ids) => (ids || []).map((id) => (who(id) || {}).name).filter(Boolean).map((n) => n.split(' ')[0]).join(', ');
+  const row = (ic, a, b, cls = '') => `<div class="vi-r${cls}"><i>${ic}</i><span><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}</span></div>`;
+  const sec = (h, rows) => rows.length ? `<div class="vi-s"><div class="vi-h">${esc(h)}</div>${rows.join('')}</div>` : '';
+  const body = sec('Aktiviteter', evs.map((e) => { const o = who(kalOwner(e)); return row('📅', e.title, [e.allDay ? 'Hele dagen' : `${hhmm(e.start)}–${hhmm(e.end)}`, o && o.name.split(' ')[0], e.location && e.location.split(/\n|,/)[0]].filter(Boolean).join(' · ')); }))
+    + (meal ? sec('Aftensmad', [row('🍽️', meal.title, '')]) : '')
+    + sec('To do', [...late.map((x) => row('⏰', x.title, ['For sent', names(TD.whoList(x.who))].filter(Boolean).join(' · '), ' late')), ...tds.map((x) => row('☐', x.title.replace(/^\S+\s/, (w) => /\p{Extended_Pictographic}/u.test(w) ? '' : w), names(x.who)))])
+    + sec(`Lektier til ${nxL}`, hw.map(({ m, h }) => row('📚', `${m.name.split(' ')[0]} · ${h.subject || (h.type === 'assignment' ? 'Opgave' : 'Lektie')}`, h.text)));
+  const empty = !evs.length && !tds.length && !late.length && !hw.length && !meal;
+  document.getElementById('vaInfo')?.remove();
+  const el = document.createElement('div'); el.id = 'vaInfo'; el.className = 'upd-modal va-modal'; el.setAttribute('role', 'dialog');
+  el.innerHTML = `<div class="upd-box va-in vi-box" style="--pc:var(--pastel3)"><div class="vi-top"><span class="kal-av">${svg('kalender', 24)}</span><span><small>Overblik</small><b>${esc(cap(longDate(now)))}</b></span></div>
+    ${empty ? '<div class="vi-none">✓ Intet på programmet i dag</div>' : `<div class="vi-list">${body}</div>`}
+    <div class="va-btns sv-c"><button class="btn" id="viOk">Luk</button></div></div>`;
+  document.body.appendChild(el);
+  const close = () => { el.remove(); clearTimeout(tm); }; const tm = setTimeout(close, 120000);
+  el.querySelector('#viOk').addEventListener('click', close); el.addEventListener('click', (ev) => { if (ev.target === el) close(); });
+}
 async function vaPlan(text) {
   const t = vaNorm(text);
   // "Kom med et forslag til ugens menu / næste uges madplan" → Madros ugeforslag (der vælges og gemmes i forslaget)
@@ -5826,6 +5856,7 @@ function phSaverOpen() {
   const md = phMode(); const corner = md === 'photos' && phCfg().wx; PHS.wxSel = -1; PHS.wxOn = false; PHS.wxBig = false; PHS.wxAnim = 0;
   el.innerHTML = (md !== 'weather' ? phBox('full') : '') + (corner ? '<div class="wxc" id="wxc" data-wxc><div class="wxc-ui" id="wxcUi"></div></div>' : '') + (md === 'weather' || corner ? '<div class="wxs" id="wxs"><canvas class="wxs-cv"></canvas><div class="wxs-ui" id="wxsUi"></div></div>' : '') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '') + '<div class="ph-info" id="phInfo"></div><div class="ph-news" id="phNews"></div>';
   if (phCfg().clock) el.classList.add('tl'); // vejret står under uret (som på musikpauseskærmen)
+  if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-day" data-act="svDay" aria-label="Dagens overblik">${svg('kalender', 24)}</button>`);
   if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-bellb" data-act="svBell" aria-label="Beskeder">${BELL_SVG}<i hidden></i></button>`);
   if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-tv" data-act="tvSv" aria-label="Opslagstavle"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h5M8 12h8M8 16h4"/></svg>${tvList().length ? `<i>${tvList().length}</i>` : ''}</button>`);
   if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-mic" data-act="vaMic" aria-label="Tal til skærmen"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`);
@@ -5846,7 +5877,7 @@ function phSaverClose() { tvSaverClose(); document.getElementById('svBell')?.rem
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
   // Stemmen virker oven på pauseskærmen: mikrofonen og bekræftelsesvinduerne må trykkes, uden at pauseskærmen lukker
-  if (e.target && e.target.closest && e.target.closest('#vaBox, #vaInfo, #amQm, #tvEd, #tvSv, #svBell, #mdRev, .ph-mic, .ph-tv, .ph-bellb, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
+  if (e.target && e.target.closest && e.target.closest('#vaBox, #vaInfo, #amQm, #tvEd, #tvSv, #svBell, #mdRev, .ph-mic, .ph-tv, .ph-bellb, .ph-day, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
   // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
   // Trykket når aldrig det, der ligger bagved
   if (PHS.saver) {
@@ -7748,6 +7779,7 @@ const act = {
   tvEdit: (b) => { if (ui.tvDel) { ui.tvDel = null; tvRefresh(); return; } tvEditor('', b.dataset.id); },
   tvSv: () => tvSaverOpen(),
   svBell: () => svBellOpen(),
+  svDay: () => { svDayOpen(); },
   tvSvClose: () => tvSaverClose(),
   tvDel: (b) => { const id = b.dataset.id; if (ui.tvDel !== id) { ui.tvDel = id; tvRefresh(); setTimeout(() => { if (ui.tvDel === id) { ui.tvDel = null; tvRefresh(); } }, 4000); return; }
     ui.tvDel = null; settings.board = tvList().filter((n) => n.id !== id); save(); tvRefresh(); },
