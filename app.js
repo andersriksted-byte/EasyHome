@@ -5919,6 +5919,9 @@ function chapVinyl() {
 // Glidende overgang: knappens foto glider op og bliver til sidens fotohoved (eller fylder skærmen og toner ud)
 function chapClose(slow) { const el = document.getElementById('chap'); if (!el) return; const bw = document.getElementById('bellWrapChap'); if (bw) bw.id = ''; ui.bellOpen = false; setTimeout(renderBell, 0); el.id = ''; el.classList.add(slow ? 'fade2' : 'out'); setTimeout(() => el.remove(), slow ? 2100 : 500); }
 function phSaverOpen() {
+  // Kun én pauseskærm ad gangen: to oven på hinanden gjorde, at den øverste ikke kunne lukkes og hverken fik musik, vejr eller kampe
+  const open = document.getElementById('phSaver'); if (PHS.saver && open) { if (PHS.musForce) phPaint(true); return; }
+  document.querySelectorAll('.ph-saver').forEach((x) => x.remove());
   // Nyt tilfældigt billede hver gang pauseskærmen tændes (ikke det, der stod sidst)
   PHS.idx++; PHS.at = Date.now();
   PHS.saver = true; const el = document.createElement('div'); el.id = 'phSaver'; el.className = 'ph-saver';
@@ -5941,7 +5944,7 @@ function appBanner(build) {
   b.innerHTML = `<div><b>Ny app til skærmen</b><span>Build ${esc(String(build))}</span></div><button class="btn primary" data-act="appUpdate">Opdater appen</button>`;
   document.body.appendChild(b);
 }
-function phSaverClose() { tvSaverClose(); document.getElementById('svBell')?.remove(); const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; PHS.musForce = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.style.transition = 'opacity .4s'; el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
+function phSaverClose() { tvSaverClose(); document.getElementById('svBell')?.remove(); const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; PHS.musForce = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; document.querySelectorAll('.ph-saver').forEach((x) => { x.id = ''; x.style.pointerEvents = 'none'; x.style.transition = 'opacity .4s'; x.classList.remove('show'); setTimeout(() => x.remove(), 400); }); }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
@@ -5949,6 +5952,8 @@ function phSaverClose() { tvSaverClose(); document.getElementById('svBell')?.rem
   if (e.target && e.target.closest && e.target.closest('#vaBox, #vaInfo, #amQm, #tvEd, #tvSv, #svBell, #mdRev, .ph-mic, .ph-tv, .ph-bellb, .ph-day, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
   // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
   // Trykket når aldrig det, der ligger bagved
+  // Sikkerhedsnet: en pauseskærm, der hænger tilbage uden at være aktiv, fjernes ved første tryk
+  if (!PHS.saver && e.target && e.target.closest && e.target.closest('.ph-saver')) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); phSaverClose(); return; }
   if (PHS.saver) {
     e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now();
     if (e.type !== 'pointerdown') { phSaverClose(); return; }
