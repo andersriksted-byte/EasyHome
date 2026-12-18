@@ -5352,16 +5352,19 @@ function lyCWheel(key, cur) {
     x = 50 + 50 * sat * Math.sin(h); y = 50 - 50 * sat * Math.cos(h); col = `rgb(${r},${g},${b})`; }
   return `<div class="ly-wheel" data-lywheel="${esc(key)}" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--kc:${col}" role="slider" aria-label="Farve"><i class="ly-wk"></i></div>`;
 }
-const lyWheelRgb = (el, e) => { const r = el.getBoundingClientRect(); const dx = (e.clientX - r.left) / r.width - 0.5, dy = (e.clientY - r.top) / r.height - 0.5;
+const lyWheelRgb = (el, e, rr) => { const r = rr || el.getBoundingClientRect(); if (!r.width) return null; const dx = (e.clientX - r.left) / r.width - 0.5, dy = (e.clientY - r.top) / r.height - 0.5;
   const sat = Math.min(1, Math.hypot(dx, dy) * 2); let h = Math.atan2(dx, -dy) * 180 / Math.PI; if (h < 0) h += 360;
   const hc = lyHueRgb(h); const c = hc.map((v) => Math.round(255 - (255 - v) * sat));
   el.style.setProperty('--x', (50 + 50 * sat * Math.sin(h * Math.PI / 180)).toFixed(1) + '%'); el.style.setProperty('--y', (50 - 50 * sat * Math.cos(h * Math.PI / 180)).toFixed(1) + '%'); el.style.setProperty('--kc', `rgb(${c})`);
   return c; };
-{ let wEl = null, wLast = 0, wC = null;
-  const send = () => { if (!wEl || !wC) return; const ms = lyMacs(wEl.dataset.lywheel).filter((m) => (LY.state.lamps[m] || {}).color); const cur = LY.state.lamps[ms[0]] || {}; lyDo(ms, { state: true, r: wC[0], g: wC[1], b: wC[2], dimming: cur.dim || 100 }); wLast = Date.now(); };
-  document.addEventListener('pointerdown', (e) => { const el = e.target.closest && e.target.closest('[data-lywheel]'); if (!el) return; e.preventDefault(); wEl = el; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (x) { /* */ } wC = lyWheelRgb(el, e); send(); });
-  document.addEventListener('pointermove', (e) => { if (!wEl) return; wC = lyWheelRgb(wEl, e); if (Date.now() - wLast > 300) send(); });
-  const up = () => { if (!wEl) return; send(); wEl.classList.remove('drag'); wEl = null; };
+// Cirklen måles, når fingeren sættes: tegnes siden om undervejs (lampernes svar), regnes der stadig rigtigt, og farven vises på den cirkel, der står nu
+{ let wEl = null, wLast = 0, wC = null, wR = null, wKey = '';
+  const live = () => document.querySelector(`[data-lywheel="${CSS.escape(wKey)}"]`) || wEl;
+  const pick = (e) => { const c = lyWheelRgb(live(), e, wR); if (c && c.every((v) => Number.isFinite(v))) wC = c; };
+  const send = () => { if (!wEl || !wC) return; const ms = lyMacs(wKey).filter((m) => (LY.state.lamps[m] || {}).color); const cur = LY.state.lamps[ms[0]] || {}; lyDo(ms, { state: true, r: wC[0], g: wC[1], b: wC[2], dimming: cur.dim || 100 }); wLast = Date.now(); };
+  document.addEventListener('pointerdown', (e) => { const el = e.target.closest && e.target.closest('[data-lywheel]'); if (!el) return; e.preventDefault(); wEl = el; wKey = el.dataset.lywheel; wR = el.getBoundingClientRect(); wC = null; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (x) { /* */ } pick(e); send(); });
+  document.addEventListener('pointermove', (e) => { if (!wEl) return; pick(e); if (Date.now() - wLast > 300) send(); });
+  const up = () => { if (!wEl) return; send(); live().classList.remove('drag'); wEl = null; wR = null; };
   document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); }
 function lyPanel(key) {
   const ls = lyMacs(key).map((m) => LY.state.lamps[m]).filter(Boolean); if (!ls.length) return '';
