@@ -1382,7 +1382,44 @@ function tdHub(who, rows, when2, archive, weekCard) {
   const repList = (TD.chores().length || reps.length ? TD.chores().map(cRow).join('') + reps.map(rRow).join('') : '<div class="tdh-none">Ingen gentagne to do</div>') + (house.length ? `<div class="tdh-gh">Huset<span>${house.length}</span></div>${house.map(hRow).join('')}` : '');
   const undo = ui.houseUndo ? `<button class="linkbtn" data-act="houseUndo" data-id="${esc(ui.houseUndo)}">Fortryd</button>` : '';
   const tabs = `<div class="ts-tabsbar"><div class="seg tdc-seg"><button class="${c.mode === 'once' ? 'on' : ''}" data-act="tdcMode" data-v="once">Én gang</button><button class="${c.mode === 'rep' ? 'on' : ''}" data-act="tdcMode" data-v="rep">Gentages</button></div></div>`;
-  return `<div class="tdh">${tabs}${composer}<div class="tdh-cols"><section class="card tdh-col"><div class="tdh-k">Enkeltstående<span>${items.length}</span>${undo}</div>${oneList}</section><section class="card tdh-col"><div class="tdh-k">Gentagne<span>${TD.chores().length + reps.length}</span></div>${repList}</section></div>${archive}${weekCard}</div>`;
+  // ===== Sorteret efter tid (dec. 2026): Nu (forsinket + i dag, alle typer) · Snart (næste 7 dage) · Senere (foldet). Faste opgaver har deres egen underfane =====
+  const tab = ui.tdTab || 'nu'; const wk7 = addDays(today, 8);
+  const subTabs = `<div class="tdv-tabs"><button class="${tab === 'nu' ? 'on' : ''}" data-act="tdTab" data-v="nu">Opgaver</button><button class="${tab === 'faste' ? 'on' : ''}" data-act="tdTab" data-v="faste">Faste opgaver</button></div>`;
+  if (tab === 'faste') return `<div class="tdh">${subTabs}<div class="tdv-bar"><button class="btn primary tdv-new" data-act="tdNew" data-v="rep">＋ Ny fast opgave</button></div>${ui.tdNew ? `<div class="tdv-comp">${tabs}${composer}</div>` : ''}<section class="card tdh-col tdv-faste"><div class="tdh-k">Faste opgaver<span>${TD.chores().length + reps.length + house.length}</span></div>${repList}</section>${weekCard}</div>`;
+  // Faste pligter (dag/uge): hvornår de skal være klaret
+  const chAll = TD.choresOn(today); const chMine = chAll.filter((x) => tdMine(who)(x.who));
+  const chDue = (x) => { const d = startOfDay(x.occ.due); return x.c.every === 'day' || x.late || d <= today ? today : d; };
+  const chRow = (x) => `<div class="tdh-r rep${x.done ? ' done' : ''}${x.late ? ' late' : ''}">${tdCheck(x.done, `data-act="todoChore" data-id="${esc(x.c.id)}" data-key="${esc(x.occ.key)}" data-who="${esc(x.who)}"`, (x.done ? 'Fortryd: ' : 'Udført: ') + x.c.title)}<span class="tdh-m"><b>${esc(x.c.icon || '✅')} ${esc(x.c.title)}</b><small>↻ ${esc(choreWhen(x))}</small></span>${tdAv(x.who)}</div>`;
+  const hNow = house.filter((r) => r.late || r.now); const hSoon = house.filter((r) => !r.late && !r.now && r.due && r.due < wk7); const hLater = house.filter((r) => !r.late && !r.now && !(r.due && r.due < wk7));
+  const iNow = items.filter((r) => r.late || (r.due && r.due < addDays(today, 1))); const iSoon = items.filter((r) => !r.late && r.due && r.due >= addDays(today, 1) && r.due < wk7); const iLater = items.filter((r) => !r.late && !(r.due && r.due < wk7));
+  const repSoon = reps.filter((i) => { const d = TD.fromIso(i.due); return d > today && d < wk7; });
+  const repRow = (it) => { const d = TD.fromIso(it.due); return `<div class="tdh-r rep planned"><span class="tdchk ghost" aria-hidden="true"></span><button class="tdh-m" data-act="tdREdit" data-v="${esc(it.id)}"><b>${esc(it.icon || '🔁')} ${esc(it.title)}</b><small>↻ ${esc(cap(DAYS[d.getDay()]))} ${d.getDate()}/${d.getMonth() + 1}</small></button>${tdAv(it.who)}</div>`; };
+  const chOpenNow = chMine.filter((x) => !x.done && sameDay(chDue(x), today)); const chSoon = chMine.filter((x) => !x.done && !sameDay(chDue(x), today));
+  // Klaret i dag: overstreget nederst i Nu (gøremål kan fortrydes med fluebenet)
+  const dnToday = TD.doneItems(who).filter((i) => i.doneAt && sameDay(new Date(i.doneAt), today));
+  const hsToday = HS2.history().filter((x) => TD.forWho(x.t.who, who) && sameDay(x.d, today));
+  const doneRows = [...chMine.filter((x) => x.done).map(chRow),
+    ...dnToday.map((i) => `<div class="tdh-r done">${tdCheck(true, `data-act="todoItem" data-id="${esc(i.id)}"`, 'Fortryd: ' + i.title)}<span class="tdh-m"><b>${esc(i.title)}</b><small>Klaret ${esc(hhmm(new Date(i.doneAt)))}</small></span>${tdAv(i.doneBy || i.who)}</div>`),
+    ...hsToday.map((x) => `<div class="tdh-r done"><span class="tdchk on ghost" aria-hidden="true">✓</span><span class="tdh-m"><b>${esc(x.t.icon)} ${esc(HS2.nameOf(x.t))}</b><small>Klaret i dag</small></span>${tdAv(x.by || x.t.who)}</div>`)];
+  const lateRows = [...iNow.filter((r) => r.late).map(iRow), ...hNow.filter((r) => r.late).map(hRow), ...chOpenNow.filter((x) => x.late).map(chRow)];
+  const todayRows = [...iNow.filter((r) => !r.late).map(iRow), ...chOpenNow.filter((x) => !x.late).map(chRow), ...hNow.filter((r) => !r.late).map(hRow)];
+  const nNow = lateRows.length + todayRows.length;
+  const soonRows = [...iSoon.sort((a, b) => a.due - b.due).map(iRow), ...chSoon.map(chRow), ...hSoon.map(hRow), ...repSoon.map(repRow)];
+  const laterRows = [...iLater.filter((r) => r.due).sort((a, b) => a.due - b.due).map(iRow), ...hLater.map(hRow), ...iLater.filter((r) => !r.due).map(iRow)];
+  // Hvem-knapper med antal (det der skal gøres nu)
+  const cnt = (id) => { const mine = (w) => !id || TD.forWho(w, id);
+    return TD.openItems(id).filter((i) => !i.due || TD.fromIso(i.due) < addDays(today, 1)).filter((i) => i.due).length
+      + chAll.filter((x) => !x.done && sameDay(chDue(x), today) && (!id || x.who === id || !x.who)).length
+      + rows.filter((r) => r.kind === 'house' && r.act && (r.late || r.now) && mine(r.who)).length; };
+  const whoBar = members().length ? `<div class="tdv-who">${[{ id: '', name: 'Alle' }].concat(members()).map((m) => { const n = cnt(m.id); return `<button class="tdc-chip${who === m.id ? ' on' : ''}" data-act="todoWho" data-id="${esc(m.id)}" aria-pressed="${who === m.id}">${esc(m.name)}${n ? `<em>${n}</em>` : ''}</button>`; }).join('')}</div>` : '';
+  const sec = (cls, title, sub, body) => `<section class="card tdv-sec ${cls}"><div class="tdv-h"><b>${title}</b><span>${sub}</span></div>${body}</section>`;
+  const nowBody = (lateRows.length ? `<div class="tdh-gh late">For sent<span>${lateRows.length}</span></div>${lateRows.join('')}` : '') + (todayRows.length ? (lateRows.length ? `<div class="tdh-gh">I dag<span>${todayRows.length}</span></div>` : '') + todayRows.join('') : '')
+    + (!nNow ? '<div class="tdh-none">✓ Intet mere i dag</div>' : '') + (doneRows.length ? `<div class="tdh-gh">Klaret i dag<span>${doneRows.length}</span></div><div class="tdv-done">${doneRows.join('')}</div>` : '');
+  const later = laterRows.length ? `<details class="card tdv-sec tdv-later"${ui.tdLater ? ' open' : ''}><summary data-act="tdLater"><b>Senere</b><span>${laterRows.length} opgave${laterRows.length === 1 ? '' : 'r'}${iLater.some((r) => !r.due) ? ` · uden dato ${iLater.filter((r) => !r.due).length}` : ''}</span></summary>${ui.tdLater ? laterRows.join('') : ''}</details>` : '';
+  return `<div class="tdh">${subTabs}${whoBar}<div class="tdv-bar"><button class="btn primary tdv-new" data-act="tdNew" data-v="once">${ui.tdNew ? '× Luk' : '＋ Ny to do'}</button>${undo}</div>${ui.tdNew ? `<div class="tdv-comp">${tabs}${composer}</div>` : ''}
+    ${sec('tdv-now', 'Nu', `${esc(cap(DAYS_LONG[today.getDay()]))}${nNow ? ' · ' + nNow : ''}`, nowBody)}
+    ${soonRows.length ? sec('tdv-soon', 'Snart', `næste 7 dage · ${soonRows.length}`, soonRows.join('')) : ''}
+    ${later}${archive}</div>`;
 }
 // Husets kalender: vedligehold, der skal gøres nu (forsinkede bliver hængende) – og hvad der kommer
 const hsWhen = (x) => { const d = x.s.end; if (x.s.late) return `⚠️ ${x.s.daysLate < 7 ? x.s.daysLate + ' dage' : Math.round(x.s.daysLate / 7) + ' uger'} over tid`; return `Senest ${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)}`; };
@@ -8359,7 +8396,10 @@ const act = {
   tdcWho: (b) => { const c = tdcState(); const v = b.dataset.v; c.who = !v ? [] : c.who.includes(v) ? c.who.filter((x) => x !== v) : c.who.concat(v); renderMain(false); },
   tdcNext: (b) => { tdcState().next = b.dataset.v; renderMain(false); },
   tdcHouse: (b) => { const t = HS2.catalog().find((x) => x.id === b.dataset.v); if (!t) return; const c = tdcState(); const ev = t.every === 'w1' ? 'week' : t.every === 'w2' ? '2weeks' : t.every === 'm1' ? 'month' : t.every; Object.assign(c, { t: t.title, icon: t.icon, every: ev, cat: t.id }); renderMain(false); },
-  tdREdit: (b) => { ui.tdREdit = ui.tdREdit === b.dataset.v || !b.dataset.v ? null : b.dataset.v; renderMain(false); },
+  tdREdit: (b) => { ui.tdREdit = ui.tdREdit === b.dataset.v || !b.dataset.v ? null : b.dataset.v; if (ui.tdREdit) ui.tdTab = 'faste'; renderMain(false); },
+  tdTab: (b) => { ui.tdTab = b.dataset.v; ui.tdNew = false; renderMain(false); },
+  tdNew: (b) => { ui.tdNew = !ui.tdNew; if (ui.tdNew) tdcState().mode = b.dataset.v === 'rep' ? 'rep' : 'once'; renderMain(false); if (ui.tdNew) setTimeout(() => document.querySelector('[data-tdctitle]')?.focus(), 60); },
+  tdLater: (b, e) => { if (e) e.preventDefault(); ui.tdLater = !ui.tdLater; renderMain(false); },
   tdRSet: (b) => { TD.setItem(b.dataset.id, 'rep', b.dataset.v); renderMain(false); },
   tdHEdit: (b) => { ui.tdHEdit = ui.tdHEdit === b.dataset.v || !b.dataset.v ? null : b.dataset.v; ui.tdHRm = null; renderMain(false); },
   tdHSet: (b) => { HS2.set(b.dataset.id, { [b.dataset.k]: b.dataset.v }); renderMain(false); },
@@ -8372,7 +8412,7 @@ const act = {
       else { const due = c.next || TD.iso(new Date()); TD.addItem({ title: t.trim(), who, due, rep: c.every, icon: c.icon === '✅' ? '🔁' : c.icon }); toast(`${t.trim()} er tilføjet – ${HS2.freqLabel(c.every).toLowerCase()} fra ${TD.fromIso(due).getDate()}. ${MONTHS[TD.fromIso(due).getMonth()]}`); } c.cat = null; c.next = ''; c.icon = '✅'; }
     else if (c.mode === 'rep') { const ch = TD.addChore({ title: t.trim(), icon: c.icon, every: c.every, mode: 'turnus', day: c.day }); ch.people = c.who.slice(); ch.first = c.who[0] || ''; TD.setChore(ch.id, 'people', ch.people); toast(`${t.trim()} er tilføjet – ${(TD.EVERY.find(([v]) => v === c.every) || [, ''])[1].toLowerCase()}`); }
     else { TD.addItem({ title: t.trim(), who: c.who.length > 1 ? c.who.slice() : c.who[0] || '', due: c.due }); toast(`${t.trim()} er tilføjet`); }
-    c.t = ''; bellRefresh(); renderMain(false); setTimeout(() => { const i = document.querySelector('[data-tdctitle]'); if (i) { i.value = ''; } }, 0); },
+    c.t = ''; ui.tdNew = false; bellRefresh(); renderMain(false); },
   tdSwDel: (b) => { const k = b.dataset.k; const id = b.dataset.id; if (k === 'house') { tdHouseRemove(id); ui.tdSw = null; renderMain(false); return; } if (k === 'item') { const it = TD.items().find((i) => i.id === id); TD.removeItem(id); if (it) toast(`${it.title} er slettet`); } else { const ch = TD.chores().find((c) => c.id === id); TD.removeChore(id); if (ch) toast(`${ch.title} er slettet`); } ui.tdSw = null; bellRefresh(); renderMain(false); },
   tdChEdit: (b) => { ui.tdChEdit = ui.tdChEdit === b.dataset.v || !b.dataset.v ? null : b.dataset.v; ui.tdChRm = null; renderMain(false); },
   tdChSet: (b) => { const k = b.dataset.k; TD.setChore(b.dataset.id, k, k === 'day' ? +b.dataset.v : b.dataset.v); renderMain(false); },

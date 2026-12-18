@@ -8373,3 +8373,27 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .ot-trash.sv{bottom:calc(4vmin + 90px);background:#1d1f24;color:#ccc}
 .ot-trash.hot{background:#E5484D;color:#fff;border:2px solid #E5484D;width:136px;height:136px}
 .ot-n.ot-bin{opacity:.55}
+/* To do sorteret efter tid (dec. 2026): underfaner øverst, hvem med antal, Nu / Snart / Senere */
+.tdv-tabs{display:flex;justify-content:center;gap:10px;margin:0 0 14px}
+.tdv-tabs button{width:150px;height:var(--h-ctl,40px);border-radius:999px;border:1px solid color-mix(in srgb,var(--text) 14%,transparent);background:transparent;color:var(--text);font:500 15px Outfit,system-ui,sans-serif;cursor:pointer}
+.tdv-tabs button.on{background:var(--pastel3);color:#24262b;border-color:transparent;box-shadow:0 4px 14px -4px color-mix(in srgb,var(--pastel3) 60%,transparent)}
+.tdv-who{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tdv-who .tdc-chip{height:var(--h-ctl,40px);display:inline-flex;align-items:center;gap:8px}
+.tdv-who .tdc-chip em{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:color-mix(in srgb,var(--text) 12%,transparent);font-size:13px;line-height:22px;text-align:center}
+.tdv-who .tdc-chip.on em{background:rgba(0,0,0,.15)}
+.tdv-bar{display:flex;justify-content:center;align-items:center;gap:14px;margin:0 0 14px}
+.tdv-new{height:var(--h-btn,48px);min-width:200px;font-size:16px}
+.tdv-comp{margin-bottom:14px}
+.tdv-sec{margin-bottom:14px;padding:16px 18px}
+.tdv-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.tdv-h b{font-size:24px;font-weight:500}.tdv-h span{font-size:14px;color:var(--muted)}
+.tdv-now .tdv-h b{color:color-mix(in srgb,var(--pastel3) 70%,var(--text))}
+.tdv-soon{opacity:.92}.tdv-soon .tdh-r b{font-weight:400}
+.tdv-later summary{display:flex;align-items:baseline;justify-content:space-between;list-style:none;cursor:pointer}
+.tdv-later summary::-webkit-details-marker{display:none}
+.tdv-later summary b{font-size:20px;font-weight:500}.tdv-later summary span{font-size:14px;color:var(--muted)}
+.tdv-later summary span::after{content:' ▾'}.tdv-later[open] summary span::after{content:' ▴'}
+.tdv-later[open] summary{margin-bottom:8px}
+.tdv-done .tdh-r b{text-decoration:line-through;color:var(--muted);font-weight:400}
+.tdh-r.done{opacity:.75}
+.tdh-r.planned .tdchk.ghost{opacity:.3}

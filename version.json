@@ -1,5 +1,5 @@
 {
-  "version": "1.336.1",
+  "version": "1.337.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,17 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.337.0",
+      "date": "18. december 2026",
+      "title": "Nyt overblik i To do",
+      "items": [
+        "To do er nu delt i Nu, Snart og Senere – det, der skal gøres i dag, står samlet øverst",
+        "Knapper med hvem og antal, så hver især hurtigt ser sit eget",
+        "Ny to do åbnes med én knap, og det, der er klaret i dag, står overstreget nederst i Nu",
+        "Faste opgaver og turnus har fået deres egen fane"
+      ]
+    },
     {
       "version": "1.336.1",
       "date": "18. december 2026",
