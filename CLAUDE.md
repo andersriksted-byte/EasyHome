@@ -54,6 +54,7 @@ Brugeren har vist AViiHub-dashboardet (Henrik Baron Vejrup) og "Vininvestoren"-s
 - Vægskærmen har en mikrofon nederst (og på pauseskærmen) og i alle tekstfelter (diktér). Talegenkendelsen sker i Android-appen (op "listen").
 - **Bekræftelse (ændret af brugeren dec. 2026):** stemmen viser altid, hvad den hørte, og en beskrevet handling. Er kommandoen tydelig (rum/lampe fundet, sikker match på musik), udføres den med det samme efter et kort "Udfører …" med Fortryd (1,5 sek.). Er den i tvivl, venter den på Udfør (ret teksten/fravælg/tal igen/annullér). Indkøb og madplan går altid gennem Madros rettevindue. Gælder alle nye stemmekommandoer (sæt `sure` på handlingen).
 - Bekræftelsesvinduerne skal kunne bruges oven på pauseskærmen uden at lukke den.
+- Pauseskærmen viser favoritholdenes og fulgte spilleres kampe live (over knapperne; kun mens de spilles).
 - Pauseskærmens knapper nederst (dec. 2026): Overblik (dagens overblik for familien) · Opslagstavle · mikrofon · klokke – alle åbner oven på pauseskærmen.
 
 ## Designregler fra brugeren

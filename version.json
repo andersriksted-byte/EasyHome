@@ -1,5 +1,5 @@
 {
-  "version": "1.337.1",
+  "version": "1.338.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.338.0",
+      "date": "18. december 2026",
+      "title": "Favoritkampe på pauseskærmen",
+      "items": [
+        "Når et favorithold spiller, står stillingen og spilletiden live på pauseskærmen",
+        "Det samme gælder kampe med de spillere, I følger i tennis",
+        "Feltet forsvinder igen, når kampen er slut"
+      ]
+    },
     {
       "version": "1.337.1",
       "date": "18. december 2026",

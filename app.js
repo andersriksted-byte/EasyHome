@@ -5556,6 +5556,27 @@ async function phPaint(force) {
   }
   PHS.hold = hold;
 }
+// Favoritkampe live på pauseskærmen: favoritholdenes fodboldkampe og fulgte spilleres tenniskampe, mens de spilles
+function svFavLive() {
+  if (!hasProxy() || (!svcUsed('fodbold') && !svcUsed('sport'))) return [];
+  const out = []; const seen = new Set();
+  try { fbDayMatches(new Date()).filter((m) => m.state === 'in' && spIsFav(m)).forEach((m) => { if (!seen.has(m.id)) { seen.add(m.id); out.push({ m }); } }); } catch (e) { /* */ }
+  try { spPlayerNext().filter((it) => it.state === 'in').forEach((it) => out.push({ tn: it })); } catch (e) { /* */ }
+  return out.slice(0, 3);
+}
+function svLivePaint() {
+  const sv = document.getElementById('phSaver'); if (!sv) return;
+  const items = svFavLive(); let box = sv.querySelector('.ph-live');
+  if (!items.length) { if (box) box.remove(); return; }
+  const logo = (t) => (t.logo ? `<img src="${esc(t.logo)}" alt="">` : `<i>${esc(t.abbr || String(t.name || '').slice(0, 3).toUpperCase())}</i>`);
+  const html = items.map(({ m, tn }) => {
+    if (tn) { const me = spPlayerHit(tn.p1.name) ? tn.p1 : tn.p2; const op = me === tn.p1 ? tn.p2 : tn.p1;
+      return `<div class="phl-r"><span class="phl-t"><span class="phl-dot"></span>${esc(liveDa(tn.detail) || 'Live')} · ${esc(tn.tour || 'Tennis')}</span><span class="phl-m"><b>${esc(String(me.name || '').split(' ').pop())}</b><span class="phl-sc">${(me.sets || []).map((x, i) => `${esc(x.v)}-${esc((op.sets || [])[i] ? op.sets[i].v : '')}`).join('  ') || '–'}</span><b>${esc(String(op.name || '').split(' ').pop())}</b></span></div>`; }
+    return `<div class="phl-r"><span class="phl-t"><span class="phl-dot"></span>${esc(m.clock || 'Live')}${m.lgName ? ` · ${esc(m.lgName)}` : ''}</span><span class="phl-m">${logo(m.home)}<b>${esc(m.home.short || m.home.name)}</b><span class="phl-sc">${esc(m.home.score)} – ${esc(m.away.score)}</span><b>${esc(m.away.short || m.away.name)}</b>${logo(m.away)}</span></div>`;
+  }).join('');
+  if (!box) { box = document.createElement('div'); box.className = 'ph-live'; sv.appendChild(box); }
+  if (box.innerHTML !== html) box.innerHTML = html;
+}
 function phTick() {
   const c = phCfg(); const now = Date.now();
   if (PHS.saver) wxsTick(now);
@@ -5576,6 +5597,7 @@ function phTick() {
   // Pauseskærm: efter X minutter uden berøring (ikke på telefoner og ikke mens forsiden tilpasses)
   if (document.getElementById('tvEd') || document.getElementById('tvSv')) tvIdle(now);
   if (PHS.saver && now % 5000 < 1000) svBellCount();
+  if (PHS.saver && now % 20000 < 1000) svLivePaint(); // favoritkampe: tjekkes hvert 20. sek. (data hentes højst hvert minut)
   if (c.saver && !PHS.saver && !document.getElementById('tvEd') && (nPh || phMode() === 'weather' || phMusOn(c)) && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
   // Mod indbrænding: ur, nyheder og kasserne flytter sig lidt hvert minut (op til ca. 30 px i hver retning)
   const sv = document.getElementById('phSaver'); const mi = Math.floor(now / 60000);
@@ -5902,7 +5924,7 @@ function phSaverOpen() {
   if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-mic" data-act="vaMic" aria-label="Tal til skærmen"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`);
   document.body.appendChild(el); void el.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show'))); phPaint(true); // toner ind over 2 sek. (som skiftet fra startsiden)
   PHS.wxMin = -1; if (corner) wxcPaint(); // vejret tegnes med det samme – også når pauseskærmen åbnes igen inden for samme minut
-  phTick(); svBellCount();
+  phTick(); svBellCount(); svLivePaint();
 }
 // Ny app til skærmen: samme boks som "Ny opdatering klar" – også oven på pauseskærmen, så den kan godkendes derfra
 function appBanner(build) {
