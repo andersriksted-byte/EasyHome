@@ -1,5 +1,5 @@
 {
-  "version": "1.338.1",
+  "version": "1.338.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.338.2",
+      "date": "18. december 2026",
+      "title": "Roligere livefelt",
+      "items": [
+        "Livefeltet med kampe på pauseskærmen tegnes nu helt fladt – uden glød og blink"
+      ]
+    },
     {
       "version": "1.338.1",
       "date": "18. december 2026",

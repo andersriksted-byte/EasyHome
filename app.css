@@ -8408,3 +8408,6 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .phl-m b:first-of-type{text-align:right}
 .phl-m img,.phl-m i{width:36px;height:36px;object-fit:contain;flex:none;font-style:normal;font-size:12px;display:grid;place-items:center}
 .phl-sc{font-size:34px;font-weight:300;flex:none;min-width:96px;text-align:center;font-variant-numeric:tabular-nums}
+/* Flad tegning på vægskærmen: ingen glød eller blinkende skygge i livefeltet (gav firkanter) */
+.phl-dot{box-shadow:none;animation:none}
+.phl-r{box-shadow:none;border:1px solid rgba(255,255,255,.16)}
