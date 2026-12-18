@@ -8349,3 +8349,11 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .ot-svsp{flex:1}
 .ot-svf{flex:none;display:flex;justify-content:center;padding:16px 0 calc(4vmin + 10px)}
 .ot-svc{min-width:200px;height:var(--h-btn,48px);min-height:var(--h-btn,48px);font-size:17px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28)}
+/* Klokken på pauseskærmen: til højre for mikrofonen (tavle · mikrofon · klokke) */
+.ph-bellb{position:fixed;z-index:60;left:calc(50% - 29px + 82px);bottom:calc(4vmin + min(5.5vmin,50px) + 40px);width:58px;height:58px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);cursor:pointer}
+.ph-bellb svg{width:24px;height:24px}
+.ph-bellb i{position:absolute;top:-2px;right:-2px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--bad,#E5484D);color:#fff;font:500 12px/22px Outfit,system-ui,sans-serif;font-style:normal}
+.ph-bellb i[hidden]{display:none}
+.sb-box{width:min(720px,94vw);max-height:80vh;display:flex;flex-direction:column;gap:14px}
+.sb-body{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:12px}
+.sb-box .va-btns{display:flex;justify-content:center}.sb-box .va-btns .btn{min-width:200px;height:var(--h-btn,48px)}

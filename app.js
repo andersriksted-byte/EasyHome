@@ -5505,6 +5505,7 @@ function phTick() {
   if (LY.isHub() && svcUsed('kamera') && !camT && CM.available()) camStart();
   // Pauseskærm: efter X minutter uden berøring (ikke på telefoner og ikke mens forsiden tilpasses)
   if (document.getElementById('tvEd') || document.getElementById('tvSv')) tvIdle(now);
+  if (PHS.saver && now % 5000 < 1000) svBellCount();
   if (c.saver && !PHS.saver && !document.getElementById('tvEd') && (nPh || phMode() === 'weather' || phMusOn(c)) && !isPhone() && !ui.editing && now - PHS.last > c.saver * 60000) phSaverOpen();
   // Mod indbrænding: ur, nyheder og kasserne flytter sig lidt hvert minut (op til ca. 30 px i hver retning)
   const sv = document.getElementById('phSaver'); const mi = Math.floor(now / 60000);
@@ -5825,11 +5826,12 @@ function phSaverOpen() {
   const md = phMode(); const corner = md === 'photos' && phCfg().wx; PHS.wxSel = -1; PHS.wxOn = false; PHS.wxBig = false; PHS.wxAnim = 0;
   el.innerHTML = (md !== 'weather' ? phBox('full') : '') + (corner ? '<div class="wxc" id="wxc" data-wxc><div class="wxc-ui" id="wxcUi"></div></div>' : '') + (md === 'weather' || corner ? '<div class="wxs" id="wxs"><canvas class="wxs-cv"></canvas><div class="wxs-ui" id="wxsUi"></div></div>' : '') + (phCfg().clock ? '<div class="ph-clock" id="phClock"></div>' : '') + '<div class="ph-info" id="phInfo"></div><div class="ph-news" id="phNews"></div>';
   if (phCfg().clock) el.classList.add('tl'); // vejret står under uret (som på musikpauseskærmen)
+  if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-bellb" data-act="svBell" aria-label="Beskeder">${BELL_SVG}<i hidden></i></button>`);
   if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-tv" data-act="tvSv" aria-label="Opslagstavle"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h5M8 12h8M8 16h4"/></svg>${tvList().length ? `<i>${tvList().length}</i>` : ''}</button>`);
   if (LY.isHub()) el.insertAdjacentHTML('beforeend', `<button class="ph-mic" data-act="vaMic" aria-label="Tal til skærmen"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`);
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('show')); phPaint(true);
   PHS.wxMin = -1; if (corner) wxcPaint(); // vejret tegnes med det samme – også når pauseskærmen åbnes igen inden for samme minut
-  phTick();
+  phTick(); svBellCount();
 }
 // Ny app til skærmen: samme boks som "Ny opdatering klar" – også oven på pauseskærmen, så den kan godkendes derfra
 function appBanner(build) {
@@ -5839,12 +5841,12 @@ function appBanner(build) {
   b.innerHTML = `<div><b>Ny app til skærmen</b><span>Build ${esc(String(build))}</span></div><button class="btn primary" data-act="appUpdate">Opdater appen</button>`;
   document.body.appendChild(b);
 }
-function phSaverClose() { tvSaverClose(); const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; PHS.musForce = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
+function phSaverClose() { tvSaverClose(); document.getElementById('svBell')?.remove(); const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; PHS.musForce = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; if (el) { el.classList.remove('show'); setTimeout(() => el.remove(), 400); } }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
   // Stemmen virker oven på pauseskærmen: mikrofonen og bekræftelsesvinduerne må trykkes, uden at pauseskærmen lukker
-  if (e.target && e.target.closest && e.target.closest('#vaBox, #vaInfo, #amQm, #tvEd, #tvSv, #mdRev, .ph-mic, .ph-tv, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
+  if (e.target && e.target.closest && e.target.closest('#vaBox, #vaInfo, #amQm, #tvEd, #tvSv, #svBell, #mdRev, .ph-mic, .ph-tv, .ph-bellb, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
   // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
   // Trykket når aldrig det, der ligger bagved
   if (PHS.saver) {
@@ -7227,6 +7229,22 @@ function tvSaverOpen() {
   o.innerHTML = `<div class="ot-svh"><span class="ot-svt">Opslagstavle</span>${tvBar()}<span class="ot-svsp"></span></div><div class="ot-svb">${tvBoard()}</div><div class="ot-svf"><button class="btn ot-svc" data-act="tvSvClose">Luk</button></div>`;
   document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('show'));
 }
+// Klokken på pauseskærmen: antallet ved knappen; tryk viser beskederne oven på pauseskærmen (som klokken i toppen)
+function svBellCount() { const b = document.querySelector('.ph-bellb'); if (!b) return; let n = 0; try { n = allMessages().length; } catch (e) { n = 0; }
+  const i = b.querySelector('i'); const t = n ? (n > 99 ? '99+' : String(n)) : ''; if (i.textContent !== t) i.textContent = t; i.hidden = !n; b.classList.toggle('has', !!n); }
+function svBellPaint() { const el = document.getElementById('svBell'); if (!el) return;
+  let ms = []; try { ms = allMessages(); } catch (e) { ms = []; } const n = ms.length;
+  el.querySelector('.sb-body').innerHTML = `<div class="bell-h"><b>Beskeder</b>${n ? `<span class="msw-n">${n}</span>` : ''}</div>${n ? `<div class="msw-list bell-list">${msgGroups(ms)}</div>` : '<div class="msw-none"><b>✓</b><span>Ingen nye beskeder</span></div>'}`; svBellCount(); }
+function svBellOpen() {
+  if (document.getElementById('svBell')) return;
+  const el = document.createElement('div'); el.id = 'svBell'; el.className = 'upd-modal va-modal'; el.setAttribute('role', 'dialog');
+  el.innerHTML = '<div class="upd-box va-in sb-box"><div class="sb-body"></div><div class="va-btns"><button class="btn" data-x="1">Luk</button></div></div>';
+  document.body.appendChild(el); svBellPaint();
+  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-x]')) { el.remove(); return; }
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    if (a.matches('[data-act="msgHide"],[data-act="msgMore"]')) setTimeout(svBellPaint, 0);
+    else { el.remove(); if (PHS.saver) phSaverClose(); } }); // en besked, der åbner en side: pauseskærmen lukker, så siden ses
+}
 function tvSaverClose() { const o = document.getElementById('tvSv'); if (!o) return; o.id = ''; o.classList.remove('show'); setTimeout(() => o.remove(), 350); }
 function tvIdle(now) {
   if (now - PHS.last < 120000) return;
@@ -7729,6 +7747,7 @@ const act = {
   tvNew: (b) => tvEditor(b.dataset.k),
   tvEdit: (b) => { if (ui.tvDel) { ui.tvDel = null; tvRefresh(); return; } tvEditor('', b.dataset.id); },
   tvSv: () => tvSaverOpen(),
+  svBell: () => svBellOpen(),
   tvSvClose: () => tvSaverClose(),
   tvDel: (b) => { const id = b.dataset.id; if (ui.tvDel !== id) { ui.tvDel = id; tvRefresh(); setTimeout(() => { if (ui.tvDel === id) { ui.tvDel = null; tvRefresh(); } }, 4000); return; }
     ui.tvDel = null; settings.board = tvList().filter((n) => n.id !== id); save(); tvRefresh(); },
