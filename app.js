@@ -1099,7 +1099,7 @@ function fbMineList(h, wd) {
   // Fast gitter: 2×2-kort = 2 kolonner × 3 rækker (højere/bredere kort får flere) – rækkerne deler højden ligeligt
   const cols = wd >= 4 ? 4 : wd >= 3 ? 3 : wd >= 2 ? 2 : 1; const nr = Math.max(1, Math.round(h * 1.5)); const shown = [...pls.map((it) => ({ tn: it })), ...uniq].sort((a, b) => ((a.tn || a.m).date - (b.tn || b.m).date)).slice(0, cols * nr);
   return `<div class="fbm${wd >= 2 ? ' wide' : ''} fbm-g" style="--c:${cols};--rmax:${nr}">${shown.map(({ t, m, tn }) => {
-    if (tn) { const me = spPlayerHit(tn.p1.name) ? tn.p1 : tn.p2; const op = me === tn.p1 ? tn.p2 : tn.p1; const live = tn.state === 'in';
+    if (tn) { const me = spPlayerHit(tn.p2.name) && !spPlayerHit(tn.p1.name) ? tn.p2 : tn.p1; const op = me === tn.p1 ? tn.p2 : tn.p1; const live = tn.state === 'in';
       const pl = (x, mine) => `<span class="fbm-s">${x.flag ? `<img class="fbm-lg fbm-flag" src="${esc(x.flag)}" alt="">` : '<i class="fbm-lg">🎾</i>'}<em class="${mine ? 'mine' : ''}">${esc(String(x.name || '').split(' ').pop())}</em></span>`;
       return `<div class="fbm-r fbm-tn ${tn.state}" ${spRef(tn)}>${pl(me, true)}<span class="fbm-c"><b>${live ? (me.sets || []).map((x, i) => `${esc(x.v)}-${esc((op.sets || [])[i] ? op.sets[i].v : '')}`).join(' ') || 'Live' : hhmm(tn.date)}</b><small>${live ? `<span class="fb-live">● ${esc(liveDa(tn.detail) || 'I gang')}</span>` : esc(fbWhen(tn.date).replace(/ kl\..*/, ''))}</small></span>${pl(op)}<small class="fbm-comp">🎾 ${esc([tn.tour, tn.round].filter(Boolean).join(' · '))}</small></div>`; } const opp = m.home.id === t.id ? m.away : m.home; const home = m.home.id === t.id;
     const lg = (x) => `<span class="fbm-s">${x.logo ? `<img class="fbm-lg" src="${esc(x.logo)}" alt="${esc(x.name)}" title="${esc(x.name)}" loading="lazy">` : `<i class="fbm-lg">${esc(x.abbr || x.name.slice(0, 3).toUpperCase())}</i>`}<em>${esc(x.short || x.name)}</em></span>`;
@@ -5560,8 +5560,15 @@ async function phPaint(force) {
 function svFavLive() {
   if (!hasProxy() || (!svcUsed('fodbold') && !svcUsed('sport'))) return [];
   const out = []; const seen = new Set();
-  try { fbDayMatches(new Date()).filter((m) => m.state === 'in' && spIsFav(m)).forEach((m) => { if (!seen.has(m.id)) { seen.add(m.id); out.push({ m }); } }); } catch (e) { /* */ }
-  try { spPlayerNext().filter((it) => it.state === 'in').forEach((it) => out.push({ tn: it })); } catch (e) { /* */ }
+  // Favoritholdenes kampe og stjernemarkerede fodboldkampe
+  try { fbDayMatches(new Date()).filter((m) => m.state === 'in' && (spIsFav(m) || spStarred(m.id))).forEach((m) => { if (!seen.has(String(m.id))) { seen.add(String(m.id)); out.push({ m }); } }); } catch (e) { /* */ }
+  // Fulgte tennisspillere
+  try { spPlayerNext().filter((it) => it.state === 'in').forEach((it) => { if (!seen.has(String(it.id))) { seen.add(String(it.id)); out.push({ tn: it }); } }); } catch (e) { /* */ }
+  // Stjernemarkerede kampe i de andre sportsgrene (dagens program hentes kun for de sportsgrene, der har en stjernekamp)
+  if ((settings.spStar || []).length && hasProxy()) { const today = startOfDay(new Date());
+    SP.SPORTS.forEach((sp) => { const c = SP.dayData(sp.id, today); const its = ((c && c.items) || []).filter((it) => spStarred(spItemId(it)));
+      if (!its.length) return; if (its.some((it) => it.state !== 'post')) SP.loadDay(sp, today).catch(() => {});
+      its.filter((it) => it.state === 'in' && !seen.has(String(spItemId(it)))).forEach((it) => { seen.add(String(spItemId(it))); out.push(it.p1 ? { tn: it, star: true } : { m: it.m || it }); }); }); }
   return out.slice(0, 3);
 }
 function svLivePaint() {
@@ -5569,8 +5576,8 @@ function svLivePaint() {
   const items = svFavLive(); let box = sv.querySelector('.ph-live');
   if (!items.length) { if (box) box.remove(); return; }
   const logo = (t) => (t.logo ? `<img src="${esc(t.logo)}" alt="">` : `<i>${esc(t.abbr || String(t.name || '').slice(0, 3).toUpperCase())}</i>`);
-  const html = items.map(({ m, tn }) => {
-    if (tn) { const me = spPlayerHit(tn.p1.name) ? tn.p1 : tn.p2; const op = me === tn.p1 ? tn.p2 : tn.p1;
+  const html = items.map(({ m, tn }) => { if (m && !m.home) return '';
+    if (tn) { const me = spPlayerHit(tn.p2.name) && !spPlayerHit(tn.p1.name) ? tn.p2 : tn.p1; const op = me === tn.p1 ? tn.p2 : tn.p1;
       return `<div class="phl-r"><span class="phl-t"><span class="phl-dot"></span>${esc(liveDa(tn.detail) || 'Live')} · ${esc(tn.tour || 'Tennis')}</span><span class="phl-m"><b>${esc(String(me.name || '').split(' ').pop())}</b><span class="phl-sc">${(me.sets || []).map((x, i) => `${esc(x.v)}-${esc((op.sets || [])[i] ? op.sets[i].v : '')}`).join('  ') || '–'}</span><b>${esc(String(op.name || '').split(' ').pop())}</b></span></div>`; }
     return `<div class="phl-r"><span class="phl-t"><span class="phl-dot"></span>${esc(m.clock || 'Live')}${m.lgName ? ` · ${esc(m.lgName)}` : ''}</span><span class="phl-m">${logo(m.home)}<b>${esc(m.home.short || m.home.name)}</b><span class="phl-sc">${esc(m.home.score)} – ${esc(m.away.score)}</span><b>${esc(m.away.short || m.away.name)}</b>${logo(m.away)}</span></div>`;
   }).join('');

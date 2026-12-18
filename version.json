@@ -1,5 +1,5 @@
 {
-  "version": "1.338.0",
+  "version": "1.338.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.338.1",
+      "date": "18. december 2026",
+      "title": "Stjernekampe på pauseskærmen",
+      "items": [
+        "Kampe, du har sat en stjerne ved, står nu også live på pauseskærmen – i alle sportsgrene"
+      ]
+    },
     {
       "version": "1.338.0",
       "date": "18. december 2026",
