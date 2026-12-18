@@ -5892,12 +5892,13 @@ function phHoldStart(x, y) {
   const hold = +(phCfg().holdMs || 1000); const pre = Math.min(250, hold / 4);
   PHS.showT = setTimeout(() => { const r = document.createElement('div'); r.className = 'ph-hold go'; r.style.left = x + 'px'; r.style.top = y + 'px'; r.style.setProperty('--hold', hold + 'ms'); r.style.setProperty('--pre', '-' + pre + 'ms');
     (document.getElementById('phSaver') || document.body).appendChild(r); PHS.holdEl = r; }, pre);
-  PHS.holdT = setTimeout(() => { phHoldStop(); phSaverClose(); }, hold);
+  PHS.holdT = setTimeout(() => { phHoldStop(); PHS.eatUp = true; phSaverClose(); }, hold); // fingeren er stadig nede: når den løftes, må trykket ikke ramme startsiden bagved
 }
 function phHoldStop() { clearTimeout(PHS.holdT); clearTimeout(PHS.showT); PHS.holdT = 0; if (PHS.holdEl) { PHS.holdEl.remove(); PHS.holdEl = null; } }
 // Slip før tiden: et kort tryk skifter billede; flyttes fingeren meget, sker der ingenting
 // (Android afbryder nogle gange et langt tryk med pointercancel – det ignoreres, så ringen kan fylde helt op)
 const phLift = () => {
+  if (PHS.eatUp) { PHS.eatUp = false; PHS.swallow = Date.now(); return; }
   if (!PHS.holdT) return; const short = Date.now() - PHS.holdAt < Math.min(250, +(phCfg().holdMs || 1000) / 4); phHoldStop();
   if (short && PHS.saver && phMusTap(PHS.downEl)) { /* musikken håndterede trykket */ }
   else if (short && PHS.saver && PHS.mus) { /* tryk på musikken skifter ikke billede */ }

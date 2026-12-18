@@ -1,5 +1,5 @@
 {
-  "version": "1.336.0",
+  "version": "1.336.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.336.1",
+      "date": "18. december 2026",
+      "title": "Pauseskærmen lukker igen",
+      "items": [
+        "Rettet: når pauseskærmen blev lukket, kunne den åbne igen med det samme, fordi fingeren ramte hjemknappen bagved"
+      ]
+    },
     {
       "version": "1.336.0",
       "date": "18. december 2026",
