@@ -3297,13 +3297,15 @@ async function vaShowDay(m, off) {
 }
 // Dagens overblik for hele familien (knappen på pauseskærmen): aktiviteter, aftensmad, to do og lektier til næste skoledag
 async function svDayOpen() {
-  const now = new Date(); const d = startOfDay(now); const ms = members(); const who = (id) => ms.find((m) => m.id === id);
-  const evs = kalDayItems(d).evs.filter((e) => (e.allDay ? true : e.end > now)).sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
+  const now = new Date(); const ms = members(); const who = (id) => ms.find((m) => m.id === id);
+  // Er dagens sidste aftale gået i gang, vises morgendagens program i stedet
+  const t0 = startOfDay(now); const tmr = !kalDayItems(t0).evs.some((e) => !e.allDay && e.start > now); const d = tmr ? addDays(t0, 1) : t0; const ref = tmr ? d : now;
+  const evs = kalDayItems(d).evs.filter((e) => (e.allDay ? true : e.end > ref)).sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start));
   const tds = svcUsed('todo') ? kalTodos(d).filter((x) => !x.done) : [];
-  const late = svcUsed('todo') ? TD.items().filter((i) => i.due && !i.done && TD.fromIso(i.due) < d) : [];
-  let meal = null; try { if (svcUsed('madro') && MD.mealsOn) meal = MD.mealsOn(now).filter((m) => !m.note || m.title)[0]; } catch (e) { meal = null; }
+  const late = svcUsed('todo') ? TD.items().filter((i) => i.due && !i.done && TD.fromIso(i.due) < t0) : [];
+  let meal = null; try { if (svcUsed('madro') && MD.mealsOn) meal = MD.mealsOn(d).filter((m) => !m.note || m.title)[0]; } catch (e) { meal = null; }
   let nx = addDays(d, 1); while (nx.getDay() === 0 || nx.getDay() === 6) nx = addDays(nx, 1);
-  const nxL = sameDay(nx, addDays(d, 1)) ? 'i morgen' : DAYS_LONG[nx.getDay()];
+  const nxL = sameDay(nx, addDays(t0, 1)) ? 'i morgen' : DAYS_LONG[nx.getDay()];
   const hw = [];
   if (svcUsed('aula')) { const mon = addDays(startOfDay(nx), -((nx.getDay() + 6) % 7)); const wk = isoWeekKey(mon); const H = AU.homework[wk];
     if (!H || !H.persons) await AU.loadHomework(wk).catch(() => {});
@@ -3318,8 +3320,8 @@ async function svDayOpen() {
   const empty = !evs.length && !tds.length && !late.length && !hw.length && !meal;
   document.getElementById('vaInfo')?.remove();
   const el = document.createElement('div'); el.id = 'vaInfo'; el.className = 'upd-modal va-modal'; el.setAttribute('role', 'dialog');
-  el.innerHTML = `<div class="upd-box va-in vi-box" style="--pc:var(--pastel3)"><div class="vi-top"><span class="kal-av">${svg('kalender', 24)}</span><span><small>Overblik</small><b>${esc(cap(longDate(now)))}</b></span></div>
-    ${empty ? '<div class="vi-none">✓ Intet på programmet i dag</div>' : `<div class="vi-list">${body}</div>`}
+  el.innerHTML = `<div class="upd-box va-in vi-box" style="--pc:var(--pastel3)"><div class="vi-top"><span class="kal-av">${svg('kalender', 24)}</span><span><small>${tmr ? 'I morgen' : 'Overblik'}</small><b>${esc(cap(longDate(d)))}</b></span></div>
+    ${empty ? `<div class="vi-none">✓ Intet på programmet ${tmr ? 'i morgen' : 'i dag'}</div>` : `<div class="vi-list">${body}</div>`}
     <div class="va-btns sv-c"><button class="btn" id="viOk">Luk</button></div></div>`;
   document.body.appendChild(el);
   const close = () => { el.remove(); clearTimeout(tm); }; const tm = setTimeout(close, 120000);
