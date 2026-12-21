@@ -111,6 +111,17 @@ export const LIST = [
   { c: 'hist', t: 'Genforeningen', x: 'Efter en folkeafstemning i 1920 kom Nordslesvig (Sønderjylland) tilbage til Danmark. Christian 10. red over den gamle grænse på en hvid hest den 10. juli 1920.' },
   { c: 'hist', t: 'Flugten over Øresund', x: 'I oktober 1943 blev de danske jøder advaret om en tysk aktion. Med hjælp fra almindelige danskere flygtede omkring 7.000 i fiskerbåde til Sverige – langt de fleste blev reddet.' },
   { c: 'hist', t: 'Befrielsen', x: 'Om aftenen den 4. maj 1945 lød frihedsbudskabet i BBC’s danske udsendelse: de tyske tropper i Danmark havde overgivet sig. Folk satte lys i vinduerne – en tradition, mange holder fast i.' },
+  { c: 'hist', t: 'Danmarks første tog', x: 'Den 26. juni 1847 blev jernbanen mellem København og Roskilde indviet – den ældste strækning i det nuværende Danmark. I det daværende danske monarki kørte der dog allerede tog mellem Altona og Kiel i Holsten fra 1844.' },
+  { c: 'natur', t: 'Bjørnedyr i rummet', x: 'Bjørnedyr er små dyr på højst lidt over en millimeter. I 2007 sendte ESA omkring 3.000 af dem i kredsløb, hvor de lå direkte ud mod rummets lufttomhed – og mange overlevede. De fleste af dem, der også blev ramt af Solens UV-lys, døde dog.' },
+  { c: 'rum', t: 'Solsystemets største vulkan', x: 'Olympus Mons på Mars er den største vulkan i solsystemet. Den er omkring 22 km høj – næsten tre gange så høj som Mount Everest – og omkring 600 km bred.' },
+  { c: 'hist', t: 'Rømer målte lyset', x: 'I 1676 viste den danske astronom Ole Rømer i Paris, at lyset ikke når frem med det samme. Han så, at Jupiters måne Io dukkede frem fra Jupiters skygge for sent, når Jorden var langt fra Jupiter – lyset skulle bruge tid på den længere vej.' },
+  { c: 'krop', t: 'Tvillinger med hver sine fingeraftryk', x: 'Selv enæggede tvillinger med samme DNA har forskellige fingeraftryk. Mønstret formes også af forholdene i livmoderen – fx fosterets stilling, adgangen til næring og navlestrengens længde.' },
+  { c: 'sprog', t: 'Å’et er fra 1948', x: 'Bogstavet å kom først ind i dansk ved retskrivningsreformen i 1948 – før skrev man aa. Samme reform afskaffede de store begyndelsesbogstaver i navneord, så man ikke længere skrev "en Hund".' },
+  { c: 'mad', t: 'Jordnødden er ingen nød', x: 'Jordnødder er bælgfrugter ligesom ærter og bønner – ikke rigtige nødder. Efter blomstringen vokser en stilk ned i jorden, og bælgen med "nødderne" udvikler sig under jorden.' },
+  { c: 'hist', t: 'Gutenbergs bibel', x: 'Omkring 1455 blev Gutenbergs bibel færdig i Mainz i Tyskland – en af de første bøger trykt med løse typer i Vesten. I dag findes der omkring 40 eksemplarer. I Korea havde man dog allerede trykt med løse metaltyper i 1300-tallet.' },
+  { c: 'tek', t: 'Burrebånd fra en hundetur', x: 'I 1941 kom schweizeren George de Mestral hjem fra en tur med sin hund, dækket af burrer. Han kiggede på dem i mikroskop, så de små kroge – og opfandt burrebåndet, som han fik patent på i 1955. Navnet Velcro kommer af fransk "velours" (fløjl) og "crochet" (krog).' },
+  { c: 'myte', t: 'Tyre bliver vrede af rødt', x: 'Det passer ikke. Kvæg kan slet ikke se rødt som vi gør – de er farveblinde for rød. Det er tyrefægterens viftende bevægelser med kappen, der får tyren til at angribe, ikke farven.' },
+  { c: 'bog', t: 'Verden er bedre end vi tror', x: 'I "Factfulness" viser Hans Rosling, at de fleste svarer dårligere end tilfældige gæt – en chimpanse ville gøre det bedre – på enkle spørgsmål om verdens udvikling. Fx tror mange, at fattigdommen vokser, men andelen af mennesker i ekstrem fattigdom er mere end halveret på 20 år.' },
 ];
 // Spørgsmål at snakke om (k = kategori, t = spørgsmålet)
 export const QS = [
@@ -221,6 +232,9 @@ export const PZ = [
   { c: 'quiz', t: 'Hvem skrev "Den grimme ælling"?', a: 'H.C. Andersen.' },
   { c: 'gaade', t: 'Hvad løber, men har ingen ben?', a: 'Vand – eller en næse.' },
   { c: 'quiz', t: 'Hvor mange ben har en edderkop?', a: 'Otte – insekter har seks.' },
+  { c: 'quiz', t: 'Hvilket metal er flydende ved almindelig stuetemperatur?', a: 'Kviksølv – det eneste rene metal, der er flydende ved stuetemperatur.' },
+  { c: 'gaade', t: 'Hvad har ét øje, men kan ikke se?', a: 'En nål.' },
+  { c: 'quiz', t: 'Hvad hedder Danmarks største sø?', a: 'Arresø i Nordsjælland – omkring 40 km².' },
 ];
 // Viden, spørgsmål og quiz/gåder på skift
 // Kun viden (og en quiz/gåde ind imellem) – snakke-spørgsmålene (QS) bruges ikke længere
@@ -228,21 +242,21 @@ export const ALL = (() => { const out = []; for (let i = 0; i < LIST.length; i++
 // Nye bidder hver 14. dag (skrives af en planlagt opgave): de vises først – én om dagen fra "from" – og flyttes
 // derefter ind i de faste lister ovenfor, når næste hold kommer. Samme form som ovenfor; spørgsmål/quiz/gåder har ask: true.
 const QS_CATS = ['helst', 'dilemma', 'tanke', 'sjov', 'vokse'];
-export const NEW = { from: '2026-12-07', items: [
-  { c: 'hist', t: 'Danmarks første tog', x: 'Den 26. juni 1847 blev jernbanen mellem København og Roskilde indviet – den ældste strækning i det nuværende Danmark. I det daværende danske monarki kørte der dog allerede tog mellem Altona og Kiel i Holsten fra 1844.' },
-  { c: 'natur', t: 'Bjørnedyr i rummet', x: 'Bjørnedyr er små dyr på højst lidt over en millimeter. I 2007 sendte ESA omkring 3.000 af dem i kredsløb, hvor de lå direkte ud mod rummets lufttomhed – og mange overlevede. De fleste af dem, der også blev ramt af Solens UV-lys, døde dog.' },
-  { c: 'rum', t: 'Solsystemets største vulkan', x: 'Olympus Mons på Mars er den største vulkan i solsystemet. Den er omkring 22 km høj – næsten tre gange så høj som Mount Everest – og omkring 600 km bred.' },
-  { c: 'quiz', t: 'Hvilket metal er flydende ved almindelig stuetemperatur?', a: 'Kviksølv – det eneste rene metal, der er flydende ved stuetemperatur.', ask: true },
-  { c: 'hist', t: 'Rømer målte lyset', x: 'I 1676 viste den danske astronom Ole Rømer i Paris, at lyset ikke når frem med det samme. Han så, at Jupiters måne Io dukkede frem fra Jupiters skygge for sent, når Jorden var langt fra Jupiter – lyset skulle bruge tid på den længere vej.' },
-  { c: 'krop', t: 'Tvillinger med hver sine fingeraftryk', x: 'Selv enæggede tvillinger med samme DNA har forskellige fingeraftryk. Mønstret formes også af forholdene i livmoderen – fx fosterets stilling, adgangen til næring og navlestrengens længde.' },
-  { c: 'sprog', t: 'Å’et er fra 1948', x: 'Bogstavet å kom først ind i dansk ved retskrivningsreformen i 1948 – før skrev man aa. Samme reform afskaffede de store begyndelsesbogstaver i navneord, så man ikke længere skrev "en Hund".' },
-  { c: 'mad', t: 'Jordnødden er ingen nød', x: 'Jordnødder er bælgfrugter ligesom ærter og bønner – ikke rigtige nødder. Efter blomstringen vokser en stilk ned i jorden, og bælgen med "nødderne" udvikler sig under jorden.' },
-  { c: 'gaade', t: 'Hvad har ét øje, men kan ikke se?', a: 'En nål.', ask: true },
-  { c: 'hist', t: 'Gutenbergs bibel', x: 'Omkring 1455 blev Gutenbergs bibel færdig i Mainz i Tyskland – en af de første bøger trykt med løse typer i Vesten. I dag findes der omkring 40 eksemplarer. I Korea havde man dog allerede trykt med løse metaltyper i 1300-tallet.' },
-  { c: 'tek', t: 'Burrebånd fra en hundetur', x: 'I 1941 kom schweizeren George de Mestral hjem fra en tur med sin hund, dækket af burrer. Han kiggede på dem i mikroskop, så de små kroge – og opfandt burrebåndet, som han fik patent på i 1955. Navnet Velcro kommer af fransk "velours" (fløjl) og "crochet" (krog).' },
-  { c: 'myte', t: 'Tyre bliver vrede af rødt', x: 'Det passer ikke. Kvæg kan slet ikke se rødt som vi gør – de er farveblinde for rød. Det er tyrefægterens viftende bevægelser med kappen, der får tyren til at angribe, ikke farven.' },
-  { c: 'bog', t: 'Verden er bedre end vi tror', x: 'I "Factfulness" viser Hans Rosling, at de fleste svarer dårligere end tilfældige gæt – en chimpanse ville gøre det bedre – på enkle spørgsmål om verdens udvikling. Fx tror mange, at fattigdommen vokser, men andelen af mennesker i ekstrem fattigdom er mere end halveret på 20 år.' },
-  { c: 'quiz', t: 'Hvad hedder Danmarks største sø?', a: 'Arresø i Nordsjælland – omkring 40 km².', ask: true },
+export const NEW = { from: '2026-12-21', items: [
+  { c: 'rum', t: 'Årets korteste dag', x: 'Vintersolhverv falder omkring den 21. december – i 2026 kl. 21.50 dansk tid. Så hælder den nordlige halvkugle mest væk fra Solen, og i København er Solen kun oppe i cirka 7 timer. Derefter bliver dagene langsomt længere igen.' },
+  { c: 'natur', t: 'Rensdyrets øjne skifter farve', x: 'Bag nethinden har rensdyr et spejlende lag, som er gyldent om sommeren og dybblåt om vinteren. Det blå lag gør øjet mere følsomt, så dyret ser bedre i den mørke arktiske vinter – til gengæld bliver billedet lidt mere uskarpt.' },
+  { c: 'hist', t: 'Verdens første julemærke', x: 'Julemærket er en dansk opfindelse: postfunktionæren Einar Holbøll fik idéen, og det første udkom i 1904 med et billede af dronning Louise. Pengene gik til et sanatorium ved Kolding for børn med tuberkulose, som åbnede i 1911. Året efter kom de første julemærkehjem.' },
+  { c: 'quiz', t: 'Hvilket land har siden 1947 hvert år givet London et stort juletræ?', a: 'Norge – som tak for hjælpen under 2. verdenskrig. Træet står på Trafalgar Square.', ask: true },
+  { c: 'hist', t: 'Danmarks første juletræ', x: 'Så vidt man ved, blev det første juletræ i Danmark tændt i 1808 på godset Holsteinborg på Sydsjælland. I 1811 fik København sit første, hos familien Lehmann i Ny Kongensgade. Skikken kom fra Tyskland, og først omkring år 1900 var træet almindeligt i de fleste hjem.' },
+  { c: 'krop', t: 'Kroppens mindste knogle', x: 'Stigbøjlen i mellemøret er kun omkring 3 mm lang og vejer nogle få milligram. Den er den sidste af tre små øreknogler, der sender lydens svingninger videre til det indre øre.' },
+  { c: 'hist', t: 'Tycho Brahes nye stjerne', x: 'Den 11. november 1572 fik Tycho Brahe øje på en ny stjerne i stjernebilledet Cassiopeia. Han viste, at den var langt længere væk end Månen – så himlen var altså ikke uforanderlig, som man troede. I dag ved vi, at det var en supernova: en stjerne, der eksploderede.' },
+  { c: 'hist', t: 'Muskatøen og Manhattan', x: 'Ved freden i Breda i 1667 beholdt englænderne Manhattan, mens hollænderne beholdt den lille ø Run i det nuværende Indonesien. Run er kun omkring 3 km lang, men her voksede den kostbare muskatnød. Det kaldes tit et bytte, men egentlig beholdt begge sider bare det, de havde erobret.' },
+  { c: 'gaade', t: 'Hvad går i stykker, så snart man siger dets navn?', a: 'Stilheden.', ask: true },
+  { c: 'tek', t: 'Mikroovnen og chokoladen', x: 'I midten af 1940’erne opdagede ingeniøren Percy Spencer, at en chokoladebar i hans lomme var smeltet, mens han arbejdede med radarudstyr. Det førte til mikroovnen. De første modeller var næsten 2 meter høje og vejede over 300 kg.' },
+  { c: 'dk', t: 'Uret der regner ved nytår', x: 'Jens Olsens Verdensur på Københavns Rådhus blev sat i gang i 1955 og består af 14.448 dele. Hvert nytår ved midnat bruger det seks minutter på at udregne det kommende års helligdage og fuldmåner – helt mekanisk. Urmageren selv døde i 1945 og nåede aldrig at se det gå.' },
+  { c: 'hist', t: 'Da 11 datoer forsvandt', x: 'I år 1700 skiftede Danmark til den gregorianske kalender, som vi stadig bruger. Folk gik i seng søndag den 18. februar og vågnede mandag den 1. marts – datoerne imellem fandtes ikke det år. Astronomen Ole Rømer var med til at få kongen overtalt.' },
+  { c: 'myte', t: 'Strudsen stikker hovedet i sandet', x: 'Det passer ikke. Strudse lægger æg i en fordybning i jorden og vender dem flere gange om dagen, så på afstand kan det ligne, at hovedet er væk. Er der fare på færde, kan de også lægge sig helt fladt ned med halsen strakt ud.' },
+  { c: 'quiz', t: 'Hvad er verdens største ørken?', a: 'Antarktis – omkring 14 mio. km². En ørken er et sted med meget lidt nedbør, ikke nødvendigvis varme. Sahara er den største varme ørken.', ask: true },
 ] };
 const dayNo = (d) => Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(2026, 0, 1)) / 86400000);
 // Kortets indhold: dagens bid (nyt hold først, ellers rotation) og "off" skridt frem/tilbage med pilene

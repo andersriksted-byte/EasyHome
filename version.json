@@ -1,5 +1,5 @@
 {
-  "version": "1.340.0",
+  "version": "1.340.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.340.1",
+      "date": "21. december 2026",
+      "title": "Nyt i Dagens viden",
+      "items": [
+        "14 nye bidder: viden, historie og gåder – én om dagen de næste to uger",
+        "Med jul og nytår: Danmarks første juletræ, julemærket og uret, der regner det nye år ud"
+      ]
+    },
     {
       "version": "1.340.0",
       "date": "20. december 2026",
