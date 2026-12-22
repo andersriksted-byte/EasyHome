@@ -5899,7 +5899,7 @@ function phMusTick(c, now) {
 </div>
 <div class="pm-ctl"><div class="pm-pl"><button class="pm-b" data-mctl="prev" aria-label="Forrige">${fillSvg('prev', 30)}</button><button class="pm-b main" data-mctl="play" aria-label="Afspil/pause" id="pmPlay"></button><button class="pm-b" data-mctl="next" aria-label="Næste">${fillSvg('next', 30)}</button></div>
 <div class="pm-vol"><button class="pm-b sm" data-mctl="vdn" aria-label="Lavere">−</button><b id="pmVol"></b><button class="pm-b sm" data-mctl="vup" aria-label="Højere">+</button></div></div>
-<div class="pm-tgw">${LY.isHub() && svcUsed('lys') ? `<button class="pm-tg pm-disco${DISCO.on ? ' on' : ''}" data-mctl="disco" data-disco aria-pressed="${DISCO.on}">${DISCO_BALL}<span>${DISCO.on ? 'Festlys til' : 'Festlys'}</span></button>` : ''}<button class="pm-tg" data-mctl="open">${svg('musik', 20)}<span>Sonos</span></button><button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button></div>`;
+<div class="pm-tgw">${LY.isHub() && svcUsed('lys') ? `<button class="pm-tg pm-disco${DISCO.on ? ' on' : ''}" data-mctl="disco" data-disco aria-pressed="${DISCO.on}" aria-label="Festlys">${DISCO_BALL}</button>` : ''}<button class="pm-tg" data-mctl="open">${svg('musik', 20)}<span>Sonos</span></button><button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button></div>`;
   }
   el.classList.toggle('play', !!np.playing);
   const pl = document.getElementById('pmPlay'); const pk = np.playing ? 'pause' : 'play'; if (pl && pl._k !== pk) { pl._k = pk; pl.innerHTML = fillSvg(pk, 30); }

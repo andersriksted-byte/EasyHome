@@ -1,5 +1,5 @@
 {
-  "version": "1.341.1",
+  "version": "1.341.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.341.2",
+      "date": "22. december 2026",
+      "title": "Diskret diskokugle",
+      "items": [
+        "Festlys-knappen på musikpauseskærmen er nu en lille rund diskokugle uden tekst – den lyser hvidt, når festlyset er tændt"
+      ]
+    },
     {
       "version": "1.341.1",
       "date": "22. december 2026",
