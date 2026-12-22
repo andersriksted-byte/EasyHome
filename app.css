@@ -8500,3 +8500,19 @@ button.tv-chip{color:var(--text)}
 @keyframes pmdA{to{transform:rotate(360deg)}}
 @keyframes pmdB{to{transform:rotate(-360deg)}}
 :root.ds2 .ph-saver .pm>.pm-dl{position:absolute;inset:0}
+/* Festlys: en stor diskokugle drejer i hjørnet i stedet for vinylpladen (spejlfelterne glider sidelæns = kuglen drejer; kun transform) */
+:root.ds2 .ph-saver .pm .pm-ball{display:none}
+:root.ds2 .ph-saver .pm.disco .pm-disc,:root.ds2 .ph-saver .pm.disco .pm-rings{display:none}
+:root.ds2 .ph-saver .pm.disco .pm-ball{display:block;position:absolute;inset:8%;border-radius:50%;overflow:hidden;background:#7c8088}
+.pm-ball .t{position:absolute;left:0;top:0;width:200%;height:100%;will-change:transform;animation:pmBall 24s linear infinite;
+  background:
+    linear-gradient(90deg,rgba(0,0,0,.45) 2px,transparent 2px) 0 0/26px 26px,
+    linear-gradient(0deg,rgba(0,0,0,.45) 2px,transparent 2px) 0 0/26px 26px,
+    radial-gradient(circle,rgba(255,255,255,.95) 0 3px,transparent 4px) 7px 9px/78px 104px,
+    radial-gradient(circle,rgba(120,200,255,.8) 0 3px,transparent 4px) 46px 61px/130px 78px,
+    radial-gradient(circle,rgba(255,120,200,.75) 0 3px,transparent 4px) 20px 33px/104px 130px,
+    repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 26px,rgba(0,0,0,.14) 26px 52px,transparent 52px 78px,rgba(255,255,255,.08) 78px 104px,rgba(0,0,0,.2) 104px 130px,transparent 130px 156px),
+    repeating-linear-gradient(90deg,#9aa0a8 0 26px,#c9ced6 26px 52px,#7d838c 52px 78px,#b4bac3 78px 104px,#e4e8ee 104px 130px),
+    #9aa0a8}
+.pm-ball .s{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.55),transparent 28%),radial-gradient(circle at 50% 50%,transparent 48%,rgba(0,0,0,.55) 78%,rgba(0,0,0,.85) 100%)}
+@keyframes pmBall{to{transform:translateX(-50%)}}

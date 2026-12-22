@@ -1,5 +1,5 @@
 {
-  "version": "1.343.3",
+  "version": "1.343.4",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.343.4",
+      "date": "22. december 2026",
+      "title": "Diskokugle i hjørnet",
+      "items": [
+        "Når festlyset er tændt, drejer en stor diskokugle i hjørnet af musikpauseskærmen i stedet for vinylpladen",
+        "Pladen kommer tilbage, når festlyset slukkes"
+      ]
+    },
     {
       "version": "1.343.3",
       "date": "22. december 2026",
