@@ -8600,3 +8600,15 @@ button.tv-chip{color:var(--text)}
 
 /* Stjernen på juletræet: større, flyver op fra nissen, sætter sig på toppen og funkler */
 @keyframes star{0%,15%{opacity:0;transform:translate(-80px,120px) scale(.4) rotate(-180deg)}19%{opacity:1;transform:translate(0,0) scale(1.35) rotate(0)}21%{transform:scale(1)}24%{transform:scale(1.15)}27%{transform:scale(1)}30%{transform:scale(1.15)}33%,100%{opacity:1;transform:scale(1)}}
+/* Sneboldkamp: kuglen rammer den anden nisse i hovedet, og nissen vælter omkuld (og rejser sig igen) */
+.pm-nis .nf{transform-origin:50% 100%!important;animation:72s ease-in infinite}
+.pm-nis .nf1{animation-name:nf1}.pm-nis .nf2{animation-name:nf2}
+@keyframes nf2{0%,6%{transform:rotate(0)}7.2%{transform:rotate(84deg)}7.6%{transform:rotate(78deg)}8%,10%{transform:rotate(82deg)}11.5%,26%{transform:rotate(0)}27.2%{transform:rotate(84deg)}27.6%{transform:rotate(78deg)}28%,100%{transform:rotate(82deg)}}
+@keyframes nf1{0%,16%{transform:rotate(0)}17.2%{transform:rotate(-84deg)}17.6%{transform:rotate(-78deg)}18%,20%{transform:rotate(-82deg)}21.5%,100%{transform:rotate(0)}}
+@keyframes sbX1{0%,2%{transform:translateX(0);opacity:0}2.3%{opacity:1}6%{transform:translateX(318px);opacity:1}6.2%,22%{opacity:0;transform:translateX(0)}22.3%{opacity:1}26%{transform:translateX(318px);opacity:1}26.2%,100%{opacity:0;transform:translateX(318px)}}
+@keyframes sbY{0%,2.3%{transform:translateY(0)}4.2%{transform:translateY(-70px)}6%{transform:translateY(8px)}6.2%,22.3%{transform:translateY(0)}24.2%{transform:translateY(-80px)}26%,100%{transform:translateY(8px)}}
+@keyframes sbX2{0%,12%{transform:translateX(0);opacity:0}12.3%{opacity:1}16%{transform:translateX(-318px);opacity:1}16.2%,100%{opacity:0;transform:translateX(-318px)}}
+@keyframes sbY2{0%,12.3%{transform:translateY(0)}14.2%{transform:translateY(-75px)}16%,100%{transform:translateY(8px)}}
+@keyframes puf1{0%,5.9%{opacity:0;transform:scale(.3)}6.3%{opacity:1;transform:scale(1.1)}8%{opacity:0;transform:scale(1.6)}25.9%{opacity:0;transform:scale(.3)}26.3%{opacity:1;transform:scale(1.1)}28%,100%{opacity:0;transform:scale(1.6)}}
+@keyframes puf2{0%,15.9%{opacity:0;transform:scale(.3)}16.3%{opacity:1;transform:scale(1.1)}18%,100%{opacity:0;transform:scale(1.6)}}
+.pm-nis .ns g[transform]{transform-box:view-box!important;transform-origin:0 0!important}
