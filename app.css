@@ -8612,3 +8612,7 @@ button.tv-chip{color:var(--text)}
 @keyframes puf1{0%,5.9%{opacity:0;transform:scale(.3)}6.3%{opacity:1;transform:scale(1.1)}8%{opacity:0;transform:scale(1.6)}25.9%{opacity:0;transform:scale(.3)}26.3%{opacity:1;transform:scale(1.1)}28%,100%{opacity:0;transform:scale(1.6)}}
 @keyframes puf2{0%,15.9%{opacity:0;transform:scale(.3)}16.3%{opacity:1;transform:scale(1.1)}18%,100%{opacity:0;transform:scale(1.6)}}
 .pm-nis .ns g[transform]{transform-box:view-box!important;transform-origin:0 0!important}
+/* En pakke hopper ud af kanen midt på himlen og tumler ned (følger kanens fart fremad) */
+.pm-santa .pm-gift{position:absolute;left:14%;top:14%;width:6.5%;opacity:0;animation:pmGift 13s linear 1 forwards}
+.pm-santa .pm-gift svg{display:block;width:100%;height:auto}
+@keyframes pmGift{0%,54%{opacity:0;transform:translate(0,0) rotate(0)}55%{opacity:1;transform:translate(0,0) rotate(0)}58%{transform:translate(-10%,-90%) rotate(-40deg);animation-timing-function:ease-in}80%{opacity:1;transform:translate(-120%,48vh) rotate(-560deg)}86%,100%{opacity:0;transform:translate(-140%,56vh) rotate(-640deg)}}

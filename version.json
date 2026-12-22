@@ -1,5 +1,5 @@
 {
-  "version": "1.346.4",
+  "version": "1.346.5",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.346.5",
+      "date": "22. december 2026",
+      "title": "Hov, en pakke!",
+      "items": [
+        "Når julemanden flyver forbi, falder en pakke ud af kanen og tumler ned"
+      ]
+    },
     {
       "version": "1.346.4",
       "date": "22. december 2026",
