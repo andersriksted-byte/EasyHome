@@ -8491,3 +8491,11 @@ button.tv-chip{color:var(--text)}
 .cp-dot{width:10px;height:10px;border-radius:50%;background:#FF5A4F}
 .cp-bar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:rgba(255,255,255,.8)}
 .cam-srow .chip{margin-left:auto}
+/* Diskolys på musikpauseskærmen (festlys tændt): prikker i mange farver, der drejer roligt – kun transform/opacity, ingen slør */
+.pm-dl{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pm-dl i{position:absolute;left:-25%;top:-25%;width:150%;height:150%;will-change:transform}
+.pm-dl .a{background-image:radial-gradient(circle,rgba(255,60,120,.55) 0 7px,transparent 8px),radial-gradient(circle,rgba(80,200,255,.5) 0 6px,transparent 7px),radial-gradient(circle,rgba(255,220,60,.5) 0 5px,transparent 6px);background-size:170px 170px,230px 230px,130px 130px;background-position:0 0,60px 90px,30px 40px;animation:pmdA 38s linear infinite}
+.pm-dl .b{background-image:radial-gradient(circle,rgba(150,90,255,.5) 0 6px,transparent 7px),radial-gradient(circle,rgba(60,255,160,.45) 0 5px,transparent 6px),radial-gradient(circle,rgba(255,255,255,.55) 0 3px,transparent 4px);background-size:200px 200px,150px 150px,90px 90px;background-position:40px 20px,100px 70px,10px 60px;animation:pmdB 52s linear infinite}
+.pm-dl .c{background:conic-gradient(from 0deg at 50% 40%,rgba(255,60,120,.18),transparent 12%,rgba(80,160,255,.16) 25%,transparent 37%,rgba(255,210,60,.16) 50%,transparent 62%,rgba(160,90,255,.16) 75%,transparent 87%,rgba(255,60,120,.18));animation:pmdA 24s linear infinite}
+@keyframes pmdA{to{transform:rotate(360deg)}}
+@keyframes pmdB{to{transform:rotate(-360deg)}}

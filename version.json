@@ -1,5 +1,5 @@
 {
-  "version": "1.343.1",
+  "version": "1.343.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.343.2",
+      "date": "22. december 2026",
+      "title": "Diskolys på pauseskærmen",
+      "items": [
+        "Når festlyset er tændt, fyldes musikpauseskærmen med farvede lysprikker og lyskegler, der drejer roligt – som fra en diskokugle",
+        "Det forsvinder igen, når festlyset slukkes"
+      ]
+    },
     {
       "version": "1.343.1",
       "date": "22. december 2026",

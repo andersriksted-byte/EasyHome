@@ -5914,6 +5914,8 @@ function phMusTick(c, now) {
 <div class="pm-tgw">${LY.isHub() && svcUsed('lys') ? `<button class="pm-tg pm-disco${DISCO.on ? ' on' : ''}" data-mctl="disco" data-disco aria-pressed="${DISCO.on}" aria-label="Festlys">${DISCO_BALL}</button>` : ''}<button class="pm-tg" data-mctl="open">${svg('musik', 20)}<span>Sonos</span></button><button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button></div>`;
   }
   el.classList.toggle('play', !!np.playing);
+  // Diskolys på musikpauseskærmen, mens festlyset kører: farvede lysprikker, der drejer langsomt hen over skærmen (ligesom fra en diskokugle)
+  { const dl = el.querySelector('.pm-dl'); if (DISCO.on && !dl) el.querySelector('.pm-shade')?.insertAdjacentHTML('afterend', '<div class="pm-dl" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>'); else if (!DISCO.on && dl) dl.remove(); }
   const pl = document.getElementById('pmPlay'); const pk = np.playing ? 'pause' : 'play'; if (pl && pl._k !== pk) { pl._k = pk; pl.innerHTML = fillSvg(pk, 30); }
   const ck = document.getElementById('pmClk'); if (ck) ck.textContent = hhmm(d);
   const dt = document.getElementById('pmDate'); if (dt) dt.textContent = cap(longDate(d));
