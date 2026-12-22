@@ -8616,3 +8616,11 @@ button.tv-chip{color:var(--text)}
 .pm-santa .pm-gift{position:absolute;left:14%;top:14%;width:6.5%;opacity:0;animation:pmGift 13s linear 1 forwards}
 .pm-santa .pm-gift svg{display:block;width:100%;height:auto}
 @keyframes pmGift{0%,54%{opacity:0;transform:translate(0,0) rotate(0)}55%{opacity:1;transform:translate(0,0) rotate(0)}58%{transform:translate(-10%,-90%) rotate(-40deg);animation-timing-function:ease-in}80%{opacity:1;transform:translate(-120%,48vh) rotate(-560deg)}86%,100%{opacity:0;transform:translate(-140%,56vh) rotate(-640deg)}}
+/* Juletræ: to nisser kommer ind med pakkerne i favnen og lægger dem under træet, og går så igen */
+.pm-nis .cr{animation:72s ease-in-out infinite}
+.pm-nis .cr1{animation-name:cr1}.pm-nis .cr2{animation-name:cr2}
+@keyframes cr1{0%,19%{opacity:0;transform:translate(-260px,0)}19.6%{opacity:1}21%{transform:translate(-130px,-3px)}22%{transform:translate(0,0)}25%{transform:translate(0,0)}26%{transform:translate(-130px,-3px)}27.4%{opacity:1}28%,100%{opacity:0;transform:translate(-260px,0)}}
+@keyframes cr2{0%,20%{opacity:0;transform:translate(260px,0)}20.6%{opacity:1}22%{transform:translate(130px,-3px)}23%{transform:translate(0,0)}25.5%{transform:translate(0,0)}26.5%{transform:translate(130px,-3px)}27.9%{opacity:1}28.5%,100%{opacity:0;transform:translate(260px,0)}}
+@keyframes g1{0%,19%{opacity:0;transform:translate(-260px,-14px)}19.6%{opacity:1}21%{transform:translate(-130px,-17px)}22%{transform:translate(0,-14px)}23%,100%{opacity:1;transform:translate(0,0)}}
+@keyframes g3{0%,19%{opacity:0;transform:translate(-286px,-32px)}19.6%{opacity:1}21%{transform:translate(-156px,-35px)}22%{transform:translate(-26px,-32px)}23%{transform:translate(-26px,-18px)}24.2%,100%{opacity:1;transform:translate(0,0)}}
+@keyframes g2{0%,20%{opacity:0;transform:translate(260px,-14px)}20.6%{opacity:1}22%{transform:translate(130px,-17px)}23%{transform:translate(0,-14px)}24%,100%{opacity:1;transform:translate(0,0)}}

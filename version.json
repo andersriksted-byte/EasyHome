@@ -1,5 +1,5 @@
 {
-  "version": "1.346.5",
+  "version": "1.346.6",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.346.6",
+      "date": "22. december 2026",
+      "title": "Nisser med gaver",
+      "items": [
+        "Ved juletræet kommer to nisser ind med pakker og lægger dem under træet"
+      ]
+    },
     {
       "version": "1.346.5",
       "date": "22. december 2026",
