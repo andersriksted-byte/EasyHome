@@ -6030,7 +6030,7 @@ function phMusTick(c, now) {
     else if (!xm && sn) { sn.remove(); el.querySelector('.pm-xs')?.remove(); }
     const sc = sn && sn.querySelector('canvas'); if (xm && sc && !sc._run) snowFall(sc, el);
     // Optrinene kommer i tilfældig rækkefølge (aldrig det samme to gange i træk): julemanden i kanen, sneboldkamp, snemand, juletræ
-    const xs = el.querySelector('.pm-xs'); if (xm && xs && now >= (PHS.xmNext || 0)) { const k = xmPick(); xs.innerHTML = XMAS_SCENES[k](); PHS.xmNext = now + (k === 'santa' ? 18000 : 26000); } }
+    const xs = el.querySelector('.pm-xs'); if (xm && xs && now >= (PHS.xmNext || 0)) { const k = xmPick(); xs.innerHTML = XMAS_SCENES[k](); PHS.xmNext = now + (k === 'santa' ? 18000 : 26000) + 25000; // ca. 25 sek. pause mellem optrinene } }
   if (DISCO.on) { const cv = el.querySelector('.pm-ball canvas'); if (cv && !cv._run) discoBall(cv); const lc = el.querySelector('.pm-dl canvas'); if (lc && !lc._run) discoLights(lc, () => el.querySelector('.pm-ball canvas')); }
   { const dl = el.querySelector('.pm-dl'); if (DISCO.on && !dl) el.querySelector('.pm-shade')?.insertAdjacentHTML('afterend', '<div class="pm-dl" aria-hidden="true"><canvas></canvas></div>'); else if (!DISCO.on && dl) dl.remove(); }
   const pl = document.getElementById('pmPlay'); const pk = np.playing ? 'pause' : 'play'; if (pl && pl._k !== pk) { pl._k = pk; pl.innerHTML = fillSvg(pk, 30); }
