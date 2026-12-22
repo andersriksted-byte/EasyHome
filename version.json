@@ -1,5 +1,5 @@
 {
-  "version": "1.343.4",
+  "version": "1.343.5",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.343.5",
+      "date": "22. december 2026",
+      "title": "En rigtig diskokugle",
+      "items": [
+        "Diskokuglen på musikpauseskærmen er tegnet om: en rund kugle af sølvspejle, der drejer, glimter og kaster farvede refleksioner"
+      ]
+    },
     {
       "version": "1.343.4",
       "date": "22. december 2026",

@@ -5887,6 +5887,41 @@ const phMusOn = (c = phCfg()) => (c.mus !== false || PHS.musForce) && svcUsed('m
 const phMusAvail = () => svcUsed('musik') && S.state.connected && (() => { const np = S.nowPlaying(); return np.playing && !np.tv && (np.title || np.image); })();
 const mmss = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}:${pad(t % 60)}`; };
 const PM_EQ = Array.from({ length: 44 }, (_, i) => { const r = (k) => Math.abs(Math.sin((i + 1) * 12.9898 * k) * 43758.5453) % 1; return `<i style="--h:${(0.25 + r(1) * 0.75).toFixed(2)};animation-duration:${(0.55 + r(2) * 0.9).toFixed(2)}s;animation-delay:-${(r(3) * 1.4).toFixed(2)}s"></i>`; }).join('');
+// Diskokuglen: en kugle af spejlfelter, der drejer (tegnes på et lærred ca. 20 gange i sekundet, kun mens festlyset kører og kuglen er fremme)
+function discoBall(cv) {
+  cv._run = true; const R0 = 26, C0 = 52; const seed = []; for (let i = 0; i < R0 * C0; i++) seed.push(Math.random());
+  const tint = [[255, 255, 255], [190, 220, 255], [255, 200, 235], [255, 240, 190], [200, 255, 230]];
+  let a = 0, last = 0;
+  const draw = (t) => {
+    if (!cv.isConnected || !DISCO.on || document.hidden) { cv._run = false; return; }
+    requestAnimationFrame(draw); if (t - last < 48) return; const dt = last ? Math.min(100, t - last) : 48; last = t; a += dt * 0.00035;
+    const W = cv.clientWidth | 0; if (!W) return; if (cv.width !== W) { cv.width = W; cv.height = W; }
+    const g = cv.getContext('2d'); const R = W / 2 - 1, cx = W / 2, cy = W / 2;
+    g.clearRect(0, 0, W, W); g.fillStyle = '#16181c'; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+    const dLat = Math.PI / R0, dLon = 2 * Math.PI / C0; const gap = 0.09;
+    for (let i = 0; i < R0; i++) {
+      const la0 = -Math.PI / 2 + (i + gap) * dLat, la1 = -Math.PI / 2 + (i + 1 - gap) * dLat, lm = (la0 + la1) / 2;
+      for (let j = 0; j < C0; j++) {
+        const lo0 = j * dLon + a + gap * dLon, lo1 = (j + 1) * dLon + a - gap * dLon, lom = (lo0 + lo1) / 2;
+        const z = Math.cos(lm) * Math.cos(lom); if (z <= 0.02) continue; // bagsiden
+        const P = (la, lo) => [cx + R * Math.cos(la) * Math.sin(lo), cy - R * Math.sin(la)];
+        const p1 = P(la0, lo0), p2 = P(la0, lo1), p3 = P(la1, lo1), p4 = P(la1, lo0);
+        // Lys fra oven til venstre + hvert felt sin egen vinkel; nogle glimter, når de drejer forbi
+        const nx = Math.cos(lm) * Math.sin(lom), ny = Math.sin(lm); const lgt = Math.max(0, -0.45 * nx + 0.55 * ny + 0.7 * z);
+        const sd = seed[i * C0 + j]; const flash = Math.pow(Math.max(0, Math.sin(lom * 3 + sd * 40 + a * 6)), 24);
+        let v = 55 + 150 * lgt + 50 * sd + 255 * flash; v = Math.min(255, v) * (0.55 + 0.45 * z);
+        const tc = sd > 0.86 ? tint[1 + ((sd * 997 | 0) % (tint.length - 1))] : tint[0]; const k = v / 255;
+        g.fillStyle = `rgb(${tc[0] * k | 0},${tc[1] * k | 0},${tc[2] * k | 0})`;
+        g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.lineTo(p4[0], p4[1]); g.closePath(); g.fill();
+        if (flash > 0.85 && z > 0.35) { const mx = (p1[0] + p3[0]) / 2, my = (p1[1] + p3[1]) / 2, L = W * 0.035 * flash; g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(mx - L, my); g.lineTo(mx + L, my); g.moveTo(mx, my - L); g.lineTo(mx, my + L); g.stroke(); }
+      }
+    }
+    // Kant og et svagt skær, så den ser rund ud
+    const sh = g.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.05, cx, cy, R); sh.addColorStop(0, 'rgba(255,255,255,.18)'); sh.addColorStop(0.6, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.55)');
+    g.fillStyle = sh; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+  };
+  requestAnimationFrame(draw);
+}
 function phMusTick(c, now) {
   const sv = document.getElementById('phSaver'); if (!sv) return;
   const on = phMusOn(c); let el = document.getElementById('phMus');
@@ -5904,7 +5939,7 @@ function phMusTick(c, now) {
   if (el._sig !== sig) {
     el._sig = sig; el._wx = ''; const cov = np.image ? `background-image:url('${esc(np.image)}')` : '';
     el.innerHTML = `<div class="pm-bg"><i style="${cov}"></i></div><div class="pm-shade"></div>
-<div class="pm-stage"><div class="pm-rings"><i></i><i></i><i></i></div><div class="pm-disc${cov ? '' : ' none'}"><i style="${cov}">${cov ? '' : svg('musik', 60)}</i></div><div class="pm-ball" aria-hidden="true"><i class="t"></i><i class="s"></i></div></div>
+<div class="pm-stage"><div class="pm-rings"><i></i><i></i><i></i></div><div class="pm-disc${cov ? '' : ' none'}"><i style="${cov}">${cov ? '' : svg('musik', 60)}</i></div><div class="pm-ball" aria-hidden="true"><canvas></canvas></div></div>
 <div class="pm-top"><div class="pm-left"><div class="pm-clock"><b id="pmClk"></b><span id="pmDate"></span></div><div class="pm-wx" id="pmWx"></div></div></div>
 <div class="pm-viz"></div>
 <div class="pm-info"><div class="pm-kick"><b id="pmLeft"></b><span>${svg('musik', 14)} ${esc(np.group || 'Sonos')}</span></div><b class="pm-ti">${esc(np.artist || np.title || '')}</b>${np.artist ? `<span class="pm-ar">${esc(np.title || '')}</span>` : ''}
@@ -5916,6 +5951,7 @@ function phMusTick(c, now) {
   el.classList.toggle('play', !!np.playing);
   // Diskolys på musikpauseskærmen, mens festlyset kører: farvede lysprikker, der drejer langsomt hen over skærmen (ligesom fra en diskokugle)
   el.classList.toggle('disco', !!DISCO.on); // diskokuglen drejer i hjørnet i stedet for pladen
+  if (DISCO.on) { const cv = el.querySelector('.pm-ball canvas'); if (cv && !cv._run) discoBall(cv); }
   { const dl = el.querySelector('.pm-dl'); if (DISCO.on && !dl) el.querySelector('.pm-shade')?.insertAdjacentHTML('afterend', '<div class="pm-dl" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>'); else if (!DISCO.on && dl) dl.remove(); }
   const pl = document.getElementById('pmPlay'); const pk = np.playing ? 'pause' : 'play'; if (pl && pl._k !== pk) { pl._k = pk; pl.innerHTML = fillSvg(pk, 30); }
   const ck = document.getElementById('pmClk'); if (ck) ck.textContent = hhmm(d);
