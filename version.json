@@ -1,5 +1,5 @@
 {
-  "version": "1.348.1",
+  "version": "1.348.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.348.2",
+      "date": "22. december 2026",
+      "title": "Mere overskuelige lys-indstillinger",
+      "items": [
+        "Lamperne under Indstillinger → Lys vises nu som korte rækker, to ved siden af hinanden",
+        "Hygge og Varm justeres ved at trykke på pæren i lampens række"
+      ]
+    },
     {
       "version": "1.348.1",
       "date": "22. december 2026",

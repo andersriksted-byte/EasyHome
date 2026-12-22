@@ -8666,3 +8666,14 @@ button.tv-chip{color:var(--text)}
 .lyt-sw.on i{transform:translateX(22px)}
 .lyt-row select,.lyt-row input[type=time]{width:auto!important;flex:none;min-width:0}
 .lyt-row select[data-f=tgt]{min-width:170px}
+/* Indstillinger → Lys → Lamper: kompakte rækker; de hvide toner (Hygge/Varm) foldes ud med knappen */
+.ly-set{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px}
+.ly-srow{grid-template-columns:auto minmax(0,1.2fr) minmax(0,1fr) auto auto;gap:6px;padding:4px 6px}
+.ly-srow input[type=text]{height:var(--h-ctl,40px);min-width:0;padding:0 10px}
+.ly-srow .btn.sm{height:var(--h-ctl,40px)}
+.ly-calb{width:40px;height:var(--h-ctl,40px);border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;position:relative}
+.ly-calb.set::after{content:'';position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--pastel1,#F5E663)}
+.ly-calb.on{background:var(--pastel1,#F5E663);color:#2a2410;border-color:transparent}
+.ly-set{align-items:start}
+.ly-srow{grid-template-columns:auto minmax(0,1.2fr) minmax(0,1fr) auto 40px}
+.ly-srow.open{grid-column:1/-1}
