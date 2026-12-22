@@ -5909,6 +5909,15 @@ const XMAS_SCENES = {
   trae: () => NIS_SCENE(`<g class="ns ns3"><g class="tr"><rect x="252" y="160" width="16" height="24" fill="#6b4226"/><path d="M260 40 L320 165 L200 165 Z" fill="#1f7a3e"/><path d="M260 40 L305 125 L215 125 Z" fill="#26914a"/><g class="lt">${[[240, 150, '#ffd54a'], [282, 145, '#ff4d4d'], [232, 120, '#4dc3ff'], [288, 112, '#ffd54a'], [250, 96, '#ff4d4d'], [272, 80, '#4dc3ff'], [262, 132, '#ffd54a']].map(([x, y, c], i) => `<circle class="l l${i}" cx="${x}" cy="${y}" r="4.5" fill="${c}"/>`).join('')}</g><g class="star"><circle cx="260" cy="31" r="15" fill="#ffd54a" opacity=".35"/><path d="M260.0 13.0 L264.1 24.3 L276.2 24.7 L266.7 32.2 L270.0 43.8 L260.0 37.0 L250.0 43.8 L253.3 32.2 L243.8 24.7 L255.9 24.3 Z" fill="#ffd54a" stroke="#fff3b0" stroke-width="1.5"/></g></g>${NIS(150, 136)}${NIS(368, 136, 1, '#2f8f4e')}<g class="gf"><g class="g g1"><rect x="208" y="170" width="22" height="18" fill="#3a6fd8"/><rect x="217" y="170" width="4" height="18" fill="#fff"/></g><g class="g g2"><rect x="288" y="166" width="26" height="22" fill="#c0282d"/><rect x="299" y="166" width="4" height="22" fill="#ffd54a"/></g><g class="g g3"><rect x="236" y="176" width="18" height="12" fill="#2f8f4e"/><rect x="243" y="176" width="4" height="12" fill="#ffd54a"/></g></g></g>`)
 };
 // Sne: hvide fnug, der daler roligt (ét lærred i halv opløsning, ca. 30 billeder/sek.)
+// Næste juleoptrin: alle optrin kommer én gang i tilfældig rækkefølge, før nogen gentages, og aldrig det samme to gange i træk – heller ikke efter en genindlæsning
+function xmPick() {
+  const all = Object.keys(XMAS_SCENES); let st = {}; try { st = JSON.parse(localStorage.getItem('xmBag') || '{}'); } catch (e) { /* tom */ }
+  let bag = (st.bag || []).filter((k) => all.includes(k)); const last = st.last;
+  if (!bag.length) { bag = all.slice(); for (let i = bag.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [bag[i], bag[j]] = [bag[j], bag[i]]; } if (bag[0] === last) bag.push(bag.shift()); }
+  let k = bag.shift(); if (k === last && bag.length) { bag.push(k); k = bag.shift(); }
+  try { localStorage.setItem('xmBag', JSON.stringify({ bag, last: k })); } catch (e) { /* tom */ }
+  return k;
+}
 function snowFall(cv, pm) {
   cv._run = true; const N = 160; let fl = null, last = 0;
   const draw = (t) => {
@@ -6019,7 +6028,7 @@ function phMusTick(c, now) {
     else if (!xm && sn) { sn.remove(); el.querySelector('.pm-xs')?.remove(); }
     const sc = sn && sn.querySelector('canvas'); if (xm && sc && !sc._run) snowFall(sc, el);
     // Optrinene kommer i tilfældig rækkefølge (aldrig det samme to gange i træk): julemanden i kanen, sneboldkamp, snemand, juletræ
-    const xs = el.querySelector('.pm-xs'); if (xm && xs && now >= (PHS.xmNext || 0)) { const keys = Object.keys(XMAS_SCENES).filter((k) => k !== PHS.xmLast); const k = keys[Math.random() * keys.length | 0]; PHS.xmLast = k; xs.innerHTML = XMAS_SCENES[k](); PHS.xmNext = now + (k === 'santa' ? 18000 : 26000); } }
+    const xs = el.querySelector('.pm-xs'); if (xm && xs && now >= (PHS.xmNext || 0)) { const k = xmPick(); xs.innerHTML = XMAS_SCENES[k](); PHS.xmNext = now + (k === 'santa' ? 18000 : 26000); } }
   if (DISCO.on) { const cv = el.querySelector('.pm-ball canvas'); if (cv && !cv._run) discoBall(cv); const lc = el.querySelector('.pm-dl canvas'); if (lc && !lc._run) discoLights(lc, () => el.querySelector('.pm-ball canvas')); }
   { const dl = el.querySelector('.pm-dl'); if (DISCO.on && !dl) el.querySelector('.pm-shade')?.insertAdjacentHTML('afterend', '<div class="pm-dl" aria-hidden="true"><canvas></canvas></div>'); else if (!DISCO.on && dl) dl.remove(); }
   const pl = document.getElementById('pmPlay'); const pk = np.playing ? 'pause' : 'play'; if (pl && pl._k !== pk) { pl._k = pk; pl.innerHTML = fillSvg(pk, 30); }

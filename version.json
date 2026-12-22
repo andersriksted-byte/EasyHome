@@ -1,5 +1,5 @@
 {
-  "version": "1.346.3",
+  "version": "1.346.4",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.346.4",
+      "date": "22. december 2026",
+      "title": "Juleoptrin på skift",
+      "items": [
+        "Alle juleoptrin vises, før et af dem kommer igen",
+        "Det samme optrin kommer aldrig to gange i træk"
+      ]
+    },
     {
       "version": "1.346.3",
       "date": "22. december 2026",
