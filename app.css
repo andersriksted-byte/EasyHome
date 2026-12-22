@@ -8597,3 +8597,6 @@ button.tv-chip{color:var(--text)}
 :root.ds2 .ph-saver .pm .pm-xs>.pm-santa{position:absolute;left:0;top:40%;width:min(62vw,620px);transform:translateX(-110%);animation:pmSanta 40s linear 1 forwards;will-change:transform}
 :root.ds2 .ph-saver .pm .pm-xs>.pm-nis{position:absolute;left:5vmin;top:43%;width:min(56vw,560px)}
 .pm-xs .ns,.pm-xs .ns *{animation-iteration-count:1!important;animation-delay:0s!important;animation-fill-mode:forwards}
+
+/* Stjernen på juletræet: større, flyver op fra nissen, sætter sig på toppen og funkler */
+@keyframes star{0%,15%{opacity:0;transform:translate(-80px,120px) scale(.4) rotate(-180deg)}19%{opacity:1;transform:translate(0,0) scale(1.35) rotate(0)}21%{transform:scale(1)}24%{transform:scale(1.15)}27%{transform:scale(1)}30%{transform:scale(1.15)}33%,100%{opacity:1;transform:scale(1)}}

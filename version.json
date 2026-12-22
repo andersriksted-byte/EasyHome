@@ -1,5 +1,5 @@
 {
-  "version": "1.346.1",
+  "version": "1.346.2",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.346.2",
+      "date": "22. december 2026",
+      "title": "Stjernen på juletræet",
+      "items": [
+        "Nisserne sætter nu en stor, funklende stjerne på toppen af juletræet"
+      ]
+    },
     {
       "version": "1.346.1",
       "date": "22. december 2026",
