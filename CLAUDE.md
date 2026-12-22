@@ -9,6 +9,8 @@ Familie-dashboard (web-app på GitHub Pages) til en touchskærm/iPad på væggen
 3. Er der kommet en ny fil, så tilføj den til `"files"` i `version.json`.
 4. Commit og push til `main` – UDEN at spørge først (brugerens ønske, dec. 2026: "du skal ikke spørge om opdateringer skal lægges op, bare gør det"). Fortæl brugeren i chatten: der kommer en besked "Ny opdatering klar" på skærmen inden for 2 minutter → tryk **Opdater** → "Det er nyt" viser ændringerne.
 
+- Kør ALTID `node --input-type=module --check < app.js` (og se siden i browseren) før push – en `//`-kommentar midt i en linje har én gang slukket skærmen. Nødnet i index.html: sætter app.js ikke `window.__ehBoot` inden 20 sek., hentes filerne igen og siden genindlæses hvert minut.
+
 ## Prioritering (brugerens ønske)
 - **Den store skærm går forud for alt andet.** Vægskærmen (Android-appen, styreskærmen) skal altid køre hurtigt og stabilt. Telefoner og Mac'er er sekundære: hellere langsommere eller færre funktioner på dem end noget, der belaster eller forsinker den store skærm.
 - Hold serverens forbrug (Cloudflare KV, gratis grænse 100.000 læsninger/1.000 skrivninger om dagen) lavt, så den store skærm aldrig rammer loftet. Ingen hyppig polling; skjulte faner spørger ikke.

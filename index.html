@@ -28,5 +28,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="app.js"></script>
+<script>/* Nødnet: starter appen ikke (fx en fejl i en opdatering), hentes filerne igen og siden genindlæses hvert minut, til en rettelse er lagt op */
+setTimeout(function(){if(window.__ehBoot)return;var go=function(){if(window.__ehBoot)return;Promise.all(["app.js","app.css","index.html"].map(function(f){return fetch(f,{cache:"reload"}).catch(function(){})})).then(function(){location.reload()})};go();setInterval(go,60000)},20000);</script>
 </body>
 </html>

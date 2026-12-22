@@ -9268,3 +9268,4 @@ function boot() {
   setInterval(() => { const n = new Date(); if (n.getHours() === 0 && n.getMinutes() === 0 && n.getSeconds() < 2) softRender(); }, 1000);
 }
 boot();
+window.__ehBoot = 1; // nødnettet i index.html ser, at appen er startet

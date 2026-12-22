@@ -1,5 +1,5 @@
 {
-  "version": "1.346.11",
+  "version": "1.346.12",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.346.12",
+      "date": "22. december 2026",
+      "title": "Sikkerhedsnet",
+      "items": [
+        "Hvis skærmen ikke kan starte efter en opdatering, prøver den selv igen hvert minut"
+      ]
+    },
     {
       "version": "1.346.11",
       "date": "22. december 2026",
