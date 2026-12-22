@@ -1,5 +1,5 @@
 {
-  "version": "1.343.5",
+  "version": "1.343.6",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.343.6",
+      "date": "22. december 2026",
+      "title": "Diskokuglen sender lys ud",
+      "items": [
+        "Kulørte lyspletter og lysstråler drejer nu rundt om diskokuglen i hjørnet og fejer hen over hele skærmen"
+      ]
+    },
     {
       "version": "1.343.5",
       "date": "22. december 2026",
