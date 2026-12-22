@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Timere for lys: præcis vækning, også når skærmen er slukket -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Tal indkøb ind i Madro -->
@@ -75,6 +77,8 @@
         </receiver>
         <!-- Opdatering af appen fra skærmen selv -->
         <receiver android:name=".AppUpdate$Receiver" android:exported="false" />
+        <!-- Timere for lys (vækning fra Android) -->
+        <receiver android:name=".LightTimers$Alarm" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

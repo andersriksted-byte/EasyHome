@@ -1,5 +1,5 @@
 {
-  "version": "1.348.0",
+  "version": "1.348.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.348.1",
+      "date": "22. december 2026",
+      "title": "Timere virker med slukket skærm",
+      "items": [
+        "Lysets timere udføres nu af appen selv – også når skærmen er slukket",
+        "Skærmen forbliver sort, mens lyset tændes eller slukkes",
+        "Kræver den nye app til skærmen (tryk Opdater appen)"
+      ]
+    },
     {
       "version": "1.348.0",
       "date": "22. december 2026",

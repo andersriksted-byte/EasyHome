@@ -6399,17 +6399,35 @@ function lytParams(tm, macs) {
   if (/^\d+$/.test(lt)) return [[macs, { state: true, temp: Math.max(+lt, 2200), dimming: dim }]];
   return [[macs, { state: true, dimming: dim }]];
 }
-function lytRun(tm, on) {
-  if (on && String(tm.lt || '').startsWith('sc:')) { act.lyScene({ dataset: { id: tm.lt.slice(3) } }); return; }
-  const macs = lyMacs(tm.tgt || 'all').filter((m) => LY.state.lamps[m]); if (!macs.length) return;
-  if (!on) { LY.set(macs, { state: false }, true).catch(() => {}); return; }
-  lytParams(tm, macs).forEach(([ms, p]) => { if (ms.length) LY.set(ms, p, true).catch(() => {}); });
+// Hvad en timer gør: grupper af [lamper, parametre]
+function lytGroups(tm, on) {
+  if (on && String(tm.lt || '').startsWith('sc:')) { const sc = lyScenes().find((x) => x.id === tm.lt.slice(3)); if (!sc) return []; const g = {};
+    Object.entries(sc.lamps).forEach(([m, v]) => { const L = LY.state.lamps[m]; if (!L) return; const p = !v.on ? { state: false } : L.dimm === false ? { state: true } : v.rgb ? { state: true, dimming: v.dim, r: v.rgb[0], g: v.rgb[1], b: v.rgb[2] } : v.temp ? { state: true, dimming: v.dim, temp: v.temp } : { state: true, dimming: v.dim }; const k = JSON.stringify(p); (g[k] = g[k] || []).push(m); });
+    return Object.entries(g).map(([k, ms]) => [ms, JSON.parse(k)]); }
+  const macs = lyMacs(tm.tgt || 'all').filter((m) => LY.state.lamps[m]); if (!macs.length) return [];
+  return on ? lytParams(tm, macs).filter(([ms]) => ms.length) : [[macs, { state: false }]];
+}
+function lytRun(tm, on) { lytGroups(tm, on).forEach(([ms, p]) => LY.set(ms, p, true).catch(() => {})); }
+// De næste tidspunkter (i dag + 2 dage) til appen, som selv udfører dem – også når skærmen er slukket
+function lytEvents() {
+  const now = Date.now(); const out = [];
+  for (let i = 0; i < 3; i++) { const d = addDays(new Date(), i); const wd = d.getDay() || 7;
+    lyTimers().forEach((tm) => { if (tm.on === false) return; if (Array.isArray(tm.days) && tm.days.length && !tm.days.includes(wd)) return;
+      [['a', true], ['b', false]].forEach(([k, on]) => { const at = lytAt(tm[k], d); if (!at || +at <= now) return;
+        lytGroups(tm, on).forEach(([ms, p]) => { const ls = ms.map((m) => LY.state.lamps[m]).filter((l) => l && l.ip); if (ls.length) out.push({ at: +at, ips: ls.map((l) => l.ip), tips: ls.filter((l) => l.tw).map((l) => l.ip), params: p }); }); }); }); }
+  return out.sort((a, b) => a.at - b.at);
+}
+const LYTN = { ok: false, sig: '', at: 0, busy: false };
+function lytSync() {
+  if (!LY.isHub() || LYTN.busy) return; const ev = lytEvents(); const sig = JSON.stringify(ev);
+  if (sig === LYTN.sig && Date.now() - LYTN.at < 30 * 60000) return;
+  LYTN.busy = true; LY.native('lytSched', { events: ev }, 8000).then(() => { LYTN.ok = true; LYTN.sig = sig; LYTN.at = Date.now(); }).catch(() => { LYTN.ok = false; }).finally(() => { LYTN.busy = false; });
 }
 // Kun vægskærmen udfører timerne (den har appen og er altid tændt). Tjekkes hvert 20. sek.; hvert tidspunkt bruges én gang pr. dag (husket på skærmen)
 const LYT_KEY = 'easyhome.lytDone';
 let lytLast = Date.now();
 function lytTick() {
-  if (!LY.isHub()) return; const now = new Date(); const from = lytLast; lytLast = +now; if (+now - from > 15 * 60000) return; // efter en lang pause (genstart, søvn) indhentes intet
+  if (!LY.isHub()) return; lytSync(); if (LYTN.ok) { lytLast = Date.now(); return; } /* den nye app udfører selv timerne (også med slukket skærm) */ const now = new Date(); const from = lytLast; lytLast = +now; if (+now - from > 15 * 60000) return; // efter en lang pause (genstart, søvn) indhentes intet
   let done = {}; try { done = JSON.parse(localStorage.getItem(LYT_KEY) || '{}'); } catch (e) { done = {}; }
   const today = now.toDateString(); const wd = now.getDay() || 7; let ch = false;
   lyTimers().forEach((tm) => {

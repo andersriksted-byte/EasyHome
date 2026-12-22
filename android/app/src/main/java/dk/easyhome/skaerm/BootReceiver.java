@@ -8,6 +8,7 @@ import android.content.Intent;
 public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
+        try { LightTimers.schedule(c.getApplicationContext()); } catch (Exception ignored) { } // timerne for lys bestilles igen efter genstart
         try {
             Intent go = new Intent(c, MainActivity.class);
             go.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);

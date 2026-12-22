@@ -206,6 +206,12 @@ public class MainActivity extends Activity {
                             });
                             return;
                         }
+                        // Timere for lys: siden sender de næste tidspunkter; appen udfører dem selv – også når skærmen er slukket
+                        if (in != null && "lytSched".equals(in.optString("op"))) {
+                            final Object id = in.opt("id"); final org.json.JSONArray ev = in.optJSONArray("events");
+                            new Thread(() -> { int n = LightTimers.save(getApplicationContext(), ev); ui.post(() -> { try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true,\"n\":" + n + "}"); } catch (Exception ignored) { } }); }).start();
+                            return;
+                        }
                         // Intern browser til sider med login (fx avisabonnementer) – login huskes på skærmen
                         if (in != null && "web".equals(in.optString("op"))) {
                             final Object id = in.opt("id"); final String url = in.optString("url");
