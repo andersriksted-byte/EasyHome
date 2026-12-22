@@ -6374,9 +6374,72 @@ function lysSettings() {
 <section class="card wide"><div class="sechead2"><b>Rækkefølge</b></div>
   <div class="ly-ord">${lyRooms().map((r, i, A) => `<div class="ly-ordr"><b>${esc(r.name)}</b><span class="small muted">${r.lamps.length} ${r.lamps.length === 1 ? 'lampe' : 'lamper'}</span><button class="btn line sm" data-act="lyOrd" data-k="${esc(r.name)}" data-v="-1" ${i ? '' : 'disabled'} aria-label="Flyt ${esc(r.name)} op">↑</button><button class="btn line sm" data-act="lyOrd" data-k="${esc(r.name)}" data-v="1" ${i < A.length - 1 ? '' : 'disabled'} aria-label="Flyt ${esc(r.name)} ned">↓</button></div>`).join('')}</div>
 </section>
+${lytSettings(all)}
 <section class="card wide"><div class="sechead2"><b>Scener</b></div>
   ${lyScenes().map((sc) => `<div class="ly-scrow"><input type="text" data-lyscn="${esc(sc.id)}" value="${esc(sc.name)}" aria-label="Navn"><span class="small muted">${Object.values(sc.lamps).filter((v) => v.on).length} af ${Object.keys(sc.lamps).length} tændt</span><button class="btn line" data-act="lyScSave" data-id="${esc(sc.id)}">Gem lyset nu</button><button class="btn line" data-act="lyScDel" data-id="${esc(sc.id)}">Slet</button></div>`).join('')}
   ${all.length ? `<div class="ly-scrow"><input type="text" id="lyScNew" placeholder="Ny scene, fx Aftenhygge" aria-label="Navn på ny scene"><span></span><button class="btn" data-act="lyScSave">Gem lyset, som det er nu</button></div>` : ''}
+</section>`;
+}
+
+/* ---------- Timere for lys (Indstillinger → Lys; kører på vægskærmen) ---------- */
+// settings.lyTimers: [{id, on, tgt ('all' | 'room:Navn' | mac), a/b: tænd/sluk {k: 'off'|'time'|'sunset'|'sunrise', t: 'HH:MM', o: minutter før/efter sol}, days: [1..7] (1 = mandag), lt: 'keep'|'2200'|'2700'|'4000'|'6500'|'fx'|'sc:<id>', dim}]
+const lyTimers = () => (Array.isArray(settings.lyTimers) ? settings.lyTimers : []);
+const LYT_DAYS = [[1, 'M'], [2, 'T'], [3, 'O'], [4, 'T'], [5, 'F'], [6, 'L'], [7, 'S']];
+const lytSun = (d, k) => { const days = (D.weather && D.weather.days) || []; const x = days.find((w) => w[k] && w[k].toDateString() === d.toDateString()); return x ? x[k] : null; };
+// Tidspunktet for tænd/sluk på en bestemt dag (null = intet)
+function lytAt(ev, d) {
+  if (!ev || ev.k === 'off' || !ev.k) return null;
+  if (ev.k === 'time') { const [h, m] = String(ev.t || '').split(':').map(Number); if (isNaN(h)) return null; const x = new Date(d); x.setHours(h, m || 0, 0, 0); return x; }
+  const sun = lytSun(d, ev.k === 'sunrise' ? 'sunrise' : 'sunset'); return sun ? new Date(+sun + (ev.o || 0) * 60000) : null;
+}
+const lytDesc = (ev) => (!ev || ev.k === 'off' ? '' : ev.k === 'time' ? ev.t : (ev.k === 'sunset' ? 'Solnedgang' : 'Solopgang') + (ev.o ? (ev.o > 0 ? ' +' : ' −') + Math.abs(ev.o) + ' min' : ''));
+function lytParams(tm, macs) {
+  const dim = +tm.dim || 100; const lt = tm.lt || 'keep';
+  if (lt === 'fx') return [[macs.filter((m) => (LY.state.lamps[m] || {}).tw), { state: true, sceneId: 1, dimming: dim }], [macs.filter((m) => !(LY.state.lamps[m] || {}).tw), { state: true, dimming: dim }]];
+  if (/^\d+$/.test(lt)) return [[macs, { state: true, temp: Math.max(+lt, 2200), dimming: dim }]];
+  return [[macs, { state: true, dimming: dim }]];
+}
+function lytRun(tm, on) {
+  if (on && String(tm.lt || '').startsWith('sc:')) { act.lyScene({ dataset: { id: tm.lt.slice(3) } }); return; }
+  const macs = lyMacs(tm.tgt || 'all').filter((m) => LY.state.lamps[m]); if (!macs.length) return;
+  if (!on) { LY.set(macs, { state: false }, true).catch(() => {}); return; }
+  lytParams(tm, macs).forEach(([ms, p]) => { if (ms.length) LY.set(ms, p, true).catch(() => {}); });
+}
+// Kun vægskærmen udfører timerne (den har appen og er altid tændt). Tjekkes hvert 20. sek.; hvert tidspunkt bruges én gang pr. dag (husket på skærmen)
+const LYT_KEY = 'easyhome.lytDone';
+let lytLast = Date.now();
+function lytTick() {
+  if (!LY.isHub()) return; const now = new Date(); const from = lytLast; lytLast = +now; if (+now - from > 15 * 60000) return; // efter en lang pause (genstart, søvn) indhentes intet
+  let done = {}; try { done = JSON.parse(localStorage.getItem(LYT_KEY) || '{}'); } catch (e) { done = {}; }
+  const today = now.toDateString(); const wd = now.getDay() || 7; let ch = false;
+  lyTimers().forEach((tm) => {
+    if (tm.on === false) return; if (Array.isArray(tm.days) && tm.days.length && !tm.days.includes(wd)) return;
+    [['a', true], ['b', false]].forEach(([k, on]) => { const at = lytAt(tm[k], now); if (!at) return; const key = tm.id + k;
+      if (+at > from && +at <= +now && done[key] !== today) { done[key] = today; ch = true; lytRun(tm, on); } });
+  });
+  if (ch) { Object.keys(done).forEach((k) => { if (done[k] !== today) delete done[k]; }); try { localStorage.setItem(LYT_KEY, JSON.stringify(done)); } catch (e) { /* fuld */ } }
+}
+setInterval(lytTick, 20000);
+function lytEvSel(tm, k) {
+  const ev = tm[k] || { k: 'off' }; const opts = [...(k === 'b' ? [['off', 'Ingen']] : []), ['time', 'Klokkeslæt'], ['sunset', 'Solnedgang'], ['sunrise', 'Solopgang']];
+  const offs = [-120, -90, -60, -45, -30, -15, 0, 15, 30, 45, 60, 90, 120];
+  return `<span class="lyt-ev"><span class="lyt-l">${k === 'a' ? 'Tænd' : 'Sluk'}</span><select data-lyt="${esc(tm.id)}" data-f="${k}.k" aria-label="${k === 'a' ? 'Tænd' : 'Sluk'}">${opts.map(([v, n]) => `<option value="${v}"${(ev.k || 'off') === v ? ' selected' : ''}>${n}</option>`).join('')}</select>${ev.k === 'time' ? `<input type="time" data-lyt="${esc(tm.id)}" data-f="${k}.t" value="${esc(ev.t || '')}">` : ev.k === 'sunset' || ev.k === 'sunrise' ? `<select data-lyt="${esc(tm.id)}" data-f="${k}.o" aria-label="Minutter">${offs.map((o) => `<option value="${o}"${(ev.o || 0) === o ? ' selected' : ''}>${o === 0 ? 'præcis' : (o > 0 ? '+' : '−') + Math.abs(o) + ' min'}</option>`).join('')}</select>` : ''}</span>`;
+}
+function lytSettings(all) {
+  if (!all.length) return '';
+  const tgts = [['all', 'Hele huset'], ...lyRooms().filter((r) => r.name !== 'Uden rum').map((r) => ['room:' + r.name, r.name]), ...all.map((l) => [l.mac, lyName(l)])];
+  const anyTw = all.some((l) => l.tw);
+  const lts = [['keep', 'Som sidst'], ...LY_WHITE.map(([t, n]) => [String(t), n]), ...(anyTw ? [['fx', 'Julelys-effekter']] : []), ...lyScenes().map((sc) => ['sc:' + sc.id, 'Scene: ' + sc.name])];
+  const sun = lytSun(new Date(), 'sunset');
+  return `<section class="card wide"><div class="sechead2"><b>Timere</b><span class="small muted">${LY.isHub() ? 'Kører på denne skærm' : 'Kører på vægskærmen'}${sun ? ' · solnedgang i dag ' + hhmm(sun) : ''}</span><button class="btn line" data-act="lytAdd">＋ Ny timer</button></div>
+  ${lyTimers().map((tm) => `<div class="lyt-row${tm.on === false ? ' off' : ''}">
+    <button class="lyt-sw${tm.on === false ? '' : ' on'}" data-act="lytOn" data-id="${esc(tm.id)}" aria-pressed="${tm.on !== false}" aria-label="Til/fra"><i></i></button>
+    <select data-lyt="${esc(tm.id)}" data-f="tgt" aria-label="Lamper">${tgts.map(([v, n]) => `<option value="${esc(v)}"${(tm.tgt || 'all') === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
+    ${lytEvSel(tm, 'a')}${lytEvSel(tm, 'b')}
+    <select data-lyt="${esc(tm.id)}" data-f="lt" aria-label="Lys">${lts.map(([v, n]) => `<option value="${esc(v)}"${(tm.lt || 'keep') === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
+    <select data-lyt="${esc(tm.id)}" data-f="dim" aria-label="Lysstyrke">${[100, 80, 60, 40, 20, 10].map((v) => `<option value="${v}"${(+tm.dim || 100) === v ? ' selected' : ''}>${v}%</option>`).join('')}</select>
+    <span class="lyt-days">${LYT_DAYS.map(([d, n]) => { const on = !Array.isArray(tm.days) || !tm.days.length || tm.days.includes(d); return `<button class="lyt-d${on ? ' on' : ''}" data-act="lytDay" data-id="${esc(tm.id)}" data-d="${d}" aria-pressed="${on}">${n}</button>`; }).join('')}</span>
+    <button class="btn line sm" data-act="lytDel" data-id="${esc(tm.id)}">Slet</button></div>`).join('')}
 </section>`;
 }
 /* ---------- Bilen (Tesla) ---------- */
@@ -8567,6 +8630,10 @@ const act = {
       sent.forEach((m) => { const l = LY.state.lamps[m]; if (l && l.on && !l.rgb && l.temp > t + 100 && l.temp <= 2700 && T[m] !== l.temp) { T[m] = l.temp; ch = true; } });
       if (ch) { settings.lyTmin = T; save();  softRender(); } }, 10000); },
   // Scener: faste indstillinger af lyset (gemmes under Indstillinger → Lys, bruges på Lys-siden)
+  lytAdd: () => { settings.lyTimers = [...lyTimers(), { id: 't' + Date.now().toString(36), on: true, tgt: 'all', a: { k: 'sunset', o: 0 }, b: { k: 'time', t: '23:00' }, days: [], lt: 'keep', dim: 100 }]; save(); renderMain(); },
+  lytDel: (b) => { settings.lyTimers = lyTimers().filter((x) => x.id !== b.dataset.id); save(); renderMain(); },
+  lytOn: (b) => { settings.lyTimers = lyTimers().map((x) => (x.id === b.dataset.id ? { ...x, on: x.on === false } : x)); save(); renderMain(); },
+  lytDay: (b) => { const d = +b.dataset.d; settings.lyTimers = lyTimers().map((x) => { if (x.id !== b.dataset.id) return x; let ds = Array.isArray(x.days) && x.days.length ? x.days.slice() : [1, 2, 3, 4, 5, 6, 7]; ds = ds.includes(d) ? ds.filter((y) => y !== d) : [...ds, d].sort(); if (!ds.length) return x; /* mindst én dag */ return { ...x, days: ds.length === 7 ? [] : ds }; }); save(); renderMain(); },
   lyScene: (b) => { const sc = lyScenes().find((x) => x.id === b.dataset.id); if (!sc) return; const g = {};
     Object.entries(sc.lamps).forEach(([m, v]) => { if (!LY.state.lamps[m]) return; const p = !v.on ? { state: false } : LY.state.lamps[m].dimm === false ? { state: true } : v.rgb ? { state: true, dimming: v.dim, r: v.rgb[0], g: v.rgb[1], b: v.rgb[2] } : v.temp ? { state: true, dimming: v.dim, temp: v.temp } : { state: true, dimming: v.dim };
       const k = JSON.stringify(p); (g[k] = g[k] || []).push(m); });
@@ -8958,6 +9025,7 @@ document.addEventListener('change', (e) => {
   else if (t.dataset.tsf !== undefined) { if (t.dataset.tsf === 'type') ui.tsType = t.value; else ui.tsTrainer = t.value; ui.tsSpan = ''; renderMain(false); }
   else if (t.dataset.lyname !== undefined || t.dataset.lyroom !== undefined) { const mac = t.dataset.lyname || t.dataset.lyroom; const N = { ...LYN() }; N[mac] = { ...(N[mac] || {}), [t.dataset.lyname !== undefined ? 'name' : 'room']: t.value.trim() }; settings.lys = { ...(settings.lys || {}), names: N }; delete settings.lys.list; save(); renderMain(false); }
   else if (t.dataset.hroom !== undefined) { const P = { ...(settings.plan || {}) }; P.names = { ...(P.names || {}), [t.dataset.hroom]: t.value.trim() }; if (!P.names[t.dataset.hroom]) delete P.names[t.dataset.hroom]; settings.plan = P; save(); }
+  else if (t.dataset.lyt !== undefined) { const [f, sub] = t.dataset.f.split('.'); settings.lyTimers = lyTimers().map((x) => { if (x.id !== t.dataset.lyt) return x; const y = { ...x }; if (sub) { y[f] = { ...(y[f] || {}), [sub]: sub === 'o' ? +t.value : t.value }; if (sub === 'k' && t.value === 'time' && !y[f].t) y[f].t = f === 'a' ? '16:00' : '23:00'; } else y[f] = f === 'dim' ? +t.value : t.value; return y; }); save(); if (sub === 'k') renderMain(); }
   else if (t.dataset.lyscn !== undefined) { settings.lyScenes = lyScenes().map((x) => (x.id === t.dataset.lyscn ? { ...x, name: t.value.trim() || x.name } : x)); save(); }
   else if (t.dataset.lycal !== undefined) { const [m, k] = t.dataset.lycal.split('|'); const C = { ...(settings.lyCal || {}) }; C[m] = { ...(C[m] || {}), [k]: +t.value }; settings.lyCal = C; save(); const c = lyWarmRgb(+t.value); const l = LY.state.lamps[m] || {}; lyDo([m], { state: true, r: c[0], g: c[1], b: c[2], dimming: l.dim || 100 }); renderMain(false); }
   else if (t.dataset.lyhue !== undefined) { const c = lyHueRgb(+t.value); const ms = lyMacs(t.dataset.lyhue).filter((m) => (LY.state.lamps[m] || {}).color); const cur = LY.state.lamps[ms[0]] || {}; lyDo(ms, { state: true, r: c[0], g: c[1], b: c[2], dimming: cur.dim || 100 }); }

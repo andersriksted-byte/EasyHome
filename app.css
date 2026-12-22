@@ -8651,3 +8651,18 @@ button.tv-chip{color:var(--text)}
 @keyframes star{0%,10%{opacity:0;transform:translate(-131px,89px)}10.3%{opacity:1;transform:translate(-131px,89px)}11%{transform:translate(-95px,86px)}12%{transform:translate(-60px,89px)}13%{transform:translate(-49px,57px)}14%{transform:translate(-39px,26px)}15%{transform:translate(-28px,-6px)}16%{transform:translate(0,0) scale(1.35)}17%{transform:scale(1)}19%{transform:scale(1.15)}21%{transform:scale(1)}23%{transform:scale(1.15)}25%,100%{opacity:1;transform:translate(0,0) scale(1)}}
 /* Twinkly: "Effekter" (lysets egne effekter) som en forudindstilling med et regnbueskær */
 .lyr-p.lyr-fx{--k:conic-gradient(#ff3c5a,#ffb400,#3cdc78,#28aaff,#b45aff,#ff3c5a)}
+/* Timere for lys (Indstillinger → Lys) */
+.lyt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 0;border-top:1px solid var(--line)}
+.lyt-row.off{opacity:.55}
+.lyt-row select,.lyt-row input[type=time]{height:var(--h-ctl,40px);border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;padding:0 10px}
+.lyt-l{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.lyt-ev{display:inline-flex;gap:6px;align-items:center}
+.lyt-days{display:inline-flex;gap:4px}
+.lyt-d{width:34px;height:var(--h-ctl,40px);border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 13px Outfit,system-ui,sans-serif;cursor:pointer}
+.lyt-d.on{background:var(--pastel1,#F5E663);color:#2a2410;border-color:transparent;box-shadow:0 0 10px color-mix(in srgb,var(--pastel1,#F5E663) 50%,transparent)}
+.lyt-sw{width:52px;height:30px;border-radius:15px;border:0;background:var(--track,#444);position:relative;cursor:pointer;flex:none}
+.lyt-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.lyt-sw.on{background:var(--pastel1,#F5E663);box-shadow:0 0 10px color-mix(in srgb,var(--pastel1,#F5E663) 50%,transparent)}
+.lyt-sw.on i{transform:translateX(22px)}
+.lyt-row select,.lyt-row input[type=time]{width:auto!important;flex:none;min-width:0}
+.lyt-row select[data-f=tgt]{min-width:170px}

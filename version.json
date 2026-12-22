@@ -1,5 +1,5 @@
 {
-  "version": "1.347.1",
+  "version": "1.348.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.348.0",
+      "date": "22. december 2026",
+      "title": "Timere for lyset",
+      "items": [
+        "Under Indstillinger → Lys kan du nu lave timere for lamper, rum og Twinkly",
+        "Tænd og sluk på et klokkeslæt eller ved solnedgang/solopgang – på de dage, du vælger",
+        "Vælg hvid tone, en scene eller julelysets effekter, når der tændes"
+      ]
+    },
     {
       "version": "1.347.1",
       "date": "22. december 2026",
