@@ -1,5 +1,5 @@
 {
-  "version": "1.343.9",
+  "version": "1.344.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.344.0",
+      "date": "22. december 2026",
+      "title": "Glidende diskolys",
+      "items": [
+        "Diskolyset er lavet om, så det glider roligt uden at hakke",
+        "Lyspletterne og strålerne udgår fra diskokuglen og drejer samme vej som den"
+      ]
+    },
     {
       "version": "1.343.9",
       "date": "22. december 2026",

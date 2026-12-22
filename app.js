@@ -5889,13 +5889,36 @@ const phMusAvail = () => svcUsed('musik') && S.state.connected && (() => { const
 const mmss = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}:${pad(t % 60)}`; };
 const PM_EQ = Array.from({ length: 44 }, (_, i) => { const r = (k) => Math.abs(Math.sin((i + 1) * 12.9898 * k) * 43758.5453) % 1; return `<i style="--h:${(0.25 + r(1) * 0.75).toFixed(2)};animation-duration:${(0.55 + r(2) * 0.9).toFixed(2)}s;animation-delay:-${(r(3) * 1.4).toFixed(2)}s"></i>`; }).join('');
 // Diskokuglen: en kugle af spejlfelter, der drejer (tegnes på et lærred ca. 20 gange i sekundet, kun mens festlyset kører og kuglen er fremme)
+// Diskolyset: lyspletter og lysstråler, der udgår fra kuglen og drejer samme vej som den – tegnet på ét lærred i halv opløsning (glidende og let for skærmen)
+function discoLights(cv, ballEl) {
+  cv._run = true; const N = 240, cols = ['255,50,120', '40,190,255', '255,215,40', '150,80,255', '40,255,150', '255,255,255', '255,120,40'];
+  const spots = Array.from({ length: N }, () => ({ r: 60 + Math.pow(Math.random(), 0.85) * 2200, th: Math.random() * Math.PI * 2, s: 5 + Math.random() * 9, c: cols[(Math.random() * cols.length) | 0], f: Math.random() * 6.3, w: 0.8 + Math.random() * 0.5 }));
+  const beams = Array.from({ length: 9 }, (_, i) => ({ th: (i / 9) * Math.PI * 2 + Math.random() * 0.3, c: cols[i % 5], wd: 0.035 + Math.random() * 0.03 }));
+  let last = 0;
+  const draw = (t) => {
+    if (!cv.isConnected || !DISCO.on || document.hidden) { cv._run = false; return; }
+    requestAnimationFrame(draw); if (t - last < 32) return; last = t;
+    const host = cv.parentElement; const W = host.clientWidth, H = host.clientHeight; if (!W) return;
+    const k = 0.5; if (cv.width !== (W * k | 0)) { cv.width = W * k | 0; cv.height = H * k | 0; }
+    const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
+    // Kuglens midte (lyset udgår derfra)
+    let ox = W - 100, oy = 100; const b = ballEl && ballEl(); if (b) { const r = b.getBoundingClientRect(), hr = host.getBoundingClientRect(); ox = r.left - hr.left + r.width / 2; oy = r.top - hr.top + r.height / 2; }
+    const ang = -t * 0.00024; // mod uret på skærmen = lyset under kuglen glider mod højre, som kuglens forside
+    g.globalCompositeOperation = 'lighter';
+    for (const bm of beams) { const a0 = bm.th + ang * 0.8; g.fillStyle = `rgba(${bm.c},.09)`; g.beginPath(); g.moveTo(ox, oy); g.arc(ox, oy, 3000, a0 - bm.wd, a0 + bm.wd); g.closePath(); g.fill(); }
+    for (const p of spots) { const a0 = p.th + ang * p.w; const x = ox + Math.cos(a0) * p.r, y = oy + Math.sin(a0) * p.r; if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+      const al = 0.45 + 0.4 * Math.sin(t * 0.004 + p.f); g.fillStyle = `rgba(${p.c},${al.toFixed(2)})`; g.beginPath(); g.arc(x, y, p.s, 0, 6.2832); g.fill(); }
+    g.globalCompositeOperation = 'source-over';
+  };
+  requestAnimationFrame(draw);
+}
 function discoBall(cv) {
   cv._run = true; const R0 = 26, C0 = 52; const seed = []; for (let i = 0; i < R0 * C0; i++) seed.push(Math.random());
   const tint = [[255, 255, 255], [190, 220, 255], [255, 200, 235], [255, 240, 190], [200, 255, 230]];
   let a = 0, last = 0;
   const draw = (t) => {
     if (!cv.isConnected || !DISCO.on || document.hidden) { cv._run = false; return; }
-    requestAnimationFrame(draw); if (t - last < 48) return; const dt = last ? Math.min(100, t - last) : 48; last = t; a += dt * 0.00035;
+    requestAnimationFrame(draw); if (t - last < 32) return; last = t; a = t * 0.00035;
     const W = cv.clientWidth | 0; if (!W) return; if (cv.width !== W) { cv.width = W; cv.height = W; }
     const g = cv.getContext('2d'); const R = W / 2 - 1, cx = W / 2, cy = W / 2;
     g.clearRect(0, 0, W, W); g.fillStyle = '#16181c'; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
@@ -5952,8 +5975,8 @@ function phMusTick(c, now) {
   el.classList.toggle('play', !!np.playing);
   // Diskolys på musikpauseskærmen, mens festlyset kører: farvede lysprikker, der drejer langsomt hen over skærmen (ligesom fra en diskokugle)
   el.classList.toggle('disco', !!DISCO.on); // diskokuglen drejer i hjørnet i stedet for pladen
-  if (DISCO.on) { const cv = el.querySelector('.pm-ball canvas'); if (cv && !cv._run) discoBall(cv); }
-  { const dl = el.querySelector('.pm-dl'); if (DISCO.on && !dl) el.querySelector('.pm-shade')?.insertAdjacentHTML('afterend', '<div class="pm-dl" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>'); else if (!DISCO.on && dl) dl.remove(); }
+  if (DISCO.on) { const cv = el.querySelector('.pm-ball canvas'); if (cv && !cv._run) discoBall(cv); const lc = el.querySelector('.pm-dl canvas'); if (lc && !lc._run) discoLights(lc, () => el.querySelector('.pm-ball canvas')); }
+  { const dl = el.querySelector('.pm-dl'); if (DISCO.on && !dl) el.querySelector('.pm-shade')?.insertAdjacentHTML('afterend', '<div class="pm-dl" aria-hidden="true"><canvas></canvas></div>'); else if (!DISCO.on && dl) dl.remove(); }
   const pl = document.getElementById('pmPlay'); const pk = np.playing ? 'pause' : 'play'; if (pl && pl._k !== pk) { pl._k = pk; pl.innerHTML = fillSvg(pk, 30); }
   const ck = document.getElementById('pmClk'); if (ck) ck.textContent = hhmm(d);
   const dt = document.getElementById('pmDate'); if (dt) dt.textContent = cap(longDate(d));

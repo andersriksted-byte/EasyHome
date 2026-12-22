@@ -8533,3 +8533,5 @@ button.tv-chip{color:var(--text)}
 :root.ds2 .ph-saver .pm>.pm-dl .a{animation-name:pmdB}
 :root.ds2 .ph-saver .pm>.pm-dl .b{animation-name:pmdB}
 :root.ds2 .ph-saver .pm>.pm-dl .c{animation-name:pmdB}
+/* Diskolyset tegnes nu på ét lærred (ingen kæmpe drejende lag – det hakkede) */
+:root.ds2 .ph-saver .pm>.pm-dl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
