@@ -1,5 +1,5 @@
 {
-  "version": "1.341.0",
+  "version": "1.341.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.341.1",
+      "date": "22. december 2026",
+      "title": "Opdateringen virker igen",
+      "items": [
+        "Rettet: beskeden \"Ny opdatering klar\" kom igen og igen – nu forsvinder den efter ét tryk på Opdater"
+      ]
+    },
     {
       "version": "1.341.0",
       "date": "22. december 2026",
