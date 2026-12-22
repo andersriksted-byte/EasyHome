@@ -1,5 +1,5 @@
 {
-  "version": "1.343.2",
+  "version": "1.343.3",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.343.3",
+      "date": "22. december 2026",
+      "title": "Diskolyset vises nu",
+      "items": [
+        "Rettet: diskolyset på musikpauseskærmen blev ikke vist, selvom festlyset var tændt"
+      ]
+    },
     {
       "version": "1.343.2",
       "date": "22. december 2026",

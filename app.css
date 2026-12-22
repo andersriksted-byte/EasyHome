@@ -8499,3 +8499,4 @@ button.tv-chip{color:var(--text)}
 .pm-dl .c{background:conic-gradient(from 0deg at 50% 40%,rgba(255,60,120,.18),transparent 12%,rgba(80,160,255,.16) 25%,transparent 37%,rgba(255,210,60,.16) 50%,transparent 62%,rgba(160,90,255,.16) 75%,transparent 87%,rgba(255,60,120,.18));animation:pmdA 24s linear infinite}
 @keyframes pmdA{to{transform:rotate(360deg)}}
 @keyframes pmdB{to{transform:rotate(-360deg)}}
+:root.ds2 .ph-saver .pm>.pm-dl{position:absolute;inset:0}
