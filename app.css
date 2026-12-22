@@ -8542,3 +8542,58 @@ button.tv-chip{color:var(--text)}
 .pm-santa svg{display:block;width:100%;height:auto;animation:pmBob 2.4s ease-in-out infinite}
 @keyframes pmSanta{0%{transform:translate(-110%,0)}38%{transform:translate(calc(100vw + 10%),-18vh)}100%{transform:translate(calc(100vw + 10%),-18vh)}}
 @keyframes pmBob{50%{transform:translateY(-10px) rotate(-1.5deg)}}
+/* Julemanden flyver lavere – under vinylpladen */
+:root.ds2 .ph-saver .pm>.pm-santa{top:40%}
+@keyframes pmSanta{0%{transform:translate(-110%,0)}38%{transform:translate(calc(100vw + 10%),-6vh)}100%{transform:translate(calc(100vw + 10%),-6vh)}}
+/* Nisserne: tre optrin på skift (72 sek. i alt, hvert optrin bruger den første tredjedel af sin egen tidslinje) */
+:root.ds2 .ph-saver .pm>.pm-nis{position:absolute!important;left:5vmin;top:43%;width:min(56vw,560px);pointer-events:none}
+.pm-nis svg{display:block;width:100%;height:auto;overflow:visible}
+.pm-nis .ns{opacity:0;animation:nsShow 72s linear infinite}
+.pm-nis .ns2,.pm-nis .ns2 *{animation-delay:24s!important}
+.pm-nis .ns3,.pm-nis .ns3 *{animation-delay:48s!important}
+@keyframes nsShow{0%{opacity:0}1.5%{opacity:1}31%{opacity:1}33%{opacity:0}100%{opacity:0}}
+.pm-nis .ns *{transform-box:fill-box;transform-origin:center}
+/* Sneboldkamp: kuglerne flyver i bue frem og tilbage */
+.pm-nis .sbx,.pm-nis .sby,.pm-nis .puf{animation:72s linear infinite}
+.pm-nis .sb1{animation-name:sbX1}.pm-nis .sb1 .sby{animation-name:sbY;animation-timing-function:ease-in-out}
+.pm-nis .sb2{animation-name:sbX2}.pm-nis .sb2 .sby{animation-name:sbY2;animation-timing-function:ease-in-out}
+@keyframes sbX1{0%,2%{transform:translateX(0);opacity:0}2.5%{opacity:1}7%{transform:translateX(300px);opacity:1}7.5%,13%{opacity:0;transform:translateX(300px)}13.5%{transform:translateX(0);opacity:1}18%{transform:translateX(300px);opacity:1}18.5%,100%{opacity:0;transform:translateX(300px)}}
+@keyframes sbY{0%,2.5%{transform:translateY(0)}4.75%{transform:translateY(-70px)}7%{transform:translateY(0)}13.5%{transform:translateY(0)}15.75%{transform:translateY(-80px)}18%,100%{transform:translateY(0)}}
+@keyframes sbX2{0%,8%{transform:translateX(0);opacity:0}8.5%{opacity:1}12.5%{transform:translateX(-300px);opacity:1}13%,20%{opacity:0;transform:translateX(-300px)}20.5%{transform:translateX(0);opacity:1}25%{transform:translateX(-300px);opacity:1}25.5%,100%{opacity:0;transform:translateX(-300px)}}
+@keyframes sbY2{0%,8.5%{transform:translateY(0)}10.5%{transform:translateY(-60px)}12.5%{transform:translateY(0)}20.5%{transform:translateY(0)}22.75%{transform:translateY(-90px)}25%,100%{transform:translateY(0)}}
+.pm-nis .pf1{animation-name:puf1;opacity:0}.pm-nis .pf2{animation-name:puf2;opacity:0}
+@keyframes puf1{0%,6.8%{opacity:0;transform:scale(.3)}7.4%{opacity:1;transform:scale(1)}9%{opacity:0;transform:scale(1.4)}17.8%{opacity:0;transform:scale(.3)}18.4%{opacity:1;transform:scale(1)}20%,100%{opacity:0;transform:scale(1.4)}}
+@keyframes puf2{0%,12.3%{opacity:0;transform:scale(.3)}12.9%{opacity:1;transform:scale(1)}14.5%{opacity:0;transform:scale(1.4)}24.8%{opacity:0;transform:scale(.3)}25.4%{opacity:1;transform:scale(1)}27%,100%{opacity:0;transform:scale(1.4)}}
+/* Snemand: en kugle rulles ind, snemanden vokser kugle for kugle og får hat, øjne, gulerod og halstørklæde */
+.pm-nis .sm,.pm-nis .roll{animation:72s ease-out infinite}
+.pm-nis .roll{animation-name:roll}
+@keyframes roll{0%,2%{transform:translateX(0) rotate(0);opacity:1}9%{transform:translateX(200px) rotate(360deg);opacity:1}10%,100%{opacity:0;transform:translateX(200px)}}
+.pm-nis .sm1{animation-name:sm1}.pm-nis .sm2{animation-name:sm2}.pm-nis .sm3{animation-name:sm3}.pm-nis .sm4{animation-name:sm4}
+@keyframes sm1{0%,9%{transform:scale(0)}12%,100%{transform:scale(1)}}
+@keyframes sm2{0%,14%{transform:scale(0)}17%,100%{transform:scale(1)}}
+@keyframes sm3{0%,19%{transform:scale(0)}22%,100%{transform:scale(1)}}
+@keyframes sm4{0%,23%{opacity:0;transform:translateY(-30px)}26%,100%{opacity:1;transform:translateY(0)}}
+/* Juletræ: nisserne kommer med træet, stiller det op, tænder lysene, sætter stjernen og lægger gaver under */
+.pm-nis .tr,.pm-nis .l,.pm-nis .star,.pm-nis .g{animation:72s ease-out infinite}
+.pm-nis .tr{animation-name:trIn}
+@keyframes trIn{0%{transform:translateX(-420px) rotate(-75deg)}6%{transform:translateX(-60px) rotate(-75deg)}9%{transform:translateX(0) rotate(0)}100%{transform:translateX(0) rotate(0)}}
+.pm-nis .l{opacity:0}
+.pm-nis .l0{animation-name:lt0}.pm-nis .l1{animation-name:lt1}.pm-nis .l2{animation-name:lt2}.pm-nis .l3{animation-name:lt3}.pm-nis .l4{animation-name:lt4}.pm-nis .l5{animation-name:lt5}.pm-nis .l6{animation-name:lt6}
+@keyframes lt0{0%,11%{opacity:0}12%{opacity:1}22%{opacity:.4}24%{opacity:1}28%{opacity:.5}30%,100%{opacity:1}}
+@keyframes lt1{0%,12%{opacity:0}13%{opacity:1}21%{opacity:.4}25%{opacity:1}29%{opacity:.5}31%,100%{opacity:1}}
+@keyframes lt2{0%,13%{opacity:0}14%{opacity:1}23%{opacity:.4}26%{opacity:1}100%{opacity:1}}
+@keyframes lt3{0%,14%{opacity:0}15%{opacity:1}22%{opacity:.5}27%{opacity:1}100%{opacity:1}}
+@keyframes lt4{0%,15%{opacity:0}16%{opacity:1}24%{opacity:.4}28%{opacity:1}100%{opacity:1}}
+@keyframes lt5{0%,16%{opacity:0}17%{opacity:1}25%{opacity:.5}29%{opacity:1}100%{opacity:1}}
+@keyframes lt6{0%,17%{opacity:0}18%{opacity:1}23%{opacity:.4}27%{opacity:1}100%{opacity:1}}
+.pm-nis .star{animation-name:star}
+@keyframes star{0%,19%{opacity:0;transform:scale(0) rotate(-90deg)}21%,100%{opacity:1;transform:scale(1) rotate(0)}}
+.pm-nis .g{opacity:0}.pm-nis .g1{animation-name:g1}.pm-nis .g2{animation-name:g2}.pm-nis .g3{animation-name:g3}
+@keyframes g1{0%,22%{opacity:0;transform:translateY(-40px)}24%,100%{opacity:1;transform:translateY(0)}}
+@keyframes g2{0%,24%{opacity:0;transform:translateY(-40px)}26%,100%{opacity:1;transform:translateY(0)}}
+@keyframes g3{0%,26%{opacity:0;transform:translateY(-40px)}28%,100%{opacity:1;transform:translateY(0)}}
+/* Juleoptrin spilles én gang hver, når de vælges (tilfældig rækkefølge styres fra JS) */
+:root.ds2 .ph-saver .pm>.pm-xs{position:absolute!important;inset:0!important;pointer-events:none}
+:root.ds2 .ph-saver .pm .pm-xs>.pm-santa{position:absolute;left:0;top:40%;width:min(62vw,620px);transform:translateX(-110%);animation:pmSanta 40s linear 1 forwards;will-change:transform}
+:root.ds2 .ph-saver .pm .pm-xs>.pm-nis{position:absolute;left:5vmin;top:43%;width:min(56vw,560px)}
+.pm-xs .ns,.pm-xs .ns *{animation-iteration-count:1!important;animation-delay:0s!important;animation-fill-mode:forwards}
