@@ -6017,7 +6017,7 @@ function phSaverClose() { tvSaverClose(); document.getElementById('svBell')?.rem
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
   // Stemmen virker oven på pauseskærmen: mikrofonen og bekræftelsesvinduerne må trykkes, uden at pauseskærmen lukker
-  if (e.target && e.target.closest && e.target.closest('#vaBox, #vaInfo, #amQm, #tvEd, #tvSv, #svBell, #mdRev, .ph-mic, .ph-tv, .ph-bellb, .ph-day, .ph-eye, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
+  if (e.target && e.target.closest && e.target.closest('#camPop, #vaBox, #vaInfo, #amQm, #tvEd, #tvSv, #svBell, #mdRev, .ph-mic, .ph-tv, .ph-bellb, .ph-day, .ph-eye, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
   // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
   // Trykket når aldrig det, der ligger bagved
   // Sikkerhedsnet: en pauseskærm, der hænger tilbage uden at være aktiv, fjernes ved første tryk
@@ -6119,7 +6119,7 @@ function camStart() {
     // Hvert 2. sek.: hvilke kameraer har UniFi meldt bevægelse på (appen lytter på UniFi's beskeder – intet kald til NVR'en).
     // Ældre app uden camMotion: kameralisten hvert 10. sek. i stedet. Kameralisten hentes ellers hvert minut.
     camListTick++;
-    if (live && CM.state.noMotionOp !== true) CM.motion().then(() => { Object.keys(CM.state.motionNew || {}).forEach((id) => CM.snap(id, false).catch(() => {})); }).catch(() => {});
+    if (live && CM.state.noMotionOp !== true) CM.motion().then(() => { Object.keys(CM.state.motionNew || {}).forEach((id) => { camPopCheck(id); CM.snap(id, false).catch(() => {}); }); }).catch(() => {});
     if (live && camListTick % (CM.state.noMotionOp === true ? 5 : 30) === 1) CM.list().then(() => { Object.keys(CM.state.motionNew || {}).forEach((id) => CM.snap(id, false).catch(() => {})); }).catch(() => {});
     if (document.hidden || !CM.state.configured || BLACK || PHS.saver) return;
     // Levende billeder: Overvågning og det store kamera på forsiden hvert 2. sek., de små kameraer på forsiden hvert 6. sek. (skåner vægskærmen)
@@ -6136,6 +6136,31 @@ CM.setOnMotion((id) => { const src = CM.state.motionSnap[id];
   if (ui.camBig && id !== ui.camBig && document.querySelector('.cam-hero')) softRender(); });
 // Seneste aktivitet på et kamera: "nu", "for 12 min siden", "kl. 14:05", "i går 22:10" eller "13. dec"
 // Kort udgave til kortene på forsiden: "Nu", "3 min siden", "kl. 14:05", "i går 22:10", "13. dec"
+// Person ved døren: kameraet vises over skærmen i 30 sek. (tryk på billedet lukker) – siden bagved er uændret
+// Hvilke kameraer: Indstillinger → Kameraer (settings.camPop); som udgangspunkt kameraer med dør/indgang i navnet
+const camPopIds = () => (Array.isArray(settings.camPop) ? settings.camPop : (CM.state.cams || []).filter((c) => /dør|door|indgang|entr|front|hoved/i.test(c.name || '')).map((c) => c.id));
+const CPOP = { id: '', until: 0, iv: 0 };
+function camPopCheck(id) {
+  if (!LY.isHub() || !svcUsed('kamera')) return;
+  const k = CM.state.motionKind[id]; if (!['person', 'face', 'ring'].includes(k)) return;
+  if (!camPopIds().includes(id)) return;
+  camPopOpen(id);
+}
+function camPopOpen(id) {
+  CPOP.until = Date.now() + 30000;
+  if (BLACK) blackOff();
+  let el = document.getElementById('camPop');
+  if (!el || CPOP.id !== id) { el?.remove(); CPOP.id = id; const c = (CM.state.cams || []).find((x) => x.id === id) || {};
+    el = document.createElement('div'); el.id = 'camPop'; el.className = 'cam-pop';
+    el.innerHTML = `<div class="cp-in"><img alt="${esc(c.name || 'Kamera')}" src="${CM.state.snaps[id] || CM.state.motionSnap[id] || ''}"><div class="cp-top"><span class="cp-dot"></span><b>${esc(c.name || 'Kamera')}</b><span>${esc(CAM_KIND[CM.state.motionKind[id]] || 'Person')}</span></div><i class="cp-bar"></i></div>`;
+    el.addEventListener('click', camPopClose); document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('show')); }
+  const bar = el.querySelector('.cp-bar'); if (bar) { bar.style.transition = 'none'; bar.style.width = '100%'; requestAnimationFrame(() => { bar.style.transition = 'width 30s linear'; bar.style.width = '0%'; }); }
+  clearInterval(CPOP.iv);
+  const tick = () => { if (!document.getElementById('camPop')) { clearInterval(CPOP.iv); return; } if (Date.now() > CPOP.until) { camPopClose(); return; }
+    CM.snap(CPOP.id, false).then(() => { const im = document.querySelector('#camPop img'); const src = CM.state.snaps[CPOP.id]; if (im && src && im.src !== src) im.src = src; }).catch(() => {}); };
+  tick(); CPOP.iv = setInterval(tick, 1500);
+}
+function camPopClose(e) { if (e) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); } clearInterval(CPOP.iv); const el = document.getElementById('camPop'); CPOP.id = ''; if (!el) return; el.id = ''; el.classList.remove('show'); setTimeout(() => el.remove(), 250); }
 const CAM_KIND = { person: '🚶 Person', vehicle: '🚗 Bil', animal: '🐾 Dyr', package: '📦 Pakke', ring: '🔔 Ringede', licensePlate: '🚗 Bil', face: '🚶 Person' };
 function camActShort(id) {
   const t = CM.state.motionAt[id]; if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); const d = new Date(t); const k = CAM_KIND[CM.state.motionKind[id]];
@@ -6204,7 +6229,7 @@ function camSettings() {
     ${st.err ? `<div class="small err">${esc(st.err)}</div>` : ''}
     ${st.configured ? `<div class="small muted">App build ${esc(String(appBuild() || '?'))}${ui.apkLatest ? ` (nyeste ${esc(String(ui.apkLatest))})` : ''} · Spurgt om bevægelse ${st.listN || 0} gange, sidst ${st.listAt ? hhmm(new Date(st.listAt)) + ':' + String(new Date(st.listAt).getSeconds()).padStart(2, '0') : 'aldrig'} · Hændelser fra UniFi: ${esc(st.ws || '–')}</div>` : ''}
     <details class="howto"><summary>Sådan laver du en API-nøgle</summary><ol class="small"><li>Åbn UniFi Protect i browseren.</li><li>Indstillinger → Control Plane → Integrations.</li><li>Tryk Create API Key, giv den et navn (fx easyHome), og kopiér nøglen.</li><li>Sæt den ind her på skærmen sammen med NVR'ens adresse.</li></ol></details></section>
-  <section class="card"><div class="sechead2"><b>Kameraer</b>${st.configured ? '<button class="btn line" data-act="camRefresh">Opdater</button>' : ''}</div>${st.cams.length ? `<div class="cam-set">${st.cams.map((c) => `<div class="cam-srow"><i class="cam-dot${c.state && c.state !== 'CONNECTED' ? ' off' : ''}"></i><b>${esc(c.name)}</b><span class="small muted">${esc(c.model || '')}</span></div>`).join('')}</div>` : `<div class="muted small">${st.configured ? 'Ingen kameraer fundet' : 'Ikke forbundet'}</div>`}</section>`;
+  <section class="card"><div class="sechead2"><b>Kameraer</b>${st.configured ? '<button class="btn line" data-act="camRefresh">Opdater</button>' : ''}</div>${st.cams.length ? `<div class="cam-set">${st.cams.map((c) => `<div class="cam-srow"><i class="cam-dot${c.state && c.state !== 'CONNECTED' ? ' off' : ''}"></i><b>${esc(c.name)}</b><span class="small muted">${esc(c.model || '')}</span><button class="chip${camPopIds().includes(c.id) ? ' on' : ''}" data-act="camPopT" data-id="${esc(c.id)}" aria-pressed="${camPopIds().includes(c.id)}">${camPopIds().includes(c.id) ? '✓ ' : ''}Vis ved person</button></div>`).join('')}</div>` : `<div class="muted small">${st.configured ? 'Ingen kameraer fundet' : 'Ikke forbundet'}</div>`}</section>`;
 }
 function lysSettings() {
   // Rækkefølgen ligger fast, mens man er på fanen – ellers hopper en lampe, når den omdøbes, og næste række fik det, man skrev
@@ -7933,6 +7958,7 @@ const act = {
   tvEdit: (b) => { if (ui.tvDel) { ui.tvDel = null; tvRefresh(); return; } tvEditor('', b.dataset.id); },
   tvSv: () => tvSaverOpen(),
   svBell: () => svBellOpen(),
+  camPopT: (b) => { const cur = new Set(camPopIds()); cur.has(b.dataset.id) ? cur.delete(b.dataset.id) : cur.add(b.dataset.id); settings.camPop = [...cur]; save(); renderMain(false); },
   discoT: () => { discoToggle(); },
   discoMode: (b) => { settings.disco = { ...discoCfg(), mode: b.dataset.v }; save(); renderMain(false); if (DISCO.on) { DISCO.on = false; LY.native('disco', { on: true, ips: discoMacs().map((m) => (LY.state.lamps[m] || {}).ip).filter(Boolean), mode: b.dataset.v }, 6000).then(() => { DISCO.on = true; discoPaint(); }).catch(() => {}); } },
   discoLamp: (b) => { const cur = new Set(discoMacs()); cur.has(b.dataset.k) ? cur.delete(b.dataset.k) : cur.add(b.dataset.k); settings.disco = { ...discoCfg(), macs: [...cur] }; save(); renderMain(false); },

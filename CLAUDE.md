@@ -55,6 +55,7 @@ Brugeren har vist AViiHub-dashboardet (Henrik Baron Vejrup) og "Vininvestoren"-s
 - **Bekræftelse (ændret af brugeren dec. 2026):** stemmen viser altid, hvad den hørte, og en beskrevet handling. Er kommandoen tydelig (rum/lampe fundet, sikker match på musik), udføres den med det samme efter et kort "Udfører …" med Fortryd (1,5 sek.). Er den i tvivl, venter den på Udfør (ret teksten/fravælg/tal igen/annullér). Indkøb og madplan går altid gennem Madros rettevindue. Gælder alle nye stemmekommandoer (sæt `sure` på handlingen).
 - Bekræftelsesvinduerne skal kunne bruges oven på pauseskærmen uden at lukke den.
 - Pauseskærmen viser favoritholdenes, stjernemarkerede (settings.spStar) og fulgte spilleres kampe live (over knapperne; kun mens de spilles).
+- Person ved døren (dec. 2026): UniFi-person/ring på de valgte kameraer (Indstillinger → Kameraer, settings.camPop; udgangspunkt kameraer med dør/indgang i navnet) viser det levende billede over alt i 30 sek.; tryk lukker, siden bagved er uændret.
 - Pauseskærmens knapper nederst (dec. 2026): Overblik (dagens overblik for familien – morgendagens, når dagens sidste aftale er gået i gang) · Opslagstavle · mikrofon · klokke · øje (hold tændt) – alle åbner oven på pauseskærmen.
 
 ## Designregler fra brugeren

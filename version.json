@@ -1,5 +1,5 @@
 {
-  "version": "1.342.1",
+  "version": "1.343.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.343.0",
+      "date": "22. december 2026",
+      "title": "Kameraet ved døren popper op",
+      "items": [
+        "Når kameraet ved døren ser en person (eller det ringer), vises det levende billede på skærmen i 30 sekunder – også oven på pauseskærmen",
+        "Tryk på billedet for at lukke det med det samme – skærmen bagved er som før",
+        "Under Indstillinger → Kameraer vælger du, hvilke kameraer der skal poppe op"
+      ]
+    },
     {
       "version": "1.342.1",
       "date": "22. december 2026",
