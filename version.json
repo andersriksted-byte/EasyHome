@@ -1,5 +1,5 @@
 {
-  "version": "1.343.7",
+  "version": "1.343.8",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.343.8",
+      "date": "22. december 2026",
+      "title": "Mere luft på musikpauseskærmen",
+      "items": [
+        "Kunstner og titel er rykket op, så lange navne ikke længere støder ind i knapperne nederst",
+        "Der er også plads, når en favoritkamp vises live"
+      ]
+    },
     {
       "version": "1.343.7",
       "date": "22. december 2026",

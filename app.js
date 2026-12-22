@@ -5639,6 +5639,7 @@ function svFavLive() {
 function svLivePaint() {
   const sv = document.getElementById('phSaver'); if (!sv) return;
   const items = svFavLive(); let box = sv.querySelector('.ph-live');
+  sv.classList.toggle('haslive', !!items.length);
   if (!items.length) { if (box) box.remove(); return; }
   const logo = (t) => (t.logo ? `<img src="${esc(t.logo)}" alt="">` : `<i>${esc(t.abbr || String(t.name || '').slice(0, 3).toUpperCase())}</i>`);
   const html = items.map(({ m, tn }) => { if (m && !m.home) return '';
