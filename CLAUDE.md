@@ -68,6 +68,7 @@ Brugeren har vist AViiHub-dashboardet (Henrik Baron Vejrup) og "Vininvestoren"-s
 - Undtagelse (brugerens ønske, dec. 2026): podcasts søges, tilføjes og fjernes direkte på Sonos-siden under Podcasts (ikke længere i Indstillinger).
 - Undtagelse (brugerens ønske): på Sport kan ligaer og sportsgrene vælges til og fra direkte på siden ("✎ Ligaer") – det er valgmuligheder for visningen, samme valg som under Indstillinger → Sport.
 - Indstillinger er delt i faner efter emne (`SET_TABS` i app.js). Nye indstillinger lægges i den fane, de hører til.
+- Tryk på et kort på Dashboard (ikke på dets knapper) åbner den side, kortet hører til (`W_PAGE` i app.js) – nye kort skal have en side i `W_PAGE`, hvis der findes en.
 - Nye funktioner må ikke selv tilføje kort til forsiden. Kun brugeren vælger kort under "Tilpas forside".
 - Forsiden er et gitter (rækkehøjden tilpasses skærmen; Store/Mellem/Små = 3/4/5 i bredden og 2/3/4 rækker i højden uden scroll, skaleret med zoom); kort har w×h (1–5 i bredden, 1–4 i højden; vælges i et 5×4-gitter). Kortene skaleres op til 1,4× på store skærme. Hvert kort SKAL udfylde sin form (brug `shapeKind`: tiny/wide/tall/big) – intet tomt hvidt rum, og intet indhold må skæres over (lister bruger `data-trim`, kalenderen `FIT` – kompakt visning og derefter scroll inde i kortet). Kortets størrelse er brugerens valg og må ALDRIG ændres automatisk.
 

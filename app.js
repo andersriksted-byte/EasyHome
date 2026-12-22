@@ -4819,6 +4819,16 @@ function pageIndstillinger() {
   <div class="form" role="tabpanel" data-tab="${tab}">${SET_TABS.find((t) => t.id === tab).g ? '' : setHero(SET_TABS.find((t) => t.id === tab))}${T[tab]()}${tab === 'familie' ? accessSettings() : ''}</div></div></div>`;
 }
 
+// Tryk på et kort på Dashboard: åbner den side, kortet hører til (knapper, felter og lister i kortet virker som før)
+const W_PAGE = { kamera: 'kamera', lys: 'lys', todo: 'todo', vasketid: 'stroem', elpris: 'stroem', elforbrug: 'stroem', vand: 'stroem', fodbold: 'sport', stilling: 'sport', naeste: 'kalender', uge: 'kalender', dagensret: 'madro', madplan: 'madro', indkob: 'madro', inspiration: 'madro', vejr: 'vejr', steder: 'vejr', nyheder: 'nyheder', nyhed1: 'nyheder', sonos: 'musik', tv: 'tv', trafik: 'trafik', holdsport: 'holdsport', traening: 'traening', auskema: 'aula', aulektier: 'aula', bilen: 'bilen', screens: 'somfy' };
+document.addEventListener('click', (e) => {
+  if (ui.editing || ui.page !== 'forside' || e.defaultPrevented) return;
+  const card = e.target.closest && e.target.closest('#grid .w[data-wid]'); if (!card) return;
+  if (e.target.closest('button, a, input, select, textarea, label, summary, [data-act], [data-lywheel], [role=slider], [contenteditable], [data-swipe] .sw-item')) return;
+  const pg = W_PAGE[card.dataset.wid]; if (!pg) return;
+  if (!PAGES.some((p) => p.id === pg) || !pageOn(pg)) return;
+  act.nav({ dataset: { page: pg, direct: '1' } });
+});
 const PAGE_RENDER = { tavle: pageTavle, kamera: pageKamera, lys: pageLys, huset: pageHuset, bilen: pageBilen, kampklar: pageKampklar, aula: pageAula, traening: pageTraening, holdsport: pageHoldsport, trafik: pageTrafik, todo: pageTodo, sport: pageSport, stroem: pageStroem, somfy: pageSomfy, madro: pageMadro, forside: pageForside, kalender: pageKalender, vejr: pageVejr, nyheder: pageNyheder, musik: pageMusik, tv: pageTv, indstillinger: pageIndstillinger };
 
 // Madro vises som hele appen i en ramme, der bliver liggende (så den ikke genindlæses ved hver opdatering)

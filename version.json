@@ -1,5 +1,5 @@
 {
-  "version": "1.341.7",
+  "version": "1.342.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.342.0",
+      "date": "22. december 2026",
+      "title": "Kortene fører videre",
+      "items": [
+        "Tryk på et kort på Dashboard for at komme til den side, det hører til – fx Bilen, Vejret, Lys, Forbrug eller Madro",
+        "Knapper og felter inde i kortene virker som før"
+      ]
+    },
     {
       "version": "1.341.7",
       "date": "22. december 2026",
