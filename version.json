@@ -1,5 +1,5 @@
 {
-  "version": "1.346.6",
+  "version": "1.346.7",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.346.7",
+      "date": "22. december 2026",
+      "title": "Nisserne pynter snemanden",
+      "items": [
+        "Nisserne sætter selv arme, øjne og gulerodsnæse på snemanden",
+        "Til sidst får han hat og halstørklæde"
+      ]
+    },
     {
       "version": "1.346.6",
       "date": "22. december 2026",

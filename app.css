@@ -8624,3 +8624,22 @@ button.tv-chip{color:var(--text)}
 @keyframes g1{0%,19%{opacity:0;transform:translate(-260px,-14px)}19.6%{opacity:1}21%{transform:translate(-130px,-17px)}22%{transform:translate(0,-14px)}23%,100%{opacity:1;transform:translate(0,0)}}
 @keyframes g3{0%,19%{opacity:0;transform:translate(-286px,-32px)}19.6%{opacity:1}21%{transform:translate(-156px,-35px)}22%{transform:translate(-26px,-32px)}23%{transform:translate(-26px,-18px)}24.2%,100%{opacity:1;transform:translate(0,0)}}
 @keyframes g2{0%,20%{opacity:0;transform:translate(260px,-14px)}20.6%{opacity:1}22%{transform:translate(130px,-17px)}23%{transform:translate(0,-14px)}24%,100%{opacity:1;transform:translate(0,0)}}
+/* Snemand: kuglerne stables hurtigere, så går nisserne hen og sætter arme, øjne og gulerodsnæse på – til sidst hat og halstørklæde */
+@keyframes roll{0%,1.5%{transform:translateX(0) rotate(0);opacity:1}7%{transform:translateX(200px) rotate(360deg);opacity:1}8%,100%{opacity:0;transform:translateX(200px)}}
+@keyframes sm1{0%,7.5%{transform:scale(0)}9.5%,100%{transform:scale(1)}}
+@keyframes sm2{0%,10.5%{transform:scale(0)}12.5%,100%{transform:scale(1)}}
+@keyframes sm3{0%,13.5%{transform:scale(0)}15.5%,100%{transform:scale(1)}}
+.pm-nis .nl,.pm-nis .nr,.pm-nis .arL,.pm-nis .arR,.pm-nis .eye,.pm-nis .nose,.pm-nis .smh,.pm-nis .smsc{animation:72s ease-in-out infinite}
+.pm-nis .nl{animation-name:nl}.pm-nis .nr{animation-name:nr}
+@keyframes nl{0%,16.5%{transform:translate(0,0)}17.5%{transform:translate(30px,-3px)}18.5%,26%{transform:translate(60px,0)}27%{transform:translate(30px,-3px)}28%,100%{transform:translate(0,0)}}
+@keyframes nr{0%,17%{transform:translate(0,0)}18%{transform:translate(-30px,-3px)}19%,26.5%{transform:translate(-60px,0)}27.5%{transform:translate(-30px,-3px)}28.5%,100%{transform:translate(0,0)}}
+.pm-nis .arL{animation-name:arL}.pm-nis .eye{animation-name:eye}.pm-nis .arR{animation-name:arR}.pm-nis .nose{animation-name:nose}.pm-nis .smh{animation-name:smh}.pm-nis .smsc{animation-name:smsc}
+@keyframes arL{0%,16.5%{opacity:0;transform:translate(-77px,54px) rotate(60deg)}16.8%{opacity:1}18.5%{transform:translate(-17px,54px) rotate(60deg)}20%,100%{opacity:1;transform:translate(0,0) rotate(0)}}
+@keyframes eye{0%,16.5%{opacity:0;transform:translate(-111px,74px)}16.8%{opacity:1}18.5%,21%{transform:translate(-51px,74px)}22.5%,100%{opacity:1;transform:translate(0,0)}}
+@keyframes arR{0%,17%{opacity:0;transform:translate(37px,54px) rotate(-60deg)}17.3%{opacity:1}19%{transform:translate(-23px,54px) rotate(-60deg)}20.5%,100%{opacity:1;transform:translate(0,0) rotate(0)}}
+@keyframes nose{0%,17%{opacity:0;transform:translate(63px,68px)}17.3%{opacity:1}19%,22%{transform:translate(3px,68px)}23.5%,100%{opacity:1;transform:translate(0,0)}}
+@keyframes smh{0%,23.5%{opacity:0;transform:translateY(-40px)}25%,100%{opacity:1;transform:translateY(0)}}
+@keyframes smsc{0%,24.5%{opacity:0}25.5%,100%{opacity:1}}
+@keyframes nr{0%,17%{transform:translate(0,0)}18%{transform:translate(-19px,-3px)}19%,26.5%{transform:translate(-38px,0)}27.5%{transform:translate(-19px,-3px)}28.5%,100%{transform:translate(0,0)}}
+@keyframes arR{0%,17%{opacity:0;transform:translate(43px,54px) rotate(-60deg)}17.3%{opacity:1}19%{transform:translate(5px,54px) rotate(-60deg)}20.5%,100%{opacity:1;transform:translate(0,0) rotate(0)}}
+@keyframes nose{0%,17%{opacity:0;transform:translate(62px,68px)}17.3%{opacity:1}19%,22%{transform:translate(24px,68px)}23.5%,100%{opacity:1;transform:translate(0,0)}}
