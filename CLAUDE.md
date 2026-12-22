@@ -56,6 +56,7 @@ Brugeren har vist AViiHub-dashboardet (Henrik Baron Vejrup) og "Vininvestoren"-s
 - Bekræftelsesvinduerne skal kunne bruges oven på pauseskærmen uden at lukke den.
 - Pauseskærmen viser favoritholdenes, stjernemarkerede (settings.spStar) og fulgte spilleres kampe live (over knapperne; kun mens de spilles).
 - Person ved døren (dec. 2026): UniFi-person/ring på de valgte kameraer (Indstillinger → Kameraer, settings.camPop; udgangspunkt kameraer med dør/indgang i navnet) viser det levende billede over alt i 30 sek.; tryk lukker, siden bagved er uændret.
+- Jul (dec. 2026): når titel, kunstner eller playlistens navn handler om jul (`XMAS_RE`), daler sne på musikpauseskærmen (canvas `snowFall()`, halv opløsning) og julemanden i kanen flyver hen over skærmen hvert 40. sek. (`SANTA_SVG`, egen tegning, kun transform).
 - Pauseskærmens knapper nederst (dec. 2026): Overblik (dagens overblik for familien – morgendagens, når dagens sidste aftale er gået i gang) · Opslagstavle · mikrofon · klokke · øje (hold tændt) – alle åbner oven på pauseskærmen.
 
 ## Designregler fra brugeren

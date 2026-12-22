@@ -1,5 +1,5 @@
 {
-  "version": "1.344.0",
+  "version": "1.345.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.345.0",
+      "date": "22. december 2026",
+      "title": "Jul på musikpauseskærmen",
+      "items": [
+        "Spiller I en juleplayliste eller en julesang, daler sneen på musikpauseskærmen",
+        "Julemanden flyver hen over skærmen i kanen med rensdyrene og pakkerne – cirka hvert 40. sekund",
+        "Det stopper af sig selv, når musikken ikke længere er jul"
+      ]
+    },
     {
       "version": "1.344.0",
       "date": "22. december 2026",

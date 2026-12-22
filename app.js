@@ -5890,6 +5890,31 @@ const mmss = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return `${M
 const PM_EQ = Array.from({ length: 44 }, (_, i) => { const r = (k) => Math.abs(Math.sin((i + 1) * 12.9898 * k) * 43758.5453) % 1; return `<i style="--h:${(0.25 + r(1) * 0.75).toFixed(2)};animation-duration:${(0.55 + r(2) * 0.9).toFixed(2)}s;animation-delay:-${(r(3) * 1.4).toFixed(2)}s"></i>`; }).join('');
 // Diskokuglen: en kugle af spejlfelter, der drejer (tegnes på et lærred ca. 20 gange i sekundet, kun mens festlyset kører og kuglen er fremme)
 // Diskolyset: lyspletter og lysstråler, der udgår fra kuglen og drejer samme vej som den – tegnet på ét lærred i halv opløsning (glidende og let for skærmen)
+// Julestemning på musikpauseskærmen: genkendes på titel, kunstner eller playlistens navn
+const XMAS_RE = /\b(jul|julen|julens|juletid|jule\w*|christmas|xmas|x-mas|santa|jingle|rudolph|nisse\w*|navidad|noël|noel|weihnacht\w*|sleigh|mistletoe|snowman|let it snow|silent night|glade jul|nu tændes|sikken voldsom|på loftet sidder nissen|dejlig er den himmel|feliz navidad)\b/i;
+const xmasNow = (np) => { const m = S.state.meta || {}; const txt = [np.title, np.artist, np.source, m.container && m.container.name, m.currentItem && m.currentItem.track && m.currentItem.track.album && m.currentItem.track.album.name].filter(Boolean).join(' · '); return !!np.playing && XMAS_RE.test(txt); };
+// Julemanden i kanen med pakker, trukket af rensdyr (egen enkel tegning)
+const SANTA_SVG = `<svg viewBox="0 0 520 130" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#d9c29a" stroke-width="2"><path d="M175 78 C230 70 260 66 300 62 M175 82 C240 80 300 74 330 70 M330 70 C370 64 400 62 430 58"/></g>
+<g fill="#7a4a2a">${[300, 360, 420].map((x, i) => `<g transform="translate(${x} ${48 - i * 4})"><ellipse cx="22" cy="20" rx="24" ry="10"/><rect x="4" y="26" width="4" height="22" rx="2" transform="rotate(${i % 2 ? 25 : -20} 6 26)"/><rect x="14" y="26" width="4" height="22" rx="2" transform="rotate(${i % 2 ? -25 : 20} 16 26)"/><rect x="30" y="26" width="4" height="22" rx="2" transform="rotate(${i % 2 ? 20 : -25} 32 26)"/><rect x="40" y="26" width="4" height="22" rx="2" transform="rotate(${i % 2 ? -20 : 25} 42 26)"/><path d="M42 14 L56 0 L64 4 L52 18 Z"/><ellipse cx="60" cy="4" rx="9" ry="6"/><path d="M58 -2 L54 -16 M54 -10 L48 -16 M62 -2 L66 -16 M66 -10 L72 -14" stroke="#cdb38a" stroke-width="2.5" fill="none"/>${i === 2 ? '<circle cx="69" cy="5" r="3.5" fill="#ff3b30"/>' : ''}</g>`).join('')}</g>
+<path d="M30 92 Q20 92 22 80 L40 58 L170 58 L180 84 Q182 96 168 96 L40 96 Z" fill="#c0282d"/><path d="M14 104 L180 104 Q196 104 198 92" stroke="#e6c873" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M48 96 L44 104 M150 96 L154 104" stroke="#e6c873" stroke-width="4"/>
+<rect x="56" y="34" width="26" height="24" rx="2" fill="#2f8f4e"/><rect x="67" y="34" width="4" height="24" fill="#f2d16b"/><rect x="84" y="24" width="30" height="34" rx="2" fill="#3a6fd8"/><rect x="97" y="24" width="4" height="34" fill="#fff"/><rect x="50" y="46" width="22" height="12" fill="#f2d16b"/>
+<g transform="translate(130 22)"><ellipse cx="14" cy="30" rx="16" ry="14" fill="#d42a2f"/><circle cx="14" cy="10" r="9" fill="#f3d2b5"/><path d="M5 12 Q14 26 23 12 Q20 22 14 24 Q8 22 5 12 Z" fill="#fff"/><path d="M4 7 Q14 -12 26 4 Q16 2 4 7 Z" fill="#d42a2f"/><circle cx="27" cy="3" r="3.5" fill="#fff"/><rect x="0" y="30" width="28" height="4" fill="#2a1d14"/><path d="M26 26 Q40 30 48 50" stroke="#d42a2f" stroke-width="6" stroke-linecap="round" fill="none"/></g></svg>`;
+// Sne: hvide fnug, der daler roligt (ét lærred i halv opløsning, ca. 30 billeder/sek.)
+function snowFall(cv, pm) {
+  cv._run = true; const N = 160; let fl = null, last = 0;
+  const draw = (t) => {
+    if (!cv.isConnected || !pm.classList.contains('xmas') || document.hidden) { cv._run = false; return; }
+    requestAnimationFrame(draw); if (t - last < 32) return; const dt = last ? Math.min(80, t - last) : 32; last = t;
+    const host = cv.parentElement; const W = host.clientWidth, H = host.clientHeight; if (!W) return;
+    const k = 0.5; if (cv.width !== (W * k | 0)) { cv.width = W * k | 0; cv.height = H * k | 0; }
+    if (!fl) fl = Array.from({ length: N }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1.5 + Math.random() * 4, v: 0.02 + Math.random() * 0.05, p: Math.random() * 6.3 }));
+    const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of fl) { f.y += f.v * dt * (0.6 + f.r / 6); f.x += Math.sin(t * 0.0008 + f.p) * 0.25 * dt / 16; if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; } if (f.x < -8) f.x = W + 8; if (f.x > W + 8) f.x = -8;
+      g.globalAlpha = 0.35 + f.r / 8; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.2832); g.fill(); }
+    g.globalAlpha = 1;
+  };
+  requestAnimationFrame(draw);
+}
 function discoLights(cv, ballEl) {
   cv._run = true; const N = 240, cols = ['255,50,120', '40,190,255', '255,215,40', '150,80,255', '40,255,150', '255,255,255', '255,120,40'];
   const spots = Array.from({ length: N }, () => ({ r: 60 + Math.pow(Math.random(), 0.85) * 2200, th: Math.random() * Math.PI * 2, s: 5 + Math.random() * 9, c: cols[(Math.random() * cols.length) | 0], f: Math.random() * 6.3, w: 0.8 + Math.random() * 0.5 }));
@@ -5975,6 +6000,11 @@ function phMusTick(c, now) {
   el.classList.toggle('play', !!np.playing);
   // Diskolys på musikpauseskærmen, mens festlyset kører: farvede lysprikker, der drejer langsomt hen over skærmen (ligesom fra en diskokugle)
   el.classList.toggle('disco', !!DISCO.on); // diskokuglen drejer i hjørnet i stedet for pladen
+  // Jul: juleplayliste eller en julesang → sne på skærmen og julemanden i kanen hen over skærmen
+  { const xm = xmasNow(np); el.classList.toggle('xmas', xm); let sn = el.querySelector('.pm-snow');
+    if (xm && !sn) { el.querySelector('.pm-shade')?.insertAdjacentHTML('afterend', `<div class="pm-snow" aria-hidden="true"><canvas></canvas></div><div class="pm-santa" aria-hidden="true">${SANTA_SVG}</div>`); sn = el.querySelector('.pm-snow'); }
+    else if (!xm && sn) { sn.remove(); el.querySelector('.pm-santa')?.remove(); }
+    const sc = sn && sn.querySelector('canvas'); if (xm && sc && !sc._run) snowFall(sc, el); }
   if (DISCO.on) { const cv = el.querySelector('.pm-ball canvas'); if (cv && !cv._run) discoBall(cv); const lc = el.querySelector('.pm-dl canvas'); if (lc && !lc._run) discoLights(lc, () => el.querySelector('.pm-ball canvas')); }
   { const dl = el.querySelector('.pm-dl'); if (DISCO.on && !dl) el.querySelector('.pm-shade')?.insertAdjacentHTML('afterend', '<div class="pm-dl" aria-hidden="true"><canvas></canvas></div>'); else if (!DISCO.on && dl) dl.remove(); }
   const pl = document.getElementById('pmPlay'); const pk = np.playing ? 'pause' : 'play'; if (pl && pl._k !== pk) { pl._k = pk; pl.innerHTML = fillSvg(pk, 30); }
