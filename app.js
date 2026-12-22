@@ -5995,8 +5995,8 @@ function phMusTick(c, now) {
   if (el._bye) { el._bye = 0; el.classList.add('show'); }
   const sig = [np.title, np.artist, np.image, np.group, (np.next || {}).title].join('|');
   if (el._sig !== sig) {
-    el._sig = sig; el._wx = ''; const cov = np.image ? `background-image:url('${esc(np.image)}')` : '';
-    el.innerHTML = `<div class="pm-bg"><i style="${cov}"></i></div><div class="pm-shade"></div>
+    el._sig = sig; el._wx = ''; PHS.keepX = [el.querySelector('.pm-snow'), el.querySelector('.pm-xs')].filter(Boolean); if (!PHS.keepX.length) PHS.keepX = null; const cov = np.image ? `background-image:url('${esc(np.image)}')` : '';
+    const pmT = document.createElement('div'); pmT.innerHTML = `<div class="pm-bg"><i style="${cov}"></i></div><div class="pm-shade"></div>
 <div class="pm-stage"><div class="pm-rings"><i></i><i></i><i></i></div><div class="pm-disc${cov ? '' : ' none'}"><i style="${cov}">${cov ? '' : svg('musik', 60)}</i></div><div class="pm-ball" aria-hidden="true"><canvas></canvas></div></div>
 <div class="pm-top"><div class="pm-left"><div class="pm-clock"><b id="pmClk"></b><span id="pmDate"></span></div><div class="pm-wx" id="pmWx"></div></div></div>
 <div class="pm-viz"></div>
@@ -6005,6 +6005,10 @@ function phMusTick(c, now) {
 <div class="pm-ctl"><div class="pm-pl"><button class="pm-b" data-mctl="prev" aria-label="Forrige">${fillSvg('prev', 30)}</button><button class="pm-b main" data-mctl="play" aria-label="Afspil/pause" id="pmPlay"></button><button class="pm-b" data-mctl="next" aria-label="Næste">${fillSvg('next', 30)}</button></div>
 <div class="pm-vol"><button class="pm-b sm" data-mctl="vdn" aria-label="Lavere">−</button><b id="pmVol"></b><button class="pm-b sm" data-mctl="vup" aria-label="Højere">+</button></div></div>
 <div class="pm-tgw">${LY.isHub() && svcUsed('lys') ? `<button class="pm-tg pm-disco${DISCO.on ? ' on' : ''}" data-mctl="disco" data-disco aria-pressed="${DISCO.on}" aria-label="Festlys">${DISCO_BALL}</button>` : ''}<button class="pm-tg" data-mctl="open">${svg('musik', 20)}<span>Sonos</span></button><button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button></div>`;
+    // Sne og juleoptrin bliver stående i DOM'en (de flyttes aldrig), så deres animationer kører videre, når billedet på pladen skifter
+    const kx = PHS.keepX || []; PHS.keepX = null; [...el.children].forEach((c) => { if (!kx.includes(c)) c.remove(); });
+    const nw = [...pmT.children]; const cut = nw.findIndex((c) => c.classList.contains('pm-shade')) + 1;
+    if (kx.length) { kx[0].before(...nw.slice(0, cut)); kx[kx.length - 1].after(...nw.slice(cut)); } else el.append(...nw);
   }
   el.classList.toggle('play', !!np.playing);
   // Diskolys på musikpauseskærmen, mens festlyset kører: farvede lysprikker, der drejer langsomt hen over skærmen (ligesom fra en diskokugle)
