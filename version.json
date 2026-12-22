@@ -1,5 +1,5 @@
 {
-  "version": "1.341.2",
+  "version": "1.341.3",
   "files": [
     "index.html",
     "app.js",
@@ -61,7 +61,7 @@
   ],
   "notes": [
     {
-      "version": "1.341.2",
+      "version": "1.341.3",
       "date": "22. december 2026",
       "title": "Diskret diskokugle",
       "items": [

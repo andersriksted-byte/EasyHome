@@ -8456,3 +8456,4 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 /* Diskokuglen på musikpauseskærmen: lille rund knap uden tekst */
 .pm-tg.pm-disco{width:44px;min-width:44px;padding:0;justify-content:center;border-radius:50%}
 .pm-tg.pm-disco svg{width:22px;height:22px}
+.pm .pm-tg.pm-disco.on,.ph-saver .pm-tg.pm-disco.on{background:rgba(255,255,255,.92)!important;color:#1d1f24!important}
