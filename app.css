@@ -8419,3 +8419,37 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .ph-saver .ph-tv{left:calc(50% - 29px - 82px)}
 .ph-saver .ph-mic{left:50%!important}
 .ph-saver .ph-bellb{left:calc(50% - 29px + 82px)}
+/* ===== Lys-panelet (dec. 2026): ring til farve, midten viser lysstyrke og valg, forudindstillede hvide og vandret lysstyrkebjælke ===== */
+.lyr-pan{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:4px 0 0}
+.lyr-pan .lyr{position:relative;flex:none;width:min(100%,340px);align-self:center;aspect-ratio:1;border-radius:50%;touch-action:none;cursor:pointer;background:conic-gradient(from 0deg,#ff3b30,#ff9500,#ffcc00,#4cd964,#34c7f5,#3a7bff,#a05bff,#ff3bb0,#ff3b30)}
+.lyr-pan .lyr.plain{cursor:default;background:conic-gradient(from 200deg,#ffb35c,#ffe0b0,#fff6e8,#e6eeff,#ffb35c)}
+.lyr-pan .lyr-hole{position:absolute;inset:14%;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;pointer-events:none}
+.lyr-pan .lyr-c{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:86%}
+.lyr-pan .lyr-c small{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lyr-pan .lyr-c b{font-size:clamp(34px,4.4vw,56px);font-weight:500;line-height:1.05;letter-spacing:-.02em}
+.lyr-pan .lyr-c em{font-style:normal;font-size:15px;font-weight:500;color:color-mix(in srgb,var(--pastel1) 75%,var(--text))}
+.lyr-pan .lyr-k{position:absolute;left:var(--x);top:var(--y);width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--kc);border:4px solid #fff;pointer-events:none}
+.lyr-pan .lyr-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.lyr-pan .lyr-h{font-size:13px;color:var(--muted);letter-spacing:.04em}
+.lyr-pan .lyr-pre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.lyr-pan .lyr-p{height:var(--h-btn,48px);border-radius:16px;border:0;background:var(--k);cursor:pointer;position:relative;color:#3a2a12;font:500 13px Outfit,system-ui,sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.lyr-pan .lyr-p span{opacity:.75}
+.lyr-pan .lyr-p.on{outline:3px solid var(--text);outline-offset:3px}
+.lyr-pan .lyr-bar{position:relative;display:block;width:100%;height:var(--h-btn,48px);min-width:0;flex:none;border-radius:16px;background:var(--track);overflow:hidden;box-shadow:none}
+.lyr-pan .lyr-bar>i{position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--pastel1);border-radius:16px;box-shadow:none}
+.lyr-pan .lyr-bar>b{position:absolute;top:50%;left:var(--v);width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.lyr-pan .lyr-bar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+.lyr-pan .ly-dimv{display:none}
+/* Festlys på Lys-siden */
+.lyx-disco{margin-top:14px;padding:16px;border-radius:20px;background:var(--card);display:flex;flex-direction:column;gap:12px}
+.lyd-h{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lyd-ball{height:var(--h-btn,48px);padding:0 20px;border-radius:999px;border:0;display:inline-flex;align-items:center;gap:10px;background:var(--track);color:var(--text);font:500 16px Outfit,system-ui,sans-serif;cursor:pointer}
+.lyd-ball.on{background:var(--pastel3);color:#24262b;box-shadow:0 4px 14px -4px color-mix(in srgb,var(--pastel3) 60%,transparent)}
+.lyd-md button{height:var(--h-ctl,40px)}
+.lyd-ls{display:flex;flex-direction:column;gap:8px}
+.lyd-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lyd-r>b{font-size:13px;color:var(--muted);min-width:90px;font-weight:500}
+.lyd-r .tdc-chip{height:var(--h-ctl,40px)}
+/* Diskokuglen på musikpauseskærmen */
+.pm-tg.pm-disco.on{background:rgba(255,255,255,.9);color:#1d1f24}
+.pm-tg.pm-disco svg{width:20px;height:20px}

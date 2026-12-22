@@ -193,6 +193,19 @@ public class MainActivity extends Activity {
                             ui.post(() -> listen(id, reply));
                             return;
                         }
+                        // Festlys: mikrofonen lytter, og de valgte lamper følger musikken ({on, ips, mode})
+                        if (in != null && "disco".equals(in.optString("op"))) {
+                            final Object id = in.opt("id"); final boolean want = in.optBoolean("on"); final org.json.JSONArray ips = in.optJSONArray("ips"); final String md = in.optString("mode", "color"); final boolean hasOn = in.has("on");
+                            ui.post(() -> {
+                                if (want && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                    requestPermissions(new String[]{ android.Manifest.permission.RECORD_AUDIO }, 77);
+                                    listenReply(reply, id, "{\"ok\":false,\"error\":\"Tillad mikrofonen, og tryk igen\",\"need\":\"permission\"}"); return;
+                                }
+                                if (want && ips != null) disco.start(ips, md); else if (hasOn) disco.stop();
+                                listenReply(reply, id, "{\"ok\":true,\"on\":" + disco.isOn() + "}");
+                            });
+                            return;
+                        }
                         // Intern browser til sider med login (fx avisabonnementer) – login huskes på skærmen
                         if (in != null && "web".equals(in.optString("op"))) {
                             final Object id = in.opt("id"); final String url = in.optString("url");
@@ -339,6 +352,7 @@ public class MainActivity extends Activity {
 
     // ---------- Talegenkendelse ----------
     private android.speech.SpeechRecognizer speech;
+    private final Disco disco = new Disco();
     private void listenReply(androidx.webkit.JavaScriptReplyProxy reply, Object id, String json) {
         try { org.json.JSONObject o = new org.json.JSONObject(json); o.put("id", id); reply.postMessage(o.toString()); } catch (Exception ignored) { }
     }
@@ -359,6 +373,7 @@ public class MainActivity extends Activity {
             else speech = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
         } else { try { speech.cancel(); } catch (Exception ignored) { } }
         final boolean[] done = { false }; final boolean[] retried = { false }; final Intent[] lastIntent = { null };
+        disco.pause(); // festlyset slipper mikrofonen, mens der tales
         speech.setRecognitionListener(new android.speech.RecognitionListener() {
             public void onReadyForSpeech(Bundle b) { }
             public void onBeginningOfSpeech() { }
@@ -376,11 +391,13 @@ public class MainActivity extends Activity {
                 done[0] = true;
                 String msg = e == android.speech.SpeechRecognizer.ERROR_NO_MATCH || e == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT ? "Jeg hørte ikke noget – prøv igen" : e == android.speech.SpeechRecognizer.ERROR_NETWORK || e == android.speech.SpeechRecognizer.ERROR_NETWORK_TIMEOUT ? "Talegenkendelsen kræver internet" : e == android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ? "Tillad mikrofonen, og tryk igen" : "Talegenkendelsen fejlede (" + e + ")";
                 listenReply(reply, id, "{\"ok\":false,\"error\":" + org.json.JSONObject.quote(msg) + "}");
+                ui.postDelayed(disco::resume, 300);
             }
             public void onResults(Bundle b) {
                 if (done[0]) return; done[0] = true;
                 java.util.ArrayList<String> r = b.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
                 org.json.JSONArray a = new org.json.JSONArray(); if (r != null) for (String x : r) a.put(x);
+                ui.postDelayed(disco::resume, 300);
                 listenReply(reply, id, "{\"ok\":true,\"text\":" + org.json.JSONObject.quote(r != null && !r.isEmpty() ? r.get(0) : "") + ",\"alts\":" + a + "}");
             }
         });
@@ -397,6 +414,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         try { if (speech != null) speech.destroy(); } catch (Exception ignored) { }
+        disco.stop();
         wiz.close();
         cam.close();
         web.destroy();

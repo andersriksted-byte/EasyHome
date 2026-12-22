@@ -5313,9 +5313,9 @@ document.addEventListener('input', (e) => { const t = e.target; if (t && t.datas
 // Den lodrette skyder på Lys-siden styres med egne berøringer (den indbyggede lodrette skyder virkede ikke på skærmen – stod fast på samme værdi)
 (() => {
   let st = null;
-  const val = (e) => { const r = st.el.getBoundingClientRect(); const f = 1 - Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); return Math.round((10 + f * 90) / 5) * 5; };
-  const show = (v) => { st.v = v; st.el.style.setProperty('--v', lyPos(v) + '%'); const b = st.el.querySelector('.ly-dimv b'); if (b) b.textContent = v + ' %'; };
-  document.addEventListener('pointerdown', (e) => { const el = e.target.closest && e.target.closest('.lyx-c .ly-dim'); if (!el) return; const inp = el.querySelector('input[data-lydim]'); if (!inp) return; e.preventDefault(); st = { el, key: inp.dataset.lydim, v: +inp.value }; try { el.setPointerCapture(e.pointerId); } catch (x) { /* */ } show(val(e)); }, true);
+  const val = (e) => { const r = st.el.getBoundingClientRect(); const f = st.el.classList.contains('lyr-bar') ? Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) : 1 - Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); return Math.round((10 + f * 90) / 5) * 5; };
+  const show = (v) => { st.v = v; st.el.style.setProperty('--v', lyPos(v) + '%'); const b = st.el.querySelector('.ly-dimv b'); if (b) b.textContent = v + ' %'; const rc = st.el.closest('.lyr-pan') && st.el.closest('.lyr-pan').querySelector('.lyr-c b'); if (rc) rc.textContent = v + '%'; };
+  document.addEventListener('pointerdown', (e) => { const el = e.target.closest && e.target.closest('.lyx-c .ly-dim, .lyr-bar'); if (!el) return; const inp = el.querySelector('input[data-lydim]'); if (!inp) return; e.preventDefault(); st = { el, key: inp.dataset.lydim, v: +inp.value }; try { el.setPointerCapture(e.pointerId); } catch (x) { /* */ } show(val(e)); }, true);
   document.addEventListener('pointermove', (e) => { if (st) { e.preventDefault(); show(val(e)); } }, { capture: true, passive: false });
   const end = () => { if (!st) return; const { key, v } = st; st = null; lyDo(lyMacs(key).filter((m) => (LY.state.lamps[m] || {}).dimm !== false), { state: true, dimming: v }); };
   document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
@@ -5355,6 +5355,7 @@ function lyCWheel(key, cur) {
   return `<div class="ly-wheel" data-lywheel="${esc(key)}" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--kc:${col}" role="slider" aria-label="Farve"><i class="ly-wk"></i></div>`;
 }
 const lyWheelRgb = (el, e, rr) => { const r = rr || el.getBoundingClientRect(); if (!r.width) return null; const dx = (e.clientX - r.left) / r.width - 0.5, dy = (e.clientY - r.top) / r.height - 0.5;
+  if (el.dataset.ring) { let h = Math.atan2(dx, -dy) * 180 / Math.PI; if (h < 0) h += 360; const c = lyHueRgb(h); let k = el.querySelector('.lyr-k'); if (!k) { k = document.createElement('i'); k.className = 'lyr-k'; el.appendChild(k); } k.style.setProperty('--x', (50 + 43 * Math.sin(h * Math.PI / 180)).toFixed(1) + '%'); k.style.setProperty('--y', (50 - 43 * Math.cos(h * Math.PI / 180)).toFixed(1) + '%'); k.style.setProperty('--kc', `rgb(${c})`); return c; }
   const sat = Math.min(1, Math.hypot(dx, dy) * 2); let h = Math.atan2(dx, -dy) * 180 / Math.PI; if (h < 0) h += 360;
   const hc = lyHueRgb(h); const c = hc.map((v) => Math.round(255 - (255 - v) * sat));
   el.style.setProperty('--x', (50 + 50 * sat * Math.sin(h * Math.PI / 180)).toFixed(1) + '%'); el.style.setProperty('--y', (50 - 50 * sat * Math.cos(h * Math.PI / 180)).toFixed(1) + '%'); el.style.setProperty('--kc', `rgb(${c})`);
@@ -5364,17 +5365,27 @@ const lyWheelRgb = (el, e, rr) => { const r = rr || el.getBoundingClientRect(); 
   const live = () => document.querySelector(`[data-lywheel="${CSS.escape(wKey)}"]`) || wEl;
   const pick = (e) => { const c = lyWheelRgb(live(), e, wR); if (c && c.every((v) => Number.isFinite(v))) wC = c; };
   const send = () => { if (!wEl || !wC) return; const ms = lyMacs(wKey).filter((m) => (LY.state.lamps[m] || {}).color); const cur = LY.state.lamps[ms[0]] || {}; lyDo(ms, { state: true, r: wC[0], g: wC[1], b: wC[2], dimming: cur.dim || 100 }); wLast = Date.now(); };
-  document.addEventListener('pointerdown', (e) => { const el = e.target.closest && e.target.closest('[data-lywheel]'); if (!el) return; e.preventDefault(); wEl = el; wKey = el.dataset.lywheel; wR = el.getBoundingClientRect(); wC = null; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (x) { /* */ } pick(e); send(); });
+  document.addEventListener('pointerdown', (e) => { const el = e.target.closest && e.target.closest('[data-lywheel]'); if (!el) return; if (el.dataset.ring) { const r = el.getBoundingClientRect(); if (Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < r.width * 0.3) return; } e.preventDefault(); wEl = el; wKey = el.dataset.lywheel; wR = el.getBoundingClientRect(); wC = null; el.classList.add('drag'); try { el.setPointerCapture(e.pointerId); } catch (x) { /* */ } pick(e); send(); });
   document.addEventListener('pointermove', (e) => { if (!wEl) return; pick(e); if (Date.now() - wLast > 300) send(); });
   const up = () => { if (!wEl) return; send(); live().classList.remove('drag'); wEl = null; wR = null; };
   document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); }
-function lyPanel(key) {
+// Ringen: farven vælges rundt på ringen (fuld farve); midten viser lysstyrken og det valgte. Lysstyrken sættes med bjælken.
+function lyRing(key, cur, inner, color) {
+  let knob = ''; if (color && cur.on && cur.rgb) { const M = Math.max(...cur.rgb), m = Math.min(...cur.rgb); if (M && (M - m) / M > 0.25) { const h = lyHue(cur.rgb) * Math.PI / 180; knob = `<i class="lyr-k" style="--x:${(50 + 43 * Math.sin(h)).toFixed(1)}%;--y:${(50 - 43 * Math.cos(h)).toFixed(1)}%;--kc:rgb(${cur.rgb.join(',')})"></i>`; } }
+  return `<div class="lyr${color ? '' : ' plain'}"${color ? ` data-lywheel="${esc(key)}" data-ring="1"` : ''} role="${color ? 'slider' : 'img'}" aria-label="Farve"><div class="lyr-hole">${inner}</div>${knob}</div>`;
+}
+function lyPanel(key, name = '') {
   const ls = lyMacs(key).map((m) => LY.state.lamps[m]).filter(Boolean); if (!ls.length) return '';
   const dl = ls.filter((l) => l.dimm !== false); if (!dl.length) return '';
-  const cur = dl.find((l) => l.on && !lyGone(l)) || dl[0]; const dim = cur.on ? cur.dim : 0;
-  return `<div class="ly-pan"><label class="ly-dim" style="--v:${cur.on ? lyPos(cur.dim) : 0}%"><i class="ly-fill"></i><b class="ly-knob"></b><input type="range" min="10" max="100" step="5" value="${cur.dim || 100}" data-lydim="${esc(key)}" aria-label="Lysstyrke"><span class="ly-dimv">${svg('lys', 18)}<b>${cur.on ? cur.dim + ' %' : 'Slukket'}</b></span></label>
-    ${ls.some((l) => l.white) ? `<div class="ly-cs">${LY_WHITE.filter(([t]) => ls.some((l) => l.white && (lyTmin(l.mac) <= t || l.color))).map(([t, n]) => `<button class="ly-c${cur.on && (cur.temp === t || (t === 2200 && lyHygRgb(cur)) || (lyCalKey(t) && lyCal(cur.mac, lyCalKey(t)) !== null && cur.rgb && lyWarmRgb(lyCal(cur.mac, lyCalKey(t))).every((x, i) => Math.abs(x - cur.rgb[i]) < 10))) ? ' on' : ''}" data-act="lyTemp" data-k="${esc(key)}" data-v="${t}" style="--k:${lyTempCol(t)}"><i></i><span>${n}</span></button>`).join('')}</div>` : ''}
-    ${ls.some((l) => l.color) ? lyCWheel(key, cur) : ''}</div>`;
+  const cur = dl.find((l) => l.on && !lyGone(l)) || dl[0];
+  const tOn = (t) => cur.on && (cur.temp === t || (t === 2200 && lyHygRgb(cur)) || (lyCalKey(t) && lyCal(cur.mac, lyCalKey(t)) !== null && cur.rgb && lyWarmRgb(lyCal(cur.mac, lyCalKey(t))).every((x, i) => Math.abs(x - cur.rgb[i]) < 10)));
+  const whites = ls.some((l) => l.white) ? LY_WHITE.filter(([t]) => ls.some((l) => l.white && (lyTmin(l.mac) <= t || l.color))) : [];
+  const pre = whites.find(([t]) => tOn(t)); const color = ls.some((l) => l.color);
+  const label = !cur.on ? '' : pre ? pre[1] : cur.rgb ? 'Farve' : '';
+  const inner = `<span class="lyr-c">${name ? `<small>${esc(name)}</small>` : ''}<b>${cur.on ? cur.dim + '%' : 'Slukket'}</b>${label ? `<em>${esc(label)}</em>` : ''}</span>`;
+  return `<div class="lyr-pan">${lyRing(key, cur, inner, color)}<div class="lyr-side">
+    ${whites.length ? `<div class="lyr-h">Hvid</div><div class="lyr-pre">${whites.map(([t, n]) => `<button class="lyr-p${tOn(t) ? ' on' : ''}" data-act="lyTemp" data-k="${esc(key)}" data-v="${t}" style="--k:${lyTempCol(t)}" aria-label="${n}"><span>${n}</span></button>`).join('')}</div>` : ''}
+    <div class="lyr-h">Lysstyrke</div><label class="lyr-bar" style="--v:${cur.on ? lyPos(cur.dim) : 0}%"><i class="ly-fill"></i><b class="ly-knob"></b><input type="range" min="10" max="100" step="5" value="${cur.dim || 100}" data-lydim="${esc(key)}" aria-label="Lysstyrke"></label></div></div>`;
 }
 function lyRoomCard(r) {
   const on = r.lamps.filter((l) => l.on && !lyGone(l)).length; const key = 'room:' + r.name; const selLamp = r.lamps.find((l) => l.mac === ui.lySel);
@@ -5388,6 +5399,46 @@ const lyValid = (k) => (k.startsWith('room:') ? lyRooms().some((r) => 'room:' + 
 const lySels = () => (ui.lySels || []).filter(lyValid);
 const lySelKey = () => { const L = lySels(); return !L.length ? 'all' : L.length === 1 ? L[0] : 'sel:' + L.join('|'); };
 const lyStat = (ls) => { const n = ls.filter((l) => l.on && !lyGone(l)).length; return n ? (n === ls.length ? (ls.length > 1 ? 'Alle tændt' : (ls[0].dimm === false ? 'Tændt' : ls[0].dim + ' %')) : n + ' af ' + ls.length + ' tændt') : 'Slukket'; };
+// ===== Festlys: skærmens mikrofon lytter, og de valgte lamper følger musikken (kun på vægskærmen med appen) =====
+// Lamperne vælges på Lys-siden (settings.disco.macs); som udgangspunkt lamperne i Stue og Køkken
+const DISCO = { on: false, snap: null, iv: 0, quiet: 0, busy: false };
+const DISCO_BALL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v3"/><circle cx="12" cy="13" r="8"/><path d="M4 13h16M12 5c-3 2.2-3 13.8 0 16M12 5c3 2.2 3 13.8 0 16M5.6 8.5h12.8M5.6 17.5h12.8"/></svg>';
+const discoCfg = () => settings.disco || {};
+function discoMacs() {
+  const c = discoCfg(); if (Array.isArray(c.macs)) return c.macs.filter((m) => LY.state.lamps[m]);
+  return LY.list().filter((l) => /^(stue|køkken|kokken|køkken \+ stue)/i.test(lyRoomOf(l) || '') || /stue|køkken/i.test(lyRoomOf(l) || '')).map((l) => l.mac);
+}
+function discoPaint() {
+  document.querySelectorAll('[data-disco]').forEach((b) => { b.classList.toggle('on', DISCO.on); b.setAttribute('aria-pressed', DISCO.on); const t = b.querySelector('span'); if (t) t.textContent = DISCO.on ? 'Festlys til' : 'Festlys'; });
+}
+async function discoStart() {
+  if (DISCO.on || DISCO.busy) return;
+  if (!LY.isHub()) { toast('Festlys startes på vægskærmen'); return; }
+  const macs = discoMacs().filter((m) => !lyGone(LY.state.lamps[m]) && LY.state.lamps[m].ip); if (!macs.length) { toast('Vælg lamper til festlys på Lys-siden'); return; }
+  const all = lySnap(); DISCO.snap = Object.fromEntries(macs.filter((m) => all[m]).map((m) => [m, all[m]]));
+  DISCO.busy = true;
+  try { await LY.native('disco', { on: true, ips: macs.map((m) => LY.state.lamps[m].ip), mode: discoCfg().mode === 'pulse' ? 'pulse' : 'color' }, 6000); DISCO.on = true; DISCO.quiet = 0; toast('Festlys – mikrofonen lytter'); }
+  catch (e) { toast(/Ukendt|svarer ikke/i.test(e.message) ? 'Festlys kræver den nye app – tryk Opdater appen' : e.message); DISCO.snap = null; }
+  DISCO.busy = false; discoPaint();
+  clearInterval(DISCO.iv);
+  // Stopper af sig selv, når musikken har været stille i et minut
+  if (DISCO.on) DISCO.iv = setInterval(() => { let pl = true; try { pl = !svcUsed('musik') || !!S.nowPlaying().playing; } catch (e) { pl = true; } DISCO.quiet = pl ? 0 : DISCO.quiet + 5; if (DISCO.quiet >= 60) discoStop(); }, 5000);
+}
+async function discoStop() {
+  if (!DISCO.on) return; DISCO.on = false; clearInterval(DISCO.iv); discoPaint();
+  try { await LY.native('disco', { on: false }, 6000); } catch (e) { /* */ }
+  // Lyset sættes tilbage, som det var før festen
+  const snap = DISCO.snap || {}; DISCO.snap = null;
+  setTimeout(() => Object.entries(snap).forEach(([m, v]) => { if (!LY.state.lamps[m]) return; LY.set([m], v.on ? { state: true, dimming: v.dim || 100, ...(v.rgb ? { r: v.rgb[0], g: v.rgb[1], b: v.rgb[2] } : v.temp ? { temp: v.temp } : {}) } : { state: false }).catch(() => {}); }), 400);
+  toast('Festlys slukket');
+}
+const discoToggle = () => (DISCO.on ? discoStop() : discoStart());
+function lyDiscoCard(R) {
+  const sel = new Set(discoMacs()); const md = discoCfg().mode === 'pulse' ? 'pulse' : 'color';
+  return `<section class="lyx-disco${DISCO.on ? ' on' : ''}"><div class="lyd-h"><button class="lyd-ball${DISCO.on ? ' on' : ''}" data-act="discoT" data-disco aria-pressed="${DISCO.on}">${DISCO_BALL}<span>${DISCO.on ? 'Festlys til' : 'Festlys'}</span></button>
+    <div class="seg lyd-md"><button class="${md === 'color' ? 'on' : ''}" data-act="discoMode" data-v="color">Farveskift</button><button class="${md === 'pulse' ? 'on' : ''}" data-act="discoMode" data-v="pulse">Puls</button></div></div>
+    <div class="lyd-ls">${R.map((r) => `<div class="lyd-r"><b>${esc(r.name)}</b>${r.lamps.filter((l) => l.dimm !== false).map((l) => `<button class="tdc-chip${sel.has(l.mac) ? ' on' : ''}" data-act="discoLamp" data-k="${l.mac}" aria-pressed="${sel.has(l.mac)}">${esc(lyName(l))}</button>`).join('')}</div>`).join('')}</div></section>`;
+}
 function pageLys() {
   const all = LY.list(); const on = all.filter((l) => l.on && !lyGone(l)).length;
   const top = `<div class="ptitle"><h1>Lys</h1></div>`;
@@ -5400,7 +5451,7 @@ function pageLys() {
     return `<div class="lyx-r${n ? ' on' : ''}${SL.includes(k) ? ' sel' : ''}${ex ? ' ex' : ''}"><div class="lyx-rh"><button class="lyx-rn" data-act="lyPick" data-k="${esc(k)}"><i style="--c:${c ? lyCol(c) || '#FFD27A' : 'transparent'}">${svg('lys', 20)}</i><span><b>${esc(r.name)}</b><small>${r.lamps.length > 1 ? r.lamps.length + ' lamper · ' : ''}${lyStat(r.lamps)}</small></span></button>${r.lamps.length > 1 ? `<button class="lyx-ex" data-act="lyExp" data-k="${esc(r.name)}" aria-expanded="${ex}" aria-label="${ex ? 'Fold sammen' : 'Vis lamperne'}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${ex ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'}"/></svg></button>` : ''}<button class="lyx-pw${n ? ' on' : ''}" data-act="lyRoom" data-k="${esc(k)}" data-v="${n ? 0 : 1}" aria-pressed="${!!n}" aria-label="${n ? 'Sluk' : 'Tænd'} ${esc(r.name)}">${LY_PW}</button></div>${ex && r.lamps.length > 1 ? `<div class="lyx-ls">${r.lamps.map(chip).join('')}</div>` : ''}</div>`; };
   const zones = `<div class="lyx-z"><div class="lyx-top"><button class="lyx-house${key === 'all' ? ' sel' : ''}${on ? ' on' : ''}" data-act="lyPick" data-k="all"><i>${svg('forside', 22)}</i><span><b>Hele huset</b><small>${on ? on + ' af ' + all.length + ' tændt' : 'Alt er slukket'}</small></span></button><button class="ly-hb lit${on === all.length ? ' cur' : ''}" data-act="lyAll" data-v="1">${svg('lys', 22)}<b>Tænd alt</b></button><button class="ly-hb dark${!on ? ' cur' : ''}" data-act="lyAll" data-v="0">${LY_PW}<b>Sluk alt</b></button></div>
     ${lyScenes().length ? `<div class="lyx-scn">${lyScenes().map((sc) => `<button class="ly-scn${lyScOn(sc) ? ' on' : ''}" data-act="lyScene" data-id="${esc(sc.id)}">${svg('lys', 18)}<b>${esc(sc.name)}</b></button>`).join('')}</div>` : ''}
-    <div class="lyx-rooms" style="--n:${R.length}">${R.map(room).join('')}</div></div>`;
+    <div class="lyx-rooms" style="--n:${R.length}">${R.map(room).join('')}</div>${LY.isHub() ? lyDiscoCard(R) : ''}</div>`;
   // Styrepanelet for det valgte
   const ls = lyMacs(key).map((m) => LY.state.lamps[m]).filter(Boolean); const n = ls.filter((l) => l.on && !lyGone(l)).length;
   const nm = (k) => (k.startsWith('room:') ? k.slice(5) : lyName(LY.state.lamps[k]));
@@ -5848,7 +5899,7 @@ function phMusTick(c, now) {
 </div>
 <div class="pm-ctl"><div class="pm-pl"><button class="pm-b" data-mctl="prev" aria-label="Forrige">${fillSvg('prev', 30)}</button><button class="pm-b main" data-mctl="play" aria-label="Afspil/pause" id="pmPlay"></button><button class="pm-b" data-mctl="next" aria-label="Næste">${fillSvg('next', 30)}</button></div>
 <div class="pm-vol"><button class="pm-b sm" data-mctl="vdn" aria-label="Lavere">−</button><b id="pmVol"></b><button class="pm-b sm" data-mctl="vup" aria-label="Højere">+</button></div></div>
-<div class="pm-tgw"><button class="pm-tg" data-mctl="open">${svg('musik', 20)}<span>Sonos</span></button><button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button></div>`;
+<div class="pm-tgw">${LY.isHub() && svcUsed('lys') ? `<button class="pm-tg pm-disco${DISCO.on ? ' on' : ''}" data-mctl="disco" data-disco aria-pressed="${DISCO.on}">${DISCO_BALL}<span>${DISCO.on ? 'Festlys til' : 'Festlys'}</span></button>` : ''}<button class="pm-tg" data-mctl="open">${svg('musik', 20)}<span>Sonos</span></button><button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button></div>`;
   }
   el.classList.toggle('play', !!np.playing);
   const pl = document.getElementById('pmPlay'); const pk = np.playing ? 'pause' : 'play'; if (pl && pl._k !== pk) { pl._k = pk; pl.innerHTML = fillSvg(pk, 30); }
@@ -5867,6 +5918,7 @@ function phMusTap(t) {
   const b = t && t.closest && t.closest('[data-mtg],[data-mctl]'); if (!b) return false;
   if (b.dataset.mtg !== undefined) { const c = phCfg(); if (PHS.musForce) { PHS.musForce = false; settings.photos = { ...c, mus: false }; } else settings.photos = { ...c, mus: c.mus === false }; save(); PHS.musSeen = Date.now(); phMusTick(phCfg(), Date.now()); if (ui.page === 'indstillinger') softRender(); return true; }
   const k = b.dataset.mctl;
+  if (k === 'disco') { discoToggle(); return true; }
   if (k === 'open') { setTimeout(() => { phSaverClose(); chapClose(); act.nav({ dataset: { page: 'musik', direct: '1' } }); }, 0); return true; } // til Sonos-afspilleren (skift musik, rum m.m.)
   if (k === 'vup' || k === 'vdn') { const v = Math.max(0, Math.min(100, (S.nowPlaying().volume || 0) + (k === 'vup' ? 4 : -4))); S.state.volume = { ...(S.state.volume || {}), volume: v }; phMusTick(phCfg(), Date.now()); sonosDo(() => S.setVolume(v)); return true; }
   sonosDo(k === 'play' ? S.togglePlay : k === 'next' ? S.next : S.prev); setTimeout(() => phMusTick(phCfg(), Date.now()), 500); return true;
@@ -7868,6 +7920,9 @@ const act = {
   tvEdit: (b) => { if (ui.tvDel) { ui.tvDel = null; tvRefresh(); return; } tvEditor('', b.dataset.id); },
   tvSv: () => tvSaverOpen(),
   svBell: () => svBellOpen(),
+  discoT: () => { discoToggle(); },
+  discoMode: (b) => { settings.disco = { ...discoCfg(), mode: b.dataset.v }; save(); renderMain(false); if (DISCO.on) { DISCO.on = false; LY.native('disco', { on: true, ips: discoMacs().map((m) => (LY.state.lamps[m] || {}).ip).filter(Boolean), mode: b.dataset.v }, 6000).then(() => { DISCO.on = true; discoPaint(); }).catch(() => {}); } },
+  discoLamp: (b) => { const cur = new Set(discoMacs()); cur.has(b.dataset.k) ? cur.delete(b.dataset.k) : cur.add(b.dataset.k); settings.disco = { ...discoCfg(), macs: [...cur] }; save(); renderMain(false); },
   svDay: () => { svDayOpen(); },
   tvSvClose: () => tvSaverClose(),
   tvDel: (b) => { const id = b.dataset.id; if (ui.tvDel !== id) { ui.tvDel = id; tvRefresh(); setTimeout(() => { if (ui.tvDel === id) { ui.tvDel = null; tvRefresh(); } }, 4000); return; }

@@ -1,5 +1,5 @@
 {
-  "version": "1.340.1",
+  "version": "1.341.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,17 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.341.0",
+      "date": "22. december 2026",
+      "title": "Festlys og ny farvering",
+      "items": [
+        "Festlys: lyset følger musikken via skærmens mikrofon – tænd med diskokuglen på musikpauseskærmen eller på Lys-siden",
+        "Vælg på Lys-siden hvilke lamper der er med (Stue og Køkken fra start), og om lyset skal skifte farve eller pulsere",
+        "Ny farvering på Lys-siden: tryk på ringen for farve, lysstyrken sættes med bjælken, og de hvide toner ligger stadig klar",
+        "Festlys kræver den nye app – tryk Opdater appen, når beskeden kommer"
+      ]
+    },
     {
       "version": "1.340.1",
       "date": "21. december 2026",
