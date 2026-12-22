@@ -9144,7 +9144,7 @@ function boot() {
   setInterval(nightly(loadCal, 60 * 60000), 5 * 60000); // kalenderen hentes hvert 5. minut (og med Opdater-knappen på Kalender-siden)
   // Sonos har en kvote: hvert 8. sek. på Musik-siden, hvert 20. sek. når der spiller musik, ellers hvert minut
   setInterval(() => { if (!S.state.connected || document.hidden) return; const playing = /PLAYING|BUFFERING/.test((S.state.playback && S.state.playback.playbackState) || '');
-    const every = S.localSonos() ? (playing || ui.page === 'musik' ? 5000 : 30000) : ui.page === 'musik' ? 8000 : playing ? 20000 : 60000; /* lokalt på vægskærmen: hurtigere og uden servertrafik */ if (Date.now() - (ui.sonosAt || 0) < every - 500) return; ui.sonosAt = Date.now(); loadSonos(); }, 4000);
+    const every = S.localSonos() ? ((playing && (PHS.mus || ui.page === 'musik')) ? 3000 : playing || ui.page === 'musik' ? 5000 : 30000) : ui.page === 'musik' ? 8000 : playing ? 20000 : 60000; /* lokalt på vægskærmen: hurtigere og uden servertrafik */ if (Date.now() - (ui.sonosAt || 0) < every - 500) return; ui.sonosAt = Date.now(); loadSonos(); }, 1000);
   // Opdater dag-visninger ved midnat
   setInterval(() => { const n = new Date(); if (n.getHours() === 0 && n.getMinutes() === 0 && n.getSeconds() < 2) softRender(); }, 1000);
 }

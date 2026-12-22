@@ -185,7 +185,9 @@ export async function refresh(detail = true) {
       if (lp.title !== LOC.title || lp.st !== LOC.st || Date.now() < LOC.force || (noInfo && Date.now() - LOC.metaAt > 15000) || Date.now() - LOC.metaAt > 3 * 60000 || !state.meta) { // Nyt nummer, og det er det, der stod som næste: vis det (og dets cover) med det samme, mens resten hentes
         const nx0 = m0.nextItem && m0.nextItem.track; const lt = String((lp.lm && lp.lm.title) || '').trim().toLowerCase();
         if (lp.title !== LOC.title && nx0 && lt && String(nx0.name || '').trim().toLowerCase() === lt) { state.meta = { ...m0, currentItem: m0.nextItem, nextItem: null }; onArt(); }
-        LOC.title = lp.title; LOC.st = lp.st; LOC.metaAt = Date.now(); const mt = await api(`/groups/${gid}/playbackMetadata`); if (curGid() !== gid) return refresh(detail); state.meta = mt; }
+        LOC.title = lp.title; LOC.st = lp.st; LOC.metaAt = Date.now(); const mt = await api(`/groups/${gid}/playbackMetadata`); if (curGid() !== gid) return refresh(detail); state.meta = mt;
+        // Cloud'en har ikke fået det nye nummer endnu: spørg igen ved næste runde (højst i 20 sek.)
+        { const ct = mt && mt.currentItem && mt.currentItem.track && mt.currentItem.track.name; const a = String(ct || '').toLowerCase().replace(/[^a-z0-9æøå]+/g, ''), b = String((lp.lm && lp.lm.title) || '').toLowerCase().replace(/[^a-z0-9æøå]+/g, ''); if (a && b && !a.includes(b) && !b.includes(a)) { if (!LOC.staleSince) LOC.staleSince = Date.now(); if (Date.now() - LOC.staleSince < 20000) LOC.force = Date.now() + 6000; } else LOC.staleSince = 0; } }
     } else {
       const [meta, pb0, vol] = await Promise.all([
         api(`/groups/${gid}/playbackMetadata`), api(`/groups/${gid}/playback`), api(`/groups/${gid}/groupVolume`)
@@ -232,8 +234,11 @@ export function nowPlaying() {
   // Radio uden nummer: programmets navn (Sonos' "streamInfo" eller højttalerens streamContent) som titel, kanalen som kunstner – ikke tjenesten ("DR LYD")
   const station = !item || /station|radio|broadcast/i.test(container.type || '');
   const prog = station ? (m.streamInfo && m.streamInfo !== container.name ? m.streamInfo : (L.title && L.title !== container.name && L.title !== (container.service || {}).name ? L.title : '')) : '';
-  const title = item ? item.name : (prog || container.name || m.streamInfo || L.title || '');
-  const artist = item && item.artist ? item.artist.name : prog && container.name ? container.name : (m.streamInfo && item ? m.streamInfo : (container.service ? container.service.name : (L.artist || '')));
+  // Højttaleren (lokalt) ved det først, når nummeret skifter – Sonos' cloud kan hænge nogle sekunder efter. Siger de noget forskelligt, vises højttalerens titel
+  const nrm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9æøå]+/g, '');
+  const stale = !!(item && !station && L.title && nrm(L.title) && nrm(item.name) && !nrm(L.title).includes(nrm(item.name)) && !nrm(item.name).includes(nrm(L.title)));
+  const title = stale ? L.title : item ? item.name : (prog || container.name || m.streamInfo || L.title || '');
+  const artist = stale ? (L.artist || '') : item && item.artist ? item.artist.name : prog && container.name ? container.name : (m.streamInfo && item ? m.streamInfo : (container.service ? container.service.name : (L.artist || '')));
   // Podcasts: vis seriens navn (fx "Formiddag med Simpson") i stedet for udgiveren ("DR LYD")
   const isPod = /podcast|show|program|episode/i.test((container.type || '') + ' ' + ((item && item.type) || ''));
   const show = isPod ? ((item && item.album && item.album.name) || (container.name && container.name !== (item && item.name) ? container.name : '') || L.album) : '';
@@ -245,7 +250,7 @@ export function nowPlaying() {
   // Nummerets eget cover først (fra Sonos, fra højttaleren eller slået op på kunstner + titel) – playlistens billede kun som reserve.
   // Radio og podcasts beholder kanalens/seriens billede (et opslag på et programnavn giver et tilfældigt cover)
   const music = item && !/station|album|podcast|program|show/i.test(container.type || '') && !!(item.artist && item.artist.name);
-  const image = art(item) || (music ? (L.art || lookupArt(item.artist.name, item.name)) : '') || art(container) || art(m.currentItem) || (item && !container.name ? lookupArt(item.artist && item.artist.name, item.name) : '') || favImg() || L.art || '';
+  const image = stale ? (L.art || lookupArt(L.artist, L.title) || art(container) || '') : art(item) || (music ? (L.art || lookupArt(item.artist.name, item.name)) : '') || art(container) || art(m.currentItem) || (item && !container.name ? lookupArt(item.artist && item.artist.name, item.name) : '') || favImg() || L.art || '';
   const playing = state.playback && /PLAYING|BUFFERING/.test(state.playback.playbackState || '');
   const group = currentGroup();
   const nx = m.nextItem && m.nextItem.track ? m.nextItem.track : null;
