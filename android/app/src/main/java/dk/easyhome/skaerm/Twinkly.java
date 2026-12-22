@@ -36,6 +36,7 @@ final class Twinkly {
     private static final class Info { int leds = 0; boolean rgbw = false; String name = ""; String mac = ""; }
     private static final Map<String, Tok> TOK = new ConcurrentHashMap<>();
     private static final Map<String, Info> INFO = new ConcurrentHashMap<>();
+    private static final Map<String, String> LAST = new ConcurrentHashMap<>(); // tilstanden før vi slukkede (movie/playlist/effect/color)
 
     // ---------- HTTP ----------
     private static JSONObject http(String ip, String method, String path, JSONObject body, boolean auth) throws Exception {
@@ -139,19 +140,19 @@ final class Twinkly {
         JSONArray done = new JSONArray();
         for (String ip : ips) {
             try {
-                if (p.has("state") && !p.optBoolean("state")) { mode(ip, "off"); done.put(ip); continue; }
+                if (p.has("state") && !p.optBoolean("state")) { remember(ip); if (mode(ip, "off")) done.put(ip); continue; }
                 if (p.has("dimming")) http(ip, "POST", "led/out/brightness", new JSONObject().put("mode", "enabled").put("type", "A").put("value", Math.max(1, Math.min(100, p.optInt("dimming")))), true);
                 int[] rgb = null;
                 if (p.has("r")) rgb = new int[] { p.optInt("r"), p.optInt("g"), p.optInt("b") };
                 else if (p.has("temp")) rgb = kelvin(p.optInt("temp"));
                 if (rgb != null) {
                     http(ip, "POST", "led/color", new JSONObject().put("red", rgb[0]).put("green", rgb[1]).put("blue", rgb[2]), true);
-                    mode(ip, "color");
+                    if (!mode(ip, "color")) continue;
                 } else if (p.has("sceneId")) {
-                    mode(ip, "movie");
+                    if (!turnOn(ip, true)) continue;
                 } else if (p.optBoolean("state") || p.has("dimming")) {
                     String cur = http(ip, "GET", "led/mode", null, true).optString("mode", "off");
-                    if ("off".equals(cur) || "rt".equals(cur)) mode(ip, "movie"); // tænd: lysets egne effekter, som i Twinkly-appen
+                    if (("off".equals(cur) || "rt".equals(cur)) && !turnOn(ip, false)) continue; // tænd: som det var før, ellers lysets egne effekter
                 }
                 done.put(ip);
             } catch (Exception ignored) { }
@@ -159,7 +160,25 @@ final class Twinkly {
         return done;
     }
 
-    private static void mode(String ip, String m) throws Exception { http(ip, "POST", "led/mode", new JSONObject().put("mode", m), true); }
+    /** true, når lyset har taget imod (svarkode 1000). Forkert tilstand for lysets udgave giver en anden kode. */
+    private static boolean mode(String ip, String m) throws Exception {
+        JSONObject r = http(ip, "POST", "led/mode", new JSONObject().put("mode", m), true);
+        return r.optInt("code", 1000) == 1000;
+    }
+
+    private static void remember(String ip) {
+        try { String cur = http(ip, "GET", "led/mode", null, true).optString("mode", ""); if (!cur.isEmpty() && !"off".equals(cur) && !"rt".equals(cur)) LAST.put(ip, cur); } catch (Exception ignored) { }
+    }
+
+    /** Tænd: først det, lyset viste før vi slukkede, så de tilstande, lysene har i forskellige udgaver. Effekter = ikke ensfarvet. */
+    private static boolean turnOn(String ip, boolean effects) throws Exception {
+        List<String> tries = new ArrayList<>();
+        String last = LAST.get(ip); if (last != null && !(effects && "color".equals(last))) tries.add(last);
+        for (String m : new String[] { "movie", "playlist", "effect" }) if (!tries.contains(m)) tries.add(m);
+        if (!effects) tries.add("color");
+        for (String m : tries) { try { if (mode(ip, m)) return true; } catch (Exception ignored) { } }
+        return false;
+    }
 
     /** Hvid farvetemperatur som RGB (tilnærmet) – Twinkly har ingen hvid-tilstand. */
     static int[] kelvin(int k) {
