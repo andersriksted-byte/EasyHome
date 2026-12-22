@@ -1,5 +1,5 @@
 {
-  "version": "1.346.7",
+  "version": "1.346.8",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.346.8",
+      "date": "22. december 2026",
+      "title": "Stjernen kommer på",
+      "items": [
+        "En nisse klatrer op ad en stige med stjernen og sætter den på toppen af juletræet"
+      ]
+    },
     {
       "version": "1.346.7",
       "date": "22. december 2026",
