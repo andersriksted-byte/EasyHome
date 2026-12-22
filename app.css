@@ -8477,3 +8477,7 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .lyd-g{margin-top:4px}
 button.tv-chip{border:0;font:inherit;cursor:pointer}.tv-stage[data-act]{cursor:pointer}
 button.tv-chip{color:var(--text)}
+/* Lys-siden på én skærm: ét sted at tænde/slukke (panelet til højre), Festlys under panelet, mindre ring */
+.lyx-c .lyx-disco{background:none;padding:16px 0 0;margin-top:16px;border-radius:0;border-top:1px solid color-mix(in srgb,var(--text) 10%,transparent)}
+.lyr-pan .lyr{width:min(100%,250px)}
+.lyx-top{grid-template-columns:1fr!important}

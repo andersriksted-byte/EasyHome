@@ -1,5 +1,5 @@
 {
-  "version": "1.342.0",
+  "version": "1.342.1",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.342.1",
+      "date": "22. december 2026",
+      "title": "Lys-siden på én skærm",
+      "items": [
+        "Ét sted at tænde og slukke: knappen i panelet til højre (vælg Hele huset, et rum eller en lampe) – Tænd alt/Sluk alt er fjernet",
+        "Festlys ligger nu under farveringen, så hele Lys-siden kan ses uden at rulle"
+      ]
+    },
     {
       "version": "1.342.0",
       "date": "22. december 2026",
