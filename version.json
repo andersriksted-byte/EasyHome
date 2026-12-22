@@ -1,5 +1,5 @@
 {
-  "version": "1.346.12",
+  "version": "1.346.13",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.346.13",
+      "date": "22. december 2026",
+      "title": "Stjernen på træet",
+      "items": [
+        "Rettet: stjernen på nissernes juletræ blev ikke vist på vægskærmen"
+      ]
+    },
     {
       "version": "1.346.12",
       "date": "22. december 2026",
