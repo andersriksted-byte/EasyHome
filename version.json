@@ -1,5 +1,5 @@
 {
-  "version": "1.343.8",
+  "version": "1.343.9",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.343.9",
+      "date": "22. december 2026",
+      "title": "Kugle og lys drejer i takt",
+      "items": [
+        "Diskokuglen og lyset på skærmen drejer nu samme vej"
+      ]
+    },
     {
       "version": "1.343.8",
       "date": "22. december 2026",

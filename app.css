@@ -8529,3 +8529,7 @@ button.tv-chip{color:var(--text)}
 /* Musikpauseskærmen: kunstner og titel holder afstand til knaprækkerne nederst (og til livefeltet med kampe) */
 :root.ds2 .ph-saver .pm{padding-bottom:calc(4vmin + min(5.5vmin,50px) + 150px)}
 :root.ds2 .ph-saver.haslive .pm{padding-bottom:calc(4vmin + min(5.5vmin,50px) + 270px)}
+/* Lyset drejer samme vej som diskokuglen (kuglens forside glider mod højre → lyset under den glider også mod højre) */
+:root.ds2 .ph-saver .pm>.pm-dl .a{animation-name:pmdB}
+:root.ds2 .ph-saver .pm>.pm-dl .b{animation-name:pmdB}
+:root.ds2 .ph-saver .pm>.pm-dl .c{animation-name:pmdB}
