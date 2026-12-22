@@ -8475,3 +8475,5 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .lyd-l.on{background:color-mix(in srgb,var(--pastel1) 18%,transparent);border-color:color-mix(in srgb,var(--pastel1) 55%,transparent)}
 .lyd-l.on i{background:var(--pastel1);border-color:var(--pastel1);color:#24262b}
 .lyd-g{margin-top:4px}
+button.tv-chip{border:0;font:inherit;cursor:pointer}.tv-stage[data-act]{cursor:pointer}
+button.tv-chip{color:var(--text)}

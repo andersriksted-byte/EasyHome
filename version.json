@@ -1,5 +1,5 @@
 {
-  "version": "1.341.6",
+  "version": "1.341.7",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.341.7",
+      "date": "22. december 2026",
+      "title": "Væk bilen fra Tesla-siden",
+      "items": [
+        "Sover bilen, kan du nu vække den ved at trykke på et af mærkerne (fx Sover, Låst) eller på billedet af bilen",
+        "Er bilen vågen, henter et tryk på mærkerne de nyeste tal"
+      ]
+    },
     {
       "version": "1.341.6",
       "date": "22. december 2026",

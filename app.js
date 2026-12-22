@@ -6359,7 +6359,8 @@ function pageBilen() {
     cl.inside != null ? [`${Math.round(cl.inside)}° inde${cl.outside != null ? ' · ' + Math.round(cl.outside) + '° ude' : ''}`, cl.on ? 'on' : ''] : null,
     lk.sentry ? ['Vagttilstand', ''] : null,
     !car.online ? ['Sover', ''] : null
-  ].filter(Boolean).map(([t, k]) => `<span class="tv-chip ${k}"><i></i>${esc(t)}</span>`).join('');
+  ].filter(Boolean).map(([t, k]) => `<button class="tv-chip ${k}" data-act="${car.online ? 'teRefresh' : 'teCmd'}" data-v="wake"${TE.state.cmdBusy ? ' disabled' : ''} aria-label="${car.online ? 'Opdater bilens status' : 'Væk bilen'}"><i></i>${esc(TE.state.cmdBusy === 'wake' ? 'Vækker …' : t)}</button>`).join('');
+  // Mærkerne (og bilen) vækker bilen, når den sover – så viser siden de nyeste tal
   const sub = (t) => `<small>${esc(t)}</small>`;
   const wk = (t) => (waking ? 'Vækker bilen …' : t);
   const lockBtn = lk.locked === false ? `<button class="tv-btn warn${B('lock')}" data-act="teCmd" data-v="lock"${busy}>${TI.lock}<span>${TE.state.cmdBusy === 'lock' ? wk('Låser …') : 'Lås bilen'}${sub('Bilen er ulåst')}</span></button>`
@@ -6371,7 +6372,7 @@ function pageBilen() {
   const placeTxt = driving ? `Kører${loc.speed ? ' · ' + loc.speed + ' km/t' : ''}` : `Parkeret${!away && loc ? ' hjemme' : ''}${parkedSince ? ' · ' + agoTxt(parkedSince) : ''}`;
   const hero = `<section class="card tv-hero${charging ? ' on' : ''}">
     <div class="tv-hl">${lbl(car.name || 'Bilen', esc(placeTxt))}
-      <div class="tv-stage"><i class="tv-spot"></i><div class="tv-car" style="background-image:url('${esc(photo)}')"></div></div></div>
+      <div class="tv-stage"${car.online ? '' : ' data-act="teCmd" data-v="wake" role="button" aria-label="Væk bilen"'}><i class="tv-spot"></i><div class="tv-car" style="background-image:url('${esc(photo)}')"></div></div></div>
     <div class="tv-hr">
       <div class="tv-num"><b>${c.level ?? '–'}<small>%</small></b>${c.range ? `<span>${c.range}<small> km</small></span>` : ''}</div>
       ${teslaBar(c)}
