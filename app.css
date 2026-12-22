@@ -8574,7 +8574,7 @@ button.tv-chip{color:var(--text)}
 @keyframes sm3{0%,19%{transform:scale(0)}22%,100%{transform:scale(1)}}
 @keyframes sm4{0%,23%{opacity:0;transform:translateY(-30px)}26%,100%{opacity:1;transform:translateY(0)}}
 /* Juletræ: nisserne kommer med træet, stiller det op, tænder lysene, sætter stjernen og lægger gaver under */
-.pm-nis .tr,.pm-nis .l,.pm-nis .star,.pm-nis .g{animation:72s ease-out infinite}
+.pm-nis .tr,.pm-nis .l,.pm-nis .xstar,.pm-nis .g{animation:72s ease-out infinite}
 .pm-nis .tr{animation-name:trIn}
 @keyframes trIn{0%{transform:translateX(-420px) rotate(-75deg)}6%{transform:translateX(-60px) rotate(-75deg)}9%{transform:translateX(0) rotate(0)}100%{transform:translateX(0) rotate(0)}}
 .pm-nis .l{opacity:0}
@@ -8586,7 +8586,7 @@ button.tv-chip{color:var(--text)}
 @keyframes lt4{0%,15%{opacity:0}16%{opacity:1}24%{opacity:.4}28%{opacity:1}100%{opacity:1}}
 @keyframes lt5{0%,16%{opacity:0}17%{opacity:1}25%{opacity:.5}29%{opacity:1}100%{opacity:1}}
 @keyframes lt6{0%,17%{opacity:0}18%{opacity:1}23%{opacity:.4}27%{opacity:1}100%{opacity:1}}
-.pm-nis .star{animation-name:star}
+.pm-nis .xstar{animation-name:star}
 @keyframes star{0%,19%{opacity:0;transform:scale(0) rotate(-90deg)}21%,100%{opacity:1;transform:scale(1) rotate(0)}}
 .pm-nis .g{opacity:0}.pm-nis .g1{animation-name:g1}.pm-nis .g2{animation-name:g2}.pm-nis .g3{animation-name:g3}
 @keyframes g1{0%,22%{opacity:0;transform:translateY(-40px)}24%,100%{opacity:1;transform:translateY(0)}}
@@ -8629,8 +8629,8 @@ button.tv-chip{color:var(--text)}
 @keyframes sm1{0%,7.5%{transform:scale(0)}9.5%,100%{transform:scale(1)}}
 @keyframes sm2{0%,10.5%{transform:scale(0)}12.5%,100%{transform:scale(1)}}
 @keyframes sm3{0%,13.5%{transform:scale(0)}15.5%,100%{transform:scale(1)}}
-.pm-nis .nl,.pm-nis .nr,.pm-nis .arL,.pm-nis .arR,.pm-nis .eye,.pm-nis .nose,.pm-nis .smh,.pm-nis .smsc{animation:72s ease-in-out infinite}
-.pm-nis .nl{animation-name:nl}.pm-nis .nr{animation-name:nr}
+.pm-nis .nsl,.pm-nis .nr,.pm-nis .arL,.pm-nis .arR,.pm-nis .eye,.pm-nis .nose,.pm-nis .smh,.pm-nis .smsc{animation:72s ease-in-out infinite}
+.pm-nis .nsl{animation-name:nl}.pm-nis .nr{animation-name:nr}
 @keyframes nl{0%,16.5%{transform:translate(0,0)}17.5%{transform:translate(30px,-3px)}18.5%,26%{transform:translate(60px,0)}27%{transform:translate(30px,-3px)}28%,100%{transform:translate(0,0)}}
 @keyframes nr{0%,17%{transform:translate(0,0)}18%{transform:translate(-30px,-3px)}19%,26.5%{transform:translate(-60px,0)}27.5%{transform:translate(-30px,-3px)}28.5%,100%{transform:translate(0,0)}}
 .pm-nis .arL{animation-name:arL}.pm-nis .eye{animation-name:eye}.pm-nis .arR{animation-name:arR}.pm-nis .nose{animation-name:nose}.pm-nis .smh{animation-name:smh}.pm-nis .smsc{animation-name:smsc}
