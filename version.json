@@ -1,5 +1,5 @@
 {
-  "version": "1.346.8",
+  "version": "1.346.9",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.346.9",
+      "date": "22. december 2026",
+      "title": "Musik fra pauseskærmen",
+      "items": [
+        "Når der ikke spiller noget, har billed-pauseskærmen en Musik-knap",
+        "Den åbner afspilleren, så musikken kan startes direkte",
+        "Billeder-knappen fører tilbage til billederne"
+      ]
+    },
     {
       "version": "1.346.8",
       "date": "22. december 2026",

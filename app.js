@@ -5884,7 +5884,9 @@ function wxsPaint(restart) {
 }
 // Musik på pauseskærmen: spiller Sonos (det rum, skærmen hænger i, fx Køkken), fylder musikken skærmen – coveret som en plade, der drejer,
 // lysringe og et levende equalizer-bånd. Knappen nederst skifter mellem musik og billeder (valget huskes, samme valg som under Indstillinger → Pauseskærm).
-const phMusOn = (c = phCfg()) => (c.mus !== false || PHS.musForce) && svcUsed('musik') && S.state.connected && (() => { const np = S.nowPlaying(); if (np.tv && !PHS.musForce) return false; if (np.playing && (np.title || np.image)) { PHS.musSeen = Date.now(); return true; } return !!PHS.mus && Date.now() - (PHS.musSeen || 0) < 20000; })();
+const phMusOn = (c = phCfg()) => (c.mus !== false || PHS.musForce) && svcUsed('musik') && S.state.connected && (() => { if (PHS.musPick) return true; const np = S.nowPlaying(); if (np.tv && !PHS.musForce) return false; if (np.playing && (np.title || np.image)) { PHS.musSeen = Date.now(); return true; } return !!PHS.mus && Date.now() - (PHS.musSeen || 0) < 20000; })();
+// Intet spiller: knappen "Musik" på billed-pauseskærmen åbner afspilleren alligevel, så musikken kan startes derfra
+const phMusIdle = () => svcUsed('musik') && S.state.connected && !S.nowPlaying().playing;
 const phMusAvail = () => svcUsed('musik') && S.state.connected && (() => { const np = S.nowPlaying(); return np.playing && !np.tv && (np.title || np.image); })();
 const mmss = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}:${pad(t % 60)}`; };
 const PM_EQ = Array.from({ length: 44 }, (_, i) => { const r = (k) => Math.abs(Math.sin((i + 1) * 12.9898 * k) * 43758.5453) % 1; return `<i style="--h:${(0.25 + r(1) * 0.75).toFixed(2)};animation-duration:${(0.55 + r(2) * 0.9).toFixed(2)}s;animation-delay:-${(r(3) * 1.4).toFixed(2)}s"></i>`; }).join('');
@@ -5993,7 +5995,7 @@ function phMusTick(c, now) {
   const sv = document.getElementById('phSaver'); if (!sv) return;
   const on = phMusOn(c); let el = document.getElementById('phMus');
   // Knappen "Musik" på billed-pauseskærmen, når der spilles, men musikken er slået fra
-  const tg = document.getElementById('phMusTg'); const avail = !on && c.mus === false && phMusAvail();
+  const tg = document.getElementById('phMusTg'); const avail = !on && ((c.mus === false && phMusAvail()) || phMusIdle());
   if (avail && !tg) sv.insertAdjacentHTML('beforeend', `<button class="pm-tg pm-tg2" id="phMusTg" data-mtg>${svg('musik', 20)}<span>Musik</span></button>`); else if (!avail && tg) tg.remove();
   // Ur, vejr og nyheder skjules kun, mens musikken faktisk vises – tjekkes hvert sekund, så de aldrig bliver hængende skjult
   sv.classList.toggle('mus', !!(on && el)); // altid sand/falsk – en tom værdi ville skifte klassen hvert sekund (ur og vejr blinkede)
@@ -6045,7 +6047,7 @@ function phMusTick(c, now) {
 }
 function phMusTap(t) {
   const b = t && t.closest && t.closest('[data-mtg],[data-mctl]'); if (!b) return false;
-  if (b.dataset.mtg !== undefined) { const c = phCfg(); if (PHS.musForce) { PHS.musForce = false; settings.photos = { ...c, mus: false }; } else settings.photos = { ...c, mus: c.mus === false }; save(); PHS.musSeen = Date.now(); phMusTick(phCfg(), Date.now()); if (ui.page === 'indstillinger') softRender(); return true; }
+  if (b.dataset.mtg !== undefined) { const c = phCfg(); if (PHS.musPick) { PHS.musPick = false; PHS.musForce = false; PHS.musSeen = 0; } else if (!phMusOn(c) && phMusIdle()) { PHS.musPick = true; PHS.musForce = true; } else if (PHS.musForce) { PHS.musForce = false; settings.photos = { ...c, mus: false }; } else settings.photos = { ...c, mus: c.mus === false }; save(); if (PHS.musSeen !== 0) PHS.musSeen = Date.now(); phMusTick(phCfg(), Date.now()); if (ui.page === 'indstillinger') softRender(); return true; }
   const k = b.dataset.mctl;
   if (k === 'disco') { discoToggle(); return true; }
   if (k === 'open') { setTimeout(() => { phSaverClose(); chapClose(); act.nav({ dataset: { page: 'musik', direct: '1' } }); }, 0); return true; } // til Sonos-afspilleren (skift musik, rum m.m.)
@@ -6129,7 +6131,7 @@ function appBanner(build) {
   b.innerHTML = `<div><b>Ny app til skærmen</b><span>Build ${esc(String(build))}</span></div><button class="btn primary" data-act="appUpdate">Opdater appen</button>`;
   document.body.appendChild(b);
 }
-function phSaverClose() { tvSaverClose(); document.getElementById('svBell')?.remove(); const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; PHS.musForce = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; document.querySelectorAll('.ph-saver').forEach((x) => { x.id = ''; x.style.pointerEvents = 'none'; x.style.transition = 'opacity .4s'; x.classList.remove('show'); setTimeout(() => x.remove(), 400); }); }
+function phSaverClose() { tvSaverClose(); document.getElementById('svBell')?.remove(); const el = document.getElementById('phSaver'); PHS.saver = false; PHS.mus = false; PHS.musForce = false; PHS.musPick = false; if (LY.isHub()) chapOpen(); if (PHS.wxOn) WXS.stop(); PHS.wxOn = false; document.querySelectorAll('.ph-saver').forEach((x) => { x.id = ''; x.style.pointerEvents = 'none'; x.style.transition = 'opacity .4s'; x.classList.remove('show'); setTimeout(() => x.remove(), 400); }); }
 ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, (e) => {
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
