@@ -22,7 +22,7 @@
         </intent>
     </queries>
 
-    <application
+    <application android:usesCleartextTraffic="true"
         android:label="easyHome"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"

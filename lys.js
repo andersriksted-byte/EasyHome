@@ -35,16 +35,18 @@ function norm(x, old = {}) {
     // Laveste farvetemperatur: farvepærer kan gå ned til 2200 K (Hygge), rent hvide (TW) kun til 2700 K
     tmin: !mod || /RGB/i.test(mod) ? 2200 : 2700,
     // Stikkontakter (WiZ Smart Plug) kan kun tænde og slukke – ingen lysstyrke
-    dimm: !/SOCKET|PLUG/i.test(mod), seen: Date.now() };
+    dimm: !/SOCKET|PLUG/i.test(mod), seen: Date.now(),
+    // Twinkly-julelys: eget navn fra lyset, og "fx" når det kører sine egne effekter
+    tw: /^TWINKLY/i.test(mod), name: x.name || old.name || '', fx: /^TWINKLY/i.test(mod) ? (x.twMode !== undefined ? /movie|effect|playlist/.test(x.twMode) : (x.fx ?? old.fx ?? false)) : false };
 }
-const compact = () => Object.values(state.lamps).map((l) => ({ mac: l.mac, on: l.on, dim: l.dim, temp: l.temp, rgb: l.rgb, scene: l.scene, module: l.module, color: l.color, white: l.white, dimm: l.dimm, gone: Date.now() - l.seen > 75000 }));
+const compact = () => Object.values(state.lamps).map((l) => ({ mac: l.mac, on: l.on, dim: l.dim, temp: l.temp, rgb: l.rgb, scene: l.scene, module: l.module, color: l.color, white: l.white, dimm: l.dimm, gone: Date.now() - l.seen > 75000, ...(l.tw ? { tw: true, name: l.name, fx: l.fx } : {}) }));
 export const list = () => Object.values(state.lamps).sort((a, b) => a.mac.localeCompare(b.mac));
 
 function merge(arr) { (arr || []).forEach((x) => { const o = state.lamps[String(x.mac || '').toLowerCase()]; const n = norm(x, o); if (n.mac) state.lamps[n.mac] = n; }); state.at = Date.now(); state.loaded = true; saveKnown(); }
 // Styreskærmen husker alle lamper, den har fundet (MAC, IP og sidste tilstand). Ellers forsvinder en lampe,
 // der ikke svarer på søgningen lige når skærmen genstarter (fx efter en opdatering), indtil næste søgning.
 const KNOWN = 'easyhome.lyKnown';
-function saveKnown() { if (!NB) return; try { localStorage.setItem(KNOWN, JSON.stringify(Object.values(state.lamps).map((l) => ({ mac: l.mac, ip: l.ip, module: l.module, state: l.on, dimming: l.dim, temp: l.temp, ...(l.rgb ? { r: l.rgb[0], g: l.rgb[1], b: l.rgb[2] } : {}) })))); } catch (e) { /* fuld */ } }
+function saveKnown() { if (!NB) return; try { localStorage.setItem(KNOWN, JSON.stringify(Object.values(state.lamps).map((l) => ({ mac: l.mac, ip: l.ip, module: l.module, name: l.name, state: l.on, dimming: l.dim, temp: l.temp, ...(l.rgb ? { r: l.rgb[0], g: l.rgb[1], b: l.rgb[2] } : {}) })))); } catch (e) { /* fuld */ } }
 function loadKnown() { try { (JSON.parse(localStorage.getItem(KNOWN) || '[]') || []).forEach((x) => { const n = norm(x); n.seen = 0; /* kendt fra sidst, men ikke set endnu: tæller ikke som tændt, før den svarer */ if (n.mac && n.ip && !state.lamps[n.mac]) state.lamps[n.mac] = n; }); if (Object.keys(state.lamps).length) state.loaded = true; } catch (e) { /* intet */ } }
 
 // Styreskærmen: del tilstanden med de andre skærme (kun når den har ændret sig – sparer på serverens skrivninger)
@@ -66,7 +68,8 @@ export async function discover() {
 }
 async function refreshHub() {
   const ips = list().map((l) => l.ip).filter(Boolean); if (!ips.length) return;
-  try { const r = await nat('get', { ips }); const before = JSON.stringify(compact());
+  const tips = list().filter((l) => l.tw && l.ip).map((l) => l.ip);
+  try { const r = await nat('get', { ips, tips }); const before = JSON.stringify(compact());
     // En lampe, der lige har fået en kommando, må ikke springe tilbage, fordi en aflæsning startede før kommandoen (så ser det ud, som om trykket ikke tog)
     const now = Date.now(); const hold = {}; Object.keys(hubPend).forEach((m) => { if (hubPend[m] > now && state.lamps[m]) hold[m] = pick(state.lamps[m]); else delete hubPend[m]; });
     merge(r.lamps); Object.keys(hold).forEach((m) => { if (state.lamps[m]) Object.assign(state.lamps[m], hold[m]); });
@@ -100,7 +103,8 @@ function optimistic(macs, p) {
     if (p.state !== undefined) l.on = !!p.state;
     if (p.dimming !== undefined) { l.dim = p.dimming; l.on = true; }
     if (p.temp) { l.temp = p.temp; l.rgb = null; l.on = true; }
-    if (p.r !== undefined) { l.rgb = [p.r, p.g, p.b]; l.temp = 0; l.on = true; } });
+    if (p.r !== undefined) { l.rgb = [p.r, p.g, p.b]; l.temp = 0; l.on = true; }
+    if (l.tw) { if (p.sceneId) { l.fx = true; l.rgb = null; l.temp = 0; l.on = true; } else if (p.r !== undefined || p.temp) l.fx = false; } });
   changed();
 }
 
@@ -111,8 +115,8 @@ export async function set(macs, params, fromRemote) {
   optimistic(macs, params);
   if (NB) {
     const until = Date.now() + 2500; macs.forEach((m) => { hubPend[m] = until; });
-    const ips = macs.map((m) => state.lamps[m].ip).filter(Boolean);
-    const r = await nat('set', { ips, params });
+    const ips = macs.map((m) => state.lamps[m].ip).filter(Boolean); const tips = macs.filter((m) => state.lamps[m].tw).map((m) => state.lamps[m].ip).filter(Boolean);
+    const r = await nat('set', { ips, tips, params });
     setTimeout(refreshHub, 400);
     if ((r.done || []).length < ips.length && !fromRemote) throw new Error('En lampe svarede ikke');
     return;

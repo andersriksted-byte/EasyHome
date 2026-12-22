@@ -26,17 +26,19 @@ class Disco {
     private volatile boolean on = false, paused = false;
     private volatile String mode = "color";
     private final List<InetAddress> lamps = new ArrayList<>();
+    private final List<String> tws = new ArrayList<>(); // Twinkly-julelys: får hele billeder over UDP (tilstand "rt")
     private Thread th;
     private long startedAt = 0;
 
     boolean isOn() { return on; }
 
-    void start(JSONArray ips, String md) {
+    void start(JSONArray ips, String md, JSONArray tips) {
         synchronized (lock) {
-            lamps.clear();
-            for (int i = 0; i < ips.length(); i++) { try { lamps.add(InetAddress.getByName(ips.optString(i))); } catch (Exception ignored) { } }
+            lamps.clear(); tws.clear();
+            for (int i = 0; tips != null && i < tips.length(); i++) tws.add(tips.optString(i));
+            for (int i = 0; i < ips.length(); i++) { if (tws.contains(ips.optString(i))) continue; try { lamps.add(InetAddress.getByName(ips.optString(i))); } catch (Exception ignored) { } }
             mode = "pulse".equals(md) ? "pulse" : "color";
-            on = !lamps.isEmpty(); paused = false; startedAt = System.currentTimeMillis();
+            on = !lamps.isEmpty() || !tws.isEmpty(); paused = false; startedAt = System.currentTimeMillis();
             if (on && (th == null || !th.isAlive())) { th = new Thread(this::run, "disco"); th.start(); }
         }
     }
@@ -50,6 +52,9 @@ class Disco {
         AudioRecord rec = null; DatagramSocket sock = null;
         try {
             sock = new DatagramSocket();
+            List<String> twl; synchronized (lock) { twl = new ArrayList<>(tws); }
+            for (String ip : twl) Twinkly.live(ip);
+            int[] twc = { 255, 0, 60 }; int tcol = 0; double twLvl = 1, twSent = 0, twLvlSent = -1;
             short[] buf = new short[FRAME];
             double[] hist = new double[43]; int hi = 0, hn = 0; // ca. 2 sek. bas-historik
             double lp = 0, peak = 1500, lastSend = 0, lastBeat = 0; int col = 0; boolean dimmed = true;
@@ -75,6 +80,15 @@ class Disco {
                 double now = System.currentTimeMillis();
                 boolean beat = hn > 10 && bass > avg * 1.45 && rms > 300 && now - lastBeat > 180;
                 if (beat) lastBeat = now;
+                // Twinkly: farve og styrke følger samme slag; sendes mindst hvert sekund, ellers går lyset ud af live-tilstand
+                if (!twl.isEmpty()) {
+                    if ("color".equals(mode)) { if (beat) { tcol = (tcol + 1 + (int) (Math.random() * 2)) % COLORS.length; twc = COLORS[tcol]; twLvl = 1; } else if (now - lastBeat > 260) twLvl = Math.max(0.35, twLvl * 0.9); }
+                    else twLvl = beat ? 1 : Math.max(0.12, 0.12 + 0.7 * lvl);
+                    if (now - twSent > 50 && (Math.abs(twLvl - twLvlSent) > 0.04 || beat || now - twSent > 1000)) {
+                        for (String ip : twl) Twinkly.frame(sock, ip, (int) (twc[0] * twLvl), (int) (twc[1] * twLvl), (int) (twc[2] * twLvl));
+                        twSent = now; twLvlSent = twLvl;
+                    }
+                }
                 if (now - lastSend < 100) continue;
                 String msg = null;
                 if ("color".equals(mode)) {

@@ -5286,7 +5286,7 @@ function vandSettings() {
    Skærmen med easyHome-appen styrer lamperne direkte på jeres net; andre skærme sender kommandoer via serveren.
    Navne og rum vælges under Indstillinger → Lys og deles mellem skærmene (efter lampens MAC). */
 const LYN = () => (settings.lys || {}).names || {};
-const lyName = (l) => (LYN()[l.mac] || {}).name || 'Lampe ' + l.mac.slice(-4).toUpperCase();
+const lyName = (l) => (LYN()[l.mac] || {}).name || (l.tw ? (l.name || 'Twinkly').replace(/_/g, ' ') : 'Lampe ' + l.mac.slice(-4).toUpperCase());
 const lyRoomOf = (l) => ((LYN()[l.mac] || {}).room || '').trim() || 'Uden rum';
 function lyRooms() {
   const m = new Map(); LY.list().forEach((l) => { const r = lyRoomOf(l); if (!m.has(r)) m.set(r, []); m.get(r).push(l); });
@@ -5391,10 +5391,12 @@ function lyPanel(key, name = '') {
   const tOn = (t) => cur.on && (cur.temp === t || (t === 2200 && lyHygRgb(cur)) || (lyCalKey(t) && lyCal(cur.mac, lyCalKey(t)) !== null && cur.rgb && lyWarmRgb(lyCal(cur.mac, lyCalKey(t))).every((x, i) => Math.abs(x - cur.rgb[i]) < 10)));
   const whites = ls.some((l) => l.white) ? LY_WHITE.filter(([t]) => ls.some((l) => l.white && (lyTmin(l.mac) <= t || l.color))) : [];
   const pre = whites.find(([t]) => tOn(t)); const color = ls.some((l) => l.color);
-  const label = !cur.on ? '' : pre ? pre[1] : cur.rgb ? 'Farve' : '';
+  const label = !cur.on ? '' : cur.tw && cur.fx ? 'Effekt' : pre ? pre[1] : cur.rgb ? 'Farve' : '';
+  const tws = ls.filter((l) => l.tw); // Twinkly-julelys: deres egne effekter (som i Twinkly-appen)
   const inner = `<span class="lyr-c">${name ? `<small>${esc(name)}</small>` : ''}<b>${cur.on ? cur.dim + '%' : 'Slukket'}</b>${label ? `<em>${esc(label)}</em>` : ''}</span>`;
   return `<div class="lyr-pan">${lyRing(key, cur, inner, color)}<div class="lyr-side">
     ${whites.length ? `<div class="lyr-h">Hvid</div><div class="lyr-pre">${whites.map(([t, n]) => `<button class="lyr-p${tOn(t) ? ' on' : ''}" data-act="lyTemp" data-k="${esc(key)}" data-v="${t}" style="--k:${lyTempCol(t)}" aria-label="${n}"><span>${n}</span></button>`).join('')}</div>` : ''}
+    ${tws.length ? `<div class="lyr-h">Julelys</div><div class="lyr-pre"><button class="lyr-p lyr-fx${tws.some((l) => l.on && l.fx) ? ' on' : ''}" data-act="lyFx" data-k="${esc(key)}" aria-label="Effekter"><span>Effekter</span></button></div>` : ''}
     <div class="lyr-h">Lysstyrke</div><label class="lyr-bar" style="--v:${cur.on ? lyPos(cur.dim) : 0}%"><i class="ly-fill"></i><b class="ly-knob"></b><input type="range" min="10" max="100" step="5" value="${cur.dim || 100}" data-lydim="${esc(key)}" aria-label="Lysstyrke"></label></div></div>`;
 }
 function lyRoomCard(r) {
@@ -5427,7 +5429,7 @@ async function discoStart() {
   const macs = discoMacs().filter((m) => !lyGone(LY.state.lamps[m]) && LY.state.lamps[m].ip); if (!macs.length) { toast('Vælg lamper til festlys på Lys-siden'); return; }
   const all = lySnap(); DISCO.snap = Object.fromEntries(macs.filter((m) => all[m]).map((m) => [m, all[m]]));
   DISCO.busy = true;
-  try { await LY.native('disco', { on: true, ips: macs.map((m) => LY.state.lamps[m].ip), mode: discoCfg().mode === 'pulse' ? 'pulse' : 'color' }, 6000); DISCO.on = true; DISCO.quiet = 0; toast('Festlys – mikrofonen lytter'); }
+  try { await LY.native('disco', { on: true, ips: macs.map((m) => LY.state.lamps[m].ip), tips: macs.filter((m) => LY.state.lamps[m].tw).map((m) => LY.state.lamps[m].ip), mode: discoCfg().mode === 'pulse' ? 'pulse' : 'color' }, 6000); DISCO.on = true; DISCO.quiet = 0; toast('Festlys – mikrofonen lytter'); }
   catch (e) { toast(/Ukendt|svarer ikke/i.test(e.message) ? 'Festlys kræver den nye app – tryk Opdater appen' : e.message); DISCO.snap = null; }
   DISCO.busy = false; discoPaint();
   clearInterval(DISCO.iv);
@@ -8553,6 +8555,7 @@ const act = {
   huUnplace: () => { if (ui.huPlace) window.__planSetPos(ui.huPlace, null); ui.huPlace = null; renderMain(false); },
   lyPick: (b) => { const k = b.dataset.k; if (k === 'all') ui.lySels = []; else { const L = lySels(); ui.lySels = L.includes(k) ? L.filter((x) => x !== k) : [...L, k]; } renderMain(); },
   lySel: (b) => { ui.lySel = ui.lySel === b.dataset.k ? '' : b.dataset.k; renderMain(); },
+  lyFx: (b) => { const ms = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).tw); if (ms.length) lyDo(ms, { state: true, sceneId: 1 }); },
   lyTemp: (b) => { const t = +b.dataset.v; const ls = lyMacs(b.dataset.k).filter((m) => (LY.state.lamps[m] || {}).white); const cur = LY.state.lamps[ls[0]] || {};
     const g = {}; ls.forEach((m) => { const L = LY.state.lamps[m]; const ck = lyCalKey(t); const cv = ck && L.color ? lyCal(m, ck) : null; const k = cv !== null ? 'cal:' + cv : String(Math.max(t, lyTmin(m))); (g[k] = g[k] || []).push(m); }); // kan lampen ikke gå så lavt, bruges dens varmeste hvide;
     Object.entries(g).forEach(([k, ms]) => { if (k === 'hyg') return lyDo(ms, LY_HYGP(cur.dim)); if (k.startsWith('cal:')) { const c = lyWarmRgb(+k.slice(4)); return lyDo(ms, { state: true, r: c[0], g: c[1], b: c[2], dimming: cur.dim || 100 }); }

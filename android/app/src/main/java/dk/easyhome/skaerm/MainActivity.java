@@ -195,13 +195,13 @@ public class MainActivity extends Activity {
                         }
                         // Festlys: mikrofonen lytter, og de valgte lamper følger musikken ({on, ips, mode})
                         if (in != null && "disco".equals(in.optString("op"))) {
-                            final Object id = in.opt("id"); final boolean want = in.optBoolean("on"); final org.json.JSONArray ips = in.optJSONArray("ips"); final String md = in.optString("mode", "color"); final boolean hasOn = in.has("on");
+                            final Object id = in.opt("id"); final boolean want = in.optBoolean("on"); final org.json.JSONArray ips = in.optJSONArray("ips"); final String md = in.optString("mode", "color"); final boolean hasOn = in.has("on"); final org.json.JSONArray tips = in.optJSONArray("tips");
                             ui.post(() -> {
                                 if (want && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                                     requestPermissions(new String[]{ android.Manifest.permission.RECORD_AUDIO }, 77);
                                     listenReply(reply, id, "{\"ok\":false,\"error\":\"Tillad mikrofonen, og tryk igen\",\"need\":\"permission\"}"); return;
                                 }
-                                if (want && ips != null) disco.start(ips, md); else if (hasOn) disco.stop();
+                                if (want && ips != null) disco.start(ips, md, tips); else if (hasOn) disco.stop();
                                 listenReply(reply, id, "{\"ok\":true,\"on\":" + disco.isOn() + "}");
                             });
                             return;

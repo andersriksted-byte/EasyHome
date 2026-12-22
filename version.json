@@ -1,5 +1,5 @@
 {
-  "version": "1.346.14",
+  "version": "1.347.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,17 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.347.0",
+      "date": "22. december 2026",
+      "title": "Twinkly-julelys",
+      "items": [
+        "Twinkly-julelys findes nu sammen med de andre lamper på Lys-siden",
+        "Tænd, sluk, lysstyrke, farve – eller lysets egne effekter",
+        "Twinkly kan være med i festlyset og blinke i takt med musikken",
+        "Kræver den nye app til skærmen (tryk Opdater appen)"
+      ]
+    },
     {
       "version": "1.346.14",
       "date": "22. december 2026",

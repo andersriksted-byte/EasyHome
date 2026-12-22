@@ -56,12 +56,21 @@ final class Wiz {
                     case "discover":
                         out.put("lamps", discover(in.optInt("ms", 3000)));
                         break;
-                    case "get":
-                        out.put("lamps", get(ips(in), in.optInt("ms", 1500)));
+                    case "get": {
+                        List<String> tw = ips(in, "tips"); List<String> wz = ips(in); wz.removeAll(tw);
+                        JSONArray l = get(wz, in.optInt("ms", 1500)); JSONArray t = Twinkly.get(tw);
+                        for (int i = 0; i < t.length(); i++) l.put(t.get(i));
+                        out.put("lamps", l);
                         break;
-                    case "set":
-                        out.put("done", set(ips(in), in.optJSONObject("params")));
+                    }
+                    case "set": {
+                        List<String> tw = ips(in, "tips"); List<String> wz = ips(in); wz.removeAll(tw);
+                        JSONObject pr = in.optJSONObject("params"); if (pr == null) throw new IllegalArgumentException("Mangler params");
+                        JSONArray d = wz.isEmpty() ? new JSONArray() : set(wz, pr); JSONArray t = Twinkly.set(tw, pr);
+                        for (int i = 0; i < t.length(); i++) d.put(t.get(i));
+                        out.put("done", d);
                         break;
+                    }
                     case "sonosFind":
                         out.put("players", SonosLocal.find(ctx, in.optInt("ms", 2500)));
                         break;
@@ -82,9 +91,10 @@ final class Wiz {
         });
     }
 
-    private static List<String> ips(JSONObject in) {
+    private static List<String> ips(JSONObject in) { return ips(in, "ips"); }
+    static List<String> ips(JSONObject in, String key) {
         List<String> l = new ArrayList<>();
-        JSONArray a = in.optJSONArray("ips");
+        JSONArray a = in.optJSONArray(key);
         if (a != null) for (int i = 0; i < a.length(); i++) {
             String ip = a.optString(i);
             if (ip.matches("^\\d{1,3}(\\.\\d{1,3}){3}$")) l.add(ip);
@@ -179,6 +189,8 @@ final class Wiz {
         } finally {
             if (lock != null) lock.release();
         }
+        // Twinkly-julelys findes på samme tur (deres egen søgning på port 5555)
+        JSONArray tw = Twinkly.discover(broadcasts(), 1500);
         List<String> ips = new ArrayList<>(macs.keySet());
         JSONArray lamps = get(ips, 2000);
         Map<String, String> cfg = new LinkedHashMap<>();
@@ -189,6 +201,7 @@ final class Wiz {
             JSONObject r = sys.containsKey(l.getString("ip")) ? sys.get(l.getString("ip")).optJSONObject("result") : null;
             if (r != null) { l.put("module", r.optString("moduleName")); l.put("fw", r.optString("fwVersion")); }
         }
+        for (int i = 0; i < tw.length(); i++) lamps.put(tw.get(i));
         return lamps;
     }
 
