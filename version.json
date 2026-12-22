@@ -1,5 +1,5 @@
 {
-  "version": "1.341.4",
+  "version": "1.341.5",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.341.5",
+      "date": "22. december 2026",
+      "title": "Diskokuglen på Sonos-siden",
+      "items": [
+        "Festlyset kan nu også tændes og slukkes med diskokuglen ved afspilleren på Sonos-siden"
+      ]
+    },
     {
       "version": "1.341.4",
       "date": "22. december 2026",
