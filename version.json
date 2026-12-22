@@ -1,5 +1,5 @@
 {
-  "version": "1.346.10",
+  "version": "1.346.11",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,14 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.346.11",
+      "date": "22. december 2026",
+      "title": "Skærmen virker igen",
+      "items": [
+        "Rettet en fejl fra sidste opdatering, der gjorde skærmen mørk"
+      ]
+    },
     {
       "version": "1.346.10",
       "date": "22. december 2026",
