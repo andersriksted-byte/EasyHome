@@ -5435,9 +5435,11 @@ async function discoStop() {
 const discoToggle = () => (DISCO.on ? discoStop() : discoStart());
 function lyDiscoCard(R) {
   const sel = new Set(discoMacs()); const md = discoCfg().mode === 'pulse' ? 'pulse' : 'color';
-  return `<section class="lyx-disco${DISCO.on ? ' on' : ''}"><div class="lyd-h"><button class="lyd-ball${DISCO.on ? ' on' : ''}" data-act="discoT" data-disco aria-pressed="${DISCO.on}">${DISCO_BALL}<span>${DISCO.on ? 'Festlys til' : 'Festlys'}</span></button>
+  const rooms = R.map((r) => ({ name: r.name, lamps: r.lamps.filter((l) => l.dimm !== false) })).filter((r) => r.lamps.length);
+  const n = rooms.reduce((a, r) => a + r.lamps.filter((l) => sel.has(l.mac)).length, 0);
+  return `<section class="lyx-disco${DISCO.on ? ' on' : ''}"><div class="lyd-h"><button class="lyd-ball${DISCO.on ? ' on' : ''}" data-act="discoT" data-disco aria-pressed="${DISCO.on}" aria-label="Festlys">${DISCO_BALL}</button><span class="lyd-t"><b>Festlys</b><small>${n} lampe${n === 1 ? '' : 'r'}${DISCO.on ? ' · lytter' : ''}</small></span>
     <div class="seg lyd-md"><button class="${md === 'color' ? 'on' : ''}" data-act="discoMode" data-v="color">Farveskift</button><button class="${md === 'pulse' ? 'on' : ''}" data-act="discoMode" data-v="pulse">Puls</button></div></div>
-    <div class="lyd-ls">${R.map((r) => `<div class="lyd-r"><b>${esc(r.name)}</b>${r.lamps.filter((l) => l.dimm !== false).map((l) => `<button class="tdc-chip${sel.has(l.mac) ? ' on' : ''}" data-act="discoLamp" data-k="${l.mac}" aria-pressed="${sel.has(l.mac)}">${esc(lyName(l))}</button>`).join('')}</div>`).join('')}</div></section>`;
+    <div class="lyd-g">${rooms.map((r) => `<div class="lyd-rn">${esc(r.name)}</div>${r.lamps.map((l) => `<button class="lyd-l${sel.has(l.mac) ? ' on' : ''}" data-act="discoLamp" data-k="${l.mac}" aria-pressed="${sel.has(l.mac)}"><i>${sel.has(l.mac) ? '✓' : ''}</i><span>${esc(lyName(l))}</span></button>`).join('')}`).join('')}</div></section>`;
 }
 function pageLys() {
   const all = LY.list(); const on = all.filter((l) => l.on && !lyGone(l)).length;

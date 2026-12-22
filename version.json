@@ -1,5 +1,5 @@
 {
-  "version": "1.341.5",
+  "version": "1.341.6",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,16 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.341.6",
+      "date": "22. december 2026",
+      "title": "Festlys ryddet op",
+      "items": [
+        "Festlys-boksen på Lys-siden er mere overskuelig: lamperne står i lige store felter under hvert rum med et flueben",
+        "Rum uden lamper, der kan være med, vises ikke længere",
+        "Øverst står diskokuglen, antal valgte lamper og Farveskift/Puls"
+      ]
+    },
     {
       "version": "1.341.5",
       "date": "22. december 2026",

@@ -8459,3 +8459,19 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 .pm .pm-tg.pm-disco.on,.ph-saver .pm-tg.pm-disco.on{background:rgba(255,255,255,.92)!important;color:#1d1f24!important}
 :root.ds2 .ph-saver .pm-tgw .pm-tg.pm-disco{width:44px;min-width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
 .ctl .mu-disco svg{width:22px;height:22px}
+/* Festlys-boksen, ryddet op: knap + titel + tilstand i én linje, lamperne i lige store felter pr. rum */
+.lyx-disco{gap:14px;padding:18px}
+.lyd-h{flex-wrap:nowrap;gap:14px}
+.lyd-ball{width:var(--h-btn,48px);height:var(--h-btn,48px);padding:0;justify-content:center;border-radius:50%;flex:none}
+.lyd-ball svg{width:24px;height:24px}
+.lyd-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.lyd-t b{font-size:18px;font-weight:500}.lyd-t small{font-size:13px;color:var(--muted)}
+.lyd-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lyd-rn{grid-column:1/-1;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:8px 0 0}
+.lyd-rn:first-child{margin-top:0}
+.lyd-l{height:var(--h-ctl,40px);display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:transparent;color:var(--text);font:400 14px Outfit,system-ui,sans-serif;cursor:pointer;min-width:0;text-align:left}
+.lyd-l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyd-l i{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--text) 35%,transparent);display:grid;place-items:center;font-style:normal;font-size:12px;line-height:1}
+.lyd-l.on{background:color-mix(in srgb,var(--pastel1) 18%,transparent);border-color:color-mix(in srgb,var(--pastel1) 55%,transparent)}
+.lyd-l.on i{background:var(--pastel1);border-color:var(--pastel1);color:#24262b}
+.lyd-g{margin-top:4px}
