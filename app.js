@@ -6413,11 +6413,13 @@ function lytEvents() {
   const now = Date.now(); const out = [];
   for (let i = 0; i < 3; i++) { const d = addDays(new Date(), i); const wd = d.getDay() || 7;
     lyTimers().forEach((tm) => { if (tm.on === false) return; if (Array.isArray(tm.days) && tm.days.length && !tm.days.includes(wd)) return;
-      [['a', true], ['b', false]].forEach(([k, on]) => { const at = lytAt(tm[k], d); if (!at || +at <= now) return;
+      [['a', true], ['b', false]].forEach(([k, on]) => { const at = lytAt(tm[k], d); if (!at || +at <= now - 10 * 60000) return; /* de sidste 10 min. sendes med, så et tidspunkt, appen ikke har nået at udføre, ikke tabes (appen udfører hvert kun én gang) */
         lytGroups(tm, on).forEach(([ms, p]) => { const ls = ms.map((m) => LY.state.lamps[m]).filter((l) => l && l.ip); if (ls.length) out.push({ at: +at, ips: ls.map((l) => l.ip), tips: ls.filter((l) => l.tw).map((l) => l.ip), params: p }); }); }); }); }
   return out.sort((a, b) => a.at - b.at);
 }
-const LYTN = { ok: false, sig: '', at: 0, busy: false };
+const LYTN = { ok: false, sig: '', at: 0, busy: false, st: null, stAt: 0 };
+// Appens status for timerne (vises under Timere på vægskærmen)
+function lytStatus() { if (!LY.isHub() || Date.now() - LYTN.stAt < 30000) return; LYTN.stAt = Date.now(); LY.native('lytStatus', {}, 5000).then((r) => { const was = JSON.stringify(LYTN.st); LYTN.st = r; if (was !== JSON.stringify(r) && document.querySelector('.lyt-st')) renderMain(false); }).catch(() => {}); }
 function lytSync() {
   if (!LY.isHub() || LYTN.busy) return; const ev = lytEvents(); const sig = JSON.stringify(ev);
   if (sig === LYTN.sig && Date.now() - LYTN.at < 30 * 60000) return;
@@ -6448,8 +6450,9 @@ function lytSettings(all) {
   const tgts = [['all', 'Hele huset'], ...lyRooms().filter((r) => r.name !== 'Uden rum').map((r) => ['room:' + r.name, r.name]), ...all.map((l) => [l.mac, lyName(l)])];
   const anyTw = all.some((l) => l.tw);
   const lts = [['keep', 'Som sidst'], ...LY_WHITE.map(([t, n]) => [String(t), n]), ...(anyTw ? [['fx', 'Julelys-effekter']] : []), ...lyScenes().map((sc) => ['sc:' + sc.id, 'Scene: ' + sc.name])];
-  const sun = lytSun(new Date(), 'sunset');
-  return `<section class="card wide"><div class="sechead2"><b>Timere</b><span class="small muted">${LY.isHub() ? 'Kører på denne skærm' : 'Kører på vægskærmen'}${sun ? ' · solnedgang i dag ' + hhmm(sun) : ''}</span><button class="btn line" data-act="lytAdd">＋ Ny timer</button></div>
+  const sun = lytSun(new Date(), 'sunset'); lytStatus(); const st = LYTN.st; const last = st && st.log && st.log[0];
+  const stTxt = !LY.isHub() ? '' : !st ? '' : [st.n ? `${st.n} kommende` + (st.next ? ` · næste ${hhmm(new Date(st.next))}` : '') : 'Ingen kommende', last ? `sidst ${hhmm(new Date(last.ran))} ${last.on ? 'tændt' : 'slukket'} (${last.wiz} WiZ${last.tw ? `, ${last.twOk}/${last.tw} Twinkly` : ''}${last.net ? '' : ', intet wifi'})` : '', st.exact === false ? 'upræcis vækning' : ''].filter(Boolean).join(' · ');
+  return `<section class="card wide"><div class="sechead2"><b>Timere</b><span class="small muted lyt-st">${LY.isHub() ? 'Kører på denne skærm' : 'Kører på vægskærmen'}${sun ? ' · solnedgang i dag ' + hhmm(sun) : ''}${stTxt ? ' · ' + esc(stTxt) : ''}</span><button class="btn line" data-act="lytAdd">＋ Ny timer</button></div>
   ${lyTimers().map((tm) => `<div class="lyt-row${tm.on === false ? ' off' : ''}">
     <button class="lyt-sw${tm.on === false ? '' : ' on'}" data-act="lytOn" data-id="${esc(tm.id)}" aria-pressed="${tm.on !== false}" aria-label="Til/fra"><i></i></button>
     <select data-lyt="${esc(tm.id)}" data-f="tgt" aria-label="Lamper">${tgts.map(([v, n]) => `<option value="${esc(v)}"${(tm.tgt || 'all') === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>

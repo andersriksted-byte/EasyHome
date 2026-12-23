@@ -1,5 +1,5 @@
 {
-  "version": "1.348.3",
+  "version": "1.348.4",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,17 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.348.4",
+      "date": "23. december 2026",
+      "title": "Mere pålidelige lys-timere",
+      "items": [
+        "Et tidspunkt kan ikke længere gå tabt, hvis skærmen opdaterer listen lige på slaget",
+        "Appen vækker wifi, før den tænder eller slukker lyset",
+        "Under Indstillinger → Lys → Timere kan du se, hvornår en timer sidst blev udført",
+        "Kræver den nye app til skærmen (tryk Opdater appen)"
+      ]
+    },
     {
       "version": "1.348.3",
       "date": "23. december 2026",

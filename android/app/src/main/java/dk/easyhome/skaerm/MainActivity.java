@@ -207,6 +207,11 @@ public class MainActivity extends Activity {
                             return;
                         }
                         // Timere for lys: siden sender de næste tidspunkter; appen udfører dem selv – også når skærmen er slukket
+                        if (in != null && "lytStatus".equals(in.optString("op"))) {
+                            final Object id = in.opt("id");
+                            new Thread(() -> { org.json.JSONObject st = LightTimers.status(getApplicationContext()); try { st.put("id", id); st.put("ok", true); } catch (Exception ignored) { } final String msg = st.toString(); ui.post(() -> { try { reply.postMessage(msg); } catch (Exception ignored) { } }); }).start();
+                            return;
+                        }
                         if (in != null && "lytSched".equals(in.optString("op"))) {
                             final Object id = in.opt("id"); final org.json.JSONArray ev = in.optJSONArray("events");
                             new Thread(() -> { int n = LightTimers.save(getApplicationContext(), ev); ui.post(() -> { try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":true,\"n\":" + n + "}"); } catch (Exception ignored) { } }); }).start();
