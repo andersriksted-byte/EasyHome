@@ -8418,7 +8418,8 @@ const act = {
     const pid = b.dataset.pid; const cur = cg.playerIds || [];
     // Vises med det samme (rummet slukker i listen), mens højttaleren udfører det
     if (cur.includes(pid)) { if (cur.length < 2) return; b.disabled = true; sonosDo(() => S.removePlayer(pid)).finally(() => { b.disabled = false; renderMain(false); }); cg.playerIds = cur.filter((x) => x !== pid); renderMain(false); return; }
-    sonosDo(() => S.setMembers(cur.concat([pid])));
+    // Tilføj: vises med det samme, mens højttaleren slutter sig til gruppen
+    b.disabled = true; cg.playerIds = cur.concat([pid]); renderMain(false); sonosDo(() => S.addPlayer(pid)).finally(() => renderMain(false));
   },
   sAll: () => sonosDo(() => S.setMembers(S.state.players.map((p) => p.id))),
   sOnly: () => { const cg = S.currentGroup(); if (cg) sonosDo(() => S.setMembers([cg.coordinatorId])); },

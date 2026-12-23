@@ -415,6 +415,15 @@ export async function removePlayer(pid) {
   if (!done) { await loadHousehold(); const ng = groupOfPlayer(pid) || g; await api(`/groups/${ng.id}/groups/modifyGroupMembers`, 'POST', { playerIdsToRemove: [pid] }); }
   await settle(() => { const ng = currentGroup(); return ng && !(ng.playerIds || []).includes(pid); });
 }
+// Føj et rum til gruppen. Vægskærmen beder højttaleren selv om at følge gruppens styrer (lokalt – sker med det samme);
+// ellers via Sonos' cloud. Der ventes kun kort på, at Sonos melder ændringen tilbage.
+export async function addPlayer(pid) {
+  const g = currentGroup(); if (!g) return;
+  const ip = isHub() && LOC.ips[pid]; let done = false;
+  if (ip && g.coordinatorId) done = await soap(ip, AVT, 'SetAVTransportURI', { InstanceID: 0, CurrentURI: 'x-rincon:' + g.coordinatorId, CurrentURIMetaData: '' }).then(() => true).catch(() => false);
+  if (!done) await api(`/groups/${g.id}/groups/modifyGroupMembers`, 'POST', { playerIdsToAdd: [pid] });
+  await settle(() => ((currentGroup() || {}).playerIds || []).includes(pid));
+}
 export async function soloPlayer(pid) {
   // Lav en gruppe med kun dette rum (tager det ud af den gruppe, det er i)
   const r = await api(`/households/${state.household}/groups/createGroup`, 'POST', { playerIds: [pid] });

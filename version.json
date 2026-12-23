@@ -1,5 +1,5 @@
 {
-  "version": "1.348.2",
+  "version": "1.348.3",
   "files": [
     "index.html",
     "app.js",
@@ -60,6 +60,15 @@
     "bilen.webp"
   ],
   "notes": [
+    {
+      "version": "1.348.3",
+      "date": "23. december 2026",
+      "title": "Hurtigere at samle rum",
+      "items": [
+        "Når du føjer et rum til musikken, vises det med det samme",
+        "Vægskærmen beder højttaleren om at slutte sig til direkte, så det går meget hurtigere"
+      ]
+    },
     {
       "version": "1.348.2",
       "date": "22. december 2026",
