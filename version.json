@@ -1,5 +1,5 @@
 {
-  "version": "1.351.5",
+  "version": "1.351.6",
   "files": [
     "index.html",
     "app.js",
@@ -63,6 +63,15 @@
     "jb-bebas.woff2"
   ],
   "notes": [
+    {
+      "version": "1.351.6",
+      "date": "25. december 2026",
+      "title": "Jukeboksen spiller videre",
+      "items": [
+        "Vælger du et nummer fra en søgning i jukeboksen, spiller den bagefter videre med de andre numre fra listen",
+        "Listen i jukeboksen kan nu rulles op og ned"
+      ]
+    },
     {
       "version": "1.351.5",
       "date": "25. december 2026",

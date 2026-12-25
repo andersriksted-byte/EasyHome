@@ -246,6 +246,7 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-bebas.woff2) format('woff
 .jbx-cats button.on{background:radial-gradient(ellipse at 50% 35%,#ffe0c8,#ff5a2a 55%,#c41810);color:#fff;border-color:#fff0e8 #8a3a2a #6a1a10 #f0b8a8;box-shadow:inset 0 -4px 0 #8a0c06,0 2px 0 #000,0 0 14px #ff4a1acc;text-shadow:0 1px 0 #6a0806}
 .jbx-list{position:absolute;z-index:1;left:214px;right:214px;top:850px;height:440px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:120px;row-gap:8px;grid-auto-rows:64px;align-content:start;overscroll-behavior:contain;scrollbar-width:none}
 .jbx-list::-webkit-scrollbar{display:none}
+.ph-saver .jbx-list,.ph-saver .jbx-list *{touch-action:pan-y!important}
 .jbx-it{position:relative;display:flex;align-items:center;gap:8px;padding:0 8px 0 0;border-radius:2px;background:linear-gradient(#fffef8,#f4ecd8);border:0;color:#2a1a10;text-align:left;min-width:0;overflow:hidden;box-shadow:inset 0 3px 0 #fff,inset 0 4px 0 #c41810,inset 0 -4px 0 #c41810,0 2px 0 #1a1208}
 .jbx-it:nth-child(even) em{order:4;box-shadow:inset 2px 0 0 #6a0806}.jbx-it:nth-child(even) i{order:1}.jbx-it:nth-child(even){padding:0 0 0 8px}
 .jbx-it.on{background:linear-gradient(#fff8d8,#ffe08a);box-shadow:inset 0 4px 0 #c41810,inset 0 -4px 0 #c41810,0 0 12px #ffb03acc}

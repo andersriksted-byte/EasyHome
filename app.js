@@ -8707,7 +8707,12 @@ const act = {
     if (x.k === 'f') { const f = S.favById(x.id); if (!f) return; if (S.isSeriesFav(f)) { mxEpisodes({ name: f.name, image: S.art(f) }, f.id); return; } muPlay(x.id, 5); S.markFav(x.id); sonosDo(() => S.playFav(x.id)); }
     else if (x.k === 'p') { muPlay(x.id, 5); sonosDo(() => S.playPlaylist(x.id)); }
     else if (x.k === 'c') { const pc = ((settings.sonos || {}).podcasts || []).find((y) => y.feed === x.id); if (pc) mxEpisodes(pc, null); }
-    else if (x.k === 'a') { const t = x.t; (t.radio ? S.playRadio(t) : S.playApple(t)).then(() => { amRemember(t); [800, 2500].forEach((ms) => setTimeout(() => loadSonos(), ms)); }).catch((e) => toast(e.message)); }
+    else if (x.k === 'a') { const t = x.t;
+      /* et nummer fra listen: resten af listens numre (efter det valgte, derefter dem før) sættes i kø bagefter */
+      const songs = (ui.jbItems || []).filter((y) => y.k === 'a' && y.t && y.t.id && !y.t.radio && !y.t.album).map((y) => y.t); const si = songs.indexOf(t);
+      const rest = t.radio || t.album || si < 0 ? [] : songs.slice(si + 1).concat(songs.slice(0, si)).slice(0, 25);
+      (t.radio ? S.playRadio(t) : S.playApple(t)).then(async () => { amRemember(t); [800, 2500].forEach((ms) => setTimeout(() => loadSonos(), ms));
+        for (const n of rest) { try { await S.playApple(n, 'end'); } catch (e) { break; } } }).catch((e) => toast(e.message)); }
     setTimeout(() => phMusTick(phCfg(), Date.now()), 600); },
   lyCalOpen: (b) => { ui.lyCalOpen = ui.lyCalOpen === b.dataset.mac ? '' : b.dataset.mac; renderMain(); },
   lytAdd: () => { settings.lyTimers = [...lyTimers(), { id: 't' + Date.now().toString(36), on: true, tgt: 'all', a: { k: 'sunset', o: 0 }, b: { k: 'time', t: '23:00' }, days: [], lt: 'keep', dim: 100 }]; save(); renderMain(); },
