@@ -1,5 +1,5 @@
 {
-  "version": "1.358.0",
+  "version": "1.358.1",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,15 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.358.1",
+      "date": "25. december 2026",
+      "title": "Kø for playlister og podcasts",
+      "items": [
+        "Playlister og podcast-afsnit kan nu også spilles nu, som næste eller sættes sidst i køen",
+        "Radio starter stadig med det samme"
+      ]
+    },
     {
       "version": "1.358.0",
       "date": "25. december 2026",
