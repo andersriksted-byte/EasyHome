@@ -262,7 +262,7 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-bebas.woff2) format('woff
 .jbx-it span{order:2;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:3px;padding:7px 0 6px;box-sizing:border-box;height:100%;overflow:hidden}
 .jbx-it b{font:400 23px/1 JbRetro,Outfit,system-ui,sans-serif;color:#3a1a0e;max-width:100%;padding:0 4px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jbx-it small{font:400 16px/1.1 Outfit,system-ui,sans-serif;max-width:100%;padding:0 4px;box-sizing:border-box;color:#7a5a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jbx-empty{grid-column:1/-1;padding:24px;text-align:center;color:#c9a878;font-size:26px}
+.jbx-empty{grid-column:1;line-height:1.3;padding:24px;text-align:center;color:#c9a878;font-size:26px}
 `;
 
 // ---------- Selve skinnet ----------

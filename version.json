@@ -1,5 +1,5 @@
 {
-  "version": "1.352.2",
+  "version": "1.352.3",
   "files": [
     "index.html",
     "app.js",
@@ -63,6 +63,14 @@
     "jb-bebas.woff2"
   ],
   "notes": [
+    {
+      "version": "1.352.3",
+      "date": "25. december 2026",
+      "title": "Kø-beskeder",
+      "items": [
+        "Rettet: beskeder som \"Henter køen …\" lå oven på knapperne i midten"
+      ]
+    },
     {
       "version": "1.352.2",
       "date": "25. december 2026",
