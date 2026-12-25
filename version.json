@@ -1,5 +1,5 @@
 {
-  "version": "1.350.2",
+  "version": "1.350.3",
   "files": [
     "index.html",
     "app.js",
@@ -58,9 +58,21 @@
     "chap4.jpg",
     "madro-logo.png",
     "bilen.webp",
-    "jukebox.js"
+    "jukebox.js",
+    "jb-righteous.woff2",
+    "jb-script.woff2"
   ],
   "notes": [
+    {
+      "version": "1.350.3",
+      "date": "25. december 2026",
+      "title": "Retro-skrift i jukeboksen",
+      "items": [
+        "Jukeboksens knapper og tekster har fået en retro-skrifttype",
+        "Neonskiltet har fået rigtig skråskrift",
+        "Rum og lydstyrke holder sig nu inden for rammen"
+      ]
+    },
     {
       "version": "1.350.2",
       "date": "25. december 2026",

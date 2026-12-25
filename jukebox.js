@@ -188,6 +188,7 @@ const SLOTS = 11, SX = (i) => 598 + i * 29, SY = 684, OLD = 4, NEW = 8;
 
 // ---------- Selve skinnet ----------
 export function mountJukebox(host) {
+  try { document.fonts.load('700 104px JbScript'); document.fonts.load('400 20px JbRetro'); } catch (e) { /* ingen font-API */ }
   const root = document.createElement('div'); root.className = 'jbx'; root.setAttribute('data-nocap', '');
   root.innerHTML = `<div class="jbx-s"><canvas class="jbx-base" width="${W}" height="${H}"></canvas><canvas class="jbx-rec" width="${WIN.w}" height="${WIN.h}"></canvas><canvas class="jbx-glow" width="${W / 2}" height="${H / 2}"></canvas><canvas class="jbx-gls" width="${W / 2}" height="${H / 2}"></canvas><canvas class="jbx-top" width="400" height="220"></canvas>
 <div class="jbx-date"></div><button class="jbx-skin" data-act="jbSkin" aria-label="Skift til pladen">◐ Plade</button>
@@ -228,7 +229,7 @@ export function mountJukebox(host) {
     // neonskilt i kuplen: lyserød skråskrift og blå noder, der en gang imellem flimrer, og glimt der funkler
     if (!S.flk || t > S.flk.end + S.flk.gap) S.flk = { at: t, end: t + 700, gap: 7000 + Math.random() * 9000, part: Math.random() < .5 ? 0 : 1 };
     const fl = t < S.flk.end ? (Math.sin((t - S.flk.at) * .09) > .1 ? 1 : .15) : 1;
-    nc.save(); nc.font = 'italic 400 108px "Dancing Script", "Brush Script MT", cursive'; nc.textAlign = 'center'; nc.lineJoin = 'round';
+    nc.save(); nc.font = '700 104px JbScript, "Dancing Script", cursive'; nc.textAlign = 'center'; nc.lineJoin = 'round';
     nc.globalAlpha = S.flk.part === 0 ? fl : 1; nc.lineWidth = 7; nc.strokeStyle = `hsl(335 100% ${62 + beat * 10}%)`; nc.strokeText('Jukebox', cx, 352); nc.lineWidth = 2.5; nc.strokeStyle = '#ffeaf3'; nc.strokeText('Jukebox', cx, 352);
     nc.globalAlpha = S.flk.part === 1 ? fl : 1; nc.lineCap = 'round';
     for (const [x, y, sz, m] of [[318, 300, 1, 1], [762, 296, .9, -1]]) { nc.save(); nc.translate(x, y); nc.scale(sz * m, sz); nc.rotate(-.12);
