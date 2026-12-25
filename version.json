@@ -1,5 +1,5 @@
 {
-  "version": "1.351.0",
+  "version": "1.351.1",
   "files": [
     "index.html",
     "app.js",
@@ -63,6 +63,14 @@
     "jb-script.woff2"
   ],
   "notes": [
+    {
+      "version": "1.351.1",
+      "date": "25. december 2026",
+      "title": "Jukeboksen vises rigtigt",
+      "items": [
+        "Rettet: jukeboksens knapper og tekster kunne stå forkert efter en opdatering"
+      ]
+    },
     {
       "version": "1.351.0",
       "date": "25. december 2026",

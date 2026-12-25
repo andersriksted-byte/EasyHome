@@ -189,9 +189,74 @@ function grip(c, x, y, open) {
 }
 const SLOTS = 11, SX = (i) => 598 + i * 29, SY = 684, OLD = 4, NEW = 8;
 
+// ---------- Udseende (ligger her, så tegning og layout altid har samme version) ----------
+const CSS = `@font-face{font-family:JbRetro;src:url(jb-righteous.woff2) format('woff2');font-display:swap}
+@font-face{font-family:JbScript;src:url(jb-script.woff2) format('woff2');font-display:swap}
+/* ---------- Jukebox-skin (jukebox.js) – 1080×1920-tegning skaleret til skærmen ---------- */
+:root.ds2 .ph-saver .pm.jbm>.jbx{position:absolute!important;inset:0!important;z-index:5;background:#0a0605;overflow:hidden}
+.jbx-s{position:absolute;left:50%;top:0;width:1080px;height:1920px;transform-origin:50% 0;transform:translateX(-50%) scale(var(--jbs,.5));font-family:JbRetro,Outfit,system-ui,sans-serif;color:#fff}
+.jbx-s canvas{position:absolute;display:block}
+.jbx-base{left:0;top:0;width:1080px;height:1920px}
+.jbx-rec{left:238px;top:404px;width:760px;height:380px;transform:scale(.78);transform-origin:0 0}
+.jbx-glow{left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+.jbx-gls{left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+.jbx-top{left:340px;top:10px;width:400px;height:220px;pointer-events:none}
+.jbx-date{position:absolute;left:0;right:0;top:376px;text-align:center;font-size:19px;letter-spacing:.22em;color:#ffd27a;text-transform:uppercase;opacity:.85}
+.jbx-skin{position:absolute;right:24px;top:20px;height:54px;padding:0 20px;border-radius:27px;background:linear-gradient(#f2f4fb,#8a8fa3 55%,#d9dce8);border:0;color:#1a1c28;font:400 21px JbRetro,Outfit,system-ui,sans-serif;box-shadow:0 2px 0 #0008,inset 0 1px 0 #fff}
+/* display i kromgitteret */
+.jbx-meta{position:absolute;left:350px;width:380px;top:1346px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5a0c06;text-align:center;transition:opacity .4s}
+.jbx-meta.ch{opacity:0}
+.jbx-t{font-size:28px;font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jbx-a{font-size:19px;font-weight:400;color:#7a2a0a;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jbx-bar{display:block;width:84%;height:5px;border-radius:3px;background:#a0600a55;position:relative;margin-top:4px}
+.jbx-bar b{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#a01208}
+.jbx-tl,.jbx-tr{position:absolute;top:1360px;width:84px;height:48px;line-height:48px;text-align:center;font:500 22px ui-monospace,monospace;color:#6dffb0;text-shadow:0 0 6px #3fff9a}
+.jbx-tl{left:224px}.jbx-tr{left:772px}
+.jbx-ui{position:absolute;inset:0;pointer-events:none}
+.jbx-ui>*{pointer-events:auto}
+/* forrige / medaljon / næste */
+.jbx-hit{position:absolute;top:1628px;width:68px;height:68px;border:0;background:transparent;border-radius:50%}
+.jbx-hit.prev{left:402px}.jbx-hit.next{left:610px}
+.jbx-hit.play{left:480px;top:1602px;width:120px;height:120px;display:grid;place-items:center}
+.jbx-hit.play::before{content:'';width:0;height:0;border-left:30px solid #fff;border-top:19px solid transparent;border-bottom:19px solid transparent;margin-left:7px;filter:drop-shadow(0 2px 0 #5a0404)}
+.jbx-hit.play.pause::before{width:9px;height:36px;border:0;margin:0;background:#fff;box-shadow:16px 0 0 #fff;transform:translateX(-8px)}
+/* rum som krom-taster øverst i gitterfronten */
+.jbx-rooms{position:absolute;left:352px;right:352px;top:1464px;display:grid;gap:7px;grid-auto-rows:42px}
+.jbx-rooms button{position:relative;min-width:0;border-radius:6px;font:400 15px JbRetro,Outfit,system-ui,sans-serif;color:#3a2a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 5px 0;border:3px solid #c9ccda;border-color:#f4f5fb #6d7184 #4a4d5c #d9dce8;background:linear-gradient(#fffdf6,#f1e7cf 60%,#d9c9a6);box-shadow:inset 0 -4px 0 #bfae88,0 3px 0 #1a1208}
+.jbx-rooms button::before{content:"";position:absolute;left:50%;top:5px;width:18px;height:4px;margin-left:-9px;border-radius:2px;background:#5a1a10;box-shadow:inset 0 1px 1px #000}
+.jbx-rooms button.on::before{background:#ff3a1a;box-shadow:0 0 6px #ff3a1a}
+.jbx-rooms button.on{background:radial-gradient(ellipse at 50% 30%,#fff8d0,#ffd04a 55%,#f09a18);color:#4a1a00;border-color:#fffbe0 #8a6a3a #6a4a1a #e6d0a0;box-shadow:inset 0 -4px 0 #c8761a,0 3px 0 #1a1208,0 0 14px #ffb03acc}
+.jbx-vol{box-sizing:border-box;position:absolute;left:352px;right:352px;top:1560px;height:44px;display:flex;align-items:center;gap:12px}
+.jbx-vol button{width:44px;height:44px;border-radius:50%;border:0;background:radial-gradient(circle at 38% 30%,#ffffff,#c9ccda 45%,#5a5d6e);color:#20222f;font:400 26px/1 JbRetro,Outfit,system-ui,sans-serif;box-shadow:0 3px 0 #1a1208,0 0 0 3px #2a1a0e}
+.jbx-vol i{flex:1;min-width:0;height:18px;border-radius:4px;background:repeating-linear-gradient(90deg,#3a1a0a 0 9px,#0a0603 9px 12px);box-shadow:inset 0 1px 3px #000,0 0 0 2px #6a4a2a;position:relative;overflow:hidden}
+.jbx-vol i b{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,transparent 0 9px,#0a0603 9px 12px),linear-gradient(90deg,#7dff6a,#ffd23a 60%,#ff3a1a);box-shadow:0 0 8px #ffb03a}
+.jbx-vol span{font-size:24px;font-weight:300;width:40px;text-align:right;color:#ffe2b0}
+/* titelpanel: søgning øverst, vælgertaster i midten, titelstrimler til siderne */
+.jbx-q{box-sizing:border-box;position:absolute;left:216px;right:216px;top:786px;height:50px;border-radius:25px;background:#0a0603;box-shadow:inset 0 2px 4px #000,0 0 0 3px #b9bdcf,0 0 0 5px #4a4d5c;display:flex;align-items:center;gap:12px;padding:0 8px 0 20px;color:#e8cfa0}
+.jbx-q input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:#fff;font:400 21px JbRetro,Outfit,system-ui,sans-serif;outline:none}
+.jbx-q input::placeholder{color:#a08a6a}
+.jbx-n{font-size:17px;color:#a08a6a}
+.jbx-clr{display:none;width:38px;height:38px;border-radius:50%;border:0;background:#3a2a1a;color:#ffe2b0;font:400 26px/1 JbRetro,Outfit,system-ui,sans-serif}
+.jbx-q.has .jbx-clr{display:block}.jbx-q.has .jbx-n{display:none}
+.jbx-cats{position:absolute;z-index:3;left:496px;width:88px;top:852px;display:flex;flex-direction:column;gap:8px}
+.jbx-cats button{height:53px;min-width:0;overflow:hidden;padding:0 2px;border-radius:5px;border:3px solid;border-color:#f4f5fb #6d7184 #4a4d5c #d9dce8;background:linear-gradient(#f4e6c8,#d8bf8e);color:#6a1208;font:400 14px/1.05 JbRetro,Outfit,system-ui,sans-serif;box-shadow:inset 0 -4px 0 #b8975a,0 2px 0 #000}
+.jbx-cats button.on{background:radial-gradient(ellipse at 50% 35%,#ffe0c8,#ff5a2a 55%,#c41810);color:#fff;border-color:#fff0e8 #8a3a2a #6a1a10 #f0b8a8;box-shadow:inset 0 -4px 0 #8a0c06,0 2px 0 #000,0 0 14px #ff4a1acc;text-shadow:0 1px 0 #6a0806}
+.jbx-list{position:absolute;z-index:1;left:214px;right:214px;top:850px;height:440px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:120px;row-gap:8px;grid-auto-rows:54px;align-content:start;overscroll-behavior:contain;scrollbar-width:none}
+.jbx-list::-webkit-scrollbar{display:none}
+.jbx-it{position:relative;display:flex;align-items:center;gap:8px;padding:0 8px 0 0;border-radius:2px;background:linear-gradient(#fffef8,#f4ecd8);border:0;color:#2a1a10;text-align:left;min-width:0;overflow:hidden;box-shadow:inset 0 3px 0 #fff,inset 0 4px 0 #c41810,inset 0 -4px 0 #c41810,0 2px 0 #1a1208}
+.jbx-it.on{background:linear-gradient(#fff8d8,#ffe08a);box-shadow:inset 0 4px 0 #c41810,inset 0 -4px 0 #c41810,0 0 12px #ffb03acc}
+.jbx-it i{order:3;width:38px;height:38px;border-radius:3px;flex:none;background-size:cover;background-position:center;box-shadow:0 0 0 1px #c9b896}
+.jbx-it em{order:1;align-self:stretch;flex:none;width:40px;display:grid;place-items:center;font:400 16px JbRetro,Outfit,system-ui,sans-serif;font-style:normal;color:#fff;background:linear-gradient(#e0301e,#9a0e08);box-shadow:inset -2px 0 0 #6a0806}
+.jbx-it span{order:2;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.jbx-it b{font:400 17px JbRetro,Outfit,system-ui,sans-serif;color:#3a1a0e;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jbx-it small{font-size:14px;color:#7a5a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jbx-empty{grid-column:1/-1;padding:24px;text-align:center;color:#c9a878;font-size:20px}
+`;
+
 // ---------- Selve skinnet ----------
 export function mountJukebox(host) {
   try { document.fonts.load('700 104px JbScript'); document.fonts.load('400 20px JbRetro'); } catch (e) { /* ingen font-API */ }
+  let st0 = document.getElementById('jbx-css'); if (!st0) { st0 = document.createElement('style'); st0.id = 'jbx-css'; document.head.appendChild(st0); } if (st0.textContent !== CSS) st0.textContent = CSS;
   const root = document.createElement('div'); root.className = 'jbx'; root.setAttribute('data-nocap', '');
   root.innerHTML = `<div class="jbx-s"><canvas class="jbx-base" width="${W}" height="${H}"></canvas><canvas class="jbx-rec" width="${WIN.w}" height="${WIN.h}"></canvas><canvas class="jbx-glow" width="${W / 2}" height="${H / 2}"></canvas><canvas class="jbx-gls" width="${W / 2}" height="${H / 2}"></canvas><canvas class="jbx-top" width="400" height="220"></canvas>
 <div class="jbx-date"></div><button class="jbx-skin" data-act="jbSkin" aria-label="Skift til pladen">◐ Plade</button>
