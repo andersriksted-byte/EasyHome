@@ -119,8 +119,8 @@ function drawBase(b) {
   for (let k = 0; k < 4; k++) bar(b, 222, 712 + k * 12, 636, 9);
   // titelpanel med vælgertaster i midten
   cyl(b, () => rr(b, 196, 770, 688, 536, 22), 16, CHROME); rr(b, 205, 779, 670, 518, 16); g = b.createLinearGradient(0, 779, 0, 1297); g.addColorStop(0, '#2a1a12'); g.addColorStop(1, '#120a06'); b.fillStyle = g; b.fill();
-  rr(b, 486, 842, 108, 248, 10); g = b.createLinearGradient(486, 0, 594, 0); g.addColorStop(0, '#6d7184'); g.addColorStop(.5, '#e6e8f2'); g.addColorStop(1, '#6d7184'); b.fillStyle = g; b.fill();
-  rr(b, 492, 848, 96, 236, 8); b.fillStyle = '#1a0606'; b.fill();
+  rr(b, 486, 842, 108, 448, 10); g = b.createLinearGradient(486, 0, 594, 0); g.addColorStop(0, '#6d7184'); g.addColorStop(.5, '#e6e8f2'); g.addColorStop(1, '#6d7184'); b.fillStyle = g; b.fill();
+  rr(b, 492, 848, 96, 436, 8); b.fillStyle = '#1a0606'; b.fill();
   for (const x of [196, 860]) { rr(b, x - 8, 760, 32, 556, 10); g = b.createLinearGradient(x - 8, 0, x + 24, 0); g.addColorStop(0, '#4a4d5c'); g.addColorStop(.5, '#f2f3f9'); g.addColorStop(1, '#4a4d5c'); b.fillStyle = g; b.fill(); for (let y = 776; y < 1304; y += 14) { b.fillStyle = 'rgba(0,0,0,.25)'; b.fillRect(x - 6, y, 28, 3); } }
   // kromgitter med display (200 lavere end før)
   b.save(); b.translate(0, 200);
@@ -158,8 +158,8 @@ function img(url) { if (!url) return null; let m = IMG.get(url); if (!m) { m = n
 const COLS = [['#2a7d5a', '#0a2a1c'], ['#7a3fff', '#1e0b4a'], ['#ff9a3a', '#7a2a00'], ['#ffd34a', '#7a5a00'], ['#2a4d8a', '#0b1636'], ['#e0408a', '#4a0b2a'], ['#28c8ff', '#063a55'], ['#1aa36b', '#053a24'], ['#c3162f', '#4a0613'], ['#b8bccf', '#3a3d4c']];
 const SH = (() => { const s = document.createElement('canvas'); s.width = s.height = 200; const x = s.getContext('2d'); const g = x.createRadialGradient(100, 100, 56, 100, 100, 100); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 200, 200); return s; })();
 // art: billed-URL eller [farve1, farve2]
-function disc(c, x, y, rx, ry, rot, art, lift = 0) {
-  c.drawImage(SH, x - rx * 1.3 + 8 + lift * .6, y - ry * 1.3 + 12 + lift, rx * 2.6, ry * 2.6);
+function disc(c, x, y, rx, ry, rot, art, lift = 0, fx = true) {
+  if (fx) c.drawImage(SH, x - rx * 1.3 + 8 + lift * .6, y - ry * 1.3 + 12 + lift, rx * 2.6, ry * 2.6);
   c.save(); c.translate(x, y); c.scale(rx / 160, ry / 160);
   c.beginPath(); c.arc(0, 0, 160, 0, 7); c.fillStyle = '#0b0b0e'; c.fill(); c.lineWidth = 3 * 160 / Math.max(rx, 20); c.strokeStyle = '#2a2a33'; c.stroke();
   for (let r = 154; r > 84; r -= 3.5) { c.beginPath(); c.arc(0, 0, r, 0, 7); c.strokeStyle = r % 7 < 3.5 ? '#1c1c24' : '#0f0f13'; c.lineWidth = 2; c.stroke(); }
@@ -173,6 +173,7 @@ function disc(c, x, y, rx, ry, rot, art, lift = 0) {
   c.beginPath(); c.arc(0, 0, 30, 0, 7); c.fillStyle = '#08080a'; c.fill(); c.fillStyle = '#ffc23a';
   for (let k = 0; k < 3; k++) { c.save(); c.rotate(k * 2.094); c.fillRect(-5, -30, 10, 22); c.restore(); }
   c.beginPath(); c.arc(0, 0, 9, 0, 7); c.fill(); c.beginPath(); c.arc(0, 0, 4, 0, 7); c.fillStyle = '#222'; c.fill(); c.restore();
+  if (!fx) return;
   c.save(); c.translate(x, y); c.scale(rx / 160, ry / 160); c.beginPath(); c.arc(0, 0, 158, 0, 7); c.clip(); c.rotate(-.6);
   const g = c.createLinearGradient(-160, 0, 160, 0); g.addColorStop(.38, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(190,225,255,.2)'); g.addColorStop(.62, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(-160, -160, 320, 320); c.restore();
 }
@@ -206,7 +207,9 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-righteous.woff2) format('
 /* display i kromgitteret */
 .jbx-meta{position:absolute;left:350px;width:380px;top:1346px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5a0c06;text-align:center;transition:opacity .4s}
 .jbx-meta.ch{opacity:0}
-.jbx-t{font-size:28px;font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jbx-t{font-size:28px;font-weight:400;width:100%;overflow:hidden;white-space:nowrap}
+.jbx-t span{display:inline-block;padding-left:100%;animation:jbmq var(--d,12s) linear infinite;will-change:transform}
+@keyframes jbmq{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 .jbx-a{font-size:19px;font-weight:400;color:#7a2a0a;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .jbx-bar{display:block;width:84%;height:5px;border-radius:3px;background:#a0600a55;position:relative;margin-top:4px}
 .jbx-bar b{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#a01208}
@@ -238,12 +241,13 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-righteous.woff2) format('
 .jbx-n{font-size:17px;color:#a08a6a}
 .jbx-clr{display:none;width:38px;height:38px;border-radius:50%;border:0;background:#3a2a1a;color:#ffe2b0;font:400 26px/1 JbRetro,Outfit,system-ui,sans-serif}
 .jbx-q.has .jbx-clr{display:block}.jbx-q.has .jbx-n{display:none}
-.jbx-cats{position:absolute;z-index:3;left:496px;width:88px;top:852px;display:flex;flex-direction:column;gap:8px}
-.jbx-cats button{height:53px;min-width:0;overflow:hidden;padding:0 2px;border-radius:5px;border:3px solid;border-color:#f4f5fb #6d7184 #4a4d5c #d9dce8;background:linear-gradient(#f4e6c8,#d8bf8e);color:#6a1208;font:400 14px/1.05 JbRetro,Outfit,system-ui,sans-serif;box-shadow:inset 0 -4px 0 #b8975a,0 2px 0 #000}
+.jbx-cats{position:absolute;z-index:3;left:496px;width:88px;top:852px;height:428px;display:flex;flex-direction:column;gap:8px}
+.jbx-cats button{flex:1;height:auto;min-width:0;overflow:hidden;padding:0 2px;border-radius:5px;border:3px solid;border-color:#f4f5fb #6d7184 #4a4d5c #d9dce8;background:linear-gradient(#f4e6c8,#d8bf8e);color:#6a1208;font:400 18px/1.1 JbRetro,Outfit,system-ui,sans-serif;box-shadow:inset 0 -4px 0 #b8975a,0 2px 0 #000}
 .jbx-cats button.on{background:radial-gradient(ellipse at 50% 35%,#ffe0c8,#ff5a2a 55%,#c41810);color:#fff;border-color:#fff0e8 #8a3a2a #6a1a10 #f0b8a8;box-shadow:inset 0 -4px 0 #8a0c06,0 2px 0 #000,0 0 14px #ff4a1acc;text-shadow:0 1px 0 #6a0806}
 .jbx-list{position:absolute;z-index:1;left:214px;right:214px;top:850px;height:440px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:120px;row-gap:8px;grid-auto-rows:54px;align-content:start;overscroll-behavior:contain;scrollbar-width:none}
 .jbx-list::-webkit-scrollbar{display:none}
 .jbx-it{position:relative;display:flex;align-items:center;gap:8px;padding:0 8px 0 0;border-radius:2px;background:linear-gradient(#fffef8,#f4ecd8);border:0;color:#2a1a10;text-align:left;min-width:0;overflow:hidden;box-shadow:inset 0 3px 0 #fff,inset 0 4px 0 #c41810,inset 0 -4px 0 #c41810,0 2px 0 #1a1208}
+.jbx-it:nth-child(even) em{order:4;box-shadow:inset 2px 0 0 #6a0806}.jbx-it:nth-child(even) i{order:1}.jbx-it:nth-child(even){padding:0 0 0 8px}
 .jbx-it.on{background:linear-gradient(#fff8d8,#ffe08a);box-shadow:inset 0 4px 0 #c41810,inset 0 -4px 0 #c41810,0 0 12px #ffb03acc}
 .jbx-it i{order:3;width:38px;height:38px;border-radius:3px;flex:none;background-size:cover;background-position:center;box-shadow:0 0 0 1px #c9b896}
 .jbx-it em{order:1;align-self:stretch;flex:none;width:40px;display:grid;place-items:center;font:400 16px JbRetro,Outfit,system-ui,sans-serif;font-style:normal;color:#fff;background:linear-gradient(#e0301e,#9a0e08);box-shadow:inset -2px 0 0 #6a0806}
@@ -274,22 +278,25 @@ export function mountJukebox(host) {
   const S = { playing: false, art: null, title: '', ch: null, spin: 0, rack: [], sig: {}, beat: 0, alive: true, last: 0, lastRec: 0, hue0: Math.random() * 360 };
 
   const TUBES = [{ p: () => arch(nc, T1, TB), pts: archPts(T1), w: TW, dh: 0, dir: 1 }, { p: () => arch(nc, T2, TB), pts: archPts(T2), w: TW, dh: 48, dir: -1 }, { p: () => uPath(nc), pts: uPts(), w: UW, dh: 24, dir: 1 }];
-  const SPK = Array.from({ length: 80 }, (_, i) => ({ tb: i % 3, u: Math.random(), f: .6 + Math.random() * 1.2, ph: Math.random() * 6, s: .6 + Math.random() * .8 }));
+  const SPK = Array.from({ length: 40 }, (_, i) => ({ tb: i % 3, u: Math.random(), f: .6 + Math.random() * 1.2, ph: Math.random() * 6, s: .6 + Math.random() * .8 }));
+  const SPR = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; })();
+  const tC = document.createElement('canvas'); tC.width = W / 8; tC.height = H / 8; const tc = tC.getContext('2d');
   function neon(t, beat, run) {
     nc.setTransform(1, 0, 0, 1, 0, 0); nc.clearRect(0, 0, W / 2, H / 2); nc.setTransform(.5, 0, 0, .5, 0, 0);
     const hue = (S.hue0 + t * 0.03) % 360;
     for (const tb of TUBES) { const h = (hue + tb.dh) % 360;
       // bredt lysrør: farvet hus med lys kerne
-      nc.globalAlpha = .55; for (let i = 0; i < 9; i++) { const k = i / 8; nc.lineWidth = tb.w * (1 - k * .82); nc.strokeStyle = k > .85 ? `hsl(${h} 100% 90%)` : `hsl(${h} 95% ${30 + k * 34 + beat * 4}%)`; nc.lineCap = 'butt'; tb.p(); nc.stroke(); } nc.globalAlpha = 1;
+      nc.globalAlpha = .6; for (let i = 0; i < 5; i++) { const k = i / 4; nc.lineWidth = tb.w * (1 - k * .82); nc.strokeStyle = k > .85 ? `hsl(${h} 100% 90%)` : `hsl(${h} 95% ${30 + k * 34 + beat * 4}%)`; nc.lineCap = 'butt'; tb.p(); nc.stroke(); } nc.globalAlpha = 1;
       // bløde lyspulser, der løber fra ende til ende
-      const len = tb.pts.length * 8, Lm = 420, steps = 9, b0 = -tb.dir * run;
+      const len = tb.pts.length * 8, Lm = 420, steps = 4, b0 = -tb.dir * run;
       for (let k = 0; k < steps; k++) { const Lk = Lm * (1 - k / steps) + 8, off = b0 - (Lm - Lk) / 2;
-        for (const [w, col, a] of [[tb.w, `hsl(${h} 100% 66%)`, .2], [16, '#ffffff', .15]]) { nc.save(); nc.setLineDash([Lk, len / 2 - Lk]); nc.lineDashOffset = off; nc.lineWidth = w; nc.strokeStyle = col; nc.globalAlpha = a; tb.p(); nc.stroke(); nc.restore(); } }
+        for (const [w, col, a] of [[tb.w, `hsl(${h} 100% 66%)`, .3], [16, '#ffffff', .22]]) { nc.save(); nc.setLineDash([Lk, len / 2 - Lk]); nc.lineDashOffset = off; nc.lineWidth = w; nc.strokeStyle = col; nc.globalAlpha = a; tb.p(); nc.stroke(); nc.restore(); } }
     }
     // funklen: bløde glimt inde i rørene
     for (const s of SPK) { const P = TUBES[s.tb].pts; const q = P[Math.floor(s.u * (P.length - 1))]; const w = .5 - .5 * Math.cos(t / 1000 * s.f + s.ph); const k = w * w * w; if (k < .03) continue;
-      const R = (5 + k * 9) * s.s; nc.save(); nc.translate(q[0], q[1]); nc.globalAlpha = k * .9; const gg = nc.createRadialGradient(0, 0, 0, 0, 0, R * 2.2); gg.addColorStop(0, 'rgba(255,255,255,1)'); gg.addColorStop(.35, 'rgba(255,255,255,.55)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); nc.fillStyle = gg; nc.beginPath(); nc.arc(0, 0, R * 2.2, 0, 7); nc.fill();
-      if (k > .55) { nc.globalAlpha = (k - .55) * 1.4; nc.strokeStyle = 'rgba(255,255,255,.9)'; nc.lineWidth = 1.2; const r2 = R * 2.6; nc.beginPath(); nc.moveTo(-r2, 0); nc.lineTo(r2, 0); nc.moveTo(0, -r2); nc.lineTo(0, r2); nc.stroke(); } nc.restore(); }
+      const R = (5 + k * 9) * s.s * 2.2; nc.globalAlpha = k * .9; nc.drawImage(SPR, q[0] - R, q[1] - R, R * 2, R * 2);
+      if (k > .55) { nc.globalAlpha = (k - .55) * 1.4; nc.strokeStyle = 'rgba(255,255,255,.9)'; nc.lineWidth = 1.2; const r2 = R * 1.2; nc.beginPath(); nc.moveTo(q[0] - r2, q[1]); nc.lineTo(q[0] + r2, q[1]); nc.moveTo(q[0], q[1] - r2); nc.lineTo(q[0], q[1] + r2); nc.stroke(); } }
+    nc.globalAlpha = 1;
     // krombånd og kronen ligger oven på rørene
     for (const [y0, y1] of BANDS) { nc.clearRect(0, y0, 220, y1 - y0); nc.clearRect(W - 220, y0, 220, y1 - y0); }
     // kronens røde lys, skiltets neonskrift og ringene
@@ -311,11 +318,29 @@ export function mountJukebox(host) {
     nc.lineWidth = 6; nc.strokeStyle = `hsl(${(hue + 24) % 360} 100% 62%)`; nc.beginPath(); nc.roundRect(244, 1774, 592, 104, 52); nc.stroke();
     nc.save(); nc.translate(RX, RY); nc.scale(RS, RS); nc.translate(-WIN.x, -WIN.y); nc.lineWidth = 4; nc.strokeStyle = 'rgba(255,190,90,.9)'; nc.beginPath(); nc.arc(PX, PY, 146, 0, 7); nc.stroke(); nc.restore();
     // glød: kvart opløsning, sløret, lagt på med "lighter"
-    sc.clearRect(0, 0, W / 4, H / 4); sc.filter = 'blur(5px)'; sc.drawImage(nC, 0, 0, W / 4, H / 4); sc.filter = 'none';
-    gc.clearRect(0, 0, W / 2, H / 2); gc.globalCompositeOperation = 'lighter'; gc.globalAlpha = .85 + beat * .1; gc.drawImage(sC, 0, 0, W / 2, H / 2); gc.globalAlpha = 1; gc.drawImage(nC, 0, 0); gc.globalCompositeOperation = 'source-over';
+    sc.clearRect(0, 0, W / 4, H / 4); sc.drawImage(nC, 0, 0, W / 4, H / 4); tc.clearRect(0, 0, W / 8, H / 8); tc.drawImage(sC, 0, 0, W / 8, H / 8);
+    gc.clearRect(0, 0, W / 2, H / 2); gc.globalCompositeOperation = 'lighter'; gc.imageSmoothingQuality = 'low'; gc.globalAlpha = .7 + beat * .1; gc.drawImage(tC, 0, 0, W / 2, H / 2); gc.globalAlpha = .35; gc.drawImage(sC, 0, 0, W / 2, H / 2); gc.globalAlpha = 1; gc.drawImage(nC, 0, 0); gc.globalCompositeOperation = 'source-over';
+  }
+
+  // faste dele af pladeskifteren gemmes som billeder: reolen, armen og den drejende plade (pr. billede)
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const C = { rack: mk(WIN.w, WIN.h), arm: mk(WIN.w, WIN.h), sprite: null, spKey: null, rkKey: null };
+  const SHINE = (() => { const c = mk(240, 240), x = c.getContext('2d'); x.translate(120, 120); x.scale(112 / 160, 112 / 160); x.beginPath(); x.arc(0, 0, 158, 0, 7); x.clip(); x.rotate(-.6); const g = x.createLinearGradient(-160, 0, 160, 0); g.addColorStop(.38, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(190,225,255,.2)'); g.addColorStop(.62, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(-160, -160, 320, 320); return c; })();
+  { const x = C.arm.getContext('2d'); x.translate(-WIN.x, -WIN.y); arm(x, 0); }
+  const artKey = (a) => (typeof a === 'string' ? a + (img(a) ? '#ok' : '') : String(a));
+  function fast() {
+    const rk = S.rack.map(artKey).join('|');
+    if (C.rkKey !== rk) { C.rkKey = rk; const x = C.rack.getContext('2d'); x.clearRect(0, 0, WIN.w, WIN.h); x.save(); x.translate(-WIN.x, -WIN.y); for (let i = 0; i < SLOTS; i++) disc(x, SX(i), SY, 34, 108, 0, S.rack[i] || COLS[i % COLS.length]); x.restore(); }
+    const sk = artKey(S.art);
+    if (C.spKey !== sk) { C.spKey = sk; C.sprite = mk(240, 240); disc(C.sprite.getContext('2d'), 120, 120, 112, 112, 0, S.art, 0, false); }
+    rc.setTransform(1, 0, 0, 1, 0, 0); rc.clearRect(0, 0, WIN.w, WIN.h); rc.drawImage(C.rack, 0, 0);
+    const px = PX - WIN.x, py = PY - WIN.y; rc.drawImage(SH, px - 112 * 1.3 + 8, py - 112 * 1.3 + 12, 112 * 2.6, 112 * 2.6);
+    rc.save(); rc.translate(px, py); rc.rotate(S.spin); rc.drawImage(C.sprite, -120, -120); rc.restore();
+    rc.drawImage(SHINE, px - 120, py - 120); rc.drawImage(C.arm, 0, 0);
   }
 
   function rec(now) {
+    if (!S.ch) { fast(); return -1; }
     rc.setTransform(1, 0, 0, 1, 0, 0); rc.clearRect(0, 0, WIN.w, WIN.h); rc.save(); rc.translate(-WIN.x, -WIN.y);
     const ch = S.ch; const T = ch ? (now - ch.at) / 1000 : -1; const armRest = -.5;
     let cur = null, mov = null, gx = null, gy = null, gopen = true, armA = 0, newIn = false;
@@ -355,7 +380,7 @@ export function mountJukebox(host) {
     run += dt * (S.playing ? 0.55 : 0.12);
     neon(now, S.beat, run);
     if (S.playing && !S.ch) S.spin += dt * 0.0035;
-    if (S.ch || S.playing || S.dirty || now - S.lastRec > 2000) { rec(now); S.lastRec = now; S.dirty = false; }
+    if (S.ch || S.dirty || now - S.lastRec > (S.playing ? 48 : 2000)) { rec(now); S.lastRec = now; S.dirty = false; }
     prevT = now;
   }
   requestAnimationFrame(loop);
@@ -375,7 +400,7 @@ export function mountJukebox(host) {
       if (S.playing !== !!st.playing) { S.playing = !!st.playing; S.dirty = true; }
       if (st.rack && st.rack.join('|') !== S.rack.join('|')) { S.rack = st.rack.slice(0, SLOTS); S.dirty = true; }
       $('.jbx-date').textContent = st.date || '';
-      $('.jbx-t').textContent = st.title || 'Intet spiller'; $('.jbx-a').textContent = st.artist || '';
+      { const tt = st.title || 'Intet spiller'; if (S.tt !== tt) { S.tt = tt; const sp = document.createElement('span'); sp.textContent = tt; sp.style.setProperty('--d', Math.max(8, tt.length * .38 + 6).toFixed(1) + 's'); $('.jbx-t').replaceChildren(sp); } } $('.jbx-a').textContent = st.artist || '';
       $('.jbx-meta').classList.toggle('ch', !!S.ch);
       const f = st.dur > 20000 ? 1000 : 1, mm = (v) => { v /= f; return Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0'); }, mm0 = (v) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0'); $('.jbx-tl').textContent = st.dur ? mm(st.pos || 0) : (st.playing ? 'LIVE' : '–'); $('.jbx-tr').textContent = st.dur ? mm(st.dur) : '♪';
       $('.jbx-q').classList.toggle('has', !!(st.q || ''));

@@ -1,5 +1,5 @@
 {
-  "version": "1.351.1",
+  "version": "1.351.2",
   "files": [
     "index.html",
     "app.js",
@@ -63,6 +63,16 @@
     "jb-script.woff2"
   ],
   "notes": [
+    {
+      "version": "1.351.2",
+      "date": "25. december 2026",
+      "title": "Jukeboksen kører glattere",
+      "items": [
+        "Lyset og pladerne i jukeboksen kører mere glat",
+        "Titelstrimlerne er spejlet, så numrene sidder i yderkanten i begge sider",
+        "Kildeknapperne i midten er højere, og sangtitlen løber hen over displayet"
+      ]
+    },
     {
       "version": "1.351.1",
       "date": "25. december 2026",
