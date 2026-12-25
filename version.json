@@ -1,5 +1,5 @@
 {
-  "version": "1.349.1",
+  "version": "1.350.0",
   "files": [
     "index.html",
     "app.js",
@@ -61,6 +61,17 @@
     "jukebox.js"
   ],
   "notes": [
+    {
+      "version": "1.350.0",
+      "date": "25. december 2026",
+      "title": "Jukeboksen i klassisk stil",
+      "items": [
+        "Jukeboksen ligner nu en rigtig gammel jukeboks: kromkrone, brede lysrør, kuppelvindue og kromsøjler",
+        "Nyt neonskilt i toppen, der flimrer og funkler",
+        "Musikvalget ligger som titelstrimler med røde vælgertaster – afspil er medaljonen midt i fronten",
+        "Krydset i søgefeltet sletter nu teksten"
+      ]
+    },
     {
       "version": "1.349.1",
       "date": "25. december 2026",

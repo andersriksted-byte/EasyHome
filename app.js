@@ -8701,6 +8701,7 @@ const act = {
   jbSkin: () => jbSkin(),
   jbCtl: (b) => { phMusTap({ closest: () => ({ dataset: { mctl: b.dataset.k } }) }); },
   jbRoom: (b) => { act.sMember({ dataset: { pid: b.dataset.pid }, disabled: false }); setTimeout(() => phMusTick(phCfg(), Date.now()), 300); },
+  jbClr: () => { ui.jbQ = ''; ui.jbRes = null; clearTimeout(jbSearchT); const i = document.querySelector('[data-jbq]'); if (i) i.value = ''; phMusTick(phCfg(), Date.now()); },
   jbCat: (b) => { ui.jbCat = b.dataset.k; ui.jbQ = ''; ui.jbRes = null; phMusTick(phCfg(), Date.now()); },
   jbPlay: (b) => { const x = (ui.jbItems || [])[+b.dataset.i]; if (!x) return;
     if (x.k === 'f') { const f = S.favById(x.id); if (!f) return; if (S.isSeriesFav(f)) { mxEpisodes({ name: f.name, image: S.art(f) }, f.id); return; } muPlay(x.id, 5); S.markFav(x.id); sonosDo(() => S.playFav(x.id)); }

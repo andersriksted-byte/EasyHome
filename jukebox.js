@@ -1,81 +1,117 @@
-// Jukebox – skin til musikpauseskærmen (vægskærmen).
-// Tre lag: kabinet, krom, vindue og panel tegnes ÉN gang (fuld opløsning); pladerne i vinduet tegnes kun, mens de bevæger sig;
-// neonlyset tegnes i halv opløsning med glød fra et kvart-opløsnings-lag (ca. 30 billeder/sek.). Ingen store CSS-skygger.
-// Knapper, tekst og lister er almindelig HTML ovenpå (data-act håndteres i app.js).
+// Jukebox – skin til musikpauseskærmen (vægskærmen). Opbygning inspireret af de klassiske 40'er-jukebokse:
+// bue med to brede lysrør, kromkrone, kuppelvindue med pladeskifter, titelpanel med vælgertaster, kromgitter med display,
+// U-rør om en gitterfront med medaljon (afspil) og en sokkel til pauseskærmens knapper.
+// Lag: kabinettet tegnes ÉN gang; pladerne i vinduet tegnes kun, mens de bevæger sig; lyset tegnes i halv opløsning
+// med glød fra et kvart-opløsnings-lag (ca. 30 billeder/sek.). Knapper, tekst og lister er HTML ovenpå (data-act i app.js).
 
 const W = 1080, H = 1920, cx = W / 2;
 const CHROME = [[18, 18, 26], [70, 72, 88], [150, 150, 170], [235, 225, 240], [120, 150, 200], [250, 252, 255], [255, 255, 255]];
-const GLASS = [[30, 30, 40], [60, 60, 72], [90, 90, 105]];
-const PX = 330, PY = 680; // pladetallerkenens midte (tegnes i den gamle målestok og flyttes DY op)
-const DY = -80; // den øvre del (skilt, vindue, knapper) flyttes op, så skærmens højde udnyttes
-const WIN = { x: 160, y: 480, w: 760, h: 380 }; // vinduet (før flytning)
-const MX = 30, TOP = 70, BOT = 1770; // rammens yderkant
-const T1 = 46, T2 = 92, TW = 40; // neonrørenes placering og tykkelse
+const GLASS = [[40, 26, 22], [70, 50, 44], [105, 80, 70]];
+const MX = 34, TOP = 50, TB = 1496; // buens yderkant og hvor søjlerne (lysrørene) slutter
+const T1 = 44, T2 = 110, TW = 60; // lysrørenes placering og tykkelse
+const AY = TOP + (W - 2 * MX) / 2; // buens centrum (y)
+const DOME = 200, DB = 700; // kuppelvinduets indrykning og bund
+const RS = .78, RX = 238, RY = 404; // pladeskifteren: tegnet i målestok 760×380 og skaleret ind i kuplen
+const PX = 330, PY = 680, WIN = { x: 160, y: 480, w: 760, h: 380 };
+const UX1 = 300, UX2 = 780, UT = 1258, UC = 1500, UR = 240, UW = 54; // U-røret
+const BANDS = [[700, 836], [1484, 1536]]; // krombånd over søjlerne (y fra–til)
 
 const mix = (stops, t) => { const k = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(k)), f = k - i, a = stops[i], c = stops[i + 1]; return `rgb(${a[0] + (c[0] - a[0]) * f | 0},${a[1] + (c[1] - a[1]) * f | 0},${a[2] + (c[2] - a[2]) * f | 0})`; };
 function cyl(ctx, pathFn, w, stops) { const n = 14; for (let i = 0; i < n; i++) { const t = i / (n - 1); ctx.lineWidth = w * (1 - t * 0.92); ctx.strokeStyle = mix(stops, t); ctx.lineCap = 'round'; pathFn(); ctx.stroke(); } }
-function arch(ctx, inset, bottom) { const L = MX + inset, R = W - MX - inset, top = TOP + inset, r = (R - L) / 2; ctx.beginPath(); ctx.moveTo(L, bottom); ctx.lineTo(L, top + r); ctx.arc(cx, top + r, r, Math.PI, 0); ctx.lineTo(R, bottom); }
+function arch(ctx, inset, bottom) { const L = MX + inset, R = W - MX - inset, r = (R - L) / 2; ctx.beginPath(); ctx.moveTo(L, bottom); ctx.lineTo(L, AY); ctx.arc(cx, AY, r, Math.PI, 0); ctx.lineTo(R, bottom); }
+function uPath(ctx) { ctx.beginPath(); ctx.moveTo(UX1, UT); ctx.lineTo(UX1, UC); ctx.arc(cx, UC, UR, Math.PI, 0, true); ctx.lineTo(UX2, UT); }
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-function archPts(ins) { const L = MX + ins, R = W - MX - ins, top = TOP + ins, r = (R - L) / 2, p = []; for (let y = BOT; y > top + r; y -= 8) p.push([L, y]); for (let a = Math.PI; a <= 2 * Math.PI; a += 8 / r) p.push([cx + Math.cos(a) * r, top + r + Math.sin(a) * r]); for (let y = top + r; y <= BOT; y += 8) p.push([R, y]); return p; }
+function pts(fn) { const c = document.createElement('canvas').getContext('2d'), p = []; // punkter langs en sti (hver 8. px)
+  const segs = fn(); for (const [a, b] of segs) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < d; s += 8) p.push([a[0] + (b[0] - a[0]) * s / d, a[1] + (b[1] - a[1]) * s / d]); } return p; }
+function archPts(ins) { const L = MX + ins, R = W - MX - ins, r = (R - L) / 2, p = []; for (let y = TB; y > AY; y -= 8) p.push([L, y]); for (let a = Math.PI; a <= 2 * Math.PI; a += 8 / r) p.push([cx + Math.cos(a) * r, AY + Math.sin(a) * r]); for (let y = AY; y <= TB; y += 8) p.push([R, y]); return p; }
+function uPts() { const p = []; for (let y = UT; y < UC; y += 8) p.push([UX1, y]); for (let a = Math.PI; a >= 0; a -= 8 / UR) p.push([cx + Math.cos(a) * UR, UC + Math.sin(a) * UR]); for (let y = UC; y > UT; y -= 8) p.push([UX2, y]); return p; }
 const ease = (t) => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2), cl = (v, a, b) => Math.max(a, Math.min(b, v)), seg = (T, a, b) => ease(cl((T - a) / (b - a), 0, 1)), L = (a, b, t) => a + (b - a) * t;
+function bar(b, x, y, w, h) { const g = b.createLinearGradient(0, y, 0, y + h); [[0, '#55586a'], [.25, '#f4f5fb'], [.5, '#9a9eb2'], [.75, '#e6e8f2'], [1, '#3a3c4a']].forEach(([o, c]) => g.addColorStop(o, c)); rr(b, x, y, w, h, h / 2); b.fillStyle = g; b.fill(); }
+function wood(b, clip, dark) { // mahogni med årer
+  const wc = document.createElement('canvas'); wc.width = 270; wc.height = 480; const wx = wc.getContext('2d'); const d = wx.createImageData(270, 480);
+  for (let y = 0; y < 480; y++) for (let x = 0; x < 270; x++) { const v = Math.sin(x * 0.3 + Math.sin(y * 0.018 + x * 0.04) * 3.4) * 0.5 + 0.5; const n = Math.abs((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1); const k = v * 0.7 + n * 0.3; const i = (y * 270 + x) * 4; d.data[i] = 150 + k * 80; d.data[i + 1] = 90 + k * 50; d.data[i + 2] = 70 + k * 30; d.data[i + 3] = 255; }
+  wx.putImageData(d, 0, 0); b.save(); clip(); b.clip(); b.fillStyle = dark ? '#2a0f07' : '#5a2210'; b.fillRect(0, 0, W, H); b.globalCompositeOperation = 'multiply'; b.globalAlpha = .7; b.drawImage(wc, 0, 0, W, H); b.restore(); }
+
+// ---------- Kromkronen (eget lag over lysrørene) ----------
+function drawCrest(b) {
+  let g; b.translate(-340, -10);
+  for (const s of [-1, 1]) cyl(b, () => { b.beginPath(); b.moveTo(cx + s * 30, 196); b.bezierCurveTo(cx + s * 40, 120, cx + s * 120, 120, cx + s * 150, 62); b.bezierCurveTo(cx + s * 160, 40, cx + s * 130, 30, cx + s * 112, 52); }, 26, CHROME);
+  rr(b, cx - 56, 30, 112, 130, [20, 20, 10, 10]); g = b.createLinearGradient(0, 30, 0, 160); g.addColorStop(0, '#ff6a50'); g.addColorStop(.5, '#c81a12'); g.addColorStop(1, '#5a0606'); b.globalAlpha = .82; b.fillStyle = g; b.fill(); b.globalAlpha = 1;
+  cyl(b, () => rr(b, cx - 56, 30, 112, 130, [20, 20, 10, 10]), 10, CHROME);
+}
 
 // ---------- Kabinettet (tegnes én gang) ----------
 function drawBase(b) {
   let g;
-  for (let i = 0; i <= W; i += 60) { b.fillStyle = i / 60 % 2 ? '#2a150c' : '#24120a'; b.fillRect(i, 0, 52, H); b.fillStyle = '#0d0604'; b.fillRect(i + 52, 0, 8, H); }
-  g = b.createRadialGradient(cx, 820, 100, cx, 900, 1200); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.85)'); b.fillStyle = g; b.fillRect(0, 0, W, H);
-  // kabinet af rød, lakeret træ
-  arch(b, 4, BOT + 20); b.closePath();
-  g = b.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#1a0606'); g.addColorStop(.12, '#4a1210'); g.addColorStop(.5, '#2a0a0a'); g.addColorStop(.88, '#4a1210'); g.addColorStop(1, '#1a0606'); b.fillStyle = g; b.fill();
-  { const wc = document.createElement('canvas'); wc.width = 270; wc.height = 480; const wx = wc.getContext('2d'); const d = wx.createImageData(270, 480);
-    for (let y = 0; y < 480; y++) for (let x = 0; x < 270; x++) { const v = Math.sin(x * 0.35 + Math.sin(y * 0.02 + x * 0.05) * 3.2) * 0.5 + 0.5; const n = Math.abs((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1); const k = v * 0.7 + n * 0.3; const i = (y * 270 + x) * 4; d.data[i] = 120 + k * 90; d.data[i + 1] = 60 + k * 40; d.data[i + 2] = 50 + k * 30; d.data[i + 3] = 255; }
-    wx.putImageData(d, 0, 0); b.save(); arch(b, 4, BOT + 20); b.closePath(); b.clip(); b.globalCompositeOperation = 'multiply'; b.globalAlpha = .55; b.drawImage(wc, 0, 0, W, H); b.restore(); }
-  b.save(); arch(b, 4, BOT + 20); b.closePath(); b.clip(); g = b.createLinearGradient(0, 0, W, 0);
-  [[.08, 0], [.11, .25], [.14, 0], [.86, 0], [.89, .18], [.92, 0]].forEach(([o, a]) => g.addColorStop(o, `rgba(255,220,220,${a})`)); b.fillStyle = g; b.fillRect(0, 0, W, H); b.restore();
-  // indre panel (mørkt glas)
-  arch(b, 138, BOT + 20); b.closePath(); g = b.createLinearGradient(0, 150, 0, BOT); g.addColorStop(0, '#1c1730'); g.addColorStop(.5, '#0b0a14'); g.addColorStop(1, '#120808'); b.fillStyle = g; b.fill();
-  b.save(); arch(b, 138, BOT + 20); b.closePath(); b.clip(); b.translate(cx, 330 + DY);
-  for (let i = 0; i < 48; i++) { b.rotate(Math.PI * 2 / 48); g = b.createLinearGradient(0, 0, 0, -700); g.addColorStop(0, 'rgba(255,80,170,.22)'); g.addColorStop(1, 'rgba(255,80,170,0)'); b.fillStyle = g; b.beginPath(); b.moveTo(0, 0); b.lineTo(-18, -700); b.lineTo(18, -700); b.fill(); }
+  b.fillStyle = '#0a0605'; b.fillRect(0, 0, W, H);
+  g = b.createRadialGradient(cx, 900, 100, cx, 900, 1100); g.addColorStop(0, 'rgba(255,140,60,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = g; b.fillRect(0, 0, W, H);
+  // kabinet: bue + søjler + nedre træsøjler
+  const body = () => { arch(b, 0, 1780); b.closePath(); };
+  wood(b, body, false);
+  b.save(); body(); b.clip(); g = b.createLinearGradient(0, 0, W, 0); [[0, .55], [.09, 0], [.13, .22], [.2, 0], [.8, 0], [.87, .16], [.91, 0], [1, .55]].forEach(([o, a]) => g.addColorStop(o, o === 0 || o === 1 ? `rgba(0,0,0,${a})` : `rgba(255,210,170,${a})`)); b.fillStyle = g; b.fillRect(0, 0, W, H); b.restore();
+  // forside (mørkere træ inden for rørene)
+  const face = () => { arch(b, 150, 1780); b.closePath(); };
+  wood(b, face, true);
+  b.save(); face(); b.clip(); b.shadowColor = 'rgba(0,0,0,.9)'; b.shadowBlur = 40; b.lineWidth = 40; b.strokeStyle = '#000'; arch(b, 130, 1800); b.stroke(); b.restore();
+  // krom langs buen og de tomme lysrør
+  cyl(b, () => arch(b, 6, TB), 16, CHROME); cyl(b, () => arch(b, 148, TB), 14, CHROME);
+  cyl(b, () => arch(b, T1, TB), TW + 2, GLASS); cyl(b, () => arch(b, T2, TB), TW + 2, GLASS);
+  // nedre træsøjler med riller
+  for (const x0 of [MX + 6, W - MX - 6 - 150]) { rr(b, x0, 1530, 150, 250, [0, 0, 18, 18]); g = b.createLinearGradient(x0, 0, x0 + 150, 0); g.addColorStop(0, '#1e0a04'); g.addColorStop(.35, '#6a2c12'); g.addColorStop(.6, '#4a1c0a'); g.addColorStop(1, '#1a0803'); b.fillStyle = g; b.fill();
+    for (let k = 1; k < 6; k++) { b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(x0 + k * 25 - 2, 1546, 4, 220); b.fillStyle = 'rgba(255,200,150,.08)'; b.fillRect(x0 + k * 25 + 2, 1546, 2, 220); } }
+  // krombånd med røde felter over søjlerne
+  for (const [y0, y1] of BANDS) for (const x0 of [MX - 18, W - MX - 168]) { const w = 186, n = y1 - y0 > 80 ? 3 : 1, h = (y1 - y0) / (n * 2 - 1);
+    for (let k = 0; k < n * 2 - 1; k++) { const y = y0 + k * h; if (k % 2 === 0) bar(b, x0, y, w, h); else { rr(b, x0 + 10, y, w - 20, h, 3); g = b.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#5a0a0a'); g.addColorStop(.5, '#ff3a2a'); g.addColorStop(1, '#5a0a0a'); b.fillStyle = g; b.fill(); for (let j = 1; j < 6; j++) bar(b, x0 + j * w / 6 - 4, y, 8, h); } } }
+  // kuppelvindue
+  const dome = () => { const r = (W - 2 * MX) / 2 - DOME; b.beginPath(); b.moveTo(cx - r, DB); b.lineTo(cx - r, AY); b.arc(cx, AY, r, Math.PI, 0); b.lineTo(cx + r, DB); b.closePath(); };
+  cyl(b, () => { dome(); }, 22, CHROME);
+  dome(); g = b.createLinearGradient(0, 250, 0, DB); g.addColorStop(0, '#20183a'); g.addColorStop(1, '#07060e'); b.fillStyle = g; b.fill();
+  b.save(); dome(); b.clip(); b.translate(cx, DB);
+  for (let i = 0; i < 36; i++) { b.save(); b.rotate(-Math.PI + (i + .5) * Math.PI / 36); g = b.createLinearGradient(0, 0, 520, 0); g.addColorStop(0, 'rgba(255,190,90,.20)'); g.addColorStop(1, 'rgba(255,190,90,0)'); b.fillStyle = g; b.beginPath(); b.moveTo(0, 0); b.lineTo(520, -12); b.lineTo(520, 12); b.fill(); b.restore(); }
   b.restore();
-  b.save(); arch(b, 138, BOT + 20); b.closePath(); b.clip(); b.shadowColor = 'rgba(0,0,0,.95)'; b.shadowBlur = 60; b.lineWidth = 60; b.strokeStyle = '#000'; arch(b, 108, BOT + 60); b.stroke(); b.restore();
-  // krombånd og de tomme glasrør (neonet tegnes levende ovenpå)
-  cyl(b, () => arch(b, 14, BOT), 24, CHROME); cyl(b, () => arch(b, 128, BOT), 20, CHROME);
-  cyl(b, () => arch(b, T1, BOT), TW + 4, GLASS); cyl(b, () => arch(b, T2, BOT), TW + 4, GLASS);
-  b.save(); b.translate(0, DY);
-  // skilt
-  cyl(b, () => rr(b, cx - 300, 200, 600, 230, [120, 120, 40, 40]), 16, CHROME);
-  rr(b, cx - 288, 212, 576, 206, [110, 110, 32, 32]); g = b.createRadialGradient(cx, 320, 20, cx, 320, 320); g.addColorStop(0, '#5a0d22'); g.addColorStop(1, '#13040a'); b.fillStyle = g; b.fill();
-  // vindue
-  cyl(b, () => rr(b, 150, 470, 780, 400, 40), 18, CHROME); rr(b, WIN.x, WIN.y, WIN.w, WIN.h, 32);
-  g = b.createLinearGradient(160, 480, 920, 860); g.addColorStop(0, '#1f2240'); g.addColorStop(1, '#06070d'); b.fillStyle = g; b.fill();
-  // tallerken til EP'er
+  // pladeskifteren (samme målestok som pladelaget)
+  b.save(); b.translate(RX, RY); b.scale(RS, RS); b.translate(-WIN.x, -WIN.y);
   cyl(b, () => { b.beginPath(); b.arc(PX, PY, 138, 0, 7); }, 16, CHROME);
   b.beginPath(); b.arc(PX, PY, 128, 0, 7); b.fillStyle = '#16161c'; b.fill();
   for (let r = 124; r > 20; r -= 10) { b.beginPath(); b.arc(PX, PY, r, 0, 7); b.strokeStyle = '#1e1e26'; b.lineWidth = 2; b.stroke(); }
   cyl(b, () => { b.beginPath(); b.arc(PX, PY, 16, 0, 7); }, 10, CHROME);
-  // baglys og reol til arkivet
-  g = b.createRadialGradient(740, 690, 20, 740, 690, 260); g.addColorStop(0, 'rgba(120,90,255,.38)'); g.addColorStop(1, 'rgba(120,90,255,0)'); b.fillStyle = g; b.fillRect(560, 480, 360, 380);
+  g = b.createRadialGradient(740, 690, 20, 740, 690, 260); g.addColorStop(0, 'rgba(255,170,80,.30)'); g.addColorStop(1, 'rgba(255,170,80,0)'); b.fillStyle = g; b.fillRect(560, 480, 360, 380);
   cyl(b, () => { b.beginPath(); b.moveTo(575, 846); b.lineTo(905, 846); }, 12, CHROME);
-  b.save(); rr(b, WIN.x, WIN.y, WIN.w, WIN.h, 32); b.clip(); b.shadowColor = 'rgba(0,0,0,.9)'; b.shadowBlur = 40; b.lineWidth = 40; b.strokeStyle = '#000'; rr(b, 140, 460, 800, 420, 44); b.stroke(); b.restore();
-  // knapbjælke
-  cyl(b, () => rr(b, 230, 975, 620, 110, 55), 18, CHROME); rr(b, 240, 985, 600, 90, 45); g = b.createLinearGradient(0, 985, 0, 1075); g.addColorStop(0, '#262a46'); g.addColorStop(1, '#0c0d18'); b.fillStyle = g; b.fill();
-  cyl(b, () => { b.beginPath(); b.arc(cx, 1030, 80, 0, 7); }, 16, CHROME);
-  g = b.createRadialGradient(cx, 1000, 10, cx, 1030, 74); g.addColorStop(0, '#c8ffef'); g.addColorStop(.5, '#20d6a0'); g.addColorStop(1, '#08694c'); b.beginPath(); b.arc(cx, 1030, 72, 0, 7); b.fillStyle = g; b.fill();
-  b.fillStyle = '#e8eaff'; b.beginPath(); b.moveTo(330, 1030); b.lineTo(370, 1005); b.lineTo(370, 1055); b.fill(); b.fillRect(318, 1005, 8, 50);
-  b.beginPath(); b.moveTo(750, 1030); b.lineTo(710, 1005); b.lineTo(710, 1055); b.fill(); b.fillRect(754, 1005, 8, 50);
   b.restore();
-  // panel til rum og lydstyrke
-  cyl(b, () => rr(b, 172, 1012, 736, 190, 26), 14, CHROME); rr(b, 181, 1021, 718, 172, 19);
-  g = b.createLinearGradient(0, 1021, 0, 1193); g.addColorStop(0, '#1d2036'); g.addColorStop(1, '#0d0e19'); b.fillStyle = g; b.fill();
-  // sokkel under kabinettet til pauseskærmens funktionsknapper
-  rr(b, 70, BOT + 14, W - 140, H - BOT - 30, [16, 16, 34, 34]); g = b.createLinearGradient(0, BOT, 0, H); g.addColorStop(0, '#3a0e0c'); g.addColorStop(1, '#14040a'); b.fillStyle = g; b.fill();
-  cyl(b, () => { b.beginPath(); b.moveTo(84, BOT + 22); b.lineTo(W - 84, BOT + 22); }, 14, CHROME);
-  rr(b, 250, BOT + 46, W - 500, 92, 46); g = b.createLinearGradient(0, BOT + 46, 0, BOT + 138); g.addColorStop(0, '#0b0b12'); g.addColorStop(1, '#1c1d2c'); b.fillStyle = g; b.fill();
-  cyl(b, () => rr(b, 250, BOT + 46, W - 500, 92, 46), 10, CHROME);
-  // panel til kilde, søgning og resultater
-  cyl(b, () => rr(b, 172, 1214, 736, 548, 30), 16, CHROME); rr(b, 182, 1224, 716, 528, 22);
-  g = b.createLinearGradient(0, 1224, 0, 1752); g.addColorStop(0, '#191b2e'); g.addColorStop(1, '#0b0c16'); b.fillStyle = g; b.fill();
-  b.save(); rr(b, 182, 1224, 716, 528, 22); b.clip(); b.shadowColor = 'rgba(0,0,0,.9)'; b.shadowBlur = 30; b.lineWidth = 30; b.strokeStyle = '#000'; rr(b, 167, 1209, 746, 558, 34); b.stroke(); b.restore();
+  b.save(); dome(); b.clip(); b.shadowColor = 'rgba(0,0,0,.9)'; b.shadowBlur = 40; b.lineWidth = 40; b.strokeStyle = '#000'; dome(); b.stroke(); b.restore();
+  // krom-rist under kuplen
+  for (let k = 0; k < 4; k++) bar(b, 222, 712 + k * 12, 636, 9);
+  // titelpanel med vælgertaster i midten
+  cyl(b, () => rr(b, 196, 770, 688, 336, 22), 16, CHROME); rr(b, 205, 779, 670, 318, 16); g = b.createLinearGradient(0, 779, 0, 1097); g.addColorStop(0, '#2a1a12'); g.addColorStop(1, '#120a06'); b.fillStyle = g; b.fill();
+  rr(b, 486, 842, 108, 248, 10); g = b.createLinearGradient(486, 0, 594, 0); g.addColorStop(0, '#6d7184'); g.addColorStop(.5, '#e6e8f2'); g.addColorStop(1, '#6d7184'); b.fillStyle = g; b.fill();
+  rr(b, 492, 848, 96, 236, 8); b.fillStyle = '#1a0606'; b.fill();
+  for (const x of [196, 860]) { rr(b, x - 8, 760, 32, 356, 10); g = b.createLinearGradient(x - 8, 0, x + 24, 0); g.addColorStop(0, '#4a4d5c'); g.addColorStop(.5, '#f2f3f9'); g.addColorStop(1, '#4a4d5c'); b.fillStyle = g; b.fill(); for (let y = 776; y < 1104; y += 14) { b.fillStyle = 'rgba(0,0,0,.25)'; b.fillRect(x - 6, y, 28, 3); } }
+  // kromgitter med display
+  rr(b, 210, 1118, 660, 136, 12); b.fillStyle = '#140a06'; b.fill();
+  for (let x = 216; x < 866; x += 13) { g = b.createLinearGradient(x, 0, x + 10, 0); g.addColorStop(0, '#5a5d6e'); g.addColorStop(.5, '#f2f3f9'); g.addColorStop(1, '#4a4c5a'); b.fillStyle = g; b.fillRect(x, 1122, 10, 128); }
+  b.fillStyle = 'rgba(200,20,20,.55)'; for (let x = 222; x < 866; x += 39) b.fillRect(x, 1200, 6, 50);
+  for (const [x, w] of [[214, 104], [762, 104]]) { cyl(b, () => rr(b, x, 1150, w, 68, 10), 10, CHROME); rr(b, x + 5, 1155, w - 10, 58, 7); g = b.createLinearGradient(0, 1155, 0, 1213); g.addColorStop(0, '#0e2a1c'); g.addColorStop(1, '#051a10'); b.fillStyle = g; b.fill(); }
+  cyl(b, () => rr(b, 330, 1132, 420, 108, 12), 12, CHROME); rr(b, 336, 1138, 408, 96, 9); g = b.createLinearGradient(0, 1138, 0, 1234); g.addColorStop(0, '#fff3a0'); g.addColorStop(.5, '#ffd23a'); g.addColorStop(1, '#e8a810'); b.fillStyle = g; b.fill();
+  // gitterfront inden for U-røret
+  const inner = () => { b.beginPath(); b.moveTo(UX1 + 4, UT); b.lineTo(UX1 + 4, UC); b.arc(cx, UC, UR - 4, Math.PI, 0, true); b.lineTo(UX2 - 4, UT); b.closePath(); };
+  b.save(); inner(); b.clip(); g = b.createRadialGradient(cx, 1480, 40, cx, 1480, 360); g.addColorStop(0, '#6a5a3a'); g.addColorStop(1, '#1e160c'); b.fillStyle = g; b.fillRect(0, UT, W, 600);
+  for (let y = UT; y < 1760; y += 6) for (let x = 300; x < 780; x += 6) { b.fillStyle = (x + y) % 12 ? 'rgba(0,0,0,.18)' : 'rgba(255,230,180,.06)'; b.fillRect(x, y, 3, 3); }
+  for (let k = -12; k < 14; k++) { cyl(b, () => { b.beginPath(); b.moveTo(300 + k * 70, UT); b.lineTo(300 + k * 70 + 560, UT + 560); }, 7, CHROME); cyl(b, () => { b.beginPath(); b.moveTo(780 - k * 70, UT); b.lineTo(780 - k * 70 - 560, UT + 560); }, 7, CHROME); }
+  g = b.createLinearGradient(0, UT, 0, UT + 200); g.addColorStop(0, 'rgba(20,10,4,.92)'); g.addColorStop(1, 'rgba(20,10,4,0)'); b.fillStyle = g; b.fillRect(0, UT, W, 200);
+  b.restore();
+  cyl(b, () => uPath(b), UW + 2, GLASS);
+  // medaljon (afspil/pause) og forrige/næste
+  cyl(b, () => { b.beginPath(); b.arc(cx, 1580, 82, 0, 7); }, 20, CHROME);
+  g = b.createRadialGradient(cx - 20, 1556, 6, cx, 1580, 74); g.addColorStop(0, '#ff7a5a'); g.addColorStop(.6, '#c41810'); g.addColorStop(1, '#5a0404'); b.beginPath(); b.arc(cx, 1580, 72, 0, 7); b.fillStyle = g; b.fill();
+  b.save(); b.translate(cx, 1580); b.fillStyle = 'rgba(255,200,60,.35)'; b.beginPath(); for (let i = 0; i < 16; i++) { const r = i % 2 ? 26 : 66, a = i * Math.PI / 8 - Math.PI / 2; b.lineTo(Math.cos(a) * r, Math.sin(a) * r); } b.fill(); b.restore();
+  for (const [x, d] of [[404, -1], [676, 1]]) { cyl(b, () => { b.beginPath(); b.arc(x, 1580, 46, 0, 7); }, 14, CHROME); g = b.createRadialGradient(x - 10, 1568, 4, x, 1580, 40); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#8a8ea2'); b.beginPath(); b.arc(x, 1580, 39, 0, 7); b.fillStyle = g; b.fill();
+    b.fillStyle = '#20222f'; b.beginPath(); b.moveTo(x + d * 12, 1580); b.lineTo(x - d * 10, 1564); b.lineTo(x - d * 10, 1596); b.fill(); b.fillRect(d < 0 ? x - 18 : x + 13, 1564, 5, 32); }
+  // sokkel med plads til pauseskærmens knapper
+  bar(b, MX, 1772, W - 2 * MX, 22);
+  rr(b, MX + 30, 1794, W - 2 * MX - 60, 110, [0, 0, 26, 26]); g = b.createLinearGradient(0, 1794, 0, 1904); g.addColorStop(0, '#3a1608'); g.addColorStop(1, '#120603'); b.fillStyle = g; b.fill();
+  for (const x of [MX + 60, W - MX - 160]) { rr(b, x, 1800, 100, 90, 14); g = b.createLinearGradient(x, 0, x + 100, 0); g.addColorStop(0, '#4a4d5c'); g.addColorStop(.5, '#e6e8f2'); g.addColorStop(1, '#4a4d5c'); b.fillStyle = g; b.fill(); }
+  rr(b, 250, 1780, 580, 92, 46); g = b.createLinearGradient(0, 1780, 0, 1872); g.addColorStop(0, '#0b0b12'); g.addColorStop(1, '#1c1d2c'); b.fillStyle = g; b.fill();
+  cyl(b, () => rr(b, 250, 1780, 580, 92, 46), 10, CHROME);
 }
 
 // ---------- Plader (EP'er) ----------
@@ -118,50 +154,65 @@ const SLOTS = 11, SX = (i) => 598 + i * 29, SY = 684, OLD = 4, NEW = 8;
 // ---------- Selve skinnet ----------
 export function mountJukebox(host) {
   const root = document.createElement('div'); root.className = 'jbx'; root.setAttribute('data-nocap', '');
-  root.innerHTML = `<div class="jbx-s"><canvas class="jbx-base" width="${W}" height="${H}"></canvas><canvas class="jbx-rec" width="${WIN.w}" height="${WIN.h}"></canvas><canvas class="jbx-glow" width="${W / 2}" height="${H / 2}"></canvas>
+  root.innerHTML = `<div class="jbx-s"><canvas class="jbx-base" width="${W}" height="${H}"></canvas><canvas class="jbx-rec" width="${WIN.w}" height="${WIN.h}"></canvas><canvas class="jbx-glow" width="${W / 2}" height="${H / 2}"></canvas><canvas class="jbx-top" width="400" height="220"></canvas>
 <div class="jbx-date"></div><button class="jbx-skin" data-act="jbSkin" aria-label="Skift til pladen">◐ Plade</button>
-<div class="jbx-meta"><span class="jbx-dot"></span><b class="jbx-t"></b><span class="jbx-a"></span><i class="jbx-bar"><b></b></i></div>
+<div class="jbx-meta"><b class="jbx-t"></b><span class="jbx-a"></span><i class="jbx-bar"><b></b></i></div><div class="jbx-tl"></div><div class="jbx-tr"></div>
 <div class="jbx-ui"><button class="jbx-hit prev" data-act="jbCtl" data-k="prev" aria-label="Forrige"></button><button class="jbx-hit play" data-act="jbCtl" data-k="play" aria-label="Afspil/pause"></button><button class="jbx-hit next" data-act="jbCtl" data-k="next" aria-label="Næste"></button>
 <div class="jbx-rooms"></div><div class="jbx-vol"><button data-act="jbCtl" data-k="vdn" aria-label="Lavere">−</button><i><b></b></i><button data-act="jbCtl" data-k="vup" aria-label="Højere">+</button><span></span></div>
-<div class="jbx-cats"></div><label class="jbx-q"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" enterkeyhint="search" autocomplete="off" data-jbq><span class="jbx-n"></span></label>
+<div class="jbx-cats"></div><label class="jbx-q"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" enterkeyhint="search" autocomplete="off" data-jbq><span class="jbx-n"></span><button class="jbx-clr" data-act="jbClr" aria-label="Ryd">×</button></label>
 <div class="jbx-list"></div></div></div>`;
   host.appendChild(root);
   const $ = (s) => root.querySelector(s);
   const base = $('.jbx-base').getContext('2d'), rc = $('.jbx-rec').getContext('2d'), gc = $('.jbx-glow').getContext('2d');
-  drawBase(base);
+  drawBase(base); drawCrest($('.jbx-top').getContext('2d'));
   const nC = document.createElement('canvas'); nC.width = W / 2; nC.height = H / 2; const nc = nC.getContext('2d');
   const sC = document.createElement('canvas'); sC.width = W / 4; sC.height = H / 4; const sc = sC.getContext('2d');
-  const AP = { [T1]: archPts(T1), [T2]: archPts(T2) };
-  const SPK = Array.from({ length: 70 }, (_, i) => ({ ins: i % 2 ? T1 : T2, u: Math.random(), f: .6 + Math.random() * 1.2, ph: Math.random() * 6, s: .6 + Math.random() * .8 }));
   const S = { playing: false, art: null, title: '', ch: null, spin: 0, rack: [], sig: {}, beat: 0, alive: true, last: 0, lastRec: 0, hue0: Math.random() * 360 };
 
+  const TUBES = [{ p: () => arch(nc, T1, TB), pts: archPts(T1), w: TW, dh: 0, dir: 1 }, { p: () => arch(nc, T2, TB), pts: archPts(T2), w: TW, dh: 48, dir: -1 }, { p: () => uPath(nc), pts: uPts(), w: UW, dh: 24, dir: 1 }];
+  const SPK = Array.from({ length: 80 }, (_, i) => ({ tb: i % 3, u: Math.random(), f: .6 + Math.random() * 1.2, ph: Math.random() * 6, s: .6 + Math.random() * .8 }));
   function neon(t, beat, run) {
     nc.setTransform(1, 0, 0, 1, 0, 0); nc.clearRect(0, 0, W / 2, H / 2); nc.setTransform(.5, 0, 0, .5, 0, 0);
     const hue = (S.hue0 + t * 0.03) % 360;
-    for (const [ins, h] of [[T1, hue], [T2, (hue + 180) % 360]]) {
-      const p = () => arch(nc, ins, BOT);
-      nc.globalAlpha = .6; for (let i = 0; i < 8; i++) { const k = i / 7; nc.lineWidth = TW * (1 - k * .85); nc.strokeStyle = k > .9 ? '#fff6fb' : `hsl(${h} 100% ${40 + k * 30 + beat * 3}%)`; nc.lineCap = 'round'; p(); nc.stroke(); } nc.globalAlpha = 1;
-      // bløde lyspulser, der løber fra ende til ende (modsat vej i de to rør)
-      const len = AP[ins].length * 8, dir = ins === T1 ? 1 : -1, Lm = 420, steps = 9, b0 = -dir * run;
+    for (const tb of TUBES) { const h = (hue + tb.dh) % 360;
+      // bredt lysrør: farvet hus med lys kerne
+      nc.globalAlpha = .7; for (let i = 0; i < 9; i++) { const k = i / 8; nc.lineWidth = tb.w * (1 - k * .8); nc.strokeStyle = k > .85 ? `hsl(${h} 100% 92%)` : `hsl(${h} 100% ${36 + k * 30 + beat * 4}%)`; nc.lineCap = 'butt'; tb.p(); nc.stroke(); } nc.globalAlpha = 1;
+      // bløde lyspulser, der løber fra ende til ende
+      const len = tb.pts.length * 8, Lm = 420, steps = 9, b0 = -tb.dir * run;
       for (let k = 0; k < steps; k++) { const Lk = Lm * (1 - k / steps) + 8, off = b0 - (Lm - Lk) / 2;
-        for (const [w, col, a] of [[TW, `hsl(${h} 100% 64%)`, .2], [14, '#ffffff', .16]]) { nc.save(); nc.setLineDash([Lk, len / 2 - Lk]); nc.lineDashOffset = off; nc.lineWidth = w; nc.lineCap = 'round'; nc.strokeStyle = col; nc.globalAlpha = a; p(); nc.stroke(); nc.restore(); } }
+        for (const [w, col, a] of [[tb.w, `hsl(${h} 100% 66%)`, .2], [16, '#ffffff', .15]]) { nc.save(); nc.setLineDash([Lk, len / 2 - Lk]); nc.lineDashOffset = off; nc.lineWidth = w; nc.strokeStyle = col; nc.globalAlpha = a; tb.p(); nc.stroke(); nc.restore(); } }
     }
     // funklen: bløde glimt inde i rørene
-    for (const s of SPK) { const pts = AP[s.ins]; const q = pts[Math.floor(s.u * (pts.length - 1))]; const w = .5 - .5 * Math.cos(t / 1000 * s.f + s.ph); const k = w * w * w; if (k < .03) continue;
+    for (const s of SPK) { const P = TUBES[s.tb].pts; const q = P[Math.floor(s.u * (P.length - 1))]; const w = .5 - .5 * Math.cos(t / 1000 * s.f + s.ph); const k = w * w * w; if (k < .03) continue;
       const R = (5 + k * 9) * s.s; nc.save(); nc.translate(q[0], q[1]); nc.globalAlpha = k * .9; const gg = nc.createRadialGradient(0, 0, 0, 0, 0, R * 2.2); gg.addColorStop(0, 'rgba(255,255,255,1)'); gg.addColorStop(.35, 'rgba(255,255,255,.55)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); nc.fillStyle = gg; nc.beginPath(); nc.arc(0, 0, R * 2.2, 0, 7); nc.fill();
       if (k > .55) { nc.globalAlpha = (k - .55) * 1.4; nc.strokeStyle = 'rgba(255,255,255,.9)'; nc.lineWidth = 1.2; const r2 = R * 2.6; nc.beginPath(); nc.moveTo(-r2, 0); nc.lineTo(r2, 0); nc.moveTo(0, -r2); nc.lineTo(0, r2); nc.stroke(); } nc.restore(); }
-    // skiltets neonskrift (øvre del flyttet DY op)
-    nc.translate(0, DY); nc.save(); nc.font = 'italic 300 118px Outfit, system-ui, sans-serif'; nc.textAlign = 'center'; nc.lineWidth = 7; nc.strokeStyle = `hsl(350 100% ${55 + beat * 10}%)`; nc.strokeText('Jukebox', cx, 362); nc.lineWidth = 2; nc.strokeStyle = '#ffe6ec'; nc.strokeText('Jukebox', cx, 362); nc.restore();
-    nc.lineWidth = 5; nc.strokeStyle = '#5fffd0'; nc.beginPath(); nc.arc(cx, 1030, 86, 0, 7); nc.stroke();
-    nc.translate(0, -DY); nc.lineWidth = 6; nc.strokeStyle = `hsl(${(hue + 90) % 360} 100% 62%)`; nc.beginPath(); nc.roundRect(244, BOT + 40, W - 488, 104, 52); nc.stroke(); nc.translate(0, DY);
-    nc.lineWidth = 4; nc.strokeStyle = 'rgba(60,220,255,.9)'; nc.beginPath(); nc.arc(PX, PY, 146, 0, 7); nc.stroke();
+    // krombånd og kronen ligger oven på rørene
+    for (const [y0, y1] of BANDS) { nc.clearRect(0, y0, 220, y1 - y0); nc.clearRect(W - 220, y0, 220, y1 - y0); }
+    // kronens røde lys, skiltets neonskrift og ringene
+    nc.globalAlpha = .55 + beat * .3; nc.fillStyle = '#ff3a20'; nc.beginPath(); nc.roundRect(cx - 44, 42, 88, 106, 14); nc.fill(); nc.globalAlpha = 1;
+    // neonskilt i kuplen: lyserød skråskrift og blå noder, der en gang imellem flimrer, og glimt der funkler
+    if (!S.flk || t > S.flk.end + S.flk.gap) S.flk = { at: t, end: t + 700, gap: 7000 + Math.random() * 9000, part: Math.random() < .5 ? 0 : 1 };
+    const fl = t < S.flk.end ? (Math.sin((t - S.flk.at) * .09) > .1 ? 1 : .15) : 1;
+    nc.save(); nc.font = 'italic 400 108px "Dancing Script", "Brush Script MT", cursive'; nc.textAlign = 'center'; nc.lineJoin = 'round';
+    nc.globalAlpha = S.flk.part === 0 ? fl : 1; nc.lineWidth = 7; nc.strokeStyle = `hsl(335 100% ${62 + beat * 10}%)`; nc.strokeText('Jukebox', cx, 352); nc.lineWidth = 2.5; nc.strokeStyle = '#ffeaf3'; nc.strokeText('Jukebox', cx, 352);
+    nc.globalAlpha = S.flk.part === 1 ? fl : 1; nc.lineCap = 'round';
+    for (const [x, y, sz, m] of [[318, 300, 1, 1], [762, 296, .9, -1]]) { nc.save(); nc.translate(x, y); nc.scale(sz * m, sz); nc.rotate(-.12);
+      for (const [lw, col] of [[7, 'hsl(205 100% 62%)'], [2.5, '#eaf6ff']]) { nc.lineWidth = lw; nc.strokeStyle = col; nc.beginPath(); nc.ellipse(-14, 40, 14, 10, -.4, 0, 7); nc.moveTo(0, 38); nc.lineTo(0, -16); nc.lineTo(40, -26); nc.lineTo(40, 28); nc.moveTo(54, 30); nc.ellipse(26, 30, 14, 10, -.4, 0, 7); nc.stroke(); }
+      nc.restore(); }
+    nc.globalAlpha = 1;
+    for (const [x, y, f, ph] of [[436, 262, 1.1, 0], [668, 300, .8, 2], [560, 386, 1.3, 4], [300, 372, .9, 5.2]]) { const w = .5 - .5 * Math.cos(t / 1000 * f + ph), k = w * w * w * w; if (k < .05) continue; const r = 6 + k * 16;
+      nc.globalAlpha = k; nc.strokeStyle = '#ffffff'; nc.lineWidth = 2; nc.beginPath(); nc.moveTo(x - r, y); nc.lineTo(x + r, y); nc.moveTo(x, y - r); nc.lineTo(x, y + r); nc.stroke(); nc.fillStyle = '#fff'; nc.beginPath(); nc.arc(x, y, 3 + k * 3, 0, 7); nc.fill(); }
+    nc.restore();
+    nc.lineWidth = 5; nc.strokeStyle = '#ffb04a'; nc.beginPath(); nc.arc(cx, 1580, 90, 0, 7); nc.stroke();
+    nc.lineWidth = 6; nc.strokeStyle = `hsl(${(hue + 24) % 360} 100% 62%)`; nc.beginPath(); nc.roundRect(244, 1774, 592, 104, 52); nc.stroke();
+    nc.save(); nc.translate(RX, RY); nc.scale(RS, RS); nc.translate(-WIN.x, -WIN.y); nc.lineWidth = 4; nc.strokeStyle = 'rgba(255,190,90,.9)'; nc.beginPath(); nc.arc(PX, PY, 146, 0, 7); nc.stroke(); nc.restore();
     // glød: kvart opløsning, sløret, lagt på med "lighter"
     sc.clearRect(0, 0, W / 4, H / 4); sc.filter = 'blur(5px)'; sc.drawImage(nC, 0, 0, W / 4, H / 4); sc.filter = 'none';
-    gc.clearRect(0, 0, W / 2, H / 2); gc.globalCompositeOperation = 'lighter'; gc.globalAlpha = .8 + beat * .1; gc.drawImage(sC, 0, 0, W / 2, H / 2); gc.globalAlpha = 1; gc.drawImage(nC, 0, 0); gc.globalCompositeOperation = 'source-over';
+    gc.clearRect(0, 0, W / 2, H / 2); gc.globalCompositeOperation = 'lighter'; gc.globalAlpha = .85 + beat * .1; gc.drawImage(sC, 0, 0, W / 2, H / 2); gc.globalAlpha = 1; gc.drawImage(nC, 0, 0); gc.globalCompositeOperation = 'source-over';
   }
 
   function rec(now) {
-    rc.setTransform(1, 0, 0, 1, 0, 0); rc.clearRect(0, 0, WIN.w, WIN.h); rc.save(); rc.beginPath(); rc.roundRect(0, 0, WIN.w, WIN.h, 32); rc.clip(); rc.translate(-WIN.x, -WIN.y); // samme målestok som tegningen før flytningen
+    rc.setTransform(1, 0, 0, 1, 0, 0); rc.clearRect(0, 0, WIN.w, WIN.h); rc.save(); rc.translate(-WIN.x, -WIN.y);
     const ch = S.ch; const T = ch ? (now - ch.at) / 1000 : -1; const armRest = -.5;
     let cur = null, mov = null, gx = null, gy = null, gopen = true, armA = 0, newIn = false;
     const oldA = ch ? ch.from : S.art, newA = ch ? ch.to : S.art;
@@ -222,12 +273,14 @@ export function mountJukebox(host) {
       $('.jbx-date').textContent = st.date || '';
       $('.jbx-t').textContent = st.title || 'Intet spiller'; $('.jbx-a').textContent = st.artist || '';
       $('.jbx-meta').classList.toggle('ch', !!S.ch);
+      const f = st.dur > 20000 ? 1000 : 1, mm = (v) => { v /= f; return Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0'); }, mm0 = (v) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0'); $('.jbx-tl').textContent = st.dur ? mm(st.pos || 0) : (st.playing ? 'LIVE' : '–'); $('.jbx-tr').textContent = st.dur ? mm(st.dur) : '♪';
+      $('.jbx-q').classList.toggle('has', !!(st.q || ''));
       $('.jbx-bar b').style.width = st.dur ? Math.min(100, st.pos / st.dur * 100).toFixed(1) + '%' : '0%';
       $('.jbx-hit.play').classList.toggle('pause', !!st.playing);
       $('.jbx-vol i b').style.width = (st.volume || 0) + '%'; $('.jbx-vol span').textContent = st.volume == null ? '–' : st.volume;
-      $('.jbx-rooms').style.gridTemplateColumns = `repeat(${st.rooms.length > 6 ? Math.ceil(st.rooms.length / 2) : Math.max(1, st.rooms.length)},1fr)`; $('.jbx-rooms').classList.toggle('two', st.rooms.length > 6);
+      $('.jbx-rooms').style.gridTemplateColumns = `repeat(${st.rooms.length > 4 ? Math.ceil(st.rooms.length / 2) : Math.max(1, st.rooms.length)},1fr)`;
       html('.jbx-rooms', 'rooms', JSON.stringify(st.rooms), () => st.rooms.map((r) => `<button class="${r.on ? 'on' : ''}" data-act="jbRoom" data-pid="${esc(r.id)}" aria-pressed="${r.on}">${esc(r.name)}</button>`).join(''));
-      html('.jbx-cats', 'cat', st.cat, () => [['radio', 'Radio'], ['podcast', 'Podcasts'], ['apple', 'Apple Music'], ['playlist', 'Playlister']].map(([k, n]) => `<button class="${st.cat === k ? 'on' : ''}" data-act="jbCat" data-k="${k}">${n}</button>`).join(''));
+      html('.jbx-cats', 'cat', st.cat, () => [['radio', 'Radio'], ['podcast', 'Podcast'], ['apple', 'Apple<br>Music'], ['playlist', 'Play-<br>lister']].map(([k, n]) => `<button class="${st.cat === k ? 'on' : ''}" data-act="jbCat" data-k="${k}">${n}</button>`).join(''));
       const inp = $('[data-jbq]'); inp.placeholder = st.ph || 'Søg …'; if (document.activeElement !== inp && inp.value !== (st.q || '')) inp.value = st.q || '';
       $('.jbx-n').textContent = st.busy ? '…' : st.items ? String(st.items.length) : '';
       html('.jbx-list', 'list', JSON.stringify([st.items, st.err]), () => st.err ? `<div class="jbx-empty">${esc(st.err)}</div>` : !st.items || !st.items.length ? `<div class="jbx-empty">${esc(st.empty || 'Intet fundet')}</div>`
