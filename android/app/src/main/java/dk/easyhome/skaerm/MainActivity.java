@@ -187,6 +187,12 @@ public class MainActivity extends Activity {
                             });
                             return;
                         }
+                        // Oplæsning: Androids egen danske stemme siger en kort tekst ({text}) – fx Geminis bekræftelse
+                        if (in != null && "speak".equals(in.optString("op"))) {
+                            final Object id = in.opt("id"); final String txt = in.optString("text");
+                            ui.post(() -> { boolean ok = speak(txt); try { reply.postMessage("{\"id\":" + org.json.JSONObject.wrap(id) + ",\"ok\":" + ok + "}"); } catch (Exception ignored) { } });
+                            return;
+                        }
                         // Tal ind (fx indkøb i Madro): Androids egen talegenkendelse på dansk – svarer med det, der blev sagt
                         if (in != null && "listen".equals(in.optString("op"))) {
                             final Object id = in.opt("id");
@@ -361,6 +367,22 @@ public class MainActivity extends Activity {
         else if (!String.valueOf(web.getUrl()).startsWith(APP_URL)) web.loadUrl(APP_URL);
     }
 
+    // ---------- Oplæsning (TextToSpeech på dansk) ----------
+    private android.speech.tts.TextToSpeech tts; private boolean ttsReady; private String ttsPending;
+    private boolean speak(String txt) {
+        if (txt == null || txt.trim().isEmpty()) return false;
+        if (tts == null) {
+            ttsPending = txt;
+            tts = new android.speech.tts.TextToSpeech(getApplicationContext(), st -> {
+                ttsReady = st == android.speech.tts.TextToSpeech.SUCCESS;
+                if (ttsReady) { try { tts.setLanguage(new java.util.Locale("da", "DK")); } catch (Exception ignored) { } if (ttsPending != null) { tts.speak(ttsPending, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "eh"); ttsPending = null; } }
+            });
+            return true;
+        }
+        if (!ttsReady) { ttsPending = txt; return true; }
+        return tts.speak(txt, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "eh") == android.speech.tts.TextToSpeech.SUCCESS;
+    }
+
     // ---------- Talegenkendelse ----------
     private android.speech.SpeechRecognizer speech;
     private final Disco disco = new Disco();
@@ -425,6 +447,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         try { if (speech != null) speech.destroy(); } catch (Exception ignored) { }
+        try { if (tts != null) tts.shutdown(); } catch (Exception ignored) { }
         disco.stop();
         wiz.close();
         cam.close();

@@ -1,5 +1,5 @@
 {
-  "version": "1.355.0",
+  "version": "1.356.0",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,17 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.356.0",
+      "date": "25. december 2026",
+      "title": "Gemini svarer højt",
+      "items": [
+        "Når Gemini har forstået, hvad du sagde, bekræfter den det højt og på skærmen – fx \"Klart, jeg sætter mælk og tomatpuré på indkøbssedlen\"",
+        "Har den hørt forkert, tryk Fortryd, mens bjælken løber",
+        "Varer, Gemini har forstået, kommer direkte på indkøbssedlen",
+        "Oplæsningen kræver den nye app – tryk Opdater appen, når den dukker op"
+      ]
+    },
     {
       "version": "1.355.0",
       "date": "25. december 2026",

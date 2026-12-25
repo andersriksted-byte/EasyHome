@@ -3347,6 +3347,7 @@ async function vaGemini(text) {
   const rooms = lyRooms().map((r) => r.name).filter((n) => n !== 'Uden rum'); const players = (S.state.players || []).map((p) => p.name);
   const favs = S.favorites().slice(0, 40).map((f) => f.name); const fam = members().map((m) => m.name.split(' ')[0]); const now = new Date();
   const sys = `Du er stemmeassistent på en dansk families vægskærm (easyHome). Omsæt det sagte til en liste af enkle handlinger og svar KUN med JSON: {"acts":[...]}.
+Tilføj altid "svar": én kort, venlig dansk sætning, der bekræfter præcis hvad du gør (nævn varer, rum, personer og dage), fx "Klart, jeg sætter mælk og tomatpuré på indkøbssedlen." – den læses højt.
 Typer:
 {"t":"lys","cmd":"<kort dansk kommando>"} fx "tænd lyset i Stue 40 procent varm", "sluk lyset i Køkken", "tænd lyset i alle rød". Rum (brug navnene præcist): ${rooms.join(', ') || 'ingen'}. Farver: ${LY_COLS.map((c) => c[1]).join(', ')}. Hvide toner: ${LY_WHITE.map((c) => c[1]).join(', ')}.
 {"t":"musik","cmd":"<kort dansk kommando>"} fx "spil <favorit eller kunstner og sang> i <rum>", "pause i <rum>", "lydstyrke 30 i <rum>", "skru op i <rum>". Højttalerrum: ${players.join(', ') || 'ingen'}. Favoritter: ${favs.join(', ') || 'ingen'}.
@@ -3360,7 +3361,7 @@ Typer:
 {"t":"?","txt":"<kort forklaring på dansk>"} hvis noget ikke kan forstås eller ikke kan gøres.
 I dag er ${DAYS_LONG[now.getDay()]} ${TD.iso(now)}, kl. ${hhmm(now)}.`;
   const r = await GM.ask(settings, text, { json: true, system: sys });
-  const acts = Array.isArray(r) ? r : (r && r.acts) || []; const out = [];
+  const acts = Array.isArray(r) ? r : (r && r.acts) || []; const out = []; out.reply = (r && r.svar) || '';
   const dayLbl = (iso) => { if (!iso) return ''; const d = TD.fromIso(iso); const k = Math.round((startOfDay(d) - startOfDay(now)) / 864e5); return k === 0 ? 'i dag' : k === 1 ? 'i morgen' : `${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`; };
   for (const a of acts) {
     try {
@@ -3372,7 +3373,12 @@ I dag er ${DAYS_LONG[now.getDay()]} ${TD.iso(now)}, kl. ${hhmm(now)}.`;
       else if (a.t === 'todo' && a.title) { if (!svcUsed('todo')) { out.push({ ok: false, txt: 'To do er slået fra' }); continue; }
         const m = a.who ? members().find((x) => vaNorm(x.name.split(' ')[0]) === vaNorm(a.who)) : null; const due = /^\d{4}-\d\d-\d\d$/.test(a.date || '') ? a.date : '';
         out.push({ ok: true, sure: true, ic: '☐', txt: `To do: ${a.title}${m ? ' · ' + m.name.split(' ')[0] : ''}${due ? ' · ' + dayLbl(due) : ''}`, run: async () => { TD.addItem({ title: a.title, who: m ? [m.id] : '', due }); toast('Lagt på to do'); if (ui.page === 'todo') renderMain(false); } }); }
-      else if (a.t === 'indkob' && (a.items || []).length) { const txt = 'køb ' + a.items.join(', '); out.push({ ok: true, ic: '🛒', madro: true, txt: `Indkøb: ${a.items.join(', ')}`, run: async () => { mdRevIngest(txt); mdRevRender(); } }); }
+      else if (a.t === 'indkob' && (a.items || []).length) { const txt = 'køb ' + a.items.join(', ');
+        out.push({ ok: true, sure: true, ic: '🛒', txt: `Indkøbssedlen: ${a.items.join(', ')}`, run: async () => {
+          try { if (MD.state.status !== 'ok') { MD.start(); for (let i = 0; i < 40 && MD.state.status !== 'ok' && MD.state.status !== 'error' && MD.state.status !== 'nologin'; i++) await new Promise((res) => setTimeout(res, 250)); }
+            if (MD.state.status !== 'ok') throw new Error('Madro er ikke klar');
+            for (const it of a.items) await MD.addItem(it); toast('🛒 Sat på indkøbssedlen'); }
+          catch (e) { mdRevIngest(txt); mdRevRender(); } } }); }
       else if (a.t === 'madplan' && a.cmd) out.push({ ok: true, ic: '🍽️', madro: true, txt: `Madplan: ${a.cmd}`, run: async () => { mdRevIngest(a.cmd); mdRevRender(); } });
       else if (a.t === 'overblik') out.push({ ok: true, sure: true, info: true, ic: '📋', txt: 'Vis dagens overblik', run: async () => svDayOpen() });
       else if (a.t === 'bil' && /^(climate_on|climate_off|start|stop)$/.test(a.cmd || '')) { if (!svcUsed('tesla')) { out.push({ ok: false, txt: 'Bilen er ikke forbundet' }); continue; }
@@ -3403,12 +3409,14 @@ async function jbDj(mood, pid) {
   toast(n ? `🎧 ${n} numre til ${mood}` : 'Fandt ingen numre – prøv en anden stemning');
   [800, 2500].forEach((ms) => setTimeout(() => loadSonos(), ms));
 }
+// Oplæsning med skærmens danske stemme (Android-appen, op "speak"); intet sker på telefon/Mac
+const vaSay = (t) => { if (t && LY.isHub()) LY.native('speak', { text: String(t).slice(0, 300) }, 4000).catch(() => {}); };
 // Først de faste mønstre (hurtigt); forstår de ikke det hele, og er Gemini sat op, spørges Gemini
 async function vaPlan(text, ai = true) {
   const base = await vaPlanBase(text);
   if (!ai || !GM.configured(settings) || (base.length && base.every((a) => a.ok))) return base;
   if (VOX.st) { VOX.st.work = true; VOX.st.gem = true; vaRender(); }
-  try { const g = await vaGemini(text); if (g.some((a) => a.ok)) return g.map((a) => ({ ...a, ai: true })); return base.length ? base : g; }
+  try { const g = await vaGemini(text); if (g.some((a) => a.ok)) { const acts = g.map((a) => ({ ...a, ai: true })); acts.reply = g.reply; return acts; } return base.length ? base : g; }
   catch (e) { return base.concat([{ ok: false, txt: 'Gemini: ' + e.message }]); }
 }
 async function vaPlanBase(text) {
@@ -3446,8 +3454,8 @@ function vaRender() {
   const acts = (st.acts || []); const sel = acts.filter((a) => a.ok && a.on !== false).length;
   m.innerHTML = `<div class="upd-box va-in"><div class="va-h"><i class="va-orb${st.busy ? ' on' : ''}">${st.busy ? '<i class="md-wave"><i></i><i></i><i></i><i></i></i>' : '🎤'}</i><span><small>${st.busy ? 'Jeg lytter …' : st.work ? (st.gem ? '✨ Spørger Gemini …' : 'Et øjeblik …') : st.auto ? 'Udfører …' : 'Det hørte jeg'}</small></span></div>
     ${st.busy ? '' : `<div class="va-heard"><input id="vaText" value="${esc(st.heard || '')}" aria-label="Det sagte – ret hvis nødvendigt" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-act=vaRedo]').click()}"><button class="va-redo" data-act="vaRedo">Forstå igen</button></div>`}
-    ${acts.length ? `<div class="va-sub">Det vil jeg gøre</div><div class="va-acts">${acts.map((a, i) => a.ok ? `<button class="va-act${a.on === false ? ' off' : ''}" data-act="vaTog" data-i="${i}"><i class="va-ck">${a.on === false ? '' : '✓'}</i>${a.img ? `<i class="va-img" style="background-image:url('${esc(a.img)}')"></i>` : `<i class="va-ic">${a.ic || '•'}</i>`}<span>${esc(a.txt)}</span></button>` : `<div class="va-act no"><i class="va-ic">✗</i><span>${esc(a.txt)}</span></div>`).join('')}</div>` : ''}
-    ${st.auto ? `<div class="va-f va-fauto"><button class="btn big" data-act="vaX">Fortryd</button><i class="va-bar"></i></div>` : ''}<div class="va-f"${st.auto ? ' hidden' : ''}><button class="btn big" data-act="vaX">Annullér</button><button class="btn big" data-act="vaAgain"${st.busy ? ' disabled' : ''}>🎤 Tal igen</button><button class="btn big primary" data-act="vaGo"${sel && !st.busy && !st.work ? '' : ' disabled'}>Udfør${sel > 1 ? ` (${sel})` : ''}</button></div></div>`;
+    ${acts.reply ? `<div class="va-reply">✨ ${esc(acts.reply)}</div>` : ''}${acts.length ? `<div class="va-sub">Det vil jeg gøre</div><div class="va-acts">${acts.map((a, i) => a.ok ? `<button class="va-act${a.on === false ? ' off' : ''}" data-act="vaTog" data-i="${i}"><i class="va-ck">${a.on === false ? '' : '✓'}</i>${a.img ? `<i class="va-img" style="background-image:url('${esc(a.img)}')"></i>` : `<i class="va-ic">${a.ic || '•'}</i>`}<span>${esc(a.txt)}</span></button>` : `<div class="va-act no"><i class="va-ic">✗</i><span>${esc(a.txt)}</span></div>`).join('')}</div>` : ''}
+    ${st.auto ? `<div class="va-f va-fauto"><button class="btn big" data-act="vaX">Fortryd</button><i class="va-bar" style="--vams:${(st.autoMs || 1500) / 1000}s"></i></div>` : ''}<div class="va-f"${st.auto ? ' hidden' : ''}><button class="btn big" data-act="vaX">Annullér</button><button class="btn big" data-act="vaAgain"${st.busy ? ' disabled' : ''}>🎤 Tal igen</button><button class="btn big primary" data-act="vaGo"${sel && !st.busy && !st.work ? '' : ' disabled'}>Udfør${sel > 1 ? ` (${sel})` : ''}</button></div></div>`;
 }
 async function vaInterpret(text) { VOX.st = { heard: text, work: true, acts: [] }; vaRender(); const acts = await vaPlan(text); if (!VOX.st) return; VOX.st = { heard: text, acts }; vaRender(); vaMaybeAuto(); }
 // Tydelige kommandoer udføres med det samme (kort "Udfører …" med Fortryd); er skærmen i tvivl, venter den på Udfør
@@ -3455,9 +3463,11 @@ function vaMaybeAuto() {
   const st = VOX.st; if (!st || !st.acts || !st.acts.length) return;
   // Indkøb/madplan: direkte videre til Madros rettevindue (der rettes og gemmes) – intet ekstra Udfør-tryk
   if (st.acts.length === 1 && (st.acts[0].madro || st.acts[0].info) && st.acts[0].ok) { const a = st.acts[0]; VOX.st = null; vaRender(); a.run().catch((e) => toast(e.message)); return; }
+  if (st.acts.reply) vaSay(st.acts.reply);
   if (!st.acts.every((a) => a.ok && a.sure && !a.madro)) return;
+  const ms = st.acts.reply ? Math.min(9000, 2500 + st.acts.reply.length * 60) : 1500; st.autoMs = ms;
   st.auto = true; vaRender();
-  st.autoT = setTimeout(() => { if (VOX.st === st) { const b = document.querySelector('#vaBox [data-act=vaGo]'); if (b) act.vaGo(b); } }, 1500);
+  st.autoT = setTimeout(() => { if (VOX.st === st) { const b = document.querySelector('#vaBox [data-act=vaGo]'); if (b) act.vaGo(b); } }, ms);
 }
 let vaBusy = false;
 async function vaListen() {
