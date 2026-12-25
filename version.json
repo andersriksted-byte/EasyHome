@@ -1,5 +1,5 @@
 {
-  "version": "1.358.3",
+  "version": "1.358.4",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,15 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.358.4",
+      "date": "25. december 2026",
+      "title": "Hele køen i jukeboksen",
+      "items": [
+        "Kø viser nu alle numre fra det, der spiller, og frem – også når en hel playliste er sat i kø",
+        "Køen opdateres af sig selv lige efter, at en playliste er tilføjet"
+      ]
+    },
     {
       "version": "1.358.3",
       "date": "25. december 2026",

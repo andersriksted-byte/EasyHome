@@ -8859,7 +8859,7 @@ const act = {
     else { cg.playerIds = cur.concat([pid]); tick(); sonosDo(() => S.addPlayer(pid)).finally(tick); } },
   jbAskGo: (b) => { const i = +b.dataset.i, m = b.dataset.m; document.getElementById('jbAsk')?.remove(); const x = (ui.jbItems || [])[i]; if (!x || !x.t) return;
     if (m === 'now') { act.jbPlay({ dataset: { i: String(i), go: '1' } }); return; }
-    if (x.k === 'p' || x.k === 'f') { S.enqueueByName(x.name, m).then((r) => { ui.jbQL = null; toast(r === 'play' ? 'Spiller: ' + x.name : (m === 'next' ? 'Spilles som næste: ' : 'Sat sidst i køen: ') + x.name); phMusTick(phCfg(), Date.now()); }).catch((e) => toast(e.message)); return; }
+    if (x.k === 'p' || x.k === 'f') { S.enqueueByName(x.name, m).then((r) => { ui.jbQL = null; [1500, 4000].forEach((ms) => setTimeout(() => { if (ui.jbQL) ui.jbQL.at = 0; phMusTick(phCfg(), Date.now()); }, ms)); toast(r === 'play' ? 'Spiller: ' + x.name : (m === 'next' ? 'Spilles som næste: ' : 'Sat sidst i køen: ') + x.name); phMusTick(phCfg(), Date.now()); }).catch((e) => toast(e.message)); return; }
     const t = x.t; S.playApple(t, m === 'next' ? true : 'end').then((r) => { ui.jbQL = null; if (m === 'end') ui.jbQd = { ...(ui.jbQd || {}), [t.id || t.album]: 1 };
       toast(r === 'play' ? 'Spiller: ' + t.title : (m === 'next' ? 'Spilles som næste: ' : 'Sat sidst i køen: ') + t.title); amRemember(t); phMusTick(phCfg(), Date.now()); }).catch((e) => toast(e.message)); },
   jbQDel: (b) => { const x = (ui.jbItems || [])[+b.dataset.i]; if (!x || x.k !== 'q' || x.on) return;
