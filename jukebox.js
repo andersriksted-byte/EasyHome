@@ -13,18 +13,19 @@ const AY = TOP + (W - 2 * MX) / 2; // buens centrum (y)
 const DOME = 200, DB = 700; // kuppelvinduets indrykning og bund
 const RS = .78, RX = 238, RY = 404; // pladeskifteren: tegnet i målestok 760×380 og skaleret ind i kuplen
 const PX = 330, PY = 680, WIN = { x: 160, y: 480, w: 760, h: 380 };
-const UX1 = 300, UX2 = 780, UT = 1258, UC = 1500, UR = 240, UW = 54; // U-røret
+const UX1 = 300, UX2 = 780, UT = 1458, UC = 1600, UR = 240, URY = 150, UW = 54; // U-røret (flad bund)
+const MY = 1662; // medaljonens midte // U-røret
 const BANDS = [[700, 836]]; // krombånd over søjlerne (y fra–til)
 
 const mix = (stops, t) => { const k = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(k)), f = k - i, a = stops[i], c = stops[i + 1]; return `rgb(${a[0] + (c[0] - a[0]) * f | 0},${a[1] + (c[1] - a[1]) * f | 0},${a[2] + (c[2] - a[2]) * f | 0})`; };
 function cyl(ctx, pathFn, w, stops) { const n = 14; for (let i = 0; i < n; i++) { const t = i / (n - 1); ctx.lineWidth = w * (1 - t * 0.92); ctx.strokeStyle = mix(stops, t); ctx.lineCap = 'round'; pathFn(); ctx.stroke(); } }
 function arch(ctx, inset, bottom) { const L = MX + inset, R = W - MX - inset, r = (R - L) / 2; ctx.beginPath(); ctx.moveTo(L, bottom); ctx.lineTo(L, AY); ctx.arc(cx, AY, r, Math.PI, 0); ctx.lineTo(R, bottom); }
-function uPath(ctx, o = 0) { ctx.beginPath(); ctx.moveTo(UX1 + o, UT); ctx.lineTo(UX1 + o, UC); ctx.arc(cx, UC, UR - o, Math.PI, 0, true); ctx.lineTo(UX2 - o, UT); }
+function uPath(ctx, o = 0) { ctx.beginPath(); ctx.moveTo(UX1 + o, UT); ctx.lineTo(UX1 + o, UC); ctx.ellipse(cx, UC, UR - o, URY - o, 0, Math.PI, 0, true); ctx.lineTo(UX2 - o, UT); }
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 function pts(fn) { const c = document.createElement('canvas').getContext('2d'), p = []; // punkter langs en sti (hver 8. px)
   const segs = fn(); for (const [a, b] of segs) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < d; s += 8) p.push([a[0] + (b[0] - a[0]) * s / d, a[1] + (b[1] - a[1]) * s / d]); } return p; }
 function archPts(ins) { const L = MX + ins, R = W - MX - ins, r = (R - L) / 2, p = []; for (let y = TB; y > AY; y -= 8) p.push([L, y]); for (let a = Math.PI; a <= 2 * Math.PI; a += 8 / r) p.push([cx + Math.cos(a) * r, AY + Math.sin(a) * r]); for (let y = AY; y <= TB; y += 8) p.push([R, y]); return p; }
-function uPts() { const p = []; for (let y = UT; y < UC; y += 8) p.push([UX1, y]); for (let a = Math.PI; a >= 0; a -= 8 / UR) p.push([cx + Math.cos(a) * UR, UC + Math.sin(a) * UR]); for (let y = UC; y > UT; y -= 8) p.push([UX2, y]); return p; }
+function uPts() { const p = []; for (let y = UT; y < UC; y += 8) p.push([UX1, y]); for (let a = Math.PI; a >= 0; a -= 8 / UR) p.push([cx + Math.cos(a) * UR, UC + Math.sin(a) * URY]); for (let y = UC; y > UT; y -= 8) p.push([UX2, y]); return p; }
 const ease = (t) => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2), cl = (v, a, b) => Math.max(a, Math.min(b, v)), seg = (T, a, b) => ease(cl((T - a) / (b - a), 0, 1)), L = (a, b, t) => a + (b - a) * t;
 function bar(b, x, y, w, h) { const g = b.createLinearGradient(0, y, 0, y + h); [[0, '#55586a'], [.25, '#f4f5fb'], [.5, '#9a9eb2'], [.75, '#e6e8f2'], [1, '#3a3c4a']].forEach(([o, c]) => g.addColorStop(o, c)); rr(b, x, y, w, h, h / 2); b.fillStyle = g; b.fill(); }
 function wood(b, clip, dark) { // mahogni med årer
@@ -73,9 +74,9 @@ function drawGlass(b) {
   b.restore(); b.globalAlpha = .35; b.strokeStyle = '#fff'; b.lineWidth = 5; b.beginPath(); b.arc(cx, AY, r - 16, Math.PI * 1.12, Math.PI * 1.42); b.stroke(); b.globalAlpha = 1;
   // titelpanel, display og små skærme som glas
   const sheen = (x, y, w, h, rad, a) => { b.save(); rr(b, x, y, w, h, rad); b.clip(); g = b.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.45, `rgba(255,255,255,${a * .25})`); g.addColorStop(.46, 'rgba(255,255,255,0)'); b.fillStyle = g; b.fillRect(x, y, w, h); b.restore(); };
-  sheen(205, 779, 670, 318, 16, .1); sheen(336, 1138, 408, 96, 9, .45); sheen(219, 1155, 94, 58, 7, .3); sheen(767, 1155, 94, 58, 7, .3);
+  sheen(205, 779, 670, 518, 16, .1); sheen(336, 1338, 408, 96, 9, .45); sheen(219, 1355, 94, 58, 7, .3); sheen(767, 1355, 94, 58, 7, .3);
   // medaljon og knapper: blank top
-  for (const [x, rad] of [[cx, 72], [404, 39], [676, 39]]) { b.save(); b.beginPath(); b.arc(x, 1580, rad, 0, 7); b.clip(); g = b.createRadialGradient(x - rad * .3, 1580 - rad * .6, 2, x - rad * .3, 1580 - rad * .6, rad * .9); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); b.fillStyle = g; b.fillRect(x - rad, 1580 - rad, rad * 2, rad * 2); b.restore(); }
+  for (const [x, rad] of [[cx, 49], [436, 27], [644, 27]]) { b.save(); b.beginPath(); b.arc(x, MY, rad, 0, 7); b.clip(); g = b.createRadialGradient(x - rad * .3, MY - rad * .6, 2, x - rad * .3, MY - rad * .6, rad * .9); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); b.fillStyle = g; b.fillRect(x - rad, MY - rad, rad * 2, rad * 2); b.restore(); }
 }
 
 // ---------- Kabinettet (tegnes én gang) ----------
@@ -117,18 +118,20 @@ function drawBase(b) {
   // krom-rist under kuplen
   for (let k = 0; k < 4; k++) bar(b, 222, 712 + k * 12, 636, 9);
   // titelpanel med vælgertaster i midten
-  cyl(b, () => rr(b, 196, 770, 688, 336, 22), 16, CHROME); rr(b, 205, 779, 670, 318, 16); g = b.createLinearGradient(0, 779, 0, 1097); g.addColorStop(0, '#2a1a12'); g.addColorStop(1, '#120a06'); b.fillStyle = g; b.fill();
+  cyl(b, () => rr(b, 196, 770, 688, 536, 22), 16, CHROME); rr(b, 205, 779, 670, 518, 16); g = b.createLinearGradient(0, 779, 0, 1297); g.addColorStop(0, '#2a1a12'); g.addColorStop(1, '#120a06'); b.fillStyle = g; b.fill();
   rr(b, 486, 842, 108, 248, 10); g = b.createLinearGradient(486, 0, 594, 0); g.addColorStop(0, '#6d7184'); g.addColorStop(.5, '#e6e8f2'); g.addColorStop(1, '#6d7184'); b.fillStyle = g; b.fill();
   rr(b, 492, 848, 96, 236, 8); b.fillStyle = '#1a0606'; b.fill();
-  for (const x of [196, 860]) { rr(b, x - 8, 760, 32, 356, 10); g = b.createLinearGradient(x - 8, 0, x + 24, 0); g.addColorStop(0, '#4a4d5c'); g.addColorStop(.5, '#f2f3f9'); g.addColorStop(1, '#4a4d5c'); b.fillStyle = g; b.fill(); for (let y = 776; y < 1104; y += 14) { b.fillStyle = 'rgba(0,0,0,.25)'; b.fillRect(x - 6, y, 28, 3); } }
-  // kromgitter med display
+  for (const x of [196, 860]) { rr(b, x - 8, 760, 32, 556, 10); g = b.createLinearGradient(x - 8, 0, x + 24, 0); g.addColorStop(0, '#4a4d5c'); g.addColorStop(.5, '#f2f3f9'); g.addColorStop(1, '#4a4d5c'); b.fillStyle = g; b.fill(); for (let y = 776; y < 1304; y += 14) { b.fillStyle = 'rgba(0,0,0,.25)'; b.fillRect(x - 6, y, 28, 3); } }
+  // kromgitter med display (200 lavere end før)
+  b.save(); b.translate(0, 200);
   rr(b, 210, 1118, 660, 136, 12); b.fillStyle = '#140a06'; b.fill();
   for (let x = 216; x < 866; x += 13) { g = b.createLinearGradient(x, 0, x + 10, 0); g.addColorStop(0, '#5a5d6e'); g.addColorStop(.5, '#f2f3f9'); g.addColorStop(1, '#4a4c5a'); b.fillStyle = g; b.fillRect(x, 1122, 10, 128); }
   b.fillStyle = 'rgba(200,20,20,.55)'; for (let x = 222; x < 866; x += 39) b.fillRect(x, 1200, 6, 50);
   for (const [x, w] of [[214, 104], [762, 104]]) { cyl(b, () => rr(b, x, 1150, w, 68, 10), 10, CHROME); rr(b, x + 5, 1155, w - 10, 58, 7); g = b.createLinearGradient(0, 1155, 0, 1213); g.addColorStop(0, '#0e2a1c'); g.addColorStop(1, '#051a10'); b.fillStyle = g; b.fill(); }
   cyl(b, () => rr(b, 330, 1132, 420, 108, 12), 12, CHROME); rr(b, 336, 1138, 408, 96, 9); g = b.createLinearGradient(0, 1138, 0, 1234); g.addColorStop(0, '#fff3a0'); g.addColorStop(.5, '#ffd23a'); g.addColorStop(1, '#e8a810'); b.fillStyle = g; b.fill();
+  b.restore();
   // gitterfront inden for U-røret
-  const inner = () => { b.beginPath(); b.moveTo(UX1 + 4, UT); b.lineTo(UX1 + 4, UC); b.arc(cx, UC, UR - 4, Math.PI, 0, true); b.lineTo(UX2 - 4, UT); b.closePath(); };
+  const inner = () => { b.beginPath(); b.moveTo(UX1 + 4, UT); b.lineTo(UX1 + 4, UC); b.ellipse(cx, UC, UR - 4, URY - 4, 0, Math.PI, 0, true); b.lineTo(UX2 - 4, UT); b.closePath(); };
   b.save(); inner(); b.clip(); g = b.createRadialGradient(cx, 1480, 40, cx, 1480, 360); g.addColorStop(0, '#6a5a3a'); g.addColorStop(1, '#1e160c'); b.fillStyle = g; b.fillRect(0, UT, W, 600);
   for (let y = UT; y < 1760; y += 6) for (let x = 300; x < 780; x += 6) { b.fillStyle = (x + y) % 12 ? 'rgba(0,0,0,.18)' : 'rgba(255,230,180,.06)'; b.fillRect(x, y, 3, 3); }
   for (let k = -12; k < 14; k++) { cyl(b, () => { b.beginPath(); b.moveTo(300 + k * 70, UT); b.lineTo(300 + k * 70 + 560, UT + 560); }, 7, CHROME); cyl(b, () => { b.beginPath(); b.moveTo(780 - k * 70, UT); b.lineTo(780 - k * 70 - 560, UT + 560); }, 7, CHROME); }
@@ -136,11 +139,11 @@ function drawBase(b) {
   b.restore();
   cyl(b, () => uPath(b), UW + 2, GLASS);
   // medaljon (afspil/pause) og forrige/næste
-  cyl(b, () => { b.beginPath(); b.arc(cx, 1580, 82, 0, 7); }, 20, CHROME);
-  g = b.createRadialGradient(cx - 20, 1556, 6, cx, 1580, 74); g.addColorStop(0, '#ff7a5a'); g.addColorStop(.6, '#c41810'); g.addColorStop(1, '#5a0404'); b.beginPath(); b.arc(cx, 1580, 72, 0, 7); b.fillStyle = g; b.fill();
-  b.save(); b.translate(cx, 1580); b.fillStyle = 'rgba(255,200,60,.35)'; b.beginPath(); for (let i = 0; i < 16; i++) { const r = i % 2 ? 26 : 66, a = i * Math.PI / 8 - Math.PI / 2; b.lineTo(Math.cos(a) * r, Math.sin(a) * r); } b.fill(); b.restore();
-  for (const [x, d] of [[404, -1], [676, 1]]) { cyl(b, () => { b.beginPath(); b.arc(x, 1580, 46, 0, 7); }, 14, CHROME); g = b.createRadialGradient(x - 10, 1568, 4, x, 1580, 40); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#8a8ea2'); b.beginPath(); b.arc(x, 1580, 39, 0, 7); b.fillStyle = g; b.fill();
-    b.fillStyle = '#20222f'; b.beginPath(); b.moveTo(x + d * 12, 1580); b.lineTo(x - d * 10, 1564); b.lineTo(x - d * 10, 1596); b.fill(); b.fillRect(d < 0 ? x - 18 : x + 13, 1564, 5, 32); }
+  cyl(b, () => { b.beginPath(); b.arc(cx, MY, 56, 0, 7); }, 14, CHROME);
+  g = b.createRadialGradient(cx - 14, MY - 16, 4, cx, MY, 50); g.addColorStop(0, '#ff7a5a'); g.addColorStop(.6, '#c41810'); g.addColorStop(1, '#5a0404'); b.beginPath(); b.arc(cx, MY, 49, 0, 7); b.fillStyle = g; b.fill();
+  b.save(); b.translate(cx, MY); b.fillStyle = 'rgba(255,200,60,.35)'; b.beginPath(); for (let i = 0; i < 16; i++) { const r = i % 2 ? 17 : 44, a = i * Math.PI / 8 - Math.PI / 2; b.lineTo(Math.cos(a) * r, Math.sin(a) * r); } b.fill(); b.restore();
+  for (const [x, d] of [[436, -1], [644, 1]]) { cyl(b, () => { b.beginPath(); b.arc(x, MY, 32, 0, 7); }, 10, CHROME); g = b.createRadialGradient(x - 7, MY - 8, 3, x, MY, 28); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#8a8ea2'); b.beginPath(); b.arc(x, MY, 27, 0, 7); b.fillStyle = g; b.fill();
+    b.fillStyle = '#20222f'; b.beginPath(); b.moveTo(x + d * 9, MY); b.lineTo(x - d * 7, MY - 11); b.lineTo(x - d * 7, MY + 11); b.fill(); b.fillRect(d < 0 ? x - 13 : x + 9, MY - 11, 4, 22); }
   // sokkel med plads til pauseskærmens knapper
   bar(b, MX, 1772, W - 2 * MX, 22);
   rr(b, MX + 30, 1794, W - 2 * MX - 60, 110, [0, 0, 26, 26]); g = b.createLinearGradient(0, 1794, 0, 1904); g.addColorStop(0, '#3a1608'); g.addColorStop(1, '#120603'); b.fillStyle = g; b.fill();
@@ -239,7 +242,7 @@ export function mountJukebox(host) {
     for (const [x, y, f, ph] of [[436, 262, 1.1, 0], [668, 300, .8, 2], [560, 386, 1.3, 4], [300, 372, .9, 5.2]]) { const w = .5 - .5 * Math.cos(t / 1000 * f + ph), k = w * w * w * w; if (k < .05) continue; const r = 6 + k * 16;
       nc.globalAlpha = k; nc.strokeStyle = '#ffffff'; nc.lineWidth = 2; nc.beginPath(); nc.moveTo(x - r, y); nc.lineTo(x + r, y); nc.moveTo(x, y - r); nc.lineTo(x, y + r); nc.stroke(); nc.fillStyle = '#fff'; nc.beginPath(); nc.arc(x, y, 3 + k * 3, 0, 7); nc.fill(); }
     nc.restore();
-    nc.lineWidth = 5; nc.strokeStyle = '#ffb04a'; nc.beginPath(); nc.arc(cx, 1580, 90, 0, 7); nc.stroke();
+    nc.lineWidth = 5; nc.strokeStyle = '#ffb04a'; nc.beginPath(); nc.arc(cx, MY, 62, 0, 7); nc.stroke();
     nc.lineWidth = 6; nc.strokeStyle = `hsl(${(hue + 24) % 360} 100% 62%)`; nc.beginPath(); nc.roundRect(244, 1774, 592, 104, 52); nc.stroke();
     nc.save(); nc.translate(RX, RY); nc.scale(RS, RS); nc.translate(-WIN.x, -WIN.y); nc.lineWidth = 4; nc.strokeStyle = 'rgba(255,190,90,.9)'; nc.beginPath(); nc.arc(PX, PY, 146, 0, 7); nc.stroke(); nc.restore();
     // glød: kvart opløsning, sløret, lagt på med "lighter"
@@ -320,7 +323,7 @@ export function mountJukebox(host) {
       const inp = $('[data-jbq]'); inp.placeholder = st.ph || 'Søg …'; if (document.activeElement !== inp && inp.value !== (st.q || '')) inp.value = st.q || '';
       $('.jbx-n').textContent = st.busy ? '…' : st.items ? String(st.items.length) : '';
       html('.jbx-list', 'list', JSON.stringify([st.items, st.err]), () => st.err ? `<div class="jbx-empty">${esc(st.err)}</div>` : !st.items || !st.items.length ? `<div class="jbx-empty">${esc(st.empty || 'Intet fundet')}</div>`
-        : st.items.map((x, i) => `<button class="jbx-it${x.on ? ' on' : ''}" data-act="jbPlay" data-i="${i}"><i style="${x.img ? `background-image:url('${esc(x.img)}')` : `background:linear-gradient(135deg,${COLS[i % COLS.length][0]},#120808)`}"></i><span><b>${esc(x.name)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></button>`).join(''));
+        : st.items.map((x, i) => `<button class="jbx-it${x.on ? ' on' : ''}" data-act="jbPlay" data-i="${i}"><em>${'ABCDEFGHJK'[Math.floor(i / 9) % 10]}${i % 9 + 1}</em><i style="${x.img ? `background-image:url('${esc(x.img)}')` : `background:linear-gradient(135deg,${COLS[i % COLS.length][0]},#120808)`}"></i><span><b>${esc(x.name)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></button>`).join(''));
     }
   };
 }
