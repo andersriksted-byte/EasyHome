@@ -528,13 +528,14 @@ export async function playApple(t, add = false) {
   if (add) {
     const [ti, pi, mi] = await Promise.all([soap(ip, AVT, 'GetTransportInfo', { InstanceID: 0 }).catch(() => ''), soap(ip, AVT, 'GetPositionInfo', { InstanceID: 0 }).catch(() => ''), soap(ip, AVT, 'GetMediaInfo', { InstanceID: 0 }).catch(() => '')]);
     const fromQueue = /^x-rincon-queue:/.test(unesc(xv(mi, 'CurrentURI'))); const playing = /PLAYING|TRANSITIONING|PAUSED/.test(xv(ti, 'CurrentTransportState'));
-    if (!fromQueue || !playing) add = false; else pos = add === 'end' ? 0 : (+xv(pi, 'Track') || 0) + 1;
+    const cur = +xv(pi, 'Track') || 0;
+    if (!fromQueue || !playing) add = false; else if (typeof add === 'object') pos = Math.max(cur + 1, (add.after || 0) + 1); else pos = add === 'end' ? 0 : cur + 1;
   }
   if (!add) await soap(ip, AVT, 'RemoveAllTracksFromQueue', { InstanceID: 0 }).catch(() => {});
   let ok = false, last = null;
   for (const v of variants) {
     const meta = `<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/"><item id="${v.key}" parentID="" restricted="true"><dc:title>${xe(t.title)}</dc:title><upnp:class>${v.cls}</upnp:class><desc id="cdudn" nameSpace="urn:schemas-rinconnetworks-com:metadata-1-0/">${xe(v.tok)}</desc></item></DIDL-Lite>`;
-    try { await soap(ip, AVT, 'AddURIToQueue', { InstanceID: 0, EnqueuedURI: v.uri, EnqueuedURIMetaData: meta, DesiredFirstTrackNumberEnqueued: add ? pos : 0, EnqueueAsNext: add && add !== 'end' ? 1 : 0 }); ok = true; break; }
+    try { await soap(ip, AVT, 'AddURIToQueue', { InstanceID: 0, EnqueuedURI: v.uri, EnqueuedURIMetaData: meta, DesiredFirstTrackNumberEnqueued: add ? pos : 0, EnqueueAsNext: add && add !== 'end' && typeof add !== 'object' ? 1 : 0 }); ok = true; break; }
     catch (e) { last = e; }
   }
   if (!ok) { try { localStorage.removeItem(AM_KEY); } catch (e) { /* */ } throw new Error('Sonos ville ikke spille nummeret' + (last && /804/.test(last.message) ? ' (Apple Music svarer ikke på jeres konto)' : '')); }
@@ -551,7 +552,7 @@ export async function playApple(t, add = false) {
       throw new Error(`Højttaleren spiller ikke: ${st} · ${stat} · spor ${xv(pi, 'Track')} · ${tu || '–'} · ${cu || '–'} · ${ip}`);
     }
   }
-  justChanged(); state.meta = null; return add === 'end' ? 'end' : add ? 'next' : 'play';
+  justChanged(); state.meta = null; if (typeof add === 'object' && add) return { pos }; return add === 'end' ? 'end' : add ? 'next' : 'play';
 }
 export async function searchApple(q) {
   const u = (e, n) => 'https://itunes.apple.com/search?' + new URLSearchParams({ term: q, media: 'music', entity: e, limit: String(n), country: 'dk' });

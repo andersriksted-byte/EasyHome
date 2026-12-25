@@ -1,5 +1,5 @@
 {
-  "version": "1.351.6",
+  "version": "1.352.0",
   "files": [
     "index.html",
     "app.js",
@@ -63,6 +63,15 @@
     "jb-bebas.woff2"
   ],
   "notes": [
+    {
+      "version": "1.352.0",
+      "date": "25. december 2026",
+      "title": "Kø i jukeboksen",
+      "items": [
+        "Tryk på det røde + ved et nummer i Apple Music for at sætte det i kø – numrene spilles i den rækkefølge, de vælges",
+        "Ny Kø-knap under Playlister viser, hvad der spiller nu og bagefter – tryk på et nummer for at hoppe til det"
+      ]
+    },
     {
       "version": "1.351.6",
       "date": "25. december 2026",

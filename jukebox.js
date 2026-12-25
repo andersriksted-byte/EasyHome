@@ -252,6 +252,10 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-bebas.woff2) format('woff
 .jbx-it.on{background:linear-gradient(#fff8d8,#ffe08a);box-shadow:inset 0 4px 0 #c41810,inset 0 -4px 0 #c41810,0 0 12px #ffb03acc}
 .jbx-it i{order:3;width:42px;height:42px;border-radius:3px;flex:none;background-size:cover;background-position:center;box-shadow:0 0 0 1px #c9b896}
 .jbx-it em{order:1;align-self:stretch;flex:none;width:40px;display:grid;place-items:center;font:400 22px JbRetro,Outfit,system-ui,sans-serif;font-style:normal;color:#fff;background:linear-gradient(#e0301e,#9a0e08);box-shadow:inset -2px 0 0 #6a0806}
+.jbx-it i.q{position:relative;width:50px!important;height:50px!important}
+.jbx-it i.q::after{content:'+';position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:400 24px/1 JbRetro,Outfit,sans-serif;color:#fff;background:radial-gradient(circle at 40% 30%,#ff8a6a,#c41810 70%);box-shadow:0 0 0 2px #f4f5fb,0 2px 3px #0008}
+.jbx-it i.q.qd::after{content:'✓';font:700 16px/1 Outfit,sans-serif;background:radial-gradient(circle at 40% 30%,#8affb0,#16a35a 70%)}
+.jbx-it i.q:active{transform:scale(.92)}
 .jbx-it span{order:2;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:3px;padding:7px 0 6px;box-sizing:border-box;height:100%;overflow:hidden}
 .jbx-it b{font:400 23px/1 JbRetro,Outfit,system-ui,sans-serif;color:#3a1a0e;max-width:100%;padding:0 4px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jbx-it small{font:400 16px/1.1 Outfit,system-ui,sans-serif;max-width:100%;padding:0 4px;box-sizing:border-box;color:#7a5a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -416,11 +420,11 @@ export function mountJukebox(host) {
       $('.jbx-vol i b').style.width = (st.volume || 0) + '%'; $('.jbx-vol span').textContent = st.volume == null ? '–' : st.volume;
       $('.jbx-rooms').style.gridTemplateColumns = `repeat(${st.rooms.length > 4 ? Math.ceil(st.rooms.length / 2) : Math.max(1, st.rooms.length)},1fr)`;
       html('.jbx-rooms', 'rooms', JSON.stringify(st.rooms), () => st.rooms.map((r) => `<button class="${r.on ? 'on' : ''}" data-act="jbRoom" data-pid="${esc(r.id)}" aria-pressed="${r.on}">${esc(r.name)}</button>`).join(''));
-      html('.jbx-cats', 'cat', st.cat, () => [['radio', 'Radio'], ['podcast', 'Podcast'], ['apple', 'Apple<br>Music'], ['playlist', 'Play-<br>lister']].map(([k, n]) => `<button class="${st.cat === k ? 'on' : ''}" data-act="jbCat" data-k="${k}">${n}</button>`).join(''));
+      html('.jbx-cats', 'cat', st.cat, () => [['radio', 'Radio'], ['podcast', 'Podcast'], ['apple', 'Apple<br>Music'], ['playlist', 'Play-<br>lister'], ['queue', 'Kø']].map(([k, n]) => `<button class="${st.cat === k ? 'on' : ''}" data-act="jbCat" data-k="${k}">${n}</button>`).join(''));
       const inp = $('[data-jbq]'); inp.placeholder = st.ph || 'Søg …'; if (document.activeElement !== inp && inp.value !== (st.q || '')) inp.value = st.q || '';
       $('.jbx-n').textContent = st.busy ? '…' : st.items ? String(st.items.length) : '';
       html('.jbx-list', 'list', JSON.stringify([st.items, st.err]), () => st.err ? `<div class="jbx-empty">${esc(st.err)}</div>` : !st.items || !st.items.length ? `<div class="jbx-empty">${esc(st.empty || 'Intet fundet')}</div>`
-        : st.items.map((x, i) => `<button class="jbx-it${x.on ? ' on' : ''}" data-act="jbPlay" data-i="${i}"><em>${'ABCDEFGHJK'[Math.floor(i / 9) % 10]}${i % 9 + 1}</em><i style="${x.img ? `background-image:url('${esc(x.img)}')` : `background:linear-gradient(135deg,${COLS[i % COLS.length][0]},#120808)`}"></i><span><b>${esc(x.name)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></button>`).join(''));
+        : st.items.map((x, i) => `<button class="jbx-it${x.on ? ' on' : ''}" data-act="jbPlay" data-i="${i}"><em>${'ABCDEFGHJK'[Math.floor(i / 9) % 10]}${i % 9 + 1}</em><i ${x.q ? `class="q${x.qd ? ' qd' : ''}" data-act="jbQ" data-i="${i}" aria-label="Sæt i kø" ` : ''}style="${x.img ? `background-image:url('${esc(x.img)}')` : `background:linear-gradient(135deg,${COLS[i % COLS.length][0]},#120808)`}"></i><span><b>${esc(x.name)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></button>`).join(''));
     }
   };
 }

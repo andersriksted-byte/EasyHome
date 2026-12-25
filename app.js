@@ -6472,8 +6472,13 @@ function lytSettings(all) {
 /* ---------- Jukebox-skin på musikpauseskærmen (jukebox.js) ---------- */
 // Kilder: Radio, Podcasts, Apple Music (søgning) og Playlister – med søgefelt. Spilles i den gruppe, skærmen styrer.
 function jbSkin() { const c = phCfg(); settings.photos = { ...c, skin: c.skin === 'jukebox' ? 'plade' : 'jukebox' }; save(); phMusTick(phCfg(), Date.now()); }
+/* jukeboksens Kø-knap: højttalerens kø hentes, når den vises (og igen efter 8 sek.) */
+function jbLoadQ() { if (ui.jbQLoad) return; ui.jbQLoad = true;
+  S.queueList().then((q) => { ui.jbQL = { ...q, at: Date.now() }; }).catch((e) => { ui.jbQL = { items: [], cur: 0, err: e.message, at: Date.now() }; }).finally(() => { ui.jbQLoad = false; phMusTick(phCfg(), Date.now()); }); }
 function jbItems(cat, q) {
   const ql = (q || '').trim().toLowerCase(); const nowFav = S.playingFavId(); const out = [];
+  if (cat === 'queue') { const Q = ui.jbQL; if (!Q || Date.now() - Q.at > 8000) jbLoadQ(); if (!Q) return out;
+    Q.items.filter((x) => x.n >= Q.cur && (!ql || (x.title + ' ' + x.artist).toLowerCase().includes(ql))).forEach((x) => out.push({ k: 'q', n: x.n, name: x.title, sub: x.artist, on: x.n === Q.cur })); return out; }
   if (cat === 'apple') {
     const R = ui.jbRes; if (ql.length >= 2 && R && R.q === ql) { (R.songs || []).forEach((t) => out.push({ k: 'a', t, name: t.title, sub: t.artist, img: t.img })); (R.albums || []).forEach((t) => out.push({ k: 'a', t, name: t.title, sub: 'Album · ' + t.artist, img: t.img })); return out; }
     if (ql.length >= 2) return out; lsGet(AM_REC).forEach((t) => out.push({ k: 'a', t, name: t.title, sub: t.artist || (t.radio ? 'Radio' : ''), img: t.img })); return out;
@@ -6485,14 +6490,14 @@ function jbItems(cat, q) {
 }
 function jbState(now) {
   const np = S.nowPlaying(); const p = S.position(); const d = new Date(now); const cg = S.currentGroup(); const inG = new Set((cg && cg.playerIds) || []);
-  const cat = ui.jbCat || 'playlist'; const items = jbItems(cat, ui.jbQ); ui.jbItems = items;
+  const cat = ui.jbCat || 'playlist'; const items = jbItems(cat, ui.jbQ).map((x) => (x.k === 'a' && x.t && !x.t.radio ? { ...x, q: 1, qd: !!(ui.jbQd || {})[x.t.id || x.t.album] } : x)); ui.jbItems = items;
   const rack = S.favorites().map((f) => S.art(f)).concat(S.state.playlists.map((pl) => S.art(pl))).filter(Boolean).slice(0, 11);
   const key = p && p.dur ? (np.title || '') + '|' + (np.artist || '') : 'radio|' + (np.source || np.container || np.group || '');
   return { key, title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0,
     rooms: (S.state.players || []).map((pl) => ({ id: pl.id, name: pl.name, on: inG.has(pl.id) })).sort((a, b) => a.name.localeCompare(b.name, 'da')),
-    cat, q: ui.jbQ || '', items, rack, busy: !!(ui.jbRes && ui.jbRes.busy), err: cat === 'apple' && !S.canApple() ? 'Apple Music virker kun på vægskærmen' : '',
-    ph: { radio: 'Søg i radio …', podcast: 'Søg i podcasts …', apple: 'Søg i Apple Music …', playlist: 'Søg i playlister …' }[cat],
-    empty: cat === 'apple' ? ((ui.jbQ || '').trim().length >= 2 ? 'Søger …' : 'Skriv for at søge') : 'Intet fundet', date: cap(longDate(d)) + ' · ' + hhmm(d) };
+    cat, q: ui.jbQ || '', items, rack, busy: !!(ui.jbRes && ui.jbRes.busy), err: cat === 'queue' && ui.jbQL && ui.jbQL.err ? ui.jbQL.err : cat === 'apple' && !S.canApple() ? 'Apple Music virker kun på vægskærmen' : '',
+    ph: { queue: 'Søg i køen …', radio: 'Søg i radio …', podcast: 'Søg i podcasts …', apple: 'Søg i Apple Music …', playlist: 'Søg i playlister …' }[cat],
+    empty: cat === 'queue' ? (ui.jbQL ? (ui.jbQL.noQueue ? 'Der spilles ikke fra en kø' : 'Køen er tom') : 'Henter køen …') : cat === 'apple' ? ((ui.jbQ || '').trim().length >= 2 ? 'Søger …' : 'Skriv for at søge') : 'Intet fundet', date: cap(longDate(d)) + ' · ' + hhmm(d) };
 }
 function jbTick(el, now) {
   if (!el._jb) {
@@ -8702,15 +8707,20 @@ const act = {
   jbCtl: (b) => { phMusTap({ closest: () => ({ dataset: { mctl: b.dataset.k } }) }); },
   jbRoom: (b) => { act.sMember({ dataset: { pid: b.dataset.pid }, disabled: false }); setTimeout(() => phMusTick(phCfg(), Date.now()), 300); },
   jbClr: () => { ui.jbQ = ''; ui.jbRes = null; clearTimeout(jbSearchT); const i = document.querySelector('[data-jbq]'); if (i) i.value = ''; phMusTick(phCfg(), Date.now()); },
-  jbCat: (b) => { ui.jbCat = b.dataset.k; ui.jbQ = ''; ui.jbRes = null; phMusTick(phCfg(), Date.now()); },
+  jbCat: (b) => { if (b.dataset.k === 'queue') ui.jbQL = null; ui.jbCat = b.dataset.k; ui.jbQ = ''; ui.jbRes = null; phMusTick(phCfg(), Date.now()); },
+  /* jukeboksens kø: numre lægges efter hinanden i den rækkefølge, de vælges (efter det, der spiller, og før resten af listen) */
+  jbQ: (b) => { const x = (ui.jbItems || [])[+b.dataset.i]; if (!x || x.k !== 'a' || x.t.radio) return; const t = x.t;
+    S.playApple(t, { after: ui.jbQEnd || 0 }).then((r) => { ui.jbQL = null; if (r && r.pos) { ui.jbQEnd = r.pos; ui.jbQd = { ...(ui.jbQd || {}), [t.id || t.album]: 1 }; toast('Sat i kø: ' + t.title); } else { ui.jbQEnd = 0; toast('Spiller: ' + t.title); } amRemember(t); phMusTick(phCfg(), Date.now()); }).catch((e) => toast(e.message)); },
   jbPlay: (b) => { const x = (ui.jbItems || [])[+b.dataset.i]; if (!x) return;
     if (x.k === 'f') { const f = S.favById(x.id); if (!f) return; if (S.isSeriesFav(f)) { mxEpisodes({ name: f.name, image: S.art(f) }, f.id); return; } muPlay(x.id, 5); S.markFav(x.id); sonosDo(() => S.playFav(x.id)); }
     else if (x.k === 'p') { muPlay(x.id, 5); sonosDo(() => S.playPlaylist(x.id)); }
+    else if (x.k === 'q') { ui.jbQL = null; sonosDo(() => S.queueJump(x.n)); }
     else if (x.k === 'c') { const pc = ((settings.sonos || {}).podcasts || []).find((y) => y.feed === x.id); if (pc) mxEpisodes(pc, null); }
     else if (x.k === 'a') { const t = x.t;
       /* et nummer fra listen: resten af listens numre (efter det valgte, derefter dem før) sættes i kø bagefter */
       const songs = (ui.jbItems || []).filter((y) => y.k === 'a' && y.t && y.t.id && !y.t.radio && !y.t.album).map((y) => y.t); const si = songs.indexOf(t);
       const rest = t.radio || t.album || si < 0 ? [] : songs.slice(si + 1).concat(songs.slice(0, si)).slice(0, 25);
+      ui.jbQEnd = 0; ui.jbQd = {};
       (t.radio ? S.playRadio(t) : S.playApple(t)).then(async () => { amRemember(t); [800, 2500].forEach((ms) => setTimeout(() => loadSonos(), ms));
         for (const n of rest) { try { await S.playApple(n, 'end'); } catch (e) { break; } } }).catch((e) => toast(e.message)); }
     setTimeout(() => phMusTick(phCfg(), Date.now()), 600); },
