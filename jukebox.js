@@ -236,7 +236,7 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-bebas.woff2) format('woff
 .jbx-hit.play.pause::before{width:9px;height:36px;border:0;margin:0;background:#fff;box-shadow:16px 0 0 #fff;transform:translateX(-8px)}
 /* rum som krom-taster øverst i gitterfronten */
 .jbx-rooms{position:absolute;left:352px;right:352px;top:1464px;display:grid;gap:7px;grid-auto-rows:42px}
-.jbx-rooms button{position:relative;min-width:0;border-radius:6px;font:400 21px JbRetro,Outfit,system-ui,sans-serif;color:#3a2a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 5px 0;border:3px solid #c9ccda;border-color:#f4f5fb #6d7184 #4a4d5c #d9dce8;background:linear-gradient(#fffdf6,#f1e7cf 60%,#d9c9a6);box-shadow:inset 0 -4px 0 #bfae88,0 3px 0 #1a1208}
+.jbx-rooms button{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;position:relative;min-width:0;border-radius:6px;font:400 21px JbRetro,Outfit,system-ui,sans-serif;color:#3a2a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 5px 0;border:3px solid #c9ccda;border-color:#f4f5fb #6d7184 #4a4d5c #d9dce8;background:linear-gradient(#fffdf6,#f1e7cf 60%,#d9c9a6);box-shadow:inset 0 -4px 0 #bfae88,0 3px 0 #1a1208}
 .jbx-rooms button::before{content:"";position:absolute;left:50%;top:5px;width:18px;height:4px;margin-left:-9px;border-radius:2px;background:#5a1a10;box-shadow:inset 0 1px 1px #000}
 .jbx-rooms button.on::before{background:#ff3a1a;box-shadow:0 0 6px #ff3a1a}
 .jbx-rooms button.on{background:radial-gradient(ellipse at 50% 30%,#fff8d0,#ffd04a 55%,#f09a18);color:#4a1a00;border-color:#fffbe0 #8a6a3a #6a4a1a #e6d0a0;box-shadow:inset 0 -4px 0 #c8761a,0 3px 0 #1a1208,0 0 14px #ffb03acc}

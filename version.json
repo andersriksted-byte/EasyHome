@@ -1,5 +1,5 @@
 {
-  "version": "1.359.1",
+  "version": "1.359.2",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,15 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.359.2",
+      "date": "25. december 2026",
+      "title": "Rumknapper virker igen",
+      "items": [
+        "Hold rumknappen inde for at tage rummet ud – virker nu på touchskærmen",
+        "Et nyt rum kan vælges med det samme efter at have taget et andet ud"
+      ]
+    },
     {
       "version": "1.359.1",
       "date": "25. december 2026",

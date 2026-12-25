@@ -6631,10 +6631,14 @@ function jbItems(cat, q) {
   return ql ? out.filter((x) => x.name.toLowerCase().includes(ql)) : out;
 }
 /* Hold en rumknap på jukeboksen inde for at tage rummet ud af musikken */
+/* Android starter selv en lang-tryk-gestus (pointercancel/contextmenu) – derfor følges fingeren på dokumentet, og kun slip eller flyt afbryder */
 document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.jbx-rooms button.on'); if (!b) return;
-  const end = () => { clearTimeout(t); b.classList.remove('hold'); ['pointerup', 'pointercancel', 'pointerleave'].forEach((k) => b.removeEventListener(k, end)); };
-  b.classList.add('hold'); const t = setTimeout(() => { end(); ui.jbRoomLP = Date.now(); act.jbRoom({ dataset: { pid: b.dataset.pid, hold: '1' } }); }, 600);
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((k) => b.addEventListener(k, end)); }, true);
+  const x0 = e.clientX, y0 = e.clientY;
+  const mv = (m) => { if (Math.hypot(m.clientX - x0, m.clientY - y0) > 24) end(); };
+  const end = () => { clearTimeout(t); b.classList.remove('hold'); document.removeEventListener('pointerup', end, true); document.removeEventListener('pointermove', mv, true); };
+  b.classList.add('hold'); const t = setTimeout(() => { end(); ui.jbRoomLP = Date.now(); ui.jbRoomLPid = b.dataset.pid; act.jbRoom({ dataset: { pid: b.dataset.pid, hold: '1' } }); }, 600);
+  document.addEventListener('pointerup', end, true); document.addEventListener('pointermove', mv, true); }, true);
+document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.jbx-rooms')) e.preventDefault(); }, true);
 /* Blå rum = lydstyrken styrer kun dem. Slipper selv efter 30 sek. uden tryk */
 function jbSel() { const cg = S.currentGroup(); const ids = (cg && cg.playerIds) || []; if (!ui.jbSel || Date.now() - (ui.jbSelAt || 0) > 30000) ui.jbSel = []; ui.jbSel = ui.jbSel.filter((p) => ids.includes(p)); return ui.jbSel; }
 function jbState(now) {
@@ -8866,7 +8870,7 @@ const act = {
     phMusTap({ closest: () => ({ dataset: { mctl: b.dataset.k } }) }); },
   jbRoom: (b) => { const cg = S.currentGroup(); if (!cg) return; const pid = b.dataset.pid; const cur = cg.playerIds || []; const tick = () => phMusTick(phCfg(), Date.now());
     /* Tryk: slukket → med · med ↔ blå (egen lydstyrke). Hold inde (0,6 sek.) = ud af gruppen */
-    const sel = jbSel(); const hold = b.dataset.hold === '1'; if (!hold && Date.now() - (ui.jbRoomLP || 0) < 900) return;
+    const sel = jbSel(); const hold = b.dataset.hold === '1'; if (!hold && ui.jbRoomLPid === pid && Date.now() - (ui.jbRoomLP || 0) < 1500) return;
     if (!hold && cur.includes(pid)) { if (sel.includes(pid)) ui.jbSel = sel.filter((x) => x !== pid); else { ui.jbSel = sel.concat([pid]); S.playerVol(pid).then(tick).catch(() => {}); } ui.jbSelAt = Date.now(); tick(); return; }
     if (hold) { if (!cur.includes(pid)) return; ui.jbSel = sel.filter((x) => x !== pid); }
     if (cur.includes(pid)) { if (cur.length < 2) { toast('Mindst ét rum skal spille'); return; } cg.playerIds = cur.filter((x) => x !== pid); tick(); sonosDo(() => S.removePlayer(pid)).finally(tick); }
