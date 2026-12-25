@@ -3417,7 +3417,7 @@ ${vaCtx()}`;
 }
 // Jukeboksens valg ved et nummer: Spil nu · Spil som næste · Sæt sidst i køen (lukker af sig selv efter 20 sek.)
 function jbAsk(i, item, pick) {
-  const x = item || (ui.jbItems || [])[i]; if (!x) return; document.getElementById('jbAsk')?.remove();
+  const x = item || (ui.jbItems || [])[i]; if (!x) return; document.getElementById('jbAsk')?.remove(); ui.jbAskX = pick ? null : x;
   const el = document.createElement('div'); el.id = 'jbAsk'; el.className = 'upd-modal va-modal jb-ask'; el.setAttribute('role', 'dialog');
   el.innerHTML = `<div class="jb-askb">${x.img ? `<i class="jb-aimg" style="background-image:url('${esc(x.img)}')"></i>` : ''}<b>${esc(x.name)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}
     <div class="jb-abtns"><button class="jb-ab now" data-act="jbAskGo" data-m="now" data-i="${i}">▶ Spil nu</button><button class="jb-ab" data-act="jbAskGo" data-m="next" data-i="${i}">⤴ Spil som næste</button><button class="jb-ab" data-act="jbAskGo" data-m="end" data-i="${i}">＋ Sæt sidst i køen</button></div>
@@ -8875,8 +8875,8 @@ const act = {
     if (hold) { if (!cur.includes(pid)) return; ui.jbSel = sel.filter((x) => x !== pid); }
     if (cur.includes(pid)) { if (cur.length < 2) { toast('Mindst ét rum skal spille'); return; } cg.playerIds = cur.filter((x) => x !== pid); tick(); sonosDo(() => S.removePlayer(pid)).finally(tick); }
     else { cg.playerIds = cur.concat([pid]); tick(); sonosDo(() => S.addPlayer(pid)).finally(tick); } },
-  jbAskGo: (b) => { const i = +b.dataset.i, m = b.dataset.m; document.getElementById('jbAsk')?.remove(); const x = (ui.jbItems || [])[i]; if (!x || !x.t) return;
-    if (m === 'now') { act.jbPlay({ dataset: { i: String(i), go: '1' } }); return; }
+  jbAskGo: (b) => { const i = +b.dataset.i, m = b.dataset.m; document.getElementById('jbAsk')?.remove(); const L = ui.jbItems || []; const x = ui.jbAskX || L[i]; ui.jbAskX = null; if (!x || (x.k === 'a' && !x.t)) return;
+    if (m === 'now') { let j = L.indexOf(x); if (j < 0) j = L.findIndex((y) => y.k === x.k && y.name === x.name && y.id === x.id && (!x.t || y.t === x.t || (y.t && x.t && y.t.id === x.t.id))); if (j < 0) { L.push(x); j = L.length - 1; } act.jbPlay({ dataset: { i: String(j), go: '1' } }); return; }
     if (x.k === 'p' || x.k === 'f') { S.enqueueByName(x.name, m).then((r) => { ui.jbQL = null; [1500, 4000].forEach((ms) => setTimeout(() => { if (ui.jbQL) ui.jbQL.at = 0; phMusTick(phCfg(), Date.now()); }, ms)); toast(r === 'play' ? 'Spiller: ' + x.name : (m === 'next' ? 'Spilles som næste: ' : 'Sat sidst i køen: ') + x.name); phMusTick(phCfg(), Date.now()); }).catch((e) => toast(e.message)); return; }
     const t = x.t; S.playApple(t, m === 'next' ? true : 'end').then((r) => { ui.jbQL = null; if (m === 'end') ui.jbQd = { ...(ui.jbQd || {}), [t.id || t.album]: 1 };
       toast(r === 'play' ? 'Spiller: ' + t.title : (m === 'next' ? 'Spilles som næste: ' : 'Sat sidst i køen: ') + t.title); amRemember(t); phMusTick(phCfg(), Date.now()); }).catch((e) => toast(e.message)); },
