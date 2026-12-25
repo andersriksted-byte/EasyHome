@@ -1,5 +1,5 @@
 {
-  "version": "1.351.2",
+  "version": "1.351.3",
   "files": [
     "index.html",
     "app.js",
@@ -59,10 +59,18 @@
     "madro-logo.png",
     "bilen.webp",
     "jukebox.js",
-    "jb-righteous.woff2",
-    "jb-script.woff2"
+    "jb-script.woff2",
+    "jb-bebas.woff2"
   ],
   "notes": [
+    {
+      "version": "1.351.3",
+      "date": "25. december 2026",
+      "title": "Ny skrift i jukeboksen",
+      "items": [
+        "Jukeboksen har fået en smal plakat-skrift med store bogstaver"
+      ]
+    },
     {
       "version": "1.351.2",
       "date": "25. december 2026",
