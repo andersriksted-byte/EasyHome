@@ -1,5 +1,5 @@
 {
-  "version": "1.360.3",
+  "version": "1.360.4",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,14 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.360.4",
+      "date": "25. december 2026",
+      "title": "Køen prøver igen",
+      "items": [
+        "Svarer højttaleren for langsomt, prøver Kø selv igen én gang og skriver det på dansk"
+      ]
+    },
     {
       "version": "1.360.3",
       "date": "25. december 2026",

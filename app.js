@@ -6616,7 +6616,9 @@ function lytSettings(all) {
 function jbSkin() { const c = phCfg(); settings.photos = { ...c, skin: c.skin === 'jukebox' ? 'plade' : 'jukebox' }; save(); phMusTick(phCfg(), Date.now()); }
 /* jukeboksens Kø-knap: højttalerens kø hentes, når den vises (og igen efter 8 sek.) */
 function jbLoadQ() { if (ui.jbQLoad) return; ui.jbQLoad = true;
-  S.queueList().then((q) => { ui.jbQL = { ...q, at: Date.now() }; }).catch((e) => { ui.jbQL = { items: [], cur: 0, err: e.message, at: Date.now() }; }).finally(() => { ui.jbQLoad = false; phMusTick(phCfg(), Date.now()); }); }
+  S.queueList().then((q) => { ui.jbQL = { ...q, at: Date.now() }; ui.jbQTry = 0; }).catch((e) => { const slow = /timed? ?out|timeout|svarer ikke/i.test(e.message); ui.jbQTry = (ui.jbQTry || 0) + 1;
+    ui.jbQL = { items: [], cur: 0, err: slow ? 'Højttaleren svarer langsomt – tryk Kø for at prøve igen' : e.message, at: Date.now() };
+    if (slow && ui.jbQTry < 2) setTimeout(() => { if (ui.jbCat === 'queue') { ui.jbQL = null; phMusTick(phCfg(), Date.now()); } }, 6000); }).finally(() => { ui.jbQLoad = false; phMusTick(phCfg(), Date.now()); }); }
 function jbItems(cat, q) {
   const ql = (q || '').trim().toLowerCase(); const nowFav = S.playingFavId(); const out = [];
   if (cat === 'queue') { const Q = ui.jbQL; if (!Q || !Q.at) jbLoadQ(); /* kun når Kø vælges eller efter egne ændringer – ingen løbende spørgen til højttaleren */ if (!Q) return out;
