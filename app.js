@@ -6493,7 +6493,7 @@ function jbState(now) {
   const cat = ui.jbCat || 'playlist'; const items = jbItems(cat, ui.jbQ).map((x) => (x.k === 'a' && x.t && !x.t.radio ? { ...x, q: 1, qd: !!(ui.jbQd || {})[x.t.id || x.t.album] } : x)); ui.jbItems = items;
   const rack = S.favorites().map((f) => S.art(f)).concat(S.state.playlists.map((pl) => S.art(pl))).filter(Boolean).slice(0, 11);
   const key = p && p.dur ? (np.title || '') + '|' + (np.artist || '') : 'radio|' + (np.source || np.container || np.group || '');
-  return { key, title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0,
+  return { disco: !!DISCO.on, key, title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0,
     rooms: (S.state.players || []).map((pl) => ({ id: pl.id, name: pl.name, on: inG.has(pl.id) })).sort((a, b) => a.name.localeCompare(b.name, 'da')),
     cat, q: ui.jbQ || '', items, rack, busy: !!(ui.jbRes && ui.jbRes.busy), err: cat === 'queue' && ui.jbQL && ui.jbQL.err ? ui.jbQL.err : cat === 'apple' && !S.canApple() ? 'Apple Music virker kun på vægskærmen' : '',
     ph: { queue: 'Søg i køen …', radio: 'Søg i radio …', podcast: 'Søg i podcasts …', apple: 'Søg i Apple Music …', playlist: 'Søg i playlister …' }[cat],
@@ -8707,6 +8707,7 @@ const act = {
   jbCtl: (b) => { phMusTap({ closest: () => ({ dataset: { mctl: b.dataset.k } }) }); },
   jbRoom: (b) => { act.sMember({ dataset: { pid: b.dataset.pid }, disabled: false }); setTimeout(() => phMusTick(phCfg(), Date.now()), 300); },
   jbClr: () => { ui.jbQ = ''; ui.jbRes = null; clearTimeout(jbSearchT); const i = document.querySelector('[data-jbq]'); if (i) i.value = ''; phMusTick(phCfg(), Date.now()); },
+  jbDisco: () => { discoToggle(); setTimeout(() => phMusTick(phCfg(), Date.now()), 300); },
   jbCat: (b) => { if (b.dataset.k === 'queue') ui.jbQL = null; ui.jbCat = b.dataset.k; ui.jbQ = ''; ui.jbRes = null; phMusTick(phCfg(), Date.now()); },
   /* jukeboksens kø: numre lægges efter hinanden i den rækkefølge, de vælges (efter det, der spiller, og før resten af listen) */
   jbQ: (b) => { const x = (ui.jbItems || [])[+b.dataset.i]; if (!x || x.k !== 'a' || x.t.radio) return; const t = x.t;

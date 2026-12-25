@@ -1,5 +1,5 @@
 {
-  "version": "1.352.4",
+  "version": "1.353.0",
   "files": [
     "index.html",
     "app.js",
@@ -63,6 +63,15 @@
     "jb-bebas.woff2"
   ],
   "notes": [
+    {
+      "version": "1.353.0",
+      "date": "25. december 2026",
+      "title": "Glat jukeboks og disco-knap",
+      "items": [
+        "Jukeboksens lys tegnes nu på en meget lettere måde, så det skulle glide uden at hakke",
+        "Ny DISCO-knap øverst til venstre i jukeboksen tænder og slukker festlyset – jukeboksen bliver stående"
+      ]
+    },
     {
       "version": "1.352.4",
       "date": "25. december 2026",

@@ -208,6 +208,8 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-bebas.woff2) format('woff
 .jbx-gls{left:0;top:0;width:1080px;height:1920px;pointer-events:none}
 .jbx-top{left:340px;top:10px;width:400px;height:220px;pointer-events:none}
 .jbx-date{position:absolute;left:0;right:0;top:376px;text-align:center;font-size:24px;letter-spacing:.22em;color:#ffd27a;text-transform:uppercase;opacity:.85}
+.jbx-disco{position:absolute;left:24px;top:20px;height:54px;padding:0 20px;border-radius:27px;background:linear-gradient(#f2f4fb,#8a8fa3 55%,#d9dce8);border:0;color:#1a1c28;font:400 26px JbRetro,Outfit,system-ui,sans-serif;letter-spacing:1px;box-shadow:0 2px 0 #0008,inset 0 1px 0 #fff}
+.jbx-disco.on{color:#fff;background:linear-gradient(90deg,#ff3a8a,#ffb03a,#3aff9a,#3ab0ff,#b03aff);box-shadow:0 0 14px #ff6ad0,inset 0 1px 0 #fff8;text-shadow:0 1px 2px #0008}
 .jbx-skin{position:absolute;right:24px;top:20px;height:54px;padding:0 20px;border-radius:27px;background:linear-gradient(#f2f4fb,#8a8fa3 55%,#d9dce8);border:0;color:#1a1c28;font:400 26px JbRetro,Outfit,system-ui,sans-serif;box-shadow:0 2px 0 #0008,inset 0 1px 0 #fff}
 /* display i kromgitteret */
 .jbx-meta{position:absolute;left:350px;width:380px;top:1346px;height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5a0c06;text-align:center;transition:opacity .4s}
@@ -275,71 +277,77 @@ export function mountJukebox(host) {
   root.innerHTML = `<div class="jbx-s"><canvas class="jbx-base" width="${W}" height="${H}"></canvas><canvas class="jbx-rec" width="${WIN.w}" height="${WIN.h}"></canvas><canvas class="jbx-glow" width="${W / 2}" height="${H / 2}"></canvas><canvas class="jbx-gls" width="${W / 2}" height="${H / 2}"></canvas><canvas class="jbx-top" width="400" height="220"></canvas>
 <div class="jbx-date"></div><button class="jbx-skin" data-act="jbSkin" aria-label="Skift til pladen">◐ Plade</button>
 <div class="jbx-meta"><b class="jbx-t"></b><span class="jbx-a"></span><i class="jbx-bar"><b></b></i></div><div class="jbx-tl"></div><div class="jbx-tr"></div>
-<div class="jbx-ui"><button class="jbx-hit prev" data-act="jbCtl" data-k="prev" aria-label="Forrige"></button><button class="jbx-hit play" data-act="jbCtl" data-k="play" aria-label="Afspil/pause"></button><button class="jbx-hit next" data-act="jbCtl" data-k="next" aria-label="Næste"></button>
+<div class="jbx-ui"><button class="jbx-disco" data-act="jbDisco" data-disco aria-label="Festlys">✦ DISCO</button><button class="jbx-hit prev" data-act="jbCtl" data-k="prev" aria-label="Forrige"></button><button class="jbx-hit play" data-act="jbCtl" data-k="play" aria-label="Afspil/pause"></button><button class="jbx-hit next" data-act="jbCtl" data-k="next" aria-label="Næste"></button>
 <div class="jbx-rooms"></div><div class="jbx-vol"><button data-act="jbCtl" data-k="vdn" aria-label="Lavere">−</button><i><b></b></i><button data-act="jbCtl" data-k="vup" aria-label="Højere">+</button><span></span></div>
 <div class="jbx-cats"></div><label class="jbx-q"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" enterkeyhint="search" autocomplete="off" data-jbq><span class="jbx-n"></span><button class="jbx-clr" data-act="jbClr" aria-label="Ryd">×</button></label>
 <div class="jbx-list"></div></div></div>`;
   host.appendChild(root);
   const $ = (s) => root.querySelector(s);
-  const base = $('.jbx-base').getContext('2d', CPU), rc = $('.jbx-rec').getContext('2d', CPU), gc = $('.jbx-glow').getContext('2d');
+  const base = $('.jbx-base').getContext('2d', CPU), rc = $('.jbx-rec').getContext('2d'), gc = $('.jbx-glow').getContext('2d');
   drawBase(base); drawCrest($('.jbx-top').getContext('2d', CPU)); drawGlass($('.jbx-gls').getContext('2d', CPU));
-  const nC = document.createElement('canvas'); nC.width = W / 2; nC.height = H / 2; const nc = nC.getContext('2d', CPU);
-  const sC = document.createElement('canvas'); sC.width = W / 4; sC.height = H / 4; const sc = sC.getContext('2d', CPU);
   const S = { playing: false, art: null, title: '', ch: null, spin: 0, rack: [], sig: {}, beat: 0, alive: true, last: 0, lastRec: 0, hue0: Math.random() * 360 };
 
-  const TUBES = [{ p: () => arch(nc, T1, TB), pts: archPts(T1), w: TW, dh: 0, dir: 1 }, { p: () => arch(nc, T2, TB), pts: archPts(T2), w: TW, dh: 48, dir: -1 }, { p: () => uPath(nc), pts: uPts(), w: UW, dh: 24, dir: 1 }];
-  const SPK = Array.from({ length: 40 }, (_, i) => ({ tb: i % 3, u: Math.random(), f: .6 + Math.random() * 1.2, ph: Math.random() * 6, s: .6 + Math.random() * .8 }));
-  const SPR = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d', CPU); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; })();
-  const tC = document.createElement('canvas'); tC.width = W / 8; tC.height = H / 8; const tc = tC.getContext('2d', CPU);
-  // farvet lysklat pr. rør (tegnes om, når farven skifter)
-  function tint(tb, h) { const hh = Math.round(h); if (tb.sh === hh) return tb.spr; tb.sh = hh; const c = tb.spr || (tb.spr = document.createElement('canvas')); c.width = c.height = 64; const x = c.getContext('2d', CPU); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.25, `hsla(${hh},100%,80%,.8)`); g.addColorStop(.6, `hsla(${hh},100%,60%,.3)`); g.addColorStop(1, `hsla(${hh},100%,55%,0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; }
-  function neon(t, beat, run) {
-    nc.setTransform(1, 0, 0, 1, 0, 0); nc.clearRect(0, 0, W / 2, H / 2); nc.setTransform(.5, 0, 0, .5, 0, 0);
-    const hue = (S.hue0 + t * 0.03) % 360;
-    for (const tb of TUBES) { const h = (hue + tb.dh) % 360;
-      // bredt lysrør: farvet hus med lys kerne
-      nc.globalAlpha = .38; for (let i = 0; i < 7; i++) { const k = i / 6; nc.lineWidth = tb.w * (1.15 - k * .95); nc.strokeStyle = k > .85 ? `hsl(${h} 100% 90%)` : `hsl(${h} 95% ${30 + k * 34 + beat * 4}%)`; nc.lineCap = 'butt'; tb.p(); nc.stroke(); } nc.globalAlpha = 1;
-      // bløde lyspulser, der løber fra ende til ende
-      // (bløde lysklatter langs røret med klokkeformet styrke – ingen hårde kanter)
-      const P = tb.pts, n = P.length, len = n * 8, Lm = 640, N = 12, sz = tb.w * 1.9; const spr = tint(tb, h);
-      for (let k = 0; k < 2; k++) { const c = (((tb.dir * run + k * len / 2) % len) + len) % len;
-        for (let j = -N; j <= N; j++) { const pos = c + j * Lm / (2 * N), q = P[((Math.floor(pos / 8) % n) + n) % n], f = j / N, a = Math.exp(-f * f * 3.2);
-          nc.globalAlpha = a * .55; nc.drawImage(spr, q[0] - sz / 2, q[1] - sz / 2, sz, sz); } }
-      nc.globalAlpha = 1;
-    }
-    // funklen: bløde glimt inde i rørene
-    for (const s of SPK) { const P = TUBES[s.tb].pts; const q = P[Math.floor(s.u * (P.length - 1))]; const w = .5 - .5 * Math.cos(t / 1000 * s.f + s.ph); const k = w * w * w; if (k < .03) continue;
-      const R = (5 + k * 9) * s.s * 2.2; nc.globalAlpha = k * .9; nc.drawImage(SPR, q[0] - R, q[1] - R, R * 2, R * 2);
-      if (k > .55) { nc.globalAlpha = (k - .55) * 1.4; nc.strokeStyle = 'rgba(255,255,255,.9)'; nc.lineWidth = 1.2; const r2 = R * 1.2; nc.beginPath(); nc.moveTo(q[0] - r2, q[1]); nc.lineTo(q[0] + r2, q[1]); nc.moveTo(q[0], q[1] - r2); nc.lineTo(q[0], q[1] + r2); nc.stroke(); } }
-    nc.globalAlpha = 1;
-    // krombånd og kronen ligger oven på rørene
-    // (lyset fjernes præcis i båndets form – runde ender og indrykkede røde felter – så der ikke opstår mørke hjørner)
-    nc.save(); nc.globalCompositeOperation = 'destination-out'; nc.fillStyle = '#000';
+  // ---------- Lyset ----------
+  // Rør, glød, ringe og skilt tegnes ÉN gang (af processoren) som lag. Hvert billede farves rørene blot om og lægges
+  // på med grafikkortet, og kun de små lysklatter og glimt, der bevæger sig, tegnes. Det holder vægskærmen glat.
+  const HW = W / 2, HH = H / 2;
+  const mkc = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  function bloom(src) { // blød glød: nedskaleret i trin og lagt oven på originalen
+    const q = mkc(W / 4, H / 4), e = mkc(W / 8, H / 8), f = mkc(W / 16, H / 16);
+    q.getContext('2d', CPU).drawImage(src, 0, 0, W / 4, H / 4); e.getContext('2d', CPU).drawImage(q, 0, 0, W / 8, H / 8); f.getContext('2d', CPU).drawImage(e, 0, 0, W / 16, H / 16);
+    const out = mkc(HW, HH), o = out.getContext('2d', CPU); o.imageSmoothingQuality = 'high'; o.globalCompositeOperation = 'lighter';
+    o.globalAlpha = .55; o.drawImage(f, 0, 0, HW, HH); o.globalAlpha = .6; o.drawImage(e, 0, 0, HW, HH); o.globalAlpha = .55; o.drawImage(q, 0, 0, HW, HH); o.globalAlpha = 1; o.drawImage(src, 0, 0); return out; }
+  function bandsOut(c) { const x = c.getContext('2d', CPU); x.save(); x.setTransform(.5, 0, 0, .5, 0, 0); x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000';
     for (const [y0, y1] of BANDS) for (const x0 of [MX - 18, W - MX - 168]) { const w = 186, n = y1 - y0 > 80 ? 3 : 1, h = (y1 - y0) / (n * 2 - 1);
-      for (let k = 0; k < n * 2 - 1; k++) { const y = y0 + k * h; nc.beginPath(); if (k % 2 === 0) nc.roundRect(x0, y, w, h, h / 2); else nc.rect(x0 + 10, y - 1, w - 20, h + 2); nc.fill(); } }
-    nc.restore();
-    // kronens røde lys, skiltets neonskrift og ringene
-    nc.globalAlpha = .55 + beat * .3; nc.fillStyle = '#ff3a20'; nc.beginPath(); nc.moveTo(cx - 40, 170); nc.lineTo(cx - 40, 76); nc.quadraticCurveTo(cx - 40, 34, cx, 32); nc.quadraticCurveTo(cx + 40, 34, cx + 40, 76); nc.lineTo(cx + 40, 170); nc.fill(); nc.globalAlpha = 1;
-    // neonskilt i kuplen: lyserød skråskrift og blå noder, der en gang imellem flimrer, og glimt der funkler
+      for (let k = 0; k < n * 2 - 1; k++) { const y = y0 + k * h; x.beginPath(); if (k % 2 === 0) x.roundRect(x0, y, w, h, h / 2); else x.rect(x0 + 10, y - 1, w - 20, h + 2); x.fill(); } }
+    x.restore(); return c; }
+  const layer = (fn) => { const c = mkc(HW, HH), x = c.getContext('2d', CPU); x.setTransform(.5, 0, 0, .5, 0, 0); x.lineCap = 'butt'; x.lineJoin = 'round'; fn(x); return c; };
+  const TUBES = [{ p: (c) => arch(c, T1, TB), pts: archPts(T1), w: TW, dh: 0, dir: 1 }, { p: (c) => arch(c, T2, TB), pts: archPts(T2), w: TW, dh: 48, dir: -1 }, { p: (c) => uPath(c), pts: uPts(), w: UW, dh: 24, dir: 1, tray: true }];
+  // rørets form som hvid maske (farves hvert billede), med glød
+  for (const tb of TUBES) tb.mask = bandsOut(bloom(layer((x) => {
+    for (let i = 0; i < 6; i++) { const k = i / 5; x.globalAlpha = .3; x.lineWidth = tb.w * (1.15 - k * .85); x.strokeStyle = '#fff'; tb.p(x); x.stroke(); }
+    if (tb.tray) { x.globalAlpha = 1; x.lineWidth = 6; x.beginPath(); x.roundRect(244, 1774, 592, 104, 52); x.stroke(); } })));
+  // den hvide kerne i alle rør
+  const CORE = bandsOut(bloom(layer((x) => { for (const tb of TUBES) { x.globalAlpha = .55; x.lineWidth = tb.w * .28; x.strokeStyle = '#fff6fb'; tb.p(x); x.stroke(); x.globalAlpha = .9; x.lineWidth = tb.w * .1; tb.p(x); x.stroke(); } })));
+  // faste farvede lys: ring om pladen og medaljonen
+  const STAT = bloom(layer((x) => { x.lineWidth = 5; x.strokeStyle = '#ffb04a'; x.beginPath(); x.arc(cx, MY, 62, 0, 7); x.stroke();
+    x.save(); x.translate(RX, RY); x.scale(RS, RS); x.translate(-WIN.x, -WIN.y); x.lineWidth = 4; x.strokeStyle = 'rgba(255,190,90,.9)'; x.beginPath(); x.arc(PX, PY, 146, 0, 7); x.stroke(); x.restore(); }));
+  const CREST = bloom(layer((x) => { x.fillStyle = '#ff3a20'; x.beginPath(); x.moveTo(cx - 40, 170); x.lineTo(cx - 40, 76); x.quadraticCurveTo(cx - 40, 34, cx, 32); x.quadraticCurveTo(cx + 40, 34, cx + 40, 76); x.lineTo(cx + 40, 170); x.fill(); }));
+  // neonskiltet: skrift og noder hver for sig (så de kan flimre hver for sig); tegnes igen, når skriften er hentet
+  let SIGN = null, NOTES = null;
+  const drawSign = () => { SIGN = bloom(layer((x) => { x.font = '700 104px JbScript, "Dancing Script", cursive'; x.textAlign = 'center'; x.lineWidth = 7; x.strokeStyle = 'hsl(335 100% 64%)'; x.strokeText('Jukebox', cx, 352); x.lineWidth = 2.5; x.strokeStyle = '#ffeaf3'; x.strokeText('Jukebox', cx, 352); }));
+    NOTES = bloom(layer((x) => { x.lineCap = 'round'; for (const [px, py, sz, m] of [[318, 300, 1, 1], [762, 296, .9, -1]]) { x.save(); x.translate(px, py); x.scale(sz * m, sz); x.rotate(-.12);
+      for (const [lw, col] of [[7, 'hsl(205 100% 62%)'], [2.5, '#eaf6ff']]) { x.lineWidth = lw; x.strokeStyle = col; x.beginPath(); x.ellipse(-14, 40, 14, 10, -.4, 0, 7); x.moveTo(0, 38); x.lineTo(0, -16); x.lineTo(40, -26); x.lineTo(40, 28); x.moveTo(54, 30); x.ellipse(26, 30, 14, 10, -.4, 0, 7); x.stroke(); } x.restore(); } })); };
+  drawSign(); try { document.fonts.load('700 104px JbScript').then(drawSign).catch(() => {}); } catch (e) { /* ingen font-API */ }
+  // små billeder til glimt og lysklatter
+  const SPR = (() => { const c = mkc(64, 64), x = c.getContext('2d', CPU); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; })();
+  const CROSS = (() => { const c = mkc(64, 64), x = c.getContext('2d', CPU); for (const [x0, y0, x1, y1] of [[0, 32, 64, 32], [32, 0, 32, 64]]) { const g = x.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.strokeStyle = g; x.lineWidth = 2; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); }
+    x.drawImage(SPR, 22, 22, 20, 20); return c; })();
+  function tint(tb, h) { const hh = Math.round(h); if (tb.sh === hh) return tb.spr; tb.sh = hh; const c = tb.spr || (tb.spr = mkc(64, 64)); const x = c.getContext('2d', CPU); x.clearRect(0, 0, 64, 64); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.25, `hsla(${hh},100%,80%,.8)`); g.addColorStop(.6, `hsla(${hh},100%,60%,.3)`); g.addColorStop(1, `hsla(${hh},100%,55%,0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; }
+  const SPK = Array.from({ length: 40 }, (_, i) => ({ tb: i % 3, u: Math.random(), f: .6 + Math.random() * 1.2, ph: Math.random() * 6, s: .6 + Math.random() * .8 }));
+  const inBand = (q) => BANDS.some(([y0, y1]) => q[1] > y0 - 6 && q[1] < y1 + 6) && (q[0] < 215 || q[0] > W - 215);
+  const tmp = mkc(HW, HH), tx = tmp.getContext('2d');
+  function neon(t, beat, run) {
+    const hue = (S.hue0 + t * 0.012) % 360;
+    gc.setTransform(1, 0, 0, 1, 0, 0); gc.globalCompositeOperation = 'source-over'; gc.globalAlpha = 1; gc.clearRect(0, 0, HW, HH); gc.globalCompositeOperation = 'lighter';
+    // rørene: masken farves og lægges på
+    for (const tb of TUBES) { const h = (hue + tb.dh) % 360; tx.globalCompositeOperation = 'copy'; tx.drawImage(tb.mask, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = `hsl(${h | 0},100%,${56 + beat * 6 | 0}%)`; tx.fillRect(0, 0, HW, HH); gc.globalAlpha = .9 + beat * .1; gc.drawImage(tmp, 0, 0); }
+    gc.globalAlpha = .85; gc.drawImage(CORE, 0, 0); gc.globalAlpha = 1; gc.drawImage(STAT, 0, 0); gc.globalAlpha = .55 + beat * .3; gc.drawImage(CREST, 0, 0);
+    // skiltet med flimmer en gang imellem
     if (!S.flk || t > S.flk.end + S.flk.gap) S.flk = { at: t, end: t + 700, gap: 7000 + Math.random() * 9000, part: Math.random() < .5 ? 0 : 1 };
     const fl = t < S.flk.end ? (Math.sin((t - S.flk.at) * .09) > .1 ? 1 : .15) : 1;
-    nc.save(); nc.font = '700 104px JbScript, "Dancing Script", cursive'; nc.textAlign = 'center'; nc.lineJoin = 'round';
-    nc.globalAlpha = S.flk.part === 0 ? fl : 1; nc.lineWidth = 7; nc.strokeStyle = `hsl(335 100% ${62 + beat * 10}%)`; nc.strokeText('Jukebox', cx, 352); nc.lineWidth = 2.5; nc.strokeStyle = '#ffeaf3'; nc.strokeText('Jukebox', cx, 352);
-    nc.globalAlpha = S.flk.part === 1 ? fl : 1; nc.lineCap = 'round';
-    for (const [x, y, sz, m] of [[318, 300, 1, 1], [762, 296, .9, -1]]) { nc.save(); nc.translate(x, y); nc.scale(sz * m, sz); nc.rotate(-.12);
-      for (const [lw, col] of [[7, 'hsl(205 100% 62%)'], [2.5, '#eaf6ff']]) { nc.lineWidth = lw; nc.strokeStyle = col; nc.beginPath(); nc.ellipse(-14, 40, 14, 10, -.4, 0, 7); nc.moveTo(0, 38); nc.lineTo(0, -16); nc.lineTo(40, -26); nc.lineTo(40, 28); nc.moveTo(54, 30); nc.ellipse(26, 30, 14, 10, -.4, 0, 7); nc.stroke(); }
-      nc.restore(); }
-    nc.globalAlpha = 1;
-    for (const [x, y, f, ph] of [[436, 262, 1.1, 0], [668, 300, .8, 2], [560, 386, 1.3, 4], [300, 372, .9, 5.2]]) { const w = .5 - .5 * Math.cos(t / 1000 * f + ph), k = w * w * w * w; if (k < .05) continue; const r = 6 + k * 16;
-      nc.globalAlpha = k; nc.strokeStyle = '#ffffff'; nc.lineWidth = 2; nc.beginPath(); nc.moveTo(x - r, y); nc.lineTo(x + r, y); nc.moveTo(x, y - r); nc.lineTo(x, y + r); nc.stroke(); nc.fillStyle = '#fff'; nc.beginPath(); nc.arc(x, y, 3 + k * 3, 0, 7); nc.fill(); }
-    nc.restore();
-    nc.lineWidth = 5; nc.strokeStyle = '#ffb04a'; nc.beginPath(); nc.arc(cx, MY, 62, 0, 7); nc.stroke();
-    nc.lineWidth = 6; nc.strokeStyle = `hsl(${(hue + 24) % 360} 100% 62%)`; nc.beginPath(); nc.roundRect(244, 1774, 592, 104, 52); nc.stroke();
-    nc.save(); nc.translate(RX, RY); nc.scale(RS, RS); nc.translate(-WIN.x, -WIN.y); nc.lineWidth = 4; nc.strokeStyle = 'rgba(255,190,90,.9)'; nc.beginPath(); nc.arc(PX, PY, 146, 0, 7); nc.stroke(); nc.restore();
-    // glød: kvart opløsning, sløret, lagt på med "lighter"
-    sc.clearRect(0, 0, W / 4, H / 4); sc.drawImage(nC, 0, 0, W / 4, H / 4); tc.clearRect(0, 0, W / 8, H / 8); tc.drawImage(sC, 0, 0, W / 8, H / 8);
-    gc.clearRect(0, 0, W / 2, H / 2); gc.globalCompositeOperation = 'lighter'; gc.imageSmoothingQuality = 'high'; gc.globalAlpha = .45 + beat * .1; gc.drawImage(tC, 0, 0, W / 2, H / 2); gc.globalAlpha = .6; gc.drawImage(sC, 0, 0, W / 2, H / 2); gc.globalAlpha = 1; gc.drawImage(nC, 0, 0); gc.globalCompositeOperation = 'source-over';
+    gc.globalAlpha = (S.flk.part === 0 ? fl : 1) * (.9 + beat * .1); gc.drawImage(SIGN, 0, 0); gc.globalAlpha = S.flk.part === 1 ? fl : 1; gc.drawImage(NOTES, 0, 0);
+    gc.setTransform(.5, 0, 0, .5, 0, 0);
+    // bløde lysklatter, der løber langs rørene (klokkeformet styrke – ingen kanter)
+    for (const tb of TUBES) { const h = (hue + tb.dh) % 360, P = tb.pts, n = P.length, len = n * 8, Lm = 640, N = 12, sz = tb.w * 1.9, spr = tint(tb, h);
+      for (let k = 0; k < 2; k++) { const c = (((tb.dir * run + k * len / 2) % len) + len) % len;
+        for (let j = -N; j <= N; j++) { const q = P[((Math.floor((c + j * Lm / (2 * N)) / 8) % n) + n) % n]; if (inBand(q)) continue; const f = j / N; gc.globalAlpha = Math.exp(-f * f * 3.2) * .55; gc.drawImage(spr, q[0] - sz / 2, q[1] - sz / 2, sz, sz); } } }
+    // funklen i rørene og ved skiltet
+    for (const s of SPK) { const P = TUBES[s.tb].pts, q = P[Math.floor(s.u * (P.length - 1))]; if (inBand(q)) continue; const w = .5 - .5 * Math.cos(t / 1000 * s.f + s.ph), k = w * w * w; if (k < .03) continue;
+      const R = (5 + k * 9) * s.s * 2.2; gc.globalAlpha = k * .9; gc.drawImage(SPR, q[0] - R, q[1] - R, R * 2, R * 2); if (k > .55) { gc.globalAlpha = (k - .55) * 1.6; gc.drawImage(CROSS, q[0] - R * 1.3, q[1] - R * 1.3, R * 2.6, R * 2.6); } }
+    for (const [x, y, f, ph] of [[436, 262, 1.1, 0], [668, 300, .8, 2], [560, 386, 1.3, 4], [300, 372, .9, 5.2]]) { const w = .5 - .5 * Math.cos(t / 1000 * f + ph), k = w * w * w * w; if (k < .05) continue; const r = 14 + k * 30; gc.globalAlpha = k; gc.drawImage(CROSS, x - r, y - r, r * 2, r * 2); }
+    gc.setTransform(1, 0, 0, 1, 0, 0); gc.globalAlpha = 1; gc.globalCompositeOperation = 'source-over';
   }
 
   // faste dele af pladeskifteren gemmes som billeder: reolen, armen og den drejende plade (pr. billede)
@@ -395,10 +403,10 @@ export function mountJukebox(host) {
     if (!S.alive) return;
     if (!root.isConnected) { S.alive = false; return; }
     requestAnimationFrame(loop);
-    if (now - S.last < 32) return; const dt = Math.min(100, now - (S.last || now)); S.last = now;
+    if (now - S.last < (S.slow ? 32 : 15)) return; const dt = Math.min(100, now - (S.last || now)); S.last = now;
     const bpm = 0.468; const ph = (now / 1000 / bpm) % 1; S.beat = S.playing ? Math.max(0, 1 - ph * 2.2) * .7 : 0;
     run += dt * (S.playing ? 0.3 : 0.08);
-    neon(now, S.beat, run);
+    const t0 = performance.now(); neon(now, S.beat, run); const cost = performance.now() - t0; S.cost = (S.cost || cost) * .95 + cost * .05; if (!S.slow && S.cost > 9) S.slow = true; else if (S.slow && S.cost < 4) S.slow = false;
     if (S.playing && !S.ch) S.spin += dt * 0.0035;
     if (S.ch || S.dirty || now - S.lastRec > (S.playing ? 48 : 2000)) { rec(now); S.lastRec = now; S.dirty = false; }
     prevT = now;
@@ -419,7 +427,7 @@ export function mountJukebox(host) {
       else if (!S.ch && st.image && S.art !== st.image) { S.art = st.image; S.dirty = true; }
       if (S.playing !== !!st.playing) { S.playing = !!st.playing; S.dirty = true; }
       if (st.rack && st.rack.join('|') !== S.rack.join('|')) { S.rack = st.rack.slice(0, SLOTS); S.dirty = true; }
-      $('.jbx-date').textContent = st.date || '';
+      $('.jbx-date').textContent = st.date || ''; $('.jbx-disco').classList.toggle('on', !!st.disco);
       { const tt = st.title || 'Intet spiller'; if (S.tt !== tt) { S.tt = tt; const sp = document.createElement('span'); sp.textContent = tt; sp.style.setProperty('--d', Math.max(8, tt.length * .38 + 6).toFixed(1) + 's'); $('.jbx-t').replaceChildren(sp); } } $('.jbx-a').textContent = st.artist || '';
       $('.jbx-meta').classList.toggle('ch', !!S.ch);
       const f = st.dur > 20000 ? 1000 : 1, mm = (v) => { v /= f; return Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0'); }, mm0 = (v) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0'); $('.jbx-tl').textContent = st.dur ? mm(st.pos || 0) : (st.playing ? 'LIVE' : '–'); $('.jbx-tr').textContent = st.dur ? '-' + mm(Math.max(0, st.dur - (st.pos || 0))) : '♪'; for (const e of [$('.jbx-tl'), $('.jbx-tr')]) e.style.fontSize = e.textContent.length > 5 ? '36px' : '';
