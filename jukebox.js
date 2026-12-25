@@ -216,8 +216,8 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-bebas.woff2) format('woff
 .jbx-a{font-size:25px;font-weight:400;color:#7a2a0a;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .jbx-bar{display:block;width:84%;height:5px;border-radius:3px;background:#a0600a55;position:relative;margin-top:4px}
 .jbx-bar b{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#a01208}
-.jbx-tl,.jbx-tr{position:absolute;top:1360px;width:84px;height:48px;line-height:48px;text-align:center;font:500 22px ui-monospace,monospace;color:#6dffb0;text-shadow:0 0 6px #3fff9a}
-.jbx-tl{left:224px}.jbx-tr{left:772px}
+.jbx-tl,.jbx-tr{position:absolute;top:1355px;width:94px;height:58px;line-height:60px;text-align:center;font:400 46px JbRetro,Outfit,sans-serif;letter-spacing:1px;color:#7dffb8;text-shadow:0 0 8px #3fff9a;white-space:nowrap;overflow:hidden}
+.jbx-tl{left:219px}.jbx-tr{left:767px}
 .jbx-ui{position:absolute;inset:0;pointer-events:none}
 .jbx-ui>*{pointer-events:auto}
 /* forrige / medaljon / næste */
@@ -420,7 +420,7 @@ export function mountJukebox(host) {
       $('.jbx-date').textContent = st.date || '';
       { const tt = st.title || 'Intet spiller'; if (S.tt !== tt) { S.tt = tt; const sp = document.createElement('span'); sp.textContent = tt; sp.style.setProperty('--d', Math.max(8, tt.length * .38 + 6).toFixed(1) + 's'); $('.jbx-t').replaceChildren(sp); } } $('.jbx-a').textContent = st.artist || '';
       $('.jbx-meta').classList.toggle('ch', !!S.ch);
-      const f = st.dur > 20000 ? 1000 : 1, mm = (v) => { v /= f; return Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0'); }, mm0 = (v) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0'); $('.jbx-tl').textContent = st.dur ? mm(st.pos || 0) : (st.playing ? 'LIVE' : '–'); $('.jbx-tr').textContent = st.dur ? mm(st.dur) : '♪';
+      const f = st.dur > 20000 ? 1000 : 1, mm = (v) => { v /= f; return Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0'); }, mm0 = (v) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0'); $('.jbx-tl').textContent = st.dur ? mm(st.pos || 0) : (st.playing ? 'LIVE' : '–'); $('.jbx-tr').textContent = st.dur ? '-' + mm(Math.max(0, st.dur - (st.pos || 0))) : '♪'; for (const e of [$('.jbx-tl'), $('.jbx-tr')]) e.style.fontSize = e.textContent.length > 5 ? '36px' : '';
       $('.jbx-q').classList.toggle('has', !!(st.q || ''));
       $('.jbx-bar b').style.width = st.dur ? Math.min(100, st.pos / st.dur * 100).toFixed(1) + '%' : '0%';
       $('.jbx-hit.play').classList.toggle('pause', !!st.playing);
