@@ -1,5 +1,5 @@
 {
-  "version": "1.352.0",
+  "version": "1.352.1",
   "files": [
     "index.html",
     "app.js",
@@ -63,6 +63,14 @@
     "jb-bebas.woff2"
   ],
   "notes": [
+    {
+      "version": "1.352.1",
+      "date": "25. december 2026",
+      "title": "Pænere krombånd",
+      "items": [
+        "Rettet: sorte takker og lysstriber ved jukeboksens krombånd"
+      ]
+    },
     {
       "version": "1.352.0",
       "date": "25. december 2026",

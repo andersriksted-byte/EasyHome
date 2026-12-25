@@ -66,6 +66,9 @@ function drawGlass(b) {
   b.scale(.5, .5); b.lineCap = 'round'; let g;
   // blanke striber langs rørene (glasset)
   for (const [ins, w] of [[T1, TW], [T2, TW]]) { b.globalAlpha = .55; b.lineWidth = 7; b.strokeStyle = '#ffffff'; arch(b, ins - w * .24, TB - 10); b.stroke(); b.globalAlpha = .18; b.lineWidth = 16; arch(b, ins - w * .2, TB - 10); b.stroke(); b.globalAlpha = .22; b.lineWidth = 4; arch(b, ins + w * .3, TB - 10); b.stroke(); }
+  b.globalAlpha = 1; b.save(); b.globalCompositeOperation = 'destination-out'; // ingen glasstriber hen over krombåndene
+  for (const [y0, y1] of BANDS) for (const x0 of [MX - 18, W - MX - 168]) { b.beginPath(); b.roundRect(x0, y0, 186, y1 - y0, 14); b.fill(); }
+  b.restore();
   b.globalAlpha = .5; b.lineWidth = 6; uPath(b, -UW * .24); b.stroke(); b.globalAlpha = .16; b.lineWidth = 14; uPath(b, -UW * .2); b.stroke(); b.globalAlpha = .2; b.lineWidth = 4; uPath(b, UW * .3); b.stroke();
   b.globalAlpha = 1;
   // kuplens glas: skråt genskin og en blank kant
@@ -309,7 +312,11 @@ export function mountJukebox(host) {
       if (k > .55) { nc.globalAlpha = (k - .55) * 1.4; nc.strokeStyle = 'rgba(255,255,255,.9)'; nc.lineWidth = 1.2; const r2 = R * 1.2; nc.beginPath(); nc.moveTo(q[0] - r2, q[1]); nc.lineTo(q[0] + r2, q[1]); nc.moveTo(q[0], q[1] - r2); nc.lineTo(q[0], q[1] + r2); nc.stroke(); } }
     nc.globalAlpha = 1;
     // krombånd og kronen ligger oven på rørene
-    for (const [y0, y1] of BANDS) { nc.clearRect(0, y0, 220, y1 - y0); nc.clearRect(W - 220, y0, 220, y1 - y0); }
+    // (lyset fjernes præcis i båndets form – runde ender og indrykkede røde felter – så der ikke opstår mørke hjørner)
+    nc.save(); nc.globalCompositeOperation = 'destination-out'; nc.fillStyle = '#000';
+    for (const [y0, y1] of BANDS) for (const x0 of [MX - 18, W - MX - 168]) { const w = 186, n = y1 - y0 > 80 ? 3 : 1, h = (y1 - y0) / (n * 2 - 1);
+      for (let k = 0; k < n * 2 - 1; k++) { const y = y0 + k * h; nc.beginPath(); if (k % 2 === 0) nc.roundRect(x0, y, w, h, h / 2); else nc.rect(x0 + 10, y - 1, w - 20, h + 2); nc.fill(); } }
+    nc.restore();
     // kronens røde lys, skiltets neonskrift og ringene
     nc.globalAlpha = .55 + beat * .3; nc.fillStyle = '#ff3a20'; nc.beginPath(); nc.moveTo(cx - 40, 170); nc.lineTo(cx - 40, 76); nc.quadraticCurveTo(cx - 40, 34, cx, 32); nc.quadraticCurveTo(cx + 40, 34, cx + 40, 76); nc.lineTo(cx + 40, 170); nc.fill(); nc.globalAlpha = 1;
     // neonskilt i kuplen: lyserød skråskrift og blå noder, der en gang imellem flimrer, og glimt der funkler
