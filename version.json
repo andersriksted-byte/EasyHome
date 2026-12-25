@@ -1,5 +1,5 @@
 {
-  "version": "1.352.3",
+  "version": "1.352.4",
   "files": [
     "index.html",
     "app.js",
@@ -63,6 +63,14 @@
     "jb-bebas.woff2"
   ],
   "notes": [
+    {
+      "version": "1.352.4",
+      "date": "25. december 2026",
+      "title": "Færre prikker i jukeboksen",
+      "items": [
+        "Jukeboksen tegnes nu på en anden måde, så de små farvede prikker skulle forsvinde"
+      ]
+    },
     {
       "version": "1.352.3",
       "date": "25. december 2026",

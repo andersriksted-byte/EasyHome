@@ -5,6 +5,8 @@
 // med glød fra et kvart-opløsnings-lag (ca. 30 billeder/sek.). Knapper, tekst og lister er HTML ovenpå (data-act i app.js).
 
 const W = 1080, H = 1920, cx = W / 2;
+// Tegnes af processoren i stedet for grafikkortet: vægskærmens grafikkort lavede små farvede prikker ved bløde former
+const CPU = { willReadFrequently: true };
 const CHROME = [[18, 18, 26], [70, 72, 88], [150, 150, 170], [235, 225, 240], [120, 150, 200], [250, 252, 255], [255, 255, 255]];
 const GLASS = [[40, 26, 22], [70, 50, 44], [105, 80, 70]];
 const MX = 34, TOP = 50, TB = 1772; // buens yderkant og hvor søjlerne (lysrørene) slutter
@@ -22,14 +24,14 @@ function cyl(ctx, pathFn, w, stops) { const n = 14; for (let i = 0; i < n; i++) 
 function arch(ctx, inset, bottom) { const L = MX + inset, R = W - MX - inset, r = (R - L) / 2; ctx.beginPath(); ctx.moveTo(L, bottom); ctx.lineTo(L, AY); ctx.arc(cx, AY, r, Math.PI, 0); ctx.lineTo(R, bottom); }
 function uPath(ctx, o = 0) { ctx.beginPath(); ctx.moveTo(UX1 + o, UT); ctx.lineTo(UX1 + o, UC); ctx.ellipse(cx, UC, UR - o, URY - o, 0, Math.PI, 0, true); ctx.lineTo(UX2 - o, UT); }
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-function pts(fn) { const c = document.createElement('canvas').getContext('2d'), p = []; // punkter langs en sti (hver 8. px)
+function pts(fn) { const c = document.createElement('canvas').getContext('2d', CPU), p = []; // punkter langs en sti (hver 8. px)
   const segs = fn(); for (const [a, b] of segs) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < d; s += 8) p.push([a[0] + (b[0] - a[0]) * s / d, a[1] + (b[1] - a[1]) * s / d]); } return p; }
 function archPts(ins) { const L = MX + ins, R = W - MX - ins, r = (R - L) / 2, p = []; for (let y = TB; y > AY; y -= 8) p.push([L, y]); for (let a = Math.PI; a <= 2 * Math.PI; a += 8 / r) p.push([cx + Math.cos(a) * r, AY + Math.sin(a) * r]); for (let y = AY; y <= TB; y += 8) p.push([R, y]); return p; }
 function uPts() { const p = []; for (let y = UT; y < UC; y += 8) p.push([UX1, y]); for (let a = Math.PI; a >= 0; a -= 8 / UR) p.push([cx + Math.cos(a) * UR, UC + Math.sin(a) * URY]); for (let y = UC; y > UT; y -= 8) p.push([UX2, y]); return p; }
 const ease = (t) => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2), cl = (v, a, b) => Math.max(a, Math.min(b, v)), seg = (T, a, b) => ease(cl((T - a) / (b - a), 0, 1)), L = (a, b, t) => a + (b - a) * t;
 function bar(b, x, y, w, h) { const g = b.createLinearGradient(0, y, 0, y + h); [[0, '#55586a'], [.25, '#f4f5fb'], [.5, '#9a9eb2'], [.75, '#e6e8f2'], [1, '#3a3c4a']].forEach(([o, c]) => g.addColorStop(o, c)); rr(b, x, y, w, h, h / 2); b.fillStyle = g; b.fill(); }
 function wood(b, clip, dark) { // mahogni med årer
-  const wc = document.createElement('canvas'); wc.width = 270; wc.height = 480; const wx = wc.getContext('2d'); const d = wx.createImageData(270, 480);
+  const wc = document.createElement('canvas'); wc.width = 270; wc.height = 480; const wx = wc.getContext('2d', CPU); const d = wx.createImageData(270, 480);
   for (let y = 0; y < 480; y++) for (let x = 0; x < 270; x++) { const v = Math.sin(x * 0.3 + Math.sin(y * 0.018 + x * 0.04) * 3.4) * 0.5 + 0.5; const n = Math.abs((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1); const k = v * 0.7 + n * 0.3; const i = (y * 270 + x) * 4; d.data[i] = 150 + k * 80; d.data[i + 1] = 90 + k * 50; d.data[i + 2] = 70 + k * 30; d.data[i + 3] = 255; }
   wx.putImageData(d, 0, 0); b.save(); clip(); b.clip(); b.fillStyle = dark ? '#2a0f07' : '#5a2210'; b.fillRect(0, 0, W, H); b.globalCompositeOperation = 'multiply'; b.globalAlpha = .7; b.drawImage(wc, 0, 0, W, H); b.restore(); }
 
@@ -159,7 +161,7 @@ function drawBase(b) {
 const IMG = new Map();
 function img(url) { if (!url) return null; let m = IMG.get(url); if (!m) { m = new Image(); m.decoding = 'async'; m.src = url; IMG.set(url, m); if (IMG.size > 60) IMG.delete(IMG.keys().next().value); } return m.complete && m.naturalWidth ? m : null; }
 const COLS = [['#2a7d5a', '#0a2a1c'], ['#7a3fff', '#1e0b4a'], ['#ff9a3a', '#7a2a00'], ['#ffd34a', '#7a5a00'], ['#2a4d8a', '#0b1636'], ['#e0408a', '#4a0b2a'], ['#28c8ff', '#063a55'], ['#1aa36b', '#053a24'], ['#c3162f', '#4a0613'], ['#b8bccf', '#3a3d4c']];
-const SH = (() => { const s = document.createElement('canvas'); s.width = s.height = 200; const x = s.getContext('2d'); const g = x.createRadialGradient(100, 100, 56, 100, 100, 100); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 200, 200); return s; })();
+const SH = (() => { const s = document.createElement('canvas'); s.width = s.height = 200; const x = s.getContext('2d', CPU); const g = x.createRadialGradient(100, 100, 56, 100, 100, 100); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 200, 200); return s; })();
 // art: billed-URL eller [farve1, farve2]
 function disc(c, x, y, rx, ry, rot, art, lift = 0, fx = true) {
   if (fx) c.drawImage(SH, x - rx * 1.3 + 8 + lift * .6, y - ry * 1.3 + 12 + lift, rx * 2.6, ry * 2.6);
@@ -279,18 +281,18 @@ export function mountJukebox(host) {
 <div class="jbx-list"></div></div></div>`;
   host.appendChild(root);
   const $ = (s) => root.querySelector(s);
-  const base = $('.jbx-base').getContext('2d'), rc = $('.jbx-rec').getContext('2d'), gc = $('.jbx-glow').getContext('2d');
-  drawBase(base); drawCrest($('.jbx-top').getContext('2d')); drawGlass($('.jbx-gls').getContext('2d'));
-  const nC = document.createElement('canvas'); nC.width = W / 2; nC.height = H / 2; const nc = nC.getContext('2d');
-  const sC = document.createElement('canvas'); sC.width = W / 4; sC.height = H / 4; const sc = sC.getContext('2d');
+  const base = $('.jbx-base').getContext('2d', CPU), rc = $('.jbx-rec').getContext('2d', CPU), gc = $('.jbx-glow').getContext('2d');
+  drawBase(base); drawCrest($('.jbx-top').getContext('2d', CPU)); drawGlass($('.jbx-gls').getContext('2d', CPU));
+  const nC = document.createElement('canvas'); nC.width = W / 2; nC.height = H / 2; const nc = nC.getContext('2d', CPU);
+  const sC = document.createElement('canvas'); sC.width = W / 4; sC.height = H / 4; const sc = sC.getContext('2d', CPU);
   const S = { playing: false, art: null, title: '', ch: null, spin: 0, rack: [], sig: {}, beat: 0, alive: true, last: 0, lastRec: 0, hue0: Math.random() * 360 };
 
   const TUBES = [{ p: () => arch(nc, T1, TB), pts: archPts(T1), w: TW, dh: 0, dir: 1 }, { p: () => arch(nc, T2, TB), pts: archPts(T2), w: TW, dh: 48, dir: -1 }, { p: () => uPath(nc), pts: uPts(), w: UW, dh: 24, dir: 1 }];
   const SPK = Array.from({ length: 40 }, (_, i) => ({ tb: i % 3, u: Math.random(), f: .6 + Math.random() * 1.2, ph: Math.random() * 6, s: .6 + Math.random() * .8 }));
-  const SPR = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; })();
-  const tC = document.createElement('canvas'); tC.width = W / 8; tC.height = H / 8; const tc = tC.getContext('2d');
+  const SPR = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d', CPU); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; })();
+  const tC = document.createElement('canvas'); tC.width = W / 8; tC.height = H / 8; const tc = tC.getContext('2d', CPU);
   // farvet lysklat pr. rør (tegnes om, når farven skifter)
-  function tint(tb, h) { const hh = Math.round(h); if (tb.sh === hh) return tb.spr; tb.sh = hh; const c = tb.spr || (tb.spr = document.createElement('canvas')); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  function tint(tb, h) { const hh = Math.round(h); if (tb.sh === hh) return tb.spr; tb.sh = hh; const c = tb.spr || (tb.spr = document.createElement('canvas')); c.width = c.height = 64; const x = c.getContext('2d', CPU); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
     g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.25, `hsla(${hh},100%,80%,.8)`); g.addColorStop(.6, `hsla(${hh},100%,60%,.3)`); g.addColorStop(1, `hsla(${hh},100%,55%,0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; }
   function neon(t, beat, run) {
     nc.setTransform(1, 0, 0, 1, 0, 0); nc.clearRect(0, 0, W / 2, H / 2); nc.setTransform(.5, 0, 0, .5, 0, 0);
@@ -343,14 +345,14 @@ export function mountJukebox(host) {
   // faste dele af pladeskifteren gemmes som billeder: reolen, armen og den drejende plade (pr. billede)
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const C = { rack: mk(WIN.w, WIN.h), arm: mk(WIN.w, WIN.h), sprite: null, spKey: null, rkKey: null };
-  const SHINE = (() => { const c = mk(240, 240), x = c.getContext('2d'); x.translate(120, 120); x.scale(112 / 160, 112 / 160); x.beginPath(); x.arc(0, 0, 158, 0, 7); x.clip(); x.rotate(-.6); const g = x.createLinearGradient(-160, 0, 160, 0); g.addColorStop(.38, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(190,225,255,.2)'); g.addColorStop(.62, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(-160, -160, 320, 320); return c; })();
-  { const x = C.arm.getContext('2d'); x.translate(-WIN.x, -WIN.y); arm(x, 0); }
+  const SHINE = (() => { const c = mk(240, 240), x = c.getContext('2d', CPU); x.translate(120, 120); x.scale(112 / 160, 112 / 160); x.beginPath(); x.arc(0, 0, 158, 0, 7); x.clip(); x.rotate(-.6); const g = x.createLinearGradient(-160, 0, 160, 0); g.addColorStop(.38, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(190,225,255,.2)'); g.addColorStop(.62, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(-160, -160, 320, 320); return c; })();
+  { const x = C.arm.getContext('2d', CPU); x.translate(-WIN.x, -WIN.y); arm(x, 0); }
   const artKey = (a) => (typeof a === 'string' ? a + (img(a) ? '#ok' : '') : String(a));
   function fast() {
     const rk = S.rack.map(artKey).join('|');
-    if (C.rkKey !== rk) { C.rkKey = rk; const x = C.rack.getContext('2d'); x.clearRect(0, 0, WIN.w, WIN.h); x.save(); x.translate(-WIN.x, -WIN.y); for (let i = 0; i < SLOTS; i++) disc(x, SX(i), SY, 34, 108, 0, S.rack[i] || COLS[i % COLS.length]); x.restore(); }
+    if (C.rkKey !== rk) { C.rkKey = rk; const x = C.rack.getContext('2d', CPU); x.clearRect(0, 0, WIN.w, WIN.h); x.save(); x.translate(-WIN.x, -WIN.y); for (let i = 0; i < SLOTS; i++) disc(x, SX(i), SY, 34, 108, 0, S.rack[i] || COLS[i % COLS.length]); x.restore(); }
     const sk = artKey(S.art);
-    if (C.spKey !== sk) { C.spKey = sk; C.sprite = mk(240, 240); disc(C.sprite.getContext('2d'), 120, 120, 112, 112, 0, S.art, 0, false); }
+    if (C.spKey !== sk) { C.spKey = sk; C.sprite = mk(240, 240); disc(C.sprite.getContext('2d', CPU), 120, 120, 112, 112, 0, S.art, 0, false); }
     rc.setTransform(1, 0, 0, 1, 0, 0); rc.clearRect(0, 0, WIN.w, WIN.h); rc.drawImage(C.rack, 0, 0);
     const px = PX - WIN.x, py = PY - WIN.y; rc.drawImage(SH, px - 112 * 1.3 + 8, py - 112 * 1.3 + 12, 112 * 2.6, 112 * 2.6);
     rc.save(); rc.translate(px, py); rc.rotate(S.spin); rc.drawImage(C.sprite, -120, -120); rc.restore();
