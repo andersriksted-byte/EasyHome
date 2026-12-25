@@ -1,5 +1,5 @@
 {
-  "version": "1.350.1",
+  "version": "1.350.2",
   "files": [
     "index.html",
     "app.js",
@@ -61,6 +61,15 @@
     "jukebox.js"
   ],
   "notes": [
+    {
+      "version": "1.350.2",
+      "date": "25. december 2026",
+      "title": "Ny krone og lysrør hele vejen ned",
+      "items": [
+        "Jukeboksen har fået en ny kromkrone med rød glaskuppel",
+        "Lysrørene går nu hele vejen ned til foden"
+      ]
+    },
     {
       "version": "1.350.1",
       "date": "25. december 2026",

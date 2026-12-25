@@ -7,14 +7,14 @@
 const W = 1080, H = 1920, cx = W / 2;
 const CHROME = [[18, 18, 26], [70, 72, 88], [150, 150, 170], [235, 225, 240], [120, 150, 200], [250, 252, 255], [255, 255, 255]];
 const GLASS = [[40, 26, 22], [70, 50, 44], [105, 80, 70]];
-const MX = 34, TOP = 50, TB = 1496; // buens yderkant og hvor søjlerne (lysrørene) slutter
+const MX = 34, TOP = 50, TB = 1772; // buens yderkant og hvor søjlerne (lysrørene) slutter
 const T1 = 44, T2 = 110, TW = 60; // lysrørenes placering og tykkelse
 const AY = TOP + (W - 2 * MX) / 2; // buens centrum (y)
 const DOME = 200, DB = 700; // kuppelvinduets indrykning og bund
 const RS = .78, RX = 238, RY = 404; // pladeskifteren: tegnet i målestok 760×380 og skaleret ind i kuplen
 const PX = 330, PY = 680, WIN = { x: 160, y: 480, w: 760, h: 380 };
 const UX1 = 300, UX2 = 780, UT = 1258, UC = 1500, UR = 240, UW = 54; // U-røret
-const BANDS = [[700, 836], [1484, 1536]]; // krombånd over søjlerne (y fra–til)
+const BANDS = [[700, 836]]; // krombånd over søjlerne (y fra–til)
 
 const mix = (stops, t) => { const k = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(k)), f = k - i, a = stops[i], c = stops[i + 1]; return `rgb(${a[0] + (c[0] - a[0]) * f | 0},${a[1] + (c[1] - a[1]) * f | 0},${a[2] + (c[2] - a[2]) * f | 0})`; };
 function cyl(ctx, pathFn, w, stops) { const n = 14; for (let i = 0; i < n; i++) { const t = i / (n - 1); ctx.lineWidth = w * (1 - t * 0.92); ctx.strokeStyle = mix(stops, t); ctx.lineCap = 'round'; pathFn(); ctx.stroke(); } }
@@ -35,9 +35,29 @@ function wood(b, clip, dark) { // mahogni med årer
 // ---------- Kromkronen (eget lag over lysrørene) ----------
 function drawCrest(b) {
   let g; b.translate(-340, -10);
-  for (const s of [-1, 1]) cyl(b, () => { b.beginPath(); b.moveTo(cx + s * 30, 196); b.bezierCurveTo(cx + s * 40, 120, cx + s * 120, 120, cx + s * 150, 62); b.bezierCurveTo(cx + s * 160, 40, cx + s * 130, 30, cx + s * 112, 52); }, 26, CHROME);
-  rr(b, cx - 56, 30, 112, 130, [20, 20, 10, 10]); g = b.createLinearGradient(0, 30, 0, 160); g.addColorStop(0, '#ff6a50'); g.addColorStop(.5, '#c81a12'); g.addColorStop(1, '#5a0606'); b.globalAlpha = .82; b.fillStyle = g; b.fill(); b.globalAlpha = 1;
-  cyl(b, () => rr(b, cx - 56, 30, 112, 130, [20, 20, 10, 10]), 10, CHROME);
+  const chrome = (y0, y1) => { const q = b.createLinearGradient(0, y0, 0, y1); [[0, '#2e303c'], [.14, '#f7f8fd'], [.3, '#c9ccda'], [.48, '#6d7184'], [.56, '#23252f'], [.72, '#b9bdcf'], [.88, '#f2f3f9'], [1, '#55586a']].forEach(([o, c]) => q.addColorStop(o, c)); return q; };
+  // svungne kromfinner, der følger buen
+  for (const s of [-1, 1]) {
+    const wing = () => { b.beginPath(); b.moveTo(cx + s * 40, 66); b.bezierCurveTo(cx + s * 92, 54, cx + s * 152, 74, cx + s * 192, 136); b.bezierCurveTo(cx + s * 199, 149, cx + s * 188, 160, cx + s * 176, 151); b.bezierCurveTo(cx + s * 140, 110, cx + s * 96, 100, cx + s * 40, 122); b.closePath(); };
+    b.save(); b.shadowColor = 'rgba(0,0,0,.6)'; b.shadowBlur = 10; b.shadowOffsetY = 4; wing(); b.fillStyle = '#444'; b.fill(); b.restore();
+    wing(); b.fillStyle = chrome(56, 158); b.fill();
+    b.save(); wing(); b.clip(); b.lineCap = 'round';
+    for (const [k, col, w] of [[.32, 'rgba(20,22,30,.45)', 2.5], [.36, 'rgba(255,255,255,.5)', 1.2], [.62, 'rgba(20,22,30,.45)', 2.5], [.66, 'rgba(255,255,255,.5)', 1.2]]) { b.strokeStyle = col; b.lineWidth = w; b.beginPath(); b.moveTo(cx + s * 40, 66 + 56 * k); b.bezierCurveTo(cx + s * 94, 54 + 46 * k, cx + s * 150, 76 + 36 * k, cx + s * 186, 138 + 12 * k); b.stroke(); }
+    b.restore();
+    b.strokeStyle = 'rgba(255,255,255,.8)'; b.lineWidth = 1.5; b.beginPath(); b.moveTo(cx + s * 44, 66); b.bezierCurveTo(cx + s * 92, 55, cx + s * 150, 75, cx + s * 188, 134); b.stroke();
+  }
+  // rød glaskuppel i midten
+  const cap = () => { b.beginPath(); b.moveTo(cx - 46, 178); b.lineTo(cx - 46, 74); b.quadraticCurveTo(cx - 46, 26, cx, 24); b.quadraticCurveTo(cx + 46, 26, cx + 46, 74); b.lineTo(cx + 46, 178); b.closePath(); };
+  b.save(); b.shadowColor = 'rgba(0,0,0,.6)'; b.shadowBlur = 12; b.shadowOffsetY = 4; cap(); b.fillStyle = '#300'; b.fill(); b.restore();
+  cap(); g = b.createRadialGradient(cx, 104, 4, cx, 110, 90); g.addColorStop(0, 'rgba(255,190,150,.95)'); g.addColorStop(.3, 'rgba(255,70,40,.9)'); g.addColorStop(.75, 'rgba(176,18,10,.92)'); g.addColorStop(1, 'rgba(70,4,4,.95)'); b.fillStyle = g; b.fill();
+  b.save(); cap(); b.clip();
+  for (let x = cx - 40; x < cx + 46; x += 9) { b.fillStyle = 'rgba(0,0,0,.12)'; b.fillRect(x, 20, 2, 160); b.fillStyle = 'rgba(255,220,200,.08)'; b.fillRect(x + 3, 20, 2, 160); }
+  g = b.createLinearGradient(cx - 40, 0, cx - 22, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); b.fillStyle = g; b.fillRect(cx - 40, 40, 18, 120);
+  b.restore();
+  b.lineWidth = 7; g = b.createLinearGradient(cx - 50, 0, cx + 50, 0); g.addColorStop(0, '#4a4d5c'); g.addColorStop(.25, '#f6f7fc'); g.addColorStop(.5, '#8e92a6'); g.addColorStop(.75, '#eef0f6'); g.addColorStop(1, '#3a3c4a'); b.strokeStyle = g; cap(); b.stroke();
+  // kromkrave under kuplen
+  rr(b, cx - 76, 166, 152, 30, 9); b.fillStyle = chrome(166, 196); b.fill();
+  for (let x = cx - 60; x <= cx + 60; x += 20) { b.fillStyle = 'rgba(20,22,30,.4)'; b.fillRect(x - 1, 170, 2, 22); }
 }
 
 // ---------- Glas: faste genskin oven på lyset (tegnes én gang, halv opløsning) ----------
@@ -74,9 +94,6 @@ function drawBase(b) {
   // krom langs buen og de tomme lysrør
   cyl(b, () => arch(b, 6, TB), 16, CHROME); cyl(b, () => arch(b, 148, TB), 14, CHROME);
   cyl(b, () => arch(b, T1, TB), TW + 2, GLASS); cyl(b, () => arch(b, T2, TB), TW + 2, GLASS);
-  // nedre træsøjler med riller
-  for (const x0 of [MX + 6, W - MX - 6 - 150]) { rr(b, x0, 1530, 150, 250, [0, 0, 18, 18]); g = b.createLinearGradient(x0, 0, x0 + 150, 0); g.addColorStop(0, '#1e0a04'); g.addColorStop(.35, '#6a2c12'); g.addColorStop(.6, '#4a1c0a'); g.addColorStop(1, '#1a0803'); b.fillStyle = g; b.fill();
-    for (let k = 1; k < 6; k++) { b.fillStyle = 'rgba(0,0,0,.35)'; b.fillRect(x0 + k * 25 - 2, 1546, 4, 220); b.fillStyle = 'rgba(255,200,150,.08)'; b.fillRect(x0 + k * 25 + 2, 1546, 2, 220); } }
   // krombånd med røde felter over søjlerne
   for (const [y0, y1] of BANDS) for (const x0 of [MX - 18, W - MX - 168]) { const w = 186, n = y1 - y0 > 80 ? 3 : 1, h = (y1 - y0) / (n * 2 - 1);
     for (let k = 0; k < n * 2 - 1; k++) { const y = y0 + k * h; if (k % 2 === 0) bar(b, x0, y, w, h); else { rr(b, x0 + 10, y, w - 20, h, 3); g = b.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#5a0a0a'); g.addColorStop(.5, '#ff3a2a'); g.addColorStop(1, '#5a0a0a'); b.fillStyle = g; b.fill(); for (let j = 1; j < 6; j++) bar(b, x0 + j * w / 6 - 4, y, 8, h); } } }
@@ -207,7 +224,7 @@ export function mountJukebox(host) {
     // krombånd og kronen ligger oven på rørene
     for (const [y0, y1] of BANDS) { nc.clearRect(0, y0, 220, y1 - y0); nc.clearRect(W - 220, y0, 220, y1 - y0); }
     // kronens røde lys, skiltets neonskrift og ringene
-    nc.globalAlpha = .55 + beat * .3; nc.fillStyle = '#ff3a20'; nc.beginPath(); nc.roundRect(cx - 44, 42, 88, 106, 14); nc.fill(); nc.globalAlpha = 1;
+    nc.globalAlpha = .55 + beat * .3; nc.fillStyle = '#ff3a20'; nc.beginPath(); nc.moveTo(cx - 40, 170); nc.lineTo(cx - 40, 76); nc.quadraticCurveTo(cx - 40, 34, cx, 32); nc.quadraticCurveTo(cx + 40, 34, cx + 40, 76); nc.lineTo(cx + 40, 170); nc.fill(); nc.globalAlpha = 1;
     // neonskilt i kuplen: lyserød skråskrift og blå noder, der en gang imellem flimrer, og glimt der funkler
     if (!S.flk || t > S.flk.end + S.flk.gap) S.flk = { at: t, end: t + 700, gap: 7000 + Math.random() * 9000, part: Math.random() < .5 ? 0 : 1 };
     const fl = t < S.flk.end ? (Math.sin((t - S.flk.at) * .09) > .1 ? 1 : .15) : 1;
