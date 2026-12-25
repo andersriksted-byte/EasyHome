@@ -6000,14 +6000,15 @@ function phMusTick(c, now) {
   const tg = document.getElementById('phMusTg'); const avail = !on && ((c.mus === false && phMusAvail()) || phMusIdle());
   if (avail && !tg) sv.insertAdjacentHTML('beforeend', `<button class="pm-tg pm-tg2" id="phMusTg" data-mtg>${svg('musik', 20)}<span>Musik</span></button>`); else if (!avail && tg) tg.remove();
   // Ur, vejr og nyheder skjules kun, mens musikken faktisk vises – tjekkes hvert sekund, så de aldrig bliver hængende skjult
-  sv.classList.toggle('mus', !!(on && el)); // altid sand/falsk – en tom værdi ville skifte klassen hvert sekund (ur og vejr blinkede)
+  sv.classList.toggle('mus', !!(on && el));
+  sv.classList.toggle('jbon', !!(on && c.skin === 'jukebox')); // altid sand/falsk – en tom værdi ville skifte klassen hvert sekund (ur og vejr blinkede)
   if (!on) { PHS.mus = false; if (el && !el._bye) { el._bye = 1; el.classList.remove('show'); setTimeout(() => { if (!PHS.mus) el.remove(); else el._bye = 0; }, 900); } return; }
   PHS.mus = true;
   const np = S.nowPlaying(); const p = S.position(); const d = new Date(now);
   if (!el) { sv.insertAdjacentHTML('beforeend', '<div class="pm" id="phMus" data-nocap></div>'); el = document.getElementById('phMus'); sv.classList.add('mus'); requestAnimationFrame(() => { if (PHS.mus) el.classList.add('show'); }); }
   if (el._bye) { el._bye = 0; el.classList.add('show'); }
   // Skin: Jukebox (eget modul, hentes først når det vælges) – ellers den klassiske plade
-  if (c.skin === 'jukebox') { jbTick(el, now); return; }
+  if (c.skin === 'jukebox') { sv.classList.add('jbon'); document.documentElement.style.setProperty('--jbs', Math.min(innerWidth / 1080, innerHeight / 1920).toFixed(4)); jbTick(el, now); return; }
   if (el._jb || el._jbLoading) { if (el._jb) el._jb.destroy(); el._jb = null; el._jbLoading = false; el._sig = null; el.classList.remove('jbm'); el.innerHTML = ''; }
   const sig = [np.title, np.artist, np.image, np.group, (np.next || {}).title].join('|');
   if (el._sig !== sig) {
@@ -6486,7 +6487,8 @@ function jbState(now) {
   const np = S.nowPlaying(); const p = S.position(); const d = new Date(now); const cg = S.currentGroup(); const inG = new Set((cg && cg.playerIds) || []);
   const cat = ui.jbCat || 'playlist'; const items = jbItems(cat, ui.jbQ); ui.jbItems = items;
   const rack = S.favorites().map((f) => S.art(f)).concat(S.state.playlists.map((pl) => S.art(pl))).filter(Boolean).slice(0, 11);
-  return { title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0,
+  const key = p && p.dur ? (np.title || '') + '|' + (np.artist || '') : 'radio|' + (np.source || np.container || np.group || '');
+  return { key, title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0,
     rooms: (S.state.players || []).map((pl) => ({ id: pl.id, name: pl.name, on: inG.has(pl.id) })).sort((a, b) => a.name.localeCompare(b.name, 'da')),
     cat, q: ui.jbQ || '', items, rack, busy: !!(ui.jbRes && ui.jbRes.busy), err: cat === 'apple' && !S.canApple() ? 'Apple Music virker kun på vægskærmen' : '',
     ph: { radio: 'Søg i radio …', podcast: 'Søg i podcasts …', apple: 'Søg i Apple Music …', playlist: 'Søg i playlister …' }[cat],

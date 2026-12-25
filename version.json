@@ -1,5 +1,5 @@
 {
-  "version": "1.349.0",
+  "version": "1.349.1",
   "files": [
     "index.html",
     "app.js",
@@ -61,6 +61,17 @@
     "jukebox.js"
   ],
   "notes": [
+    {
+      "version": "1.349.1",
+      "date": "25. december 2026",
+      "title": "Jukeboksen fylder hele skærmen",
+      "items": [
+        "Jukeboksen bruger nu hele skærmens højde og bredde, og neonrørene er bredere",
+        "Rum, lydstyrke og musikvalg har fået egne paneler med krom-taster og mere plads",
+        "Pauseskærmens knapper sidder nu i jukeboksens fod",
+        "Pladen skiftes kun ved en ny sang – ikke hver gang radioen skifter tekst"
+      ]
+    },
     {
       "version": "1.349.0",
       "date": "25. december 2026",

@@ -6,14 +6,17 @@
 const W = 1080, H = 1920, cx = W / 2;
 const CHROME = [[18, 18, 26], [70, 72, 88], [150, 150, 170], [235, 225, 240], [120, 150, 200], [250, 252, 255], [255, 255, 255]];
 const GLASS = [[30, 30, 40], [60, 60, 72], [90, 90, 105]];
-const PX = 330, PY = 680; // pladetallerkenens midte
-const WIN = { x: 160, y: 480, w: 760, h: 380 }; // vinduet
+const PX = 330, PY = 680; // pladetallerkenens midte (tegnes i den gamle målestok og flyttes DY op)
+const DY = -80; // den øvre del (skilt, vindue, knapper) flyttes op, så skærmens højde udnyttes
+const WIN = { x: 160, y: 480, w: 760, h: 380 }; // vinduet (før flytning)
+const MX = 30, TOP = 70, BOT = 1770; // rammens yderkant
+const T1 = 46, T2 = 92, TW = 40; // neonrørenes placering og tykkelse
 
 const mix = (stops, t) => { const k = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(k)), f = k - i, a = stops[i], c = stops[i + 1]; return `rgb(${a[0] + (c[0] - a[0]) * f | 0},${a[1] + (c[1] - a[1]) * f | 0},${a[2] + (c[2] - a[2]) * f | 0})`; };
 function cyl(ctx, pathFn, w, stops) { const n = 14; for (let i = 0; i < n; i++) { const t = i / (n - 1); ctx.lineWidth = w * (1 - t * 0.92); ctx.strokeStyle = mix(stops, t); ctx.lineCap = 'round'; pathFn(); ctx.stroke(); } }
-function arch(ctx, inset, bottom) { const L = 60 + inset, R = W - 60 - inset, top = 150 + inset, r = (R - L) / 2; ctx.beginPath(); ctx.moveTo(L, bottom); ctx.lineTo(L, top + r); ctx.arc(cx, top + r, r, Math.PI, 0); ctx.lineTo(R, bottom); }
+function arch(ctx, inset, bottom) { const L = MX + inset, R = W - MX - inset, top = TOP + inset, r = (R - L) / 2; ctx.beginPath(); ctx.moveTo(L, bottom); ctx.lineTo(L, top + r); ctx.arc(cx, top + r, r, Math.PI, 0); ctx.lineTo(R, bottom); }
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-function archPts(ins) { const L = 60 + ins, R = W - 60 - ins, top = 150 + ins, r = (R - L) / 2, p = []; for (let y = 1860; y > top + r; y -= 8) p.push([L, y]); for (let a = Math.PI; a <= 2 * Math.PI; a += 8 / r) p.push([cx + Math.cos(a) * r, top + r + Math.sin(a) * r]); for (let y = top + r; y <= 1860; y += 8) p.push([R, y]); return p; }
+function archPts(ins) { const L = MX + ins, R = W - MX - ins, top = TOP + ins, r = (R - L) / 2, p = []; for (let y = BOT; y > top + r; y -= 8) p.push([L, y]); for (let a = Math.PI; a <= 2 * Math.PI; a += 8 / r) p.push([cx + Math.cos(a) * r, top + r + Math.sin(a) * r]); for (let y = top + r; y <= BOT; y += 8) p.push([R, y]); return p; }
 const ease = (t) => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2), cl = (v, a, b) => Math.max(a, Math.min(b, v)), seg = (T, a, b) => ease(cl((T - a) / (b - a), 0, 1)), L = (a, b, t) => a + (b - a) * t;
 
 // ---------- Kabinettet (tegnes én gang) ----------
@@ -22,22 +25,23 @@ function drawBase(b) {
   for (let i = 0; i <= W; i += 60) { b.fillStyle = i / 60 % 2 ? '#2a150c' : '#24120a'; b.fillRect(i, 0, 52, H); b.fillStyle = '#0d0604'; b.fillRect(i + 52, 0, 8, H); }
   g = b.createRadialGradient(cx, 820, 100, cx, 900, 1200); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.85)'); b.fillStyle = g; b.fillRect(0, 0, W, H);
   // kabinet af rød, lakeret træ
-  arch(b, 40, 1880); b.lineTo(W - 100, 1880); b.closePath();
+  arch(b, 4, BOT + 20); b.closePath();
   g = b.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#1a0606'); g.addColorStop(.12, '#4a1210'); g.addColorStop(.5, '#2a0a0a'); g.addColorStop(.88, '#4a1210'); g.addColorStop(1, '#1a0606'); b.fillStyle = g; b.fill();
   { const wc = document.createElement('canvas'); wc.width = 270; wc.height = 480; const wx = wc.getContext('2d'); const d = wx.createImageData(270, 480);
     for (let y = 0; y < 480; y++) for (let x = 0; x < 270; x++) { const v = Math.sin(x * 0.35 + Math.sin(y * 0.02 + x * 0.05) * 3.2) * 0.5 + 0.5; const n = Math.abs((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1); const k = v * 0.7 + n * 0.3; const i = (y * 270 + x) * 4; d.data[i] = 120 + k * 90; d.data[i + 1] = 60 + k * 40; d.data[i + 2] = 50 + k * 30; d.data[i + 3] = 255; }
-    wx.putImageData(d, 0, 0); b.save(); arch(b, 40, 1880); b.lineTo(W - 100, 1880); b.closePath(); b.clip(); b.globalCompositeOperation = 'multiply'; b.globalAlpha = .55; b.drawImage(wc, 0, 0, W, H); b.restore(); }
-  b.save(); arch(b, 40, 1880); b.lineTo(W - 100, 1880); b.closePath(); b.clip(); g = b.createLinearGradient(0, 0, W, 0);
+    wx.putImageData(d, 0, 0); b.save(); arch(b, 4, BOT + 20); b.closePath(); b.clip(); b.globalCompositeOperation = 'multiply'; b.globalAlpha = .55; b.drawImage(wc, 0, 0, W, H); b.restore(); }
+  b.save(); arch(b, 4, BOT + 20); b.closePath(); b.clip(); g = b.createLinearGradient(0, 0, W, 0);
   [[.08, 0], [.11, .25], [.14, 0], [.86, 0], [.89, .18], [.92, 0]].forEach(([o, a]) => g.addColorStop(o, `rgba(255,220,220,${a})`)); b.fillStyle = g; b.fillRect(0, 0, W, H); b.restore();
   // indre panel (mørkt glas)
-  arch(b, 118, 1880); b.closePath(); g = b.createLinearGradient(0, 150, 0, 1880); g.addColorStop(0, '#1c1730'); g.addColorStop(.5, '#0b0a14'); g.addColorStop(1, '#120808'); b.fillStyle = g; b.fill();
-  b.save(); arch(b, 118, 1880); b.closePath(); b.clip(); b.translate(cx, 330);
+  arch(b, 138, BOT + 20); b.closePath(); g = b.createLinearGradient(0, 150, 0, BOT); g.addColorStop(0, '#1c1730'); g.addColorStop(.5, '#0b0a14'); g.addColorStop(1, '#120808'); b.fillStyle = g; b.fill();
+  b.save(); arch(b, 138, BOT + 20); b.closePath(); b.clip(); b.translate(cx, 330 + DY);
   for (let i = 0; i < 48; i++) { b.rotate(Math.PI * 2 / 48); g = b.createLinearGradient(0, 0, 0, -700); g.addColorStop(0, 'rgba(255,80,170,.22)'); g.addColorStop(1, 'rgba(255,80,170,0)'); b.fillStyle = g; b.beginPath(); b.moveTo(0, 0); b.lineTo(-18, -700); b.lineTo(18, -700); b.fill(); }
   b.restore();
-  b.save(); arch(b, 118, 1880); b.closePath(); b.clip(); b.shadowColor = 'rgba(0,0,0,.95)'; b.shadowBlur = 60; b.lineWidth = 60; b.strokeStyle = '#000'; arch(b, 88, 1910); b.stroke(); b.restore();
+  b.save(); arch(b, 138, BOT + 20); b.closePath(); b.clip(); b.shadowColor = 'rgba(0,0,0,.95)'; b.shadowBlur = 60; b.lineWidth = 60; b.strokeStyle = '#000'; arch(b, 108, BOT + 60); b.stroke(); b.restore();
   // krombånd og de tomme glasrør (neonet tegnes levende ovenpå)
-  cyl(b, () => arch(b, 18, 1860), 24, CHROME); cyl(b, () => arch(b, 106, 1860), 20, CHROME);
-  cyl(b, () => arch(b, 46, 1860), 32, GLASS); cyl(b, () => arch(b, 80, 1860), 32, GLASS);
+  cyl(b, () => arch(b, 14, BOT), 24, CHROME); cyl(b, () => arch(b, 128, BOT), 20, CHROME);
+  cyl(b, () => arch(b, T1, BOT), TW + 4, GLASS); cyl(b, () => arch(b, T2, BOT), TW + 4, GLASS);
+  b.save(); b.translate(0, DY);
   // skilt
   cyl(b, () => rr(b, cx - 300, 200, 600, 230, [120, 120, 40, 40]), 16, CHROME);
   rr(b, cx - 288, 212, 576, 206, [110, 110, 32, 32]); g = b.createRadialGradient(cx, 320, 20, cx, 320, 320); g.addColorStop(0, '#5a0d22'); g.addColorStop(1, '#13040a'); b.fillStyle = g; b.fill();
@@ -59,10 +63,19 @@ function drawBase(b) {
   g = b.createRadialGradient(cx, 1000, 10, cx, 1030, 74); g.addColorStop(0, '#c8ffef'); g.addColorStop(.5, '#20d6a0'); g.addColorStop(1, '#08694c'); b.beginPath(); b.arc(cx, 1030, 72, 0, 7); b.fillStyle = g; b.fill();
   b.fillStyle = '#e8eaff'; b.beginPath(); b.moveTo(330, 1030); b.lineTo(370, 1005); b.lineTo(370, 1055); b.fill(); b.fillRect(318, 1005, 8, 50);
   b.beginPath(); b.moveTo(750, 1030); b.lineTo(710, 1005); b.lineTo(710, 1055); b.fill(); b.fillRect(754, 1005, 8, 50);
+  b.restore();
+  // panel til rum og lydstyrke
+  cyl(b, () => rr(b, 172, 1012, 736, 190, 26), 14, CHROME); rr(b, 181, 1021, 718, 172, 19);
+  g = b.createLinearGradient(0, 1021, 0, 1193); g.addColorStop(0, '#1d2036'); g.addColorStop(1, '#0d0e19'); b.fillStyle = g; b.fill();
+  // sokkel under kabinettet til pauseskærmens funktionsknapper
+  rr(b, 70, BOT + 14, W - 140, H - BOT - 30, [16, 16, 34, 34]); g = b.createLinearGradient(0, BOT, 0, H); g.addColorStop(0, '#3a0e0c'); g.addColorStop(1, '#14040a'); b.fillStyle = g; b.fill();
+  cyl(b, () => { b.beginPath(); b.moveTo(84, BOT + 22); b.lineTo(W - 84, BOT + 22); }, 14, CHROME);
+  rr(b, 250, BOT + 46, W - 500, 92, 46); g = b.createLinearGradient(0, BOT + 46, 0, BOT + 138); g.addColorStop(0, '#0b0b12'); g.addColorStop(1, '#1c1d2c'); b.fillStyle = g; b.fill();
+  cyl(b, () => rr(b, 250, BOT + 46, W - 500, 92, 46), 10, CHROME);
   // panel til kilde, søgning og resultater
-  cyl(b, () => rr(b, 150, 1222, 780, 632, 32), 16, CHROME); rr(b, 160, 1232, 760, 612, 24);
-  g = b.createLinearGradient(0, 1232, 0, 1844); g.addColorStop(0, '#191b2e'); g.addColorStop(1, '#0b0c16'); b.fillStyle = g; b.fill();
-  b.save(); rr(b, 160, 1232, 760, 612, 24); b.clip(); b.shadowColor = 'rgba(0,0,0,.9)'; b.shadowBlur = 30; b.lineWidth = 30; b.strokeStyle = '#000'; rr(b, 145, 1217, 790, 642, 36); b.stroke(); b.restore();
+  cyl(b, () => rr(b, 172, 1214, 736, 548, 30), 16, CHROME); rr(b, 182, 1224, 716, 528, 22);
+  g = b.createLinearGradient(0, 1224, 0, 1752); g.addColorStop(0, '#191b2e'); g.addColorStop(1, '#0b0c16'); b.fillStyle = g; b.fill();
+  b.save(); rr(b, 182, 1224, 716, 528, 22); b.clip(); b.shadowColor = 'rgba(0,0,0,.9)'; b.shadowBlur = 30; b.lineWidth = 30; b.strokeStyle = '#000'; rr(b, 167, 1209, 746, 558, 34); b.stroke(); b.restore();
 }
 
 // ---------- Plader (EP'er) ----------
@@ -118,28 +131,29 @@ export function mountJukebox(host) {
   drawBase(base);
   const nC = document.createElement('canvas'); nC.width = W / 2; nC.height = H / 2; const nc = nC.getContext('2d');
   const sC = document.createElement('canvas'); sC.width = W / 4; sC.height = H / 4; const sc = sC.getContext('2d');
-  const AP = { 46: archPts(46), 80: archPts(80) };
-  const SPK = Array.from({ length: 70 }, (_, i) => ({ ins: i % 2 ? 46 : 80, u: Math.random(), f: .6 + Math.random() * 1.2, ph: Math.random() * 6, s: .6 + Math.random() * .8 }));
+  const AP = { [T1]: archPts(T1), [T2]: archPts(T2) };
+  const SPK = Array.from({ length: 70 }, (_, i) => ({ ins: i % 2 ? T1 : T2, u: Math.random(), f: .6 + Math.random() * 1.2, ph: Math.random() * 6, s: .6 + Math.random() * .8 }));
   const S = { playing: false, art: null, title: '', ch: null, spin: 0, rack: [], sig: {}, beat: 0, alive: true, last: 0, lastRec: 0, hue0: Math.random() * 360 };
 
   function neon(t, beat, run) {
     nc.setTransform(1, 0, 0, 1, 0, 0); nc.clearRect(0, 0, W / 2, H / 2); nc.setTransform(.5, 0, 0, .5, 0, 0);
     const hue = (S.hue0 + t * 0.03) % 360;
-    for (const [ins, h] of [[46, hue], [80, (hue + 180) % 360]]) {
-      const p = () => arch(nc, ins, 1860);
-      nc.globalAlpha = .6; for (let i = 0; i < 8; i++) { const k = i / 7; nc.lineWidth = 30 * (1 - k * .85); nc.strokeStyle = k > .9 ? '#fff6fb' : `hsl(${h} 100% ${40 + k * 30 + beat * 3}%)`; nc.lineCap = 'round'; p(); nc.stroke(); } nc.globalAlpha = 1;
+    for (const [ins, h] of [[T1, hue], [T2, (hue + 180) % 360]]) {
+      const p = () => arch(nc, ins, BOT);
+      nc.globalAlpha = .6; for (let i = 0; i < 8; i++) { const k = i / 7; nc.lineWidth = TW * (1 - k * .85); nc.strokeStyle = k > .9 ? '#fff6fb' : `hsl(${h} 100% ${40 + k * 30 + beat * 3}%)`; nc.lineCap = 'round'; p(); nc.stroke(); } nc.globalAlpha = 1;
       // bløde lyspulser, der løber fra ende til ende (modsat vej i de to rør)
-      const len = AP[ins].length * 8, dir = ins === 46 ? 1 : -1, Lm = 420, steps = 9, b0 = -dir * run;
+      const len = AP[ins].length * 8, dir = ins === T1 ? 1 : -1, Lm = 420, steps = 9, b0 = -dir * run;
       for (let k = 0; k < steps; k++) { const Lk = Lm * (1 - k / steps) + 8, off = b0 - (Lm - Lk) / 2;
-        for (const [w, col, a] of [[30, `hsl(${h} 100% 64%)`, .2], [12, '#ffffff', .16]]) { nc.save(); nc.setLineDash([Lk, len / 2 - Lk]); nc.lineDashOffset = off; nc.lineWidth = w; nc.lineCap = 'round'; nc.strokeStyle = col; nc.globalAlpha = a; p(); nc.stroke(); nc.restore(); } }
+        for (const [w, col, a] of [[TW, `hsl(${h} 100% 64%)`, .2], [14, '#ffffff', .16]]) { nc.save(); nc.setLineDash([Lk, len / 2 - Lk]); nc.lineDashOffset = off; nc.lineWidth = w; nc.lineCap = 'round'; nc.strokeStyle = col; nc.globalAlpha = a; p(); nc.stroke(); nc.restore(); } }
     }
     // funklen: bløde glimt inde i rørene
     for (const s of SPK) { const pts = AP[s.ins]; const q = pts[Math.floor(s.u * (pts.length - 1))]; const w = .5 - .5 * Math.cos(t / 1000 * s.f + s.ph); const k = w * w * w; if (k < .03) continue;
       const R = (5 + k * 9) * s.s; nc.save(); nc.translate(q[0], q[1]); nc.globalAlpha = k * .9; const gg = nc.createRadialGradient(0, 0, 0, 0, 0, R * 2.2); gg.addColorStop(0, 'rgba(255,255,255,1)'); gg.addColorStop(.35, 'rgba(255,255,255,.55)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); nc.fillStyle = gg; nc.beginPath(); nc.arc(0, 0, R * 2.2, 0, 7); nc.fill();
       if (k > .55) { nc.globalAlpha = (k - .55) * 1.4; nc.strokeStyle = 'rgba(255,255,255,.9)'; nc.lineWidth = 1.2; const r2 = R * 2.6; nc.beginPath(); nc.moveTo(-r2, 0); nc.lineTo(r2, 0); nc.moveTo(0, -r2); nc.lineTo(0, r2); nc.stroke(); } nc.restore(); }
-    // skiltets neonskrift
-    nc.save(); nc.font = 'italic 300 118px Outfit, system-ui, sans-serif'; nc.textAlign = 'center'; nc.lineWidth = 7; nc.strokeStyle = `hsl(350 100% ${55 + beat * 10}%)`; nc.strokeText('Jukebox', cx, 362); nc.lineWidth = 2; nc.strokeStyle = '#ffe6ec'; nc.strokeText('Jukebox', cx, 362); nc.restore();
+    // skiltets neonskrift (øvre del flyttet DY op)
+    nc.translate(0, DY); nc.save(); nc.font = 'italic 300 118px Outfit, system-ui, sans-serif'; nc.textAlign = 'center'; nc.lineWidth = 7; nc.strokeStyle = `hsl(350 100% ${55 + beat * 10}%)`; nc.strokeText('Jukebox', cx, 362); nc.lineWidth = 2; nc.strokeStyle = '#ffe6ec'; nc.strokeText('Jukebox', cx, 362); nc.restore();
     nc.lineWidth = 5; nc.strokeStyle = '#5fffd0'; nc.beginPath(); nc.arc(cx, 1030, 86, 0, 7); nc.stroke();
+    nc.translate(0, -DY); nc.lineWidth = 6; nc.strokeStyle = `hsl(${(hue + 90) % 360} 100% 62%)`; nc.beginPath(); nc.roundRect(244, BOT + 40, W - 488, 104, 52); nc.stroke(); nc.translate(0, DY);
     nc.lineWidth = 4; nc.strokeStyle = 'rgba(60,220,255,.9)'; nc.beginPath(); nc.arc(PX, PY, 146, 0, 7); nc.stroke();
     // glød: kvart opløsning, sløret, lagt på med "lighter"
     sc.clearRect(0, 0, W / 4, H / 4); sc.filter = 'blur(5px)'; sc.drawImage(nC, 0, 0, W / 4, H / 4); sc.filter = 'none';
@@ -147,7 +161,7 @@ export function mountJukebox(host) {
   }
 
   function rec(now) {
-    rc.setTransform(1, 0, 0, 1, 0, 0); rc.clearRect(0, 0, WIN.w, WIN.h); rc.save(); rc.beginPath(); rc.roundRect(0, 0, WIN.w, WIN.h, 32); rc.clip(); rc.translate(-WIN.x, -WIN.y);
+    rc.setTransform(1, 0, 0, 1, 0, 0); rc.clearRect(0, 0, WIN.w, WIN.h); rc.save(); rc.beginPath(); rc.roundRect(0, 0, WIN.w, WIN.h, 32); rc.clip(); rc.translate(-WIN.x, -WIN.y); // samme målestok som tegningen før flytningen
     const ch = S.ch; const T = ch ? (now - ch.at) / 1000 : -1; const armRest = -.5;
     let cur = null, mov = null, gx = null, gy = null, gopen = true, armA = 0, newIn = false;
     const oldA = ch ? ch.from : S.art, newA = ch ? ch.to : S.art;
@@ -198,10 +212,10 @@ export function mountJukebox(host) {
     destroy() { S.alive = false; root.remove(); },
     update(st) {
       // skalér til skærmen (plads til pauseskærmens knapper nederst)
-      const sc = Math.min(innerWidth / W, (innerHeight - 150) / H); if (S.sc !== sc) { S.sc = sc; root.style.setProperty('--jbs', sc.toFixed(4)); }
+      const sc = Math.min(innerWidth / W, innerHeight / H); if (S.sc !== sc) { S.sc = sc; root.style.setProperty('--jbs', sc.toFixed(4)); }
       // nyt nummer → pladeskift (ikke ved første visning)
-      const art = st.image || COLS[8];
-      if (st.title !== S.title) { if (S.title && !S.ch) { S.ch = { at: performance.now(), from: S.art || COLS[0], to: art }; } else if (S.ch) { S.ch.to = art; } else S.art = art; S.title = st.title; }
+      const art = st.image || COLS[8]; const key = st.key || st.title; const tnow = performance.now();
+      if (key !== S.title) { if (S.title && !S.ch && tnow - (S.chAt || 0) > 20000) { S.ch = { at: tnow, from: S.art || COLS[0], to: art }; S.chAt = tnow; } else if (S.ch) { S.ch.to = art; } else { S.art = art; S.dirty = true; } S.title = key; }
       else if (!S.ch && st.image && S.art !== st.image) { S.art = st.image; S.dirty = true; }
       if (S.playing !== !!st.playing) { S.playing = !!st.playing; S.dirty = true; }
       if (st.rack && st.rack.join('|') !== S.rack.join('|')) { S.rack = st.rack.slice(0, SLOTS); S.dirty = true; }
@@ -211,6 +225,7 @@ export function mountJukebox(host) {
       $('.jbx-bar b').style.width = st.dur ? Math.min(100, st.pos / st.dur * 100).toFixed(1) + '%' : '0%';
       $('.jbx-hit.play').classList.toggle('pause', !!st.playing);
       $('.jbx-vol i b').style.width = (st.volume || 0) + '%'; $('.jbx-vol span').textContent = st.volume == null ? '–' : st.volume;
+      $('.jbx-rooms').style.gridTemplateColumns = `repeat(${st.rooms.length > 6 ? Math.ceil(st.rooms.length / 2) : Math.max(1, st.rooms.length)},1fr)`; $('.jbx-rooms').classList.toggle('two', st.rooms.length > 6);
       html('.jbx-rooms', 'rooms', JSON.stringify(st.rooms), () => st.rooms.map((r) => `<button class="${r.on ? 'on' : ''}" data-act="jbRoom" data-pid="${esc(r.id)}" aria-pressed="${r.on}">${esc(r.name)}</button>`).join(''));
       html('.jbx-cats', 'cat', st.cat, () => [['radio', 'Radio'], ['podcast', 'Podcasts'], ['apple', 'Apple Music'], ['playlist', 'Playlister']].map(([k, n]) => `<button class="${st.cat === k ? 'on' : ''}" data-act="jbCat" data-k="${k}">${n}</button>`).join(''));
       const inp = $('[data-jbq]'); inp.placeholder = st.ph || 'Søg …'; if (document.activeElement !== inp && inp.value !== (st.q || '')) inp.value = st.q || '';
