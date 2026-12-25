@@ -8677,6 +8677,8 @@ button.tv-chip{color:var(--text)}
 .ly-set{align-items:start}
 .ly-srow{grid-template-columns:auto minmax(0,1.2fr) minmax(0,1fr) auto 40px}
 .ly-srow.open{grid-column:1/-1}
-/* pauseskærmens funktionsknapper som kromknapper i jukeboksens sokkel */
-.ph-saver.jbon .ph-day,.ph-saver.jbon .ph-tv,.ph-saver.jbon .ph-mic,.ph-saver.jbon .ph-bellb,.ph-saver.jbon .ph-eye{bottom:calc(var(--jbs,1) * 64px)!important;width:calc(var(--jbs,1) * 66px)!important;height:calc(var(--jbs,1) * 66px)!important;background:radial-gradient(circle at 40% 30%,#ffffff,#c9ccda 45%,#6d7184)!important;color:#20222f!important;border:0!important;box-shadow:0 3px 0 #2a2c38,0 4px 8px #000a!important;backdrop-filter:none!important}
-.ph-saver.jbon .ph-day svg,.ph-saver.jbon .ph-tv svg,.ph-saver.jbon .ph-mic svg,.ph-saver.jbon .ph-bellb svg,.ph-saver.jbon .ph-eye svg{color:#20222f;stroke:#20222f}
+/* pauseskærmens funktionsknapper som jukeboksens trykknapper: kromkrans og elfenbenshætte med rødt ikon */
+.ph-saver.jbon .ph-day,.ph-saver.jbon .ph-tv,.ph-saver.jbon .ph-mic,.ph-saver.jbon .ph-bellb,.ph-saver.jbon .ph-eye{bottom:calc(var(--jbs,1) * 66px)!important;width:calc(var(--jbs,1) * 62px)!important;height:calc(var(--jbs,1) * 62px)!important;border:0!important;backdrop-filter:none!important;color:#8a1408!important;background:radial-gradient(circle at 50% 32%,#fffef6,#f4e8c8 45%,#d6bf8c 85%,#b89a5e)!important;box-shadow:0 0 0 calc(var(--jbs,1) * 4px) #e6e8f2,0 0 0 calc(var(--jbs,1) * 6px) #5a5d6e,0 0 0 calc(var(--jbs,1) * 7px) #f4f5fb,0 calc(var(--jbs,1) * 5px) 0 calc(var(--jbs,1) * 7px) #120a04!important;transition:transform .08s}
+.ph-saver.jbon .ph-mic{background:radial-gradient(circle at 50% 32%,#ffc8b8,#ff4a2a 45%,#c41810 85%,#7a0a06)!important;color:#fff!important}
+.ph-saver.jbon .ph-day:active,.ph-saver.jbon .ph-tv:active,.ph-saver.jbon .ph-mic:active,.ph-saver.jbon .ph-bellb:active,.ph-saver.jbon .ph-eye:active{transform:translateY(calc(var(--jbs,1) * 3px))}
+.ph-saver.jbon .ph-day svg,.ph-saver.jbon .ph-tv svg,.ph-saver.jbon .ph-mic svg,.ph-saver.jbon .ph-bellb svg,.ph-saver.jbon .ph-eye svg{color:inherit;stroke:currentColor;stroke-width:2.4}

@@ -1,5 +1,5 @@
 {
-  "version": "1.351.3",
+  "version": "1.351.4",
   "files": [
     "index.html",
     "app.js",
@@ -63,6 +63,15 @@
     "jb-bebas.woff2"
   ],
   "notes": [
+    {
+      "version": "1.351.4",
+      "date": "25. december 2026",
+      "title": "Blødere lys og jukebox-knapper",
+      "items": [
+        "Lyset i jukeboksens rør er blødere og glider roligere rundt",
+        "Knapperne i foden er nu jukeboks-trykknapper med kromkrans – mikrofonen er rød"
+      ]
+    },
     {
       "version": "1.351.3",
       "date": "25. december 2026",

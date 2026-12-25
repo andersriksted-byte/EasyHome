@@ -142,8 +142,8 @@ function drawBase(b) {
   cyl(b, () => { b.beginPath(); b.arc(cx, MY, 56, 0, 7); }, 14, CHROME);
   g = b.createRadialGradient(cx - 14, MY - 16, 4, cx, MY, 50); g.addColorStop(0, '#ff7a5a'); g.addColorStop(.6, '#c41810'); g.addColorStop(1, '#5a0404'); b.beginPath(); b.arc(cx, MY, 49, 0, 7); b.fillStyle = g; b.fill();
   b.save(); b.translate(cx, MY); b.fillStyle = 'rgba(255,200,60,.35)'; b.beginPath(); for (let i = 0; i < 16; i++) { const r = i % 2 ? 17 : 44, a = i * Math.PI / 8 - Math.PI / 2; b.lineTo(Math.cos(a) * r, Math.sin(a) * r); } b.fill(); b.restore();
-  for (const [x, d] of [[436, -1], [644, 1]]) { cyl(b, () => { b.beginPath(); b.arc(x, MY, 32, 0, 7); }, 10, CHROME); g = b.createRadialGradient(x - 7, MY - 8, 3, x, MY, 28); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#8a8ea2'); b.beginPath(); b.arc(x, MY, 27, 0, 7); b.fillStyle = g; b.fill();
-    b.fillStyle = '#20222f'; b.beginPath(); b.moveTo(x + d * 9, MY); b.lineTo(x - d * 7, MY - 11); b.lineTo(x - d * 7, MY + 11); b.fill(); b.fillRect(d < 0 ? x - 13 : x + 9, MY - 11, 4, 22); }
+  for (const [x, d] of [[436, -1], [644, 1]]) { cyl(b, () => { b.beginPath(); b.arc(x, MY, 32, 0, 7); }, 10, CHROME); g = b.createRadialGradient(x, MY - 9, 3, x, MY, 28); g.addColorStop(0, '#fffef6'); g.addColorStop(.5, '#f4e8c8'); g.addColorStop(1, '#b89a5e'); b.beginPath(); b.arc(x, MY, 27, 0, 7); b.fillStyle = g; b.fill();
+    b.fillStyle = '#8a1408'; b.beginPath(); b.moveTo(x + d * 9, MY); b.lineTo(x - d * 7, MY - 11); b.lineTo(x - d * 7, MY + 11); b.fill(); b.fillRect(d < 0 ? x - 13 : x + 9, MY - 11, 4, 22); }
   // sokkel med plads til pauseskærmens knapper
   bar(b, MX, 1772, W - 2 * MX, 22);
   rr(b, MX + 30, 1794, W - 2 * MX - 60, 110, [0, 0, 26, 26]); g = b.createLinearGradient(0, 1794, 0, 1904); g.addColorStop(0, '#3a1608'); g.addColorStop(1, '#120603'); b.fillStyle = g; b.fill();
@@ -281,16 +281,22 @@ export function mountJukebox(host) {
   const SPK = Array.from({ length: 40 }, (_, i) => ({ tb: i % 3, u: Math.random(), f: .6 + Math.random() * 1.2, ph: Math.random() * 6, s: .6 + Math.random() * .8 }));
   const SPR = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; })();
   const tC = document.createElement('canvas'); tC.width = W / 8; tC.height = H / 8; const tc = tC.getContext('2d');
+  // farvet lysklat pr. rør (tegnes om, når farven skifter)
+  function tint(tb, h) { const hh = Math.round(h); if (tb.sh === hh) return tb.spr; tb.sh = hh; const c = tb.spr || (tb.spr = document.createElement('canvas')); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.25, `hsla(${hh},100%,80%,.8)`); g.addColorStop(.6, `hsla(${hh},100%,60%,.3)`); g.addColorStop(1, `hsla(${hh},100%,55%,0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; }
   function neon(t, beat, run) {
     nc.setTransform(1, 0, 0, 1, 0, 0); nc.clearRect(0, 0, W / 2, H / 2); nc.setTransform(.5, 0, 0, .5, 0, 0);
     const hue = (S.hue0 + t * 0.03) % 360;
     for (const tb of TUBES) { const h = (hue + tb.dh) % 360;
       // bredt lysrør: farvet hus med lys kerne
-      nc.globalAlpha = .6; for (let i = 0; i < 5; i++) { const k = i / 4; nc.lineWidth = tb.w * (1 - k * .82); nc.strokeStyle = k > .85 ? `hsl(${h} 100% 90%)` : `hsl(${h} 95% ${30 + k * 34 + beat * 4}%)`; nc.lineCap = 'butt'; tb.p(); nc.stroke(); } nc.globalAlpha = 1;
+      nc.globalAlpha = .38; for (let i = 0; i < 7; i++) { const k = i / 6; nc.lineWidth = tb.w * (1.15 - k * .95); nc.strokeStyle = k > .85 ? `hsl(${h} 100% 90%)` : `hsl(${h} 95% ${30 + k * 34 + beat * 4}%)`; nc.lineCap = 'butt'; tb.p(); nc.stroke(); } nc.globalAlpha = 1;
       // bløde lyspulser, der løber fra ende til ende
-      const len = tb.pts.length * 8, Lm = 420, steps = 4, b0 = -tb.dir * run;
-      for (let k = 0; k < steps; k++) { const Lk = Lm * (1 - k / steps) + 8, off = b0 - (Lm - Lk) / 2;
-        for (const [w, col, a] of [[tb.w, `hsl(${h} 100% 66%)`, .3], [16, '#ffffff', .22]]) { nc.save(); nc.setLineDash([Lk, len / 2 - Lk]); nc.lineDashOffset = off; nc.lineWidth = w; nc.strokeStyle = col; nc.globalAlpha = a; tb.p(); nc.stroke(); nc.restore(); } }
+      // (bløde lysklatter langs røret med klokkeformet styrke – ingen hårde kanter)
+      const P = tb.pts, n = P.length, len = n * 8, Lm = 640, N = 12, sz = tb.w * 1.9; const spr = tint(tb, h);
+      for (let k = 0; k < 2; k++) { const c = (((tb.dir * run + k * len / 2) % len) + len) % len;
+        for (let j = -N; j <= N; j++) { const pos = c + j * Lm / (2 * N), q = P[((Math.floor(pos / 8) % n) + n) % n], f = j / N, a = Math.exp(-f * f * 3.2);
+          nc.globalAlpha = a * .55; nc.drawImage(spr, q[0] - sz / 2, q[1] - sz / 2, sz, sz); } }
+      nc.globalAlpha = 1;
     }
     // funklen: bløde glimt inde i rørene
     for (const s of SPK) { const P = TUBES[s.tb].pts; const q = P[Math.floor(s.u * (P.length - 1))]; const w = .5 - .5 * Math.cos(t / 1000 * s.f + s.ph); const k = w * w * w; if (k < .03) continue;
@@ -319,7 +325,7 @@ export function mountJukebox(host) {
     nc.save(); nc.translate(RX, RY); nc.scale(RS, RS); nc.translate(-WIN.x, -WIN.y); nc.lineWidth = 4; nc.strokeStyle = 'rgba(255,190,90,.9)'; nc.beginPath(); nc.arc(PX, PY, 146, 0, 7); nc.stroke(); nc.restore();
     // glød: kvart opløsning, sløret, lagt på med "lighter"
     sc.clearRect(0, 0, W / 4, H / 4); sc.drawImage(nC, 0, 0, W / 4, H / 4); tc.clearRect(0, 0, W / 8, H / 8); tc.drawImage(sC, 0, 0, W / 8, H / 8);
-    gc.clearRect(0, 0, W / 2, H / 2); gc.globalCompositeOperation = 'lighter'; gc.imageSmoothingQuality = 'low'; gc.globalAlpha = .7 + beat * .1; gc.drawImage(tC, 0, 0, W / 2, H / 2); gc.globalAlpha = .35; gc.drawImage(sC, 0, 0, W / 2, H / 2); gc.globalAlpha = 1; gc.drawImage(nC, 0, 0); gc.globalCompositeOperation = 'source-over';
+    gc.clearRect(0, 0, W / 2, H / 2); gc.globalCompositeOperation = 'lighter'; gc.imageSmoothingQuality = 'high'; gc.globalAlpha = .45 + beat * .1; gc.drawImage(tC, 0, 0, W / 2, H / 2); gc.globalAlpha = .6; gc.drawImage(sC, 0, 0, W / 2, H / 2); gc.globalAlpha = 1; gc.drawImage(nC, 0, 0); gc.globalCompositeOperation = 'source-over';
   }
 
   // faste dele af pladeskifteren gemmes som billeder: reolen, armen og den drejende plade (pr. billede)
@@ -377,7 +383,7 @@ export function mountJukebox(host) {
     requestAnimationFrame(loop);
     if (now - S.last < 32) return; const dt = Math.min(100, now - (S.last || now)); S.last = now;
     const bpm = 0.468; const ph = (now / 1000 / bpm) % 1; S.beat = S.playing ? Math.max(0, 1 - ph * 2.2) * .7 : 0;
-    run += dt * (S.playing ? 0.55 : 0.12);
+    run += dt * (S.playing ? 0.3 : 0.08);
     neon(now, S.beat, run);
     if (S.playing && !S.ch) S.spin += dt * 0.0035;
     if (S.ch || S.dirty || now - S.lastRec > (S.playing ? 48 : 2000)) { rec(now); S.lastRec = now; S.dirty = false; }
