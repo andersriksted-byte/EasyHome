@@ -6644,6 +6644,8 @@ document.addEventListener('pointerdown', (e) => { const b = e.target.closest && 
   b.classList.add('hold'); const t = setTimeout(() => { end(); ui.jbRoomLP = Date.now(); ui.jbRoomLPid = b.dataset.pid; act.jbRoom({ dataset: { pid: b.dataset.pid, hold: '1' } }); }, 600);
   document.addEventListener('pointerup', end, true); document.addEventListener('pointermove', mv, true); }, true);
 document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.jbx-rooms')) e.preventDefault(); }, true);
+/* Et rum, der lige er slået til/fra, vises sådan, indtil Sonos melder det samme (højst 15 sek.) – ellers blinker knappen, mens højttaleren skifter */
+function jbOn(pid, real) { const p = (ui.jbPend || {})[pid]; if (!p) return real; if (p.on === real || Date.now() - p.at > 15000) { delete ui.jbPend[pid]; return real; } return p.on; }
 /* Blå rum = lydstyrken styrer kun dem. Slipper selv efter 30 sek. uden tryk */
 function jbSel() { const cg = S.currentGroup(); const ids = (cg && cg.playerIds) || []; if (!ui.jbSel || Date.now() - (ui.jbSelAt || 0) > 30000) ui.jbSel = []; ui.jbSel = ui.jbSel.filter((p) => ids.includes(p)); return ui.jbSel; }
 function jbState(now) {
@@ -6653,7 +6655,7 @@ function jbState(now) {
   const key = p && p.dur ? (np.title || '') + '|' + (np.artist || '') : 'radio|' + (np.source || np.container || np.group || '');
   const sel = jbSel(); const sv = sel.map((p) => S.state.playerVol[p]).filter((v) => v != null);
   return { volSel: sel.length > 0, djBusy: !!ui.jbDjBusy, dj: GM.configured(settings) && S.canApple(), disco: !!DISCO.on, key, title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: sel.length ? (sv.length ? Math.round(sv.reduce((a, b) => a + b, 0) / sv.length) : null) : np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0,
-    rooms: (S.state.players || []).map((pl) => ({ id: pl.id, name: pl.name, on: inG.has(pl.id), sel: sel.includes(pl.id) })).sort((a, b) => a.name.localeCompare(b.name, 'da')),
+    rooms: (S.state.players || []).map((pl) => ({ id: pl.id, name: pl.name, on: jbOn(pl.id, inG.has(pl.id)), sel: sel.includes(pl.id) })).sort((a, b) => a.name.localeCompare(b.name, 'da')),
     cat, q: ui.jbQ || '', items, rack, busy: !!(ui.jbRes && ui.jbRes.busy), err: cat === 'queue' && ui.jbQL && ui.jbQL.err ? ui.jbQL.err : cat === 'apple' && !S.canApple() ? 'Apple Music virker kun på vægskærmen' : '',
     ph: { queue: 'Søg i køen …', radio: 'Søg i radio …', podcast: 'Søg i podcasts …', apple: 'Søg i Apple Music …', playlist: 'Søg i playlister …' }[cat],
     empty: cat === 'queue' ? (ui.jbQL ? (ui.jbQL.noQueue ? 'Der spilles ikke fra en kø' : 'Køen er tom') : 'Henter køen …') : cat === 'apple' ? ((ui.jbQ || '').trim().length >= 2 ? 'Søger …' : 'Skriv for at søge') : 'Intet fundet', date: cap(longDate(d)) + ' · ' + hhmm(d) };
@@ -8878,8 +8880,8 @@ const act = {
     const sel = jbSel(); const hold = b.dataset.hold === '1'; if (!hold && ui.jbRoomLPid === pid && Date.now() - (ui.jbRoomLP || 0) < 1500) return;
     if (!hold && cur.includes(pid)) { if (sel.includes(pid)) ui.jbSel = sel.filter((x) => x !== pid); else { ui.jbSel = sel.concat([pid]); S.playerVol(pid).then(tick).catch(() => {}); } ui.jbSelAt = Date.now(); tick(); return; }
     if (hold) { if (!cur.includes(pid)) return; ui.jbSel = sel.filter((x) => x !== pid); }
-    if (cur.includes(pid)) { if (cur.length < 2) { toast('Mindst ét rum skal spille'); return; } cg.playerIds = cur.filter((x) => x !== pid); tick(); sonosDo(() => S.removePlayer(pid)).finally(tick); }
-    else { cg.playerIds = cur.concat([pid]); tick(); sonosDo(() => S.addPlayer(pid)).finally(tick); } },
+    if (cur.includes(pid)) { if (cur.length < 2) { toast('Mindst ét rum skal spille'); return; } cg.playerIds = cur.filter((x) => x !== pid); ui.jbPend = { ...(ui.jbPend || {}), [pid]: { on: false, at: Date.now() } }; tick(); sonosDo(() => S.removePlayer(pid)).finally(tick); }
+    else { cg.playerIds = cur.concat([pid]); ui.jbPend = { ...(ui.jbPend || {}), [pid]: { on: true, at: Date.now() } }; tick(); sonosDo(() => S.addPlayer(pid)).finally(tick); } },
   jbAskGo: (b) => { const i = +b.dataset.i, m = b.dataset.m; document.getElementById('jbAsk')?.remove(); const L = ui.jbItems || []; const x = ui.jbAskX || L[i]; ui.jbAskX = null; if (!x || (x.k === 'a' && !x.t)) return;
     if (m === 'now') { let j = L.indexOf(x); if (j < 0) j = L.findIndex((y) => y.k === x.k && y.name === x.name && y.id === x.id && (!x.t || y.t === x.t || (y.t && x.t && y.t.id === x.t.id))); if (j < 0) { L.push(x); j = L.length - 1; } act.jbPlay({ dataset: { i: String(j), go: '1' } }); return; }
     if (x.k === 'p' || x.k === 'f') { S.enqueueByName(x.name, m).then((r) => { ui.jbQL = null; [1500, 4000].forEach((ms) => setTimeout(() => { if (ui.jbQL) ui.jbQL.at = 0; phMusTick(phCfg(), Date.now()); }, ms)); toast(r === 'play' ? 'Spiller: ' + x.name : (m === 'next' ? 'Spilles som næste: ' : 'Sat sidst i køen: ') + x.name); phMusTick(phCfg(), Date.now()); }).catch((e) => toast(e.message)); return; }

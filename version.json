@@ -1,5 +1,5 @@
 {
-  "version": "1.360.0",
+  "version": "1.360.1",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,14 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.360.1",
+      "date": "25. december 2026",
+      "title": "Rumknapper blinker ikke",
+      "items": [
+        "Når et rum slås til eller fra, bliver knappen stående, mens højttaleren skifter – den blinker ikke længere af og på"
+      ]
+    },
     {
       "version": "1.360.0",
       "date": "25. december 2026",
