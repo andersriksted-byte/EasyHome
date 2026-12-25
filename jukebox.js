@@ -251,7 +251,9 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-bebas.woff2) format('woff
 .jbx-q input::placeholder{color:#a08a6a}
 .jbx-n{font-size:20px;color:#a08a6a}
 .jbx-clr{display:none;width:38px;height:38px;border-radius:50%;border:0;background:#3a2a1a;color:#ffe2b0;font:400 26px/1 JbRetro,Outfit,system-ui,sans-serif}
-.jbx-q.has .jbx-clr{display:block}.jbx-q.has .jbx-n{display:none}
+.jbx-q.has .jbx-clr{display:block}
+.jbx-djb{display:none;height:40px;padding:0 14px;border-radius:20px;border:0;background:radial-gradient(ellipse at 50% 30%,#ffe0c8,#ff5a2a 55%,#c41810);color:#fff;font:400 22px JbRetro,Outfit,sans-serif;white-space:nowrap;box-shadow:0 0 10px #ff4a1a99}
+.jbx-q.dj .jbx-djb{display:block}.jbx-q.has .jbx-n{display:none}
 .jbx-cats{position:absolute;z-index:3;left:496px;width:88px;top:852px;height:428px;display:flex;flex-direction:column;gap:8px}
 .jbx-cats button{flex:1;height:auto;min-width:0;overflow:hidden;padding:0 2px;border-radius:5px;border:3px solid;border-color:#f4f5fb #6d7184 #4a4d5c #d9dce8;background:linear-gradient(#f4e6c8,#d8bf8e);color:#6a1208;font:400 25px/1.1 JbRetro,Outfit,system-ui,sans-serif;box-shadow:inset 0 -4px 0 #b8975a,0 2px 0 #000}
 .jbx-cats button.on{background:radial-gradient(ellipse at 50% 35%,#ffe0c8,#ff5a2a 55%,#c41810);color:#fff;border-color:#fff0e8 #8a3a2a #6a1a10 #f0b8a8;box-shadow:inset 0 -4px 0 #8a0c06,0 2px 0 #000,0 0 14px #ff4a1acc;text-shadow:0 1px 0 #6a0806}
@@ -283,7 +285,7 @@ export function mountJukebox(host) {
 <div class="jbx-meta"><b class="jbx-t"></b><span class="jbx-a"></span><i class="jbx-bar"><b></b></i></div><div class="jbx-tl"></div><div class="jbx-tr"></div>
 <div class="jbx-ui"><button class="jbx-disco" data-act="jbDisco" data-disco aria-label="Festlys">✦ DISCO</button><button class="jbx-hit prev" data-act="jbCtl" data-k="prev" aria-label="Forrige"></button><button class="jbx-hit play" data-act="jbCtl" data-k="play" aria-label="Afspil/pause"></button><button class="jbx-hit next" data-act="jbCtl" data-k="next" aria-label="Næste"></button>
 <div class="jbx-rooms"></div><div class="jbx-vol"><button data-act="jbCtl" data-k="vdn" aria-label="Lavere">−</button><i><b></b></i><button data-act="jbCtl" data-k="vup" aria-label="Højere">+</button><span></span></div>
-<div class="jbx-cats"></div><label class="jbx-q"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" enterkeyhint="search" autocomplete="off" data-jbq><span class="jbx-n"></span><button class="jbx-clr" data-act="jbClr" aria-label="Ryd">×</button></label>
+<div class="jbx-cats"></div><label class="jbx-q"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" enterkeyhint="search" autocomplete="off" data-jbq><span class="jbx-n"></span><button class="jbx-clr" data-act="jbClr" aria-label="Ryd">×</button><button class="jbx-djb" data-act="jbDj" aria-label="Lad Gemini vælge musik">🎧 DJ</button></label>
 <div class="jbx-list"></div></div></div>`;
   host.appendChild(root);
   const $ = (s) => root.querySelector(s);
@@ -435,7 +437,7 @@ export function mountJukebox(host) {
       { const tt = st.title || 'Intet spiller'; if (S.tt !== tt) { S.tt = tt; const sp = document.createElement('span'); sp.textContent = tt; sp.style.setProperty('--d', Math.max(8, tt.length * .38 + 6).toFixed(1) + 's'); $('.jbx-t').replaceChildren(sp); } } $('.jbx-a').textContent = st.artist || '';
       $('.jbx-meta').classList.toggle('ch', !!S.ch);
       const f = st.dur > 20000 ? 1000 : 1, mm = (v) => { v /= f; return Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0'); }, mm0 = (v) => Math.floor(v / 60) + ':' + String(Math.floor(v % 60)).padStart(2, '0'); $('.jbx-tl').textContent = st.dur ? mm(st.pos || 0) : (st.playing ? 'LIVE' : '–'); $('.jbx-tr').textContent = st.dur ? '-' + mm(Math.max(0, st.dur - (st.pos || 0))) : '♪'; for (const e of [$('.jbx-tl'), $('.jbx-tr')]) e.style.fontSize = e.textContent.length > 5 ? '36px' : '';
-      $('.jbx-q').classList.toggle('has', !!(st.q || ''));
+      $('.jbx-q').classList.toggle('has', !!(st.q || '')); $('.jbx-q').classList.toggle('dj', !!st.dj && st.cat === 'apple');
       $('.jbx-bar b').style.width = st.dur ? Math.min(100, st.pos / st.dur * 100).toFixed(1) + '%' : '0%';
       $('.jbx-hit.play').classList.toggle('pause', !!st.playing);
       $('.jbx-vol i b').style.width = (st.volume || 0) + '%'; $('.jbx-vol span').textContent = st.volume == null ? '–' : st.volume;

@@ -3325,10 +3325,93 @@ async function svDayOpen() {
     ${empty ? `<div class="vi-none">✓ Intet på programmet ${tmr ? 'i morgen' : 'i dag'}</div>` : `<div class="vi-list">${body}</div>`}
     <div class="va-btns sv-c"><button class="btn" id="viOk">Luk</button></div></div>`;
   document.body.appendChild(el);
+  // Gemini skriver en kort, venlig opsummering øverst (kun når Gemini er sat op, og der er noget at fortælle)
+  if (GM.configured(settings) && !empty) {
+    const box = el.querySelector('.vi-top'); box.insertAdjacentHTML('afterend', '<div class="vi-ai">✨ …</div>'); const ai = el.querySelector('.vi-ai');
+    const wx = (D.weather && D.weather.days && D.weather.days.find((x) => sameDay(new Date(x.date), d))) || null;
+    const facts = [`Dag: ${longDate(d)}${tmr ? ' (i morgen)' : ''}, kl. er ${hhmm(now)}`,
+      ...evs.map((e) => `Aktivitet: ${e.title}, ${e.allDay ? 'hele dagen' : hhmm(e.start) + '–' + hhmm(e.end)}${(who(kalOwner(e)) || {}).name ? ', ' + who(kalOwner(e)).name.split(' ')[0] : ''}${e.location ? ', ' + e.location.split(/\n|,/)[0] : ''}`),
+      meal ? `Aftensmad: ${meal.title}` : '', ...late.map((x) => `For sent: ${x.title}`), ...tds.map((x) => `To do: ${x.title}${names(x.who) ? ' (' + names(x.who) + ')' : ''}`),
+      ...hw.map(({ m, h }) => `Lektie til ${nxL}: ${m.name.split(' ')[0]} – ${h.subject || ''} ${h.text || ''}`),
+      wx ? `Vejr: ${Math.round(wx.max)}° / ${Math.round(wx.min)}°, nedbør ${wx.rain} mm (${wx.prob ?? '?'} %), vind ${Math.round(wx.wind)} km/t` : ''].filter(Boolean).join('\n');
+    GM.ask(settings, facts, { system: 'Skriv 2–3 korte, venlige sætninger på dansk til en familie om dagens program ud fra fakta. Nævn det vigtigste med tidspunkter og hvem, og vejret hvis det betyder noget (fx regn ved en aktivitet). Ingen overskrift, ingen punktopstilling, ingen emojis.' })
+      .then((t) => { if (ai.isConnected) ai.textContent = '✨ ' + t.trim(); }).catch(() => ai.remove());
+  }
   const close = () => { el.remove(); clearTimeout(tm); }; const tm = setTimeout(close, 120000);
   el.querySelector('#viOk').addEventListener('click', close); el.addEventListener('click', (ev) => { if (ev.target === el) close(); });
 }
-async function vaPlan(text) {
+/* ---------- Gemini: forstår almindelig tale, når de faste mønstre ikke rækker ---------- */
+// Teksten oversættes af Gemini til enkle handlinger, som de faste mønstre forstår (lys/musik), eller til egne handlinger
+// (stemnings-musik, to do, indkøb, madplan, overblik, bilens klima/opladning, ledige træningshold). Alt vises i bekræftelsesvinduet som før.
+async function vaGemini(text) {
+  const rooms = lyRooms().map((r) => r.name).filter((n) => n !== 'Uden rum'); const players = (S.state.players || []).map((p) => p.name);
+  const favs = S.favorites().slice(0, 40).map((f) => f.name); const fam = members().map((m) => m.name.split(' ')[0]); const now = new Date();
+  const sys = `Du er stemmeassistent på en dansk families vægskærm (easyHome). Omsæt det sagte til en liste af enkle handlinger og svar KUN med JSON: {"acts":[...]}.
+Typer:
+{"t":"lys","cmd":"<kort dansk kommando>"} fx "tænd lyset i Stue 40 procent varm", "sluk lyset i Køkken", "tænd lyset i alle rød". Rum (brug navnene præcist): ${rooms.join(', ') || 'ingen'}. Farver: ${LY_COLS.map((c) => c[1]).join(', ')}. Hvide toner: ${LY_WHITE.map((c) => c[1]).join(', ')}.
+{"t":"musik","cmd":"<kort dansk kommando>"} fx "spil <favorit eller kunstner og sang> i <rum>", "pause i <rum>", "lydstyrke 30 i <rum>", "skru op i <rum>". Højttalerrum: ${players.join(', ') || 'ingen'}. Favoritter: ${favs.join(', ') || 'ingen'}.
+{"t":"dj","mood":"<stemning/genre på dansk>","room":"<højttalerrum eller tom>"} når der ønskes en stemning, genre eller blanding af musik frem for én bestemt sang/favorit.
+{"t":"todo","title":"<kort opgave>","who":"<fornavn eller tom>","date":"<YYYY-MM-DD eller tom>"} Familien: ${fam.join(', ')}.
+{"t":"indkob","items":["<vare>", ...]}
+{"t":"madplan","cmd":"<ønsket til madplanen på dansk>"}
+{"t":"overblik"} når der spørges til dagens program for familien.
+{"t":"bil","cmd":"climate_on|climate_off|start|stop"} klima/kabinevarme og opladning af bilen (aldrig låse).
+{"t":"traening","date":"<YYYY-MM-DD>"} når der spørges til ledige hold/træning hos Claus Sloth.
+{"t":"?","txt":"<kort forklaring på dansk>"} hvis noget ikke kan forstås eller ikke kan gøres.
+I dag er ${DAYS_LONG[now.getDay()]} ${TD.iso(now)}, kl. ${hhmm(now)}.`;
+  const r = await GM.ask(settings, text, { json: true, system: sys });
+  const acts = Array.isArray(r) ? r : (r && r.acts) || []; const out = [];
+  const dayLbl = (iso) => { if (!iso) return ''; const d = TD.fromIso(iso); const k = Math.round((startOfDay(d) - startOfDay(now)) / 864e5); return k === 0 ? 'i dag' : k === 1 ? 'i morgen' : `${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`; };
+  for (const a of acts) {
+    try {
+      if (a.t === 'lys' && a.cmd) out.push(await vaLight(a.cmd));
+      else if (a.t === 'musik' && a.cmd) out.push(await vaMusic(a.cmd));
+      else if (a.t === 'dj' && a.mood) { const pl = S.state.players || []; const p = a.room ? pl.find((x) => vaNorm(x.name) === vaNorm(a.room)) : null;
+        if (!S.canApple()) out.push({ ok: false, txt: 'Stemnings-musik kræver Apple Music på vægskærmen' });
+        else out.push({ ok: true, sure: true, ic: '🎧', txt: `Sæt ${a.mood} på${p ? ' i ' + p.name : ''}`, run: async () => jbDj(a.mood, p && p.id) }); }
+      else if (a.t === 'todo' && a.title) { if (!svcUsed('todo')) { out.push({ ok: false, txt: 'To do er slået fra' }); continue; }
+        const m = a.who ? members().find((x) => vaNorm(x.name.split(' ')[0]) === vaNorm(a.who)) : null; const due = /^\d{4}-\d\d-\d\d$/.test(a.date || '') ? a.date : '';
+        out.push({ ok: true, sure: true, ic: '☐', txt: `To do: ${a.title}${m ? ' · ' + m.name.split(' ')[0] : ''}${due ? ' · ' + dayLbl(due) : ''}`, run: async () => { TD.addItem({ title: a.title, who: m ? [m.id] : '', due }); toast('Lagt på to do'); if (ui.page === 'todo') renderMain(false); } }); }
+      else if (a.t === 'indkob' && (a.items || []).length) { const txt = 'køb ' + a.items.join(', '); out.push({ ok: true, ic: '🛒', madro: true, txt: `Indkøb: ${a.items.join(', ')}`, run: async () => { mdRevIngest(txt); mdRevRender(); } }); }
+      else if (a.t === 'madplan' && a.cmd) out.push({ ok: true, ic: '🍽️', madro: true, txt: `Madplan: ${a.cmd}`, run: async () => { mdRevIngest(a.cmd); mdRevRender(); } });
+      else if (a.t === 'overblik') out.push({ ok: true, sure: true, info: true, ic: '📋', txt: 'Vis dagens overblik', run: async () => svDayOpen() });
+      else if (a.t === 'bil' && /^(climate_on|climate_off|start|stop)$/.test(a.cmd || '')) { if (!svcUsed('tesla')) { out.push({ ok: false, txt: 'Bilen er ikke forbundet' }); continue; }
+        const L = { climate_on: 'Start kabinevarmen i bilen', climate_off: 'Sluk klimaet i bilen', start: 'Start opladningen af bilen', stop: 'Stop opladningen af bilen' };
+        out.push({ ok: true, sure: true, ic: '🚗', txt: L[a.cmd], run: async () => act.teCmd({ dataset: { v: a.cmd } }) }); }
+      else if (a.t === 'traening') { if (!svcUsed('traening')) { out.push({ ok: false, txt: 'Claus Sloth er slået fra' }); continue; }
+        const iso = /^\d{4}-\d\d-\d\d$/.test(a.date || '') ? a.date : TD.iso(now); let n = null;
+        try { await TS.loadDay(iso, { free: true }); const D = TS.state.days[TS.dayKey(iso, { free: true })]; n = D ? D.events.filter((x) => !x.end || x.end > now).length : null; } catch (e) { n = null; }
+        out.push({ ok: true, sure: true, info: true, ic: '🏋️', txt: n == null ? `Vis ledige hold ${dayLbl(iso)}` : n ? `${n} ledige hold ${dayLbl(iso)} – vis dem` : `Ingen ledige hold ${dayLbl(iso)}`, run: async () => { if (typeof PHS !== 'undefined' && PHS.saver) phSaverClose(); ui.tsDate = iso; ui.tsFree = true; ui.tsSpan = 'day'; ui.tsType = ''; ui.tsTrainer = ''; act.nav({ dataset: { page: 'traening' } }); } }); }
+      else if (a.t === '?') out.push({ ok: false, txt: a.txt || 'Det forstod jeg ikke' });
+    } catch (e) { out.push({ ok: false, txt: e.message }); }
+  }
+  return out;
+}
+// Jukebox-DJ: Gemini foreslår numre til en stemning; de findes i Apple Music, det første spilles, og resten sættes i kø
+async function jbDj(mood, pid) {
+  if (!GM.configured(settings)) { toast('Gemini er ikke sat op'); return; }
+  if (!S.canApple()) { toast('Apple Music virker kun på vægskærmen'); return; }
+  toast('🎧 Finder musik til ' + mood + ' …');
+  const r = await GM.ask(settings, `Lav en playliste på 15 numre til: "${mood}". Vælg kendte numre, der findes på Apple Music, og varier kunstnerne. Svar KUN med JSON: {"songs":[{"artist":"...","title":"..."}]}`, { json: true });
+  const list = (Array.isArray(r) ? r : (r && r.songs) || []).slice(0, 15); let n = 0; const seen = new Set();
+  if (pid) { try { await muZoneApply([pid]); } catch (e) { S.anchorTo(pid); } }
+  for (const x of list) {
+    let hit = null; try { const res = await S.searchApple(`${x.artist} ${x.title}`); hit = (res.songs || []).find((y) => !seen.has(y.id)); } catch (e) { hit = null; }
+    if (!hit) continue; seen.add(hit.id);
+    try { if (!n) { await S.playApple(hit); amRemember(hit); } else await S.playApple(hit, 'end'); n++; } catch (e) { if (!n) { toast(e.message); return; } break; }
+  }
+  toast(n ? `🎧 ${n} numre til ${mood}` : 'Fandt ingen numre – prøv en anden stemning');
+  [800, 2500].forEach((ms) => setTimeout(() => loadSonos(), ms));
+}
+// Først de faste mønstre (hurtigt); forstår de ikke det hele, og er Gemini sat op, spørges Gemini
+async function vaPlan(text, ai = true) {
+  const base = await vaPlanBase(text);
+  if (!ai || !GM.configured(settings) || (base.length && base.every((a) => a.ok))) return base;
+  if (VOX.st) { VOX.st.work = true; VOX.st.gem = true; vaRender(); }
+  try { const g = await vaGemini(text); if (g.some((a) => a.ok)) return g.map((a) => ({ ...a, ai: true })); return base.length ? base : g; }
+  catch (e) { return base.concat([{ ok: false, txt: 'Gemini: ' + e.message }]); }
+}
+async function vaPlanBase(text) {
   const t = vaNorm(text);
   // "Kom med et forslag til ugens menu / næste uges madplan" → Madros ugeforslag (der vælges og gemmes i forslaget)
   if (/(?:^|\s)(forslag|foreslå|forslå|find på|idéer|ideer)/.test(t) && /\b(menu\w*|madplan\w*|aftensmad\w*|ugens mad|uges mad|mad til ugen)\b/.test(t)) {
@@ -3361,7 +3444,7 @@ function vaRender() {
   if (!m) { m = document.createElement('div'); m.id = 'vaBox'; m.className = 'upd-modal va-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m);
     m.addEventListener('input', (ev) => { if (ev.target.id === 'vaText' && VOX.st) VOX.st.heard = ev.target.value; }); }
   const acts = (st.acts || []); const sel = acts.filter((a) => a.ok && a.on !== false).length;
-  m.innerHTML = `<div class="upd-box va-in"><div class="va-h"><i class="va-orb${st.busy ? ' on' : ''}">${st.busy ? '<i class="md-wave"><i></i><i></i><i></i><i></i></i>' : '🎤'}</i><span><small>${st.busy ? 'Jeg lytter …' : st.work ? 'Et øjeblik …' : st.auto ? 'Udfører …' : 'Det hørte jeg'}</small></span></div>
+  m.innerHTML = `<div class="upd-box va-in"><div class="va-h"><i class="va-orb${st.busy ? ' on' : ''}">${st.busy ? '<i class="md-wave"><i></i><i></i><i></i><i></i></i>' : '🎤'}</i><span><small>${st.busy ? 'Jeg lytter …' : st.work ? (st.gem ? '✨ Spørger Gemini …' : 'Et øjeblik …') : st.auto ? 'Udfører …' : 'Det hørte jeg'}</small></span></div>
     ${st.busy ? '' : `<div class="va-heard"><input id="vaText" value="${esc(st.heard || '')}" aria-label="Det sagte – ret hvis nødvendigt" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-act=vaRedo]').click()}"><button class="va-redo" data-act="vaRedo">Forstå igen</button></div>`}
     ${acts.length ? `<div class="va-sub">Det vil jeg gøre</div><div class="va-acts">${acts.map((a, i) => a.ok ? `<button class="va-act${a.on === false ? ' off' : ''}" data-act="vaTog" data-i="${i}"><i class="va-ck">${a.on === false ? '' : '✓'}</i>${a.img ? `<i class="va-img" style="background-image:url('${esc(a.img)}')"></i>` : `<i class="va-ic">${a.ic || '•'}</i>`}<span>${esc(a.txt)}</span></button>` : `<div class="va-act no"><i class="va-ic">✗</i><span>${esc(a.txt)}</span></div>`).join('')}</div>` : ''}
     ${st.auto ? `<div class="va-f va-fauto"><button class="btn big" data-act="vaX">Fortryd</button><i class="va-bar"></i></div>` : ''}<div class="va-f"${st.auto ? ' hidden' : ''}><button class="btn big" data-act="vaX">Annullér</button><button class="btn big" data-act="vaAgain"${st.busy ? ' disabled' : ''}>🎤 Tal igen</button><button class="btn big primary" data-act="vaGo"${sel && !st.busy && !st.work ? '' : ' disabled'}>Udfør${sel > 1 ? ` (${sel})` : ''}</button></div></div>`;
@@ -3383,7 +3466,8 @@ async function vaListen() {
     // Talegenkendelsen giver op til 3 bud på, hvad der blev sagt – vælg det, der giver flest forståede handlinger
     const alts = [...new Set([r.text].concat(r.alts || []).filter(Boolean))].slice(0, 3);
     if (alts.length > 1) { VOX.st = { heard: alts[0], work: true, acts: [] }; vaRender(); let best = null;
-      for (const a of alts) { const acts = await vaPlan(a).catch(() => []); const sc = acts.filter((x) => x.ok).length * 10 - acts.filter((x) => !x.ok).length; if (!best || sc > best.sc) best = { a, acts, sc }; }
+      for (const a of alts) { const acts = await vaPlan(a, false).catch(() => []); const sc = acts.filter((x) => x.ok).length * 10 - acts.filter((x) => !x.ok).length; if (!best || sc > best.sc) best = { a, acts, sc }; }
+      if (VOX.st && GM.configured(settings) && (!best.acts.length || best.acts.some((x) => !x.ok))) { best.acts = await vaPlan(best.a).catch(() => best.acts); }
       if (VOX.st) { VOX.st = { heard: best.a, acts: best.acts }; vaRender(); vaMaybeAuto(); } }
     else await vaInterpret(r.text); }
   catch (e) { VOX.st = { heard: '', acts: [{ ok: false, txt: /svarer ikke|Ukendt|unknown/i.test(e.message) ? 'Opdater appen på skærmen for at bruge stemmen' : e.message }] }; vaRender(); }
@@ -6502,7 +6586,7 @@ function jbState(now) {
   const cat = ui.jbCat || 'playlist'; const items = jbItems(cat, ui.jbQ).map((x) => (x.k === 'a' && x.t && !x.t.radio ? { ...x, q: 1, qd: !!(ui.jbQd || {})[x.t.id || x.t.album] } : x)); ui.jbItems = items;
   const rack = S.favorites().map((f) => S.art(f)).concat(S.state.playlists.map((pl) => S.art(pl))).filter(Boolean).slice(0, 11);
   const key = p && p.dur ? (np.title || '') + '|' + (np.artist || '') : 'radio|' + (np.source || np.container || np.group || '');
-  return { disco: !!DISCO.on, key, title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0,
+  return { dj: GM.configured(settings) && S.canApple(), disco: !!DISCO.on, key, title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0,
     rooms: (S.state.players || []).map((pl) => ({ id: pl.id, name: pl.name, on: inG.has(pl.id) })).sort((a, b) => a.name.localeCompare(b.name, 'da')),
     cat, q: ui.jbQ || '', items, rack, busy: !!(ui.jbRes && ui.jbRes.busy), err: cat === 'queue' && ui.jbQL && ui.jbQL.err ? ui.jbQL.err : cat === 'apple' && !S.canApple() ? 'Apple Music virker kun på vægskærmen' : '',
     ph: { queue: 'Søg i køen …', radio: 'Søg i radio …', podcast: 'Søg i podcasts …', apple: 'Søg i Apple Music …', playlist: 'Søg i playlister …' }[cat],
@@ -8720,6 +8804,7 @@ const act = {
   gmTest: async () => { const m = document.getElementById('gmMsg'); ui.gmMsg = 'Spørger Gemini …'; if (m) m.textContent = ui.gmMsg;
     try { const t = await GM.ask(settings, 'Sig hej til familien på dansk i én kort, venlig sætning.'); ui.gmMsg = '✓ ' + t.trim(); } catch (e) { ui.gmMsg = e.message; }
     const m2 = document.getElementById('gmMsg'); if (m2) m2.textContent = ui.gmMsg; },
+  jbDj: () => { const q = (ui.jbQ || '').trim(); if (!q) { toast('Skriv en stemning, fx dansk 80\'er til fest'); return; } jbDj(q, null).catch((e) => toast(e.message)); },
   jbDisco: () => { discoToggle(); setTimeout(() => phMusTick(phCfg(), Date.now()), 300); },
   jbCat: (b) => { if (b.dataset.k === 'queue') ui.jbQL = null; ui.jbCat = b.dataset.k; ui.jbQ = ''; ui.jbRes = null; phMusTick(phCfg(), Date.now()); },
   /* jukeboksens kø: numre lægges efter hinanden i den rækkefølge, de vælges (efter det, der spiller, og før resten af listen) */

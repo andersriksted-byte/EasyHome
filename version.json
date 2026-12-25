@@ -1,5 +1,5 @@
 {
-  "version": "1.354.1",
+  "version": "1.355.0",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,17 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.355.0",
+      "date": "25. december 2026",
+      "title": "easyHome er blevet klogere",
+      "items": [
+        "Stemmen forstår almindelig tale med Gemini – fx \"husk at Olivia skal have gymnastiktøj med torsdag og start kabinevarmen\"",
+        "Spørg om ledige hold hos Claus Sloth, eller bed om to do, indkøb, lys og musik i én sætning",
+        "Jukeboksen har en DJ-knap: skriv en stemning under Apple Music, så vælger Gemini numrene",
+        "Dagens overblik starter nu med en kort opsummering"
+      ]
+    },
     {
       "version": "1.354.1",
       "date": "25. december 2026",

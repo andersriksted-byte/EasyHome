@@ -8682,3 +8682,6 @@ button.tv-chip{color:var(--text)}
 .ph-saver.jbon .ph-mic{background:radial-gradient(circle at 50% 32%,#ffc8b8,#ff4a2a 45%,#c41810 85%,#7a0a06)!important;color:#fff!important}
 .ph-saver.jbon .ph-day:active,.ph-saver.jbon .ph-tv:active,.ph-saver.jbon .ph-mic:active,.ph-saver.jbon .ph-bellb:active,.ph-saver.jbon .ph-eye:active{transform:translateY(calc(var(--jbs,1) * 3px))}
 .ph-saver.jbon .ph-day svg,.ph-saver.jbon .ph-tv svg,.ph-saver.jbon .ph-mic svg,.ph-saver.jbon .ph-bellb svg,.ph-saver.jbon .ph-eye svg{color:inherit;stroke:currentColor;stroke-width:2.4}
+
+/* Gemini-opsummering i dagens overblik */
+.vi-ai{margin:4px 0 12px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--pc,var(--pastel3)) 18%,transparent);font-size:17px;line-height:1.4;color:var(--text)}
