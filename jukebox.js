@@ -240,6 +240,10 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-bebas.woff2) format('woff
 .jbx-rooms button::before{content:"";position:absolute;left:50%;top:5px;width:18px;height:4px;margin-left:-9px;border-radius:2px;background:#5a1a10;box-shadow:inset 0 1px 1px #000}
 .jbx-rooms button.on::before{background:#ff3a1a;box-shadow:0 0 6px #ff3a1a}
 .jbx-rooms button.on{background:radial-gradient(ellipse at 50% 30%,#fff8d0,#ffd04a 55%,#f09a18);color:#4a1a00;border-color:#fffbe0 #8a6a3a #6a4a1a #e6d0a0;box-shadow:inset 0 -4px 0 #c8761a,0 3px 0 #1a1208,0 0 14px #ffb03acc}
+.jbx-rooms button.sel{background:radial-gradient(ellipse at 50% 30%,#eaf8ff,#6ad0ff 55%,#2a8ae8);color:#06204a;border-color:#f0fbff #3a6a9a #1a4a7a #a0d0f0;box-shadow:inset 0 -4px 0 #1a6ac8,0 3px 0 #1a1208,0 0 14px #3ab0ffcc}
+.jbx-rooms button.sel::before{background:#3ad0ff;box-shadow:0 0 6px #3ad0ff}
+.jbx-vol.sel i b{background:repeating-linear-gradient(90deg,transparent 0 9px,#0a0603 9px 12px),linear-gradient(90deg,#6ae8ff,#3ab0ff 60%,#3a6aff);box-shadow:0 0 8px #3ab0ff}
+.jbx-vol.sel span{color:#9adcff}
 .jbx-vol{box-sizing:border-box;position:absolute;left:352px;right:352px;top:1560px;height:44px;display:flex;align-items:center;gap:12px}
 .jbx-vol button{width:44px;height:44px;border-radius:50%;border:0;background:radial-gradient(circle at 38% 30%,#ffffff,#c9ccda 45%,#5a5d6e);color:#20222f;font:400 26px/1 JbRetro,Outfit,system-ui,sans-serif;box-shadow:0 3px 0 #1a1208,0 0 0 3px #2a1a0e}
 .jbx-vol i{flex:1;min-width:0;height:18px;border-radius:4px;background:repeating-linear-gradient(90deg,#3a1a0a 0 9px,#0a0603 9px 12px);box-shadow:inset 0 1px 3px #000,0 0 0 2px #6a4a2a;position:relative;overflow:hidden}
@@ -449,9 +453,9 @@ export function mountJukebox(host) {
       $('.jbx-q').classList.toggle('has', !!(st.q || '')); $('.jbx-q').classList.toggle('dj', !!st.dj && st.cat === 'apple'); { const db = $('.jbx-djb'); db.classList.toggle('busy', !!st.djBusy); db.textContent = st.djBusy ? '🎧 Finder …' : '🎧 DJ'; }
       $('.jbx-bar b').style.width = st.dur ? Math.min(100, st.pos / st.dur * 100).toFixed(1) + '%' : '0%';
       $('.jbx-hit.play').classList.toggle('pause', !!st.playing);
-      $('.jbx-vol i b').style.width = (st.volume || 0) + '%'; $('.jbx-vol span').textContent = st.volume == null ? '–' : st.volume;
+      $('.jbx-vol').classList.toggle('sel', !!st.volSel); $('.jbx-vol i b').style.width = (st.volume || 0) + '%'; $('.jbx-vol span').textContent = st.volume == null ? '–' : st.volume;
       $('.jbx-rooms').style.gridTemplateColumns = `repeat(${st.rooms.length > 4 ? Math.ceil(st.rooms.length / 2) : Math.max(1, st.rooms.length)},1fr)`;
-      html('.jbx-rooms', 'rooms', JSON.stringify(st.rooms), () => st.rooms.map((r) => `<button class="${r.on ? 'on' : ''}" data-act="jbRoom" data-pid="${esc(r.id)}" aria-pressed="${r.on}">${esc(r.name)}</button>`).join(''));
+      html('.jbx-rooms', 'rooms', JSON.stringify(st.rooms), () => st.rooms.map((r) => `<button class="${r.sel ? 'on sel' : r.on ? 'on' : ''}" data-act="jbRoom" data-pid="${esc(r.id)}" aria-pressed="${r.on}">${esc(r.name)}</button>`).join(''));
       html('.jbx-cats', 'cat', st.cat, () => [['radio', 'Radio'], ['podcast', 'Podcast'], ['apple', 'Apple<br>Music'], ['playlist', 'Play-<br>lister'], ['queue', 'Kø']].map(([k, n]) => `<button class="${st.cat === k ? 'on' : ''}" data-act="jbCat" data-k="${k}">${n}</button>`).join(''));
       const inp = $('[data-jbq]'); inp.placeholder = st.ph || 'Søg …'; if (document.activeElement !== inp && inp.value !== (st.q || '')) inp.value = st.q || '';
       $('.jbx-n').textContent = st.busy ? '…' : st.items ? String(st.items.length) : '';

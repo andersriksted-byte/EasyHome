@@ -479,6 +479,14 @@ export async function soloPlayer(pid) {
   state.household = null;
   return r;
 }
+// Ét rums lydstyrke – lokalt på vægskærmen (RenderingControl på højttalerens egen adresse), ellers via Sonos
+const RC = ['/MediaRenderer/RenderingControl/Control', 'RenderingControl'];
+export async function playerVol(pid) { const ip = isHub() && LOC.ips[pid];
+  if (ip) { try { const v = +xv(await soap(ip, RC, 'GetVolume', { InstanceID: 0, Channel: 'Master' }), 'CurrentVolume'); state.playerVol = { ...state.playerVol, [pid]: v }; return v; } catch (e) { /* prøv Sonos */ } }
+  const v = (await api(`/players/${pid}/playerVolume`)).volume; state.playerVol = { ...state.playerVol, [pid]: v }; return v; }
+export async function setRoomVol(pid, v) { const n = Math.max(0, Math.min(100, Math.round(v))); state.playerVol = { ...state.playerVol, [pid]: n }; const ip = isHub() && LOC.ips[pid];
+  if (ip) { try { await soap(ip, RC, 'SetVolume', { InstanceID: 0, Channel: 'Master', DesiredVolume: n }); return; } catch (e) { /* prøv Sonos */ } }
+  return setPlayerVolume(pid, n); }
 export const setPlayerVolume = (pid, v) => api(`/players/${pid}/playerVolume`, 'POST', { volume: Math.max(0, Math.min(100, Math.round(v))) });
 export const playPlaylist = (id) => api(`/groups/${gid()}/playlists`, 'POST', { playlistId: id, playOnCompletion: true });
 

@@ -6630,13 +6630,16 @@ function jbItems(cat, q) {
   if (cat === 'podcast') ((settings.sonos || {}).podcasts || []).forEach((pc) => { if (!out.some((x) => x.name === pc.name)) out.push({ k: 'c', id: pc.feed, name: pc.name, img: pc.image }); });
   return ql ? out.filter((x) => x.name.toLowerCase().includes(ql)) : out;
 }
+/* Blå rum = lydstyrken styrer kun dem. Slipper selv efter 30 sek. uden tryk */
+function jbSel() { const cg = S.currentGroup(); const ids = (cg && cg.playerIds) || []; if (!ui.jbSel || Date.now() - (ui.jbSelAt || 0) > 30000) ui.jbSel = []; ui.jbSel = ui.jbSel.filter((p) => ids.includes(p)); return ui.jbSel; }
 function jbState(now) {
   const np = S.nowPlaying(); const p = S.position(); const d = new Date(now); const cg = S.currentGroup(); const inG = new Set((cg && cg.playerIds) || []);
   const cat = ui.jbCat || 'playlist'; const items = jbItems(cat, ui.jbQ).map((x) => (x.k === 'a' && x.t && !x.t.radio ? { ...x, q: 1, qd: !!(ui.jbQd || {})[x.t.id || x.t.album] } : x)); ui.jbItems = items;
   const rack = S.favorites().map((f) => S.art(f)).concat(S.state.playlists.map((pl) => S.art(pl))).filter(Boolean).slice(0, 11);
   const key = p && p.dur ? (np.title || '') + '|' + (np.artist || '') : 'radio|' + (np.source || np.container || np.group || '');
-  return { djBusy: !!ui.jbDjBusy, dj: GM.configured(settings) && S.canApple(), disco: !!DISCO.on, key, title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0,
-    rooms: (S.state.players || []).map((pl) => ({ id: pl.id, name: pl.name, on: inG.has(pl.id) })).sort((a, b) => a.name.localeCompare(b.name, 'da')),
+  const sel = jbSel(); const sv = sel.map((p) => S.state.playerVol[p]).filter((v) => v != null);
+  return { volSel: sel.length > 0, djBusy: !!ui.jbDjBusy, dj: GM.configured(settings) && S.canApple(), disco: !!DISCO.on, key, title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: sel.length ? (sv.length ? Math.round(sv.reduce((a, b) => a + b, 0) / sv.length) : null) : np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0,
+    rooms: (S.state.players || []).map((pl) => ({ id: pl.id, name: pl.name, on: inG.has(pl.id), sel: sel.includes(pl.id) })).sort((a, b) => a.name.localeCompare(b.name, 'da')),
     cat, q: ui.jbQ || '', items, rack, busy: !!(ui.jbRes && ui.jbRes.busy), err: cat === 'queue' && ui.jbQL && ui.jbQL.err ? ui.jbQL.err : cat === 'apple' && !S.canApple() ? 'Apple Music virker kun på vægskærmen' : '',
     ph: { queue: 'Søg i køen …', radio: 'Søg i radio …', podcast: 'Søg i podcasts …', apple: 'Søg i Apple Music …', playlist: 'Søg i playlister …' }[cat],
     empty: cat === 'queue' ? (ui.jbQL ? (ui.jbQL.noQueue ? 'Der spilles ikke fra en kø' : 'Køen er tom') : 'Henter køen …') : cat === 'apple' ? ((ui.jbQ || '').trim().length >= 2 ? 'Søger …' : 'Skriv for at søge') : 'Intet fundet', date: cap(longDate(d)) + ' · ' + hhmm(d) };
@@ -8852,9 +8855,14 @@ const act = {
       if (ch) { settings.lyTmin = T; save();  softRender(); } }, 10000); },
   // Scener: faste indstillinger af lyset (gemmes under Indstillinger → Lys, bruges på Lys-siden)
   jbSkin: () => jbSkin(),
-  jbCtl: (b) => { if (b.dataset.k === 'play' && S.state.playback) { S.state.playback = { ...S.state.playback, playbackState: /PLAYING|BUFFERING/.test(S.state.playback.playbackState || '') ? 'PLAYBACK_STATE_PAUSED' : 'PLAYBACK_STATE_PLAYING' }; phMusTick(phCfg(), Date.now()); }
+  jbCtl: (b) => { const sel = jbSel(); if ((b.dataset.k === 'vup' || b.dataset.k === 'vdn') && sel.length) { ui.jbSelAt = Date.now(); const d = b.dataset.k === 'vup' ? 4 : -4;
+      sel.forEach((pid) => { const v = Math.max(0, Math.min(100, (S.state.playerVol[pid] ?? S.nowPlaying().volume ?? 0) + d)); S.state.playerVol = { ...S.state.playerVol, [pid]: v }; sonosDo(() => S.setRoomVol(pid, v)); }); phMusTick(phCfg(), Date.now()); return; }
+    if (b.dataset.k === 'play' && S.state.playback) { S.state.playback = { ...S.state.playback, playbackState: /PLAYING|BUFFERING/.test(S.state.playback.playbackState || '') ? 'PLAYBACK_STATE_PAUSED' : 'PLAYBACK_STATE_PLAYING' }; phMusTick(phCfg(), Date.now()); }
     phMusTap({ closest: () => ({ dataset: { mctl: b.dataset.k } }) }); },
   jbRoom: (b) => { const cg = S.currentGroup(); if (!cg) return; const pid = b.dataset.pid; const cur = cg.playerIds || []; const tick = () => phMusTick(phCfg(), Date.now());
+    /* Tryk: slukket → med · med → blå (egen lydstyrke) · blå → ud af gruppen */
+    const sel = jbSel(); if (cur.includes(pid) && !sel.includes(pid)) { ui.jbSel = sel.concat([pid]); ui.jbSelAt = Date.now(); tick(); S.playerVol(pid).then(tick).catch(() => {}); return; }
+    if (sel.includes(pid)) { ui.jbSel = sel.filter((x) => x !== pid); ui.jbSelAt = Date.now(); if (cur.length < 2) { tick(); return; } }
     if (cur.includes(pid)) { if (cur.length < 2) return; cg.playerIds = cur.filter((x) => x !== pid); tick(); sonosDo(() => S.removePlayer(pid)).finally(tick); }
     else { cg.playerIds = cur.concat([pid]); tick(); sonosDo(() => S.addPlayer(pid)).finally(tick); } },
   jbAskGo: (b) => { const i = +b.dataset.i, m = b.dataset.m; document.getElementById('jbAsk')?.remove(); const x = (ui.jbItems || [])[i]; if (!x || !x.t) return;

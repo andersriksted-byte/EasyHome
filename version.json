@@ -1,5 +1,5 @@
 {
-  "version": "1.358.4",
+  "version": "1.359.0",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,16 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.359.0",
+      "date": "25. december 2026",
+      "title": "Lyd i ét rum på jukeboksen",
+      "items": [
+        "Tryk på et rum, der allerede spiller, så lyser det blåt – nu styrer lydstyrken kun de blå rum",
+        "Tryk igen for at tage rummet ud af musikken",
+        "Efter 30 sekunder uden tryk styrer lydstyrken igen alle rum"
+      ]
+    },
     {
       "version": "1.358.4",
       "date": "25. december 2026",
