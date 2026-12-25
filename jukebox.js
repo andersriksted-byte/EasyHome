@@ -135,13 +135,17 @@ function drawBase(b) {
   for (const [x, w] of [[214, 104], [762, 104]]) { cyl(b, () => rr(b, x, 1150, w, 68, 10), 10, CHROME); rr(b, x + 5, 1155, w - 10, 58, 7); g = b.createLinearGradient(0, 1155, 0, 1213); g.addColorStop(0, '#0e2a1c'); g.addColorStop(1, '#051a10'); b.fillStyle = g; b.fill(); }
   cyl(b, () => rr(b, 330, 1132, 420, 108, 12), 12, CHROME); rr(b, 336, 1138, 408, 96, 9); g = b.createLinearGradient(0, 1138, 0, 1234); g.addColorStop(0, '#fff3a0'); g.addColorStop(.5, '#ffd23a'); g.addColorStop(1, '#e8a810'); b.fillStyle = g; b.fill();
   b.restore();
-  // gitterfront inden for U-røret
+  // inden for U-røret: mørk, glat front (knapperne står frit); gitteret sidder uden for lysbuen
   const inner = () => { b.beginPath(); b.moveTo(UX1 + 4, UT); b.lineTo(UX1 + 4, UC); b.ellipse(cx, UC, UR - 4, URY - 4, 0, Math.PI, 0, true); b.lineTo(UX2 - 4, UT); b.closePath(); };
-  b.save(); inner(); b.clip(); g = b.createRadialGradient(cx, 1480, 40, cx, 1480, 360); g.addColorStop(0, '#6a5a3a'); g.addColorStop(1, '#1e160c'); b.fillStyle = g; b.fillRect(0, UT, W, 600);
-  for (let y = UT; y < 1760; y += 6) for (let x = 300; x < 780; x += 6) { b.fillStyle = (x + y) % 12 ? 'rgba(0,0,0,.18)' : 'rgba(255,230,180,.06)'; b.fillRect(x, y, 3, 3); }
-  for (let k = -12; k < 14; k++) { cyl(b, () => { b.beginPath(); b.moveTo(300 + k * 70, UT); b.lineTo(300 + k * 70 + 560, UT + 560); }, 7, CHROME); cyl(b, () => { b.beginPath(); b.moveTo(780 - k * 70, UT); b.lineTo(780 - k * 70 - 560, UT + 560); }, 7, CHROME); }
-  g = b.createLinearGradient(0, UT, 0, UT + 200); g.addColorStop(0, 'rgba(20,10,4,.92)'); g.addColorStop(1, 'rgba(20,10,4,0)'); b.fillStyle = g; b.fillRect(0, UT, W, 200);
-  b.restore();
+  b.save(); inner(); b.clip(); g = b.createRadialGradient(cx, 1560, 30, cx, 1560, 300); g.addColorStop(0, '#2e1c10'); g.addColorStop(1, '#0c0604'); b.fillStyle = g; b.fillRect(0, UT, W, 600);
+  g = b.createLinearGradient(0, UT, 0, UT + 160); g.addColorStop(0, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = g; b.fillRect(0, UT, W, 160); b.restore();
+  { const o = UW / 2 + 3; b.save(); b.beginPath(); b.rect(176, UT, W - 352, 1772 - UT);
+    b.moveTo(UX1 - o, UT); b.lineTo(UX1 - o, UC); b.ellipse(cx, UC, UR + o, URY + o, 0, Math.PI, 0, true); b.lineTo(UX2 + o, UT); b.closePath(); b.clip('evenodd');
+    g = b.createLinearGradient(0, UT, 0, 1772); g.addColorStop(0, '#3a2c18'); g.addColorStop(1, '#1a1208'); b.fillStyle = g; b.fillRect(176, UT, W - 352, 1772 - UT);
+    for (let y = UT; y < 1772; y += 6) for (let x = 176; x < W - 176; x += 6) { b.fillStyle = (x + y) % 12 ? 'rgba(0,0,0,.2)' : 'rgba(255,230,180,.07)'; b.fillRect(x, y, 3, 3); }
+    for (let k = -12; k < 16; k++) { cyl(b, () => { b.beginPath(); b.moveTo(176 + k * 56, UT); b.lineTo(176 + k * 56 + 420, UT + 420); }, 6, CHROME); cyl(b, () => { b.beginPath(); b.moveTo(W - 176 - k * 56, UT); b.lineTo(W - 176 - k * 56 - 420, UT + 420); }, 6, CHROME); }
+    g = b.createLinearGradient(0, UT, 0, UT + 120); g.addColorStop(0, 'rgba(20,10,4,.85)'); g.addColorStop(1, 'rgba(20,10,4,0)'); b.fillStyle = g; b.fillRect(0, UT, W, 120);
+    b.restore(); }
   cyl(b, () => uPath(b), UW + 2, GLASS);
   // medaljon (afspil/pause) og forrige/næste
   cyl(b, () => { b.beginPath(); b.arc(cx, MY, 56, 0, 7); }, 14, CHROME);

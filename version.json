@@ -1,5 +1,5 @@
 {
-  "version": "1.353.0",
+  "version": "1.353.1",
   "files": [
     "index.html",
     "app.js",
@@ -63,6 +63,14 @@
     "jb-bebas.woff2"
   ],
   "notes": [
+    {
+      "version": "1.353.1",
+      "date": "25. december 2026",
+      "title": "Gitteret uden for lysbuen",
+      "items": [
+        "Kromgitteret i jukeboksen sidder nu uden for lysbuen – knapperne inde i buen står på en glat, mørk front"
+      ]
+    },
     {
       "version": "1.353.0",
       "date": "25. december 2026",
