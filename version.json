@@ -1,5 +1,5 @@
 {
-  "version": "1.360.2",
+  "version": "1.360.3",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,14 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.360.3",
+      "date": "25. december 2026",
+      "title": "Mindre belastning af Sonos",
+      "items": [
+        "Køen hentes kun, når du trykker Kø eller ændrer i den – højttalerne bliver ikke spurgt løbende"
+      ]
+    },
     {
       "version": "1.360.2",
       "date": "25. december 2026",

@@ -6619,7 +6619,7 @@ function jbLoadQ() { if (ui.jbQLoad) return; ui.jbQLoad = true;
   S.queueList().then((q) => { ui.jbQL = { ...q, at: Date.now() }; }).catch((e) => { ui.jbQL = { items: [], cur: 0, err: e.message, at: Date.now() }; }).finally(() => { ui.jbQLoad = false; phMusTick(phCfg(), Date.now()); }); }
 function jbItems(cat, q) {
   const ql = (q || '').trim().toLowerCase(); const nowFav = S.playingFavId(); const out = [];
-  if (cat === 'queue') { const Q = ui.jbQL; if (!Q || Date.now() - Q.at > 20000) jbLoadQ(); if (!Q) return out;
+  if (cat === 'queue') { const Q = ui.jbQL; if (!Q || !Q.at) jbLoadQ(); /* kun når Kø vælges eller efter egne ændringer – ingen løbende spørgen til højttaleren */ if (!Q) return out;
     Q.items.filter((x) => x.n >= Q.cur && (!ql || (x.title + ' ' + x.artist).toLowerCase().includes(ql))).forEach((x) => out.push({ k: 'q', n: x.n, name: x.title, sub: x.artist, on: x.n === Q.cur })); return out; }
   if (cat === 'apple') {
     const R = ui.jbRes; if (ql.length >= 2 && R && R.q === ql) { (R.songs || []).forEach((t) => out.push({ k: 'a', t, name: t.title, sub: t.artist, img: t.img })); (R.albums || []).forEach((t) => out.push({ k: 'a', t, name: t.title, sub: 'Album · ' + t.artist, img: t.img })); return out; }
