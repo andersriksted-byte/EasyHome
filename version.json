@@ -1,5 +1,5 @@
 {
-  "version": "1.348.4",
+  "version": "1.349.0",
   "files": [
     "index.html",
     "app.js",
@@ -57,9 +57,21 @@
     "chap5.jpg",
     "chap4.jpg",
     "madro-logo.png",
-    "bilen.webp"
+    "bilen.webp",
+    "jukebox.js"
   ],
   "notes": [
+    {
+      "version": "1.349.0",
+      "date": "25. december 2026",
+      "title": "Jukebox på musikpauseskærmen",
+      "items": [
+        "Ny Jukebox-skin med levende neonlys, der løber og funkler",
+        "Hver ny sang hentes som en EP fra pladearkivet og lægges på",
+        "Vælg rum, lydstyrke og musik fra Radio, Podcasts, Apple Music eller Playlister – med søgning",
+        "Skift mellem Plade og Jukebox med knappen på pauseskærmen"
+      ]
+    },
     {
       "version": "1.348.4",
       "date": "23. december 2026",

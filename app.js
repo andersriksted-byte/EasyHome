@@ -5696,7 +5696,7 @@ function chapSettingsCard() {
 function phSaverCard() {
   const c = phCfg(); const L = svcUsed('billeder') ? PH.shown() : []; const pics = svcUsed('billeder'); const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="phSet" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${l}</button>`).join('')}</div>`;
   if (c.holdMs === undefined) c.holdMs = 1000;
-  return `<section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}<div class="small muted">Hold fingeren nede for at lukke</div>${seg('holdMs', [[500, '½ sek.'], [1000, '1 sek.'], [1500, '1½ sek.'], [2000, '2 sek.'], [3000, '3 sek.']])}<div class="ph-tg">${[['clock', 'Ur'], ['wx', 'Vejret'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos'], ['news', 'Nyheder']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}${svcUsed('musik') ? (() => { const on = c.mus !== false; return `<button class="chip${on ? ' on' : ''}" data-act="phMusT" aria-pressed="${on}">${on ? '✓ ' : ''}Musik fylder skærmen</button>`; })() : ''}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length || phMode() === 'weather' || phMusAvail() ? '' : 'disabled'}>Vis nu</button></div></section>
+  return `<section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}${LY.isHub() ? `<div class="small muted">Musik</div>${seg('skin', [['plade', 'Plade'], ['jukebox', 'Jukebox']])}` : ''}<div class="small muted">Hold fingeren nede for at lukke</div>${seg('holdMs', [[500, '½ sek.'], [1000, '1 sek.'], [1500, '1½ sek.'], [2000, '2 sek.'], [3000, '3 sek.']])}<div class="ph-tg">${[['clock', 'Ur'], ['wx', 'Vejret'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos'], ['news', 'Nyheder']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}${svcUsed('musik') ? (() => { const on = c.mus !== false; return `<button class="chip${on ? ' on' : ''}" data-act="phMusT" aria-pressed="${on}">${on ? '✓ ' : ''}Musik fylder skærmen</button>`; })() : ''}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length || phMode() === 'weather' || phMusAvail() ? '' : 'disabled'}>Vis nu</button></div></section>
 ${pics ? `<section class="card"><div class="sechead2"><b>Billeder på pauseskærmen</b></div>${seg('src', [['all', 'Begge'], ['up', 'Uploadede'], ['album', 'iCloud-album']])}<div class="ph-tg">${(() => { const on = c.video !== false; return `<button class="chip${on ? ' on' : ''}" data-act="phToggle" data-k="video" aria-pressed="${on}">${on ? '✓ ' : ''}Videoer fra album</button>`; })()}</div><div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>` : ''}`;
 }
 // Pauseskærmens tilvalg: næste aftale, beskeder (klokken) og hvad der spiller på Sonos
@@ -6006,6 +6006,9 @@ function phMusTick(c, now) {
   const np = S.nowPlaying(); const p = S.position(); const d = new Date(now);
   if (!el) { sv.insertAdjacentHTML('beforeend', '<div class="pm" id="phMus" data-nocap></div>'); el = document.getElementById('phMus'); sv.classList.add('mus'); requestAnimationFrame(() => { if (PHS.mus) el.classList.add('show'); }); }
   if (el._bye) { el._bye = 0; el.classList.add('show'); }
+  // Skin: Jukebox (eget modul, hentes først når det vælges) – ellers den klassiske plade
+  if (c.skin === 'jukebox') { jbTick(el, now); return; }
+  if (el._jb || el._jbLoading) { if (el._jb) el._jb.destroy(); el._jb = null; el._jbLoading = false; el._sig = null; el.classList.remove('jbm'); el.innerHTML = ''; }
   const sig = [np.title, np.artist, np.image, np.group, (np.next || {}).title].join('|');
   if (el._sig !== sig) {
     el._sig = sig; el._wx = ''; PHS.keepX = [el.querySelector('.pm-snow'), el.querySelector('.pm-xs')].filter(Boolean); if (!PHS.keepX.length) PHS.keepX = null; const cov = np.image ? `background-image:url('${esc(np.image)}')` : '';
@@ -6017,7 +6020,7 @@ function phMusTick(c, now) {
 </div>
 <div class="pm-ctl"><div class="pm-pl"><button class="pm-b" data-mctl="prev" aria-label="Forrige">${fillSvg('prev', 30)}</button><button class="pm-b main" data-mctl="play" aria-label="Afspil/pause" id="pmPlay"></button><button class="pm-b" data-mctl="next" aria-label="Næste">${fillSvg('next', 30)}</button></div>
 <div class="pm-vol"><button class="pm-b sm" data-mctl="vdn" aria-label="Lavere">−</button><b id="pmVol"></b><button class="pm-b sm" data-mctl="vup" aria-label="Højere">+</button></div></div>
-<div class="pm-tgw">${LY.isHub() && svcUsed('lys') ? `<button class="pm-tg pm-disco${DISCO.on ? ' on' : ''}" data-mctl="disco" data-disco aria-pressed="${DISCO.on}" aria-label="Festlys">${DISCO_BALL}</button>` : ''}<button class="pm-tg" data-mctl="open">${svg('musik', 20)}<span>Sonos</span></button><button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button></div>`;
+<div class="pm-tgw">${LY.isHub() && svcUsed('lys') ? `<button class="pm-tg pm-disco${DISCO.on ? ' on' : ''}" data-mctl="disco" data-disco aria-pressed="${DISCO.on}" aria-label="Festlys">${DISCO_BALL}</button>` : ''}<button class="pm-tg" data-mctl="open">${svg('musik', 20)}<span>Sonos</span></button>${LY.isHub() ? '<button class="pm-tg" data-mctl="skin"><span>◐ Jukebox</span></button>' : ''}<button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button></div>`;
     // Sne og juleoptrin bliver stående i DOM'en (de flyttes aldrig), så deres animationer kører videre, når billedet på pladen skifter
     const kx = PHS.keepX || []; PHS.keepX = null; [...el.children].forEach((c) => { if (!kx.includes(c)) c.remove(); });
     const nw = [...pmT.children]; const cut = nw.findIndex((c) => c.classList.contains('pm-shade')) + 1;
@@ -6052,6 +6055,7 @@ function phMusTap(t) {
   if (b.dataset.mtg !== undefined) { const c = phCfg(); if (PHS.musPick) { PHS.musPick = false; PHS.musForce = false; PHS.musSeen = 0; } else if (!phMusOn(c) && phMusIdle()) { PHS.musPick = true; PHS.musForce = true; } else if (PHS.musForce) { PHS.musForce = false; settings.photos = { ...c, mus: false }; } else settings.photos = { ...c, mus: c.mus === false }; save(); if (PHS.musSeen !== 0) PHS.musSeen = Date.now(); phMusTick(phCfg(), Date.now()); if (ui.page === 'indstillinger') softRender(); return true; }
   const k = b.dataset.mctl;
   if (k === 'disco') { discoToggle(); return true; }
+  if (k === 'skin') { jbSkin(); return true; }
   if (k === 'open') { setTimeout(() => { phSaverClose(); chapClose(); act.nav({ dataset: { page: 'musik', direct: '1' } }); }, 0); return true; } // til Sonos-afspilleren (skift musik, rum m.m.)
   if (k === 'vup' || k === 'vdn') { const v = Math.max(0, Math.min(100, (S.nowPlaying().volume || 0) + (k === 'vup' ? 4 : -4))); S.state.volume = { ...(S.state.volume || {}), volume: v }; phMusTick(phCfg(), Date.now()); sonosDo(() => S.setVolume(v)); return true; }
   sonosDo(k === 'play' ? S.togglePlay : k === 'next' ? S.next : S.prev); setTimeout(() => phMusTick(phCfg(), Date.now()), 500); return true;
@@ -6138,7 +6142,7 @@ function phSaverClose() { tvSaverClose(); document.getElementById('svBell')?.rem
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
   // Stemmen virker oven på pauseskærmen: mikrofonen og bekræftelsesvinduerne må trykkes, uden at pauseskærmen lukker
-  if (e.target && e.target.closest && e.target.closest('#camPop, #vaBox, #vaInfo, #amQm, #tvEd, #tvSv, #svBell, #mdRev, .ph-mic, .ph-tv, .ph-bellb, .ph-day, .ph-eye, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
+  if (e.target && e.target.closest && e.target.closest('#camPop, #vaBox, #vaInfo, #amQm, #tvEd, #tvSv, #svBell, #mdRev, .jbx-ui, .jbx-skin, .ph-mic, .ph-tv, .ph-bellb, .ph-day, .ph-eye, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
   // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
   // Trykket når aldrig det, der ligger bagved
   // Sikkerhedsnet: en pauseskærm, der hænger tilbage uden at være aktiv, fjernes ved første tryk
@@ -6463,6 +6467,46 @@ function lytSettings(all) {
     <button class="btn line sm" data-act="lytDel" data-id="${esc(tm.id)}">Slet</button></div>`).join('')}
 </section>`;
 }
+
+/* ---------- Jukebox-skin på musikpauseskærmen (jukebox.js) ---------- */
+// Kilder: Radio, Podcasts, Apple Music (søgning) og Playlister – med søgefelt. Spilles i den gruppe, skærmen styrer.
+function jbSkin() { const c = phCfg(); settings.photos = { ...c, skin: c.skin === 'jukebox' ? 'plade' : 'jukebox' }; save(); phMusTick(phCfg(), Date.now()); }
+function jbItems(cat, q) {
+  const ql = (q || '').trim().toLowerCase(); const nowFav = S.playingFavId(); const out = [];
+  if (cat === 'apple') {
+    const R = ui.jbRes; if (ql.length >= 2 && R && R.q === ql) { (R.songs || []).forEach((t) => out.push({ k: 'a', t, name: t.title, sub: t.artist, img: t.img })); (R.albums || []).forEach((t) => out.push({ k: 'a', t, name: t.title, sub: 'Album · ' + t.artist, img: t.img })); return out; }
+    if (ql.length >= 2) return out; lsGet(AM_REC).forEach((t) => out.push({ k: 'a', t, name: t.title, sub: t.artist || (t.radio ? 'Radio' : ''), img: t.img })); return out;
+  }
+  S.favorites().forEach((f) => { const k = S.favKind(f); if (k === cat || (cat === 'playlist' && k === 'other')) out.push({ k: 'f', id: f.id, name: f.name, img: S.art(f), on: f.id === nowFav }); });
+  if (cat === 'playlist') S.state.playlists.forEach((pl) => out.push({ k: 'p', id: pl.id, name: pl.name, img: S.art(pl) }));
+  if (cat === 'podcast') ((settings.sonos || {}).podcasts || []).forEach((pc) => { if (!out.some((x) => x.name === pc.name)) out.push({ k: 'c', id: pc.feed, name: pc.name, img: pc.image }); });
+  return ql ? out.filter((x) => x.name.toLowerCase().includes(ql)) : out;
+}
+function jbState(now) {
+  const np = S.nowPlaying(); const p = S.position(); const d = new Date(now); const cg = S.currentGroup(); const inG = new Set((cg && cg.playerIds) || []);
+  const cat = ui.jbCat || 'playlist'; const items = jbItems(cat, ui.jbQ); ui.jbItems = items;
+  const rack = S.favorites().map((f) => S.art(f)).concat(S.state.playlists.map((pl) => S.art(pl))).filter(Boolean).slice(0, 11);
+  return { title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0,
+    rooms: (S.state.players || []).map((pl) => ({ id: pl.id, name: pl.name, on: inG.has(pl.id) })).sort((a, b) => a.name.localeCompare(b.name, 'da')),
+    cat, q: ui.jbQ || '', items, rack, busy: !!(ui.jbRes && ui.jbRes.busy), err: cat === 'apple' && !S.canApple() ? 'Apple Music virker kun på vægskærmen' : '',
+    ph: { radio: 'Søg i radio …', podcast: 'Søg i podcasts …', apple: 'Søg i Apple Music …', playlist: 'Søg i playlister …' }[cat],
+    empty: cat === 'apple' ? ((ui.jbQ || '').trim().length >= 2 ? 'Søger …' : 'Skriv for at søge') : 'Intet fundet', date: cap(longDate(d)) + ' · ' + hhmm(d) };
+}
+function jbTick(el, now) {
+  if (!el._jb) {
+    if (el._jbLoading) return; el._jbLoading = true;
+    import('./jukebox.js?v=' + APP_VERSION).then((m) => { el._jbLoading = false; if (phCfg().skin !== 'jukebox' || !el.isConnected) return; el.innerHTML = ''; el._sig = null; el.classList.add('jbm'); el._jb = m.mountJukebox(el); el._jb.update(jbState(Date.now())); })
+      .catch(() => { el._jbLoading = false; toast('Jukeboksen kunne ikke hentes'); settings.photos = { ...phCfg(), skin: 'plade' }; save(); });
+    return;
+  }
+  el._jb.update(jbState(now));
+}
+let jbSearchT = 0;
+document.addEventListener('input', (e) => { const t = e.target; if (!t || !t.matches || !t.matches('[data-jbq]')) return; ui.jbQ = t.value;
+  clearTimeout(jbSearchT); const q = t.value.trim().toLowerCase();
+  if ((ui.jbCat || 'playlist') === 'apple' && q.length >= 2) { jbSearchT = setTimeout(async () => { ui.jbRes = { q, busy: true }; phMusTick(phCfg(), Date.now()); const r = await S.searchApple(q).catch(() => null); if ((ui.jbQ || '').trim().toLowerCase() !== q) return; ui.jbRes = r ? { q, songs: r.songs.slice(0, 24), albums: r.albums.slice(0, 8) } : { q, songs: [], albums: [] }; phMusTick(phCfg(), Date.now()); }, 600); }
+  phMusTick(phCfg(), Date.now()); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.matches && e.target.matches('[data-jbq]')) e.target.blur(); });
 /* ---------- Bilen (Tesla) ---------- */
 const TEC = '#E11D48';
 function loadTesla(force = false) {
@@ -8652,6 +8696,16 @@ const act = {
       sent.forEach((m) => { const l = LY.state.lamps[m]; if (l && l.on && !l.rgb && l.temp > t + 100 && l.temp <= 2700 && T[m] !== l.temp) { T[m] = l.temp; ch = true; } });
       if (ch) { settings.lyTmin = T; save();  softRender(); } }, 10000); },
   // Scener: faste indstillinger af lyset (gemmes under Indstillinger → Lys, bruges på Lys-siden)
+  jbSkin: () => jbSkin(),
+  jbCtl: (b) => { phMusTap({ closest: () => ({ dataset: { mctl: b.dataset.k } }) }); },
+  jbRoom: (b) => { act.sMember({ dataset: { pid: b.dataset.pid }, disabled: false }); setTimeout(() => phMusTick(phCfg(), Date.now()), 300); },
+  jbCat: (b) => { ui.jbCat = b.dataset.k; ui.jbQ = ''; ui.jbRes = null; phMusTick(phCfg(), Date.now()); },
+  jbPlay: (b) => { const x = (ui.jbItems || [])[+b.dataset.i]; if (!x) return;
+    if (x.k === 'f') { const f = S.favById(x.id); if (!f) return; if (S.isSeriesFav(f)) { mxEpisodes({ name: f.name, image: S.art(f) }, f.id); return; } muPlay(x.id, 5); S.markFav(x.id); sonosDo(() => S.playFav(x.id)); }
+    else if (x.k === 'p') { muPlay(x.id, 5); sonosDo(() => S.playPlaylist(x.id)); }
+    else if (x.k === 'c') { const pc = ((settings.sonos || {}).podcasts || []).find((y) => y.feed === x.id); if (pc) mxEpisodes(pc, null); }
+    else if (x.k === 'a') { const t = x.t; (t.radio ? S.playRadio(t) : S.playApple(t)).then(() => { amRemember(t); [800, 2500].forEach((ms) => setTimeout(() => loadSonos(), ms)); }).catch((e) => toast(e.message)); }
+    setTimeout(() => phMusTick(phCfg(), Date.now()), 600); },
   lyCalOpen: (b) => { ui.lyCalOpen = ui.lyCalOpen === b.dataset.mac ? '' : b.dataset.mac; renderMain(); },
   lytAdd: () => { settings.lyTimers = [...lyTimers(), { id: 't' + Date.now().toString(36), on: true, tgt: 'all', a: { k: 'sunset', o: 0 }, b: { k: 'time', t: '23:00' }, days: [], lt: 'keep', dim: 100 }]; save(); renderMain(); },
   lytDel: (b) => { settings.lyTimers = lyTimers().filter((x) => x.id !== b.dataset.id); save(); renderMain(); },
