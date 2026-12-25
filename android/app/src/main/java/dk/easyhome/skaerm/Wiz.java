@@ -78,7 +78,7 @@ final class Wiz {
                         out.put("data", SonosLocal.art(in.optString("url")));
                         break;
                     case "sonosSoap":
-                        out.put("xml", SonosLocal.soap(in.optString("ip"), in.optString("path"), in.optString("svc"), in.optString("action"), in.optJSONObject("args")));
+                        out.put("xml", SonosLocal.soap(in.optString("ip"), in.optString("path"), in.optString("svc"), in.optString("action"), in.optJSONObject("args"), in.optInt("ms", 2500)));
                         break;
                     default:
                         throw new IllegalArgumentException("Ukendt: " + op);

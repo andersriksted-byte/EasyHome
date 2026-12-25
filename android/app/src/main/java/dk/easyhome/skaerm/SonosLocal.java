@@ -67,7 +67,8 @@ final class SonosLocal {
         return out;
     }
 
-    static String soap(String ip, String path, String svc, String action, JSONObject args) throws Exception {
+    static String soap(String ip, String path, String svc, String action, JSONObject args) throws Exception { return soap(ip, path, svc, action, args, 2500); }
+    static String soap(String ip, String path, String svc, String action, JSONObject args, int ms) throws Exception {
         if (!localIp(ip)) throw new IllegalArgumentException("Ikke en lokal adresse");
         if (!path.matches("^/MediaRenderer/[A-Za-z]+/Control$") && !path.matches("^/MediaServer/[A-Za-z]+/Control$")) throw new IllegalArgumentException("Ukendt tjeneste");
         if (!svc.matches("^[A-Za-z]+$") || !action.matches("^[A-Za-z]+$")) throw new IllegalArgumentException("Ugyldig handling");
@@ -75,7 +76,7 @@ final class SonosLocal {
         if (args != null) { java.util.Iterator<String> it = args.keys(); while (it.hasNext()) { String k = it.next(); if (!k.matches("^[A-Za-z]+$")) continue; a.append('<').append(k).append('>').append(esc(args.optString(k))).append("</").append(k).append('>'); } }
         String ns = "urn:schemas-upnp-org:service:" + svc + ":1";
         String body = "<?xml version=\"1.0\" encoding=\"utf-8\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:" + action + " xmlns:u=\"" + ns + "\">" + a + "</u:" + action + "></s:Body></s:Envelope>";
-        return http(ip, "POST", path, body, "\"" + ns + "#" + action + "\"", 8000);
+        return http(ip, "POST", path, body, "\"" + ns + "#" + action + "\"", Math.max(1000, Math.min(15000, ms)));
     }
 
     /** Cover fra højttaleren (http på husets net) som data-URL, så siden (https) kan vise det. Kun http://<lokal ip>:1400/… */

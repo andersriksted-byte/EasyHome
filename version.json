@@ -1,5 +1,5 @@
 {
-  "version": "1.360.1",
+  "version": "1.360.2",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,15 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.360.2",
+      "date": "25. december 2026",
+      "title": "Sonos svarer hurtigt igen",
+      "items": [
+        "Afspil, pause, lydstyrke og rum svarer igen hurtigt",
+        "Kun køen og store playlister får lidt længere tid til at svare"
+      ]
+    },
     {
       "version": "1.360.1",
       "date": "25. december 2026",

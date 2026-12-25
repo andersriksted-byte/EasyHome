@@ -26,7 +26,9 @@ function locArt(url) {
   nat('sonosArt', { url }, 8000).then((r) => { if (r && r.data) { LOC.art[url] = r.data; if (state.localMeta) state.localMeta.art = r.data; } }).catch(() => {});
 }
 const AVT = ['/MediaRenderer/AVTransport/Control', 'AVTransport'], GRC = ['/MediaRenderer/GroupRenderingControl/Control', 'GroupRenderingControl'];
-const soap = async (ip, [path, svc], action, args) => (await nat('sonosSoap', { ip, path, svc, action, args }, 12000)).xml || '';
+/* Almindelige kommandoer svarer hurtigt (2,5 sek.), så der hurtigt kan skiftes til Sonos' egen vej; store lister/køer får længere tid */
+const LONG = /^(Browse|AddURIToQueue|ReorderTracksInQueue|RemoveAllTracksFromQueue)$/;
+const soap = async (ip, [path, svc], action, args) => { const ms = LONG.test(action) ? 8000 : 2500; return (await nat('sonosSoap', { ip, path, svc, action, args, ms }, ms + 2500)).xml || ''; };
 /* Højttaleren kan være længe om at svare på store lister/playlister – en timeout betyder ikke, at det ikke lykkedes */
 const slow = (e) => /timed? ?out|timeout/i.test(String(e && e.message || e));
 const xv = (x, t) => { const m = new RegExp('<' + t + '>([^<]*)</' + t + '>').exec(x || ''); return m ? m[1] : ''; };
@@ -316,10 +318,10 @@ export const canQueue = () => !!locIp();
 export async function queueList() {
   const ip = locIp(); if (!ip) throw new Error('Kun på vægskærmen');
   const mi = await soap(ip, AVT, 'GetMediaInfo', { InstanceID: 0 }); if (!/^x-rincon-queue:/.test(unesc(xv(mi, 'CurrentURI')))) return { items: [], cur: 0, total: 0, noQueue: true };
-  // Fra det nummer, der spiller, og frem (det er det, der vises) – i bidder af 100, højst 1000 numre
+  // Fra det nummer, der spiller, og frem (det er det, der vises) – i bidder af 25, højst 200 numre
   const pi = await soap(ip, AVT, 'GetPositionInfo', { InstanceID: 0 }); const tg = (it, t) => unesc((new RegExp('<' + t + '[^>]*>([^<]*)').exec(it) || [])[1] || '');
   const first = Math.max(0, (+xv(pi, 'Track') || 1) - 1); const items = []; let total = 0;
-  for (let start = first; start < first + 1000; start += 25) {
+  for (let start = first; start < first + 200; start += 25) {
     let r; try { r = await soap(ip, CD, 'Browse', { ObjectID: 'Q:0', BrowseFlag: 'BrowseDirectChildren', Filter: 'dc:title,dc:creator', StartingIndex: start, RequestedCount: 25, SortCriteria: '' }); }
     catch (e) { if (items.length) break; try { r = await soap(ip, CD, 'Browse', { ObjectID: 'Q:0', BrowseFlag: 'BrowseDirectChildren', Filter: 'dc:title,dc:creator', StartingIndex: start, RequestedCount: 10, SortCriteria: '' }); } catch (e2) { throw e; } }
     total = +xv(r, 'TotalMatches') || total; const res = (/<Result>([^<]*)/.exec(r) || [])[1] || '';
