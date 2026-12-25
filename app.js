@@ -3431,17 +3431,19 @@ function jbAsk(i, item, pick) {
 async function jbDj(mood, pid) {
   if (!GM.configured(settings)) { toast('Gemini er ikke sat op'); return; }
   if (!S.canApple()) { toast('Apple Music virker kun på vægskærmen'); return; }
-  toast('🎧 Finder musik til ' + mood + ' …');
-  const r = await GM.ask(settings, `Lav en playliste på 15 numre til: "${mood}". Vælg kendte numre, der findes på Apple Music, og varier kunstnerne. Svar KUN med JSON: {"songs":[{"artist":"...","title":"..."}]}`, { json: true });
+  if (ui.jbDjBusy) return; ui.jbDjBusy = true; phMusTick(phCfg(), Date.now()); toast('🎧 Finder musik til ' + mood + ' …');
+  try {
+  const r = await GM.ask(settings, `Lav en playliste på 15 numre, der passer præcist til denne stemning/genre: "${mood}". Følg ønsket nøje (sprog, årti, genre, tempo), vælg numre der findes på Apple Music, ingen gentagelser og højst 2 numre pr. kunstner. Svar KUN med JSON: {"songs":[{"artist":"...","title":"..."}]}`, { json: true });
   const list = (Array.isArray(r) ? r : (r && r.songs) || []).slice(0, 15); let n = 0; const seen = new Set();
   if (pid) { try { await muZoneApply([pid]); } catch (e) { S.anchorTo(pid); } }
   for (const x of list) {
-    let hit = null; try { const res = await S.searchApple(`${x.artist} ${x.title}`); hit = (res.songs || []).find((y) => !seen.has(y.id)); } catch (e) { hit = null; }
-    if (!hit) continue; seen.add(hit.id);
+    let hit = null; try { const res = await S.searchApple(`${x.artist} ${x.title}`); hit = (res.songs || []).find((y) => !seen.has(y.id) && !seen.has(vaNorm(y.title + '|' + y.artist))); } catch (e) { hit = null; }
+    if (!hit) continue; seen.add(hit.id); seen.add(vaNorm(hit.title + '|' + hit.artist));
     try { if (!n) { await S.playApple(hit); amRemember(hit); } else await S.playApple(hit, 'end'); n++; } catch (e) { if (!n) { toast(e.message); return; } break; }
   }
   toast(n ? `🎧 ${n} numre til ${mood}` : 'Fandt ingen numre – prøv en anden stemning');
   [800, 2500].forEach((ms) => setTimeout(() => loadSonos(), ms));
+  } catch (e) { toast('DJ: ' + e.message + ' '.repeat(80)); } finally { ui.jbDjBusy = false; phMusTick(phCfg(), Date.now()); }
 }
 // Oplæsning med skærmens danske stemme (Android-appen, op "speak"); intet sker på telefon/Mac
 const vaSay = (t) => { if (t && LY.isHub()) LY.native('speak', { text: String(t).slice(0, 300) }, 4000).catch(() => {}); };
@@ -6140,14 +6142,15 @@ function phMusTick(c, now) {
   if (avail && !tg) sv.insertAdjacentHTML('beforeend', `<button class="pm-tg pm-tg2" id="phMusTg" data-mtg>${svg('musik', 20)}<span>Musik</span></button>`); else if (!avail && tg) tg.remove();
   // Ur, vejr og nyheder skjules kun, mens musikken faktisk vises – tjekkes hvert sekund, så de aldrig bliver hængende skjult
   sv.classList.toggle('mus', !!(on && el));
-  sv.classList.toggle('jbon', !!(on && c.skin === 'jukebox')); // altid sand/falsk – en tom værdi ville skifte klassen hvert sekund (ur og vejr blinkede)
+  { const jb = !!(on && c.skin === 'jukebox'), ready = jb && !!(el && el._jb && el._jbShown); sv.classList.toggle('jbon', ready); sv.classList.toggle('jbload', jb && !ready); } // altid sand/falsk – en tom værdi ville skifte klassen hvert sekund (ur og vejr blinkede)
   if (!on) { PHS.mus = false; if (el && !el._bye) { el._bye = 1; el.classList.remove('show'); setTimeout(() => { if (!PHS.mus) el.remove(); else el._bye = 0; }, 900); } return; }
   PHS.mus = true;
   const np = S.nowPlaying(); const p = S.position(); const d = new Date(now);
   if (!el) { sv.insertAdjacentHTML('beforeend', '<div class="pm" id="phMus" data-nocap></div>'); el = document.getElementById('phMus'); sv.classList.add('mus'); requestAnimationFrame(() => { if (PHS.mus) el.classList.add('show'); }); }
   if (el._bye) { el._bye = 0; el.classList.add('show'); }
   // Skin: Jukebox (eget modul, hentes først når det vælges) – ellers den klassiske plade
-  if (c.skin === 'jukebox') { sv.classList.add('jbon'); document.documentElement.style.setProperty('--jbs', Math.min(innerWidth / 1080, innerHeight / 1920).toFixed(4)); jbTick(el, now); return; }
+  if (c.skin !== 'jukebox' && el) el._jbShown = false;
+  if (c.skin === 'jukebox') { sv.classList.toggle('jbon', !!(el._jb && el._jbShown)); sv.classList.toggle('jbload', !(el._jb && el._jbShown)); document.documentElement.style.setProperty('--jbs', Math.min(innerWidth / 1080, innerHeight / 1920).toFixed(4)); jbTick(el, now); return; }
   if (el._jb || el._jbLoading) { if (el._jb) el._jb.destroy(); el._jb = null; el._jbLoading = false; el._sig = null; el.classList.remove('jbm'); el.innerHTML = ''; }
   const sig = [np.title, np.artist, np.image, np.group, (np.next || {}).title].join('|');
   if (el._sig !== sig) {
@@ -6632,7 +6635,7 @@ function jbState(now) {
   const cat = ui.jbCat || 'playlist'; const items = jbItems(cat, ui.jbQ).map((x) => (x.k === 'a' && x.t && !x.t.radio ? { ...x, q: 1, qd: !!(ui.jbQd || {})[x.t.id || x.t.album] } : x)); ui.jbItems = items;
   const rack = S.favorites().map((f) => S.art(f)).concat(S.state.playlists.map((pl) => S.art(pl))).filter(Boolean).slice(0, 11);
   const key = p && p.dur ? (np.title || '') + '|' + (np.artist || '') : 'radio|' + (np.source || np.container || np.group || '');
-  return { dj: GM.configured(settings) && S.canApple(), disco: !!DISCO.on, key, title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0,
+  return { djBusy: !!ui.jbDjBusy, dj: GM.configured(settings) && S.canApple(), disco: !!DISCO.on, key, title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0,
     rooms: (S.state.players || []).map((pl) => ({ id: pl.id, name: pl.name, on: inG.has(pl.id) })).sort((a, b) => a.name.localeCompare(b.name, 'da')),
     cat, q: ui.jbQ || '', items, rack, busy: !!(ui.jbRes && ui.jbRes.busy), err: cat === 'queue' && ui.jbQL && ui.jbQL.err ? ui.jbQL.err : cat === 'apple' && !S.canApple() ? 'Apple Music virker kun på vægskærmen' : '',
     ph: { queue: 'Søg i køen …', radio: 'Søg i radio …', podcast: 'Søg i podcasts …', apple: 'Søg i Apple Music …', playlist: 'Søg i playlister …' }[cat],
@@ -6641,7 +6644,9 @@ function jbState(now) {
 function jbTick(el, now) {
   if (!el._jb) {
     if (el._jbLoading) return; el._jbLoading = true;
-    import('./jukebox.js?v=' + APP_VERSION).then((m) => { el._jbLoading = false; if (phCfg().skin !== 'jukebox' || !el.isConnected) return; el.innerHTML = ''; el._sig = null; el.classList.add('jbm'); el._jb = m.mountJukebox(el); el._jb.update(jbState(Date.now())); })
+    import('./jukebox.js?v=' + APP_VERSION).then((m) => { el._jbLoading = false; if (phCfg().skin !== 'jukebox' || !el.isConnected) return; el.innerHTML = ''; el._sig = null; el.classList.add('jbm'); el._jb = m.mountJukebox(el); el._jb.update(jbState(Date.now()));
+      const sv = document.getElementById('phSaver'); el._jb.root.style.opacity = '0';
+      requestAnimationFrame(() => requestAnimationFrame(() => { el._jbShown = true; el._jb.root.style.transition = 'opacity .5s'; el._jb.root.style.opacity = '1'; if (sv) { sv.classList.remove('jbload'); sv.classList.add('jbon'); } })); })
       .catch(() => { el._jbLoading = false; toast('Jukeboksen kunne ikke hentes'); settings.photos = { ...phCfg(), skin: 'plade' }; save(); });
     return;
   }
@@ -8864,7 +8869,7 @@ const act = {
   gmTest: async () => { const m = document.getElementById('gmMsg'); ui.gmMsg = 'Spørger Gemini …'; if (m) m.textContent = ui.gmMsg;
     try { const t = await GM.ask(settings, 'Sig hej til familien på dansk i én kort, venlig sætning.'); ui.gmMsg = '✓ ' + t.trim(); } catch (e) { ui.gmMsg = e.message; }
     const m2 = document.getElementById('gmMsg'); if (m2) m2.textContent = ui.gmMsg; },
-  jbDj: () => { const q = (ui.jbQ || '').trim(); if (!q) { toast('Skriv en stemning, fx dansk 80\'er til fest'); return; } jbDj(q, null).catch((e) => toast(e.message)); },
+  jbDj: () => { const q = (ui.jbQ || (document.querySelector('[data-jbq]') || {}).value || '').trim(); if (!q) { toast('Skriv en stemning i feltet først, fx dansk 80\'er til fest'); document.querySelector('[data-jbq]')?.focus(); return; } jbDj(q, null).catch((e) => toast('DJ: ' + e.message)); },
   jbDisco: () => { discoToggle(); setTimeout(() => phMusTick(phCfg(), Date.now()), 300); },
   jbCat: (b) => { if (b.dataset.k === 'queue') ui.jbQL = null; ui.jbCat = b.dataset.k; ui.jbQ = ''; ui.jbRes = null; phMusTick(phCfg(), Date.now()); },
   /* jukeboksens kø: numre lægges efter hinanden i den rækkefølge, de vælges (efter det, der spiller, og før resten af listen) */

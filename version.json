@@ -1,5 +1,5 @@
 {
-  "version": "1.358.2",
+  "version": "1.358.3",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,16 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.358.3",
+      "date": "25. december 2026",
+      "title": "Jukeboks og DJ",
+      "items": [
+        "Pauseskærmens knapper kommer først frem, når jukeboksen er helt klar",
+        "DJ-knappen viser \"Finder …\", mens den arbejder, og fortæller hvis noget går galt",
+        "DJ'en holder sig tættere til stemningen og vælger ikke samme nummer to gange"
+      ]
+    },
     {
       "version": "1.358.2",
       "date": "25. december 2026",
