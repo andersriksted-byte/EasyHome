@@ -75,7 +75,7 @@ final class SonosLocal {
         if (args != null) { java.util.Iterator<String> it = args.keys(); while (it.hasNext()) { String k = it.next(); if (!k.matches("^[A-Za-z]+$")) continue; a.append('<').append(k).append('>').append(esc(args.optString(k))).append("</").append(k).append('>'); } }
         String ns = "urn:schemas-upnp-org:service:" + svc + ":1";
         String body = "<?xml version=\"1.0\" encoding=\"utf-8\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:" + action + " xmlns:u=\"" + ns + "\">" + a + "</u:" + action + "></s:Body></s:Envelope>";
-        return http(ip, "POST", path, body, "\"" + ns + "#" + action + "\"", 2500);
+        return http(ip, "POST", path, body, "\"" + ns + "#" + action + "\"", 8000);
     }
 
     /** Cover fra højttaleren (http på husets net) som data-URL, så siden (https) kan vise det. Kun http://<lokal ip>:1400/… */

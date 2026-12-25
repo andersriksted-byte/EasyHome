@@ -26,7 +26,9 @@ function locArt(url) {
   nat('sonosArt', { url }, 8000).then((r) => { if (r && r.data) { LOC.art[url] = r.data; if (state.localMeta) state.localMeta.art = r.data; } }).catch(() => {});
 }
 const AVT = ['/MediaRenderer/AVTransport/Control', 'AVTransport'], GRC = ['/MediaRenderer/GroupRenderingControl/Control', 'GroupRenderingControl'];
-const soap = async (ip, [path, svc], action, args) => (await nat('sonosSoap', { ip, path, svc, action, args }, 5000)).xml || '';
+const soap = async (ip, [path, svc], action, args) => (await nat('sonosSoap', { ip, path, svc, action, args }, 12000)).xml || '';
+/* Højttaleren kan være længe om at svare på store lister/playlister – en timeout betyder ikke, at det ikke lykkedes */
+const slow = (e) => /timed? ?out|timeout/i.test(String(e && e.message || e));
 const xv = (x, t) => { const m = new RegExp('<' + t + '>([^<]*)</' + t + '>').exec(x || ''); return m ? m[1] : ''; };
 const unesc = (v) => String(v || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 const PB = { PLAYING: 'PLAYBACK_STATE_PLAYING', TRANSITIONING: 'PLAYBACK_STATE_BUFFERING', PAUSED_PLAYBACK: 'PLAYBACK_STATE_PAUSED', STOPPED: 'PLAYBACK_STATE_IDLE' };
@@ -317,12 +319,13 @@ export async function queueList() {
   // Fra det nummer, der spiller, og frem (det er det, der vises) – i bidder af 100, højst 1000 numre
   const pi = await soap(ip, AVT, 'GetPositionInfo', { InstanceID: 0 }); const tg = (it, t) => unesc((new RegExp('<' + t + '[^>]*>([^<]*)').exec(it) || [])[1] || '');
   const first = Math.max(0, (+xv(pi, 'Track') || 1) - 1); const items = []; let total = 0;
-  for (let start = first; start < first + 1000; start += 100) {
-    const r = await soap(ip, CD, 'Browse', { ObjectID: 'Q:0', BrowseFlag: 'BrowseDirectChildren', Filter: 'dc:title,dc:creator', StartingIndex: start, RequestedCount: 100, SortCriteria: '' });
+  for (let start = first; start < first + 1000; start += 25) {
+    let r; try { r = await soap(ip, CD, 'Browse', { ObjectID: 'Q:0', BrowseFlag: 'BrowseDirectChildren', Filter: 'dc:title,dc:creator', StartingIndex: start, RequestedCount: 25, SortCriteria: '' }); }
+    catch (e) { if (items.length) break; try { r = await soap(ip, CD, 'Browse', { ObjectID: 'Q:0', BrowseFlag: 'BrowseDirectChildren', Filter: 'dc:title,dc:creator', StartingIndex: start, RequestedCount: 10, SortCriteria: '' }); } catch (e2) { throw e; } }
     total = +xv(r, 'TotalMatches') || total; const res = (/<Result>([^<]*)/.exec(r) || [])[1] || '';
     const got = [...unesc(res).matchAll(/<item\b[\s\S]*?<\/item>/g)].map((m) => ({ title: tg(m[0], 'dc:title'), artist: tg(m[0], 'dc:creator') }));
     got.forEach((x) => items.push({ n: first + items.length + 1, ...x }));
-    if (got.length < 100 || (total && first + items.length >= total)) break;
+    if (got.length < 10 || (total && first + items.length >= total)) break;
   }
   return { items, cur: +xv(pi, 'Track') || 0, total: total || items.length };
 }
@@ -353,9 +356,9 @@ async function enqueueRaw(ip, uri, meta, mode) {
   const [ti, pi, mi] = await Promise.all([soap(ip, AVT, 'GetTransportInfo', { InstanceID: 0 }).catch(() => ''), soap(ip, AVT, 'GetPositionInfo', { InstanceID: 0 }).catch(() => ''), soap(ip, AVT, 'GetMediaInfo', { InstanceID: 0 }).catch(() => '')]);
   const fromQueue = /^x-rincon-queue:/.test(unesc(xv(mi, 'CurrentURI'))); const playing = /PLAYING|TRANSITIONING|PAUSED/.test(xv(ti, 'CurrentTransportState'));
   if (fromQueue && playing) { const cur = +xv(pi, 'Track') || 0;
-    await soap(ip, AVT, 'AddURIToQueue', { InstanceID: 0, EnqueuedURI: uri, EnqueuedURIMetaData: meta, DesiredFirstTrackNumberEnqueued: mode === 'end' ? 0 : cur + 1, EnqueueAsNext: mode === 'end' ? 0 : 1 }); LOC.metaAt = 0; return mode; }
+    await soap(ip, AVT, 'AddURIToQueue', { InstanceID: 0, EnqueuedURI: uri, EnqueuedURIMetaData: meta, DesiredFirstTrackNumberEnqueued: mode === 'end' ? 0 : cur + 1, EnqueueAsNext: mode === 'end' ? 0 : 1 }).catch((e) => { if (!slow(e)) throw e; }); LOC.metaAt = 0; return mode; }
   await soap(ip, AVT, 'RemoveAllTracksFromQueue', { InstanceID: 0 }).catch(() => {});
-  await soap(ip, AVT, 'AddURIToQueue', { InstanceID: 0, EnqueuedURI: uri, EnqueuedURIMetaData: meta, DesiredFirstTrackNumberEnqueued: 0, EnqueueAsNext: 0 });
+  await soap(ip, AVT, 'AddURIToQueue', { InstanceID: 0, EnqueuedURI: uri, EnqueuedURIMetaData: meta, DesiredFirstTrackNumberEnqueued: 0, EnqueueAsNext: 0 }).catch(async (e) => { if (!slow(e)) throw e; await wait(1500); });
   await soap(ip, AVT, 'SetAVTransportURI', { InstanceID: 0, CurrentURI: `x-rincon-queue:${g.coordinatorId}#0`, CurrentURIMetaData: '' });
   await wait(300); await soap(ip, AVT, 'Seek', { InstanceID: 0, Unit: 'TRACK_NR', Target: 1 }).catch(() => {}); await soap(ip, AVT, 'Play', { InstanceID: 0, Speed: 1 });
   LOC.metaAt = 0; return 'play';
@@ -373,6 +376,12 @@ export async function enqueueUrl(url, title, artist, mode) {
   const ip = locIp(); if (!ip) throw new Error('Kun på vægskærmen'); if (!url) throw new Error('Afsnittet har ingen lydfil');
   const meta = DIDL(`<item id="eh-ep" parentID="eh" restricted="true"><dc:title>${xe(title)}</dc:title><dc:creator>${xe(artist || '')}</dc:creator><upnp:class>object.item.audioItem.musicTrack</upnp:class><res protocolInfo="http-get:*:audio/mpeg:*">${xe(url)}</res></item>`);
   return enqueueRaw(ip, url, meta, mode);
+}
+// Flyt et nummer i køen, så det spilles lige efter det, der spiller nu
+export async function queueMoveNext(n) {
+  const ip = locIp(); if (!ip) throw new Error('Kun på vægskærmen');
+  const cur = +xv(await soap(ip, AVT, 'GetPositionInfo', { InstanceID: 0 }), 'Track') || 0; if (n === cur + 1 || n === cur) return;
+  await soap(ip, AVT, 'ReorderTracksInQueue', { InstanceID: 0, StartingIndex: n, NumberOfTracks: 1, InsertBefore: cur + 1, UpdateID: 0 }); LOC.metaAt = 0;
 }
 // Fjern et nummer fra køen (n = plads i køen, 1 = første)
 export async function queueRemove(n) {
