@@ -1,5 +1,5 @@
 {
-  "version": "1.360.4",
+  "version": "1.360.5",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,14 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.360.5",
+      "date": "25. december 2026",
+      "title": "Renere kø",
+      "items": [
+        "Krydsene i køen er væk – tryk på et nummer for at spille, flytte eller slette det"
+      ]
+    },
     {
       "version": "1.360.4",
       "date": "25. december 2026",
