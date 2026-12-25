@@ -1,5 +1,5 @@
 {
-  "version": "1.351.4",
+  "version": "1.351.5",
   "files": [
     "index.html",
     "app.js",
@@ -63,6 +63,14 @@
     "jb-bebas.woff2"
   ],
   "notes": [
+    {
+      "version": "1.351.5",
+      "date": "25. december 2026",
+      "title": "Titelstrimler med luft",
+      "items": [
+        "Titel og kunstner på jukeboksens titelstrimler holder sig nu inden for kanterne"
+      ]
+    },
     {
       "version": "1.351.4",
       "date": "25. december 2026",

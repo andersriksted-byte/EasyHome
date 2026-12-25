@@ -244,16 +244,16 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-bebas.woff2) format('woff
 .jbx-cats{position:absolute;z-index:3;left:496px;width:88px;top:852px;height:428px;display:flex;flex-direction:column;gap:8px}
 .jbx-cats button{flex:1;height:auto;min-width:0;overflow:hidden;padding:0 2px;border-radius:5px;border:3px solid;border-color:#f4f5fb #6d7184 #4a4d5c #d9dce8;background:linear-gradient(#f4e6c8,#d8bf8e);color:#6a1208;font:400 25px/1.1 JbRetro,Outfit,system-ui,sans-serif;box-shadow:inset 0 -4px 0 #b8975a,0 2px 0 #000}
 .jbx-cats button.on{background:radial-gradient(ellipse at 50% 35%,#ffe0c8,#ff5a2a 55%,#c41810);color:#fff;border-color:#fff0e8 #8a3a2a #6a1a10 #f0b8a8;box-shadow:inset 0 -4px 0 #8a0c06,0 2px 0 #000,0 0 14px #ff4a1acc;text-shadow:0 1px 0 #6a0806}
-.jbx-list{position:absolute;z-index:1;left:214px;right:214px;top:850px;height:440px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:120px;row-gap:8px;grid-auto-rows:54px;align-content:start;overscroll-behavior:contain;scrollbar-width:none}
+.jbx-list{position:absolute;z-index:1;left:214px;right:214px;top:850px;height:440px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:120px;row-gap:8px;grid-auto-rows:64px;align-content:start;overscroll-behavior:contain;scrollbar-width:none}
 .jbx-list::-webkit-scrollbar{display:none}
 .jbx-it{position:relative;display:flex;align-items:center;gap:8px;padding:0 8px 0 0;border-radius:2px;background:linear-gradient(#fffef8,#f4ecd8);border:0;color:#2a1a10;text-align:left;min-width:0;overflow:hidden;box-shadow:inset 0 3px 0 #fff,inset 0 4px 0 #c41810,inset 0 -4px 0 #c41810,0 2px 0 #1a1208}
 .jbx-it:nth-child(even) em{order:4;box-shadow:inset 2px 0 0 #6a0806}.jbx-it:nth-child(even) i{order:1}.jbx-it:nth-child(even){padding:0 0 0 8px}
 .jbx-it.on{background:linear-gradient(#fff8d8,#ffe08a);box-shadow:inset 0 4px 0 #c41810,inset 0 -4px 0 #c41810,0 0 12px #ffb03acc}
-.jbx-it i{order:3;width:38px;height:38px;border-radius:3px;flex:none;background-size:cover;background-position:center;box-shadow:0 0 0 1px #c9b896}
+.jbx-it i{order:3;width:42px;height:42px;border-radius:3px;flex:none;background-size:cover;background-position:center;box-shadow:0 0 0 1px #c9b896}
 .jbx-it em{order:1;align-self:stretch;flex:none;width:40px;display:grid;place-items:center;font:400 22px JbRetro,Outfit,system-ui,sans-serif;font-style:normal;color:#fff;background:linear-gradient(#e0301e,#9a0e08);box-shadow:inset -2px 0 0 #6a0806}
-.jbx-it span{order:2;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
-.jbx-it b{font:400 25px JbRetro,Outfit,system-ui,sans-serif;color:#3a1a0e;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jbx-it small{font-size:18px;color:#7a5a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jbx-it span{order:2;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:3px;padding:7px 0 6px;box-sizing:border-box;height:100%;overflow:hidden}
+.jbx-it b{font:400 23px/1 JbRetro,Outfit,system-ui,sans-serif;color:#3a1a0e;max-width:100%;padding:0 4px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jbx-it small{font:400 16px/1.1 Outfit,system-ui,sans-serif;max-width:100%;padding:0 4px;box-sizing:border-box;color:#7a5a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jbx-empty{grid-column:1/-1;padding:24px;text-align:center;color:#c9a878;font-size:26px}
 `;
 
