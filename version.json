@@ -1,5 +1,5 @@
 {
-  "version": "1.354.0",
+  "version": "1.354.1",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,14 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.354.1",
+      "date": "25. december 2026",
+      "title": "Gemini-opsætning",
+      "items": [
+        "Gemini bruger nu den nye reCAPTCHA-nøgle fra Google Cloud"
+      ]
+    },
     {
       "version": "1.354.0",
       "date": "25. december 2026",

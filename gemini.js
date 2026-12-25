@@ -1,5 +1,5 @@
 // gemini.js – Gemini (Google) via Firebase AI Logic i easyHomes eget, gratis Firebase-projekt.
-// Opsætningen (firebaseConfig + reCAPTCHA site key) indsættes under Indstillinger → Server og skærme (settings.gemini).
+// Opsætningen (firebaseConfig + reCAPTCHA Enterprise-nøgle fra Google Clouds Fraud Defense) indsættes under Indstillinger → Server og skærme (settings.gemini).
 // Begge dele er offentlige værdier; secret key ligger kun i Firebase. App Check beskytter mod misbrug af kvoten.
 // Firebase-bibliotekerne hentes først, når Gemini bruges første gang (intet ekstra ved opstart på vægskærmen).
 
@@ -30,7 +30,7 @@ async function init(settings) {
   const [fa, fc, fai] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-app-check.js'), import(CDN + 'firebase-ai.js')]);
   const name = 'easyhome-ai-' + cfg.projectId;
   const app = fa.getApps().find((a) => a.name === name) || fa.initializeApp(cfg, name);
-  try { fc.initializeAppCheck(app, { provider: new fc.ReCaptchaV3Provider(g.site), isTokenAutoRefreshEnabled: true }); } catch (e) { /* allerede sat op */ }
+  try { fc.initializeAppCheck(app, { provider: new fc.ReCaptchaEnterpriseProvider(g.site), isTokenAutoRefreshEnabled: true }); } catch (e) { /* allerede sat op */ }
   cache = { key, ai: fai.getAI(app, { backend: new fai.GoogleAIBackend() }), mods: fai };
   return cache;
 }

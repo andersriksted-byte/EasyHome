@@ -4673,7 +4673,7 @@ function lookSettings() {
 function geminiCard() { const g = settings.gemini || {}; const ok = GM.configured(settings);
   return `<section class="card"><b>Gemini (AI)</b><div class="small ${ok ? 'muted' : 'err'}">${ok ? 'Sat op ✓' : 'Ikke sat op'}</div>
     <div class="form"><label class="f">Firebase-opsætning (firebaseConfig)<textarea data-set="gemini.cfg" rows="4" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = { … }">${esc(g.cfg || '')}</textarea></label>
-    <label class="f">reCAPTCHA site key<input type="text" data-set="gemini.site" value="${esc(g.site || '')}" autocomplete="off" spellcheck="false"></label></div>
+    <label class="f">reCAPTCHA-nøgle<input type="text" data-set="gemini.site" value="${esc(g.site || '')}" autocomplete="off" spellcheck="false"></label></div>
     <div class="seg">${GM.MODELS.map(([v, l]) => `<button class="${(g.model || GM.MODELS[0][0]) === v ? 'on' : ''}" data-act="gmModel" data-v="${v}">${l}</button>`).join('')}</div>
     <div class="row"><button class="btn primary" data-act="gmTest"${ok ? '' : ' disabled'}>Test Gemini</button><span class="small" id="gmMsg">${esc(ui.gmMsg || '')}</span></div></section>`; }
 const SET_TABS = [
