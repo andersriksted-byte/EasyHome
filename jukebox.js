@@ -244,6 +244,7 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-bebas.woff2) format('woff
 .jbx-rooms button.sel::before{background:#3ad0ff;box-shadow:0 0 6px #3ad0ff}
 .jbx-vol.sel i b{background:repeating-linear-gradient(90deg,transparent 0 9px,#0a0603 9px 12px),linear-gradient(90deg,#6ae8ff,#3ab0ff 60%,#3a6aff);box-shadow:0 0 8px #3ab0ff}
 .jbx-vol.sel span{color:#9adcff}
+.jbx-rooms button.hold{transform:translateY(2px);filter:saturate(.4) brightness(.85);transition:filter .6s linear,transform .1s}
 .jbx-vol{box-sizing:border-box;position:absolute;left:352px;right:352px;top:1560px;height:44px;display:flex;align-items:center;gap:12px}
 .jbx-vol button{width:44px;height:44px;border-radius:50%;border:0;background:radial-gradient(circle at 38% 30%,#ffffff,#c9ccda 45%,#5a5d6e);color:#20222f;font:400 26px/1 JbRetro,Outfit,system-ui,sans-serif;box-shadow:0 3px 0 #1a1208,0 0 0 3px #2a1a0e}
 .jbx-vol i{flex:1;min-width:0;height:18px;border-radius:4px;background:repeating-linear-gradient(90deg,#3a1a0a 0 9px,#0a0603 9px 12px);box-shadow:inset 0 1px 3px #000,0 0 0 2px #6a4a2a;position:relative;overflow:hidden}

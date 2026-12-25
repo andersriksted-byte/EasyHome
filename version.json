@@ -1,5 +1,5 @@
 {
-  "version": "1.359.0",
+  "version": "1.359.1",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,15 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.359.1",
+      "date": "25. december 2026",
+      "title": "Rumknapper på jukeboksen",
+      "items": [
+        "Tryk på et rum, der spiller, for at skifte mellem gul (alle rum) og blå (egen lydstyrke)",
+        "Hold rumknappen inde et øjeblik for at tage rummet ud af musikken"
+      ]
+    },
     {
       "version": "1.359.0",
       "date": "25. december 2026",
