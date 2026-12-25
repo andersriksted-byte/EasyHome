@@ -1,5 +1,5 @@
 {
-  "version": "1.350.0",
+  "version": "1.350.1",
   "files": [
     "index.html",
     "app.js",
@@ -61,6 +61,15 @@
     "jukebox.js"
   ],
   "notes": [
+    {
+      "version": "1.350.1",
+      "date": "25. december 2026",
+      "title": "Jukeboksen med glas",
+      "items": [
+        "Lysrør, kuppel, display og knapper har fået blanke glasgenskin",
+        "Knapperne Radio, Podcast, Apple Music og Playlister virker nu"
+      ]
+    },
     {
       "version": "1.350.0",
       "date": "25. december 2026",
