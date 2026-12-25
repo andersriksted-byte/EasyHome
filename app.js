@@ -8833,6 +8833,8 @@ const act = {
   jbSkin: () => jbSkin(),
   jbCtl: (b) => { phMusTap({ closest: () => ({ dataset: { mctl: b.dataset.k } }) }); },
   jbRoom: (b) => { act.sMember({ dataset: { pid: b.dataset.pid }, disabled: false }); setTimeout(() => phMusTick(phCfg(), Date.now()), 300); },
+  jbQDel: (b) => { const x = (ui.jbItems || [])[+b.dataset.i]; if (!x || x.k !== 'q' || x.on) return;
+    S.queueRemove(x.n).then(() => { if (ui.jbQEnd && x.n <= ui.jbQEnd) ui.jbQEnd--; if (ui.jbQL) { ui.jbQL.items = ui.jbQL.items.filter((y) => y.n !== x.n).map((y) => (y.n > x.n ? { ...y, n: y.n - 1 } : y)); if (ui.jbQL.cur > x.n) ui.jbQL.cur--; ui.jbQL.at = Date.now(); } toast('Fjernet fra køen: ' + x.name); phMusTick(phCfg(), Date.now()); }).catch((e) => toast(e.message)); },
   jbClr: () => { ui.jbQ = ''; ui.jbRes = null; clearTimeout(jbSearchT); const i = document.querySelector('[data-jbq]'); if (i) i.value = ''; phMusTick(phCfg(), Date.now()); },
   gmModel: (b) => { settings.gemini = { ...(settings.gemini || {}), model: b.dataset.v }; save(); renderMain(false); },
   gmTest: async () => { const m = document.getElementById('gmMsg'); ui.gmMsg = 'Spørger Gemini …'; if (m) m.textContent = ui.gmMsg;

@@ -269,6 +269,10 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-bebas.woff2) format('woff
 .jbx-it i.q::after{content:'+';position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:400 24px/1 JbRetro,Outfit,sans-serif;color:#fff;background:radial-gradient(circle at 40% 30%,#ff8a6a,#c41810 70%);box-shadow:0 0 0 2px #f4f5fb,0 2px 3px #0008}
 .jbx-it i.q.qd::after{content:'✓';font:700 16px/1 Outfit,sans-serif;background:radial-gradient(circle at 40% 30%,#8affb0,#16a35a 70%)}
 .jbx-it i.q:active{transform:scale(.92)}
+.jbx-it i.jbx-del,.jbx-it i.jbx-now{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:400 30px/1 Outfit,sans-serif;font-style:normal;flex:none}
+.jbx-it i.jbx-del{color:#fff;background:radial-gradient(circle at 40% 30%,#ff8a6a,#c41810 70%);box-shadow:0 0 0 2px #f4f5fb,0 2px 3px #0008}
+.jbx-it i.jbx-del:active{transform:scale(.9)}
+.jbx-it i.jbx-now{color:#c41810;font-size:22px}
 .jbx-it span{order:2;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:3px;padding:7px 0 6px;box-sizing:border-box;height:100%;overflow:hidden}
 .jbx-it b{font:400 23px/1 JbRetro,Outfit,system-ui,sans-serif;color:#3a1a0e;max-width:100%;padding:0 4px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jbx-it small{font:400 16px/1.1 Outfit,system-ui,sans-serif;max-width:100%;padding:0 4px;box-sizing:border-box;color:#7a5a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -447,7 +451,7 @@ export function mountJukebox(host) {
       const inp = $('[data-jbq]'); inp.placeholder = st.ph || 'Søg …'; if (document.activeElement !== inp && inp.value !== (st.q || '')) inp.value = st.q || '';
       $('.jbx-n').textContent = st.busy ? '…' : st.items ? String(st.items.length) : '';
       html('.jbx-list', 'list', JSON.stringify([st.items, st.err]), () => st.err ? `<div class="jbx-empty">${esc(st.err)}</div>` : !st.items || !st.items.length ? `<div class="jbx-empty">${esc(st.empty || 'Intet fundet')}</div>`
-        : st.items.map((x, i) => `<button class="jbx-it${x.on ? ' on' : ''}" data-act="jbPlay" data-i="${i}"><em>${'ABCDEFGHJK'[Math.floor(i / 9) % 10]}${i % 9 + 1}</em><i ${x.q ? `class="q${x.qd ? ' qd' : ''}" data-act="jbQ" data-i="${i}" aria-label="Sæt i kø" ` : ''}style="${x.img ? `background-image:url('${esc(x.img)}')` : `background:linear-gradient(135deg,${COLS[i % COLS.length][0]},#120808)`}"></i><span><b>${esc(x.name)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></button>`).join(''));
+        : st.items.map((x, i) => `<button class="jbx-it${x.on ? ' on' : ''}" data-act="jbPlay" data-i="${i}"><em>${'ABCDEFGHJK'[Math.floor(i / 9) % 10]}${i % 9 + 1}</em>${x.k === 'q' ? (x.on ? `<i class="jbx-now" aria-hidden="true">▶</i>` : `<i class="jbx-del" data-act="jbQDel" data-i="${i}" aria-label="Fjern fra køen">×</i>`) : `<i ${x.q ? `class="q${x.qd ? ' qd' : ''}" data-act="jbQ" data-i="${i}" aria-label="Sæt i kø" ` : ''}style="${x.img ? `background-image:url('${esc(x.img)}')` : `background:linear-gradient(135deg,${COLS[i % COLS.length][0]},#120808)`}"></i>`}<span><b>${esc(x.name)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></button>`).join(''));
     }
   };
 }

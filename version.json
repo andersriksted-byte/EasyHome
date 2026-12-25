@@ -1,5 +1,5 @@
 {
-  "version": "1.357.1",
+  "version": "1.357.2",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,15 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.357.2",
+      "date": "25. december 2026",
+      "title": "Ryd op i køen",
+      "items": [
+        "Under Kø i jukeboksen kan du nu fjerne et nummer med det røde ×",
+        "Nummeret, der spiller nu, er markeret med ▶"
+      ]
+    },
     {
       "version": "1.357.1",
       "date": "25. december 2026",

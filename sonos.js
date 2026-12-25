@@ -331,6 +331,12 @@ export async function queueJump(n) {
   await soap(ip, AVT, 'Seek', { InstanceID: 0, Unit: 'TRACK_NR', Target: n }); await soap(ip, AVT, 'Play', { InstanceID: 0, Speed: 1 });
   LOC.metaAt = 0; state.playback = { ...(state.playback || {}), playbackState: 'PLAYBACK_STATE_PLAYING' };
 }
+// Fjern et nummer fra køen (n = plads i køen, 1 = første)
+export async function queueRemove(n) {
+  const ip = locIp(); if (!ip) throw new Error('Kun på vægskærmen');
+  await soap(ip, AVT, 'RemoveTrackFromQueue', { InstanceID: 0, ObjectID: 'Q:0/' + n, UpdateID: 0 });
+  LOC.metaAt = 0;
+}
 // Egen afspilningssession på gruppen. Spiller en anden app (fx Spotify eller Sonos-appen), svarer Sonos 499 SESSION_IN_PROGRESS –
 // så overtager vi gruppen med en ny session (som når man starter noget andet i Sonos-appen), evt. efter at have sat på pause
 async function ownSession() {
