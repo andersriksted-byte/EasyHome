@@ -20,6 +20,7 @@ import * as TD from './todo.js';
 import * as EL from './el.js';
 import * as SF from './somfy.js';
 import * as TM from './timer.js';
+import * as GM from './gemini.js';
 import * as TR from './trafik.js';
 import * as TRM from './trmap.js';
 import * as WXM from './wxmap.js';
@@ -4668,6 +4669,13 @@ function lookSettings() {
     </section>`;
 }
 // Faner i Indstillinger: ikon og farve pr. emne
+// Gemini (Google AI) – easyHomes eget Firebase-projekt; opsætningen er offentlig (secret key ligger kun i Firebase)
+function geminiCard() { const g = settings.gemini || {}; const ok = GM.configured(settings);
+  return `<section class="card"><b>Gemini (AI)</b><div class="small ${ok ? 'muted' : 'err'}">${ok ? 'Sat op ✓' : 'Ikke sat op'}</div>
+    <div class="form"><label class="f">Firebase-opsætning (firebaseConfig)<textarea data-set="gemini.cfg" rows="4" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = { … }">${esc(g.cfg || '')}</textarea></label>
+    <label class="f">reCAPTCHA site key<input type="text" data-set="gemini.site" value="${esc(g.site || '')}" autocomplete="off" spellcheck="false"></label></div>
+    <div class="seg">${GM.MODELS.map(([v, l]) => `<button class="${(g.model || GM.MODELS[0][0]) === v ? 'on' : ''}" data-act="gmModel" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="row"><button class="btn primary" data-act="gmTest"${ok ? '' : ' disabled'}>Test Gemini</button><span class="small" id="gmMsg">${esc(ui.gmMsg || '')}</span></div></section>`; }
 const SET_TABS = [
   { id: 'familie', g: 'gen', label: 'Familie', ic: 'people', c: '#E5484D' }, { id: 'tjenester', g: 'gen', label: 'Tjenester', ic: 'store', c: '#6E56CF' }, { id: 'udseende', g: 'gen', label: 'Udseende', ic: 'palette', c: '#8B5CF6' }, { id: 'forbindelse', g: 'gen', label: 'Server og skærme', ic: 'link', c: '#64748B' }, { id: 'brug', g: 'gen', label: 'Forbrug', ic: 'stroem', c: '#22A35A' },
   { id: 'kalender', label: 'Kalender', ic: 'kalender', c: '#EF4444' }, { id: 'todo', label: 'To do', ic: 'todo', c: '#22A35A' }, { id: 'madro', label: 'Madro', ic: 'madro', c: '#F59E0B' }, { id: 'vejr', label: 'Vejret', ic: 'vejr', c: '#0EA5E9' }, { id: 'nyheder', label: 'Nyheder', ic: 'nyheder', c: '#F97316' },
@@ -4805,6 +4813,7 @@ function pageIndstillinger() {
       <li>Tryk på hjem-knappen, vælg easyHome og <b>Altid</b> – så starter den af sig selv.</li></ol></details></section>
     ${phSaverCard()}
     ${chapSettingsCard()}
+    ${geminiCard()}
     <section class="card"><b>Forbindelse til jeres server</b>
       <div class="form"><label class="f">Worker-adresse<input type="url" data-set="proxy.url" value="${esc(s.proxy.url)}" placeholder="https://easyhome.ditnavn.workers.dev" autocomplete="off"></label>
       <label class="f">Nøgle (DASH_KEY)<input type="password" data-set="proxy.key" value="${esc(s.proxy.key)}" autocomplete="off"></label></div>
@@ -8707,6 +8716,10 @@ const act = {
   jbCtl: (b) => { phMusTap({ closest: () => ({ dataset: { mctl: b.dataset.k } }) }); },
   jbRoom: (b) => { act.sMember({ dataset: { pid: b.dataset.pid }, disabled: false }); setTimeout(() => phMusTick(phCfg(), Date.now()), 300); },
   jbClr: () => { ui.jbQ = ''; ui.jbRes = null; clearTimeout(jbSearchT); const i = document.querySelector('[data-jbq]'); if (i) i.value = ''; phMusTick(phCfg(), Date.now()); },
+  gmModel: (b) => { settings.gemini = { ...(settings.gemini || {}), model: b.dataset.v }; save(); renderMain(false); },
+  gmTest: async () => { const m = document.getElementById('gmMsg'); ui.gmMsg = 'Spørger Gemini …'; if (m) m.textContent = ui.gmMsg;
+    try { const t = await GM.ask(settings, 'Sig hej til familien på dansk i én kort, venlig sætning.'); ui.gmMsg = '✓ ' + t.trim(); } catch (e) { ui.gmMsg = e.message; }
+    const m2 = document.getElementById('gmMsg'); if (m2) m2.textContent = ui.gmMsg; },
   jbDisco: () => { discoToggle(); setTimeout(() => phMusTick(phCfg(), Date.now()), 300); },
   jbCat: (b) => { if (b.dataset.k === 'queue') ui.jbQL = null; ui.jbCat = b.dataset.k; ui.jbQ = ''; ui.jbRes = null; phMusTick(phCfg(), Date.now()); },
   /* jukeboksens kø: numre lægges efter hinanden i den rækkefølge, de vælges (efter det, der spiller, og før resten af listen) */
@@ -9103,6 +9116,7 @@ document.addEventListener('change', (e) => {
     if (t.dataset.set.startsWith('proxy.')) { S.state.checked = false; }
     if (t.dataset.set === 'weather.model') { D.wx = {}; loadWeather(); }
     if (t.dataset.set.startsWith('el.')) { loadEl(true); renderMain(); }
+    if (t.dataset.set.startsWith('gemini.')) { save(); renderMain(false); }
     if (t.dataset.set === 'news.publicProxyForTest') { N.clearNewsCache(); loadNews(); }
     if (t.dataset.set.endsWith('Theme')) { applyTheme(); renderHeader(); }
   } else if (t.dataset.news) { toggleNews(t.dataset.news); }

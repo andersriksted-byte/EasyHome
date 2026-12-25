@@ -85,6 +85,9 @@ Brugeren har vist AViiHub-dashboardet (Henrik Baron Vejrup) og "Vininvestoren"-s
 - Ingen forklaringstekster i UI'et (brugeren læser dem ikke). Kun korte etiketter; nødvendige vejledninger gemmes bag et fold-ud-punkt.
 - Indstillinger vises som vandrette rækker i hele bredden (ét kort pr. række, brugerens ønske). Faner og lister i Indstillinger står i alfabetisk rækkefølge (de generelle faner først).
 
+## Gemini (AI, dec. 2026)
+- `gemini.js`: Gemini via Firebase AI Logic i easyHomes EGET gratis Firebase-projekt (easyhome, Spark – ALDRIG betaling/Blaze). Opsætning under Indstillinger → Server og skærme (`settings.gemini` = {cfg: firebaseConfig-tekst, site: reCAPTCHA v3 site key, model}). Begge værdier er offentlige; secret key ligger kun i Firebase App Check (håndhævet). Bibliotekerne hentes fra gstatic først ved første brug. Brug `GM.ask(settings, prompt, {json, system})`. Kun ved brugerhandling – ingen løbende kald (gratis kvote). Madros projekt bruges IKKE til easyHomes AI (brugerens valg).
+
 ## Workeren
 `cloudflare-worker.js` deployes automatisk af Cloudflare Workers Builds ved push til main (opsætning i `wrangler.toml`, `keep_vars = true` bevarer variabler/secrets fra dashboardet). Hvis Builds ikke er forbundet, skal brugeren kopiere filen ind manuelt (Workers & Pages → easyhome → Edit code). Rør ikke KV-id'et i wrangler.toml.
 Variabler i Cloudflare: DASH_KEY (secret), APP_ORIGIN, SONOS_CLIENT_ID, SONOS_CLIENT_SECRET (secret). KV-binding: DASH_KV (Sonos-login + fælles indstillinger `shared_settings`).

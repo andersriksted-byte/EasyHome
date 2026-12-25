@@ -1,5 +1,5 @@
 {
-  "version": "1.353.1",
+  "version": "1.354.0",
   "files": [
     "index.html",
     "app.js",
@@ -60,9 +60,19 @@
     "bilen.webp",
     "jukebox.js",
     "jb-script.woff2",
-    "jb-bebas.woff2"
+    "jb-bebas.woff2",
+    "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.354.0",
+      "date": "25. december 2026",
+      "title": "Gemini kan sættes op",
+      "items": [
+        "Under Indstillinger → Server og skærme er der nu et felt til Gemini (AI), så easyHome kan blive klogere",
+        "Knappen Test Gemini viser, om forbindelsen virker"
+      ]
+    },
     {
       "version": "1.353.1",
       "date": "25. december 2026",
