@@ -1,5 +1,5 @@
 {
-  "version": "1.357.2",
+  "version": "1.358.0",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,14 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.358.0",
+      "date": "25. december 2026",
+      "title": "Spil nu eller sæt i kø",
+      "items": [
+        "Når du trykker på et nummer fra Apple Music i jukeboksen, kan du vælge: Spil nu, Spil som næste eller Sæt sidst i køen"
+      ]
+    },
     {
       "version": "1.357.2",
       "date": "25. december 2026",

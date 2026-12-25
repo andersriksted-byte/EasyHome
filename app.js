@@ -3415,6 +3415,17 @@ ${vaCtx()}`;
   }
   return out;
 }
+// Jukeboksens valg ved et nummer: Spil nu · Spil som næste · Sæt sidst i køen (lukker af sig selv efter 20 sek.)
+function jbAsk(i) {
+  const x = (ui.jbItems || [])[i]; if (!x) return; document.getElementById('jbAsk')?.remove();
+  const el = document.createElement('div'); el.id = 'jbAsk'; el.className = 'upd-modal va-modal jb-ask'; el.setAttribute('role', 'dialog');
+  el.innerHTML = `<div class="jb-askb">${x.img ? `<i class="jb-aimg" style="background-image:url('${esc(x.img)}')"></i>` : ''}<b>${esc(x.name)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}
+    <div class="jb-abtns"><button class="jb-ab now" data-act="jbAskGo" data-m="now" data-i="${i}">▶ Spil nu</button><button class="jb-ab" data-act="jbAskGo" data-m="next" data-i="${i}">⤴ Spil som næste</button><button class="jb-ab" data-act="jbAskGo" data-m="end" data-i="${i}">＋ Sæt sidst i køen</button></div>
+    <button class="jb-ax" data-jbx>Annullér</button></div>`;
+  document.body.appendChild(el);
+  const close = () => { el.remove(); clearTimeout(tm); }; const tm = setTimeout(close, 20000);
+  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-jbx]')) close(); });
+}
 // Jukebox-DJ: Gemini foreslår numre til en stemning; de findes i Apple Music, det første spilles, og resten sættes i kø
 async function jbDj(mood, pid) {
   if (!GM.configured(settings)) { toast('Gemini er ikke sat op'); return; }
@@ -8833,6 +8844,10 @@ const act = {
   jbSkin: () => jbSkin(),
   jbCtl: (b) => { phMusTap({ closest: () => ({ dataset: { mctl: b.dataset.k } }) }); },
   jbRoom: (b) => { act.sMember({ dataset: { pid: b.dataset.pid }, disabled: false }); setTimeout(() => phMusTick(phCfg(), Date.now()), 300); },
+  jbAskGo: (b) => { const i = +b.dataset.i, m = b.dataset.m; document.getElementById('jbAsk')?.remove(); const x = (ui.jbItems || [])[i]; if (!x || !x.t) return;
+    if (m === 'now') { act.jbPlay({ dataset: { i: String(i), go: '1' } }); return; }
+    const t = x.t; S.playApple(t, m === 'next' ? true : 'end').then((r) => { ui.jbQL = null; if (m === 'end') ui.jbQd = { ...(ui.jbQd || {}), [t.id || t.album]: 1 };
+      toast(r === 'play' ? 'Spiller: ' + t.title : (m === 'next' ? 'Spilles som næste: ' : 'Sat sidst i køen: ') + t.title); amRemember(t); phMusTick(phCfg(), Date.now()); }).catch((e) => toast(e.message)); },
   jbQDel: (b) => { const x = (ui.jbItems || [])[+b.dataset.i]; if (!x || x.k !== 'q' || x.on) return;
     S.queueRemove(x.n).then(() => { if (ui.jbQEnd && x.n <= ui.jbQEnd) ui.jbQEnd--; if (ui.jbQL) { ui.jbQL.items = ui.jbQL.items.filter((y) => y.n !== x.n).map((y) => (y.n > x.n ? { ...y, n: y.n - 1 } : y)); if (ui.jbQL.cur > x.n) ui.jbQL.cur--; ui.jbQL.at = Date.now(); } toast('Fjernet fra køen: ' + x.name); phMusTick(phCfg(), Date.now()); }).catch((e) => toast(e.message)); },
   jbClr: () => { ui.jbQ = ''; ui.jbRes = null; clearTimeout(jbSearchT); const i = document.querySelector('[data-jbq]'); if (i) i.value = ''; phMusTick(phCfg(), Date.now()); },
@@ -8847,6 +8862,8 @@ const act = {
   jbQ: (b) => { const x = (ui.jbItems || [])[+b.dataset.i]; if (!x || x.k !== 'a' || x.t.radio) return; const t = x.t;
     S.playApple(t, { after: ui.jbQEnd || 0 }).then((r) => { ui.jbQL = null; if (r && r.pos) { ui.jbQEnd = r.pos; ui.jbQd = { ...(ui.jbQd || {}), [t.id || t.album]: 1 }; toast('Sat i kø: ' + t.title); } else { ui.jbQEnd = 0; toast('Spiller: ' + t.title); } amRemember(t); phMusTick(phCfg(), Date.now()); }).catch((e) => toast(e.message)); },
   jbPlay: (b) => { const x = (ui.jbItems || [])[+b.dataset.i]; if (!x) return;
+    // Et nummer/album fra Apple Music: spørg først – spil nu, som næste eller sidst i køen
+    if (x.k === 'a' && x.t && !x.t.radio && !b.dataset.go) { jbAsk(+b.dataset.i); return; }
     if (x.k === 'f') { const f = S.favById(x.id); if (!f) return; if (S.isSeriesFav(f)) { mxEpisodes({ name: f.name, image: S.art(f) }, f.id); return; } muPlay(x.id, 5); S.markFav(x.id); sonosDo(() => S.playFav(x.id)); }
     else if (x.k === 'p') { muPlay(x.id, 5); sonosDo(() => S.playPlaylist(x.id)); }
     else if (x.k === 'q') { ui.jbQL = null; sonosDo(() => S.queueJump(x.n)); }
