@@ -3343,6 +3343,16 @@ async function svDayOpen() {
 /* ---------- Gemini: forstår almindelig tale, når de faste mønstre ikke rækker ---------- */
 // Teksten oversættes af Gemini til enkle handlinger, som de faste mønstre forstår (lys/musik), eller til egne handlinger
 // (stemnings-musik, to do, indkøb, madplan, overblik, bilens klima/opladning, ledige træningshold). Alt vises i bekræftelsesvinduet som før.
+// Fakta til Geminis svar: vejret de næste dage, dagens og morgendagens aftaler og aftensmad
+function vaCtx() {
+  const L = []; const W0 = D.weather;
+  if (W0 && W0.now) L.push(`Vejret nu: ${Math.round(W0.now.temp)}°, ${W.codeText(W0.now.code)}.`);
+  ((W0 && W0.days) || []).slice(0, 5).forEach((d) => L.push(`Vejr ${DAYS_LONG[d.date.getDay()]} ${TD.iso(d.date)}: ${W.codeText(d.code)}, ${Math.round(d.max)}°/${Math.round(d.min)}°, nedbør ${d.rain} mm${d.prob != null ? ' (' + d.prob + ' %)' : ''}, vind ${Math.round(d.wind)} km/t.`));
+  const t0 = startOfDay(new Date());
+  [0, 1].forEach((k) => { const d = addDays(t0, k); try { kalDayItems(d).evs.slice(0, 12).forEach((e) => L.push(`Aftale ${k ? 'i morgen' : 'i dag'}: ${e.title}${e.allDay ? ' (hele dagen)' : ' kl. ' + hhmm(e.start)}.`)); } catch (e) { /* ingen kalender */ }
+    try { if (svcUsed('madro') && MD.mealsOn) { const m = MD.mealsOn(d).filter((x) => x.title)[0]; if (m) L.push(`Aftensmad ${k ? 'i morgen' : 'i dag'}: ${m.title}.`); } } catch (e) { /* */ } });
+  return L.length ? 'Fakta:\n' + L.join('\n') : '';
+}
 async function vaGemini(text) {
   const rooms = lyRooms().map((r) => r.name).filter((n) => n !== 'Uden rum'); const players = (S.state.players || []).map((p) => p.name);
   const favs = S.favorites().slice(0, 40).map((f) => f.name); const fam = members().map((m) => m.name.split(' ')[0]); const now = new Date();
@@ -3358,8 +3368,10 @@ Typer:
 {"t":"overblik"} når der spørges til dagens program for familien.
 {"t":"bil","cmd":"climate_on|climate_off|start|stop"} klima/kabinevarme og opladning af bilen (aldrig låse).
 {"t":"traening","date":"<YYYY-MM-DD>"} når der spørges til ledige hold/træning hos Claus Sloth.
+{"t":"svar"} når det er et spørgsmål, der skal besvares (fx vejret, kalenderen, madplanen eller almen viden) – svaret skrives i "svar" (1–3 korte sætninger, læses højt).
 {"t":"?","txt":"<kort forklaring på dansk>"} hvis noget ikke kan forstås eller ikke kan gøres.
-I dag er ${DAYS_LONG[now.getDay()]} ${TD.iso(now)}, kl. ${hhmm(now)}.`;
+I dag er ${DAYS_LONG[now.getDay()]} ${TD.iso(now)}, kl. ${hhmm(now)}.
+${vaCtx()}`;
   const r = await GM.ask(settings, text, { json: true, system: sys });
   const acts = Array.isArray(r) ? r : (r && r.acts) || []; const out = []; out.reply = (r && r.svar) || '';
   const dayLbl = (iso) => { if (!iso) return ''; const d = TD.fromIso(iso); const k = Math.round((startOfDay(d) - startOfDay(now)) / 864e5); return k === 0 ? 'i dag' : k === 1 ? 'i morgen' : `${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`; };
@@ -3388,6 +3400,7 @@ I dag er ${DAYS_LONG[now.getDay()]} ${TD.iso(now)}, kl. ${hhmm(now)}.`;
         const iso = /^\d{4}-\d\d-\d\d$/.test(a.date || '') ? a.date : TD.iso(now); let n = null;
         try { await TS.loadDay(iso, { free: true }); const D = TS.state.days[TS.dayKey(iso, { free: true })]; n = D ? D.events.filter((x) => !x.end || x.end > now).length : null; } catch (e) { n = null; }
         out.push({ ok: true, sure: true, info: true, ic: '🏋️', txt: n == null ? `Vis ledige hold ${dayLbl(iso)}` : n ? `${n} ledige hold ${dayLbl(iso)} – vis dem` : `Ingen ledige hold ${dayLbl(iso)}`, run: async () => { if (typeof PHS !== 'undefined' && PHS.saver) phSaverClose(); ui.tsDate = iso; ui.tsFree = true; ui.tsSpan = 'day'; ui.tsType = ''; ui.tsTrainer = ''; act.nav({ dataset: { page: 'traening' } }); } }); }
+      else if (a.t === 'svar') out.push({ ok: true, answer: true, txt: 'Svar' });
       else if (a.t === '?') out.push({ ok: false, txt: a.txt || 'Det forstod jeg ikke' });
     } catch (e) { out.push({ ok: false, txt: e.message }); }
   }
@@ -3451,11 +3464,11 @@ function vaRender() {
   if (!st) { m?.remove(); return; }
   if (!m) { m = document.createElement('div'); m.id = 'vaBox'; m.className = 'upd-modal va-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m);
     m.addEventListener('input', (ev) => { if (ev.target.id === 'vaText' && VOX.st) VOX.st.heard = ev.target.value; }); }
-  const acts = (st.acts || []); const sel = acts.filter((a) => a.ok && a.on !== false).length;
+  const all = (st.acts || []); const acts = all.filter((a) => !a.answer); acts.reply = all.reply; const sel = acts.filter((a) => a.ok && a.on !== false).length; const onlyAns = all.length && !acts.length;
   m.innerHTML = `<div class="upd-box va-in"><div class="va-h"><i class="va-orb${st.busy ? ' on' : ''}">${st.busy ? '<i class="md-wave"><i></i><i></i><i></i><i></i></i>' : '🎤'}</i><span><small>${st.busy ? 'Jeg lytter …' : st.work ? (st.gem ? '✨ Spørger Gemini …' : 'Et øjeblik …') : st.auto ? 'Udfører …' : 'Det hørte jeg'}</small></span></div>
     ${st.busy ? '' : `<div class="va-heard"><input id="vaText" value="${esc(st.heard || '')}" aria-label="Det sagte – ret hvis nødvendigt" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-act=vaRedo]').click()}"><button class="va-redo" data-act="vaRedo">Forstå igen</button></div>`}
     ${acts.reply ? `<div class="va-reply">✨ ${esc(acts.reply)}</div>` : ''}${acts.length ? `<div class="va-sub">Det vil jeg gøre</div><div class="va-acts">${acts.map((a, i) => a.ok ? `<button class="va-act${a.on === false ? ' off' : ''}" data-act="vaTog" data-i="${i}"><i class="va-ck">${a.on === false ? '' : '✓'}</i>${a.img ? `<i class="va-img" style="background-image:url('${esc(a.img)}')"></i>` : `<i class="va-ic">${a.ic || '•'}</i>`}<span>${esc(a.txt)}</span></button>` : `<div class="va-act no"><i class="va-ic">✗</i><span>${esc(a.txt)}</span></div>`).join('')}</div>` : ''}
-    ${st.auto ? `<div class="va-f va-fauto"><button class="btn big" data-act="vaX">Fortryd</button><i class="va-bar" style="--vams:${(st.autoMs || 1500) / 1000}s"></i></div>` : ''}<div class="va-f"${st.auto ? ' hidden' : ''}><button class="btn big" data-act="vaX">Annullér</button><button class="btn big" data-act="vaAgain"${st.busy ? ' disabled' : ''}>🎤 Tal igen</button><button class="btn big primary" data-act="vaGo"${sel && !st.busy && !st.work ? '' : ' disabled'}>Udfør${sel > 1 ? ` (${sel})` : ''}</button></div></div>`;
+    ${st.auto ? `<div class="va-f va-fauto"><button class="btn big" data-act="vaX">Fortryd</button><i class="va-bar" style="--vams:${(st.autoMs || 1500) / 1000}s"></i></div>` : ''}<div class="va-f"${st.auto ? ' hidden' : ''}><button class="btn big" data-act="vaX">${onlyAns ? 'Luk' : 'Annullér'}</button><button class="btn big" data-act="vaAgain"${st.busy ? ' disabled' : ''}>🎤 Tal igen</button>${onlyAns ? '' : `<button class="btn big primary" data-act="vaGo"${sel && !st.busy && !st.work ? '' : ' disabled'}>Udfør${sel > 1 ? ` (${sel})` : ''}</button>`}</div></div>`;
 }
 async function vaInterpret(text) { VOX.st = { heard: text, work: true, acts: [] }; vaRender(); const acts = await vaPlan(text); if (!VOX.st) return; VOX.st = { heard: text, acts }; vaRender(); vaMaybeAuto(); }
 // Tydelige kommandoer udføres med det samme (kort "Udfører …" med Fortryd); er skærmen i tvivl, venter den på Udfør
@@ -3464,6 +3477,7 @@ function vaMaybeAuto() {
   // Indkøb/madplan: direkte videre til Madros rettevindue (der rettes og gemmes) – intet ekstra Udfør-tryk
   if (st.acts.length === 1 && (st.acts[0].madro || st.acts[0].info) && st.acts[0].ok) { const a = st.acts[0]; VOX.st = null; vaRender(); a.run().catch((e) => toast(e.message)); return; }
   if (st.acts.reply) vaSay(st.acts.reply);
+  if (st.acts.every((a) => a.answer)) { clearTimeout(st.autoT); st.autoT = setTimeout(() => { if (VOX.st === st) { VOX.st = null; vaRender(); } }, 30000); return; }
   if (!st.acts.every((a) => a.ok && a.sure && !a.madro)) return;
   const ms = st.acts.reply ? Math.min(9000, 2500 + st.acts.reply.length * 60) : 1500; st.autoMs = ms;
   st.auto = true; vaRender();
@@ -8388,8 +8402,8 @@ const act = {
   vaAgain: () => vaListen(),
   vaX: () => { if (VOX.st && VOX.st.autoT) clearTimeout(VOX.st.autoT); VOX.st = null; vaRender(); },
   vaRedo: () => { const t = (document.getElementById('vaText') || {}).value || ''; if (t.trim()) vaInterpret(t.trim()); },
-  vaTog: (b) => { if (VOX.st && VOX.st.autoT) { clearTimeout(VOX.st.autoT); VOX.st.auto = false; } const a = ((VOX.st || {}).acts || [])[+b.dataset.i]; if (!a) return; a.on = a.on === false; vaRender(); },
-  vaGo: async (b) => { const acts = ((VOX.st || {}).acts || []).filter((a) => a.ok && a.on !== false); if (!acts.length) return; b.disabled = true; b.textContent = 'Udfører …';
+  vaTog: (b) => { if (VOX.st && VOX.st.autoT) { clearTimeout(VOX.st.autoT); VOX.st.auto = false; } const a = ((VOX.st || {}).acts || []).filter((x) => !x.answer)[+b.dataset.i]; if (!a) return; a.on = a.on === false; vaRender(); },
+  vaGo: async (b) => { const acts = ((VOX.st || {}).acts || []).filter((a) => a.ok && !a.answer && a.on !== false); if (!acts.length) return; b.disabled = true; b.textContent = 'Udfører …';
     const fails = []; for (const a of acts) { try { await a.run(); } catch (e) { fails.push(a.txt + ': ' + e.message); } }
     VOX.st = null; vaRender(); toast(fails.length ? fails.join(' · ') : acts.length === 1 && acts[0].madro ? 'Tjek listen og gem' : 'Udført ✓'); softRender(); },
   mdMic: async () => { if (ui.mdMic) return; mdRevListen(); },

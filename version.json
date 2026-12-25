@@ -1,5 +1,5 @@
 {
-  "version": "1.356.0",
+  "version": "1.357.0",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,15 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.357.0",
+      "date": "25. december 2026",
+      "title": "Spørg skærmen",
+      "items": [
+        "Du kan nu stille skærmen spørgsmål – fx \"hvordan bliver vejret i morgen?\" eller \"hvad skal vi have at spise i aften?\"",
+        "Svaret står på skærmen og læses højt"
+      ]
+    },
     {
       "version": "1.356.0",
       "date": "25. december 2026",
