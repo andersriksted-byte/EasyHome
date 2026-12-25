@@ -3351,6 +3351,15 @@ function vaCtx() {
   const t0 = startOfDay(new Date());
   [0, 1].forEach((k) => { const d = addDays(t0, k); try { kalDayItems(d).evs.slice(0, 12).forEach((e) => L.push(`Aftale ${k ? 'i morgen' : 'i dag'}: ${e.title}${e.allDay ? ' (hele dagen)' : ' kl. ' + hhmm(e.start)}.`)); } catch (e) { /* ingen kalender */ }
     try { if (svcUsed('madro') && MD.mealsOn) { const m = MD.mealsOn(d).filter((x) => x.title)[0]; if (m) L.push(`Aftensmad ${k ? 'i morgen' : 'i dag'}: ${m.title}.`); } } catch (e) { /* */ } });
+  // Trafikken: meldinger omkring hjemmet, ture til dagens aftaler og køretid til jeres steder
+  try { const H = travelHome();
+    if (H && svcUsed('trafik') !== false) {
+      if (!TR.state.items) trafikLoad();
+      const nr = TR.near(H).slice(0, 8);
+      if (TR.state.items) L.push(nr.length ? 'Trafikmeldinger omkring hjemmet: ' + nr.map((x) => `${(TR.KINDS[x.kind] || {}).label || x.kind}: ${x.title}${x.delay ? ' (+' + x.delay + ' min)' : ''} (${Math.round(x.km)} km væk)`).join('; ') + '.' : 'Ingen trafikmeldinger omkring hjemmet.');
+      tripInfo(4).forEach((t) => L.push(`Tur til ${t.name} (${t.when}): ${t.rt.min ? t.rt.min + ' min, ' : ''}${t.line}.`));
+      (settings.places || []).slice(1, 5).forEach((p) => { const r = routeToPlace(p); if (r && r.found) L.push(`Køretid til ${p.name}: ${r.min} min${r.delayMin ? ' (heraf ' + r.delayMin + ' min forsinkelse)' : ''}.`); });
+    } } catch (e) { /* ingen trafik */ }
   return L.length ? 'Fakta:\n' + L.join('\n') : '';
 }
 async function vaGemini(text) {
@@ -3368,7 +3377,7 @@ Typer:
 {"t":"overblik"} når der spørges til dagens program for familien.
 {"t":"bil","cmd":"climate_on|climate_off|start|stop"} klima/kabinevarme og opladning af bilen (aldrig låse).
 {"t":"traening","date":"<YYYY-MM-DD>"} når der spørges til ledige hold/træning hos Claus Sloth.
-{"t":"svar"} når det er et spørgsmål, der skal besvares (fx vejret, kalenderen, madplanen eller almen viden) – svaret skrives i "svar" (1–3 korte sætninger, læses højt).
+{"t":"svar"} når det er et spørgsmål, der skal besvares (fx vejret, trafikken, kalenderen, madplanen eller almen viden) – svaret skrives i "svar" (1–3 korte sætninger, læses højt).
 {"t":"?","txt":"<kort forklaring på dansk>"} hvis noget ikke kan forstås eller ikke kan gøres.
 I dag er ${DAYS_LONG[now.getDay()]} ${TD.iso(now)}, kl. ${hhmm(now)}.
 ${vaCtx()}`;
@@ -3427,7 +3436,8 @@ const vaSay = (t) => { if (t && LY.isHub()) LY.native('speak', { text: String(t)
 // Først de faste mønstre (hurtigt); forstår de ikke det hele, og er Gemini sat op, spørges Gemini
 async function vaPlan(text, ai = true) {
   const base = await vaPlanBase(text);
-  if (!ai || !GM.configured(settings) || (base.length && base.every((a) => a.ok))) return base;
+  // De faste mønstre bruges alene kun, når de er helt sikre (ellers fx "gør det hyggeligt med musik og lys" → en tilfældig sang)
+  if (!ai || !GM.configured(settings) || (base.length && base.every((a) => a.ok && (a.sure || a.info)))) return base;
   if (VOX.st) { VOX.st.work = true; VOX.st.gem = true; vaRender(); }
   try { const g = await vaGemini(text); if (g.some((a) => a.ok)) { const acts = g.map((a) => ({ ...a, ai: true })); acts.reply = g.reply; return acts; } return base.length ? base : g; }
   catch (e) { return base.concat([{ ok: false, txt: 'Gemini: ' + e.message }]); }
@@ -3491,7 +3501,7 @@ async function vaListen() {
     const alts = [...new Set([r.text].concat(r.alts || []).filter(Boolean))].slice(0, 3);
     if (alts.length > 1) { VOX.st = { heard: alts[0], work: true, acts: [] }; vaRender(); let best = null;
       for (const a of alts) { const acts = await vaPlan(a, false).catch(() => []); const sc = acts.filter((x) => x.ok).length * 10 - acts.filter((x) => !x.ok).length; if (!best || sc > best.sc) best = { a, acts, sc }; }
-      if (VOX.st && GM.configured(settings) && (!best.acts.length || best.acts.some((x) => !x.ok))) { best.acts = await vaPlan(best.a).catch(() => best.acts); }
+      if (VOX.st && GM.configured(settings) && (!best.acts.length || best.acts.some((x) => !x.ok || !(x.sure || x.info)))) { best.acts = await vaPlan(best.a).catch(() => best.acts); }
       if (VOX.st) { VOX.st = { heard: best.a, acts: best.acts }; vaRender(); vaMaybeAuto(); } }
     else await vaInterpret(r.text); }
   catch (e) { VOX.st = { heard: '', acts: [{ ok: false, txt: /svarer ikke|Ukendt|unknown/i.test(e.message) ? 'Opdater appen på skærmen for at bruge stemmen' : e.message }] }; vaRender(); }

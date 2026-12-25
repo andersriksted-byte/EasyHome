@@ -1,5 +1,5 @@
 {
-  "version": "1.357.0",
+  "version": "1.357.1",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,15 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.357.1",
+      "date": "25. december 2026",
+      "title": "Klogere stemme",
+      "items": [
+        "Sætninger med flere ting, fx \"gør det hyggeligt med musik og lys i stuen\", går nu til Gemini i stedet for at blive gættet forkert",
+        "Spørg om trafikken – fx \"hvordan er trafikken?\" eller \"hvor lang tid tager det at køre til arbejde?\""
+      ]
+    },
     {
       "version": "1.357.0",
       "date": "25. december 2026",
