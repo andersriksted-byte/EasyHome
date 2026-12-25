@@ -262,6 +262,7 @@ const CSS = `@font-face{font-family:JbRetro;src:url(jb-bebas.woff2) format('woff
 .ph-saver .jbx-list,.ph-saver .jbx-list *{touch-action:pan-y!important}
 .jbx-it{position:relative;display:flex;align-items:center;gap:8px;padding:0 8px 0 0;border-radius:2px;background:linear-gradient(#fffef8,#f4ecd8);border:0;color:#2a1a10;text-align:left;min-width:0;overflow:hidden;box-shadow:inset 0 3px 0 #fff,inset 0 4px 0 #c41810,inset 0 -4px 0 #c41810,0 2px 0 #1a1208}
 .jbx-it:nth-child(even) em{order:4;box-shadow:inset 2px 0 0 #6a0806}.jbx-it:nth-child(even) i{order:1}.jbx-it:nth-child(even){padding:0 0 0 8px}
+.jbx-ui button:active,.jbx-ui .jbx-it:active{transform:translateY(2px) scale(.98);filter:brightness(1.15)}
 .jbx-it.on{background:linear-gradient(#fff8d8,#ffe08a);box-shadow:inset 0 4px 0 #c41810,inset 0 -4px 0 #c41810,0 0 12px #ffb03acc}
 .jbx-it i{order:3;width:42px;height:42px;border-radius:3px;flex:none;background-size:cover;background-position:center;box-shadow:0 0 0 1px #c9b896}
 .jbx-it em{order:1;align-self:stretch;flex:none;width:40px;display:grid;place-items:center;font:400 22px JbRetro,Outfit,system-ui,sans-serif;font-style:normal;color:#fff;background:linear-gradient(#e0301e,#9a0e08);box-shadow:inset -2px 0 0 #6a0806}
@@ -413,7 +414,9 @@ export function mountJukebox(host) {
     if (!S.alive) return;
     if (!root.isConnected) { S.alive = false; return; }
     requestAnimationFrame(loop);
-    if (now - S.last < (S.slow ? 32 : 15)) return; const dt = Math.min(100, now - (S.last || now)); S.last = now;
+  root.addEventListener('pointerdown', () => { S.hold = performance.now() + 450; }, { passive: true, capture: true });
+    // Lyset tegnes ca. 30 gange i sek.; lige efter et tryk holdes en kort pause, så knappen svarer med det samme
+    if (now < (S.hold || 0) || now - S.last < 32) return; const dt = Math.min(100, now - (S.last || now)); S.last = now;
     const bpm = 0.468; const ph = (now / 1000 / bpm) % 1; S.beat = S.playing ? Math.max(0, 1 - ph * 2.2) * .7 : 0;
     run += dt * (S.playing ? 0.3 : 0.08);
     const t0 = performance.now(); neon(now, S.beat, run); const cost = performance.now() - t0; S.cost = (S.cost || cost) * .95 + cost * .05; if (!S.slow && S.cost > 9) S.slow = true; else if (S.slow && S.cost < 4) S.slow = false;

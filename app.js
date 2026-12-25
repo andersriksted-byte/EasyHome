@@ -8847,8 +8847,11 @@ const act = {
       if (ch) { settings.lyTmin = T; save();  softRender(); } }, 10000); },
   // Scener: faste indstillinger af lyset (gemmes under Indstillinger → Lys, bruges på Lys-siden)
   jbSkin: () => jbSkin(),
-  jbCtl: (b) => { phMusTap({ closest: () => ({ dataset: { mctl: b.dataset.k } }) }); },
-  jbRoom: (b) => { act.sMember({ dataset: { pid: b.dataset.pid }, disabled: false }); setTimeout(() => phMusTick(phCfg(), Date.now()), 300); },
+  jbCtl: (b) => { if (b.dataset.k === 'play' && S.state.playback) { S.state.playback = { ...S.state.playback, playbackState: /PLAYING|BUFFERING/.test(S.state.playback.playbackState || '') ? 'PLAYBACK_STATE_PAUSED' : 'PLAYBACK_STATE_PLAYING' }; phMusTick(phCfg(), Date.now()); }
+    phMusTap({ closest: () => ({ dataset: { mctl: b.dataset.k } }) }); },
+  jbRoom: (b) => { const cg = S.currentGroup(); if (!cg) return; const pid = b.dataset.pid; const cur = cg.playerIds || []; const tick = () => phMusTick(phCfg(), Date.now());
+    if (cur.includes(pid)) { if (cur.length < 2) return; cg.playerIds = cur.filter((x) => x !== pid); tick(); sonosDo(() => S.removePlayer(pid)).finally(tick); }
+    else { cg.playerIds = cur.concat([pid]); tick(); sonosDo(() => S.addPlayer(pid)).finally(tick); } },
   jbAskGo: (b) => { const i = +b.dataset.i, m = b.dataset.m; document.getElementById('jbAsk')?.remove(); const x = (ui.jbItems || [])[i]; if (!x || !x.t) return;
     if (m === 'now') { act.jbPlay({ dataset: { i: String(i), go: '1' } }); return; }
     if (x.k === 'p' || x.k === 'f') { S.enqueueByName(x.name, m).then((r) => { ui.jbQL = null; toast(r === 'play' ? 'Spiller: ' + x.name : (m === 'next' ? 'Spilles som næste: ' : 'Sat sidst i køen: ') + x.name); phMusTick(phCfg(), Date.now()); }).catch((e) => toast(e.message)); return; }

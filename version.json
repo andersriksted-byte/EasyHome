@@ -1,5 +1,5 @@
 {
-  "version": "1.358.1",
+  "version": "1.358.2",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,15 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.358.2",
+      "date": "25. december 2026",
+      "title": "Hurtigere jukebox-knapper",
+      "items": [
+        "Jukeboksens knapper svarer hurtigere og trykkes synligt ned",
+        "Rum og afspil/pause skifter med det samme på skærmen"
+      ]
+    },
     {
       "version": "1.358.1",
       "date": "25. december 2026",
