@@ -1,5 +1,5 @@
 {
-  "version": "1.360.5",
+  "version": "1.361.0",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,17 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.361.0",
+      "date": "26. december 2026",
+      "title": "Ny telefon-app",
+      "items": [
+        "På telefonen er sidemenuen skiftet ud med en bundmenu: EasyHome, Aula, Sonos, Madro og Kalender",
+        "Siderne ser ud som på vægskærmen – med billede i toppen og knapper, man kan stryge sidelæns i",
+        "Madro viser madplan, indkøb og kogebog direkte i easyHome",
+        "Indstillinger ligger under tandhjulet øverst"
+      ]
+    },
     {
       "version": "1.360.5",
       "date": "25. december 2026",

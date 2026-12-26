@@ -208,6 +208,9 @@ const DEFAULT_SHAPE = { billeder: [2, 2], kamera: [2, 2], lys: [2, 1], vits: [2,
 const LEGACY = { S: [1, 1], M: [2, 1], L: [4, 1] };
 // Smartphone (smal skærm): forsiden har 2 kolonner, og kortene højst 2 i bredden; man scroller på langs
 const isPhone = () => window.matchMedia('(max-width:640px)').matches;
+/* Telefonen (dec. 2026): samme opbygning som vægskærmen – fotohoved og knapper – med de fem hovedmenuer i en bundmenu i stedet for sidemenuen */
+const mob = () => isPhone() && !LY.isHub();
+const ui2 = () => LY.isHub() || mob();
 const shapeOf = (x) => (x.w && x.h ? [x.w, x.h] : LEGACY[x.size] || [1, 1]);
 // Fri placering på forsiden: et kort med x,y (kolonne, række fra 1) står præcis der; kort uden placering fylder de ledige pladser
 const freePos = (x, w) => (!isPhone() && x.x && x.y ? { c: Math.max(1, Math.min(x.x, gcols() - Math.min(w, gcols()) + 1)) } : null);
@@ -344,8 +347,16 @@ const pageAllowed = (id) => { const a = myAccess(); if (!a || id === 'forside') 
 const svcAllowed = (svcId) => { const a = myAccess(); if (!a) return true; const sv = SERVICES.find((x) => x.id === svcId); return !sv || !sv.pages.length || sv.pages.some((p) => pageAllowed(p)); };
 const navHidden = () => ((settings.navHide || {})[settings.me || ''] || []);
 const navPages = () => { const h = navHidden(); return navAll().filter((p) => p.id === 'forside' || (!h.includes(p.id) && pageAllowed(p.id))); };
+/* Telefonens bundmenu: de fem hovedmenuer fra vægskærmens startside (kun tjenester, der er slået til) */
+const MNAV = [['forside', 'EasyHome', 'forside', 'var(--pastel1)', ['forside', 'lys', 'vejr', 'stroem', 'sport', 'trafik', 'bilen', 'kamera']], ['aula', 'Aula', 'aula', 'var(--pastel6)', ['aula']], ['musik', 'Sonos', 'musik', 'var(--pastel2)', ['musik']], ['madro', 'Madro', 'madro', 'var(--pastel4)', ['madro']], ['kalender', 'Kalender', 'kalender', 'var(--pastel3)', ['kalender', 'todo', 'tavle', 'holdsport', 'kampklar', 'traening']]];
+function mnavHtml() {
+  const on = MNAV.filter(([p]) => p === 'forside' || (pageOn(p) && pageAllowed(p)));
+  return `<div class="mnav" style="--n:${on.length}">${on.map(([p, l, ic, col, grp]) => `<button data-act="nav" data-page="${p}" data-direct="1" style="--mc:${col}" ${grp.includes(ui.page) ? 'aria-current="page"' : ''} aria-label="${l}"><i>${svg(ic, 24)}</i><span>${l}</span></button>`).join('')}</div>`;
+}
 function renderNav() {
   const nav = $('#nav');
+  if (mob()) { nav._pg = ui.page; nav.classList.remove('open'); document.getElementById('navShade')?.classList.remove('show'); const h = mnavHtml(); if (nav._mh !== h) { nav._mh = h; nav.innerHTML = h; } return; }
+  nav._mh = '';
   if (settings.navPin) settings.navOpen = true; // fastlåst menu er altid åben
   nav.classList.toggle('open', settings.navOpen);
   const was = document.body.classList.contains('navpinned'); const changed = was !== !!settings.navPin;
@@ -431,7 +442,7 @@ function renderHeader() {
     <div class="clock"><b id="clk">${hhmm(now)}</b><span>${(() => { const t = longDate(now); const i = t.indexOf(' '); return i > 0 ? `<i>${esc(t.slice(0, i))}</i> ${esc(t.slice(i + 1))}` : esc(t); })()}</span></div>
     ${LY.isHub() ? `<span class="chap-wx hdr-wx" id="hdrWx" data-act="nav" data-page="vejr" data-direct="1" role="button" aria-label="Vejret">${topWxHtml()}</span>` : w ? wxChip(w) : ''}
     ${next ? `<span class="chip accent">${next.days === 0 ? `I dag: ${esc(next.name)}` : `${next.days} ${next.days === 1 ? 'dag' : 'dage'} til ${esc(next.name.toLowerCase())}`}</span>` : ''}
-    <div class="right">${LY.isHub() ? hdrHubRight(false) : `<span class="bell-wrap" id="bellWrap">${bellHtml()}</span>${tmChipHtml()}`}${members().length && !LY.isHub() ? `<div class="profiles${settings.me ? ' picked' : ''}" role="group" aria-label="Hvem bruger skærmen?">${members().map((m) => `<button class="avatar" data-act="pickMe" data-id="${esc(m.id)}" aria-pressed="${settings.me === m.id}" aria-label="${esc(m.name)}${settings.me === m.id ? ' (valgt – tryk for alle)' : ''}" style="--c:${esc(m.color)}">${esc(initials(m.name))}</button>`).join('')}</div>` : ''}</div>`;
+    <div class="right">${LY.isHub() ? hdrHubRight(false) : `<span class="bell-wrap" id="bellWrap">${bellHtml()}</span>${tmChipHtml()}${mob() ? `<button class="bell hdr-ic${ui.page === 'indstillinger' ? ' on' : ''}" data-act="nav" data-page="indstillinger" aria-label="Indstillinger">${svg('indstillinger', 22)}</button>` : ''}`}${members().length && !LY.isHub() ? `<div class="profiles${settings.me ? ' picked' : ''}" role="group" aria-label="Hvem bruger skærmen?">${members().map((m) => `<button class="avatar" data-act="pickMe" data-id="${esc(m.id)}" aria-pressed="${settings.me === m.id}" aria-label="${esc(m.name)}${settings.me === m.id ? ' (valgt – tryk for alle)' : ''}" style="--c:${esc(m.color)}">${esc(initials(m.name))}</button>`).join('')}</div>` : ''}</div>`;
 }
 
 /* ---------- Klokken i toppen: antal beskeder (samme som Beskeder-kortet) – tryk for at se dem ---------- */
@@ -3090,7 +3101,7 @@ function pageMusik() {
   // Hver gruppe (radio, playlister, andet) ruller for sig, når der er flere favoritter, end der er plads til
   const sec = (k) => (grp[k].length ? `<div class="mgrp-sec"><div class="mgrp-h">${FAVK[k][0]} ${FAVK[k][1]}</div><div class="mlogos mgrp-list">${grp[k].join('')}</div></div>` : '');
   const favs = sec('radio') + sec('playlist') + sec('podcast') + sec('other');
-  if (LY.isHub() && !ipSkin()) return muHub(np, grp);
+  if (ui2() && !ipSkin()) return muHub(np, grp);
   return `<div class="music">
     ${ipSkin() ? `<section class="player mplayer ip-host">${ipodHtml()}</section>` : ''}<section class="player mplayer${ipSkin() ? ' ip-off' : ''}">
       <div class="art" style="${np.image ? `background-image:url('${esc(np.image)}')` : ''}"></div>
@@ -4981,7 +4992,7 @@ function showMadroFrame(on) {
   if (!f) { f = document.createElement('iframe'); f.id = 'madroFrame'; f.className = 'madroframe'; f.title = 'Madro'; f.src = MD.BASE + (madroSub ? '#' + madroSub : ''); $('#main').after(f); }
   else if (madroSub) { try { f.contentWindow.location.hash = madroSub; } catch (e) { /* ignorer */ } }
   madroSub = ''; f.hidden = false;
-  if (LY.isHub() && !document.getElementById('mdClose')) { const c = document.createElement('button'); c.id = 'mdClose'; c.className = 'md-close'; c.dataset.act = 'mdFullClose'; c.textContent = '✕ Luk Madro'; document.body.appendChild(c); }
+  if (ui2() && !document.getElementById('mdClose')) { const c = document.createElement('button'); c.id = 'mdClose'; c.className = 'md-close'; c.dataset.act = 'mdFullClose'; c.textContent = '✕ Luk Madro'; document.body.appendChild(c); }
 }
 // Indstillinger: et kort, der står alene på sin række, går hele bredden (intet halvt tomt felt)
 function setSolo() {
@@ -4993,20 +5004,20 @@ function setSolo() {
 const SOLO_PAGES = ['aula', 'musik', 'madro', 'kalender', 'todo', 'tavle', 'holdsport', 'kampklar', 'traening', 'forside', 'lys', 'vejr', 'stroem', 'sport', 'trafik', 'bilen', 'kamera'];
 // EasyHome på vægskærmen: dashboard og husets sider deler fotohoved og knapper (Bil og trafik er én knap med to underfaner)
 const EH_GROUP = ['forside', 'lys', 'vejr', 'stroem', 'sport', 'trafik', 'bilen', 'kamera'];
-const ehGroupOn = () => LY.isHub() && EH_GROUP.includes(ui.page);
+const ehGroupOn = () => ui2() && EH_GROUP.includes(ui.page);
 const EH_IC = {"forside": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", "lys": "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z", "vejr": "M8 19h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.5 1.5A2.8 2.8 0 0 0 8 19zM9 3v1.5M3.5 8.5H2M5 5l1 1M14 5l-1 1", "stroem": "M13 2 4 14h7l-1 8 9-12h-7z", "sport": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4L12 7.5zM12 3v4.5M15.8 10.3l4.3-1.4M14.3 14.7l2.7 3.7M9.7 14.7 7 18.4M8.2 10.3 3.9 8.9", "bil": "M5 17h14M6 17v2M18 17v2M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5.5v4H3v-4zM3 13h18M7.5 15h.01M16.5 15h.01M12 2.5l-1.5 2.5h3L12 7.5", "kamera": "M3 8a2 2 0 0 1 2-2h3l1.5-2h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"};
 
 // Kalender og aktiviteter på vægskærmen: kalenderen og træningssiderne deler fotohoved og knapper
 const KAL_GROUP = ['kalender', 'todo', 'tavle', 'holdsport', 'kampklar', 'traening'];
-const kalGroupOn = () => LY.isHub() && KAL_GROUP.includes(ui.page);
+const kalGroupOn = () => ui2() && KAL_GROUP.includes(ui.page);
 const soloMode = () => LY.isHub(); // vægskærmen: ingen sidemenu (dec. 2026) – værktøjerne ligger i bunden, siderne nås fra startsiden og knapperne
 function renderMain(keepScroll = true) {
-  document.documentElement.classList.toggle('solo', soloMode()); document.documentElement.dataset.page = ui.page;
+  document.documentElement.classList.toggle('solo', soloMode()); document.documentElement.classList.toggle('mob', mob()); document.documentElement.dataset.page = ui.page; if (mob() && $('#nav')._pg !== ui.page) renderNav();
   queueMicrotask(bindHold);
   requestAnimationFrame(padBottom);
   const m = $('#main'); const y = m.scrollTop;
   if (ui.hdrPage !== ui.page) { ui.hdrPage = ui.page; renderHeader(); }
-  showMadroFrame(ui.page === 'madro' && (!LY.isHub() || ui.mdFull)); // vægskærmen: egen Madro-side – hele appen kun, når man trykker "Åbn Madro"
+  showMadroFrame(ui.page === 'madro' && (!ui2() || ui.mdFull)); // vægskærmen: egen Madro-side – hele appen kun, når man trykker "Åbn Madro"
   priceGauge.n = 0; // samme id'er ved hver tegning
   if (!pageAllowed(ui.page)) { ui.page = 'forside'; try { history.replaceState(null, '', location.pathname + '#forside'); } catch (e) { /* ignorer */ } }
   let html = PAGE_RENDER[ui.page]();
@@ -5020,7 +5031,7 @@ function renderMain(keepScroll = true) {
   }
   // Forsiden: tegn kun de kort om, der har ændret sig – ellers blinker billeder og logoer ved hver opdatering
   if (ui.page === 'forside' && patchGrid(m, html)) { seekTick(); ipTick(); if (keepScroll) m.scrollTop = y; return; }
-  if ((m._page === ui.page || (LY.isHub() && ((KAL_GROUP.includes(m._page) && KAL_GROUP.includes(ui.page)) || (EH_GROUP.includes(m._page) && EH_GROUP.includes(ui.page))))) && m.firstChild) { const tpl = document.createElement('div'); tpl.innerHTML = html; morphKids(m, tpl); } else m.innerHTML = html;
+  if ((m._page === ui.page || (ui2() && ((KAL_GROUP.includes(m._page) && KAL_GROUP.includes(ui.page)) || (EH_GROUP.includes(m._page) && EH_GROUP.includes(ui.page))))) && m.firstChild) { const tpl = document.createElement('div'); tpl.innerHTML = html; morphKids(m, tpl); } else m.innerHTML = html;
   m._page = ui.page;
   if (ui.page === 'forside') { const g = document.getElementById('grid'); m._rest = (() => { const c = m.cloneNode(true); const gg = c.querySelector('#grid'); if (gg) gg.innerHTML = ''; return c.innerHTML; })(); if (g) [...g.children].forEach((c) => { c._src = stableSrc(c.outerHTML); }); scaleGrid(); fitCards(); trimCards(); seekTick(); }
   if (ui.page === 'indstillinger') setSolo();
@@ -7305,7 +7316,7 @@ const AU_IC = {
   fravaer: 'M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM5 21v-1a6 6 0 0 1 9-5M16 16l5 5M21 16l-5 5',
   kal: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4'
 };
-const auMotion = () => soloMode() && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const auMotion = () => ui2() && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Indholdet under knapperne glider ind (d = -1 fra venstre, 1 fra højre, 0 nedefra)
 function auSlide(d) {
   if (!auMotion()) return;
@@ -7766,7 +7777,7 @@ function mdShopSheet() {
     ${S.blocks.length ? `<div class="md-sheetbtn"><button class="btn primary md-put" data-act="mdShopGo" ${n ? '' : 'disabled'}>Tilføj ${n} ${n === 1 ? 'vare' : 'varer'} til indkøbslisten</button></div>` : ''}</article></div>`;
 }
 function pageMadro() {
-  if (!LY.isHub()) return '';
+  if (!ui2()) return '';
   MD.start();
   const view = ui.mdView || 'plan';
   return `<div class="au-page2 au-solo md-page">${mdHero(view)}${view === 'shop' ? mdShop() : view === 'book' ? mdBook() : mdPlan()}${mdRecipeView()}${mdAddSheet()}${mdShopSheet()}${mdNoteSheet()}${mdSuggestSheet()}${mdEditSheet()}</div>`;
@@ -8171,7 +8182,7 @@ function pageAula() {
     body = `<section class="card au-col au-wide"><div class="au-list">${soon.map((x) => { const ks = aulaKids(x.kids); return `<div class="au-ev${x.response === 'waiting' ? ' ask' : ''}"><b>${esc(cap(DAYS[x.start.getDay()]).slice(0, 3))} ${x.start.getDate()}/${x.start.getMonth() + 1}${x.allDay ? '' : ' ' + hhmm(x.start)}</b><span>${x.response === 'waiting' ? '❗ ' : ''}${esc(x.title)}</span><small>${esc([ks.map((k) => auFirst(k)).join(', '), x.place].filter(Boolean).join(' · '))}</small></div>`; }).join('') || '<div class="empty">Ingen kommende begivenheder.</div>'}</div></section>`;
   }
   if (ui.auSeenShown === undefined && view === 'opslag') { ui.auSeenShown = AU.seenAt(); AU.markSeen(); }
-  return `<div class="au-page2 aula-page2${soloMode() ? ' au-solo' : ''}">${soloMode() ? auHero(kid, kids, lockKid, view, unread) : top}${body}${AU.state.errors.length ? `<div class="small err">${esc(AU.state.errors.join(' · '))}</div>` : ''}</div>`;
+  return `<div class="au-page2 aula-page2${ui2() ? ' au-solo' : ''}">${ui2() ? auHero(kid, kids, lockKid, view, unread) : top}${body}${AU.state.errors.length ? `<div class="small err">${esc(AU.state.errors.join(' · '))}</div>` : ''}</div>`;
 }
 // TrainSoft: egne bookede hold i kalenderen
 // Træningscentrene som adresse til ruten (kalenderen viser kun centrets navn og salen)
@@ -8358,7 +8369,7 @@ const act = {
   sfCmd: (b) => { SF.command(b.dataset.urls.split('|'), b.dataset.cmd).catch((e) => toast('Somfy: ' + e.message)); },
   sfTest: () => { ui.sfMsg = 'Tjekker …'; renderMain(); SF.refresh().then(() => { ui.sfMsg = SF.state.configured === false ? 'Somfy-login mangler i workeren.' : SF.state.error ? SF.state.error : `Forbundet ✓ ${SF.state.devices.length} enheder fundet.`; renderMain(); }); },
   mdRecipe: (b) => {
-    if (LY.isHub()) { ui.mdRec = b.dataset.id || null; ui.mdRecE = b.dataset.e ? { rid: b.dataset.id, eid: b.dataset.e, wk: b.dataset.w, servings: +b.dataset.s || null } : null; ui.mdFull = false; if (ui.page !== 'madro') act.nav({ dataset: { page: 'madro' } }); else renderMain(); return; } // vægskærmen: opskriften vises på Madro-siden
+    if (ui2()) { ui.mdRec = b.dataset.id || null; ui.mdRecE = b.dataset.e ? { rid: b.dataset.id, eid: b.dataset.e, wk: b.dataset.w, servings: +b.dataset.s || null } : null; ui.mdFull = false; if (ui.page !== 'madro') act.nav({ dataset: { page: 'madro' } }); else renderMain(); return; } // vægskærmen: opskriften vises på Madro-siden
     const id = b.dataset.id; madroSub = 'opskrifter'; act.nav({ dataset: { page: 'madro' } });
     // Åbn opskriften inde i Madro, så snart Madro har hentet kogebogen
     let tries = 0; const t = setInterval(() => {
@@ -8482,7 +8493,7 @@ const act = {
   mdGroup: (b) => { ui.mdGroup = b.dataset.v; settings.mdGroup = b.dataset.v; save(); renderMain(false); },
   mdFull: () => { ui.mdFull = true; renderMain(); },
   mdFullClose: () => { ui.mdFull = false; renderMain(); },
-  mdOpen: (b) => { if (LY.isHub()) { const s = b.dataset.sub || ''; ui.mdView = /indkob/.test(s) ? 'shop' : /opskrift/.test(s) ? 'book' : 'plan'; ui.mdFull = false; act.nav({ dataset: { page: 'madro' } }); return; } madroSub = b.dataset.sub || ''; act.nav({ dataset: { page: 'madro' } }); },
+  mdOpen: (b) => { if (ui2()) { const s = b.dataset.sub || ''; ui.mdView = /indkob/.test(s) ? 'shop' : /opskrift/.test(s) ? 'book' : 'plan'; ui.mdFull = false; act.nav({ dataset: { page: 'madro' } }); return; } madroSub = b.dataset.sub || ''; act.nav({ dataset: { page: 'madro' } }); },
   sShuffle: () => { const m = S.nowPlaying().modes; S.setPlayModes({ shuffle: !m.shuffle }).catch(() => toast('Sonos kunne ikke skifte')); renderMain(); },
   sRepeat: () => { const m = S.nowPlaying().modes; const nx = m.repeatOne ? { repeat: false, repeatOne: false } : m.repeat ? { repeat: false, repeatOne: true } : { repeat: true, repeatOne: false }; S.setPlayModes(nx).catch(() => toast('Sonos kunne ikke skifte')); renderMain(); },
   wxDay: (b) => { ui.wxDay = +b.dataset.i; renderMain(); },
@@ -9541,7 +9552,7 @@ function boot() {
   setInterval(timerTick, 1000);
   if (LY.isHub()) setTimeout(chapOpen, 0); // vægskærmen starter på fotoknapperne
   applyWakeLock(); document.addEventListener('pointerdown', () => { if (settings.keepAwake && !wakeLock && !LY.isHub()) applyWakeLock(); }, { passive: true });
-  MD.onMadroChange(() => { if (['forside', 'kalender', 'indstillinger'].includes(ui.page) || (ui.page === 'madro' && LY.isHub())) softRender(); });
+  MD.onMadroChange(() => { if (['forside', 'kalender', 'indstillinger'].includes(ui.page) || (ui.page === 'madro' && ui2())) softRender(); });
   SF.onSomfyChange(() => { if (ui.page === 'somfy' || (ui.page === 'forside' && curLayout().some((x) => x.id === 'screens'))) softRender(); });
   setInterval(() => { if (svcUsed('somfy') && !document.hidden && (ui.page === 'somfy' || curLayout().some((x) => x.id === 'screens'))) SF.refresh(); }, ui.page === 'somfy' ? 20000 : 60000);
   // Madplan og indkøbsliste på forsiden – brugeren bad selv om dem (én gang)

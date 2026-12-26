@@ -8705,3 +8705,67 @@ button.tv-chip{color:var(--text)}
 .ph-saver.jbload .ph-day,.ph-saver.jbload .ph-tv,.ph-saver.jbload .ph-mic,.ph-saver.jbload .ph-bellb,.ph-saver.jbload .ph-eye{opacity:0!important;pointer-events:none!important}
 .ph-saver.jbon .ph-day,.ph-saver.jbon .ph-tv,.ph-saver.jbon .ph-mic,.ph-saver.jbon .ph-bellb,.ph-saver.jbon .ph-eye{animation:jbBtnIn .5s ease both}
 @keyframes jbBtnIn{from{opacity:0}to{opacity:1}}
+/* ---------- Telefonen: bundmenu med de fem hovedmenuer + vægskærmens sideopbygning i mobilformat (dec. 2026) ---------- */
+@media (max-width:640px){
+  html.mob .hdr-menu,html.mob .navshade{display:none!important}
+  html.mob .nav{top:auto;bottom:0;left:0;right:0;width:auto!important;height:auto;transform:none!important;padding:0 6px env(safe-area-inset-bottom);flex-direction:row;overflow:visible;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent);z-index:60}
+  html.mob .col{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .mnav{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));width:100%;height:64px}
+  .mnav button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 11px Outfit,system-ui,sans-serif;letter-spacing:.02em;padding:0;cursor:pointer;min-width:0}
+  .mnav button i{display:grid;place-items:center;width:52px;height:30px;border-radius:99px;transition:background .25s ease,box-shadow .25s ease}
+  .mnav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .mnav button[aria-current]{color:var(--text)}
+  .mnav button[aria-current] i{background:var(--mc);color:#1d1d1f;box-shadow:0 4px 12px -2px color-mix(in srgb,var(--mc) 55%,transparent)}
+  html.mob .ftr{margin:0 10px 8px;border-radius:16px}
+  html.mob .main{padding:10px 12px 16px}
+  /* Fotohovedet: lavere, mindre tekst */
+  html.mob .auh{min-height:168px;border-radius:22px}
+  html.mob .au-solo>.auh{padding-bottom:58px}
+  html.mob .auh-tx{padding:18px 18px 6px}
+  html.mob :root .auh-tx small,html.mob .auh-tx small{font-size:11px;letter-spacing:.18em}
+  html.mob .auh-tx b{font-size:34px!important}
+  html.mob .auh-tx>span{font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.mob .auh-sep{margin:0 8px}
+  html.mob .auh-kids{top:12px;right:12px;gap:6px}
+  html.mob .auh-kid{padding:7px 12px;font-size:13px}
+  html.mob .eh-tools,html.mob .auh .md-full{top:12px!important;right:12px!important}
+  /* Underknapperne: en vandret række, man kan stryge i */
+  html.mob .auh-tabs,html.mob .au-solo>.auh-tabs,html.mob .au-solo>.md-tabs{display:flex!important;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 12px 4px!important;margin-top:-50px!important;margin-bottom:12px!important;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;justify-content:flex-start}
+  html.mob .auh-tabs::-webkit-scrollbar{display:none}
+  html.mob .auh-tabs .auh-ind{display:none}
+  html.mob .auh-tabs .auh-t{flex:0 0 auto;width:86px!important;aspect-ratio:auto;height:78px;border-radius:16px;gap:3px;padding:6px 4px;scroll-snap-align:start}
+  html.mob .auh-tabs .auh-t svg{width:22px;height:22px}
+  html.mob .auh-tabs .auh-t b{font-size:10.5px;letter-spacing:.06em}
+  html.mob .auh-tabs .auh-t small{font-size:11px}
+  html.mob .au-solo>.auh-tabs .auh-t.on,html.mob .auh-tabs .auh-t.on{background:var(--hc,var(--pastel1,#E6F57A))!important;color:var(--hon,#1f2a05)}
+  /* Indholdet i én kolonne */
+  html.mob .au-solo [class*="grid2"],html.mob .au-solo .md-grid2{grid-template-columns:1fr!important}
+}
+@media (max-width:640px){
+  html.mob .nav button{background:none!important;box-shadow:none!important;width:auto!important;height:auto!important;min-height:0;border-radius:0;margin:0}
+  html.mob .newsbar{display:none!important}
+  /* Siden ruller som helhed – kortene får deres naturlige højde i stedet for at fylde skærmen */
+  html.mob .au-page2,html.mob .kal-body,html.mob .eh-body,html.mob .mu-body,html.mob .ao-grid{flex:none;min-height:auto;overflow:visible}
+  html.mob .au-solo .card,html.mob .au-solo section{max-height:none}
+  html.mob .ao-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  html.mob .mnav button[aria-current]{color:var(--text)!important}
+  html.mob .mnav button[aria-current] span{color:var(--text)!important;opacity:1!important}
+  html.mob[data-page="musik"] .ftr{display:none!important}
+  /* Sonos: pladen over teksten */
+  html.mob .mu-now{grid-template-columns:1fr;gap:16px;padding:18px!important;border-radius:22px}
+  html.mob .mu-now .mu-stage{max-width:240px;width:100%;justify-self:center}
+  html.mob .mu-now .ctl{justify-content:center}
+  html.mob .mu-now .ctl button{width:46px;height:46px}
+  html.mob .mu-grid,html.mob .mu-pgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  /* Kalender: dagene som en række, man kan stryge i */
+  html.mob .kal-days{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:48px;scrollbar-width:none;padding-bottom:2px}
+  html.mob .kal-days::-webkit-scrollbar{display:none}
+  html.mob .kal-dc small{font-size:10px}
+}
+@media (max-width:640px){
+  html.mob .kal-cnt{display:none}
+  html.mob .mu-now .mu-stage{max-width:200px}
+}
+@media (max-width:640px){html.mob .md-close{top:auto;bottom:calc(76px + env(safe-area-inset-bottom));right:12px}}
