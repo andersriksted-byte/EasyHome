@@ -5518,7 +5518,7 @@ function lyBulb() { return `<i class="ly-navbulb${lyAnyOn() ? ' on' : ''}" aria-
 function lyNavDot() { const b = document.querySelector('.nav [data-page="lys"] .nav-logo'); if (!b) return; const o = b.querySelector('.ly-navbulb'); const h = lyBulb(); if (!o) b.insertAdjacentHTML('beforeend', h); else if (o.outerHTML !== h) o.outerHTML = h; }
 function lyStart() { if (!svcUsed('lys')) return; LY.start({ changed: () => { lyNavDot(); if (['lys', 'forside', 'indstillinger'].includes(ui.page)) softRender(); }, fast: () => !document.hidden && (ui.page === 'lys' || curLayout().some((x) => x.id === 'lys')) }); }
 const LY_PW = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>';
-const lyStale = () => !LY.isHub() && LY.state.loaded && (!LY.state.hubAt || Date.now() - LY.state.hubAt > 45 * 60000);
+const lyStale = () => !LY.isHub() && LY.state.loaded && !LY.state.asking && (LY.noReply() || !LY.state.hubAt || Date.now() - LY.state.hubAt > 45 * 60000);
 const lyTgl = (act, attrs, on, label) => `<button class="ly-sw${on ? ' on' : ''}" data-act="${act}" ${attrs} role="switch" aria-checked="${!!on}" aria-label="${esc(label)}"><i></i></button>`;
 const lyTile = (l) => `<div class="ly-l${l.on ? ' on' : ''}${lyGone(l) ? ' gone' : ''}${ui.lySel === l.mac ? ' sel' : ''}" style="--lc:${lyCol(l) || 'transparent'}">
   <button class="ly-lt" data-act="lyTog" data-mac="${l.mac}" aria-pressed="${l.on}"><i class="ly-bulb">${svg('lys', 22)}</i><b>${esc(lyName(l))}</b><small>${lyGone(l) ? 'Ingen forbindelse' : l.on ? (l.dimm === false ? 'Tændt' : l.dim + ' %') : 'Slukket'}</small></button>
@@ -5640,7 +5640,7 @@ function pageLys() {
   const c = ls.find((l) => l.on && !lyGone(l));
   const tog = key === 'all' || key.startsWith('room:') || key.startsWith('sel:') ? `data-act="lyRoom" data-k="${esc(key)}" data-v="${n ? 0 : 1}"` : `data-act="lyTog" data-mac="${esc(key)}"`;
   const ctl = `<aside class="card lyx-c" style="--rc:${(c && lyCol(c)) || '#F5B400'}"><div class="lyx-ch"><span><b>${esc(name)}</b><small>${ls.length > 1 ? ls.length + ' lamper · ' : ''}${lyStat(ls)}</small></span><button class="lyx-big${n ? ' on' : ''}" ${tog} aria-pressed="${!!n}">${LY_PW}<b>${n ? 'Sluk' : 'Tænd'}</b></button></div>${lyPanel(key) || '<div class="lyx-only">Kun tænd og sluk</div>'}${LY.isHub() ? lyDiscoCard(R) : ''}</aside>`;
-  return top + (lyStale() ? '<div class="small err ly-warn">Skærmen med easyHome-appen svarer ikke</div>' : '') + `<div class="lyx">${zones}${ctl}</div>`;
+  return top + (lyStale() ? '<div class="small err ly-warn">Vægskærmen svarer ikke – lyset kan vise forkert</div>' : '') + `<div class="lyx">${zones}${ctl}</div>`;
 }
 
 // ===== Huset: plantegning med lamperne, hvor de hænger =====
@@ -7974,7 +7974,7 @@ function ehHero() {
   const pl = settings.places && settings.places[0]; const w = pl && D.wx[pl.id];
   const wx = w ? `${fmtTemp(w.now.temp)} ${W.codeText(w.now.code).toLowerCase()}` : '';
   const c = (t) => `<span class="auh-c">${esc(t)}</span>`;
-  const line = [svcUsed('lys') ? (nLys ? `${c(nLys + ' lys')} tændt` : 'Alt lys slukket') : '', wx ? esc(wx) : ''].filter(Boolean).join('<i class="auh-sep"></i>');
+  const line = [svcUsed('lys') ? (lyStale() ? 'Lys ikke opdateret' : nLys ? `${c(nLys + ' lys')} tændt` : 'Alt lys slukket') : '', wx ? esc(wx) : ''].filter(Boolean).join('<i class="auh-sep"></i>');
   const carOn = (svcUsed('tesla') && pageOn('bilen')) || (svcUsed('trafik') && pageOn('trafik'));
   const tabs = [['forside', 'Dashboard', 'dit overblik']]
     .concat(svcUsed('lys') && pageOn('lys') ? [['lys', 'Lys', nLys ? `${nLys} tændt` : 'alt slukket']] : [])

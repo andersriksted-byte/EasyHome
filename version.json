@@ -1,5 +1,5 @@
 {
-  "version": "1.361.2",
+  "version": "1.361.3",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,15 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.361.3",
+      "date": "26. december 2026",
+      "title": "Lyset viser rigtigt på telefonen",
+      "items": [
+        "Når telefonen åbnes, beder den vægskærmen om at se efter, hvilke lys der er tændt",
+        "Svarer vægskærmen ikke, står der, at lyset ikke er opdateret – i stedet for at vise gamle tændte lys"
+      ]
+    },
     {
       "version": "1.361.2",
       "date": "26. december 2026",

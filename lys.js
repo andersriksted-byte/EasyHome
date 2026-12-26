@@ -93,7 +93,7 @@ let hotUntil = 0;
 async function pollCmds() {
   if (!hasProxy()) return false;
   try { const j = await (await workerFetch('/lys/poll')).json();
-    for (const c of j.cmds || []) { if (c.op === 'discover') await discover(); else if (c.macs && c.params) await set(c.macs, c.params, true); }
+    for (const c of j.cmds || []) { if (c.op === 'discover') { await discover(); lastPush = ''; pushSoon(); /* svar altid, så telefonen kan se, at tilstanden er frisk */ } else if (c.macs && c.params) await set(c.macs, c.params, true); }
     return !!(j.cmds && j.cmds.length); }
   catch (e) { return false; /* prøver igen om lidt */ }
 }
@@ -127,6 +127,16 @@ export async function set(macs, params, fromRemote) {
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Kunne ikke sende');
 }
 
+/* Telefon/Mac: er tilstanden gammel (fx efter natten, hvor timerne har slukket lyset), beder vi vægskærmen om at se efter og melde tilbage */
+let askAt = 0;
+export function freshen() {
+  if (NB || !hasProxy() || document.hidden) return; const now = Date.now();
+  if (now - (state.hubAt || 0) < 3 * 60000 || now - askAt < 2 * 60000) return;
+  askAt = now; state.asking = true; fastUntil = now + 70000; changed();
+  workerFetch('/lys/cmd', { method: 'POST', body: JSON.stringify({ op: 'discover' }) }).catch(() => {});
+  setTimeout(() => { state.asking = false; changed(); }, 70000);
+}
+export const noReply = () => !NB && askAt > 0 && !state.asking && (state.hubAt || 0) < askAt;
 export function start(opts) {
   if (started) return; started = true;
   changed = opts.changed || changed; fast = opts.fast || fast;
@@ -142,7 +152,7 @@ export function start(opts) {
     // Kommandoer fra telefoner/andre skærme: hvert 30. sek. – og hvert 2. sek. i 2 minutter efter en kommando (den store skærm er det vigtigste; sparer serverens læsninger)
     const loop = async () => { const got = await pollCmds(); if (got) hotUntil = Date.now() + 120000; setTimeout(loop, Date.now() < hotUntil ? 2000 : (window.__ehNight && window.__ehNight()) ? 120000 : 30000); }; loop();
   } else {
-    refreshRemote();
+    refreshRemote().then(freshen); document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshRemote().then(freshen); });
     let n = 0; setInterval(() => { n++; if (document.hidden) return; if (Date.now() < fastUntil ? n % 1 === 0 : fast() ? n % 3 === 0 : n % 30 === 0) refreshRemote(); }, 2000);
   }
 }
