@@ -1,5 +1,5 @@
 {
-  "version": "1.361.1",
+  "version": "1.361.2",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,15 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.361.2",
+      "date": "26. december 2026",
+      "title": "Telefonen: mindre knapper og nyt overblik",
+      "items": [
+        "Menuknapperne på siderne er mindre og står i to rækker",
+        "Overblik i Kalender viser de næste 7 dage som en liste med aftaler og to do"
+      ]
+    },
     {
       "version": "1.361.1",
       "date": "26. december 2026",

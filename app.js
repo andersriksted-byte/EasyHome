@@ -2624,14 +2624,16 @@ function calLegend(cals) {
 }
 // Kalender: måned til venstre (prikker = aftaler) og den valgte dags aftaler som liste til højre – som Træning
 /* Telefonen: Kalender som en liste dag for dag (to uger ad gangen) i stedet for et timegitter, der er for smalt */
-function kalAgenda() {
-  const now = new Date(); const t0 = addDays(startOfDay(now), (ui.calWeek || 0) * 14); const cals = settings.calendars || [];
+function kalAgenda(o = {}) {
+  const N = o.days || 14; const now = new Date(); const t0 = o.nav === false ? startOfDay(now) : addDays(startOfDay(now), (ui.calWeek || 0) * 14); const cals = settings.calendars || [];
   const evCard = (e) => `<button class="kal-ev${e.end < now ? ' past' : ''}" ${evRef(e)} style="--c:${esc(e.color || '#888')}"><span class="kal-t">${e.allDay ? 'Hele dagen' : `${hhmm(e.start)}<small>–${hhmm(e.end)}</small>`}</span><span class="kal-m"><b>${esc(e.title)}</b><small>${esc([evWho(e), evSrc(e), e.location].filter(Boolean).join(' · '))}</small></span></button>`;
   let body = '';
-  for (let i = 0; i < 14; i++) { const d = addDays(t0, i);
+  const tdCard = (t) => `<button class="kal-ev kal-td${t.done ? ' done' : ''}" data-act="kalTd" data-k="${t.k}" data-id="${esc(t.id)}" data-key="${esc(t.key || '')}" data-by="${esc(t.by || '')}" aria-pressed="${t.done}" style="--c:#8E5BD0"><span class="kal-t"><i class="kal-ck">${t.done ? '✓' : ''}</i></span><span class="kal-m"><b>${esc(t.title)}</b></span></button>`;
+  for (let i = 0; i < N; i++) { const d = addDays(t0, i);
     const evs = eventsOn(d, true).filter((e) => !e.todo && sameDay(e.start < d ? d : e.start, d)).sort((x, y) => (y.allDay - x.allDay) || (x.start - y.start));
     const td = sameDay(d, now); const tm = sameDay(d, addDays(startOfDay(now), 1));
-    body += `<section class="ka-day${td ? ' today' : ''}${evs.length ? '' : ' empty'}"><div class="ka-h"><b>${td ? 'I dag' : tm ? 'I morgen' : esc(DAYS_LONG[d.getDay()])}</b><span>${d.getDate()}. ${esc(MONTHS[d.getMonth()])}</span></div>${evs.length ? `<div class="ka-l">${evs.map(evCard).join('')}</div>` : ''}</section>`; }
+    body += `<section class="ka-day${td ? ' today' : ''}${evs.length ? '' : ' empty'}"><div class="ka-h"><b>${td ? 'I dag' : tm ? 'I morgen' : esc(DAYS_LONG[d.getDay()])}</b><span>${d.getDate()}. ${esc(MONTHS[d.getMonth()])}</span></div>${(() => { const tds = o.todos && svcUsed('todo') ? kalTodos(d) : []; return evs.length || tds.length ? `<div class="ka-l">${evs.map(evCard).join('')}${tds.map(tdCard).join('')}</div>` : ''; })()}</section>`; }
+  if (o.nav === false) return `<div class="ka-list ka-over">${body.replace(/ka-day empty/g, 'ka-day empty')}</div>`;
   const end = addDays(t0, 13);
   return `<div class="ka-top"><button class="arr" data-act="kaWeek" data-d="-1" aria-label="Forrige">‹</button><b>${t0.getDate()}. ${esc(MONTHS[t0.getMonth()])} – ${end.getDate()}. ${esc(MONTHS[end.getMonth()])}</b><button class="arr" data-act="kaWeek" data-d="1" aria-label="Næste">›</button>${ui.calWeek ? '<button class="ka-now" data-act="kaWeek" data-d="0">I dag</button>' : ''}</div>${cals.length > 1 ? calFilter(cals) : ''}<div class="ka-list">${body}</div>`;
 }
@@ -8046,6 +8048,7 @@ function kalTimeline(cols, evs, todos, evCard, tdCard) {
   return `<div class="ktl" style="--n:${cols.length}">${head}${rows || `<span></span><div class="kal-none" style="grid-column:2/-1"><span>☀︎</span>Ingen aftaler</div>`}${tdRow}</div>`;
 }
 function kalOverview() {
+  if (mob()) return kalAgenda({ days: 7, nav: false, todos: true });
   const today = startOfDay(new Date()); const off = kalOff(); const d = addDays(today, off); const now = new Date();
   const dayLbl = (x) => sameDay(x, today) ? 'I dag' : sameDay(x, addDays(today, 1)) ? 'I morgen' : sameDay(x, addDays(today, -1)) ? 'I går' : cap(DAYS[x.getDay()]);
   const evs = kalDayItems(d).evs.sort((x, y) => (y.allDay - x.allDay) || (x.start - y.start));
