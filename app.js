@@ -442,7 +442,7 @@ function renderHeader() {
     <div class="clock"><b id="clk">${hhmm(now)}</b><span>${(() => { const t = longDate(now); const i = t.indexOf(' '); return i > 0 ? `<i>${esc(t.slice(0, i))}</i> ${esc(t.slice(i + 1))}` : esc(t); })()}</span></div>
     ${LY.isHub() ? `<span class="chap-wx hdr-wx" id="hdrWx" data-act="nav" data-page="vejr" data-direct="1" role="button" aria-label="Vejret">${topWxHtml()}</span>` : w ? wxChip(w) : ''}
     ${next ? `<span class="chip accent">${next.days === 0 ? `I dag: ${esc(next.name)}` : `${next.days} ${next.days === 1 ? 'dag' : 'dage'} til ${esc(next.name.toLowerCase())}`}</span>` : ''}
-    <div class="right">${LY.isHub() ? hdrHubRight(false) : `<span class="bell-wrap" id="bellWrap">${bellHtml()}</span>${tmChipHtml()}${mob() ? `<button class="bell hdr-ic${ui.page === 'indstillinger' ? ' on' : ''}" data-act="nav" data-page="indstillinger" aria-label="Indstillinger">${svg('indstillinger', 22)}</button>` : ''}`}${members().length && !LY.isHub() ? `<div class="profiles${settings.me ? ' picked' : ''}" role="group" aria-label="Hvem bruger skærmen?">${members().map((m) => `<button class="avatar" data-act="pickMe" data-id="${esc(m.id)}" aria-pressed="${settings.me === m.id}" aria-label="${esc(m.name)}${settings.me === m.id ? ' (valgt – tryk for alle)' : ''}" style="--c:${esc(m.color)}">${esc(initials(m.name))}</button>`).join('')}</div>` : ''}</div>`;
+    <div class="right">${LY.isHub() ? hdrHubRight(false) : `<span class="bell-wrap" id="bellWrap">${bellHtml()}</span>${tmChipHtml()}${mob() ? `<button class="bell hdr-ic${ui.page === 'indstillinger' ? ' on' : ''}" data-act="nav" data-page="indstillinger" aria-label="Indstillinger">${svg('indstillinger', 22)}</button>` : ''}`}${members().length && !LY.isHub() && !mob() ? `<div class="profiles${settings.me ? ' picked' : ''}" role="group" aria-label="Hvem bruger skærmen?">${members().map((m) => `<button class="avatar" data-act="pickMe" data-id="${esc(m.id)}" aria-pressed="${settings.me === m.id}" aria-label="${esc(m.name)}${settings.me === m.id ? ' (valgt – tryk for alle)' : ''}" style="--c:${esc(m.color)}">${esc(initials(m.name))}</button>`).join('')}</div>` : ''}</div>`;
 }
 
 /* ---------- Klokken i toppen: antal beskeder (samme som Beskeder-kortet) – tryk for at se dem ---------- */
@@ -2623,7 +2623,20 @@ function calLegend(cals) {
   return `<div class="legend"><button class="caltd-btn" data-act="calTodo" aria-pressed="${!!settings.calTodo}">✅ To do</button>${cals.length ? calGroups(cals).map((g) => { const on = g.ids.some((id) => !(settings.calHidden || []).includes(id)); return `<button class="lchip${on ? '' : ' off'}" data-act="calShow" data-id="${esc(g.ids.join(','))}" aria-pressed="${on}" style="--c:${esc(g.color)};--l:${lighten(g.color)}"><i></i>${esc(g.name)}</button>`; }).join('') : ''}${[['ts', 'Træning', '#EF4444'], ['hs', 'Holdsport', '#0EA5E9'], ['aula', 'Aula', '#6366F1']].filter(([id]) => D.cal && D.cal.events.some((e) => e.cal === id)).map(([id, name, c]) => { const on = !(settings.calHidden || []).includes(id); return `<button class="lchip${on ? '' : ' off'}" data-act="calShow" data-id="${id}" aria-pressed="${on}" style="--c:${c};--l:${lighten(c)}"><i></i>${name}</button>`; }).join('')}</div>`;
 }
 // Kalender: måned til venstre (prikker = aftaler) og den valgte dags aftaler som liste til højre – som Træning
+/* Telefonen: Kalender som en liste dag for dag (to uger ad gangen) i stedet for et timegitter, der er for smalt */
+function kalAgenda() {
+  const now = new Date(); const t0 = addDays(startOfDay(now), (ui.calWeek || 0) * 14); const cals = settings.calendars || [];
+  const evCard = (e) => `<button class="kal-ev${e.end < now ? ' past' : ''}" ${evRef(e)} style="--c:${esc(e.color || '#888')}"><span class="kal-t">${e.allDay ? 'Hele dagen' : `${hhmm(e.start)}<small>–${hhmm(e.end)}</small>`}</span><span class="kal-m"><b>${esc(e.title)}</b><small>${esc([evWho(e), evSrc(e), e.location].filter(Boolean).join(' · '))}</small></span></button>`;
+  let body = '';
+  for (let i = 0; i < 14; i++) { const d = addDays(t0, i);
+    const evs = eventsOn(d, true).filter((e) => !e.todo && sameDay(e.start < d ? d : e.start, d)).sort((x, y) => (y.allDay - x.allDay) || (x.start - y.start));
+    const td = sameDay(d, now); const tm = sameDay(d, addDays(startOfDay(now), 1));
+    body += `<section class="ka-day${td ? ' today' : ''}${evs.length ? '' : ' empty'}"><div class="ka-h"><b>${td ? 'I dag' : tm ? 'I morgen' : esc(DAYS_LONG[d.getDay()])}</b><span>${d.getDate()}. ${esc(MONTHS[d.getMonth()])}</span></div>${evs.length ? `<div class="ka-l">${evs.map(evCard).join('')}</div>` : ''}</section>`; }
+  const end = addDays(t0, 13);
+  return `<div class="ka-top"><button class="arr" data-act="kaWeek" data-d="-1" aria-label="Forrige">‹</button><b>${t0.getDate()}. ${esc(MONTHS[t0.getMonth()])} – ${end.getDate()}. ${esc(MONTHS[end.getMonth()])}</b><button class="arr" data-act="kaWeek" data-d="1" aria-label="Næste">›</button>${ui.calWeek ? '<button class="ka-now" data-act="kaWeek" data-d="0">I dag</button>' : ''}</div>${cals.length > 1 ? calFilter(cals) : ''}<div class="ka-list">${body}</div>`;
+}
 function pageKalender() {
+  if (mob()) return kalAgenda();
   if (ui.calView === undefined) ui.calView = settings.calViewLast || 'uge'; // sidste valg huskes pr. skærm
   const seg = `<div class="seg cal-seg">${[['dag', 'Dag'], ['arb', 'Man–fre'], ['uge', 'Uge']].map(([v, l]) => `<button class="${(ui.calView || 'uge') === v ? 'on' : ''}" data-act="calView" data-v="${v}">${l}</button>`).join('')}</div>`;
   const today = startOfDay(new Date());
@@ -9120,6 +9133,7 @@ const act = {
     if (fb.teams.some((t) => t.id === id && t.lg === lg)) fb.teams = fb.teams.filter((t) => !(t.id === id && t.lg === lg)); // samme klub kan følges i én turnering uden de andre
     else { const t = (lg === 'nat' ? FB.NATIONAL : (ui.fbTeams || {})[lg] || []).find((x) => x.id === id); if (t) fb.teams.push({ id: t.id, name: t.name, short: t.short, logo: t.logo, lg }); }
     save(); renderMain(); loadFootball(true); },
+  kaWeek: (b) => { const d = +b.dataset.d; ui.calWeek = d ? (ui.calWeek || 0) + d : 0; renderMain(false); const m = $('#main'); const l = m.querySelector('.ka-list'); if (l) m.scrollTop = Math.max(0, l.offsetTop - 120); },
   calView: (b) => { ui.calView = b.dataset.v; settings.calViewLast = b.dataset.v; save(); if (ui.calDay) { const d = new Date(ui.calDay + 'T00:00'); ui.calWeek = Math.round((addDays(d, -((d.getDay() + 6) % 7)) - weekStart(0)) / (7 * 86400000)); } renderMain(false); },
   calGoDay: (b) => { act.nav({ dataset: { page: 'kalender' } }); ui.calView = 'dag'; act.calDay(b); }, // fra Kommende: kalenderen åbnes på den dag
   calDay: (b) => { ui.calDay = b.dataset.v; const d = new Date(b.dataset.v + 'T00:00'); ui.calWeek = Math.round((addDays(d, -((d.getDay() + 6) % 7)) - weekStart(0)) / (7 * 86400000)); renderMain(); },

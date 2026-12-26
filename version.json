@@ -1,5 +1,5 @@
 {
-  "version": "1.361.0",
+  "version": "1.361.1",
   "files": [
     "index.html",
     "app.js",
@@ -64,6 +64,15 @@
     "gemini.js"
   ],
   "notes": [
+    {
+      "version": "1.361.1",
+      "date": "26. december 2026",
+      "title": "Telefonen: kalender som liste",
+      "items": [
+        "Kalender på telefonen viser to uger som en liste dag for dag – med pile til at bladre",
+        "Profilbillederne i toppen er væk på telefonen"
+      ]
+    },
     {
       "version": "1.361.0",
       "date": "26. december 2026",

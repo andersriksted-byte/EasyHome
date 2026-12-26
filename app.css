@@ -8769,3 +8769,21 @@ button.tv-chip{color:var(--text)}
   html.mob .mu-now .mu-stage{max-width:200px}
 }
 @media (max-width:640px){html.mob .md-close{top:auto;bottom:calc(76px + env(safe-area-inset-bottom));right:12px}}
+/* Telefonens kalender: liste dag for dag */
+.ka-top{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 10px}
+.ka-top b{font-weight:400;font-size:16px;min-width:0;text-align:center;flex:1}
+.ka-top .arr{width:var(--h-ctl,40px);height:var(--h-ctl,40px);border-radius:50%;border:0;background:var(--card);color:var(--text);font-size:22px;line-height:1;cursor:pointer}
+.ka-now{height:var(--h-ctl,40px);border:0;border-radius:99px;padding:0 14px;background:var(--pastel3);color:#2a1f4a;font:500 14px Outfit,system-ui,sans-serif;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--pastel3) 70%,transparent)}
+.ka-list{display:flex;flex-direction:column;gap:10px}
+.ka-day{background:var(--card);border-radius:22px;padding:14px 14px 12px}
+.ka-day.empty{padding:10px 16px;background:transparent}
+.ka-day.empty .ka-h b,.ka-day.empty .ka-h span{color:var(--muted);opacity:.7}
+.ka-h{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
+.ka-day.empty .ka-h{margin:0}
+.ka-h b{font-size:12px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:color-mix(in srgb,var(--pastel3) 45%,var(--text))}
+.ka-h span{font-size:13px;color:var(--muted)}
+.ka-day.today .ka-h b{color:var(--text)}
+.ka-day.today{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--pastel3) 70%,transparent)}
+.ka-l{display:flex;flex-direction:column;gap:6px}
+.ka-l .kal-ev{width:100%}
+.kal-body>.ka-top,.kal-body>.ka-list,.kal-body>.cal-flt{flex:none!important;min-height:0}
