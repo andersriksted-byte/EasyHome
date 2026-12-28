@@ -905,7 +905,7 @@ const CSS = `
 .bx-card.glass{position:relative;grid-column:1;grid-row:1;align-self:center;margin:0 4% 0 5%;width:auto;max-height:92%;overflow:auto;z-index:2;background:rgba(24,12,6,.62);border:1.5px solid rgba(255,211,106,.65);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2); animation:none}
 .bx-card.glass:not(.done) .bx-in2{animation:bxLn .55s cubic-bezier(.2,.8,.2,1) both}
 @keyframes bxLn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
-.bx-card.glass .bx-how{display:flex;flex-direction:column;gap:6px}.bx-card.glass .bx-how .ln{display:block}
+.bx-card.glass .bx-how{display:flex;flex-direction:column;gap:6px}.bx-card.glass .bx-how .ln{display:block}.bx-card.glass .bx-steps .ln{display:flex}
 .bx-card.glass .bx-ul{grid-template-columns:1fr}
 @keyframes bxUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .bx-wcard{width:min(620px,100%)}.bx-wcard h2{text-align:center;margin-bottom:10px}
@@ -1156,4 +1156,5 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
   .bx-buy{grid-template-columns:1fr auto;grid-template-areas:"k n" "l l" "s s"}.bx-bk{grid-area:k;flex-wrap:wrap}.bx-bn{grid-area:n}.bx-bl{grid-area:l}.bx-buy .bx-mini{grid-area:s;justify-self:start}
   .bx-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
   .bx-sheet{position:fixed;padding:20px 10px calc(84px + env(safe-area-inset-bottom))}
+  .bx-sheet.serve{z-index:4000;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.bx-sheet.serve .bx-x{top:calc(12px + env(safe-area-inset-top))}.bx-card.glass{overflow:auto;-webkit-overflow-scrolling:touch;min-height:0}
 }`;
