@@ -261,29 +261,43 @@ function vWheel(mk) {
   return `<div class="bx-wh"><div class="bx-whw"><canvas id="bxWheel" width="560" height="560"></canvas><i class="bx-ptr"></i></div>
     <div class="bx-whb">${btn('spin', 'Drej hjulet!', ui.wheel.length < 2 ? 'disabled' : '', 'bx-gold')}${btn('reshuffle', '↻', 'aria-label="Andre drinks"', 'bx-round')}</div></div>`;
 }
-function vMake() {
-  const h = have(); let list = canMake(h).concat(mineList().filter((m) => !missing(m, h).length));
-  const all = list.slice(); const cats = ['Alle', ...new Set(list.map((r) => r.k))];
-  const q = ui.q.trim().toLowerCase();
-  if (ui.f !== 'Alle') list = list.filter((r) => r.k === ui.f);
-  if (q) list = list.filter((r) => (r.n + ' ' + (r.r || []).flat().map(ingName).join(' ')).toLowerCase().includes(q));
-  list.sort(ui.sort === 'stjerner' ? (a, b) => (rateOf(b.id).avg - rateOf(a.id).avg) || (rateOf(b.id).n - rateOf(a.id).n) || a.n.localeCompare(b.n, 'da') : ui.sort === 'mildest' ? (a, b) => (a.s || 0) - (b.s || 0) : ui.sort === 'staerkest' ? (a, b) => (b.s || 0) - (a.s || 0) : (a, b) => a.n.localeCompare(b.n, 'da'));
-  const sorts = [['navn', 'Navn'], ['stjerner', '★ Flest stjerner'], ['mildest', 'Mildest'], ['staerkest', 'Stærkest']];
-  return `<div class="bx-h"><h2>Kan laves nu</h2><input class="bx-q" data-barq placeholder="Søg, fx gin" value="${e(ui.q)}"></div>
-    <div class="bx-chips">${cats.map((c) => btn('f', `${e(c)} <em>${(c === 'Alle' ? all.length : all.filter((r) => r.k === c).length)}</em>`, `data-f="${e(c)}"`, ui.f === c ? 'on' : '')).join('')}${btn('newrc', '＋ Ny opskrift', '', 'bx-newrc')}</div>
-    <div class="bx-chips bx-sort">${sorts.map(([k, l]) => btn('sort', l, `data-s="${k}"`, ui.sort === k ? 'on' : '')).join('')}</div>
-    ${list.length ? `<div class="bx-grid">${list.map((r, i) => card(r, i)).join('')}</div>` : `<div class="bx-empty">${say(B().items.length ? 'Ingen drinks matcher – se Køb for flere.' : 'Tilføj jeres flasker under Min bar, så finder jeg drinks.')}</div>`}`;
+/* Opskrifter: "Kan laves nu" eller alle opskrifter. Søgning søger altid i alle – resultaterne tegnes om uden at røre søgefeltet */
+const sortFn = () => (ui.sort === 'stjerner' ? (a, b) => (rateOf(b.id).avg - rateOf(a.id).avg) || (rateOf(b.id).n - rateOf(a.id).n) || a.n.localeCompare(b.n, 'da') : ui.sort === 'mildest' ? (a, b) => (a.s || 0) - (b.s || 0) : ui.sort === 'staerkest' ? (a, b) => (b.s || 0) - (a.s || 0) : (a, b) => a.n.localeCompare(b.n, 'da'));
+const hay = (r) => (r.n + ' ' + (r.r || []).flat().map(ingName).join(' ') + ' ' + (r.o || []).map(ingName).join(' ') + ' ' + (r.k || '') + ' ' + (r.how || '')).toLowerCase();
+function makeRes() {
+  const h = have(); const q = ui.q.trim().toLowerCase(); const ok = (r) => !missing(r, h).length;
+  let list = allDrinks(); if (ui.f !== 'Alle') list = list.filter((r) => r.k === ui.f); if (q) list = list.filter((r) => q.split(/\s+/).every((w) => hay(r).includes(w)));
+  list.sort(sortFn());
+  const now = list.filter(ok); const rest = list.filter((r) => !ok(r));
+  const grid = (xs) => `<div class="bx-grid">${xs.map((r) => card(r, 0, h)).join('')}</div>`;
+  if (ui.scope === 'alle') return list.length ? `${now.length ? `<h3>Kan laves nu · ${now.length}</h3>${grid(now)}` : ''}${rest.length ? `<h3>Mangler noget · ${rest.length}</h3>${grid(rest)}` : ''}` : `<div class="bx-empty">${say('Ingen opskrifter matcher.')}</div>`;
+  if (now.length || (q && rest.length)) return `${now.length ? grid(now) : `<div class="bx-empty sm">${say(q ? 'Det kan I ikke lave lige nu – men her er opskrifterne:' : 'Ingen drinks i den slags.')}</div>`}${q && rest.length ? `<h3>Andre opskrifter · mangler noget</h3>${grid(rest)}` : ''}`;
+  return `<div class="bx-empty">${say(B().items.length ? (q ? 'Ingen opskrifter matcher.' : 'Ingen drinks matcher – se Køb for flere.') : 'Tilføj jeres flasker under Min bar – eller tryk Alle opskrifter for at se dem alle.')}</div>`;
 }
-function vTop() {
+function vMake() {
+  const h = have(); const base = ui.scope === 'alle' ? allDrinks() : allDrinks().filter((r) => !missing(r, h).length);
+  const cats = ['Alle', ...new Set(allDrinks().map((r) => r.k))].filter((c) => c === 'Alle' || base.some((r) => r.k === c));
+  const sorts = [['navn', 'Navn'], ['stjerner', '★ Flest stjerner'], ['mildest', 'Mildest'], ['staerkest', 'Stærkest']];
+  return `<div class="bx-h"><h2>Opskrifter</h2><input class="bx-q" data-barq type="search" enterkeyhint="search" placeholder="Søg drink eller ingrediens" value="${e(ui.q)}"></div>
+    <div class="bx-seg2">${btn('scope', `Kan laves nu <em>${allDrinks().filter((r) => !missing(r, h).length).length}</em>`, 'data-s="nu"', ui.scope !== 'alle' ? 'on' : '')}${btn('scope', `Alle opskrifter <em>${allDrinks().length}</em>`, 'data-s="alle"', ui.scope === 'alle' ? 'on' : '')}${btn('newrc', '＋ Ny opskrift', '', 'bx-newrc')}</div>
+    <div class="bx-chips">${cats.map((c) => btn('f', `${e(c)} <em>${c === 'Alle' ? base.length : base.filter((r) => r.k === c).length}</em>`, `data-f="${e(c)}"`, ui.f === c ? 'on' : '')).join('')}</div>
+    <div class="bx-chips bx-sort">${sorts.map(([k, l]) => btn('sort', l, `data-s="${k}"`, ui.sort === k ? 'on' : '')).join('')}</div>
+    <div class="bx-res">${makeRes()}</div>`;
+}
+function vTop(o) {
   const h = have(); const q = ui.q.trim().toLowerCase();
   let list = allDrinks().map((r) => ({ r, ...rateOf(r.id) })).filter((x) => x.n);
   if (q) list = list.filter((x) => x.r.n.toLowerCase().includes(q));
   list.sort(ui.tsort === 'antal' ? (a, b) => (b.n - a.n) || (b.avg - a.avg) : ui.tsort === 'nyeste' ? (a, b) => String(b.last).localeCompare(String(a.last)) : (a, b) => (b.avg - a.avg) || (b.n - a.n));
   const sorts = [['stjerner', '★ Flest stjerner'], ['antal', 'Flest bedømmelser'], ['nyeste', 'Nyeste']];
   const total = Object.values(B().rates).reduce((a, l) => a + (l || []).length, 0);
-  return `<div class="bx-h"><h2>Topliste</h2><input class="bx-q" data-barq placeholder="Søg drink" value="${e(ui.q)}"></div>
+  if (o && o.res) return topRes(list, h, q);
+  return `<div class="bx-h"><h2>Topliste</h2><input class="bx-q" data-barq type="search" placeholder="Søg drink" value="${e(ui.q)}"></div>
     <div class="bx-chips">${sorts.map(([k, l]) => btn('tsort', l, `data-s="${k}"`, ui.tsort === k ? 'on' : '')).join('')}<span class="bx-stat">${total} ${total === 1 ? 'bedømmelse' : 'bedømmelser'}</span></div>
-    ${list.length ? `<ol class="bx-top">${list.map((x, i) => `<li><button data-act="bar" data-b="show" data-id="${e(x.r.id)}"><span class="bx-no${i < 3 ? ' m' + i : ''}">${i + 1}</span><span class="bx-ring sm">${glass(x.r, 44)}</span><span class="bx-tn"><b>${e(x.r.n)}</b><small>${x.r.mine ? 'Egen drink' : e(x.r.k)}${!x.r.mine && !missing(x.r, h).length ? ' · kan laves nu' : ''}</small></span><span class="bx-ts">${stars(x.avg, ' lg')}<em><b>${x.avg.toFixed(1).replace('.', ',')}</b> · ${x.n} ${x.n === 1 ? 'bedømmelse' : 'bedømmelser'}</em></span></button></li>`).join('')}</ol>`
+    <div class="bx-res">${topRes(list, h, q)}</div>`;
+}
+function topRes(list, h, q) {
+  return `${list.length ? `<ol class="bx-top">${list.map((x, i) => `<li><button data-act="bar" data-b="show" data-id="${e(x.r.id)}"><span class="bx-no${i < 3 ? ' m' + i : ''}">${i + 1}</span><span class="bx-ring sm">${glass(x.r, 44)}</span><span class="bx-tn"><b>${e(x.r.n)}</b><small>${x.r.mine ? 'Egen drink' : e(x.r.k)}${!x.r.mine && !missing(x.r, h).length ? ' · kan laves nu' : ''}</small></span><span class="bx-ts">${stars(x.avg, ' lg')}<em><b>${x.avg.toFixed(1).replace('.', ',')}</b> · ${x.n} ${x.n === 1 ? 'bedømmelse' : 'bedømmelser'}</em></span></button></li>`).join('')}</ol>`
       : `<div class="bx-empty">${say(q ? 'Ingen bedømte drinks matcher.' : 'Ingen har givet stjerner endnu. Åbn en drink og tryk på stjernerne – gæster må også gerne!')}</div>`}`;
 }
 function vBuy() {
@@ -358,7 +372,7 @@ function vSheet() {
 function topSub() { const best = allDrinks().map((r) => ({ r, ...rateOf(r.id) })).filter((x) => x.n).sort((a, b) => (b.avg - a.avg) || (b.n - a.n))[0]; return best ? `★ ${best.r.n}` : 'giv stjerner'; }
 export function render() {
   const v = ui.v; const mk = canMake().length;
-  const nav = [['home', 'Baren', 'Butleren'], ['make', 'Kan laves nu', `${mk} drinks`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['top', 'Topliste', topSub()], ['shelf', 'Min bar', `${nBottles()} flasker`], ['value', 'Barens værdi', `${Math.round(val()).toLocaleString('da-DK')} kr.`]];
+  const nav = [['home', 'Baren', 'Butleren'], ['make', 'Opskrifter', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['top', 'Topliste', topSub()], ['shelf', 'Min bar', `${nBottles()} flasker`], ['value', 'Barens værdi', `${Math.round(val()).toLocaleString('da-DK')} kr.`]];
   return `<div class="bx"><div class="bx-lights">${Array.from({ length: 14 }, (_, i) => `<i style="--d:${(i * 0.37) % 2}s;--c:${['#ff7a5c', '#ffd25c', '#7ad1ff', '#9dff7a', '#ff8ad9'][i % 5]}"></i>`).join('')}</div>
     <div class="bx-top"><div class="bx-sign"><span>Baren</span></div></div>
     <div class="bx-body">${v === 'top' ? vTop() : v === 'make' ? vMake() : v === 'buy' ? vBuy() : v === 'shelf' || v === 'value' ? vShelf() : vHome()}</div>
@@ -426,10 +440,11 @@ async function mix(m) {
 export function act(b, el) {
   const d = el.dataset; const s = ui.sheet;
   if (b === 'close') ui.sheet = null;
-  else if (b === 'v') { if (d.v === 'mix') ui.sheet = { t: 'mix' }; else { ui.v = d.v; ui.f = 'Alle'; ui.q = ''; } }
+  else if (b === 'v') { if (d.v === 'mix') ui.sheet = { t: 'mix' }; else { ui.v = d.v; ui.f = 'Alle'; ui.q = ''; if (d.v === 'make' && !ui.scope) ui.scope = B().items.length ? 'nu' : 'alle'; } }
   else if (b === 'f') ui.f = d.f;
   else if (b === 'show') { ui.sheet = { t: 'show', id: d.id }; ui.last = null; }
   else if (b === 'sort') ui.sort = d.s;
+  else if (b === 'scope') { ui.scope = d.s; ui.f = 'Alle'; }
   else if (b === 'tsort') ui.tsort = d.s;
   else if (b === 'who') ui.who = d.w;
   else if (b === 'rate') { const id = d.id; const r = B().rates; (r[id] = r[id] || []).push({ s: +d.s, by: ui.who || 'Gæst', at: new Date().toISOString() }); ui.last = { id, s: +d.s, by: ui.who || 'Gæst' }; persist(); }
@@ -448,7 +463,7 @@ export function act(b, el) {
     if (s.t === 'new') addBottle(it); else persist(); ui.sheet = null; }
   else if (b === 'del') { B().items = B().items.filter((i) => i.id !== s.id); persist(); ui.sheet = null; }
   else if (b === 'mixgo') { const q = el.closest('.bx-card')?.querySelector('[data-barmix]'); if (q) s.q = q.value; mix(d.m || s.q); return; }
-  else if (b === 'mixsave') { const r = s.res; if (r) { B().mine.push({ id: 'egen-' + uid(), n: r.navn, g: r.g, s: +r.genstande || 0, how: [(r.ingredienser || []).join(', '), r.fremgang].filter(Boolean).join('. '), r: [], o: [] }); persist(); C.toast(`${r.navn} er gemt under Kan laves nu`); } return; }
+  else if (b === 'mixsave') { const r = s.res; if (r) { B().mine.push({ id: 'egen-' + uid(), n: r.navn, g: r.g, s: +r.genstande || 0, how: [(r.ingredienser || []).join(', '), r.fremgang].filter(Boolean).join('. '), r: [], o: [] }); persist(); C.toast(`${r.navn} er gemt under Opskrifter`); } return; }
   else if (b === 'newrc') { ui.sheet = { t: 'recipe', f: { g: 'rk', k: 'Egen', r: [] }, q: '' }; }
   else if (b === 'editrc') { const m = B().mine.find((x) => x.id === d.id); if (m) ui.sheet = { t: 'recipe', f: { ...m, r: (m.r || []).slice() }, q: '' }; }
   else if (b === 'rcglas' || b === 'rckind' || b === 'rcing') { rcGrab(el); const f = s.f; if (b === 'rcglas') f.g = d.g; else if (b === 'rckind') f.k = d.k; else { const r = f.r || (f.r = []); const i = r.indexOf(d.k); if (i >= 0) r.splice(i, 1); else r.push(d.k); } }
@@ -466,7 +481,7 @@ export function init(ctx) {
   C = ctx; if (init.done) return; init.done = true;
   if (!document.getElementById('bx-css')) { const st = document.createElement('style'); st.id = 'bx-css'; st.textContent = CSS; document.head.appendChild(st); }
   document.addEventListener('input', (ev) => { const t = ev.target;
-    if (t.matches('[data-barq]')) { ui.q = t.value; clearTimeout(init.qt); init.qt = setTimeout(() => { const pos = t.selectionStart; C.rerender(); const n = document.querySelector('[data-barq]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); }
+    if (t.matches('[data-barq]')) { ui.q = t.value; clearTimeout(init.qt); init.qt = setTimeout(() => { const r = document.querySelector('.bx-res'); if (r) r.innerHTML = ui.v === 'top' ? vTop({ res: true }) : makeRes(); }, 200); }
     if (t.matches('[data-barpick]')) { ui.sheet.q = t.value; clearTimeout(init.qt); init.qt = setTimeout(() => { const pos = t.selectionStart; C.rerender(); const n = document.querySelector('[data-barpick]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); }
     if (t.matches('[data-barmix]') && ui.sheet) ui.sheet.q = t.value;
     if (t.matches('[data-rcf]') && ui.sheet && ui.sheet.f) ui.sheet.f[t.dataset.rcf] = t.value;
@@ -576,6 +591,9 @@ const CSS = `
 .bx-st.lg{font-size:22px}
 .bx-rt{display:inline-flex;align-items:center;gap:4px;font-size:12px}.bx-rt em{font-style:normal;opacity:.85}
 .bx-sort{margin-top:-4px}
+.bx-seg2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.bx-seg2 button{height:44px;border-radius:12px;border:1.5px solid #c9a052;background:#2a1410;color:#ffe6a8;padding:0 16px;font-size:16px;font-weight:600}.bx-seg2 button em{font-style:normal;opacity:.7;margin-left:4px;font-weight:400}.bx-seg2 button.on{background:linear-gradient(#e2453a,#a8182a);color:#fff;border-color:#ffb3a8;box-shadow:0 0 12px rgba(226,69,58,.45)}
+.bx-empty.sm{padding:6px 0 10px}
+.bx-q::-webkit-search-cancel-button{filter:invert(.3)}
 .bx-rate{margin:4px 0 14px;padding:14px;border-radius:16px;background:rgba(255,211,106,.08);border:1.5px solid rgba(255,211,106,.35)}
 .bx-rh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.bx-rh b{font-size:17px}.bx-rh span{font-size:14px;opacity:.9}
 .bx-who{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.bx-who button{height:40px;border-radius:99px;border:1.5px solid #c9a052;background:#2a1410;color:#ffe6a8;padding:0 14px;font-size:15px}.bx-who button.on{background:linear-gradient(#ffd36a,#f0a326);color:#4a2405;border-color:#fff0b8}
@@ -607,7 +625,7 @@ const CSS = `
   .bx-bm{flex-direction:row-reverse;align-items:flex-end;justify-content:center}
   .bx-whw{width:min(100%,320px)}
   .bx-counter{grid-template-columns:repeat(3,minmax(0,1fr))}.bx-plate b{font-size:13px}
-  .bx-h h2{font-size:26px}.bx-q{width:46%}
+  .bx-h{flex-wrap:wrap}.bx-h h2{font-size:26px}.bx-q{width:100%;flex:1 1 100%}
   .bx-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.bx-ring{width:80px;height:80px}
   .bx-buy{grid-template-columns:1fr auto;grid-template-areas:"k n" "l l" "s s"}.bx-bk{grid-area:k;flex-wrap:wrap}.bx-bn{grid-area:n}.bx-bl{grid-area:l}.bx-buy .bx-mini{grid-area:s;justify-self:start}
   .bx-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}

@@ -1,5 +1,5 @@
 {
-  "version": "1.364.0",
+  "version": "1.364.1",
   "files": [
     "index.html",
     "app.js",
@@ -65,6 +65,16 @@
     "bar.js"
   ],
   "notes": [
+    {
+      "version": "1.364.1",
+      "date": "28. december 2026",
+      "title": "Søg i alle opskrifter",
+      "items": [
+        "Opskrifter i Baren: søg på drink eller ingrediens i alle 131 opskrifter – også dem, I mangler noget til",
+        "Skift mellem Kan laves nu og Alle opskrifter",
+        "Søgefeltet bliver stående, mens du skriver"
+      ]
+    },
     {
       "version": "1.364.0",
       "date": "28. december 2026",
