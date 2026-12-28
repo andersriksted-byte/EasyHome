@@ -1,5 +1,5 @@
 {
-  "version": "1.368.3",
+  "version": "1.368.4",
   "files": [
     "index.html",
     "app.js",
@@ -66,6 +66,15 @@
     "bar-bg.jpg"
   ],
   "notes": [
+    {
+      "version": "1.368.4",
+      "date": "28. december 2026",
+      "title": "Alt i baren er flasker",
+      "items": [
+        "Under Min bar vises alt nu som flasker – også sirup, mixere og frugt – med hvor meget der er tilbage.",
+        "Man kan sætte Tilbage, antal og pris på dem alle."
+      ]
+    },
     {
       "version": "1.368.3",
       "date": "28. december 2026",

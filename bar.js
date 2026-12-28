@@ -196,7 +196,7 @@ function buyMore() {
   return { one: one.slice(0, 8), two: pairs.slice(0, 4), near };
 }
 const val = () => B().items.reduce((s, i) => s + (+i.price || 0) * Math.max(0, (i.n ?? 1) - 1 + (i.fill ?? 1)), 0);
-const nBottles = () => B().items.reduce((s, i) => s + ((ING[i.key] || [])[1] === 'frugt' || (ING[i.key] || [])[1] === 'mixer' ? 0 : (i.n ?? 1)), 0);
+const nBottles = () => B().items.reduce((s, i) => s + (i.n ?? 1), 0);
 /* Stjerner: hver bedømmelse gemmes for sig (gæster kan bedømme fra skærmen uden at logge ind) */
 const rateOf = (id) => { const l = (B().rates[id] || []); const n = l.length; return { n, avg: n ? l.reduce((a, x) => a + (+x.s || 0), 0) / n : 0, last: n ? l[n - 1].at : '' }; };
 const stars = (avg, sz = '') => `<span class="bx-st${sz}" style="--p:${Math.round((avg / 5) * 100)}%" aria-label="${avg.toFixed(1)} stjerner">★★★★★</span>`;
@@ -218,8 +218,7 @@ const GLASS = {
 };
 const DCOL = { Highball: '#5fc4e8', Bobler: '#f7c948', Klassiker: '#e2563b', Sour: '#f2e05c', Dessert: '#a8744a', Varm: '#d98a3d', Tiki: '#ff9a3c', Shot: '#c47a3a', 'Uden alkohol': '#7fd47a', Egen: '#e58ad9' };
 const glass = (rc, sz = 64) => `<svg class="bx-gls" viewBox="0 0 100 100" width="${sz}" height="${sz}" style="--lq:${DCOL[rc.k] || '#e58ad9'}">${GLASS[rc.g] || GLASS.rk}</svg>`;
-const bottle = (it) => { const col = (ING[it.key] || ING.andet)[2]; const f = Math.max(0, Math.min(1, it.fill ?? 1)); const cat = (ING[it.key] || ING.andet)[1];
-  if (cat === 'frugt') return `<svg viewBox="0 0 60 100" class="bx-btl"><circle cx="30" cy="62" r="20" fill="${col}"/><path d="M30 42c2-8 8-12 14-12-2 7-7 11-14 12z" fill="#3fae5a"/><circle cx="23" cy="55" r="5" fill="#fff" opacity=".25"/></svg>`;
+const bottle = (it) => { const col = (ING[it.key] || ING.andet)[2]; const f = Math.max(0, Math.min(1, it.fill ?? 1));
   const top = 92 - 56 * f;
   return `<svg viewBox="0 0 60 100" class="bx-btl"><defs><clipPath id="bc${it.id}"><path d="M24 6h12v18c8 4 12 10 12 18v50a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V42c0-8 4-14 12-18z"/></clipPath></defs>
     <path d="M24 6h12v18c8 4 12 10 12 18v50a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V42c0-8 4-14 12-18z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
@@ -381,7 +380,7 @@ function vShelf() {
   return `<div class="bx-h"><h2>Min bar</h2><span class="bx-stat">${nBottles()} flasker · ca. ${Math.round(val()).toLocaleString('da-DK')} kr.</span></div>
     <div class="bx-add">${C.gmOk() ? btn('photo', '📷 Tag billede', '', 'bx-gold') : ''}${btn('pick', '＋ Vælg fra listen', '', 'bx-plate')}<input type="file" accept="image/*" capture="environment" id="bxCam" hidden></div>
     ${cats.length > 2 ? `<div class="bx-chips">${cats.map((c) => btn('f', e(c), `data-f="${e(c)}"`, ui.f === c ? 'on' : '')).join('')}</div>` : ''}
-    ${list.length ? `<div class="bx-shelf">${list.map((i) => `<button class="bx-it" data-act="bar" data-b="edit" data-id="${e(i.id)}">${(i.n ?? 1) > 1 ? `<em>×${i.n}</em>` : ''}${bottle(i)}<b>${e(i.name || ingName(i.key))}</b><small>${catOf(i) === 'frugt' || catOf(i) === 'mixer' ? e(ingName(i.key)) : fillTxt(i.fill ?? 1)}</small></button>`).join('')}</div>` : `<div class="bx-empty">${say('Hylderne er tomme. Tag et billede af en flaske, eller vælg fra listen.')}</div>`}`;
+    ${list.length ? `<div class="bx-shelf">${list.map((i) => `<button class="bx-it" data-act="bar" data-b="edit" data-id="${e(i.id)}">${(i.n ?? 1) > 1 ? `<em>×${i.n}</em>` : ''}${bottle(i)}<b>${e(i.name || ingName(i.key))}</b><small>${fillTxt(i.fill ?? 1)}</small></button>`).join('')}</div>` : `<div class="bx-empty">${say('Hylderne er tomme. Tag et billede af en flaske, eller vælg fra listen.')}</div>`}`;
 }
 
 function rateBox(rc) {
@@ -400,7 +399,7 @@ function vSheet() {
     return `<div class="bx-sheet${serve ? ' serve' : ''}" data-act="bar" data-b="${serve ? 'noop' : 'close'}">${serve ? `<video class="bx-vd" data-barmed="bar-video" playsinline preload="auto"></video>${btn('close', '×', 'aria-label="Luk"', 'bx-x')}` : ''}<div class="bx-card${serve ? ' glass' + (ui.lnDone === s.id ? ' done' : '') : ''}" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e(rc.k || 'Egen')}${rc.s ? ` · ca. ${String(rc.s).replace('.', ',')} genstande` : ''}</small></div></div>
       ${req ? `<ul class="bx-ul">${req}</ul>` : ''}${serve ? `<div class="bx-how">${String(rc.how || '').split(/(?<=[.!?])\s+/).filter(Boolean).map((t) => `<span class="ln">${e(t)}</span>`).join(' ')}</div>` : `<p class="bx-how">${e(rc.how || '')}</p>`}${rateBox(rc)}
       <div class="bx-acts">${miss.length ? btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${btn('editrc', 'Ret', `data-id="${e(rc.id)}"`, 'bx-plate')}${rc.edited ? btn('restore', 'Original', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('delmine', ui.delArm === rc.id ? 'Sikker? Slet' : 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate' + (ui.delArm === rc.id ? ' warn' : ''))}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
-  if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = cat !== 'frugt' && cat !== 'mixer';
+  if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = true;
     return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card" data-stop><div class="bx-ct">${bottle(it)}<div><h2>${s.t === 'new' ? 'Ny i baren' : e(it.name || ingName(it.key))}</h2><small>${e(ingName(it.key))}</small></div></div>
       <label class="bx-lbl">Navn<input class="bx-in" data-barf="name" value="${e(it.name || '')}" placeholder="${e(ingName(it.key))}"></label>
       <label class="bx-lbl">Type<select class="bx-in" data-barf="key">${CATS.map(([c, l]) => `<optgroup label="${l}">${Object.entries(ING).filter(([, v]) => v[1] === c).map(([k, v]) => `<option value="${k}"${k === it.key ? ' selected' : ''}>${e(v[0])}</option>`).join('')}</optgroup>`).join('')}</select></label>
