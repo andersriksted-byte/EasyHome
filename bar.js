@@ -439,8 +439,8 @@ export function render() {
   const v = ui.v; const mk = canMake().length;
   const nav = [['home', 'Baren', 'Butleren'], ['make', 'Opskrifter', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['top', 'Topliste', topSub()], ['shelf', 'Min bar', `${nBottles()} flasker`]];
   const back = hasMed('bar-back') && v !== 'home';
-  return `<div class="bx${back ? ' back' : ''}">${back ? '<img class="bx-bgimg" data-barmed="bar-back" alt="">' : ''}<div class="bx-lights">${Array.from({ length: 14 }, (_, i) => `<i style="--d:${(i * 0.37) % 2}s;--c:${['#ff7a5c', '#ffd25c', '#7ad1ff', '#9dff7a', '#ff8ad9'][i % 5]}"></i>`).join('')}</div>
-    ${v === 'home' && hasMed('bar-logo') && hasMed('bar-photo') ? '' : `<div class="bx-hdr${hasMed('bar-logo') ? ' logo' : ''}">${hasMed('bar-logo') ? '<img class="bx-logo" data-barmed="bar-logo" alt="">' : '<div class="bx-sign"><span>Baren</span></div>'}</div>`}
+  return `<div class="bx${back ? ' back' : ''}">${back ? '<img class="bx-bgimg" data-barmed="bar-back" alt="">' : ''}
+    ${v !== 'home' || hasMed('bar-photo') ? '' : `<div class="bx-hdr${hasMed('bar-logo') ? ' logo' : ''}">${hasMed('bar-logo') ? '<img class="bx-logo" data-barmed="bar-logo" alt="">' : '<div class="bx-sign"><span>Baren</span></div>'}</div>`}
     <div class="bx-counter">${nav.map(([k, l, s]) => `<button class="bx-plate${(v === k || (k === 'value' && v === 'shelf' && false)) ? ' on' : ''}" data-act="bar" data-b="v" data-v="${k}"${k === 'mix' && !C.gmOk() ? ' disabled' : ''}><b>${l}</b><small>${e(s)}</small></button>`).join('')}</div>
     <div class="bx-body${v === 'home' ? ' home' : ''}">${v === 'top' ? vTop() : v === 'make' ? vMake() : v === 'buy' ? vBuy() : v === 'shelf' || v === 'value' ? vShelf() : vHome()}</div>
     ${vSheet()}</div>`;
@@ -735,7 +735,7 @@ const CSS = `
 .bx-empty{display:flex;justify-content:center;padding:40px 0}.bx-empty .bx-say{max-width:420px;text-align:center}
 .bx-bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:0;pointer-events:none}
 .bx.back::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,4,2,.25),rgba(8,4,2,.55) 30%,rgba(8,4,2,.62))}
-.bx.back{background:#0a0604}.bx.back>.bx-lights,.bx.back>.bx-hdr,.bx.back>.bx-counter,.bx.back>.bx-body{position:relative;z-index:1}
+.bx>.bx-counter:first-child,.bx>.bx-bgimg+.bx-counter{margin-top:0}.bx.back{background:#0a0604}.bx.back>.bx-lights,.bx.back>.bx-hdr,.bx.back>.bx-counter,.bx.back>.bx-body{position:relative;z-index:1}
 .bx-sheet{position:absolute;inset:0;z-index:20;background:rgba(10,4,2,.6);display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 16px;overflow:auto}
 .bx-card{width:min(560px,100%);background:linear-gradient(#3a1f14,#24120b);border:3px solid #ffd36a;border-radius:24px;padding:20px;box-shadow:0 0 22px rgba(255,211,106,.35),0 20px 40px rgba(0,0,0,.5)}
 .bx-card.wide{width:min(720px,100%)}
