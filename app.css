@@ -8753,6 +8753,7 @@ button.tv-chip{color:var(--text)}
   html.mob .mnav button[aria-current]{color:var(--text)!important}
   html.mob .mnav button[aria-current] span{color:var(--text)!important;opacity:1!important}
   html.mob[data-page="musik"] .ftr{display:none!important}
+  html.mob .ftr{display:none!important} /* telefonen har ingen Sonos-bjælke (dec. 2026) */
   /* Sonos: pladen over teksten */
   html.mob .mu-now{grid-template-columns:1fr;gap:16px;padding:18px!important;border-radius:22px}
   html.mob .mu-now .mu-stage{max-width:240px;width:100%;justify-self:center}

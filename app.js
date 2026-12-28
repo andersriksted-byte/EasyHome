@@ -475,6 +475,7 @@ function renderFooter() {
     music = `<button class="pp" data-act="nav" data-page="musik" aria-label="Musik">${svg('musik', 20)}</button><button class="np" data-act="nav" data-page="musik" aria-label="Gå til Musik"><b>Sonos</b><span>Ikke forbundet endnu</span></button>`;
   }
   if (LY.isHub()) music += ftrToolsHtml();
+  if (mob()) music = ''; /* telefonen har ingen Sonos-bjælke (brugerens valg dec. 2026) – musikken styres under Sonos i bundmenuen */
   if ($('#ftr').hidden !== !music) { $('#ftr').hidden = !music; requestAnimationFrame(() => { if (ui.page === 'forside') scaleGrid(); }); }
   if ($('#ftr')._h !== music && !document.querySelector('#ftr .nav-off.holding')) { $('#ftr')._h = music; $('#ftr').innerHTML = music; }
   renderNews();
