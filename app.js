@@ -836,7 +836,24 @@ function wTv(size, h = 1, wd = 1) {
   return `${cardHead('DR TV')}<div class="tvw" style="--c:${cols};--r:${rows}">${ch.slice(0, cols * rows).map((c) => `<a class="tvtile" href="${esc(c.url)}" target="_blank" rel="noopener">${fillSvg('play', 28)}<span class="tvname">${esc(c.name)}</span></a>`).join('')}</div>`;
 }
 /* ---------- Madro: madplan og indkøbsliste ---------- */
+/* Indstillinger → Madro → Baren: bartenderens billede og video (private filer på jeres server) */
+function barMediaCard() {
+  const m = (settings.bar && settings.bar.media) || {}; const row = (n, label, acc) => `<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><b style="min-width:70px">${label}</b><span class="small muted" style="flex:1">${m[n] ? 'Uploadet ' + esc(new Date(m[n]).toLocaleDateString('da-DK')) : 'Ingen'}</span><label class="btn line">${m[n] ? 'Skift' : 'Vælg'}<input type="file" accept="${acc}" data-barup="${n}" hidden></label>${m[n] ? `<button class="btn line" data-act="barMedDel" data-n="${n}">Fjern</button>` : ''}</div>`;
+  return `<section class="card"><b>Baren – bartender</b>${row('bar-photo', 'Billede', 'image/*')}${row('bar-video', 'Video', 'video/*')}${ui.barUp ? `<div class="small muted">${esc(ui.barUp)}</div>` : ''}</section>`;
+}
+document.addEventListener('change', async (ev) => { const t = ev.target; if (!t.matches || !t.matches('[data-barup]') || !t.files || !t.files[0]) return; const n = t.dataset.barup; const f = t.files[0];
+  try { ui.barUp = 'Sender …'; renderMain(false);
+    let body = f; let ct = f.type || (n === 'bar-video' ? 'video/mp4' : 'image/jpeg');
+    if (n === 'bar-photo' && (f.size > 3_000_000 || !/^image\/(jpeg|png|webp)$/.test(ct))) { const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height)); const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); body = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.86)); ct = 'image/jpeg'; }
+    if (ct === 'video/quicktime' || ct === 'video/mp4' || ct === 'video/webm') { /* ok */ } else if (n === 'bar-video') ct = 'video/mp4';
+    const r = await (await workerFetch(`/media/${n}`, { method: 'POST', body, headers: { 'Content-Type': ct } })).json();
+    settings.bar = settings.bar || {}; settings.bar.media = { ...(settings.bar.media || {}), [n]: r.at }; save(); ui.barUp = ''; toast(n === 'bar-video' ? 'Videoen er gemt' : 'Billedet er gemt');
+  } catch (e) { ui.barUp = 'Fejl: ' + e.message; }
+  renderMain(false); });
 function madroSettings() {
+  return madroSettings0() + barMediaCard();
+}
+function madroSettings0() {
   const st = MD.state.status; const u = FA.state.user || (window.firebase && window.firebase.apps.length && window.firebase.auth().currentUser);
   if (st === 'ok') return `<section class="card"><div class="sechead2"><b>Forbundet ✓</b>${!settings.personal ? '<button class="btn line" data-act="mdLogout">Log ud</button>' : ''}</div><div class="small muted">${esc((u && u.email) || '')}</div></section>`;
   if (st === 'nologin') return `<section class="card"><b>Login</b>${madroLoginForm()}</section>`;
@@ -7797,7 +7814,7 @@ function mdShopSheet() {
 }
 /* Baren (Madro → Bar): bar.js hentes først, når knappen trykkes */
 let BARM = null;
-function barCtx() { return { settings, save, esc, toast, members, gm: GM, md: MD, gmOk: () => GM.configured(settings), addShop: (t) => MD.addItem(t), rerender: () => { if (ui.page === 'madro' && ui.mdView === 'bar') { const m = $('#main'); const y = m ? m.scrollTop : 0; renderMain(false); if (m) m.scrollTop = y; } } }; }
+function barCtx() { return { settings, save, esc, toast, members, wf: workerFetch, gm: GM, md: MD, gmOk: () => GM.configured(settings), addShop: (t) => MD.addItem(t), rerender: () => { if (ui.page === 'madro' && ui.mdView === 'bar') { const m = $('#main'); const y = m ? m.scrollTop : 0; renderMain(false); if (m) m.scrollTop = y; } } }; }
 function barSub() { const it = (settings.bar && settings.bar.items) || []; return BARM ? (BARM.canMake().length === 1 ? '1 drink' : `${BARM.canMake().length} drinks`) : it.length ? `${it.length} på hylden` : 'butleren'; }
 function barView() {
   if (!BARM) { import('./bar.js?v=' + APP_VERSION).then((m) => { BARM = m; m.init(barCtx()); renderMain(false); }).catch((e) => toast('Kunne ikke åbne baren: ' + e.message)); return '<div class="bx-load">Butleren gør baren klar …</div>'; }
@@ -8407,6 +8424,7 @@ const act = {
     }, 250);
   },
   bar: (b) => { if (BARM) BARM.act(b.dataset.b, b); },
+  barMedDel: async (b) => { const n = b.dataset.n; try { await workerFetch(`/media/${n}?del=1`, { method: 'POST' }); } catch (e) { toast(e.message); } settings.bar = settings.bar || {}; settings.bar.media = { ...(settings.bar.media || {}), [n]: 0 }; save(); renderMain(false); },
   mdView: (b) => { const order = ['plan', 'shop', 'book', 'bar']; const d = Math.sign(order.indexOf(b.dataset.v) - order.indexOf(ui.mdView || 'plan')); ui.mdView = b.dataset.v; renderMain(false); auSlide(d); },
   mdChk: (b) => { const id = b.dataset.id; const k = b.dataset.k; ui.mdDone = ui.mdDone || {}; const l = ui.mdDone[id] || []; ui.mdDone[id] = l.includes(k) ? l.filter((x) => x !== k) : l.concat(k); renderMain(false); },
   mdChkReset: (b) => { if (ui.mdDone) delete ui.mdDone[b.dataset.id]; renderMain(false); },

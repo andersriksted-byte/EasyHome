@@ -111,6 +111,28 @@ async function icloudAlbum(token) {
       ...vpick.filter((x) => urls[x.v.checksum]).map((x) => ({ id: 'ic' + x.p.photoGuid.replace(/[^A-Za-z0-9]/g, '').slice(0, 30), video: true, url: urls[x.v.checksum], poster: x.pf && urls[x.pf.checksum] ? urls[x.pf.checksum] : '', w: +x.v.width || 0, h: +x.v.height || 0, at: Date.parse(x.p.dateCreated || '') || 0 }))] };
 }
 const photosDirty = () => { PH_MEM = { at: 0, list: null }; return caches.default.delete(PH_LIST).catch(() => {}); };
+// Baren: bartenderens billede og video – private filer, som kun familiens skærme kan hente (ligger i KV, ikke i den offentlige kode)
+const MEDIA_T = { 'bar-photo': ['image/jpeg', 'image/png', 'image/webp'], 'bar-video': ['video/mp4', 'video/webm', 'video/quicktime'] };
+async function media(req, env, path) {
+  const m = /^\/media\/(bar-photo|bar-video)$/.exec(path); if (!m) return json(env, { error: 'Ukendt' }, 404);
+  const name = m[1]; const key = 'media:' + name; const u = new URL(req.url);
+  if (req.method === 'POST' && u.searchParams.get('del')) { await env.DASH_KV.delete(key); return json(env, { ok: true }); }
+  if (req.method === 'POST') {
+    const ct = (req.headers.get('Content-Type') || '').split(';')[0].trim();
+    if (!MEDIA_T[name].includes(ct)) return json(env, { error: 'Forkert filtype' }, 400);
+    const buf = await req.arrayBuffer();
+    if (!buf.byteLength || buf.byteLength > 24_000_000) return json(env, { error: 'Filen er for stor (højst 24 MB)' }, 413);
+    const at = Date.now(); await env.DASH_KV.put(key, buf, { metadata: { ct, at, size: buf.byteLength } });
+    return json(env, { ok: true, at, size: buf.byteLength });
+  }
+  const ck = `https://easyhome.invalid/media/${name}?v=${encodeURIComponent(u.searchParams.get('v') || '')}`;
+  try { const c = await caches.default.match(ck); if (c) { const r = new Response(c.body, c); Object.entries(cors(env)).forEach(([k, v]) => r.headers.set(k, v)); return r; } } catch (e) { /* ingen cache */ }
+  const r = await env.DASH_KV.getWithMetadata(key, 'arrayBuffer');
+  if (!r || !r.value) return json(env, { error: 'Filen findes ikke' }, 404);
+  const ct = (r.metadata && r.metadata.ct) || 'application/octet-stream';
+  try { await caches.default.put(ck, new Response(r.value, { headers: { 'Content-Type': ct, 'Cache-Control': 'max-age=2592000' } })); } catch (e) { /* ignorer */ }
+  return new Response(r.value, { headers: { 'Content-Type': ct, 'Cache-Control': 'private, max-age=2592000, immutable', ...cors(env) } });
+}
 async function photos(req, env, path) {
   const u = new URL(req.url);
   // Delte iCloud-album (med "Offentligt websted"): listen over billeder og deres adresser hentes her og huskes en time
@@ -2290,6 +2312,7 @@ const APP = {
       if (path === '/kv/ping') { const out = {}; try { await env.DASH_KV.get('auth_epoch'); out.read = 'ok'; } catch (e) { out.read = String(e.message).slice(0, 160); }
         try { await env.DASH_KV.put('kv_ping', String(Date.now())); out.write = 'ok'; } catch (e) { out.write = String(e.message).slice(0, 160); } return json(env, out); }
       if (path === '/vand/ping') { try { const c = foClient(); const r = await c.call('/auth/token', { username: 'easyhome-test-' + Date.now(), password: 'x' }); return json(env, { status: r.status, svar: typeof r.j === 'string' ? r.j.slice(0, 80) : r.j }); } catch (e) { return json(env, { fejl: e.message }, 502); } }
+      if (path.startsWith('/media/')) { if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401); return await media(req, env, path); }
       if (path.startsWith('/photos/')) { if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401); return await photos(req, env, path); }
       if (path.startsWith('/vand/')) { if (!(await authOk(req, env))) return json(env, { error: 'Forkert nøgle' }, 401); return await water(req, env, path); }
       if (path.startsWith('/lys/')) return await lys(req, env, path);

@@ -1,5 +1,5 @@
 {
-  "version": "1.366.0",
+  "version": "1.367.0",
   "files": [
     "index.html",
     "app.js",
@@ -66,6 +66,16 @@
     "bar-bg.jpg"
   ],
   "notes": [
+    {
+      "version": "1.367.0",
+      "date": "28. december 2026",
+      "title": "Bartender med video og messingknapper",
+      "items": [
+        "Upload jeres eget bartender-billede og video under Indstillinger → Madro → Baren – de gemmes privat på jeres server",
+        "Billedet er forsiden i Baren, og når I vælger en drink, starter videoen med opskriften ovenpå",
+        "Knapperne i Baren er nu sort lak med kant af poleret messing"
+      ]
+    },
     {
       "version": "1.366.0",
       "date": "28. december 2026",

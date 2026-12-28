@@ -316,7 +316,7 @@ function vHome() {
   const line = !B().items.length ? `${greet}! Hylderne er tomme – vis mig, hvad I har, under Min bar.` : `${greet}! Hvad må det være?`;
   const sub = B().items.length ? (mk.length ? `Jeg kan lave ${mk.length} ${mk.length === 1 ? 'drink' : 'drinks'} med det, I har.` : 'Med lidt flere ingredienser kan jeg lave noget godt.') : '';
   const opt = (b, label, extra = '') => `<button class="bx-opt" data-act="bar" data-b="${b}" ${extra}>${label}</button>`;
-  return `<div class="bx-home">${scene()}
+  return `<div class="bx-home${hasMed('bar-photo') ? ' photo' : ''}">${hasMed('bar-photo') ? '<img class="bx-ph" data-barmed="bar-photo" alt="">' : scene()}
     <div class="bx-order"><div class="bx-q2"><b>${e(line)}</b>${sub ? `<small>${e(sub)}</small>` : ''}</div>
       <div class="bx-opts">${B().items.length ? opt('v', '🍸 Hvad kan du lave?', 'data-v="make"') + (mk.length > 1 ? opt('wheel', '🎡 Overrask mig') : '') + (C.gmOk() ? opt('v', '✨ Bland noget til mig', 'data-v="mix"') : '') + (best ? opt('v', `🛒 Hvad skal vi købe? <em>+${best.rs.length} med ${e(best.keys.map(ingName).join(' og '))}</em>`, 'data-v="buy"') : '') : opt('v', '🍾 Vis hvad vi har', 'data-v="shelf"') + opt('v', '📖 Se alle opskrifter', 'data-v="make"')}${opt('v', '⭐ Hvad er populært?', 'data-v="top"')}</div></div></div>`;
 }
@@ -396,7 +396,8 @@ function vSheet() {
   if (s.t === 'show') { const rc = R.list.find((r) => r.id === s.id) || mineList().find((m) => m.id === s.id); if (!rc) return '';
     const h = have(); const req = (rc.r || []).map((x) => { const ok = needOk(x, h); const nm = Array.isArray(x) ? x.map(ingName).join(' eller ') : ingName(x); return `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${e(nm)}</li>`; }).join('') + (rc.o || []).map((x) => `<li class="opt">${h.has(x) ? '✓' : '○'} ${e(ingName(x))} <small>(kan undværes)</small></li>`).join('');
     const miss = missing(rc, h).map((x) => keyOfNeed(x));
-    return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e(rc.k || 'Egen')}${rc.s ? ` · ca. ${String(rc.s).replace('.', ',')} genstande` : ''}</small></div></div>
+    const serve = hasMed('bar-video');
+    return `<div class="bx-sheet${serve ? ' serve' : ''}" data-act="bar" data-b="${serve ? 'noop' : 'close'}">${serve ? `<video class="bx-vd" data-barmed="bar-video" playsinline preload="auto"></video>${btn('close', '×', 'aria-label="Luk"', 'bx-x')}` : ''}<div class="bx-card${serve ? ' glass' : ''}" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e(rc.k || 'Egen')}${rc.s ? ` · ca. ${String(rc.s).replace('.', ',')} genstande` : ''}</small></div></div>
       ${req ? `<ul class="bx-ul">${req}</ul>` : ''}<p class="bx-how">${e(rc.how || '')}</p>${rateBox(rc)}
       <div class="bx-acts">${miss.length ? btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${btn('editrc', 'Ret', `data-id="${e(rc.id)}"`, 'bx-plate')}${rc.edited ? btn('restore', 'Original', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('delmine', ui.delArm === rc.id ? 'Sikker? Slet' : 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate' + (ui.delArm === rc.id ? ' warn' : ''))}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = cat !== 'frugt' && cat !== 'mixer';
@@ -445,6 +446,22 @@ export function render() {
     ${vSheet()}</div>`;
 }
 
+/* ---------- Bartenderens billede og video (private filer på jeres server, uploades under Indstillinger → Madro) ---------- */
+const MED = {}; const hasMed = (n) => !!((B().media || {})[n]);
+async function mediaUrl(n) {
+  const v = (B().media || {})[n]; if (!v) return ''; if (MED[n] && MED[n].v === v) return MED[n].u;
+  if (MED[n] && MED[n].p && MED[n].pv === v) return MED[n].p;
+  const p = (async () => { const path = `/media/${n}?v=${v}`; let blob;
+    try { const c = await caches.open('eh-bar'); const hit = await c.match(path); if (hit) blob = await hit.blob(); else { blob = await (await C.wf(path)).blob(); c.put(path, new Response(blob)).catch(() => {}); (await c.keys()).forEach((k) => { if (k.url.includes('/media/' + n) && !k.url.endsWith('v=' + v)) c.delete(k); }); } }
+    catch (err) { blob = await (await C.wf(path)).blob(); }
+    const u = URL.createObjectURL(blob); if (MED[n] && MED[n].u) URL.revokeObjectURL(MED[n].u); MED[n] = { v, u }; return u; })();
+  MED[n] = { ...(MED[n] || {}), p, pv: v }; return p;
+}
+function fillMedia() {
+  document.querySelectorAll('.bx [data-barmed]').forEach((el) => { const n = el.dataset.barmed; mediaUrl(n).then((u) => { if (!u || el.dataset.src === u) return; el.dataset.src = u; el.src = u;
+    if (el.tagName === 'VIDEO') { const t = ui.vt && ui.vt.id === (ui.sheet || {}).id ? ui.vt.t : 0; el.currentTime = t; if (!(ui.vt && ui.vt.done)) el.play().catch(() => { el.muted = true; el.play().catch(() => {}); }); } }).catch(() => {}); });
+}
+
 /* ---------- Hjulet ---------- */
 const WCOL = ['#e8452c', '#f2a61c', '#2f6fd6', '#7b3fc4', '#1f9e8f', '#c41c3c', '#2c9a48', '#c2297a'];
 function drawWheel(rot = 0) {
@@ -469,7 +486,7 @@ function spin() {
   const t0 = performance.now(); const dur = 4200;
   ui.spin = true;
   const tick = (t) => { const p = Math.min(1, (t - t0) / dur); const ease = 1 - Math.pow(1 - p, 4); ui.rot = from + (target - from) * ease; drawWheel(ui.rot);
-    if (p < 1 && document.getElementById('bxWheel')) requestAnimationFrame(tick); else { ui.spin = false; setTimeout(() => { ui.sheet = { t: 'show', id: ui.wheel[pick], wheel: true }; C.rerender(); }, 500); } };
+    if (p < 1 && document.getElementById('bxWheel')) requestAnimationFrame(tick); else { ui.spin = false; setTimeout(() => { ui.sheet = { t: 'show', id: ui.wheel[pick], wheel: true }; ui.vt = { id: ui.wheel[pick], t: 0 }; C.rerender(); }, 500); } };
   requestAnimationFrame(tick);
 }
 function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
@@ -507,7 +524,8 @@ export function act(b, el) {
   if (b === 'close') ui.sheet = null;
   else if (b === 'v') { if (d.v === 'mix') ui.sheet = { t: 'mix' }; else { ui.v = d.v; ui.f = 'Alle'; ui.q = ''; if (d.v === 'make' && !ui.scope) ui.scope = B().items.length ? 'nu' : 'alle'; } }
   else if (b === 'f') ui.f = d.f;
-  else if (b === 'show') { ui.sheet = { t: 'show', id: d.id }; ui.last = null; }
+  else if (b === 'noop') return;
+  else if (b === 'show') { ui.sheet = { t: 'show', id: d.id }; ui.last = null; ui.vt = { id: d.id, t: 0 }; }
   else if (b === 'sort') ui.sort = d.s;
   else if (b === 'scope') { ui.scope = d.s; ui.f = 'Alle'; }
   else if (b === 'tsort') ui.tsort = d.s;
@@ -546,7 +564,7 @@ export function act(b, el) {
 }
 
 /* Tegn hjulet, når siden er tegnet; søgefelter */
-export function after() { if (!ui.spin) drawWheel(ui.rot || 0); fit(); }
+export function after() { if (!ui.spin) drawWheel(ui.rot || 0); fit(); fillMedia(); }
 /* Baren fylder resten af skærmen, så intet skal rulles (lister ruller inde i baren) */
 function fit() {
   const bx = document.querySelector('.bx'); const m = document.getElementById('main'); if (!bx || !m) return;
@@ -564,6 +582,8 @@ export function init(ctx) {
     if (t.matches('[data-barmix]') && ui.sheet) ui.sheet.q = t.value;
     if (t.matches('[data-rcf]') && ui.sheet && ui.sheet.f) ui.sheet.f[t.dataset.rcf] = t.value;
     if (t.matches('[data-rcpick]') && ui.sheet) { ui.sheet.q = t.value; clearTimeout(init.qt); init.qt = setTimeout(() => { const pos = t.selectionStart; C.rerender(); const n = document.querySelector('[data-rcpick]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); } });
+  document.addEventListener('timeupdate', (ev) => { if (ev.target.classList && ev.target.classList.contains('bx-vd') && ui.sheet) ui.vt = { id: ui.sheet.id, t: ev.target.currentTime }; }, true);
+  document.addEventListener('ended', (ev) => { if (ev.target.classList && ev.target.classList.contains('bx-vd') && ui.sheet) ui.vt = { id: ui.sheet.id, t: ev.target.duration || 0, done: true }; }, true);
   // Tryk inde i et vindue må ikke lukke det (baggrunden lukker)
   document.addEventListener('click', (ev) => { const c = ev.target.closest && ev.target.closest('.bx-card'); if (!c) return; const a = ev.target.closest('[data-act]'); if (a && a.classList.contains('bx-sheet')) ev.stopPropagation(); }, true);
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('[data-barmix]')) { ui.sheet.q = ev.target.value; mix(ev.target.value); } });
@@ -595,6 +615,14 @@ const CSS = `
 .bx-opts{display:flex;flex-direction:column;gap:8px}
 .bx-opt{min-height:48px;border-radius:14px;border:1.5px solid #fff1c4;background:linear-gradient(#ffe7a3,#e9bf62);color:#4a2405;font-size:17px;font-weight:600;text-align:left;padding:8px 16px;box-shadow:0 0 0 1.5px #9a6a22,0 4px 10px rgba(0,0,0,.35)}
 .bx-opt em{display:block;font-style:normal;font-weight:400;font-size:13px;opacity:.8}
+.bx-home.photo{background:#0a0604}
+.bx-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.bx-home.photo .bx-order{top:auto;bottom:4%;right:3%}
+.bx-sheet.serve{padding:0;background:#000;display:block;overflow:hidden}
+.bx-vd{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.bx-x{position:absolute;top:12px;right:12px;z-index:3;width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,240,200,.6);background:rgba(20,10,4,.55);color:#fff;font-size:28px;line-height:1;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.bx-card.glass{position:absolute;left:3%;right:3%;bottom:3%;width:auto;max-height:52%;overflow:auto;z-index:2;background:rgba(24,12,6,.62);border:1.5px solid rgba(255,211,106,.65);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);animation:bxUp .6s cubic-bezier(.2,.8,.2,1) .4s both}
+@keyframes bxUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .bx-wcard{width:min(620px,100%)}.bx-wcard h2{text-align:center;margin-bottom:10px}
 .bx-body>*,.bx-buys>*{flex-shrink:0}
 .bx-home{display:flex;flex-direction:column;gap:12px}
@@ -709,7 +737,29 @@ const CSS = `
   .bx-top button{grid-template-columns:34px 48px minmax(0,1fr);row-gap:4px}.bx-ts{grid-column:3;align-items:flex-start}.bx-no{width:32px;height:32px;font-size:15px}.bx-ring.sm{width:46px;height:46px}.bx-ring.sm svg{width:34px;height:34px}
   .bx-stars button{width:52px;height:52px;font-size:42px}
 }
+/* Luksus-knapper: sort lak med kant af poleret messing (dec. 2026) */
+.bx{--brass:linear-gradient(135deg,#fff0bf 0%,#d9ab52 18%,#8a5a1c 38%,#f6dc93 52%,#a8752a 70%,#ffe8a8 86%,#9a6a24 100%);--lak:linear-gradient(180deg,#24170f 0%,#120a06 55%,#0a0604 100%)}
+.bx-plate,.bx-opt,.bx-chips button,.bx-seg2 button,.bx-who button,.bx-picks button,.bx-seg button,.bx-round,.bx-step button,.bx-bl button,.bx-glasses button{
+  border:2px solid transparent!important;background:var(--lak) padding-box,var(--brass) border-box!important;color:#f1d48a!important;
+  box-shadow:inset 0 1px 0 rgba(255,236,190,.18),inset 0 -2px 6px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.45)!important;text-shadow:0 1px 0 rgba(0,0,0,.6);transition:transform .12s,filter .2s}
+.bx-plate b,.bx-opt{letter-spacing:.06em}
+.bx-plate b{text-transform:uppercase;font-size:13px;font-weight:600}
+.bx-plate small,.bx-opt em{color:#c9b07a!important;opacity:.9}
+.bx-plate:active,.bx-opt:active,.bx-chips button:active{transform:translateY(1px) scale(.99);filter:brightness(1.15)}
+.bx-plate.on,.bx-chips button.on,.bx-seg2 button.on,.bx-who button.on,.bx-picks button.on,.bx-seg button.on,.bx-glasses button.on{
+  background:linear-gradient(180deg,#5a1420 0%,#320a12 60%,#1e060b 100%) padding-box,var(--brass) border-box!important;color:#ffe7a6!important;
+  box-shadow:inset 0 1px 0 rgba(255,220,180,.25),0 0 14px rgba(240,190,90,.45),0 4px 12px rgba(0,0,0,.45)!important}
+.bx-gold,.bx-mini,.bx-newrc{border:2px solid transparent!important;background:linear-gradient(180deg,#fff0bf,#e8bf62 45%,#b8862e 100%) padding-box,linear-gradient(135deg,#7a4a12,#ffe8a8,#7a4a12) border-box!important;color:#2a1604!important;text-shadow:0 1px 0 rgba(255,240,200,.6);letter-spacing:.05em;box-shadow:inset 0 1px 0 #fff8dc,inset 0 -2px 4px rgba(120,70,10,.45),0 6px 16px rgba(0,0,0,.45),0 0 12px rgba(240,190,90,.3)!important}
+.bx-opt{border-radius:14px!important}
+.bx-q2{background:linear-gradient(180deg,#fffaf0,#f4e6c8);border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px #c99a46,0 10px 24px rgba(0,0,0,.45)}
+.bx-q2::after{border-right-color:#c99a46}
+.bx-sign{border:3px solid transparent;background:linear-gradient(#2a1410,#120806) padding-box,var(--brass) border-box}
+.bx-counter{background:linear-gradient(180deg,#2a170c,#160b06);border-top:2px solid #c99a46;border-bottom:2px solid #6a4416}
+.bx-q,.bx-in{box-shadow:0 0 0 2px #b8862e}
+.bx-card{border:3px solid transparent!important;background:linear-gradient(#2a160d,#160b06) padding-box,var(--brass) border-box!important}
+.bx-card.glass{background:linear-gradient(rgba(24,12,6,.66),rgba(14,7,4,.72)) padding-box,var(--brass) border-box!important}
 @media (max-width:640px){
+  .bx-home.photo .bx-order{position:absolute;left:0;right:0;bottom:0;padding:8px}.bx-card.glass{max-height:60%;left:2%;right:2%;bottom:2%;padding:14px}
   html.mob .md-page.bar-on>.auh{display:none}
   html.mob .md-page.bar-on>.auh-tabs,html.mob .md-page.bar-on>.md-tabs{margin-top:0!important}
   .bx-lights{height:16px}.bx-lights i{width:8px;height:8px}.bx-hdr{display:none}
