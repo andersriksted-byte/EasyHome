@@ -193,7 +193,7 @@ function buyMore() {
     if (rs.length > solo + 1) pairs.push({ keys: [cand[i], cand[j]], rs }); }
   pairs.sort((a, b) => b.rs.length - a.rs.length);
   const near = RL.filter((rc) => !now.has(rc.id) && missing(rc, h).length === 1);
-  return { one: one.slice(0, 8), two: pairs.slice(0, 4), near };
+  return { one: one.slice(0, 9), two: pairs.slice(0, 6), near };
 }
 const val = () => B().items.reduce((s, i) => s + (+i.price || 0) * Math.max(0, (i.n ?? 1) - 1 + (i.fill ?? 1)), 0);
 const nBottles = () => B().items.reduce((s, i) => s + (i.n ?? 1), 0);
@@ -423,24 +423,30 @@ function vTop(o) {
   let list = allDrinks().map((r) => ({ r, ...rateOf(r.id) })).filter((x) => x.n);
   if (q) list = list.filter((x) => x.r.n.toLowerCase().includes(q));
   list.sort(ui.tsort === 'antal' ? (a, b) => (b.n - a.n) || (b.avg - a.avg) : ui.tsort === 'nyeste' ? (a, b) => String(b.last).localeCompare(String(a.last)) : (a, b) => (b.avg - a.avg) || (b.n - a.n));
-  const sorts = [['stjerner', '★ Flest stjerner'], ['antal', 'Flest bedømmelser'], ['nyeste', 'Nyeste']];
+  const sorts = [['stjerner', '★ Stjerner'], ['antal', 'Flest'], ['nyeste', 'Nyeste']];
   const total = Object.values(B().rates).reduce((a, l) => a + (l || []).length, 0);
   if (o && o.res) return topRes(list, h, q);
-  return `<div class="bx-h"><h2>Topliste</h2><input class="bx-q" data-barq type="search" placeholder="Søg drink" value="${e(ui.q)}"></div>
-    <div class="bx-chips">${sorts.map(([k, l]) => btn('tsort', l, `data-s="${k}"`, ui.tsort === k ? 'on' : '')).join('')}<span class="bx-stat">${total} ${total === 1 ? 'bedømmelse' : 'bedømmelser'}</span></div>
+  return `<div class="bx-tl1"><input class="bx-q" data-barq type="search" enterkeyhint="search" placeholder="Søg drink" value="${e(ui.q)}"><div class="bx-tog">${sorts.map(([k, l]) => btn('tsort', l, `data-s="${k}"`, ui.tsort === k ? 'on' : '')).join('')}</div><span class="bx-stat">${total} ${total === 1 ? 'bedømmelse' : 'bedømmelser'}</span></div>
     <div class="bx-res">${topRes(list, h, q)}</div>`;
 }
 function topRes(list, h, q) {
-  return `${list.length ? `<ol class="bx-top">${list.map((x, i) => `<li><button data-act="bar" data-b="show" data-id="${e(x.r.id)}"><span class="bx-no${i < 3 ? ' m' + i : ''}">${i + 1}</span><span class="bx-ring sm">${glass(x.r, 44)}</span><span class="bx-tn"><b>${e(x.r.n)}</b><small>${x.r.mine ? 'Egen drink' : e(x.r.k)}${!x.r.mine && !missing(x.r, h).length ? ' · kan laves nu' : ''}</small></span><span class="bx-ts">${stars(x.avg, ' lg')}<em><b>${x.avg.toFixed(1).replace('.', ',')}</b> · ${x.n} ${x.n === 1 ? 'bedømmelse' : 'bedømmelser'}</em></span></button></li>`).join('')}</ol>`
-      : `<div class="bx-empty">${say(q ? 'Ingen bedømte drinks matcher.' : 'Ingen har givet stjerner endnu. Åbn en drink og tryk på stjernerne – gæster må også gerne!')}</div>`}`;
+  if (!list.length) return `<div class="bx-empty">${say(q ? 'Ingen bedømte drinks matcher.' : 'Ingen har givet stjerner endnu. Åbn en drink og tryk på stjernerne – gæster må også gerne!')}</div>`;
+  const sub = (x) => `${x.avg.toFixed(1).replace('.', ',')} · ${x.n} ${x.n === 1 ? 'bedømmelse' : 'bedømmelser'}`;
+  const pod = list.slice(0, 3); const order = pod.length === 3 ? [1, 0, 2] : pod.length === 2 ? [1, 0] : [0];
+  const MED = ['Guld', 'Sølv', 'Bronze'];
+  const podium = `<div class="bx-pod">${order.map((i) => { const x = pod[i]; return `<button class="bx-pd p${i}" data-act="bar" data-b="show" data-id="${e(x.r.id)}"><span class="bx-pdl"></span>${glass(x.r, i === 0 ? 150 : 118)}<span class="bx-pdm">${i + 1}</span><span class="bx-pdp"><b>${e(x.r.n)}</b>${stars(x.avg, '')}<small>${sub(x)}</small></span><span class="bx-pds">${MED[i]}</span></button>`; }).join('')}</div>`;
+  const rest = list.slice(3);
+  return `${podium}${rest.length ? `<div class="bx-menu bx-topm"><div class="bx-ms"><h4><span>Resten af listen</span></h4>${rest.map((x, k) => `<button class="bx-mr" data-act="bar" data-b="show" data-id="${e(x.r.id)}"><span class="bx-rk">${k + 4}</span>${glass(x.r, 58)}<span class="bx-mt"><b>${e(x.r.n)}</b><i>${x.r.mine ? 'Egen drink' : e(x.r.k)}${!x.r.mine && !missing(x.r, h).length ? ' · kan laves nu' : ''}</i></span><span class="bx-ml"></span><span class="bx-mp">${stars(x.avg, '')}<small>${sub(x)}</small></span></button>`).join('')}</div></div>` : ''}`;
 }
 function vBuy() {
-  const { one, two, near } = buyMore(); const shop = (keys) => btn('shop', '＋ Indkøb', `data-k="${e(keys.join(','))}"`, 'bx-mini');
-  const row = (x) => `<div class="bx-buy"><div class="bx-bk">${x.keys.map((k) => `<span class="bx-ing" style="--ic:${(ING[k] || ING.andet)[2]}">${e(ingName(k))}</span>`).join('<i>+</i>')}</div><div class="bx-bn"><b>+${x.rs.length}</b><small>${x.rs.length === 1 ? 'drink' : 'drinks'}</small></div><div class="bx-bl">${x.rs.slice(0, 6).map((r) => `<button data-act="bar" data-b="show" data-id="${e(r.id)}">${e(r.n)}</button>`).join('')}${x.rs.length > 6 ? `<span>+${x.rs.length - 6}</span>` : ''}</div>${shop(x.keys)}</div>`;
-  return `<div class="bx-h"><h2>Køb for flere</h2></div>
-    ${one.length ? `<h3>Én ting mere</h3><div class="bx-buys">${one.map(row).join('')}</div>` : say('I kan lave alt, jeg kender – skål!')}
-    ${two.length ? `<h3>To ting sammen</h3><div class="bx-buys">${two.map(row).join('')}</div>` : ''}
-    ${near.length ? `<h3>Mangler kun én ingrediens</h3><div class="bx-grid">${near.map((r) => card(r, 0, have())).join('')}</div>` : ''}`;
+  const { one, two } = buyMore(); const mode = ui.buy === 'two' && two.length ? 'two' : 'one'; const list = (mode === 'two' ? two : one).slice(0, 9);
+  const tile = (x, i) => `<div class="bx-bt${i === 0 ? ' top' : ''}"><div class="bx-btk">${x.keys.map((k) => `<span><i style="--ic:${(ING[k] || ING.andet)[2]}"></i>${e(ingName(k).split(' (')[0])}</span>`).join('<em>+</em>')}</div>
+    <div class="bx-btn"><b>+${x.rs.length}</b><small>${x.rs.length === 1 ? 'drink' : 'drinks'}</small></div>
+    <div class="bx-btg">${x.rs.slice(0, 4).map((r) => `<button data-act="bar" data-b="show" data-id="${e(r.id)}" title="${e(r.n)}">${glass(r, 44)}</button>`).join('')}</div>
+    <p>${e(x.rs.slice(0, 4).map((r) => r.n).join(' · '))}${x.rs.length > 4 ? ` <u>+${x.rs.length - 4}</u>` : ''}</p>
+    ${btn('shop', '＋ Indkøb', `data-k="${e(x.keys.join(','))}"`, 'bx-mini')}</div>`;
+  return `<div class="bx-tl1 bx-buyh"><div class="bx-tog">${btn('buymode', `Én ting <em>${one.length}</em>`, 'data-m="one"', mode === 'one' ? 'on' : '')}${two.length ? btn('buymode', `To ting <em>${two.length}</em>`, 'data-m="two"', mode === 'two' ? 'on' : '') : ''}</div></div>
+    ${list.length ? `<div class="bx-bts">${list.map(tile).join('')}</div>` : say('I kan lave alt, jeg kender – skål!')}`;
 }
 function vShelf() {
   const items = B().items.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'da'));
@@ -454,12 +460,13 @@ function vShelf() {
     ${list.length ? `<div class="bx-shelf">${list.map((i) => `<button class="bx-it" data-act="bar" data-b="edit" data-id="${e(i.id)}">${(i.n ?? 1) > 1 ? `<em>×${i.n}</em>` : ''}${bottle(i)}<b>${e(i.name || ingName(i.key))}</b><small>${fillTxt(i.fill ?? 1)}</small></button>`).join('')}</div>` : `<div class="bx-empty">${say('Hylderne er tomme. Tag et billede af en flaske, eller vælg fra listen.')}</div>`}`;
 }
 
+const rated = (id, who) => ((B().rates || {})[id] || []).some((x) => String(x.by || '').replace(' (gæst)', '').toLowerCase() === String(who).trim().toLowerCase());
 function rateBox(rc) {
   const r = rateOf(rc.id); const who = ['Gæst', ...(C.members ? C.members() : []).map((m) => (m.name || '').split(' ')[0]).filter(Boolean)];
-  const done = ui.last && ui.last.id === rc.id;
+  const done = ui.last && ui.last.id === rc.id; const me = (ui.who || 'Gæst') === 'Gæst' ? '' : ui.who; const mineS = me ? (((B().rates || {})[rc.id] || []).find((x) => String(x.by || '').toLowerCase() === me.toLowerCase()) || {}).s || 0 : 0;
   return `<div class="bx-rate"><div class="bx-rh"><b>Hvad synes du?</b>${r.n ? `<span>${stars(r.avg)} ${r.avg.toFixed(1).replace('.', ',')} · ${r.n} ${r.n === 1 ? 'bedømmelse' : 'bedømmelser'}</span>` : '<span>Ingen stjerner endnu</span>'}</div>
     ${done ? `<div class="bx-thx">Tak, ${e(ui.last.by)}! ${'★'.repeat(ui.last.s)}${btn('unrate', 'Fortryd', '', 'bx-link')}${btn('again', 'En til', '', 'bx-link')}</div>`
-      : `<div class="bx-who">${who.map((w) => btn('who', e(w), `data-w="${e(w)}"`, ui.who === w ? 'on' : '')).join('')}</div>${(ui.who || 'Gæst') === 'Gæst' ? `<input class="bx-in bx-gname" data-barguest maxlength="30" placeholder="Skriv dit navn" value="${e(ui.guest || '')}">` : ''}<div class="bx-stars">${[1, 2, 3, 4, 5].map((k) => btn('rate', '★', `data-s="${k}" data-id="${e(rc.id)}" aria-label="${k} stjerner"`)).join('')}</div>`}</div>`;
+      : `<div class="bx-who">${who.map((w) => { const done2 = w !== 'Gæst' && rated(rc.id, w); return btn('who', `${done2 ? '✓ ' : ''}${e(w)}`, `data-w="${e(w)}"`, (ui.who === w ? 'on' : '') + (done2 ? ' done' : '')); }).join('')}</div>${(ui.who || 'Gæst') === 'Gæst' ? `<input class="bx-in bx-gname" data-barguest maxlength="30" placeholder="Skriv dit navn" value="${e(ui.guest || '')}">` : ''}<div class="bx-stars">${[1, 2, 3, 4, 5].map((k) => btn('rate', '★', `data-s="${k}" data-id="${e(rc.id)}" aria-label="${k} stjerner"`, mineS >= k ? 'lit' : '')).join('')}</div>${mineS ? `<div class="bx-mine">${btn('unrate2', 'Slet min bedømmelse', `data-id="${e(rc.id)}"`, 'bx-link')}</div>` : ''}`}</div>`;
 }
 function vSheet() {
   const s = ui.sheet; if (!s) return '';
@@ -701,6 +708,7 @@ export function act(b, el) {
   if (b === 'close') ui.sheet = null;
   else if (b === 'v') { if (d.v === 'mix') ui.sheet = { t: 'mix' }; else { ui.v = d.v; ui.f = 'Alle'; ui.q = ''; if (d.v === 'make' && !ui.scope) ui.scope = B().items.length ? 'nu' : 'alle'; } }
   else if (b === 'f') ui.f = d.f;
+  else if (b === 'buymode') ui.buy = d.m;
   else if (b === 'ing') ui.ing = ui.ing === d.k ? null : d.k;
   else if (b === 'mixwith') { ui.sheet = { t: 'mix', q: 'Med ' + ingName(d.k).split(' (')[0].toLowerCase() }; C.rerender(); mix(ui.sheet.q); return; }
   else if (b === 'noop') return;
@@ -712,7 +720,8 @@ export function act(b, el) {
   else if (b === 'scope') { ui.scope = d.s; ui.f = 'Alle'; ui.ing = null; }
   else if (b === 'tsort') ui.tsort = d.s;
   else if (b === 'who') ui.who = d.w;
-  else if (b === 'rate') { const id = d.id; const r = B().rates; const g = (ui.guest || '').trim(); const by = (ui.who || 'Gæst') === 'Gæst' ? (g ? g + ' (gæst)' : 'Gæst') : ui.who; (r[id] = r[id] || []).push({ s: +d.s, by, at: new Date().toISOString() }); ui.last = { id, s: +d.s, by: by.replace(' (gæst)', '') }; persist(); if (+d.s === 5 && C.gold) C.gold(); }
+  else if (b === 'unrate2') { const me = ui.who; const r = B().rates; r[d.id] = (r[d.id] || []).filter((x) => String(x.by || '').toLowerCase() !== String(me).toLowerCase()); if (!r[d.id].length) delete r[d.id]; persist(); C.toast('Bedømmelsen er slettet'); }
+  else if (b === 'rate') { const id = d.id; const r = B().rates; const g = (ui.guest || '').trim(); const isG = (ui.who || 'Gæst') === 'Gæst'; if (isG && !g) { C.toast('Skriv dit navn først'); return; } const who2 = isG ? g : ui.who; const old = (r[id] || []).find((x) => String(x.by || '').replace(' (gæst)', '').toLowerCase() === who2.toLowerCase()); if (old) { old.s = +d.s; old.at = new Date().toISOString(); ui.last = { id, s: +d.s, by: who2 }; persist(); if (+d.s === 5 && C.gold) C.gold(); C.rerender(); return; } const by = (ui.who || 'Gæst') === 'Gæst' ? (g ? g + ' (gæst)' : 'Gæst') : ui.who; (r[id] = r[id] || []).push({ s: +d.s, by, at: new Date().toISOString() }); ui.last = { id, s: +d.s, by: by.replace(' (gæst)', '') }; persist(); if (+d.s === 5 && C.gold) C.gold(); }
   else if (b === 'unrate') { const l = ui.last && B().rates[ui.last.id]; if (l && l.length) { l.pop(); if (!l.length) delete B().rates[ui.last.id]; persist(); } ui.last = null; }
   else if (b === 'again') { ui.last = null; ui.who = 'Gæst'; }
   else if (b === 'spin') { spin(); return; }
@@ -897,16 +906,47 @@ const CSS = `
 .bx-mp small{font-size:11px;font-weight:400;opacity:.8}.bx-mp u{text-decoration:none;font-size:13px;color:#ffd36a}
 .bx-mr.miss{opacity:.72}
 .bx-res>h3{color:#e9c67a;letter-spacing:.2em;text-transform:uppercase;font-size:13px;margin:6px 4px 6px}
+.bx-who button.done{opacity:.85}.bx-stars button.lit{color:#ffd36a;text-shadow:0 0 10px rgba(255,200,90,.7)}.bx-mine{display:flex;justify-content:center;margin-top:4px}
 .bx-gname{margin:0 0 8px;height:44px}
 .bx-opts.bx-opts2,.bx-home.photo .bx-opts.bx-opts2{display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px}
 .bx-opts2 .bx-opt{flex:0 1 auto;height:64px;min-height:64px;padding:0 30px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:12px}
 .bx-order-mic{flex:0 1 460px!important;min-width:300px}.bx-order-mic.on{background:linear-gradient(180deg,#5a1420,#320a12) padding-box,var(--brass) border-box!important;color:#fff!important;animation:bxTalk 1.2s ease-in-out infinite}
 .bx-mk{margin:10px 0 4px;padding:10px 12px;border:1.5px dashed #c9a052;border-radius:14px}.bx-mk b{display:block;margin-bottom:6px;color:#ffe6a8}
 label.bx-plus{display:grid;place-items:center;cursor:pointer}
+.bx-buyh{justify-content:center}
+.bx-bts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.bx-bt{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 14px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(40,22,12,.9),rgba(16,9,5,.92));border:1.5px solid rgba(201,160,82,.6)}
+.bx-bt.top{border-color:#ffd36a;box-shadow:inset 0 0 18px rgba(255,200,90,.18)}
+.bx-btk{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-size:17px;font-weight:600;color:#fff3dc}
+.bx-btk span{display:inline-flex;align-items:center;gap:7px}.bx-btk i{width:12px;height:12px;border-radius:50%;background:var(--ic);box-shadow:0 0 0 2px rgba(255,255,255,.25)}.bx-btk em{font-style:normal;color:#c9a052}
+.bx-btn{display:flex;align-items:baseline;gap:6px;color:#9dff9a}.bx-btn b{font-size:40px;font-weight:300;line-height:1}.bx-btn small{font-size:13px;color:#d9c39a}
+.bx-btg{display:flex;justify-content:center;gap:2px;max-width:100%;overflow:hidden}.bx-btg button{border:0;background:none;padding:0;border-radius:10px}
+.bx-bt p{margin:0;font-size:13px;color:#d9c39a;font-style:italic;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}.bx-bt p u{text-decoration:none;color:#ffd36a;font-style:normal}
+.bx-bt .bx-mini{margin-top:auto}
+.bx-top button{grid-template-columns:48px 88px minmax(0,1fr) auto!important;gap:16px!important;padding:10px 18px!important;background:linear-gradient(180deg,rgba(40,22,12,.9),rgba(16,9,5,.92))!important}
+.bx-tg{display:grid;place-items:center;width:88px;height:88px}
+.bx-tn b{display:block;font-size:20px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#ffe9b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx-tn small{display:block;font-style:italic;font-size:14px;color:#d9c39a;margin-top:2px}
+.bx-tl1 .bx-stat{flex:none}
+.bx-pod{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin:6px 0 18px;padding:10px 0 0}
+.bx-pd{position:relative;flex:0 1 300px;display:flex;flex-direction:column;align-items:center;border:0;background:none;color:inherit;padding:0}
+.bx-pdl{position:absolute;left:50%;top:-10px;width:120%;height:78%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,214,140,.28),rgba(255,214,140,0));pointer-events:none}
+.bx-pd .bx-gls{position:relative;z-index:1;margin-bottom:-6px}
+.bx-pdm{position:absolute;z-index:2;top:8px;right:16%;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:700;color:#3a2108;background:radial-gradient(circle at 35% 30%,#fff6c8,#e7b84a 55%,#9a6a1e);box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.bx-pd.p1 .bx-pdm{background:radial-gradient(circle at 35% 30%,#ffffff,#c9ccd2 55%,#7c8088)}.bx-pd.p2 .bx-pdm{background:radial-gradient(circle at 35% 30%,#ffd9b0,#c4813f 55%,#7a4818);color:#2a1406}
+.bx-pdp{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px 12px;border-radius:12px 12px 4px 4px;border:2px solid transparent;background:linear-gradient(180deg,#2a170c,#140a05) padding-box,var(--brass) border-box}
+.bx-pd.p0 .bx-pdp{padding-bottom:40px}.bx-pd.p1 .bx-pdp{padding-bottom:22px}.bx-pd.p2 .bx-pdp{padding-bottom:12px}
+.bx-pdp b{font-size:18px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#ffe9b8;text-align:center;line-height:1.15}
+.bx-pd.p0 .bx-pdp b{font-size:22px}
+.bx-pdp small{font-size:12.5px;color:#d9c39a}
+.bx-pds{margin-top:6px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#c9a052}
+.bx-topm{column-count:1!important}
+.bx-rk{flex:none;width:30px;text-align:center;font-size:18px;font-weight:600;color:#c9a052}
+.bx-mp .bx-stars2,.bx-mp span{font-size:15px}
 .bx-mixme{display:flex;justify-content:center;margin:-2px 0 12px}.bx-mixme button{min-height:48px;padding:0 22px;border-radius:99px;font-size:16px;font-weight:600}
 .bx-scrollx::-webkit-scrollbar{display:none}
 .bx-grid,.bx-shelf{contain:paint}.bx-dr,.bx-it{contain:layout paint}.bx-scrollx button{flex:none}
-.bx-ring{width:112px!important;height:112px!important}
+.bx-dr .bx-ring{width:112px!important;height:112px!important}
 
 .bx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 12px;padding-bottom:6px}
 .bx-dr{border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0}
@@ -1016,9 +1056,12 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx-q,.bx-in{box-shadow:0 0 0 2px #b8862e}
 .bx-card{border:3px solid transparent!important;background:linear-gradient(#2a160d,#160b06) padding-box,var(--brass) border-box!important}
 .bx-card.glass{background:linear-gradient(rgba(24,12,6,.66),rgba(14,7,4,.72)) padding-box,var(--brass) border-box!important}
-@media (max-width:640px){.bx-tl1{flex-wrap:wrap}.bx-tl1 .bx-q{flex:1 1 100%}.bx-tog{flex:1 1 0;min-width:0}.bx-tog button{flex:1 1 auto;min-width:0;padding:0 8px;font-size:13px;overflow:hidden}.bx-tog button em{display:none}.bx-sel{padding:0 28px 0 34px;background-position:right 10px center,left 10px center,0 0,0 0}.bx-ring{width:92px!important;height:92px!important}}
+@media (max-width:640px){.bx-tl1{flex-wrap:wrap}.bx-tl1 .bx-q{flex:1 1 100%}.bx-tog{flex:1 1 0;min-width:0}.bx-tog button{flex:1 1 auto;min-width:0;padding:0 8px;font-size:13px;overflow:hidden}.bx-tog button em{display:none}.bx-sel{padding:0 28px 0 34px;background-position:right 10px center,left 10px center,0 0,0 0}.bx-dr .bx-ring{width:92px!important;height:92px!important}}
 @media (max-width:640px){.bx-shh{flex-wrap:wrap}.bx-shh .bx-add{margin:0;width:100%}.bx-shh .bx-add button{flex:1;white-space:nowrap;padding:0 10px;font-size:15px}}
 @media (max-width:640px){.bx-menu{column-count:1;padding:18px 14px 10px}.bx-mt b{font-size:15px}}
+@media (max-width:640px){.bx-bts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bx-bt{padding:12px 8px}.bx-btn b{font-size:30px}.bx-btk{font-size:14px}.bx-btg svg{width:34px;height:34px}}
+@media (max-width:640px){.bx-top button{grid-template-columns:30px 60px minmax(0,1fr)!important;gap:10px!important;padding:8px 10px!important}.bx-tg{width:60px;height:60px}.bx-tg svg{width:60px;height:60px}.bx-tn b{font-size:15px}.bx-top .bx-ts{grid-column:3}.bx-tl1 .bx-stat{display:none}}
+@media (max-width:640px){.bx-pod{gap:6px}.bx-pd .bx-gls{width:78px;height:78px}.bx-pd.p0 .bx-gls{width:96px;height:96px}.bx-pdp b{font-size:12px!important;letter-spacing:.04em}.bx-pdp small{font-size:10px}.bx-pdm{width:28px;height:28px;font-size:14px;right:6%}.bx-pds{display:none}}
 @media (max-width:640px){
   .bx-home.photo{display:flex!important;flex-direction:column;height:100%}.bx-home.photo .bx-ph{position:relative;inset:auto;flex:1 1 auto;min-height:0;object-position:50% 30%}.bx-home.photo .bx-order{position:relative;padding:8px;background:linear-gradient(180deg,#140a05,#0a0604)}.bx-home.photo .bx-opts{grid-template-columns:1fr 1fr;grid-auto-flow:row}.bx-home.photo .bx-q2 b{font-size:17px}.bx-home.photo .bx-q2 small{display:none}.bx-home.photo .bx-opt{min-height:42px}
   .bx-sheet.serve{grid-template-columns:1fr;grid-template-rows:minmax(0,46fr) minmax(0,54fr)}.bx-vd{grid-column:1;grid-row:1;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 10%);mask-image:linear-gradient(0deg,transparent 0,#000 10%)}.bx-card.glass{grid-column:1;grid-row:2;align-self:stretch;margin:0 2% 2%;max-height:none;padding:14px}

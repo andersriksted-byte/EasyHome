@@ -1,5 +1,5 @@
 {
-  "version": "1.374.1",
+  "version": "1.375.0",
   "files": [
     "index.html",
     "app.js",
@@ -71,6 +71,16 @@
     "bar-b0.png"
   ],
   "notes": [
+    {
+      "version": "1.375.0",
+      "date": "28. december 2026",
+      "title": "Pænere Køb for flere og Topliste",
+      "items": [
+        "Køb for flere viser nu store, overskuelige kort – vælg Én ting eller To ting øverst.",
+        "Toplisten har fået et podie med guld, sølv og bronze, og resten står som på barkortet.",
+        "Hver person kan kun give stjerner én gang pr. drink – men kan rette eller slette sin bedømmelse."
+      ]
+    },
     {
       "version": "1.374.1",
       "date": "28. december 2026",
