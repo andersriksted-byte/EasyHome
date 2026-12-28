@@ -37,7 +37,10 @@ export async function syncNow() {
     const r = await (await workerFetch('/settings')).json();
     const local = settings.updatedAt || 0;
     if (r && r.data && (!syncedOnce() || (r.updatedAt || 0) > local)) {
+      /* Ændringer på denne skærm, der endnu ikke er sendt, må ikke forsvinde, fordi en anden skærm har gemt imens: de felter, kun denne skærm har ændret, lægges ovenpå igen */
+      let mineNow = null; try { const base = lastSig ? JSON.parse(lastSig) : null; if (base) { const cur = sharedSettings(); mineNow = {}; Object.keys(cur).forEach((k) => { const c = JSON.stringify(cur[k]); if (c !== JSON.stringify(base[k]) && c !== JSON.stringify(r.data[k])) mineNow[k] = cur[k]; }); if (!Object.keys(mineNow).length) mineNow = null; } } catch (e) { mineNow = null; }
       applyShared(r.data, r.updatedAt || Date.now()); try { lastSig = JSON.stringify(sharedSettings()); } catch (e) { /* */ }
+      if (mineNow) { Object.assign(settings, mineNow); save(); }
       markSynced(); syncState.ok = true; syncState.last = new Date(); syncState.msg = '';
       onRemoteChange();
     } else if (!r || !r.data || local > (r.updatedAt || 0)) {

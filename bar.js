@@ -218,7 +218,9 @@ const GLASS = {
 };
 const DCOL = { Highball: '#5fc4e8', Bobler: '#f7c948', Klassiker: '#e2563b', Sour: '#f2e05c', Dessert: '#a8744a', Varm: '#d98a3d', Tiki: '#ff9a3c', Shot: '#c47a3a', 'Uden alkohol': '#7fd47a', Egen: '#e58ad9' };
 const glass = (rc, sz = 64) => `<svg class="bx-gls" viewBox="0 0 100 100" width="${sz}" height="${sz}" style="--lq:${DCOL[rc.k] || '#e58ad9'}">${GLASS[rc.g] || GLASS.rk}</svg>`;
+const BIMG = (f) => (f >= 0.875 ? 'bar-b100' : f >= 0.625 ? 'bar-b75' : f >= 0.375 ? 'bar-b50' : f > 0 ? 'bar-b25' : 'bar-b0');
 const bottle = (it) => { const col = (ING[it.key] || ING.andet)[2]; const f = Math.max(0, Math.min(1, it.fill ?? 1));
+  const bi = BIMG(f); if (hasMed(bi)) return `<span class="bx-bimg"><img data-barmed="${bi}" alt=""><i>${e(ingName(it.key))}</i></span>`;
   const top = 92 - 56 * f;
   return `<svg viewBox="0 0 60 100" class="bx-btl"><defs><clipPath id="bc${it.id}"><path d="M24 6h12v18c8 4 12 10 12 18v50a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V42c0-8 4-14 12-18z"/></clipPath></defs>
     <path d="M24 6h12v18c8 4 12 10 12 18v50a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V42c0-8 4-14 12-18z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
@@ -316,7 +318,7 @@ function vHome() {
   const sub = B().items.length ? (mk.length ? `Jeg kan lave ${mk.length} ${mk.length === 1 ? 'drink' : 'drinks'} med det, I har.` : 'Med lidt flere ingredienser kan jeg lave noget godt.') : '';
   const opt = (b, label, extra = '') => `<button class="bx-opt" data-act="bar" data-b="${b}" ${extra}>${label}</button>`;
   return `<div class="bx-home${hasMed('bar-photo') ? ' photo' : ''}">${hasMed('bar-photo') ? '<img class="bx-ph" data-barmed="bar-photo" alt="">' + (hasMed('bar-logo') ? '<img class="bx-logo on-ph" data-barmed="bar-logo" alt="">' : '') : scene()}
-    <div class="bx-order"><div class="bx-q2"><b>${e(line)}</b>${sub ? `<small>${e(sub)}</small>` : ''}</div>
+    <div class="bx-order"><div class="bx-q2">${C.hub && C.hub() ? `<button class="bx-talk${ui.talk ? ' on' : ''}" data-act="bar" data-b="talk" aria-label="Bestil med stemmen"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>` : ''}<b>${e(ui.talk || line)}</b>${!ui.talk && sub ? `<small>${e(sub)}</small>` : ''}</div>
       <div class="bx-opts">${B().items.length ? opt('v', '🍸 Hvad kan du lave?', 'data-v="make"') + (mk.length > 1 ? opt('wheel', '🎡 Overrask mig') : '') + (C.gmOk() ? opt('v', '✨ Bland noget til mig', 'data-v="mix"') : '') + (best ? opt('v', `🛒 Hvad skal vi købe? <em>+${best.rs.length} med ${e(best.keys.map(ingName).join(' og '))}</em>`, 'data-v="buy"') : '') : opt('v', '🍾 Vis hvad vi har', 'data-v="shelf"') + opt('v', '📖 Se alle opskrifter', 'data-v="make"')}${opt('v', '⭐ Hvad er populært?', 'data-v="top"')}</div></div></div>`;
 }
 function vWheel(mk) {
@@ -396,21 +398,21 @@ function vSheet() {
     const h = have(); const req = (rc.r || []).map((x) => { const ok = needOk(x, h); const nm = Array.isArray(x) ? x.map(ingName).join(' eller ') : ingName(x); return `<li class="ln ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${e(nm)}</li>`; }).join('') + (rc.o || []).map((x) => `<li class="ln opt">${h.has(x) ? '✓' : '○'} ${e(ingName(x))} <small>(kan undværes)</small></li>`).join('');
     const miss = missing(rc, h).map((x) => keyOfNeed(x));
     const serve = hasMed('bar-video');
-    return `<div class="bx-sheet${serve ? ' serve' : ''}" data-act="bar" data-b="${serve ? 'noop' : 'close'}">${serve ? `<video class="bx-vd" data-barmed="bar-video" playsinline preload="auto"></video>${btn('close', '×', 'aria-label="Luk"', 'bx-x')}` : ''}<div class="bx-card${serve ? ' glass' + (ui.lnDone === s.id ? ' done' : '') : ''}" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e(rc.k || 'Egen')}${rc.s ? ` · ca. ${String(rc.s).replace('.', ',')} genstande` : ''}</small></div></div>
+    return `<div class="bx-sheet${serve ? ' serve' : ''}" data-act="bar" data-b="${serve ? 'noop' : 'close'}">${serve ? `<video class="bx-vd" data-barmed="bar-video" playsinline muted preload="auto"></video>${btn('close', '×', 'aria-label="Luk"', 'bx-x')}` : ''}<div class="bx-card${serve ? ' glass' + (ui.lnDone === s.id ? ' done' : '') : ''}" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e(rc.k || 'Egen')}${rc.s ? ` · ca. ${String(rc.s).replace('.', ',')} genstande` : ''}</small></div></div>
       ${req ? `<ul class="bx-ul">${req}</ul>` : ''}${serve ? `<div class="bx-how">${String(rc.how || '').split(/(?<=[.!?])\s+/).filter(Boolean).map((t) => `<span class="ln">${e(t)}</span>`).join(' ')}</div>` : `<p class="bx-how">${e(rc.how || '')}</p>`}${rateBox(rc)}
       <div class="bx-acts">${miss.length ? btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${btn('editrc', 'Ret', `data-id="${e(rc.id)}"`, 'bx-plate')}${rc.edited ? btn('restore', 'Original', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('delmine', ui.delArm === rc.id ? 'Sikker? Slet' : 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate' + (ui.delArm === rc.id ? ' warn' : ''))}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = true;
-    return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card" data-stop><div class="bx-ct">${bottle(it)}<div><h2>${s.t === 'new' ? 'Ny i baren' : e(it.name || ingName(it.key))}</h2><small>${e(ingName(it.key))}</small></div></div>
+    return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><div class="bx-ct">${bottle(it)}<div><h2>${s.t === 'new' ? 'Ny i baren' : e(it.name || ingName(it.key))}</h2><small>${e(ingName(it.key))}</small></div></div>
       <label class="bx-lbl">Navn<input class="bx-in" data-barf="name" value="${e(it.name || '')}" placeholder="${e(ingName(it.key))}"></label>
       <label class="bx-lbl">Type<select class="bx-in" data-barf="key">${CATS.map(([c, l]) => `<optgroup label="${l}">${Object.entries(ING).filter(([, v]) => v[1] === c).map(([k, v]) => `<option value="${k}"${k === it.key ? ' selected' : ''}>${e(v[0])}</option>`).join('')}</optgroup>`).join('')}</select></label>
       ${btl ? `<div class="bx-lbl">Tilbage<div class="bx-seg">${[[1, 'Uåbnet'], [0.75, '¾'], [0.5, '½'], [0.25, '¼'], [0, 'Tom']].map(([v, l]) => btn('fill', l, `data-v="${v}"`, Math.abs((it.fill ?? 1) - v) < 0.01 ? 'on' : '')).join('')}</div></div>
       <div class="bx-two"><label class="bx-lbl">Antal<span class="bx-step">${btn('n', '−', 'data-d="-1"')}<b>${it.n ?? 1}</b>${btn('n', '+', 'data-d="1"')}</span></label><label class="bx-lbl">Pris pr. flaske<input class="bx-in" data-barf="price" inputmode="numeric" value="${it.price ? Math.round(it.price) : ''}" placeholder="kr."></label></div>` : ''}
       <div class="bx-acts">${s.t === 'edit' ? btn('del', 'Fjern', '', 'bx-plate') : btn('close', 'Annullér', '', 'bx-plate')}${btn('saveit', s.t === 'new' ? 'Sæt på hylden' : 'Gem', '', 'bx-gold')}</div></div></div>`; }
-  if (s.t === 'wheel') return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card bx-wcard" data-stop><h2>Bartenderen drejer hjulet</h2>${vWheel(canMake())}</div></div>`;
+  if (s.t === 'wheel') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card bx-wcard" data-stop><h2>Bartenderen drejer hjulet</h2>${vWheel(canMake())}</div></div>`;
   if (s.t === 'recipe') { const f = s.f; const sel = new Set(f.r || []); const q = (s.q || '').toLowerCase();
     const kinds = ['Highball', 'Klassiker', 'Sour', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol', 'Egen'];
     const pick = Object.entries(ING).filter(([k, v]) => k !== 'andet' && (sel.has(k) || !q || v[0].toLowerCase().includes(q)));
-    return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>${f.id ? 'Ret opskrift' : 'Ny opskrift'}</h2>${f.id && !String(f.id).startsWith('egen-') ? '<p class="bx-note">Dine rettelser gemmes – "Original" henter butlerens udgave igen.</p>' : ''}
+    return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>${f.id ? 'Ret opskrift' : 'Ny opskrift'}</h2>${f.id && !String(f.id).startsWith('egen-') ? '<p class="bx-note">Dine rettelser gemmes – "Original" henter butlerens udgave igen.</p>' : ''}
       <label class="bx-lbl">Navn<input class="bx-in" data-rcf="n" value="${e(f.n || '')}" placeholder="Fx Fars fredagsdrink"></label>
       <div class="bx-lbl">Glas<div class="bx-glasses">${Object.keys(GLASS).map((g) => `<button data-act="bar" data-b="rcglas" data-g="${g}" class="${f.g === g ? 'on' : ''}">${glass({ g, k: f.k || 'Egen' }, 44)}</button>`).join('')}</div></div>
       <div class="bx-lbl">Slags<div class="bx-picks">${kinds.map((k) => btn('rckind', e(k), `data-k="${e(k)}"`, (f.k || 'Egen') === k ? 'on' : '')).join('')}</div></div>
@@ -421,12 +423,12 @@ function vSheet() {
       <label class="bx-lbl">Genstande (ca.)<input class="bx-in" data-rcf="s" inputmode="decimal" value="${f.s ? String(f.s).replace('.', ',') : ''}" placeholder="fx 1,5"></label>
       <div class="bx-acts">${btn('close', 'Annullér', '', 'bx-plate')}${btn('saverc', 'Gem opskrift', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'pick') { const q = (s.q || '').toLowerCase(); const hit = Object.entries(ING).filter(([k, v]) => k !== 'andet' && (!q || v[0].toLowerCase().includes(q)));
-    return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>Vælg fra listen</h2><input class="bx-in" data-barpick placeholder="Søg, fx gin, lime, tonic" value="${e(s.q || '')}">
+    return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>Vælg fra listen</h2><input class="bx-in" data-barpick placeholder="Søg, fx gin, lime, tonic" value="${e(s.q || '')}">
       ${CATS.map(([c, l]) => { const xs = hit.filter(([, v]) => v[1] === c); return xs.length ? `<h3>${l}</h3><div class="bx-picks">${xs.map(([k, v]) => `<button data-act="bar" data-b="pickone" data-k="${k}" style="--ic:${v[2]}" class="${have().has(k) ? 'on' : ''}">${e(v[0])}</button>`).join('')}</div>` : ''; }).join('')}
       <div class="bx-acts">${btn('close', 'Færdig', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'mix') { const moods = ['Klassiker', 'Frisk og sommerlig', 'Søde desserter', 'Stærk og bitter', 'Med gin', 'Med whisky', 'Med rom', 'Med vodka', 'Vinter & varm', 'Shots til fest', 'Lav alkohol', 'Uden alkohol', 'Overrask mig'];
     const r = s.res;
-    return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>Hvad har I lyst til?</h2>
+    return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>Hvad har I lyst til?</h2>
       <div class="bx-mixq"><input class="bx-in" data-barmix placeholder="Lyst til noget bestemt?" value="${e(s.q || '')}">${btn('mixgo', ui.busy ? 'Tænker …' : 'Foreslå', ui.busy ? 'disabled' : '', 'bx-gold')}</div>
       <div class="bx-picks">${moods.map((m) => btn('mixgo', e(m), `data-m="${e(m)}"`, '')).join('')}</div>
       ${r ? `<div class="bx-mixres"><div class="bx-ct">${glass({ g: r.g || 'rk', k: 'Egen' }, 72)}<div><h2>${e(r.navn)}</h2><small>${r.genstande ? `ca. ${String(r.genstande).replace('.', ',')} genstande` : ''}</small></div></div><ul class="bx-ul">${(r.ingredienser || []).map((x) => `<li class="ok">• ${e(x)}</li>`).join('')}</ul><p class="bx-how">${e(r.fremgang || '')}</p>
@@ -439,7 +441,8 @@ export function render() {
   const v = ui.v; const mk = canMake().length;
   const nav = [['home', 'Baren', 'Butleren'], ['make', 'Opskrifter', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['top', 'Topliste', topSub()], ['shelf', 'Min bar', `${nBottles()} flasker`]];
   const back = hasMed('bar-back') && v !== 'home';
-  return `<div class="bx${back ? ' back' : ''}">${back ? '<img class="bx-bgimg" data-barmed="bar-back" alt="">' : ''}
+  const bu = back && MED['bar-back'] && MED['bar-back'].u;
+  return `<div class="bx${back ? ' back' : ''}"${bu ? ` style="--bxbg:url(${bu})"` : ''}>${back ? '<img class="bx-bgimg" data-barmed="bar-back" alt="" hidden>' : ''}
     ${v !== 'home' || hasMed('bar-photo') ? '' : `<div class="bx-hdr${hasMed('bar-logo') ? ' logo' : ''}">${hasMed('bar-logo') ? '<img class="bx-logo" data-barmed="bar-logo" alt="">' : '<div class="bx-sign"><span>Baren</span></div>'}</div>`}
     <div class="bx-counter">${nav.map(([k, l, s]) => `<button class="bx-plate${(v === k || (k === 'value' && v === 'shelf' && false)) ? ' on' : ''}" data-act="bar" data-b="v" data-v="${k}"${k === 'mix' && !C.gmOk() ? ' disabled' : ''}><b>${l}</b><small>${e(s)}</small></button>`).join('')}</div>
     <div class="bx-body${v === 'home' ? ' home' : ''}">${v === 'top' ? vTop() : v === 'make' ? vMake() : v === 'buy' ? vBuy() : v === 'shelf' || v === 'value' ? vShelf() : vHome()}</div>
@@ -447,7 +450,7 @@ export function render() {
 }
 
 /* ---------- Bartenderens billede og video (private filer på jeres server, uploades under Indstillinger → Madro) ---------- */
-const MED = {}; const hasMed = (n) => !!((B().media || {})[n]);
+const low = () => (ui.v === 'home' && hasMed('bar-photo') ? ' low' : ''); const MED = {}; const hasMed = (n) => !!((B().media || {})[n]);
 async function mediaUrl(n) {
   const v = (B().media || {})[n]; if (!v) return ''; if (MED[n] && MED[n].v === v) return MED[n].u;
   if (MED[n] && MED[n].p && MED[n].pv === v) return MED[n].p;
@@ -487,8 +490,8 @@ async function cutLogo(blob) {
   return await new Promise((res, rej) => o.toBlob((b) => (b ? res(b) : rej(new Error('png'))), 'image/png'));
 }
 function fillMedia() {
-  document.querySelectorAll('.bx [data-barmed]').forEach((el) => { const n = el.dataset.barmed; mediaUrl(n).then((u) => { if (!u || el.dataset.src === u) return; el.dataset.src = u; el.src = u;
-    if (el.tagName === 'VIDEO') { const t = ui.vt && ui.vt.id === (ui.sheet || {}).id ? ui.vt.t : 0; el.currentTime = t; if (!(ui.vt && ui.vt.done)) el.play().catch(() => { el.muted = true; el.play().catch(() => {}); }); } }).catch(() => {}); });
+  document.querySelectorAll('.bx [data-barmed]').forEach((el) => { const n = el.dataset.barmed; mediaUrl(n).then((u) => { if (!u || el.dataset.src === u) return; el.dataset.src = u; if (n === 'bar-back') { const bx = el.closest('.bx'); if (bx) bx.style.setProperty('--bxbg', `url(${u})`); return; } el.src = u;
+    if (el.tagName === 'VIDEO') { const t = ui.vt && ui.vt.id === (ui.sheet || {}).id ? ui.vt.t : 0; el.muted = true; el.currentTime = t; if (!(ui.vt && ui.vt.done)) el.play().catch(() => {}); } }).catch(() => {}); });
 }
 
 /* ---------- Hjulet ---------- */
@@ -511,7 +514,7 @@ function drawWheel(rot = 0) {
 function spin() {
   if (ui.spin || !ui.wheel || ui.wheel.length < 2) return; if (!ui.sheet || ui.sheet.t !== 'wheel') { ui.sheet = { t: 'wheel' }; C.rerender(); } const n = ui.wheel.length; const step = (Math.PI * 2) / n;
   const pick = Math.floor(Math.random() * n); const from = ui.rot || 0;
-  const target = from + Math.PI * 2 * (5 + Math.random() * 2) + ((-(pick * step + step / 2)) - (from % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2);
+  const want = -(pick * step + step / 2) + (Math.random() - 0.5) * step * 0.6; /* hele omgange, så viseren altid står på den drink, der vises */ const target = from + Math.PI * 2 * (5 + Math.floor(Math.random() * 2)) + (((want - from) % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2);
   const t0 = performance.now(); const dur = 4200;
   ui.spin = true;
   const tick = (t) => { const p = Math.min(1, (t - t0) / dur); const ease = 1 - Math.pow(1 - p, 4); ui.rot = from + (target - from) * ease; drawWheel(ui.rot);
@@ -531,6 +534,21 @@ function addBottle(it, quiet) { const b = B(); const same = b.items.find((x) => 
 export function addFromVoice(list) { (list || []).forEach((x) => addBottle({ key: ING[x.type] ? x.type : 'andet', name: x.navn || '' }, true)); C.rerender(); }
 /* Stemmen: "lav en pornstar martini" – find drinken i teksten (længste navn, der passer) og åbn den */
 const norm = (t) => String(t || '').toLowerCase().replace(/[’'`´]/g, '').replace(/&/g, ' og ').replace(/[^a-z0-9æøå]+/g, ' ').trim();
+/* Tal til bartenderen (vægskærmen): det sagte matches først mod drinknavnene; ellers vælger Gemini en drink ud fra ønsket */
+async function talk() {
+  if (ui.talk || !C.listen) return; ui.talk = 'Jeg lytter …'; C.rerender();
+  try { const r = await C.listen(); const t = String((r && r.text) || '').trim(); if (!t) throw new Error('Jeg hørte ikke noget – prøv igen');
+    ui.talk = `“${t}” …`; C.rerender();
+    const all = allDrinks(); let hit = findDrink(t); let id = hit && hit.id; let say = '';
+    if (!id && C.gmOk()) { const mk = new Set(canMake().map((x) => x.id));
+      const g = await C.gm.ask(C.settings, `Gæsten siger til bartenderen: "${t}". Drinks (id=navn, * = kan laves nu): ${all.map((d) => `${d.id}=${d.n}${mk.has(d.id) ? '*' : ''}`).join('; ')}. Vælg den drink, gæsten bestiller, eller den der passer bedst til ønsket (helst en med *). Svar som JSON {"id":"","svar":"kort, venlig bekræftelse på dansk"}. Bestiller gæsten ikke noget, så id "".`, { json: true, system: 'Du er en charmerende dansk bartender. Svar meget kort.' });
+      if (g && all.some((d) => d.id === g.id)) id = g.id; say = (g && g.svar) || ''; }
+    ui.talk = null;
+    if (id) { const d = all.find((x) => x.id === id); if (C.say) C.say(say || `Én ${d.n} – kommer straks!`); openDrink(id); }
+    else { const m = say || 'Den drink kender jeg ikke – sig navnet igen.'; if (C.say) C.say(m); C.toast(m); }
+  } catch (err) { ui.talk = null; C.toast(err.message); }
+  C.rerender();
+}
 export function findDrink(text) { const t = ' ' + norm(text) + ' '; const tt = t.replace(/ /g, '');
   let best = null; allDrinks().forEach((r) => { const n = norm(r.n); if (!n) return; const hit = t.includes(' ' + n + ' ') || (n.length > 5 && tt.includes(n.replace(/ /g, ''))); if (hit && (!best || n.length > norm(best.n).length)) best = r; });
   return best ? { id: best.id, n: best.n } : null; }
@@ -560,6 +578,7 @@ export function act(b, el) {
   else if (b === 'v') { if (d.v === 'mix') ui.sheet = { t: 'mix' }; else { ui.v = d.v; ui.f = 'Alle'; ui.q = ''; if (d.v === 'make' && !ui.scope) ui.scope = B().items.length ? 'nu' : 'alle'; } }
   else if (b === 'f') ui.f = d.f;
   else if (b === 'noop') return;
+  else if (b === 'talk') { talk(); return; }
   else if (b === 'show') { ui.sheet = { t: 'show', id: d.id }; ui.last = null; ui.vt = { id: d.id, t: 0 }; ui.lnDone = null; }
   else if (b === 'sort') ui.sort = d.s;
   else if (b === 'scope') { ui.scope = d.s; ui.f = 'Alle'; }
@@ -632,18 +651,17 @@ export function init(ctx) {
 }
 
 const CSS = `
-@font-face{font-family:JbScript;src:url(jb-script.woff2) format('woff2');font-display:swap}
 .bx{position:relative;border-radius:28px;overflow:hidden;color:#fff6e6;font-family:Outfit,system-ui,sans-serif;padding:0 0 12px;
   background:radial-gradient(120% 60% at 50% 0%,rgba(255,170,90,.18),transparent 60%),repeating-linear-gradient(90deg,#5a3018 0 86px,#4e2914 86px 88px,#62361c 88px 172px,#4a2612 172px 174px);
   box-shadow:inset 0 0 0 1px rgba(255,220,160,.12);min-height:560px;display:flex;flex-direction:column;flex:none!important;max-height:none!important}
-.bx button{font-family:inherit;cursor:pointer}
+.bx button{font-family:inherit;cursor:pointer}.bx input,.bx select,.bx textarea,.bx h1,.bx h2,.bx h3{font-family:inherit}
 .bx-lights{position:relative;height:26px;flex:none;display:flex;justify-content:space-around;align-items:flex-end;padding:0 18px}
 .bx-lights::before{content:"";position:absolute;left:0;right:0;top:6px;height:22px;border-bottom:2px solid rgba(20,10,4,.7);border-radius:0 0 50% 50%/0 0 100% 100%}
 .bx-lights i{position:relative;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:bxBl 2.4s ease-in-out var(--d) infinite alternate}
 @keyframes bxBl{from{opacity:.55}to{opacity:1}}
 .bx-hdr{display:flex;justify-content:center;padding:2px 16px 0;flex:none}
 .bx-sign{padding:6px 34px 10px;border-radius:14px;border:3px solid #c9a052;background:linear-gradient(#2a1410,#1a0b08);box-shadow:inset 0 0 0 2px #3a1f14,0 6px 18px rgba(0,0,0,.4)}
-.bx-sign span{font-family:JbScript,cursive;font-size:48px;line-height:1;color:#ffd3f2;text-shadow:0 0 4px #fff,0 0 10px #ff6ad5,0 0 22px #ff3ab8;animation:bxNeon 6s linear infinite}
+.bx-sign span{font-family:inherit;font-weight:600;letter-spacing:.04em;font-size:44px;line-height:1;color:#ffd3f2;text-shadow:0 0 4px #fff,0 0 10px #ff6ad5,0 0 22px #ff3ab8;animation:bxNeon 6s linear infinite}
 @keyframes bxNeon{0%,92%,96%,100%{opacity:1}94%{opacity:.6}}
 .bx-body{padding:10px 18px 12px;min-height:0;flex:1 1 auto;display:flex;flex-direction:column;overflow:auto;-webkit-overflow-scrolling:touch}
 .bx-body.home{padding:0;overflow:hidden}
@@ -664,6 +682,9 @@ const CSS = `
 .bx-home.photo .bx-q2::after{display:none}
 .bx-home.photo .bx-order{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;padding:60px 3% 3%;background:linear-gradient(180deg,transparent,rgba(8,4,2,.82) 45%,rgba(8,4,2,.92));gap:10px}
 .bx-home.photo .bx-q2{background:none;box-shadow:none;border:0;padding:0 4px;color:#fff3d8;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.bx-talk{float:right;width:56px;height:56px;margin:-4px 0 0 12px;border-radius:50%;border:2px solid transparent;background:var(--lak) padding-box,var(--brass) border-box;color:#ffe3a0;display:grid;place-items:center;box-shadow:0 0 12px rgba(255,200,110,.35)}
+.bx-talk.on{background:linear-gradient(#8a1c34,#4a0a1a) padding-box,var(--brass) border-box;color:#fff;animation:bxTalk 1.2s ease-in-out infinite}
+@keyframes bxTalk{50%{box-shadow:0 0 18px rgba(255,90,120,.7)}}
 .bx-home.photo .bx-q2 b{font-size:24px}.bx-home.photo .bx-q2 small{color:#e8d4a8;opacity:.9}
 .bx-home.photo .bx-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px}
 .bx-home.photo .bx-opt{text-align:center;min-height:56px}
@@ -727,16 +748,19 @@ const CSS = `
 .bx-bl{display:flex;flex-wrap:wrap;gap:6px;min-width:0}.bx-bl button{height:30px;border-radius:99px;border:1px solid rgba(255,230,168,.5);background:transparent;color:#ffe6a8;padding:0 10px;font-size:13px}.bx-bl span{font-size:13px;opacity:.7;align-self:center}
 .bx-mini{height:40px;border-radius:99px;border:1.5px solid #fff0b8;background:linear-gradient(#ffd36a,#f0a326);color:#4a2405;font-weight:600;padding:0 14px;white-space:nowrap}
 .bx-add{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.bx-add .bx-plate{flex-direction:row;padding:0 18px;min-height:48px;font-weight:600}
-.bx-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px 10px;background:repeating-linear-gradient(180deg,transparent 0 150px,#7a4a22 150px 158px,rgba(0,0,0,.35) 158px 162px);padding-bottom:4px}
-.bx-it{position:relative;height:162px;border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 14px;gap:2px}
+.bx-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px 10px;background:repeating-linear-gradient(180deg,transparent 0 168px,#7a4a22 168px 176px,rgba(0,0,0,.35) 176px 180px);padding-bottom:4px}
+.bx-it{position:relative;height:180px;border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 14px;gap:2px}
 .bx-it em{position:absolute;top:4px;right:16px;background:#c41c3c;color:#fff;font-style:normal;font-size:12px;font-weight:600;border-radius:99px;padding:2px 7px;box-shadow:0 0 0 2px #fff6}
+.bx-bimg{position:relative;display:block;width:64px;height:110px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.bx-bimg img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block}
+.bx-bimg i{position:absolute;left:22%;right:22%;top:var(--lbl-y,60%);transform:translateY(-50%);font-style:normal;font-weight:700;font-size:9px;line-height:1.05;color:#2a1a10;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.bx-ct .bx-bimg{width:58px;height:100px}
 .bx-btl{width:52px;height:88px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
-.bx-it b{font-size:13px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bx-it small{font-size:11px;opacity:.8}
+.bx-it b{font-size:13px;font-weight:600;max-width:100%;line-height:1.2;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-height:2.4em}.bx-it small{font-size:11px;opacity:.8}
 .bx-empty{display:flex;justify-content:center;padding:40px 0}.bx-empty .bx-say{max-width:420px;text-align:center}
-.bx-bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:0;pointer-events:none}
-.bx.back::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,4,2,.25),rgba(8,4,2,.55) 30%,rgba(8,4,2,.62))}
-.bx>.bx-counter:first-child,.bx>.bx-bgimg+.bx-counter{margin-top:0}.bx.back{background:#0a0604}.bx.back>.bx-lights,.bx.back>.bx-hdr,.bx.back>.bx-counter,.bx.back>.bx-body{position:relative;z-index:1}
-.bx-sheet{position:absolute;inset:0;z-index:20;background:rgba(10,4,2,.6);display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 16px;overflow:auto}
+.bx-bgimg{display:none}
+.bx.back{background:linear-gradient(180deg,rgba(8,4,2,.25),rgba(8,4,2,.55) 30%,rgba(8,4,2,.62)),var(--bxbg,none) 50% 40%/cover no-repeat,#0a0604}
+.bx-sheet.low{align-items:flex-end;padding:16px 16px 20px}.bx-sheet.low>.bx-card{margin-left:auto;margin-right:auto}.bx-sheet{position:absolute;inset:0;z-index:20;background:rgba(10,4,2,.6);display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 16px;overflow:auto}
 .bx-card{width:min(560px,100%);background:linear-gradient(#3a1f14,#24120b);border:3px solid #ffd36a;border-radius:24px;padding:20px;box-shadow:0 0 22px rgba(255,211,106,.35),0 20px 40px rgba(0,0,0,.5)}
 .bx-card.wide{width:min(720px,100%)}
 .bx-card h2{margin:0;font-size:28px;font-weight:600}.bx-card .bx-ct small{opacity:.8;font-size:14px}
