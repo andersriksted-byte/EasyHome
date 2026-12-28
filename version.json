@@ -1,5 +1,5 @@
 {
-  "version": "1.377.0",
+  "version": "1.378.0",
   "files": [
     "index.html",
     "app.js",
@@ -72,6 +72,15 @@
     "drinkart.js"
   ],
   "notes": [
+    {
+      "version": "1.378.0",
+      "date": "29. december 2026",
+      "title": "30 nye klassikere",
+      "items": [
+        "Barkortet har fået 30 nye klassiske drinks med whisky og tequila – bl.a. Rusty nail, Sazerac, Blood and sand, Batanga, Ranch water og Oaxaca old fashioned.",
+        "Drambuie og absint kan nu sættes ind i baren."
+      ]
+    },
     {
       "version": "1.377.0",
       "date": "29. december 2026",

@@ -63,7 +63,7 @@ const cream = (cx, y, w) => `<g>${[[-0.62, 1.5, 0.34], [-0.2, -1.5, 0.42], [0.28
 const CLEAR = new Set(['gin', 'vodka', 'rom_lys', 'tequila', 'cachaca', 'mezcal', 'sambuca']);
 const SODA = new Set(['tonic', 'danskvand', 'sprite']);
 const OVR = { lime: '#dbe89c', citron: '#f5eba0', passionsfrugt: '#f6b21e', appelsin: '#ffa62b', mynte: '#dfeec0', agurk: '#dcefc0', ingefaer: '#ecd9a0', aeg: '#f6ecd0', jordbaer: '#ee3b52', hindbaer: '#e22c63', kokos: '#fff8e8', honning: '#f0b030' };
-const NAMED = [[/blue lagoon/, '#1b86ee'], [/long island/, '#b8651c'], [/espresso martini/, '#24110a'], [/old fashioned/, '#c8701c'], [/pi[ñn]a colada/, '#fff2c0'], [/painkiller/, '#ffd98a'], [/mojito|nojito/, '#e4f1c6'], [/cosmopolitan/, '#ee3d63'], [/aperol spritz/, '#ff7a1a'], [/manhattan|rob roy/, '#9a2412'], [/mai tai/, '#e0801c'], [/gløgg/, '#6a0f22'], [/hugo/, '#eef3c4'], [/sangria/, '#8a1230'], [/^kir$/, '#d2425c'], [/kir royal/, '#d0304e'], [/hvid portvin/, '#f2da8c'], [/mudslide/, '#b8895a'], [/singapore/, '#ea4a5c'], [/french martini/, '#cc4a7a'], [/negroni|boulevardier/, '#c9142c'], [/whisky highball|whisky ginger|rom & ginger/, '#e2b04a']];
+const NAMED = [[/blue lagoon/, '#1b86ee'], [/long island/, '#b8651c'], [/espresso martini/, '#24110a'], [/old fashioned/, '#c8701c'], [/pi[ñn]a colada/, '#fff2c0'], [/painkiller/, '#ffd98a'], [/mojito|nojito/, '#e4f1c6'], [/cosmopolitan/, '#ee3d63'], [/aperol spritz/, '#ff7a1a'], [/manhattan|rob roy/, '#9a2412'], [/mai tai/, '#e0801c'], [/gløgg/, '#6a0f22'], [/hugo/, '#eef3c4'], [/sangria/, '#8a1230'], [/^kir$/, '#d2425c'], [/kir royal/, '#d0304e'], [/hvid portvin/, '#f2da8c'], [/mudslide/, '#b8895a'], [/singapore/, '#ea4a5c'], [/french martini/, '#cc4a7a'], [/negroni|boulevardier/, '#c9142c'], [/whisky highball|whisky ginger|rom & ginger|presbyterian|mamie/, '#e2b04a'], [/sazerac|rusty nail|bobby burns|tequila old fashioned|oaxaca/, '#c8701c'], [/ranch water/, '#eaf4e0']];
 function baseCol(req, ING, name) {
   const nm = NAMED.find(([re]) => re.test(name)); if (nm) return hex(nm[1]);
   let W = 0; const s = [0, 0, 0];
@@ -84,8 +84,9 @@ export function drinkArt(rc, sz, ING) {
   const creamy = need('kokos', 'irish_cream', 'kakao', 'maelk', 'tomatjuice') || (need('flode') && !need('kaffe', 'kaffelikor'));
   const fizz = !hot && (t === 'fl' || has('danskvand', 'tonic', 'sprite', 'cola', 'prosecco', 'ginger_beer', 'ginger_ale', 'energidrik'));
   const crushed = !hot && (metal || need('mynte') || t === 'hu' || /caipir|bramble|smash|mai tai|nojito/.test(name));
-  const big = !crushed && t === 'rk' && (rc.k === 'Klassiker' || /godfather|connection|penicillin|gold rush|baileys/.test(name));
-  const cubes = !crushed && !big && !hot && ['hb', 'rk', 'wn'].includes(t);
+  const noIce = /sazerac/.test(name);
+  const big = !noIce && !crushed && t === 'rk' && (rc.k === 'Klassiker' || /godfather|connection|penicillin|gold rush|baileys/.test(name));
+  const cubes = !noIce && !crushed && !big && !hot && ['hb', 'rk', 'wn'].includes(t);
   const top = g.top; const bot = g.bot || 86; const hwT = g.hw ? g.hw(top) : rrx - 2;
   /* væskens lag */
   let stops = [[0, lit(c, 0.3)], [0.5, c], [1, drk(c, 0.66)]]; let foam = null; let surf = lit(c, 0.45);
@@ -162,7 +163,7 @@ export function drinkArt(rc, sz, ING) {
   if (/toddy/.test(name)) front += wheel(cx + 6, top + 1, 7, CIT.citron, 0, false);
   if (/gløgg/.test(name)) front += wedge(edgeX - 3, edgeY, 8.5, CIT.appelsin, -60);
   if (hot) front += steam(cx, ry0 - 6);
-  if (/margarita|paloma|tequila-shot/.test(name) || /salt ?kant|sukkerkant/i.test(rc.how || '') || /lemon drop/.test(name)) front += `<ellipse cx="${rx0}" cy="${ry0}" rx="${rrx}" ry="${rry}" fill="none" stroke="#fff" stroke-width="2.8" stroke-dasharray=".7 1.2" stroke-linecap="round"/>`;
+  if (/margarita|paloma|tequila-shot|batanga|cantarito/.test(name) || /salt ?kant|sukkerkant/i.test(rc.how || '') || /lemon drop/.test(name)) front += `<ellipse cx="${rx0}" cy="${ry0}" rx="${rrx}" ry="${rry}" fill="none" stroke="#fff" stroke-width="2.8" stroke-dasharray=".7 1.2" stroke-linecap="round"/>`;
   if (t === 'fl' || (need('prosecco') && stemmed)) front += sparkle(rx0 + rrx + 5, ry0 + 6, 0.9) + sparkle(rx0 - rrx - 6, ry0 + 20, 0.6);
   /* glasset */
   const glow = `<circle cx="${cx}" cy="${f((top + Math.min(bot, 80)) / 2)}" r="46" fill="url(#${id}g)"/>`;
