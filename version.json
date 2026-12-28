@@ -1,5 +1,5 @@
 {
-  "version": "1.363.0",
+  "version": "1.364.0",
   "files": [
     "index.html",
     "app.js",
@@ -65,6 +65,16 @@
     "bar.js"
   ],
   "notes": [
+    {
+      "version": "1.364.0",
+      "date": "28. december 2026",
+      "title": "Egne drinkopskrifter",
+      "items": [
+        "Opret jeres egne opskrifter i Baren under Kan laves nu → ＋ Ny opskrift",
+        "Vælg glas, slags og ingredienser – så ved butleren, hvornår I kan lave den",
+        "Egne opskrifter kan rettes, slettes og få stjerner som alle andre"
+      ]
+    },
     {
       "version": "1.363.0",
       "date": "28. december 2026",

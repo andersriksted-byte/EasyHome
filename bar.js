@@ -198,7 +198,8 @@ const nBottles = () => B().items.reduce((s, i) => s + ((ING[i.key] || [])[1] ===
 const rateOf = (id) => { const l = (B().rates[id] || []); const n = l.length; return { n, avg: n ? l.reduce((a, x) => a + (+x.s || 0), 0) / n : 0, last: n ? l[n - 1].at : '' }; };
 const stars = (avg, sz = '') => `<span class="bx-st${sz}" style="--p:${Math.round((avg / 5) * 100)}%" aria-label="${avg.toFixed(1)} stjerner">★★★★★</span>`;
 const rateTag = (id) => { const r = rateOf(id); return r.n ? `<span class="bx-rt">${stars(r.avg)}<em>${r.avg.toFixed(1).replace('.', ',')} · ${r.n}</em></span>` : ''; };
-const allDrinks = () => R.concat(B().mine.map((m) => ({ ...m, k: 'Egen', g: m.g || 'rk', mine: true })));
+const mineList = () => B().mine.map((m) => ({ ...m, k: m.k || 'Egen', g: m.g || 'rk', r: m.r || [], o: m.o || [], mine: true }));
+const allDrinks = () => R.concat(mineList());
 const fillTxt = (f) => (f >= 1 ? 'Uåbnet' : f >= 0.75 ? '¾ tilbage' : f >= 0.5 ? '½ tilbage' : f > 0 ? '¼ tilbage' : 'Tom');
 
 /* ---------- Tegninger (egne) ---------- */
@@ -261,15 +262,15 @@ function vWheel(mk) {
     <div class="bx-whb">${btn('spin', 'Drej hjulet!', ui.wheel.length < 2 ? 'disabled' : '', 'bx-gold')}${btn('reshuffle', '↻', 'aria-label="Andre drinks"', 'bx-round')}</div></div>`;
 }
 function vMake() {
-  const h = have(); let list = canMake(h).concat(B().mine.map((m) => ({ ...m, k: 'Egen', g: m.g || 'rk', mine: true })));
-  const cats = ['Alle', ...new Set(list.map((r) => r.k))];
+  const h = have(); let list = canMake(h).concat(mineList().filter((m) => !missing(m, h).length));
+  const all = list.slice(); const cats = ['Alle', ...new Set(list.map((r) => r.k))];
   const q = ui.q.trim().toLowerCase();
   if (ui.f !== 'Alle') list = list.filter((r) => r.k === ui.f);
   if (q) list = list.filter((r) => (r.n + ' ' + (r.r || []).flat().map(ingName).join(' ')).toLowerCase().includes(q));
   list.sort(ui.sort === 'stjerner' ? (a, b) => (rateOf(b.id).avg - rateOf(a.id).avg) || (rateOf(b.id).n - rateOf(a.id).n) || a.n.localeCompare(b.n, 'da') : ui.sort === 'mildest' ? (a, b) => (a.s || 0) - (b.s || 0) : ui.sort === 'staerkest' ? (a, b) => (b.s || 0) - (a.s || 0) : (a, b) => a.n.localeCompare(b.n, 'da'));
   const sorts = [['navn', 'Navn'], ['stjerner', '★ Flest stjerner'], ['mildest', 'Mildest'], ['staerkest', 'Stærkest']];
   return `<div class="bx-h"><h2>Kan laves nu</h2><input class="bx-q" data-barq placeholder="Søg, fx gin" value="${e(ui.q)}"></div>
-    <div class="bx-chips">${cats.map((c) => btn('f', `${e(c)} <em>${(c === 'Alle' ? canMake(h).length + B().mine.length : canMake(h).concat(B().mine.map((m) => ({ k: 'Egen' }))).filter((r) => r.k === c).length)}</em>`, `data-f="${e(c)}"`, ui.f === c ? 'on' : '')).join('')}</div>
+    <div class="bx-chips">${cats.map((c) => btn('f', `${e(c)} <em>${(c === 'Alle' ? all.length : all.filter((r) => r.k === c).length)}</em>`, `data-f="${e(c)}"`, ui.f === c ? 'on' : '')).join('')}${btn('newrc', '＋ Ny opskrift', '', 'bx-newrc')}</div>
     <div class="bx-chips bx-sort">${sorts.map(([k, l]) => btn('sort', l, `data-s="${k}"`, ui.sort === k ? 'on' : '')).join('')}</div>
     ${list.length ? `<div class="bx-grid">${list.map((r, i) => card(r, i)).join('')}</div>` : `<div class="bx-empty">${say(B().items.length ? 'Ingen drinks matcher – se Køb for flere.' : 'Tilføj jeres flasker under Min bar, så finder jeg drinks.')}</div>`}`;
 }
@@ -314,12 +315,12 @@ function rateBox(rc) {
 }
 function vSheet() {
   const s = ui.sheet; if (!s) return '';
-  if (s.t === 'show') { const rc = R.find((r) => r.id === s.id) || B().mine.find((m) => m.id === s.id); if (!rc) return '';
+  if (s.t === 'show') { const rc = R.find((r) => r.id === s.id) || mineList().find((m) => m.id === s.id); if (!rc) return '';
     const h = have(); const req = (rc.r || []).map((x) => { const ok = needOk(x, h); const nm = Array.isArray(x) ? x.map(ingName).join(' eller ') : ingName(x); return `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${e(nm)}</li>`; }).join('') + (rc.o || []).map((x) => `<li class="opt">${h.has(x) ? '✓' : '○'} ${e(ingName(x))} <small>(kan undværes)</small></li>`).join('');
     const miss = missing(rc, h).map((x) => keyOfNeed(x));
     return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e(rc.k || 'Egen')}${rc.s ? ` · ca. ${String(rc.s).replace('.', ',')} genstande` : ''}</small></div></div>
       ${req ? `<ul class="bx-ul">${req}</ul>` : ''}<p class="bx-how">${e(rc.how || '')}</p>${rateBox(rc)}
-      <div class="bx-acts">${miss.length ? btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${rc.mine ? btn('delmine', 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
+      <div class="bx-acts">${miss.length ? btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${rc.mine ? btn('editrc', 'Ret', `data-id="${e(rc.id)}"`, 'bx-plate') + btn('delmine', 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = cat !== 'frugt' && cat !== 'mixer';
     return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card" data-stop><div class="bx-ct">${bottle(it)}<div><h2>${s.t === 'new' ? 'Ny i baren' : e(it.name || ingName(it.key))}</h2><small>${e(ingName(it.key))}</small></div></div>
       <label class="bx-lbl">Navn<input class="bx-in" data-barf="name" value="${e(it.name || '')}" placeholder="${e(ingName(it.key))}"></label>
@@ -327,6 +328,19 @@ function vSheet() {
       ${btl ? `<div class="bx-lbl">Tilbage<div class="bx-seg">${[[1, 'Uåbnet'], [0.75, '¾'], [0.5, '½'], [0.25, '¼'], [0, 'Tom']].map(([v, l]) => btn('fill', l, `data-v="${v}"`, Math.abs((it.fill ?? 1) - v) < 0.01 ? 'on' : '')).join('')}</div></div>
       <div class="bx-two"><label class="bx-lbl">Antal<span class="bx-step">${btn('n', '−', 'data-d="-1"')}<b>${it.n ?? 1}</b>${btn('n', '+', 'data-d="1"')}</span></label><label class="bx-lbl">Pris pr. flaske<input class="bx-in" data-barf="price" inputmode="numeric" value="${it.price ? Math.round(it.price) : ''}" placeholder="kr."></label></div>` : ''}
       <div class="bx-acts">${s.t === 'edit' ? btn('del', 'Fjern', '', 'bx-plate') : btn('close', 'Annullér', '', 'bx-plate')}${btn('saveit', s.t === 'new' ? 'Sæt på hylden' : 'Gem', '', 'bx-gold')}</div></div></div>`; }
+  if (s.t === 'recipe') { const f = s.f; const sel = new Set(f.r || []); const q = (s.q || '').toLowerCase();
+    const kinds = ['Highball', 'Klassiker', 'Sour', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol', 'Egen'];
+    const pick = Object.entries(ING).filter(([k, v]) => k !== 'andet' && (sel.has(k) || !q || v[0].toLowerCase().includes(q)));
+    return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>${f.id ? 'Ret opskrift' : 'Ny opskrift'}</h2>
+      <label class="bx-lbl">Navn<input class="bx-in" data-rcf="n" value="${e(f.n || '')}" placeholder="Fx Fars fredagsdrink"></label>
+      <div class="bx-lbl">Glas<div class="bx-glasses">${Object.keys(GLASS).map((g) => `<button data-act="bar" data-b="rcglas" data-g="${g}" class="${f.g === g ? 'on' : ''}">${glass({ g, k: f.k || 'Egen' }, 44)}</button>`).join('')}</div></div>
+      <div class="bx-lbl">Slags<div class="bx-picks">${kinds.map((k) => btn('rckind', e(k), `data-k="${e(k)}"`, (f.k || 'Egen') === k ? 'on' : '')).join('')}</div></div>
+      <div class="bx-lbl">Ingredienser (tryk for at vælge)<input class="bx-in" data-rcpick placeholder="Søg, fx gin, lime" value="${e(s.q || '')}">
+        ${sel.size ? `<div class="bx-picks">${[...sel].map((k) => `<button data-act="bar" data-b="rcing" data-k="${k}" class="on" style="--ic:${(ING[k] || ING.andet)[2]}">${e(ingName(k))} ×</button>`).join('')}</div>` : ''}
+        <div class="bx-picks bx-scroll">${pick.filter(([k]) => !sel.has(k)).map(([k, v]) => `<button data-act="bar" data-b="rcing" data-k="${k}" style="--ic:${v[2]}">${e(v[0])}</button>`).join('')}</div></div>
+      <label class="bx-lbl">Mængder og fremgangsmåde<textarea class="bx-in bx-ta" data-rcf="how" placeholder="4 cl gin, 2 cl citron … Ryst med is og si op.">${e(f.how || '')}</textarea></label>
+      <label class="bx-lbl">Genstande (ca.)<input class="bx-in" data-rcf="s" inputmode="decimal" value="${f.s ? String(f.s).replace('.', ',') : ''}" placeholder="fx 1,5"></label>
+      <div class="bx-acts">${btn('close', 'Annullér', '', 'bx-plate')}${btn('saverc', 'Gem opskrift', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'pick') { const q = (s.q || '').toLowerCase(); const hit = Object.entries(ING).filter(([k, v]) => k !== 'andet' && (!q || v[0].toLowerCase().includes(q)));
     return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>Vælg fra listen</h2><input class="bx-in" data-barpick placeholder="Søg, fx gin, lime, tonic" value="${e(s.q || '')}">
       ${CATS.map(([c, l]) => { const xs = hit.filter(([, v]) => v[1] === c); return xs.length ? `<h3>${l}</h3><div class="bx-picks">${xs.map(([k, v]) => `<button data-act="bar" data-b="pickone" data-k="${k}" style="--ic:${v[2]}" class="${have().has(k) ? 'on' : ''}">${e(v[0])}</button>`).join('')}</div>` : ''; }).join('')}
@@ -382,6 +396,8 @@ function spin() {
 function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
 
 /* ---------- Handlinger ---------- */
+// Gem det, der er skrevet i formularen, før den tegnes om
+function rcGrab(el) { const s = ui.sheet; const card = el.closest('.bx-card'); if (!s || !s.f || !card) return; card.querySelectorAll('[data-rcf]').forEach((x) => { s.f[x.dataset.rcf] = x.value; }); }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const persist = () => C.save();
 function addBottle(it, quiet) { const b = B(); const same = b.items.find((x) => x.key === it.key && (x.name || '').toLowerCase() === (it.name || '').toLowerCase());
@@ -433,6 +449,13 @@ export function act(b, el) {
   else if (b === 'del') { B().items = B().items.filter((i) => i.id !== s.id); persist(); ui.sheet = null; }
   else if (b === 'mixgo') { const q = el.closest('.bx-card')?.querySelector('[data-barmix]'); if (q) s.q = q.value; mix(d.m || s.q); return; }
   else if (b === 'mixsave') { const r = s.res; if (r) { B().mine.push({ id: 'egen-' + uid(), n: r.navn, g: r.g, s: +r.genstande || 0, how: [(r.ingredienser || []).join(', '), r.fremgang].filter(Boolean).join('. '), r: [], o: [] }); persist(); C.toast(`${r.navn} er gemt under Kan laves nu`); } return; }
+  else if (b === 'newrc') { ui.sheet = { t: 'recipe', f: { g: 'rk', k: 'Egen', r: [] }, q: '' }; }
+  else if (b === 'editrc') { const m = B().mine.find((x) => x.id === d.id); if (m) ui.sheet = { t: 'recipe', f: { ...m, r: (m.r || []).slice() }, q: '' }; }
+  else if (b === 'rcglas' || b === 'rckind' || b === 'rcing') { rcGrab(el); const f = s.f; if (b === 'rcglas') f.g = d.g; else if (b === 'rckind') f.k = d.k; else { const r = f.r || (f.r = []); const i = r.indexOf(d.k); if (i >= 0) r.splice(i, 1); else r.push(d.k); } }
+  else if (b === 'saverc') { rcGrab(el); const f = s.f; if (!(f.n || '').trim()) { C.toast('Giv opskriften et navn'); return; }
+    const rec = { id: f.id || 'egen-' + uid(), n: f.n.trim(), g: f.g || 'rk', k: f.k || 'Egen', s: +String(f.s || '').replace(',', '.') || 0, how: (f.how || '').trim(), r: f.r || [], o: [] };
+    const mine = B().mine; const i = mine.findIndex((x) => x.id === rec.id); if (i >= 0) mine[i] = rec; else mine.push(rec); persist();
+    C.toast(`${rec.n} er gemt`); ui.sheet = { t: 'show', id: rec.id }; }
   else if (b === 'delmine') { B().mine = B().mine.filter((m) => m.id !== d.id); persist(); ui.sheet = null; }
   C.rerender();
 }
@@ -445,7 +468,9 @@ export function init(ctx) {
   document.addEventListener('input', (ev) => { const t = ev.target;
     if (t.matches('[data-barq]')) { ui.q = t.value; clearTimeout(init.qt); init.qt = setTimeout(() => { const pos = t.selectionStart; C.rerender(); const n = document.querySelector('[data-barq]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); }
     if (t.matches('[data-barpick]')) { ui.sheet.q = t.value; clearTimeout(init.qt); init.qt = setTimeout(() => { const pos = t.selectionStart; C.rerender(); const n = document.querySelector('[data-barpick]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); }
-    if (t.matches('[data-barmix]') && ui.sheet) ui.sheet.q = t.value; });
+    if (t.matches('[data-barmix]') && ui.sheet) ui.sheet.q = t.value;
+    if (t.matches('[data-rcf]') && ui.sheet && ui.sheet.f) ui.sheet.f[t.dataset.rcf] = t.value;
+    if (t.matches('[data-rcpick]') && ui.sheet) { ui.sheet.q = t.value; clearTimeout(init.qt); init.qt = setTimeout(() => { const pos = t.selectionStart; C.rerender(); const n = document.querySelector('[data-rcpick]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); } });
   // Tryk inde i et vindue må ikke lukke det (baggrunden lukker)
   document.addEventListener('click', (ev) => { const c = ev.target.closest && ev.target.closest('.bx-card'); if (!c) return; const a = ev.target.closest('[data-act]'); if (a && a.classList.contains('bx-sheet')) ev.stopPropagation(); }, true);
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('[data-barmix]')) { ui.sheet.q = ev.target.value; mix(ev.target.value); } });
@@ -567,6 +592,10 @@ const CSS = `
 .bx-ts{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.bx-ts em{font-style:normal;font-size:13px;opacity:.9}.bx-ts em b{font-size:16px;color:#ffd36a}
 .bx-chips .bx-stat{margin-left:auto;align-self:center}
 .bx-counter{grid-template-columns:repeat(7,minmax(0,1fr))}
+.bx-newrc{background:linear-gradient(#ffd36a,#f0a326)!important;color:#4a2405!important;border-color:#fff0b8!important;font-weight:600}
+.bx-glasses{display:flex;gap:8px;flex-wrap:wrap}.bx-glasses button{width:60px;height:60px;border-radius:14px;border:1.5px solid #c9a052;background:#2a1410;display:grid;place-items:center;padding:0}.bx-glasses button.on{background:#5a3016;border-color:#ffd36a;box-shadow:0 0 10px rgba(255,211,106,.5)}
+.bx-scroll{max-height:170px;overflow:auto}
+.bx-ta{border-radius:12px;height:110px;padding:10px 14px;resize:vertical;line-height:1.4}
 @media (max-width:640px){
   .bx-counter{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   .bx-top button{grid-template-columns:34px 48px minmax(0,1fr);row-gap:4px}.bx-ts{grid-column:3;align-items:flex-start}.bx-no{width:32px;height:32px;font-size:15px}.bx-ring.sm{width:46px;height:46px}.bx-ring.sm svg{width:34px;height:34px}
