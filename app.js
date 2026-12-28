@@ -3420,6 +3420,7 @@ Typer:
 {"t":"overblik"} når der spørges til dagens program for familien.
 {"t":"bil","cmd":"climate_on|climate_off|start|stop"} klima/kabinevarme og opladning af bilen (aldrig låse).
 {"t":"traening","date":"<YYYY-MM-DD>"} når der spørges til ledige hold/træning hos Claus Sloth.
+{"t":"drink","navn":"<drinkens navn>"} når man beder om at få lavet/mixet en bestemt drink (fx "lav en pornstar martini").
 {"t":"bar","flasker":[{"navn":"<mærke og navn>","type":"<en af: gin, vodka, rom_lys, rom_mork, whisky, bourbon, tequila, cognac, cachaca, triple_sec, aperol, campari, vermouth_rod, vermouth_tor, kaffelikor, irish_cream, amaretto, limoncello, blue_curacao, hyldeblomst, cassis, prosecco, tonic, danskvand, cola, ginger_beer, ginger_ale, sprite, appelsinjuice, tranebaer, ananas, grapefrugt, tomatjuice, kaffe, flode, kokos, grenadine, angostura, aeg, lime, citron, appelsin, mynte, oliven, andet>"}]} når en flaske eller ingrediens er kommet i baren (fx "vi har fået en flaske Tanqueray").
 {"t":"svar"} når det er et spørgsmål, der skal besvares (fx vejret, trafikken, kalenderen, madplanen eller almen viden) – svaret skrives i "svar" (1–3 korte sætninger, læses højt).
 {"t":"?","txt":"<kort forklaring på dansk>"} hvis noget ikke kan forstås eller ikke kan gøres.
@@ -3435,6 +3436,7 @@ ${vaCtx()}`;
       else if (a.t === 'dj' && a.mood) { const pl = S.state.players || []; const p = a.room ? pl.find((x) => vaNorm(x.name) === vaNorm(a.room)) : null;
         if (!S.canApple()) out.push({ ok: false, txt: 'Stemnings-musik kræver Apple Music på vægskærmen' });
         else out.push({ ok: true, sure: true, ic: '🎧', txt: `Sæt ${a.mood} på${p ? ' i ' + p.name : ''}`, run: async () => jbDj(a.mood, p && p.id) }); }
+      else if (a.t === 'drink' && a.navn) { const d = (await barLoad()).findDrink(a.navn); if (d) out.push({ ok: true, sure: true, ic: '🍸', txt: `Baren: ${d.n}`, run: () => openBarDrink(d.id) }); else out.push({ ok: false, txt: `Kender ikke drinken ${a.navn}` }); }
       else if (a.t === 'bar' && (a.flasker || []).length) { const fl = a.flasker.filter((x) => x && (x.navn || x.type));
         out.push({ ok: true, sure: true, ic: '🍸', txt: `I baren: ${fl.map((x) => x.navn || x.type).join(', ')}`, run: async () => { if (!BARM) { BARM = await import('./bar.js?v=' + APP_VERSION); BARM.init(barCtx()); } BARM.addFromVoice(fl); toast(`${fl.map((x) => x.navn || x.type).join(', ')} står nu i baren`); } }); }
       else if (a.t === 'todo' && a.title) { if (!svcUsed('todo')) { out.push({ ok: false, txt: 'To do er slået fra' }); continue; }
@@ -3494,7 +3496,11 @@ async function jbDj(mood, pid) {
 // Oplæsning med skærmens danske stemme (Android-appen, op "speak"); intet sker på telefon/Mac
 const vaSay = (t) => { if (t && LY.isHub()) LY.native('speak', { text: String(t).slice(0, 300) }, 4000).catch(() => {}); };
 // Først de faste mønstre (hurtigt); forstår de ikke det hele, og er Gemini sat op, spørges Gemini
+/* Baren med stemmen: "lav en pornstar martini" → Baren åbner drinken (videoen starter, opskriften kommer frem) */
+async function barLoad() { if (!BARM) { BARM = await import('./bar.js?v=' + APP_VERSION); BARM.init(barCtx()); } return BARM; }
+async function openBarDrink(id) { const m = await barLoad(); if (typeof PHS !== 'undefined' && PHS.saver) phSaverClose(); ui.mdView = 'bar'; m.openDrink(id); act.nav({ dataset: { page: 'madro', direct: '1' } }); renderMain(false); }
 async function vaPlan(text, ai = true) {
+  if (/\b(lav|lave|mix|mixe|bland|blande|ryst|ryste|shake|shak\w*|server|drink|cocktail)\b/i.test(text)) { try { const d = (await barLoad()).findDrink(text); if (d) return [{ ok: true, sure: true, ic: '🍸', txt: `Baren: ${d.n}`, run: () => openBarDrink(d.id) }]; } catch (e) { /* videre */ } }
   const base = await vaPlanBase(text);
   // De faste mønstre bruges alene kun, når de er helt sikre (ellers fx "gør det hyggeligt med musik og lys" → en tilfældig sang)
   if (!ai || !GM.configured(settings) || (base.length && base.every((a) => a.ok && (a.sure || a.info)))) return base;

@@ -500,6 +500,12 @@ function addBottle(it, quiet) { const b = B(); const same = b.items.find((x) => 
   if (same) { same.n = (same.n ?? 1) + 1; } else b.items.push({ id: uid(), key: it.key || 'andet', name: it.name || '', fill: it.fill ?? 1, n: it.n ?? 1, price: it.price || 0, at: new Date().toISOString() });
   persist(); if (!quiet) C.toast(`${it.name || ingName(it.key)} står nu i baren`); }
 export function addFromVoice(list) { (list || []).forEach((x) => addBottle({ key: ING[x.type] ? x.type : 'andet', name: x.navn || '' }, true)); C.rerender(); }
+/* Stemmen: "lav en pornstar martini" – find drinken i teksten (længste navn, der passer) og åbn den */
+const norm = (t) => String(t || '').toLowerCase().replace(/[’'`´]/g, '').replace(/&/g, ' og ').replace(/[^a-z0-9æøå]+/g, ' ').trim();
+export function findDrink(text) { const t = ' ' + norm(text) + ' '; const tt = t.replace(/ /g, '');
+  let best = null; allDrinks().forEach((r) => { const n = norm(r.n); if (!n) return; const hit = t.includes(' ' + n + ' ') || (n.length > 5 && tt.includes(n.replace(/ /g, ''))); if (hit && (!best || n.length > norm(best.n).length)) best = r; });
+  return best ? { id: best.id, n: best.n } : null; }
+export function openDrink(id) { ui.v = 'home'; ui.sheet = { t: 'show', id }; ui.last = null; ui.vt = { id, t: 0 }; ui.lnDone = null; }
 export const keys = () => Object.keys(ING).filter((k) => k !== 'andet');
 
 async function photo(file) {
