@@ -203,6 +203,7 @@ const stars = (avg, sz = '') => `<span class="bx-st${sz}" style="--p:${Math.roun
 const rateTag = (id) => { const r = rateOf(id); return r.n ? `<span class="bx-rt">${stars(r.avg)}<em>${r.avg.toFixed(1).replace('.', ',')} · ${r.n}</em></span>` : ''; };
 const mineList = () => B().mine.map((m) => ({ ...m, k: m.k || 'Egen', g: m.g || 'rk', r: m.r || [], o: m.o || [], mine: true }));
 const allDrinks = () => R.list.concat(mineList());
+export const nDrinks = () => allDrinks().length;
 const fillTxt = (f) => (f >= 1 ? 'Uåbnet' : f >= 0.75 ? '¾ tilbage' : f >= 0.5 ? '½ tilbage' : f > 0 ? '¼ tilbage' : 'Tom');
 
 /* ---------- Tegninger (egne) ---------- */
