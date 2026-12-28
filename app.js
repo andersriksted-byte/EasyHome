@@ -3403,6 +3403,7 @@ Typer:
 {"t":"overblik"} når der spørges til dagens program for familien.
 {"t":"bil","cmd":"climate_on|climate_off|start|stop"} klima/kabinevarme og opladning af bilen (aldrig låse).
 {"t":"traening","date":"<YYYY-MM-DD>"} når der spørges til ledige hold/træning hos Claus Sloth.
+{"t":"bar","flasker":[{"navn":"<mærke og navn>","type":"<en af: gin, vodka, rom_lys, rom_mork, whisky, bourbon, tequila, cognac, cachaca, triple_sec, aperol, campari, vermouth_rod, vermouth_tor, kaffelikor, irish_cream, amaretto, limoncello, blue_curacao, hyldeblomst, cassis, prosecco, tonic, danskvand, cola, ginger_beer, ginger_ale, sprite, appelsinjuice, tranebaer, ananas, grapefrugt, tomatjuice, kaffe, flode, kokos, grenadine, angostura, aeg, lime, citron, appelsin, mynte, oliven, andet>"}]} når en flaske eller ingrediens er kommet i baren (fx "vi har fået en flaske Tanqueray").
 {"t":"svar"} når det er et spørgsmål, der skal besvares (fx vejret, trafikken, kalenderen, madplanen eller almen viden) – svaret skrives i "svar" (1–3 korte sætninger, læses højt).
 {"t":"?","txt":"<kort forklaring på dansk>"} hvis noget ikke kan forstås eller ikke kan gøres.
 I dag er ${DAYS_LONG[now.getDay()]} ${TD.iso(now)}, kl. ${hhmm(now)}.
@@ -3417,6 +3418,8 @@ ${vaCtx()}`;
       else if (a.t === 'dj' && a.mood) { const pl = S.state.players || []; const p = a.room ? pl.find((x) => vaNorm(x.name) === vaNorm(a.room)) : null;
         if (!S.canApple()) out.push({ ok: false, txt: 'Stemnings-musik kræver Apple Music på vægskærmen' });
         else out.push({ ok: true, sure: true, ic: '🎧', txt: `Sæt ${a.mood} på${p ? ' i ' + p.name : ''}`, run: async () => jbDj(a.mood, p && p.id) }); }
+      else if (a.t === 'bar' && (a.flasker || []).length) { const fl = a.flasker.filter((x) => x && (x.navn || x.type));
+        out.push({ ok: true, sure: true, ic: '🍸', txt: `I baren: ${fl.map((x) => x.navn || x.type).join(', ')}`, run: async () => { if (!BARM) { BARM = await import('./bar.js?v=' + APP_VERSION); BARM.init(barCtx()); } BARM.addFromVoice(fl); toast(`${fl.map((x) => x.navn || x.type).join(', ')} står nu i baren`); } }); }
       else if (a.t === 'todo' && a.title) { if (!svcUsed('todo')) { out.push({ ok: false, txt: 'To do er slået fra' }); continue; }
         const m = a.who ? members().find((x) => vaNorm(x.name.split(' ')[0]) === vaNorm(a.who)) : null; const due = /^\d{4}-\d\d-\d\d$/.test(a.date || '') ? a.date : '';
         out.push({ ok: true, sure: true, ic: '☐', txt: `To do: ${a.title}${m ? ' · ' + m.name.split(' ')[0] : ''}${due ? ' · ' + dayLbl(due) : ''}`, run: async () => { TD.addItem({ title: a.title, who: m ? [m.id] : '', due }); toast('Lagt på to do'); if (ui.page === 'todo') renderMain(false); } }); }
@@ -7534,7 +7537,8 @@ function pipOpen(f) {
 const MD_IC = {
   plan: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M8 17h6',
   shop: 'M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0',
-  book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6'
+  book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6',
+  bar: 'M4 4h16l-8 9zM12 13v7M8 20h8M15 4l3-2'
 };
 const mdImg = (m, cls = '') => m.image ? `<img class="md-im ${cls}" alt="" loading="lazy" src="${esc(m.image)}" onerror="this.remove()">` : '';
 const mdArt = (m) => `style="--a1:${(m.art || ['#5a3a2e', '#74503f'])[0]};--a2:${(m.art || ['#5a3a2e', '#74503f'])[1]}"`;
@@ -7544,7 +7548,7 @@ function mdHero(view) {
   const wkMeals = [0, 1, 2, 3, 4, 5, 6].reduce((s, i) => s + MD.mealsOn(addDays(MD.mondayOf(now), i)).length, 0);
   const line = MD.state.status !== 'ok' ? (MD.state.status === 'loading' || MD.state.status === 'idle' ? 'Henter Madro …' : MD.state.status === 'nologin' ? 'Log ind i Madro for at se madplanen' : esc(MD.state.error || 'Madro svarer ikke'))
     : tonight ? `I aften: <span class="auh-c">${esc(tonight.title)}</span>${tonight.status && tonight.status.cls === 'wait' ? `<i class="auh-sep"></i>${esc(tonight.status.text)}` : ''}` : 'Ingen ret på madplanen i aften';
-  const tabs = [['plan', 'Madplan', wkMeals ? `${wkMeals} ${wkMeals === 1 ? 'ret' : 'retter'}` : 'tom uge', ''], ['shop', 'Indkøb', open ? `${open} ${open === 1 ? 'vare' : 'varer'}` : 'alt købt', ''], ['book', 'Kogebog', nAll ? `${nAll} retter` : '', '']];
+  const tabs = [['plan', 'Madplan', wkMeals ? `${wkMeals} ${wkMeals === 1 ? 'ret' : 'retter'}` : 'tom uge', ''], ['shop', 'Indkøb', open ? `${open} ${open === 1 ? 'vare' : 'varer'}` : 'alt købt', ''], ['book', 'Kogebog', nAll ? `${nAll} retter` : '', ''], ['bar', 'Bar', barSub(), '']];
   return `<section class="auh mdh"><img alt="" src="chap4.jpg?v=${APP_VERSION}" style="object-position:50% 74%"${window.__chapFlying ? ' class="nf"' : window.__auhOk2 || Date.now() - (window.__chapFlyAt || 0) < 4000 ? ' class="in nf"' : ''} onload="window.__auhOk2=1;if(!window.__chapFlying)this.classList.add('in')" onerror="this.remove()"><i class="auh-sh"></i>
     <button class="auh-kid md-full" data-act="mdFull">Åbn Madro</button>
     <div class="auh-tx"><img class="md-logo" src="madro-logo.png?v=${APP_VERSION}" alt="Madro">${MD.state.status !== 'ok' ? `<span>${line}</span>` : ''}</div></section>
@@ -7791,11 +7795,19 @@ function mdShopSheet() {
       <div class="md-its">${b.rows.map((r, ri) => `<button class="md-it${r.on ? ' sel' : ''}" data-act="mdShopT" data-b="${bi}" data-r="${ri}"><i class="md-cb" aria-hidden="true"></i><b>${esc(r.name)}</b>${amt(r) ? `<small>${esc(amt(r))}</small>` : ''}${r.note ? `<em>${esc(r.note)}</em>` : ''}</button>`).join('') || '<span class="muted">Ingen ingredienser</span>'}</div></div>`).join('') : '<div class="md-clean">Alt er handlet ind ✓</div>'}
     ${S.blocks.length ? `<div class="md-sheetbtn"><button class="btn primary md-put" data-act="mdShopGo" ${n ? '' : 'disabled'}>Tilføj ${n} ${n === 1 ? 'vare' : 'varer'} til indkøbslisten</button></div>` : ''}</article></div>`;
 }
+/* Baren (Madro → Bar): bar.js hentes først, når knappen trykkes */
+let BARM = null;
+function barCtx() { return { settings, save, esc, toast, gm: GM, md: MD, gmOk: () => GM.configured(settings), addShop: (t) => MD.addItem(t), rerender: () => { if (ui.page === 'madro' && ui.mdView === 'bar') { const m = $('#main'); const y = m ? m.scrollTop : 0; renderMain(false); if (m) m.scrollTop = y; } } }; }
+function barSub() { const it = (settings.bar && settings.bar.items) || []; return BARM ? `${BARM.canMake().length} drinks` : it.length ? `${it.length} på hylden` : 'butleren'; }
+function barView() {
+  if (!BARM) { import('./bar.js?v=' + APP_VERSION).then((m) => { BARM = m; m.init(barCtx()); renderMain(false); }).catch((e) => toast('Kunne ikke åbne baren: ' + e.message)); return '<div class="bx-load">Butleren gør baren klar …</div>'; }
+  BARM.init(barCtx()); requestAnimationFrame(() => BARM && BARM.after()); return BARM.render();
+}
 function pageMadro() {
   if (!ui2()) return '';
   MD.start();
   const view = ui.mdView || 'plan';
-  return `<div class="au-page2 au-solo md-page">${mdHero(view)}${view === 'shop' ? mdShop() : view === 'book' ? mdBook() : mdPlan()}${mdRecipeView()}${mdAddSheet()}${mdShopSheet()}${mdNoteSheet()}${mdSuggestSheet()}${mdEditSheet()}</div>`;
+  return `<div class="au-page2 au-solo md-page">${mdHero(view)}${view === 'bar' ? barView() : view === 'shop' ? mdShop() : view === 'book' ? mdBook() : mdPlan()}${mdRecipeView()}${mdAddSheet()}${mdShopSheet()}${mdNoteSheet()}${mdSuggestSheet()}${mdEditSheet()}</div>`;
 }
 
 /* ---------- Opslagstavle (Kalender og aktiviteter): huskesedler og små tegninger – hvem og hvornår ---------- */
@@ -8394,7 +8406,8 @@ const act = {
       if (tries > 60) clearInterval(t);
     }, 250);
   },
-  mdView: (b) => { const order = ['plan', 'shop', 'book']; const d = Math.sign(order.indexOf(b.dataset.v) - order.indexOf(ui.mdView || 'plan')); ui.mdView = b.dataset.v; renderMain(false); auSlide(d); },
+  bar: (b) => { if (BARM) BARM.act(b.dataset.b, b); },
+  mdView: (b) => { const order = ['plan', 'shop', 'book', 'bar']; const d = Math.sign(order.indexOf(b.dataset.v) - order.indexOf(ui.mdView || 'plan')); ui.mdView = b.dataset.v; renderMain(false); auSlide(d); },
   mdChk: (b) => { const id = b.dataset.id; const k = b.dataset.k; ui.mdDone = ui.mdDone || {}; const l = ui.mdDone[id] || []; ui.mdDone[id] = l.includes(k) ? l.filter((x) => x !== k) : l.concat(k); renderMain(false); },
   mdChkReset: (b) => { if (ui.mdDone) delete ui.mdDone[b.dataset.id]; renderMain(false); },
   mdQClear: () => { mdQClear(); renderMain(false); },

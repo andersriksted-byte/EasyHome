@@ -1,0 +1,443 @@
+/* Baren – familiens personlige butler (Madro → Bar, dec. 2026).
+   Flaskerne ligger i settings.bar (deles mellem skærmene). Opskrifterne ligger her i filen.
+   Hentes først, når Bar-knappen trykkes (vægskærmen skal ikke bære den ellers). Egen barstemning – bevidst undtagelse som jukeboksen. */
+
+let C = null; // { settings, save, esc, toast, gm, md, rerender, gmOk, addShop }
+
+/* ---------- Ingredienser ---------- */
+export const CATS = [['spirit', 'Spiritus'], ['likor', 'Likør'], ['bobler', 'Vin & bobler'], ['mixer', 'Mixere'], ['frugt', 'Frugt & urter'], ['andet', 'Andet']];
+export const ING = {
+  gin: ['Gin', 'spirit', '#6fc7d9'], vodka: ['Vodka', 'spirit', '#dfe6ee'], rom_lys: ['Lys rom', 'spirit', '#f2e3b3'], rom_mork: ['Mørk rom', 'spirit', '#8a4a1f'],
+  whisky: ['Whisky', 'spirit', '#c98a2e'], bourbon: ['Bourbon', 'spirit', '#b5651d'], tequila: ['Tequila', 'spirit', '#e8d27a'], cognac: ['Cognac / brandy', 'spirit', '#a0521d'],
+  cachaca: ['Cachaça', 'spirit', '#e9efc8'],
+  triple_sec: ['Triple sec / Cointreau', 'likor', '#f0a14a'], aperol: ['Aperol', 'likor', '#ff6a2b'], campari: ['Campari', 'likor', '#d4122b'],
+  vermouth_rod: ['Rød vermouth', 'likor', '#8b1e2d'], vermouth_tor: ['Tør vermouth', 'likor', '#e7e2c4'], kaffelikor: ['Kaffelikør', 'likor', '#3b2416'],
+  irish_cream: ['Irish cream', 'likor', '#d9b98c'], amaretto: ['Amaretto', 'likor', '#b8621b'], limoncello: ['Limoncello', 'likor', '#f3e35a'],
+  blue_curacao: ['Blue curaçao', 'likor', '#1f7fe0'], hyldeblomst: ['Hyldeblomstlikør', 'likor', '#f1f0c9'], cassis: ['Crème de cassis', 'likor', '#5a1438'],
+  prosecco: ['Prosecco / champagne', 'bobler', '#f3e7a6'],
+  tonic: ['Tonic', 'mixer', '#e9f4f7'], danskvand: ['Danskvand', 'mixer', '#dff1fb'], cola: ['Cola', 'mixer', '#3a1c10'], ginger_beer: ['Ginger beer', 'mixer', '#e2c27a'],
+  ginger_ale: ['Ginger ale', 'mixer', '#e8cf8a'], sprite: ['Sprite / lemon soda', 'mixer', '#e6f7c9'], appelsinjuice: ['Appelsinjuice', 'mixer', '#ffa62b'],
+  tranebaer: ['Tranebærjuice', 'mixer', '#c2183c'], ananas: ['Ananasjuice', 'mixer', '#f7d046'], grapefrugt: ['Grapefrugtjuice', 'mixer', '#f5a28c'],
+  tomatjuice: ['Tomatjuice', 'mixer', '#c4301d'], kaffe: ['Kaffe / espresso', 'mixer', '#4a2c1a'], flode: ['Fløde', 'mixer', '#fbf4e4'], kokos: ['Kokosmælk', 'mixer', '#f6f1e6'],
+  grenadine: ['Grenadine', 'mixer', '#d2153c'], angostura: ['Angostura', 'andet', '#7a2a12'], aeg: ['Æg', 'andet', '#f6e7b0'],
+  lime: ['Lime', 'frugt', '#7cc243'], citron: ['Citron', 'frugt', '#f4dc3c'], appelsin: ['Appelsin', 'frugt', '#ff9a1f'], mynte: ['Mynte', 'frugt', '#3fae5a'], oliven: ['Oliven', 'frugt', '#7d8a2c'],
+  andet: ['Andet', 'andet', '#9b8c7a'],
+};
+const BASIS = ['sukker', 'is', 'vand', 'salt']; // regnes altid som til stede
+const ingName = (k) => (ING[k] ? ING[k][0] : k);
+
+/* ---------- Opskrifter: r = skal bruges (en liste = én af dem), o = kan undværes ---------- */
+// g: glas (hb highball · rk rocks · mt martini · cp coupe · fl fløjte · mg krus · sh shot · wn vinglas), k: kategori, s: genstande
+const R = [
+  ['Gin & tonic', 'hb', 'Highball', 1.3, ['gin', 'tonic'], ['lime'], '4 cl gin over masser af is, top med tonic. Pynt med lime.'],
+  ['Mojito', 'hb', 'Highball', 1.3, [['rom_lys', 'rom_mork'], 'lime', 'mynte', 'danskvand'], [], 'Muddl 8 myntblade, ½ lime i både og 2 tsk sukker. Fyld med knust is, 5 cl rom, top med danskvand.'],
+  ['Cuba libre', 'hb', 'Highball', 1.3, [['rom_lys', 'rom_mork'], 'cola'], ['lime'], '5 cl rom over is, pres en limebåd i og top med cola.'],
+  ['Dark \u2019n\u2019 stormy', 'hb', 'Highball', 1.5, ['rom_mork', 'ginger_beer'], ['lime'], 'Ginger beer over is, ½ lime presset i, og 5 cl mørk rom flydende ovenpå.'],
+  ['Moscow mule', 'hb', 'Highball', 1.3, ['vodka', 'ginger_beer', 'lime'], [], '5 cl vodka, ½ lime presset, top med ginger beer på is.'],
+  ['Aperol spritz', 'wn', 'Bobler', 1.2, ['aperol', 'prosecco'], ['danskvand', 'appelsin'], '3 dele prosecco, 2 dele Aperol, et skvæt danskvand. Masser af is og en appelsinskive.'],
+  ['Limoncello spritz', 'wn', 'Bobler', 1.1, ['limoncello', 'prosecco'], ['danskvand', 'mynte'], '5 cl limoncello, 10 cl prosecco, skvæt danskvand. Is og mynte.'],
+  ['Hugo', 'wn', 'Bobler', 1.0, ['hyldeblomst', 'prosecco', 'mynte'], ['lime', 'danskvand'], '3 cl hyldeblomstlikør, mynte og lime i glasset, is, top med prosecco og lidt danskvand.'],
+  ['Kir royal', 'fl', 'Bobler', 1.0, ['cassis', 'prosecco'], [], '1 cl crème de cassis i bunden, fyld op med kold prosecco.'],
+  ['Mimosa', 'fl', 'Bobler', 0.7, ['prosecco', 'appelsinjuice'], [], 'Halvt prosecco, halvt kold appelsinjuice.'],
+  ['French 75', 'fl', 'Bobler', 1.6, ['gin', 'citron', 'prosecco'], [], 'Ryst 3 cl gin, 1,5 cl citron og 1 tsk sukker med is, si i et glas og top med prosecco.'],
+  ['Negroni', 'rk', 'Klassiker', 2.2, ['gin', 'campari', 'vermouth_rod'], ['appelsin'], '3 cl af hver: gin, Campari og rød vermouth. Rør med is, server på en stor isterning med appelsinskal.'],
+  ['Americano', 'hb', 'Klassiker', 1.2, ['campari', 'vermouth_rod', 'danskvand'], ['appelsin'], '3 cl Campari og 3 cl rød vermouth på is, top med danskvand.'],
+  ['Boulevardier', 'rk', 'Klassiker', 2.3, ['bourbon', 'campari', 'vermouth_rod'], [], '4 cl bourbon, 3 cl Campari, 3 cl rød vermouth. Rør med is.'],
+  ['Old fashioned', 'rk', 'Klassiker', 1.6, [['bourbon', 'whisky'], 'angostura'], ['appelsin'], '1 tsk sukker og 2 stænk angostura, 5 cl whisky. Rør længe med is, appelsinskal over.'],
+  ['Manhattan', 'mt', 'Klassiker', 2.0, [['bourbon', 'whisky'], 'vermouth_rod'], ['angostura'], '5 cl whisky, 2 cl rød vermouth, 2 stænk angostura. Rør med is og si op.'],
+  ['Dry martini', 'mt', 'Klassiker', 2.0, ['gin', 'vermouth_tor'], ['oliven'], '6 cl gin, 1 cl tør vermouth. Rør iskoldt, si op, oliven eller citronskal.'],
+  ['Vodka martini', 'mt', 'Klassiker', 2.0, ['vodka', 'vermouth_tor'], ['oliven'], '6 cl vodka, 1 cl tør vermouth. Rør iskoldt og si op.'],
+  ['Godfather', 'rk', 'Klassiker', 1.7, [['whisky', 'bourbon'], 'amaretto'], [], '4 cl whisky og 2 cl amaretto, rørt over is.'],
+  ['Sidecar', 'cp', 'Sour', 1.8, ['cognac', 'triple_sec', 'citron'], [], '5 cl cognac, 2 cl triple sec, 2 cl citron. Ryst med is og si op.'],
+  ['Whiskey sour', 'rk', 'Sour', 1.6, [['bourbon', 'whisky'], 'citron'], ['aeg'], '5 cl whisky, 3 cl citron, 2 cl sukkerlage (og en æggehvide). Ryst hårdt, server på is.'],
+  ['Amaretto sour', 'rk', 'Sour', 1.2, ['amaretto', 'citron'], ['aeg', 'bourbon'], '4 cl amaretto, 3 cl citron, lidt sukker (og æggehvide). Ryst og server på is.'],
+  ['Daiquiri', 'cp', 'Sour', 1.5, ['rom_lys', 'lime'], [], '5 cl lys rom, 2,5 cl lime, 1,5 cl sukkerlage. Ryst med is og si op.'],
+  ['Margarita', 'cp', 'Sour', 1.8, ['tequila', 'triple_sec', 'lime'], [], 'Saltkant. 5 cl tequila, 2 cl triple sec, 2 cl lime. Ryst med is.'],
+  ['Caipirinha', 'rk', 'Sour', 1.5, ['cachaca', 'lime'], [], '½ lime i stykker og 2 tsk sukker muddles, knust is, 5 cl cachaça.'],
+  ['Gimlet', 'cp', 'Sour', 1.5, ['gin', 'lime'], [], '5 cl gin, 2 cl lime, 1,5 cl sukkerlage. Ryst og si op.'],
+  ['Southside', 'cp', 'Sour', 1.5, ['gin', 'lime', 'mynte'], [], '5 cl gin, 2,5 cl lime, sukker og en håndfuld mynte. Ryst og si op.'],
+  ['Tom Collins', 'hb', 'Sour', 1.3, ['gin', 'citron', 'danskvand'], [], '5 cl gin, 3 cl citron, 2 cl sukkerlage på is, top med danskvand.'],
+  ['Cosmopolitan', 'mt', 'Klassiker', 1.5, ['vodka', 'triple_sec', 'tranebaer'], ['lime'], '4 cl vodka, 1,5 cl triple sec, 3 cl tranebær, lidt lime. Ryst og si op.'],
+  ['Espresso martini', 'mt', 'Dessert', 1.6, ['vodka', 'kaffelikor', 'kaffe'], [], '4 cl vodka, 2 cl kaffelikør, 3 cl kold espresso. Ryst hårdt, så den skummer.'],
+  ['White russian', 'rk', 'Dessert', 1.5, ['vodka', 'kaffelikor', 'flode'], [], '4 cl vodka og 2 cl kaffelikør på is, fløde flydende ovenpå.'],
+  ['Black russian', 'rk', 'Dessert', 1.5, ['vodka', 'kaffelikor'], [], '5 cl vodka og 2 cl kaffelikør, rørt på is.'],
+  ['Mudslide', 'rk', 'Dessert', 1.5, ['vodka', 'kaffelikor', 'irish_cream'], ['flode'], '3 cl af hver: vodka, kaffelikør og irish cream. Ryst med is.'],
+  ['Irish coffee', 'mg', 'Varm', 1.0, ['whisky', 'kaffe', 'flode'], [], 'Varmt glas, 2 tsk brun farin, 4 cl irsk whisky, varm kaffe. Let pisket fløde ovenpå.'],
+  ['Hot toddy', 'mg', 'Varm', 1.0, [['whisky', 'bourbon', 'cognac', 'rom_mork'], 'citron'], [], '4 cl whisky, 2 cl citron, 2 tsk honning eller sukker, varmt vand. Kanel, hvis I har.'],
+  ['Screwdriver', 'hb', 'Highball', 1.3, ['vodka', 'appelsinjuice'], [], '5 cl vodka på is, top med appelsinjuice.'],
+  ['Sea breeze', 'hb', 'Highball', 1.3, ['vodka', 'tranebaer', 'grapefrugt'], [], '5 cl vodka, 10 cl tranebær, 5 cl grapefrugt på is.'],
+  ['Cape codder', 'hb', 'Highball', 1.3, ['vodka', 'tranebaer'], ['lime'], '5 cl vodka på is, top med tranebærjuice og lidt lime.'],
+  ['Blue lagoon', 'hb', 'Highball', 1.6, ['vodka', 'blue_curacao', 'sprite'], ['citron'], '4 cl vodka, 2 cl blue curaçao, top med lemon soda.'],
+  ['Tequila sunrise', 'hb', 'Highball', 1.3, ['tequila', 'appelsinjuice', 'grenadine'], [], '5 cl tequila og appelsinjuice på is. Hæld 1 cl grenadine ned langs kanten.'],
+  ['Paloma', 'hb', 'Highball', 1.3, ['tequila', 'grapefrugt', 'danskvand'], ['lime'], 'Saltkant. 5 cl tequila, 6 cl grapefrugt, lime, top med danskvand.'],
+  ['Whisky highball', 'hb', 'Highball', 1.3, ['whisky', 'danskvand'], [], '5 cl whisky i et højt glas med is, top med iskold danskvand.'],
+  ['Horse\u2019s neck', 'hb', 'Highball', 1.3, ['cognac', 'ginger_ale'], ['angostura'], 'Lang citronskal i glasset, is, 5 cl cognac, top med ginger ale.'],
+  ['Bloody Mary', 'hb', 'Highball', 1.3, ['vodka', 'tomatjuice', 'citron'], [], '5 cl vodka, 12 cl tomatjuice, citron, salt, peber og et par stænk tabasco.'],
+  ['Piña colada', 'hb', 'Tiki', 1.6, [['rom_lys', 'rom_mork'], 'ananas', 'kokos'], [], '5 cl rom, 9 cl ananasjuice, 3 cl kokosmælk. Blend eller ryst med is.'],
+  ['Mai tai', 'rk', 'Tiki', 2.0, ['rom_mork', 'triple_sec', 'lime', 'amaretto'], ['rom_lys'], '4 cl mørk rom, 1,5 cl triple sec, 1,5 cl amaretto, 2 cl lime. Ryst, server på knust is.'],
+  ['Long Island iced tea', 'hb', 'Highball', 2.5, ['vodka', 'gin', 'rom_lys', 'tequila', 'triple_sec', 'citron', 'cola'], [], '1,5 cl af vodka, gin, rom, tequila og triple sec, 2 cl citron. Is og et skvæt cola.'],
+  ['B52', 'sh', 'Shot', 0.9, ['kaffelikor', 'irish_cream', 'triple_sec'], [], 'I lag over en ske: kaffelikør, irish cream, triple sec øverst.'],
+  ['Baby Guinness', 'sh', 'Shot', 0.6, ['kaffelikor', 'irish_cream'], [], '3 cl kaffelikør, irish cream forsigtigt ovenpå som skum.'],
+  ['Virgin mojito', 'hb', 'Uden alkohol', 0, ['lime', 'mynte', 'danskvand'], [], 'Muddl mynte, lime og sukker, knust is, top med danskvand.'],
+  ['Shirley Temple', 'hb', 'Uden alkohol', 0, ['ginger_ale', 'grenadine'], ['citron'], 'Ginger ale på is med et skvæt grenadine og en kirsebær, hvis I har.'],
+  ['Appelsin-tonic', 'hb', 'Uden alkohol', 0, ['appelsinjuice', 'tonic'], [], 'Halvt appelsinjuice, halvt tonic over is.'],
+].map(([n, g, k, s, r, o, how]) => ({ id: n.toLowerCase().replace(/[^a-zæøå0-9]+/g, '-'), n, g, k, s, r, o, how }));
+
+/* ---------- Tilstand ---------- */
+const B = () => { const s = C.settings; if (!s.bar || typeof s.bar !== 'object') s.bar = {}; if (!Array.isArray(s.bar.items)) s.bar.items = []; if (!Array.isArray(s.bar.mine)) s.bar.mine = []; return s.bar; };
+const ui = { v: 'home', q: '', f: 'Alle', wheel: null, spin: null, sheet: null, mix: null, busy: false };
+const have = () => { const h = new Set(BASIS); B().items.forEach((i) => { if ((i.fill ?? 1) > 0 && (i.n ?? 1) > 0) h.add(i.key); }); return h; };
+const needOk = (need, h) => (Array.isArray(need) ? need.some((x) => h.has(x)) : h.has(need));
+const missing = (rc, h) => rc.r.filter((x) => !needOk(x, h));
+export const canMake = (h = have()) => R.filter((rc) => !missing(rc, h).length);
+const keyOfNeed = (need, h) => (Array.isArray(need) ? need[0] : need);
+function buyMore() {
+  const h = have(); const now = new Set(canMake(h).map((r) => r.id));
+  // Hvilken ene ting giver flest nye drinks?
+  const singles = new Map();
+  R.forEach((rc) => { if (now.has(rc.id)) return; const m = missing(rc, h); if (m.length === 1) { const k = keyOfNeed(m[0], h); (singles.get(k) || singles.set(k, []).get(k)).push(rc); } });
+  const one = [...singles.entries()].map(([k, rs]) => ({ keys: [k], rs })).sort((a, b) => b.rs.length - a.rs.length);
+  // …og hvilke to ting sammen?
+  const cand = [...new Set(R.flatMap((rc) => (now.has(rc.id) ? [] : missing(rc, h).map((m) => keyOfNeed(m, h)))))];
+  const pairs = [];
+  for (let i = 0; i < cand.length; i++) for (let j = i + 1; j < cand.length; j++) {
+    const h2 = new Set([...h, cand[i], cand[j]]); const rs = R.filter((rc) => !now.has(rc.id) && !missing(rc, h2).length);
+    const solo = Math.max((singles.get(cand[i]) || []).length, (singles.get(cand[j]) || []).length);
+    if (rs.length > solo + 1) pairs.push({ keys: [cand[i], cand[j]], rs }); }
+  pairs.sort((a, b) => b.rs.length - a.rs.length);
+  const near = R.filter((rc) => !now.has(rc.id) && missing(rc, h).length === 1);
+  return { one: one.slice(0, 8), two: pairs.slice(0, 4), near };
+}
+const val = () => B().items.reduce((s, i) => s + (+i.price || 0) * Math.max(0, (i.n ?? 1) - 1 + (i.fill ?? 1)), 0);
+const nBottles = () => B().items.reduce((s, i) => s + ((ING[i.key] || [])[1] === 'frugt' || (ING[i.key] || [])[1] === 'mixer' ? 0 : (i.n ?? 1)), 0);
+const fillTxt = (f) => (f >= 1 ? 'Uåbnet' : f >= 0.75 ? '¾ tilbage' : f >= 0.5 ? '½ tilbage' : f > 0 ? '¼ tilbage' : 'Tom');
+
+/* ---------- Tegninger (egne) ---------- */
+const GLASS = {
+  hb: '<path d="M30 18h40l-5 70H35z" class="gl"/><path d="M33 40h34l-3.4 46H36.4z" class="lq"/>',
+  rk: '<path d="M26 40h48l-4 46H30z" class="gl"/><path d="M28.5 56h43l-2.6 28H31.1z" class="lq"/><rect x="40" y="58" width="13" height="11" rx="2" class="ice"/>',
+  mt: '<path d="M22 26h56L50 58z" class="gl"/><path d="M30 32h40L50 52z" class="lq"/><path d="M50 58v26M36 86h28" class="st"/>',
+  cp: '<path d="M24 34h52c0 16-12 26-26 26S24 50 24 34z" class="gl"/><path d="M28 38h44c-2 11-11 18-22 18s-20-7-22-18z" class="lq"/><path d="M50 60v24M36 86h28" class="st"/>',
+  fl: '<path d="M40 12h20l-3 50H43z" class="gl"/><path d="M41.5 26h17l-2.3 34H43.8z" class="lq"/><path d="M50 62v22M38 86h24" class="st"/>',
+  wn: '<path d="M30 16h40c0 24-8 40-20 40S30 40 30 16z" class="gl"/><path d="M32 28h36c-1 16-8 26-18 26s-17-10-18-26z" class="lq"/><path d="M50 56v28M36 86h28" class="st"/>',
+  mg: '<path d="M26 30h40v50a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6z" class="gl"/><path d="M29 44h34v34a5 5 0 0 1-5 5H34a5 5 0 0 1-5-5z" class="lq"/><path d="M66 42h6a8 8 0 0 1 0 22h-6" class="st"/>',
+  sh: '<path d="M34 38h32l-4 48H38z" class="gl"/><path d="M36 50h28l-1.2 16H37.2z" class="lq" style="fill:#3b2416"/><path d="M37.2 66h25.6l-1 10H38.2z" class="lq" style="fill:#d9b98c"/><path d="M38.2 76h23.6l-.8 8H39z" class="lq" style="fill:#f0a14a"/>',
+};
+const DCOL = { Highball: '#5fc4e8', Bobler: '#f7c948', Klassiker: '#e2563b', Sour: '#f2e05c', Dessert: '#a8744a', Varm: '#d98a3d', Tiki: '#ff9a3c', Shot: '#c47a3a', 'Uden alkohol': '#7fd47a', Egen: '#e58ad9' };
+const glass = (rc, sz = 64) => `<svg class="bx-gls" viewBox="0 0 100 100" width="${sz}" height="${sz}" style="--lq:${DCOL[rc.k] || '#e58ad9'}">${GLASS[rc.g] || GLASS.rk}</svg>`;
+const bottle = (it) => { const col = (ING[it.key] || ING.andet)[2]; const f = Math.max(0, Math.min(1, it.fill ?? 1)); const cat = (ING[it.key] || ING.andet)[1];
+  if (cat === 'frugt') return `<svg viewBox="0 0 60 100" class="bx-btl"><circle cx="30" cy="62" r="20" fill="${col}"/><path d="M30 42c2-8 8-12 14-12-2 7-7 11-14 12z" fill="#3fae5a"/><circle cx="23" cy="55" r="5" fill="#fff" opacity=".25"/></svg>`;
+  const top = 92 - 56 * f;
+  return `<svg viewBox="0 0 60 100" class="bx-btl"><defs><clipPath id="bc${it.id}"><path d="M24 6h12v18c8 4 12 10 12 18v50a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V42c0-8 4-14 12-18z"/></clipPath></defs>
+    <path d="M24 6h12v18c8 4 12 10 12 18v50a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V42c0-8 4-14 12-18z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+    <rect x="0" y="${top}" width="60" height="100" fill="${col}" clip-path="url(#bc${it.id})" opacity=".92"/>
+    <rect x="16" y="54" width="28" height="20" rx="2" fill="#f5ead2" opacity=".92"/><rect x="23" y="2" width="14" height="7" rx="2" fill="#2a1a10"/>
+    <path d="M17 44v40" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".28"/></svg>`; };
+// Butleren: egen tegning – høj, glat hår, butterfly og bakke
+const BUTLER = `<svg class="bx-butler" viewBox="0 0 220 300" aria-hidden="true">
+  <ellipse cx="110" cy="292" rx="70" ry="8" fill="rgba(0,0,0,.35)"/>
+  <path d="M52 300c0-70 22-112 58-112s58 42 58 112z" fill="#1d1d24"/>
+  <path d="M92 190l18 40 18-40c-6-3-12-4-18-4s-12 1-18 4z" fill="#f4efe6"/>
+  <path d="M110 230l-9 70h18z" fill="#f4efe6"/><circle cx="110" cy="246" r="2.6" fill="#1d1d24"/><circle cx="110" cy="262" r="2.6" fill="#1d1d24"/><circle cx="110" cy="278" r="2.6" fill="#1d1d24"/>
+  <path d="M96 196l14 8 14-8-3 13-11-5-11 5z" fill="#8f1d2c"/>
+  <path d="M60 230c-14 18-18 36-14 52l14 2c0-16 6-30 16-42z" fill="#1d1d24"/>
+  <path d="M160 214c18 2 34-6 40-18l-10-6c-6 8-16 12-30 10z" fill="#1d1d24"/><circle cx="196" cy="190" r="9" fill="#f1c9a5"/>
+  <ellipse cx="200" cy="180" rx="30" ry="5" fill="#d7b46a"/><path d="M186 176l4-26h8l4 26z" fill="rgba(255,255,255,.5)"/><path d="M188 166h12l-1 9h-10z" fill="#ff6a2b" opacity=".85"/>
+  <rect x="98" y="164" width="24" height="26" rx="8" fill="#e9b892"/>
+  <ellipse cx="110" cy="128" rx="40" ry="46" fill="#f1c9a5"/>
+  <path d="M70 120c-2-34 18-54 42-54 26 0 42 18 38 50-8-18-24-26-44-26-16 0-28 10-36 30z" fill="#2b1d16"/>
+  <path d="M84 96c14-10 34-12 54-4" stroke="#4a3328" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="94" cy="128" rx="4.5" ry="5.5" fill="#2b1d16"/><ellipse cx="126" cy="128" rx="4.5" ry="5.5" fill="#2b1d16"/>
+  <path d="M86 116c4-3 10-3 14 0M120 116c4-3 10-3 14 0" stroke="#2b1d16" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M108 132c-2 8-1 12 4 13" stroke="#c99472" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M96 152c8 7 20 7 28 0" stroke="#8a4a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="84" cy="146" r="7" fill="#f2a08a" opacity=".45"/><circle cx="136" cy="146" r="7" fill="#f2a08a" opacity=".45"/>
+  <ellipse cx="70" cy="132" rx="6" ry="10" fill="#e9b892"/><ellipse cx="150" cy="132" rx="6" ry="10" fill="#e9b892"/></svg>`;
+
+/* ---------- Visninger ---------- */
+const e = (s) => C.esc(s);
+const btn = (b, label, extra = '', cls = '') => `<button class="${cls}" data-act="bar" data-b="${b}" ${extra}>${label}</button>`;
+const card = (rc, i, h) => { const m = h ? missing(rc, h) : []; return `<button class="bx-dr" data-act="bar" data-b="show" data-id="${e(rc.id)}"><span class="bx-ring">${glass(rc, 58)}</span><b>${e(rc.n)}</b><small>${m.length ? `mangler ${e(m.map((x) => ingName(keyOfNeed(x))).join(', '))}` : `${String(rc.s).replace('.', ',')} genst.`}</small></button>`; };
+const say = (t) => `<div class="bx-say">${e(t)}</div>`;
+
+function vHome() {
+  const mk = canMake(); const bm = buyMore(); const best = bm.one[0];
+  const line = !B().items.length ? 'Godaften! Baren er tom – tilføj jeres flasker under Min bar.' : mk.length ? `Godaften! Jeg kan lave ${mk.length} drinks til jer lige nu.` : 'Godaften! Med lidt flere ingredienser kan jeg lave noget godt.';
+  return `<div class="bx-home"><div class="bx-stage"><div class="bx-bm">${BUTLER}${say(line)}</div>${vWheel(mk)}</div>
+    ${best ? `<button class="bx-tip" data-act="bar" data-b="v" data-v="buy"><i>💡</i><span>Køb <b>${e(best.keys.map(ingName).join(' og '))}</b> – så kan jeg lave ${best.rs.length} drinks mere</span></button>` : ''}</div>`;
+}
+function vWheel(mk) {
+  if (!ui.wheel || ui.wheel.some((id) => !mk.find((r) => r.id === id))) ui.wheel = shuffle(mk.map((r) => r.id)).slice(0, 8);
+  return `<div class="bx-wh"><div class="bx-whw"><canvas id="bxWheel" width="560" height="560"></canvas><i class="bx-ptr"></i></div>
+    <div class="bx-whb">${btn('spin', 'Drej hjulet!', ui.wheel.length < 2 ? 'disabled' : '', 'bx-gold')}${btn('reshuffle', '↻', 'aria-label="Andre drinks"', 'bx-round')}</div></div>`;
+}
+function vMake() {
+  const h = have(); let list = canMake(h).concat(B().mine.map((m) => ({ ...m, k: 'Egen', g: m.g || 'rk', mine: true })));
+  const cats = ['Alle', ...new Set(list.map((r) => r.k))];
+  const q = ui.q.trim().toLowerCase();
+  if (ui.f !== 'Alle') list = list.filter((r) => r.k === ui.f);
+  if (q) list = list.filter((r) => (r.n + ' ' + (r.r || []).flat().map(ingName).join(' ')).toLowerCase().includes(q));
+  list.sort((a, b) => a.n.localeCompare(b.n, 'da'));
+  return `<div class="bx-h"><h2>Kan laves nu</h2><input class="bx-q" data-barq placeholder="Søg, fx gin" value="${e(ui.q)}"></div>
+    <div class="bx-chips">${cats.map((c) => btn('f', `${e(c)} <em>${(c === 'Alle' ? canMake(h).length + B().mine.length : canMake(h).concat(B().mine.map((m) => ({ k: 'Egen' }))).filter((r) => r.k === c).length)}</em>`, `data-f="${e(c)}"`, ui.f === c ? 'on' : '')).join('')}</div>
+    ${list.length ? `<div class="bx-grid">${list.map((r, i) => card(r, i)).join('')}</div>` : `<div class="bx-empty">${say(B().items.length ? 'Ingen drinks matcher – se Køb for flere.' : 'Tilføj jeres flasker under Min bar, så finder jeg drinks.')}</div>`}`;
+}
+function vBuy() {
+  const { one, two, near } = buyMore(); const shop = (keys) => btn('shop', '＋ Indkøb', `data-k="${e(keys.join(','))}"`, 'bx-mini');
+  const row = (x) => `<div class="bx-buy"><div class="bx-bk">${x.keys.map((k) => `<span class="bx-ing" style="--ic:${(ING[k] || ING.andet)[2]}">${e(ingName(k))}</span>`).join('<i>+</i>')}</div><div class="bx-bn"><b>+${x.rs.length}</b><small>${x.rs.length === 1 ? 'drink' : 'drinks'}</small></div><div class="bx-bl">${x.rs.slice(0, 6).map((r) => `<button data-act="bar" data-b="show" data-id="${e(r.id)}">${e(r.n)}</button>`).join('')}${x.rs.length > 6 ? `<span>+${x.rs.length - 6}</span>` : ''}</div>${shop(x.keys)}</div>`;
+  return `<div class="bx-h"><h2>Køb for flere</h2></div>
+    ${one.length ? `<h3>Én ting mere</h3><div class="bx-buys">${one.map(row).join('')}</div>` : say('I kan lave alt, jeg kender – skål!')}
+    ${two.length ? `<h3>To ting sammen</h3><div class="bx-buys">${two.map(row).join('')}</div>` : ''}
+    ${near.length ? `<h3>Mangler kun én ingrediens</h3><div class="bx-grid">${near.map((r) => card(r, 0, have())).join('')}</div>` : ''}`;
+}
+function vShelf() {
+  const items = B().items.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'da'));
+  const catOf = (i) => (ING[i.key] || ING.andet)[1];
+  const cats = ['Alle', ...CATS.filter(([c]) => items.some((i) => catOf(i) === c)).map(([, l]) => l)];
+  const cmap = Object.fromEntries(CATS.map(([c, l]) => [l, c]));
+  const list = ui.f === 'Alle' || !cmap[ui.f] ? items : items.filter((i) => catOf(i) === cmap[ui.f]);
+  return `<div class="bx-h"><h2>Min bar</h2><span class="bx-stat">${nBottles()} flasker · ca. ${Math.round(val()).toLocaleString('da-DK')} kr.</span></div>
+    <div class="bx-add">${C.gmOk() ? btn('photo', '📷 Tag billede', '', 'bx-gold') : ''}${btn('pick', '＋ Vælg fra listen', '', 'bx-plate')}<input type="file" accept="image/*" capture="environment" id="bxCam" hidden></div>
+    ${cats.length > 2 ? `<div class="bx-chips">${cats.map((c) => btn('f', e(c), `data-f="${e(c)}"`, ui.f === c ? 'on' : '')).join('')}</div>` : ''}
+    ${list.length ? `<div class="bx-shelf">${list.map((i) => `<button class="bx-it" data-act="bar" data-b="edit" data-id="${e(i.id)}">${(i.n ?? 1) > 1 ? `<em>×${i.n}</em>` : ''}${bottle(i)}<b>${e(i.name || ingName(i.key))}</b><small>${catOf(i) === 'frugt' || catOf(i) === 'mixer' ? e(ingName(i.key)) : fillTxt(i.fill ?? 1)}</small></button>`).join('')}</div>` : `<div class="bx-empty">${say('Hylderne er tomme. Tag et billede af en flaske, eller vælg fra listen.')}</div>`}`;
+}
+
+function vSheet() {
+  const s = ui.sheet; if (!s) return '';
+  if (s.t === 'show') { const rc = R.find((r) => r.id === s.id) || B().mine.find((m) => m.id === s.id); if (!rc) return '';
+    const h = have(); const req = (rc.r || []).map((x) => { const ok = needOk(x, h); const nm = Array.isArray(x) ? x.map(ingName).join(' eller ') : ingName(x); return `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${e(nm)}</li>`; }).join('') + (rc.o || []).map((x) => `<li class="opt">${h.has(x) ? '✓' : '○'} ${e(ingName(x))} <small>(kan undværes)</small></li>`).join('');
+    const miss = missing(rc, h).map((x) => keyOfNeed(x));
+    return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e(rc.k || 'Egen')}${rc.s ? ` · ca. ${String(rc.s).replace('.', ',')} genstande` : ''}</small></div></div>
+      ${req ? `<ul class="bx-ul">${req}</ul>` : ''}<p class="bx-how">${e(rc.how || '')}</p>
+      <div class="bx-acts">${miss.length ? btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${rc.mine ? btn('delmine', 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
+  if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = cat !== 'frugt' && cat !== 'mixer';
+    return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card" data-stop><div class="bx-ct">${bottle(it)}<div><h2>${s.t === 'new' ? 'Ny i baren' : e(it.name || ingName(it.key))}</h2><small>${e(ingName(it.key))}</small></div></div>
+      <label class="bx-lbl">Navn<input class="bx-in" data-barf="name" value="${e(it.name || '')}" placeholder="${e(ingName(it.key))}"></label>
+      <label class="bx-lbl">Type<select class="bx-in" data-barf="key">${CATS.map(([c, l]) => `<optgroup label="${l}">${Object.entries(ING).filter(([, v]) => v[1] === c).map(([k, v]) => `<option value="${k}"${k === it.key ? ' selected' : ''}>${e(v[0])}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      ${btl ? `<div class="bx-lbl">Tilbage<div class="bx-seg">${[[1, 'Uåbnet'], [0.75, '¾'], [0.5, '½'], [0.25, '¼'], [0, 'Tom']].map(([v, l]) => btn('fill', l, `data-v="${v}"`, Math.abs((it.fill ?? 1) - v) < 0.01 ? 'on' : '')).join('')}</div></div>
+      <div class="bx-two"><label class="bx-lbl">Antal<span class="bx-step">${btn('n', '−', 'data-d="-1"')}<b>${it.n ?? 1}</b>${btn('n', '+', 'data-d="1"')}</span></label><label class="bx-lbl">Pris pr. flaske<input class="bx-in" data-barf="price" inputmode="numeric" value="${it.price ? Math.round(it.price) : ''}" placeholder="kr."></label></div>` : ''}
+      <div class="bx-acts">${s.t === 'edit' ? btn('del', 'Fjern', '', 'bx-plate') : btn('close', 'Annullér', '', 'bx-plate')}${btn('saveit', s.t === 'new' ? 'Sæt på hylden' : 'Gem', '', 'bx-gold')}</div></div></div>`; }
+  if (s.t === 'pick') { const q = (s.q || '').toLowerCase(); const hit = Object.entries(ING).filter(([k, v]) => k !== 'andet' && (!q || v[0].toLowerCase().includes(q)));
+    return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>Vælg fra listen</h2><input class="bx-in" data-barpick placeholder="Søg, fx gin, lime, tonic" value="${e(s.q || '')}">
+      ${CATS.map(([c, l]) => { const xs = hit.filter(([, v]) => v[1] === c); return xs.length ? `<h3>${l}</h3><div class="bx-picks">${xs.map(([k, v]) => `<button data-act="bar" data-b="pickone" data-k="${k}" style="--ic:${v[2]}" class="${have().has(k) ? 'on' : ''}">${e(v[0])}</button>`).join('')}</div>` : ''; }).join('')}
+      <div class="bx-acts">${btn('close', 'Færdig', '', 'bx-gold')}</div></div></div>`; }
+  if (s.t === 'mix') { const moods = ['Klassiker', 'Frisk og sommerlig', 'Søde desserter', 'Stærk og bitter', 'Med gin', 'Med whisky', 'Med rom', 'Med vodka', 'Vinter & varm', 'Shots til fest', 'Lav alkohol', 'Uden alkohol', 'Overrask mig'];
+    const r = s.res;
+    return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>Hvad har I lyst til?</h2>
+      <div class="bx-mixq"><input class="bx-in" data-barmix placeholder="Lyst til noget bestemt?" value="${e(s.q || '')}">${btn('mixgo', ui.busy ? 'Tænker …' : 'Foreslå', ui.busy ? 'disabled' : '', 'bx-gold')}</div>
+      <div class="bx-picks">${moods.map((m) => btn('mixgo', e(m), `data-m="${e(m)}"`, '')).join('')}</div>
+      ${r ? `<div class="bx-mixres"><div class="bx-ct">${glass({ g: r.g || 'rk', k: 'Egen' }, 72)}<div><h2>${e(r.navn)}</h2><small>${r.genstande ? `ca. ${String(r.genstande).replace('.', ',')} genstande` : ''}</small></div></div><ul class="bx-ul">${(r.ingredienser || []).map((x) => `<li class="ok">• ${e(x)}</li>`).join('')}</ul><p class="bx-how">${e(r.fremgang || '')}</p>
+        <div class="bx-acts">${btn('mixsave', 'Gem drink', '', 'bx-plate')}${btn('mixgo', 'En anden', `data-m="${e(s.last || '')}"`, 'bx-plate')}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div>` : ''}</div></div>`; }
+  return '';
+}
+
+export function render() {
+  const v = ui.v; const mk = canMake().length;
+  const nav = [['home', 'Baren', 'Butleren'], ['make', 'Kan laves nu', `${mk} drinks`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['shelf', 'Min bar', `${nBottles()} flasker`], ['value', 'Barens værdi', `${Math.round(val()).toLocaleString('da-DK')} kr.`]];
+  return `<div class="bx"><div class="bx-lights">${Array.from({ length: 14 }, (_, i) => `<i style="--d:${(i * 0.37) % 2}s;--c:${['#ff7a5c', '#ffd25c', '#7ad1ff', '#9dff7a', '#ff8ad9'][i % 5]}"></i>`).join('')}</div>
+    <div class="bx-top"><div class="bx-sign"><span>Baren</span></div></div>
+    <div class="bx-body">${v === 'make' ? vMake() : v === 'buy' ? vBuy() : v === 'shelf' || v === 'value' ? vShelf() : vHome()}</div>
+    <div class="bx-counter">${nav.map(([k, l, s]) => `<button class="bx-plate${(v === k || (k === 'value' && v === 'shelf' && false)) ? ' on' : ''}" data-act="bar" data-b="v" data-v="${k}"${k === 'mix' && !C.gmOk() ? ' disabled' : ''}><b>${l}</b><small>${e(s)}</small></button>`).join('')}</div>
+    ${vSheet()}</div>`;
+}
+
+/* ---------- Hjulet ---------- */
+const WCOL = ['#e8452c', '#f2a61c', '#2f6fd6', '#7b3fc4', '#1f9e8f', '#c41c3c', '#2c9a48', '#c2297a'];
+function drawWheel(rot = 0) {
+  const cv = document.getElementById('bxWheel'); if (!cv) return; const g = cv.getContext('2d'); const W = cv.width, r = W / 2;
+  const ids = ui.wheel || []; const n = Math.max(1, ids.length); const step = (Math.PI * 2) / n;
+  g.clearRect(0, 0, W, W); g.save(); g.translate(r, r);
+  g.beginPath(); g.arc(0, 0, r - 4, 0, Math.PI * 2); g.fillStyle = '#b8862e'; g.fill();
+  g.beginPath(); g.arc(0, 0, r - 18, 0, Math.PI * 2); g.fillStyle = '#7a5418'; g.fill();
+  for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; g.beginPath(); g.arc(Math.cos(a) * (r - 11), Math.sin(a) * (r - 11), 4.5, 0, Math.PI * 2); g.fillStyle = '#fff3cf'; g.fill(); }
+  g.rotate(rot);
+  ids.forEach((id, i) => { const rc = R.find((x) => x.id === id); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r - 24, i * step - Math.PI / 2, (i + 1) * step - Math.PI / 2); g.closePath(); g.fillStyle = WCOL[i % WCOL.length]; g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3; g.stroke();
+    g.save(); g.rotate(i * step + step / 2 - Math.PI / 2); g.fillStyle = '#fff'; g.font = '600 26px Outfit, system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 4;
+    let t = rc ? rc.n : ''; while (g.measureText(t).width > r - 110 && t.length > 4) t = t.slice(0, -2) + '…'; g.fillText(t, r - 40, 0); g.restore(); });
+  g.restore();
+  g.beginPath(); g.arc(r, r, 52, 0, Math.PI * 2); const gr = g.createRadialGradient(r - 14, r - 14, 6, r, r, 52); gr.addColorStop(0, '#ffcf7a'); gr.addColorStop(1, '#d4731c'); g.fillStyle = gr; g.fill(); g.lineWidth = 6; g.strokeStyle = '#f6dfa0'; g.stroke();
+  g.font = '40px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🍹', r, r + 2);
+}
+function spin() {
+  if (ui.spin || !ui.wheel || ui.wheel.length < 2) return; ui.sheet = null; C.rerender(); const n = ui.wheel.length; const step = (Math.PI * 2) / n;
+  const pick = Math.floor(Math.random() * n); const from = ui.rot || 0;
+  const target = from + Math.PI * 2 * (5 + Math.random() * 2) + ((-(pick * step + step / 2)) - (from % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2);
+  const t0 = performance.now(); const dur = 4200;
+  ui.spin = true;
+  const tick = (t) => { const p = Math.min(1, (t - t0) / dur); const ease = 1 - Math.pow(1 - p, 4); ui.rot = from + (target - from) * ease; drawWheel(ui.rot);
+    if (p < 1 && document.getElementById('bxWheel')) requestAnimationFrame(tick); else { ui.spin = false; ui.sheet = { t: 'show', id: ui.wheel[pick], wheel: true }; C.rerender(); } };
+  requestAnimationFrame(tick);
+}
+function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
+
+/* ---------- Handlinger ---------- */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const persist = () => C.save();
+function addBottle(it, quiet) { const b = B(); const same = b.items.find((x) => x.key === it.key && (x.name || '').toLowerCase() === (it.name || '').toLowerCase());
+  if (same) { same.n = (same.n ?? 1) + 1; } else b.items.push({ id: uid(), key: it.key || 'andet', name: it.name || '', fill: it.fill ?? 1, n: it.n ?? 1, price: it.price || 0, at: new Date().toISOString() });
+  persist(); if (!quiet) C.toast(`${it.name || ingName(it.key)} står nu i baren`); }
+export function addFromVoice(list) { (list || []).forEach((x) => addBottle({ key: ING[x.type] ? x.type : 'andet', name: x.navn || '' }, true)); C.rerender(); }
+export const keys = () => Object.keys(ING).filter((k) => k !== 'andet');
+
+async function photo(file) {
+  const img = await new Promise((res, rej) => { const u = URL.createObjectURL(file); const im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = rej; im.src = u; });
+  const s = Math.min(1, 900 / Math.max(img.width, img.height)); const cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+  cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); const data = cv.toDataURL('image/jpeg', 0.82).split(',')[1];
+  C.toast('Butleren kigger på flasken …');
+  const r = await C.gm.ask(C.settings, `Hvilken flaske/ingrediens er på billedet? Svar som JSON {"navn":"mærke og navn","type":"en af: ${keys().join(', ')}","pris_kr":anslået dansk butikspris for en hel flaske som tal}. Brug "andet", hvis ingen passer.`, { json: true, image: data });
+  ui.sheet = { t: 'new', it: { key: ING[r.type] ? r.type : 'andet', name: r.navn || '', fill: 1, n: 1, price: +r.pris_kr || 0 } }; C.rerender();
+}
+async function mix(m) {
+  const s = ui.sheet; if (!s || ui.busy) return; const want = m || s.q || 'Overrask mig'; s.last = want; ui.busy = true; C.rerender();
+  const inv = [...have()].filter((k) => !BASIS.includes(k)).map(ingName);
+  try { const r = await C.gm.ask(C.settings, `Vi har i baren: ${inv.join(', ') || 'næsten intet'} (plus sukker, is og vand). Ønske: "${want}". Foreslå ÉN drink, der kun bruger det, vi har (pynt må mangle). ${s.res ? `Ikke ${s.res.navn}.` : ''} Svar som JSON {"navn":"","ingredienser":["4 cl …"],"fremgang":"kort, dansk","genstande":tal,"glas":"hb|rk|mt|cp|fl|wn|mg|sh"}.`, { json: true, system: 'Du er en venlig dansk bartender. Svar kort og præcist på dansk.' });
+    s.res = { ...r, g: GLASS[r.glas] ? r.glas : 'rk' }; }
+  catch (err) { C.toast(err.message); }
+  finally { ui.busy = false; C.rerender(); }
+}
+
+export function act(b, el) {
+  const d = el.dataset; const s = ui.sheet;
+  if (b === 'close') ui.sheet = null;
+  else if (b === 'v') { if (d.v === 'mix') ui.sheet = { t: 'mix' }; else { ui.v = d.v; ui.f = 'Alle'; ui.q = ''; } }
+  else if (b === 'f') ui.f = d.f;
+  else if (b === 'show') ui.sheet = { t: 'show', id: d.id };
+  else if (b === 'spin') { spin(); return; }
+  else if (b === 'reshuffle') ui.wheel = null;
+  else if (b === 'shop') { const ks = (d.k || '').split(',').filter(Boolean); Promise.all(ks.map((k) => C.addShop(ingName(k)))).then(() => C.toast(`${ks.map(ingName).join(' og ')} er sat på indkøbslisten`)).catch((err) => C.toast(err.message)); return; }
+  else if (b === 'photo') { const f = document.getElementById('bxCam'); if (f) { f.value = ''; f.click(); } return; }
+  else if (b === 'pick') ui.sheet = { t: 'pick', q: '' };
+  else if (b === 'pickone') { const k = d.k; const ex = B().items.find((i) => i.key === k); if (ex && !ex.name) { B().items = B().items.filter((i) => i !== ex); persist(); } else addBottle({ key: k, name: '' }, true); }
+  else if (b === 'edit') ui.sheet = { t: 'edit', id: d.id };
+  else if (b === 'fill' || b === 'n') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return; if (b === 'fill') it.fill = +d.v; else it.n = Math.max(1, (it.n ?? 1) + +d.d); if (s.t === 'edit') persist(); }
+  else if (b === 'saveit') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; const card = el.closest('.bx-card');
+    card.querySelectorAll('[data-barf]').forEach((x) => { const f = x.dataset.barf; it[f] = f === 'price' ? (+String(x.value).replace(/[^\d,.]/g, '').replace(',', '.') || 0) : x.value.trim(); });
+    if (s.t === 'new') addBottle(it); else persist(); ui.sheet = null; }
+  else if (b === 'del') { B().items = B().items.filter((i) => i.id !== s.id); persist(); ui.sheet = null; }
+  else if (b === 'mixgo') { const q = el.closest('.bx-card')?.querySelector('[data-barmix]'); if (q) s.q = q.value; mix(d.m || s.q); return; }
+  else if (b === 'mixsave') { const r = s.res; if (r) { B().mine.push({ id: 'egen-' + uid(), n: r.navn, g: r.g, s: +r.genstande || 0, how: [(r.ingredienser || []).join(', '), r.fremgang].filter(Boolean).join('. '), r: [], o: [] }); persist(); C.toast(`${r.navn} er gemt under Kan laves nu`); } return; }
+  else if (b === 'delmine') { B().mine = B().mine.filter((m) => m.id !== d.id); persist(); ui.sheet = null; }
+  C.rerender();
+}
+
+/* Tegn hjulet, når siden er tegnet; søgefelter */
+export function after() { if (!ui.spin) drawWheel(ui.rot || 0); }
+export function init(ctx) {
+  C = ctx; if (init.done) return; init.done = true;
+  if (!document.getElementById('bx-css')) { const st = document.createElement('style'); st.id = 'bx-css'; st.textContent = CSS; document.head.appendChild(st); }
+  document.addEventListener('input', (ev) => { const t = ev.target;
+    if (t.matches('[data-barq]')) { ui.q = t.value; clearTimeout(init.qt); init.qt = setTimeout(() => { const pos = t.selectionStart; C.rerender(); const n = document.querySelector('[data-barq]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); }
+    if (t.matches('[data-barpick]')) { ui.sheet.q = t.value; clearTimeout(init.qt); init.qt = setTimeout(() => { const pos = t.selectionStart; C.rerender(); const n = document.querySelector('[data-barpick]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); }
+    if (t.matches('[data-barmix]') && ui.sheet) ui.sheet.q = t.value; });
+  // Tryk inde i et vindue må ikke lukke det (baggrunden lukker)
+  document.addEventListener('click', (ev) => { const c = ev.target.closest && ev.target.closest('.bx-card'); if (!c) return; const a = ev.target.closest('[data-act]'); if (a && a.classList.contains('bx-sheet')) ev.stopPropagation(); }, true);
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('[data-barmix]')) { ui.sheet.q = ev.target.value; mix(ev.target.value); } });
+  document.addEventListener('change', (ev) => { if (ev.target.id === 'bxCam' && ev.target.files && ev.target.files[0]) photo(ev.target.files[0]).catch((err) => { C.toast(err.message || 'Kunne ikke læse billedet'); ui.sheet = { t: 'new', it: { key: 'andet', name: '', fill: 1, n: 1 } }; C.rerender(); }); });
+}
+
+const CSS = `
+@font-face{font-family:JbScript;src:url(jb-script.woff2) format('woff2');font-display:swap}
+.bx{position:relative;border-radius:28px;overflow:hidden;color:#fff6e6;font-family:Outfit,system-ui,sans-serif;padding:0 0 12px;
+  background:radial-gradient(120% 60% at 50% 0%,rgba(255,170,90,.18),transparent 60%),repeating-linear-gradient(90deg,#5a3018 0 86px,#4e2914 86px 88px,#62361c 88px 172px,#4a2612 172px 174px);
+  box-shadow:inset 0 0 0 1px rgba(255,220,160,.12);min-height:max(640px,calc(100dvh - 600px));display:flex;flex-direction:column;flex:none!important;height:auto!important;max-height:none!important}
+.bx button{font-family:inherit;cursor:pointer}
+.bx-lights{position:relative;height:34px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 18px}
+.bx-lights::before{content:"";position:absolute;left:0;right:0;top:6px;height:22px;border-bottom:2px solid rgba(20,10,4,.7);border-radius:0 0 50% 50%/0 0 100% 100%}
+.bx-lights i{position:relative;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:bxBl 2.4s ease-in-out var(--d) infinite alternate}
+@keyframes bxBl{from{opacity:.55}to{opacity:1}}
+.bx-top{display:flex;justify-content:center;padding:4px 16px 2px}
+.bx-sign{padding:6px 34px 10px;border-radius:14px;border:3px solid #c9a052;background:linear-gradient(#2a1410,#1a0b08);box-shadow:inset 0 0 0 2px #3a1f14,0 6px 18px rgba(0,0,0,.4)}
+.bx-sign span{font-family:JbScript,cursive;font-size:56px;line-height:1;color:#ffd3f2;text-shadow:0 0 4px #fff,0 0 10px #ff6ad5,0 0 22px #ff3ab8;animation:bxNeon 6s linear infinite}
+@keyframes bxNeon{0%,92%,96%,100%{opacity:1}94%{opacity:.6}}
+.bx-body{padding:10px 18px 6px;min-height:420px;flex:1 0 auto;display:flex;flex-direction:column}
+.bx-home{flex:1;justify-content:center}
+.bx-body>*,.bx-buys>*{flex-shrink:0}
+.bx-home{display:flex;flex-direction:column;gap:12px}
+.bx-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:10px}
+.bx-bm{position:relative;display:flex;justify-content:center;align-items:flex-end}
+.bx-butler{width:min(100%,320px);height:auto;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))}
+.bx-say{position:relative;background:#fff8ec;color:#3a2316;border-radius:18px;padding:12px 16px;font-size:17px;line-height:1.3;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.bx-bm .bx-say{position:absolute;top:0;left:50%;transform:translate(-30%,-30%);max-width:260px}
+.bx-bm .bx-say::after{content:"";position:absolute;left:30px;bottom:-9px;border:10px solid transparent;border-top-color:#fff8ec;border-bottom:0}
+.bx-wh{display:flex;flex-direction:column;align-items:center;gap:12px}
+.bx-whw{position:relative;width:min(100%,520px);aspect-ratio:1}
+.bx-whw canvas{width:100%;height:100%;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45))}
+.bx-ptr{position:absolute;top:-4px;left:50%;transform:translateX(-50%);border:16px solid transparent;border-top:26px solid #fff3cf;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.bx-whb{display:flex;gap:10px;align-items:center}
+.bx-gold{height:48px;padding:0 26px;border-radius:99px;border:2px solid #fff0b8;background:linear-gradient(#ffd36a,#f0a326);color:#4a2405;font-weight:600;font-size:18px;box-shadow:0 0 0 2px #a8701c,0 6px 16px rgba(240,163,38,.45)}
+.bx-gold:disabled{opacity:.5}
+.bx-round{width:48px;height:48px;border-radius:50%;border:2px solid #c9a052;background:#2a1410;color:#ffe6a8;font-size:22px}
+.bx-tip{display:flex;gap:12px;align-items:center;text-align:left;border:0;border-radius:18px;padding:12px 16px;background:rgba(255,248,236,.94);color:#3a2316;font-size:16px}
+.bx-tip i{font-style:normal;font-size:24px}
+.bx-counter{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px 14px 4px;margin-top:8px;background:linear-gradient(#7a4520,#5a3016);border-top:4px solid #a86a32;box-shadow:0 -6px 14px rgba(0,0,0,.25)}
+.bx-plate{min-height:56px;border-radius:12px;border:1.5px solid #fff1c4;background:linear-gradient(#ffe7a3,#e9bf62);color:#4a2405;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 6px;box-shadow:0 0 0 1.5px #9a6a22,0 4px 8px rgba(0,0,0,.3)}
+.bx-plate b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bx-plate small{font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bx-plate.on{background:linear-gradient(#e2453a,#a8182a);color:#fff;border-color:#ffb3a8;box-shadow:0 0 0 1.5px #6a0e18,0 0 14px rgba(226,69,58,.55)}
+.bx-plate:disabled{opacity:.5}
+.bx-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 10px}
+.bx-h h2{margin:0;font-size:34px;font-weight:600;color:#ffd3f2;text-shadow:0 0 8px #ff4fc0}
+.bx-stat{background:rgba(20,10,4,.6);border:1.5px solid #c9a052;border-radius:99px;padding:8px 14px;font-size:15px}
+.bx-q,.bx-in{height:44px;border-radius:99px;border:0;padding:0 16px;font:400 16px Outfit,system-ui,sans-serif;background:#fff8ec;color:#3a2316;min-width:0}
+.bx-q{width:min(320px,50%)}
+.bx-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bx-chips button{height:40px;border-radius:99px;border:1.5px solid #c9a052;background:#2a1410;color:#ffe6a8;padding:0 16px;font-size:15px}
+.bx-chips button em{font-style:normal;opacity:.7;margin-left:4px}
+.bx-chips button.on{background:linear-gradient(#ffd36a,#f0a326);color:#4a2405;border-color:#fff0b8}
+.bx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 12px;padding-bottom:6px}
+.bx-dr{border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0}
+.bx-ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#3a2016,#1c0d08);border:3px solid #c9a052;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.bx-dr b{background:linear-gradient(#ffe7a3,#e9bf62);color:#4a2405;border-radius:10px;padding:5px 10px;font-size:14px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 6px rgba(0,0,0,.3)}
+.bx-dr small{font-size:12px;opacity:.85;text-align:center;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bx-gls .gl{fill:rgba(255,255,255,.16);stroke:rgba(255,255,255,.75);stroke-width:2.5;stroke-linejoin:round}
+.bx-gls .lq{fill:var(--lq);opacity:.9}.bx-gls .st{fill:none;stroke:rgba(255,255,255,.75);stroke-width:3;stroke-linecap:round}.bx-gls .ice{fill:rgba(255,255,255,.55)}
+.bx h3{margin:16px 0 8px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#ffd36a;font-weight:500}
+.bx-buys{display:flex;flex-direction:column;gap:10px}
+.bx-buy{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:12px;background:rgba(20,10,4,.55);border:1.5px solid rgba(201,160,82,.6);border-radius:18px;padding:10px 12px}
+.bx-bk{display:flex;align-items:center;gap:6px}.bx-bk i{font-style:normal;opacity:.7}
+.bx-ing{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:99px;background:#fff8ec;color:#3a2316;font-weight:600;font-size:15px;white-space:nowrap}
+.bx-ing::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--ic);box-shadow:0 0 0 1.5px rgba(0,0,0,.15)}
+.bx-bn{text-align:center;line-height:1}.bx-bn b{display:block;font-size:30px;color:#9dff7a;text-shadow:0 0 8px rgba(157,255,122,.5)}.bx-bn small{font-size:12px;opacity:.8}
+.bx-bl{display:flex;flex-wrap:wrap;gap:6px;min-width:0}.bx-bl button{height:30px;border-radius:99px;border:1px solid rgba(255,230,168,.5);background:transparent;color:#ffe6a8;padding:0 10px;font-size:13px}.bx-bl span{font-size:13px;opacity:.7;align-self:center}
+.bx-mini{height:40px;border-radius:99px;border:1.5px solid #fff0b8;background:linear-gradient(#ffd36a,#f0a326);color:#4a2405;font-weight:600;padding:0 14px;white-space:nowrap}
+.bx-add{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.bx-add .bx-plate{flex-direction:row;padding:0 18px;min-height:48px;font-weight:600}
+.bx-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px 10px;background:repeating-linear-gradient(180deg,transparent 0 150px,#7a4a22 150px 158px,rgba(0,0,0,.35) 158px 162px);padding-bottom:4px}
+.bx-it{position:relative;height:162px;border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 14px;gap:2px}
+.bx-it em{position:absolute;top:4px;right:16px;background:#c41c3c;color:#fff;font-style:normal;font-size:12px;font-weight:600;border-radius:99px;padding:2px 7px;box-shadow:0 0 0 2px #fff6}
+.bx-btl{width:52px;height:88px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.bx-it b{font-size:13px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bx-it small{font-size:11px;opacity:.8}
+.bx-empty{display:flex;justify-content:center;padding:40px 0}.bx-empty .bx-say{max-width:420px;text-align:center}
+.bx-sheet{position:absolute;inset:0;z-index:20;background:rgba(10,4,2,.6);display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 16px;overflow:auto}
+.bx-card{width:min(560px,100%);background:linear-gradient(#3a1f14,#24120b);border:3px solid #ffd36a;border-radius:24px;padding:20px;box-shadow:0 0 22px rgba(255,211,106,.35),0 20px 40px rgba(0,0,0,.5)}
+.bx-card.wide{width:min(720px,100%)}
+.bx-card h2{margin:0;font-size:28px;font-weight:600}.bx-card .bx-ct small{opacity:.8;font-size:14px}
+.bx-kick{margin:0 0 8px;text-align:center;opacity:.85}
+.bx-ct{display:flex;align-items:center;gap:14px;margin-bottom:10px}.bx-ct .bx-btl{width:60px;height:100px}
+.bx-ul{list-style:none;margin:8px 0;padding:12px 14px;background:rgba(255,248,236,.08);border-radius:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 12px;font-size:16px}
+.bx-ul .ok{color:#c8ffb0}.bx-ul .no{color:#ff9a8a}.bx-ul .opt{opacity:.75}.bx-ul small{opacity:.7}
+.bx-how{font-size:17px;line-height:1.45;margin:10px 0 14px}
+.bx-acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.bx-acts .bx-plate{flex-direction:row;padding:0 18px;min-height:48px;font-weight:600}
+.bx-lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;letter-spacing:.06em;margin:10px 0;color:#ffe6a8}
+.bx-lbl .bx-in{border-radius:12px}
+.bx-seg{display:flex;gap:6px}.bx-seg button{flex:1;height:40px;border-radius:10px;border:1.5px solid #c9a052;background:#2a1410;color:#ffe6a8}.bx-seg button.on{background:linear-gradient(#ffd36a,#f0a326);color:#4a2405}
+.bx-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bx-step{display:flex;align-items:center;gap:10px}.bx-step button{width:40px;height:40px;border-radius:50%;border:1.5px solid #c9a052;background:#2a1410;color:#ffe6a8;font-size:20px}.bx-step b{font-size:22px;min-width:24px;text-align:center}
+.bx-picks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.bx-picks button{height:40px;border-radius:99px;border:1.5px solid #c9a052;background:#2a1410;color:#ffe6a8;padding:0 14px;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.bx-picks button[style]::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--ic)}
+.bx-picks button.on{background:linear-gradient(#ffd36a,#f0a326);color:#4a2405;border-color:#fff0b8}
+.bx-card>.bx-in{width:100%;box-sizing:border-box;margin:10px 0}
+.bx-mixq{display:flex;gap:10px;margin:12px 0}.bx-mixq .bx-in{flex:1}
+.bx-mixres{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,211,106,.4)}
+@media (max-width:640px){
+  .bx{min-height:0}.bx-sign span{font-size:42px}.bx-body{padding:8px 12px 4px;min-height:0}
+  .bx-stage{grid-template-columns:1fr}.bx-bm{min-height:200px}.bx-butler{width:170px}.bx-bm .bx-say{position:relative;transform:none;left:auto;top:auto;margin-right:-30px;align-self:flex-start;font-size:15px}
+  .bx-bm{flex-direction:row-reverse;align-items:flex-end;justify-content:center}
+  .bx-whw{width:min(100%,320px)}
+  .bx-counter{grid-template-columns:repeat(3,minmax(0,1fr))}.bx-plate b{font-size:13px}
+  .bx-h h2{font-size:26px}.bx-q{width:46%}
+  .bx-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.bx-ring{width:80px;height:80px}
+  .bx-buy{grid-template-columns:1fr auto;grid-template-areas:"k n" "l l" "s s"}.bx-bk{grid-area:k;flex-wrap:wrap}.bx-bn{grid-area:n}.bx-bl{grid-area:l}.bx-buy .bx-mini{grid-area:s;justify-self:start}
+  .bx-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bx-sheet{position:fixed;padding:20px 10px calc(84px + env(safe-area-inset-bottom))}
+}`;

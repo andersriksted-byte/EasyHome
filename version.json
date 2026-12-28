@@ -1,5 +1,5 @@
 {
-  "version": "1.361.3",
+  "version": "1.362.0",
   "files": [
     "index.html",
     "app.js",
@@ -61,9 +61,21 @@
     "jukebox.js",
     "jb-script.woff2",
     "jb-bebas.woff2",
-    "gemini.js"
+    "gemini.js",
+    "bar.js"
   ],
   "notes": [
+    {
+      "version": "1.362.0",
+      "date": "28. december 2026",
+      "title": "Baren – jeres egen butler",
+      "items": [
+        "Ny knap Bar under Madro: butleren viser, hvilke drinks I kan lave med det, I har",
+        "Køb for flere: hvilke 1–2 ting der giver flest nye drinks – med ét tryk på indkøbslisten",
+        "Drej hjulet, Bland noget med Gemini, og Min bar med flasker, fyldning og barens værdi",
+        "Nye flasker tilføjes med et billede, fra listen eller med stemmen"
+      ]
+    },
     {
       "version": "1.361.3",
       "date": "26. december 2026",

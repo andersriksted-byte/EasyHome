@@ -45,7 +45,7 @@ function friendly(e) {
 }
 
 // Spørg Gemini. json: true giver et JavaScript-objekt tilbage (Gemini svarer i JSON).
-export async function ask(settings, prompt, { json = false, system = '' } = {}) {
+export async function ask(settings, prompt, { json = false, system = '', image = '' } = {}) {
   try {
     const { ai, mods } = await init(settings);
     const model = mods.getGenerativeModel(ai, {
@@ -53,7 +53,7 @@ export async function ask(settings, prompt, { json = false, system = '' } = {}) 
       ...(system ? { systemInstruction: system } : {}),
       ...(json ? { generationConfig: { responseMimeType: 'application/json' } } : {}),
     });
-    const r = await model.generateContent(prompt);
+    const r = await model.generateContent(image ? [prompt, { inlineData: { mimeType: 'image/jpeg', data: image } }] : prompt);
     const txt = r.response.text();
     return json ? JSON.parse(txt.replace(/^```json\s*|```\s*$/g, '')) : txt;
   } catch (e) { throw new Error(friendly(e)); }
