@@ -1,5 +1,5 @@
 {
-  "version": "1.364.1",
+  "version": "1.365.0",
   "files": [
     "index.html",
     "app.js",
@@ -65,6 +65,16 @@
     "bar.js"
   ],
   "notes": [
+    {
+      "version": "1.365.0",
+      "date": "28. december 2026",
+      "title": "Ny bar med bartender",
+      "items": [
+        "Baren har fået en bartender bag disken med jeres flasker på hylderne – han tager imod bestillingen",
+        "Knapperne står nu øverst, og hele baren er på skærmen uden at rulle",
+        "Overrask mig: bartenderen drejer hjulet og finder aftenens drink"
+      ]
+    },
     {
       "version": "1.364.1",
       "date": "28. december 2026",

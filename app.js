@@ -7807,7 +7807,7 @@ function pageMadro() {
   if (!ui2()) return '';
   MD.start();
   const view = ui.mdView || 'plan';
-  return `<div class="au-page2 au-solo md-page">${mdHero(view)}${view === 'bar' ? barView() : view === 'shop' ? mdShop() : view === 'book' ? mdBook() : mdPlan()}${mdRecipeView()}${mdAddSheet()}${mdShopSheet()}${mdNoteSheet()}${mdSuggestSheet()}${mdEditSheet()}</div>`;
+  return `<div class="au-page2 au-solo md-page${view === 'bar' ? ' bar-on' : ''}">${mdHero(view)}${view === 'bar' ? barView() : view === 'shop' ? mdShop() : view === 'book' ? mdBook() : mdPlan()}${mdRecipeView()}${mdAddSheet()}${mdShopSheet()}${mdNoteSheet()}${mdSuggestSheet()}${mdEditSheet()}</div>`;
 }
 
 /* ---------- Opslagstavle (Kalender og aktiviteter): huskesedler og små tegninger – hvem og hvornår ---------- */

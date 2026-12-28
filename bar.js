@@ -250,16 +250,92 @@ const btn = (b, label, extra = '', cls = '') => `<button class="${cls}" data-act
 const card = (rc, i, h) => { const m = h ? missing(rc, h) : []; return `<button class="bx-dr" data-act="bar" data-b="show" data-id="${e(rc.id)}"><span class="bx-ring">${glass(rc, 58)}</span><b>${e(rc.n)}</b>${rateTag(rc.id)}<small>${m.length ? `mangler ${e(m.map((x) => ingName(keyOfNeed(x))).join(', '))}` : `${String(rc.s).replace('.', ',')} genst.`}</small></button>`; };
 const say = (t) => `<div class="bx-say">${e(t)}</div>`;
 
+/* Forsiden: en rigtig bar – bartenderen står bag disken med flaskerne på hylderne bag sig og tager imod bestillingen */
+function bottleShape(x, y, h, col, k) {
+  const w = h * 0.3, nk = h * 0.32, sh = h * 0.12;
+  const id = 'bg' + k;
+  return `<g transform="translate(${x},${y - h})"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${col}" stop-opacity=".55"/><stop offset=".35" stop-color="${col}"/><stop offset=".7" stop-color="${col}" stop-opacity=".85"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient></defs>
+    <path d="M${-w * 0.18} 0h${w * 0.36}v${nk}c${w * 0.32} ${sh * 0.4} ${w * 0.32} ${sh} ${w * 0.32} ${sh * 1.6}V${h - 3}a3 3 0 0 1-3 3H${-w * 0.5 + 3}a3 3 0 0 1-3-3V${nk + sh * 1.6}c0-${sh * 0.6} 0-${sh * 1.2} ${w * 0.32}-${sh * 1.6}z" fill="url(#${id})"/>
+    <rect x="${-w * 0.2}" y="-4" width="${w * 0.4}" height="7" rx="1.5" fill="#1d1410"/>
+    <rect x="${-w * 0.38}" y="${h * 0.56}" width="${w * 0.76}" height="${h * 0.22}" rx="2" fill="#f2e6cc" opacity=".9"/>
+    <path d="M${-w * 0.3} ${nk + sh * 2}V${h - 8}" stroke="#fff" stroke-opacity=".35" stroke-width="${Math.max(2, w * 0.1)}" stroke-linecap="round"/></g>`;
+}
+function scene() {
+  const its = B().items.filter((i) => { const c = (ING[i.key] || ING.andet)[1]; return c !== 'frugt' && c !== 'mixer'; });
+  const cols = its.length ? its.flatMap((i) => Array(Math.min(3, i.n ?? 1)).fill((ING[i.key] || ING.andet)[2])) : ['#5a4a3a', '#4a3a2e', '#6a5a46', '#3e3226', '#5a4a3a', '#4a3e30'];
+  const shelves = [150, 268, 386]; let k = 0; let bottles = '';
+  shelves.forEach((y, si) => { const n = 15; for (let i = 0; i < n; i++) { const col = cols[(si * n + i) % cols.length]; if (!its.length && (i + si) % 2) continue; const x = 70 + i * 61 + (si % 2) * 18; const h = 74 + ((i * 7 + si * 13) % 4) * 9; bottles += bottleShape(x, y, h, col, k++); } });
+  const lamp = (x) => `<g><line x1="${x}" y1="0" x2="${x}" y2="34" stroke="#1a1008" stroke-width="2"/><path d="M${x - 26} 54q26-26 52 0z" fill="#2a1a0e"/><ellipse cx="${x}" cy="55" rx="26" ry="5" fill="#ffd27a"/><ellipse cx="${x}" cy="60" rx="10" ry="6" fill="#fff4c8"/></g>`;
+  return `<svg class="bx-scene" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="bxWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a160c"/><stop offset="1" stop-color="#4a2a16"/></linearGradient>
+    <linearGradient id="bxMirror" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2a22"/><stop offset=".5" stop-color="#5a4434"/><stop offset="1" stop-color="#2e2018"/></linearGradient>
+    <radialGradient id="bxGlow" cx=".5" cy="0" r=".7"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bxTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8743a"/><stop offset=".25" stop-color="#8a4e22"/><stop offset="1" stop-color="#5a2e12"/></linearGradient>
+    <linearGradient id="bxFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2410"/><stop offset="1" stop-color="#2a1208"/></linearGradient>
+    <linearGradient id="bxShelf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6234"/><stop offset="1" stop-color="#5a3216"/></linearGradient>
+    <linearGradient id="bxSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3cfae"/><stop offset="1" stop-color="#d9a37e"/></linearGradient>
+    <linearGradient id="bxVest" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1e1a20"/><stop offset=".5" stop-color="#34303a"/><stop offset="1" stop-color="#18141a"/></linearGradient>
+    <linearGradient id="bxShirt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8d4cc"/><stop offset=".5" stop-color="#fbf8f2"/><stop offset="1" stop-color="#cfcac0"/></linearGradient>
+  </defs>
+  <rect width="1000" height="640" fill="url(#bxWall)"/>
+  <rect x="30" y="40" width="940" height="370" rx="6" fill="url(#bxMirror)" opacity=".85"/>
+  <path d="M120 40l120 370M560 40l90 370" stroke="#fff" stroke-opacity=".05" stroke-width="40"/>
+  ${shelves.map((y) => `<rect x="30" y="${y}" width="940" height="12" fill="url(#bxShelf)"/><rect x="30" y="${y + 12}" width="940" height="6" fill="#000" opacity=".35"/>`).join('')}
+  ${bottles}
+  <rect width="1000" height="640" fill="url(#bxGlow)"/>
+  ${lamp(220)}${lamp(500)}${lamp(780)}
+  <!-- bartenderen -->
+  <g transform="translate(500 0)">
+    <path d="M-150 640c0-120 22-210 70-240l80-14 80 14c48 30 70 120 70 240z" fill="url(#bxShirt)"/>
+    <path d="M-112 640c6-112 22-200 58-232l54 70 54-70c36 32 52 120 58 232z" fill="url(#bxVest)"/>
+    <path d="M-2 478v150M-2 500" stroke="#0e0c10" stroke-width="2"/><circle cx="-2" cy="502" r="4" fill="#c9a052"/><circle cx="-2" cy="540" r="4" fill="#c9a052"/><circle cx="-2" cy="578" r="4" fill="#c9a052"/>
+    <path d="M-40 396l38 82 38-82-38 10z" fill="url(#bxShirt)"/>
+    <path d="M-26 404l24 10 24-10-6 18-18-6-18 6z" fill="#7a1424"/><rect x="-6" y="406" width="8" height="10" rx="2" fill="#5a0e1a"/>
+    <path d="M-26 340h48v52c-8 10-40 10-48 0z" fill="#d9a37e"/>
+    <ellipse cx="-2" cy="292" rx="52" ry="64" fill="url(#bxSkin)"/>
+    <path d="M-54 292c-6 18 2 30 8 30l2-30zM50 292c6 18-2 30-8 30l-2-30z" fill="#d9a37e"/>
+    <path d="M-52 280c-6-56 20-86 54-86 38 0 58 26 52 78-4-24-16-40-40-46-18 10-44 12-66 12z" fill="#2a1a12"/>
+    <path d="M-30 210c20-12 50-12 70 4" stroke="#4a3022" stroke-width="3" fill="none"/>
+    <path d="M-30 278q10-6 20 0M12 278q10-6 20 0" stroke="#3a2418" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <ellipse cx="-20" cy="292" rx="5" ry="4" fill="#2a1a12"/><ellipse cx="22" cy="292" rx="5" ry="4" fill="#2a1a12"/>
+    <circle cx="-18" cy="291" r="1.4" fill="#fff"/><circle cx="24" cy="291" r="1.4" fill="#fff"/>
+    <path d="M0 296c-3 12-5 20 0 24 3 2 7 1 9-1" stroke="#b07a58" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M-22 332q22 16 44 0" stroke="#9a4a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M-40 322c4 30 72 30 76 0" stroke="#2a1a12" stroke-opacity=".18" stroke-width="10" fill="none"/>
+    <!-- arm med notesblok -->
+    <path d="M100 420c40 10 66 50 70 100l-34 10c-6-36-22-62-46-74z" fill="url(#bxShirt)"/>
+    <path d="M138 520c4-20 14-40 22-48l26 12c-4 14-14 34-26 46z" fill="#e2b48e"/>
+    <g transform="rotate(-14 170 470)"><rect x="140" y="420" width="64" height="84" rx="4" fill="#fbf6ea"/><rect x="140" y="420" width="64" height="12" rx="3" fill="#8a1a24"/><path d="M150 448h44M150 462h40M150 476h44M150 490h30" stroke="#9a9488" stroke-width="2.5"/></g>
+    <!-- arm hvilende på disken -->
+    <path d="M-100 420c-40 14-62 56-64 86l38 4c4-28 18-46 40-56z" fill="url(#bxShirt)"/>
+  </g>
+  <!-- disken -->
+  <rect x="0" y="494" width="1000" height="146" fill="url(#bxFront)"/>
+  ${Array.from({ length: 8 }, (_, i) => `<rect x="${18 + i * 124}" y="516" width="108" height="98" rx="6" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="3"/><rect x="${20 + i * 124}" y="518" width="104" height="94" rx="5" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="2"/>`).join('')}
+  <rect x="0" y="600" width="1000" height="8" fill="#c9a052" opacity=".9"/><rect x="0" y="606" width="1000" height="3" fill="#000" opacity=".3"/>
+  <path d="M-10 466h1020l-14 30H4z" fill="url(#bxTop)"/><rect x="-10" y="462" width="1020" height="6" fill="#d89656"/>
+  <path d="M180 470h80" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
+  <!-- glas på disken -->
+  <g transform="translate(140 466)"><path d="M-22-58h44c0 18-10 28-22 28s-22-10-22-28z" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M-19-54h38c-2 13-10 20-19 20s-17-7-19-20z" fill="#e8452c" opacity=".9"/><path d="M0-30v26M-14-2h28" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></g>
+  <g transform="translate(860 466)"><path d="M-20-78h40l-4 76h-32z" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M-17-52h34l-3 48h-28z" fill="#f2c94c" opacity=".9"/><circle cx="12" cy="-76" r="10" fill="#7cc243"/><path d="M6-90l8 30" stroke="#ff5a7a" stroke-width="3"/></g>
+  <g transform="translate(770 466)"><path d="M-14-70h28l-4 70h-20z" fill="#cfd4da"/><path d="M-11-86h22l3 16h-28z" fill="#e4e8ec"/><rect x="-7" y="-96" width="14" height="10" rx="3" fill="#b8bec6"/><path d="M-8-60v52" stroke="#fff" stroke-opacity=".6" stroke-width="3"/></g>
+</svg>`;
+}
 function vHome() {
   const mk = canMake(); const bm = buyMore(); const best = bm.one[0];
-  const line = !B().items.length ? 'Godaften! Baren er tom – tilføj jeres flasker under Min bar.' : mk.length ? `Godaften! Jeg kan lave ${mk.length} drinks til jer lige nu.` : 'Godaften! Med lidt flere ingredienser kan jeg lave noget godt.';
-  return `<div class="bx-home"><div class="bx-stage"><div class="bx-bm">${BUTLER}${say(line)}</div>${vWheel(mk)}</div>
-    ${best ? `<button class="bx-tip" data-act="bar" data-b="v" data-v="buy"><i>💡</i><span>Køb <b>${e(best.keys.map(ingName).join(' og '))}</b> – så kan jeg lave ${best.rs.length} drinks mere</span></button>` : ''}</div>`;
+  const hi = new Date().getHours(); const greet = hi < 10 ? 'Godmorgen' : hi < 17 ? 'Goddag' : 'Godaften';
+  const line = !B().items.length ? `${greet}! Hylderne er tomme – vis mig, hvad I har, under Min bar.` : `${greet}! Hvad må det være?`;
+  const sub = B().items.length ? (mk.length ? `Jeg kan lave ${mk.length} ${mk.length === 1 ? 'drink' : 'drinks'} med det, I har.` : 'Med lidt flere ingredienser kan jeg lave noget godt.') : '';
+  const opt = (b, label, extra = '') => `<button class="bx-opt" data-act="bar" data-b="${b}" ${extra}>${label}</button>`;
+  return `<div class="bx-home">${scene()}
+    <div class="bx-order"><div class="bx-q2"><b>${e(line)}</b>${sub ? `<small>${e(sub)}</small>` : ''}</div>
+      <div class="bx-opts">${B().items.length ? opt('v', '🍸 Hvad kan du lave?', 'data-v="make"') + (mk.length > 1 ? opt('wheel', '🎡 Overrask mig') : '') + (C.gmOk() ? opt('v', '✨ Bland noget til mig', 'data-v="mix"') : '') + (best ? opt('v', `🛒 Hvad skal vi købe? <em>+${best.rs.length} med ${e(best.keys.map(ingName).join(' og '))}</em>`, 'data-v="buy"') : '') : opt('v', '🍾 Vis hvad vi har', 'data-v="shelf"') + opt('v', '📖 Se alle opskrifter', 'data-v="make"')}${opt('v', '⭐ Hvad er populært?', 'data-v="top"')}</div></div></div>`;
 }
 function vWheel(mk) {
   if (!ui.wheel || ui.wheel.some((id) => !mk.find((r) => r.id === id))) ui.wheel = shuffle(mk.map((r) => r.id)).slice(0, 8);
   return `<div class="bx-wh"><div class="bx-whw"><canvas id="bxWheel" width="560" height="560"></canvas><i class="bx-ptr"></i></div>
-    <div class="bx-whb">${btn('spin', 'Drej hjulet!', ui.wheel.length < 2 ? 'disabled' : '', 'bx-gold')}${btn('reshuffle', '↻', 'aria-label="Andre drinks"', 'bx-round')}</div></div>`;
+    <div class="bx-whb">${btn('spin', 'Drej hjulet!', ui.wheel.length < 2 ? 'disabled' : '', 'bx-gold')}${btn('reshuffle', '↻', 'aria-label="Andre drinks"', 'bx-round')}${btn('close', 'Luk', '', 'bx-plate')}</div></div>`;
 }
 /* Opskrifter: "Kan laves nu" eller alle opskrifter. Søgning søger altid i alle – resultaterne tegnes om uden at røre søgefeltet */
 const sortFn = () => (ui.sort === 'stjerner' ? (a, b) => (rateOf(b.id).avg - rateOf(a.id).avg) || (rateOf(b.id).n - rateOf(a.id).n) || a.n.localeCompare(b.n, 'da') : ui.sort === 'mildest' ? (a, b) => (a.s || 0) - (b.s || 0) : ui.sort === 'staerkest' ? (a, b) => (b.s || 0) - (a.s || 0) : (a, b) => a.n.localeCompare(b.n, 'da'));
@@ -342,6 +418,7 @@ function vSheet() {
       ${btl ? `<div class="bx-lbl">Tilbage<div class="bx-seg">${[[1, 'Uåbnet'], [0.75, '¾'], [0.5, '½'], [0.25, '¼'], [0, 'Tom']].map(([v, l]) => btn('fill', l, `data-v="${v}"`, Math.abs((it.fill ?? 1) - v) < 0.01 ? 'on' : '')).join('')}</div></div>
       <div class="bx-two"><label class="bx-lbl">Antal<span class="bx-step">${btn('n', '−', 'data-d="-1"')}<b>${it.n ?? 1}</b>${btn('n', '+', 'data-d="1"')}</span></label><label class="bx-lbl">Pris pr. flaske<input class="bx-in" data-barf="price" inputmode="numeric" value="${it.price ? Math.round(it.price) : ''}" placeholder="kr."></label></div>` : ''}
       <div class="bx-acts">${s.t === 'edit' ? btn('del', 'Fjern', '', 'bx-plate') : btn('close', 'Annullér', '', 'bx-plate')}${btn('saveit', s.t === 'new' ? 'Sæt på hylden' : 'Gem', '', 'bx-gold')}</div></div></div>`; }
+  if (s.t === 'wheel') return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card bx-wcard" data-stop><h2>Bartenderen drejer hjulet</h2>${vWheel(canMake())}</div></div>`;
   if (s.t === 'recipe') { const f = s.f; const sel = new Set(f.r || []); const q = (s.q || '').toLowerCase();
     const kinds = ['Highball', 'Klassiker', 'Sour', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol', 'Egen'];
     const pick = Object.entries(ING).filter(([k, v]) => k !== 'andet' && (sel.has(k) || !q || v[0].toLowerCase().includes(q)));
@@ -374,9 +451,9 @@ export function render() {
   const v = ui.v; const mk = canMake().length;
   const nav = [['home', 'Baren', 'Butleren'], ['make', 'Opskrifter', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['top', 'Topliste', topSub()], ['shelf', 'Min bar', `${nBottles()} flasker`], ['value', 'Barens værdi', `${Math.round(val()).toLocaleString('da-DK')} kr.`]];
   return `<div class="bx"><div class="bx-lights">${Array.from({ length: 14 }, (_, i) => `<i style="--d:${(i * 0.37) % 2}s;--c:${['#ff7a5c', '#ffd25c', '#7ad1ff', '#9dff7a', '#ff8ad9'][i % 5]}"></i>`).join('')}</div>
-    <div class="bx-top"><div class="bx-sign"><span>Baren</span></div></div>
-    <div class="bx-body">${v === 'top' ? vTop() : v === 'make' ? vMake() : v === 'buy' ? vBuy() : v === 'shelf' || v === 'value' ? vShelf() : vHome()}</div>
+    <div class="bx-hdr"><div class="bx-sign"><span>Baren</span></div></div>
     <div class="bx-counter">${nav.map(([k, l, s]) => `<button class="bx-plate${(v === k || (k === 'value' && v === 'shelf' && false)) ? ' on' : ''}" data-act="bar" data-b="v" data-v="${k}"${k === 'mix' && !C.gmOk() ? ' disabled' : ''}><b>${l}</b><small>${e(s)}</small></button>`).join('')}</div>
+    <div class="bx-body${v === 'home' ? ' home' : ''}">${v === 'top' ? vTop() : v === 'make' ? vMake() : v === 'buy' ? vBuy() : v === 'shelf' || v === 'value' ? vShelf() : vHome()}</div>
     ${vSheet()}</div>`;
 }
 
@@ -398,13 +475,13 @@ function drawWheel(rot = 0) {
   g.font = '40px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🍹', r, r + 2);
 }
 function spin() {
-  if (ui.spin || !ui.wheel || ui.wheel.length < 2) return; ui.sheet = null; C.rerender(); const n = ui.wheel.length; const step = (Math.PI * 2) / n;
+  if (ui.spin || !ui.wheel || ui.wheel.length < 2) return; if (!ui.sheet || ui.sheet.t !== 'wheel') { ui.sheet = { t: 'wheel' }; C.rerender(); } const n = ui.wheel.length; const step = (Math.PI * 2) / n;
   const pick = Math.floor(Math.random() * n); const from = ui.rot || 0;
   const target = from + Math.PI * 2 * (5 + Math.random() * 2) + ((-(pick * step + step / 2)) - (from % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2);
   const t0 = performance.now(); const dur = 4200;
   ui.spin = true;
   const tick = (t) => { const p = Math.min(1, (t - t0) / dur); const ease = 1 - Math.pow(1 - p, 4); ui.rot = from + (target - from) * ease; drawWheel(ui.rot);
-    if (p < 1 && document.getElementById('bxWheel')) requestAnimationFrame(tick); else { ui.spin = false; ui.sheet = { t: 'show', id: ui.wheel[pick], wheel: true }; C.rerender(); } };
+    if (p < 1 && document.getElementById('bxWheel')) requestAnimationFrame(tick); else { ui.spin = false; setTimeout(() => { ui.sheet = { t: 'show', id: ui.wheel[pick], wheel: true }; C.rerender(); }, 500); } };
   requestAnimationFrame(tick);
 }
 function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
@@ -451,6 +528,7 @@ export function act(b, el) {
   else if (b === 'unrate') { const l = ui.last && B().rates[ui.last.id]; if (l && l.length) { l.pop(); if (!l.length) delete B().rates[ui.last.id]; persist(); } ui.last = null; }
   else if (b === 'again') { ui.last = null; ui.who = 'Gæst'; }
   else if (b === 'spin') { spin(); return; }
+  else if (b === 'wheel') ui.sheet = { t: 'wheel' };
   else if (b === 'reshuffle') ui.wheel = null;
   else if (b === 'shop') { const ks = (d.k || '').split(',').filter(Boolean); Promise.all(ks.map((k) => C.addShop(ingName(k)))).then(() => C.toast(`${ks.map(ingName).join(' og ')} er sat på indkøbslisten`)).catch((err) => C.toast(err.message)); return; }
   else if (b === 'photo') { const f = document.getElementById('bxCam'); if (f) { f.value = ''; f.click(); } return; }
@@ -476,7 +554,15 @@ export function act(b, el) {
 }
 
 /* Tegn hjulet, når siden er tegnet; søgefelter */
-export function after() { if (!ui.spin) drawWheel(ui.rot || 0); }
+export function after() { if (!ui.spin) drawWheel(ui.rot || 0); fit(); }
+/* Baren fylder resten af skærmen, så intet skal rulles (lister ruller inde i baren) */
+function fit() {
+  const bx = document.querySelector('.bx'); const m = document.getElementById('main'); if (!bx || !m) return;
+  const top = bx.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop; const pb = parseFloat(getComputedStyle(m).paddingBottom) || 0;
+  const h = Math.floor(m.clientHeight - top - pb - 2); const min = window.matchMedia('(max-width:640px)').matches ? 480 : 620;
+  bx.style.height = Math.max(min, h) + 'px';
+  if (!fit.on) { fit.on = true; window.addEventListener('resize', () => requestAnimationFrame(fit)); }
+}
 export function init(ctx) {
   C = ctx; if (init.done) return; init.done = true;
   if (!document.getElementById('bx-css')) { const st = document.createElement('style'); st.id = 'bx-css'; st.textContent = CSS; document.head.appendChild(st); }
@@ -496,18 +582,28 @@ const CSS = `
 @font-face{font-family:JbScript;src:url(jb-script.woff2) format('woff2');font-display:swap}
 .bx{position:relative;border-radius:28px;overflow:hidden;color:#fff6e6;font-family:Outfit,system-ui,sans-serif;padding:0 0 12px;
   background:radial-gradient(120% 60% at 50% 0%,rgba(255,170,90,.18),transparent 60%),repeating-linear-gradient(90deg,#5a3018 0 86px,#4e2914 86px 88px,#62361c 88px 172px,#4a2612 172px 174px);
-  box-shadow:inset 0 0 0 1px rgba(255,220,160,.12);min-height:max(640px,calc(100dvh - 600px));display:flex;flex-direction:column;flex:none!important;height:auto!important;max-height:none!important}
+  box-shadow:inset 0 0 0 1px rgba(255,220,160,.12);min-height:560px;display:flex;flex-direction:column;flex:none!important;max-height:none!important}
 .bx button{font-family:inherit;cursor:pointer}
-.bx-lights{position:relative;height:34px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 18px}
+.bx-lights{position:relative;height:26px;flex:none;display:flex;justify-content:space-around;align-items:flex-end;padding:0 18px}
 .bx-lights::before{content:"";position:absolute;left:0;right:0;top:6px;height:22px;border-bottom:2px solid rgba(20,10,4,.7);border-radius:0 0 50% 50%/0 0 100% 100%}
 .bx-lights i{position:relative;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:bxBl 2.4s ease-in-out var(--d) infinite alternate}
 @keyframes bxBl{from{opacity:.55}to{opacity:1}}
-.bx-top{display:flex;justify-content:center;padding:4px 16px 2px}
+.bx-hdr{display:flex;justify-content:center;padding:2px 16px 0;flex:none}
 .bx-sign{padding:6px 34px 10px;border-radius:14px;border:3px solid #c9a052;background:linear-gradient(#2a1410,#1a0b08);box-shadow:inset 0 0 0 2px #3a1f14,0 6px 18px rgba(0,0,0,.4)}
-.bx-sign span{font-family:JbScript,cursive;font-size:56px;line-height:1;color:#ffd3f2;text-shadow:0 0 4px #fff,0 0 10px #ff6ad5,0 0 22px #ff3ab8;animation:bxNeon 6s linear infinite}
+.bx-sign span{font-family:JbScript,cursive;font-size:48px;line-height:1;color:#ffd3f2;text-shadow:0 0 4px #fff,0 0 10px #ff6ad5,0 0 22px #ff3ab8;animation:bxNeon 6s linear infinite}
 @keyframes bxNeon{0%,92%,96%,100%{opacity:1}94%{opacity:.6}}
-.bx-body{padding:10px 18px 6px;min-height:420px;flex:1 0 auto;display:flex;flex-direction:column}
-.bx-home{flex:1;justify-content:center}
+.bx-body{padding:10px 18px 12px;min-height:0;flex:1 1 auto;display:flex;flex-direction:column;overflow:auto;-webkit-overflow-scrolling:touch}
+.bx-body.home{padding:0;overflow:hidden}
+.bx-home{position:relative;flex:1;min-height:0;display:block}
+.bx-scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bx-order{position:absolute;top:3%;right:3%;width:min(44%,440px);display:flex;flex-direction:column;gap:8px;z-index:1}
+.bx-q2{position:relative;background:#fff8ec;color:#3a2316;border-radius:20px;padding:14px 18px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.bx-q2::after{content:"";position:absolute;left:-14px;top:34px;border:12px solid transparent;border-right-color:#fff8ec;border-left:0}
+.bx-q2 b{display:block;font-size:22px;font-weight:600;line-height:1.2}.bx-q2 small{display:block;margin-top:4px;font-size:15px;opacity:.8}
+.bx-opts{display:flex;flex-direction:column;gap:8px}
+.bx-opt{min-height:48px;border-radius:14px;border:1.5px solid #fff1c4;background:linear-gradient(#ffe7a3,#e9bf62);color:#4a2405;font-size:17px;font-weight:600;text-align:left;padding:8px 16px;box-shadow:0 0 0 1.5px #9a6a22,0 4px 10px rgba(0,0,0,.35)}
+.bx-opt em{display:block;font-style:normal;font-weight:400;font-size:13px;opacity:.8}
+.bx-wcard{width:min(620px,100%)}.bx-wcard h2{text-align:center;margin-bottom:10px}
 .bx-body>*,.bx-buys>*{flex-shrink:0}
 .bx-home{display:flex;flex-direction:column;gap:12px}
 .bx-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:10px}
@@ -526,7 +622,7 @@ const CSS = `
 .bx-round{width:48px;height:48px;border-radius:50%;border:2px solid #c9a052;background:#2a1410;color:#ffe6a8;font-size:22px}
 .bx-tip{display:flex;gap:12px;align-items:center;text-align:left;border:0;border-radius:18px;padding:12px 16px;background:rgba(255,248,236,.94);color:#3a2316;font-size:16px}
 .bx-tip i{font-style:normal;font-size:24px}
-.bx-counter{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px 14px 4px;margin-top:8px;background:linear-gradient(#7a4520,#5a3016);border-top:4px solid #a86a32;box-shadow:0 -6px 14px rgba(0,0,0,.25)}
+.bx-counter{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:10px 14px;margin-top:8px;background:linear-gradient(#7a4520,#5a3016);border-top:3px solid #a86a32;border-bottom:4px solid #2a1408;box-shadow:0 6px 14px rgba(0,0,0,.3);flex:none;position:relative;z-index:2}
 .bx-plate{min-height:56px;border-radius:12px;border:1.5px solid #fff1c4;background:linear-gradient(#ffe7a3,#e9bf62);color:#4a2405;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 6px;box-shadow:0 0 0 1.5px #9a6a22,0 4px 8px rgba(0,0,0,.3)}
 .bx-plate b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .bx-plate small{font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -620,7 +716,12 @@ const CSS = `
   .bx-stars button{width:52px;height:52px;font-size:42px}
 }
 @media (max-width:640px){
+  html.mob .md-page.bar-on>.auh{display:none}
+  html.mob .md-page.bar-on>.auh-tabs,html.mob .md-page.bar-on>.md-tabs{margin-top:0!important}
+  .bx-lights{height:16px}.bx-lights i{width:8px;height:8px}.bx-hdr{display:none}
+  .bx-counter{gap:6px;padding:8px 10px}.bx-plate{min-height:44px}.bx-plate small{font-size:11px}
   .bx{min-height:0}.bx-sign span{font-size:42px}.bx-body{padding:8px 12px 4px;min-height:0}
+  .bx-body.home{overflow:hidden}.bx-home{display:flex;flex-direction:column;height:100%}.bx-scene{position:relative;inset:auto;height:auto;flex:1 1 40%;min-height:120px}.bx-order{position:relative;top:auto;right:auto;width:auto;padding:8px 10px 10px;flex:none;gap:6px}.bx-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bx-opt{min-height:40px;font-size:13px!important;padding:6px 10px;border-radius:12px}.bx-opt em{font-size:11px}.bx-q2{padding:10px 14px}.bx-q2 small{font-size:13px}.bx-q2::after{left:40px;top:-12px;border:12px solid transparent;border-bottom-color:#fff8ec;border-top:0}.bx-q2 b{font-size:18px}.bx-opt{font-size:15px}
   .bx-stage{grid-template-columns:1fr}.bx-bm{min-height:200px}.bx-butler{width:170px}.bx-bm .bx-say{position:relative;transform:none;left:auto;top:auto;margin-right:-30px;align-self:flex-start;font-size:15px}
   .bx-bm{flex-direction:row-reverse;align-items:flex-end;justify-content:center}
   .bx-whw{width:min(100%,320px)}
