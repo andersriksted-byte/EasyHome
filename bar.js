@@ -204,6 +204,8 @@ const rateTag = (id) => { const r = rateOf(id); return r.n ? `<span class="bx-rt
 const mineList = () => B().mine.map((m) => ({ ...m, k: m.k || 'Egen', g: m.g || 'rk', r: m.r || [], o: m.o || [], mine: true }));
 const allDrinks = () => R.list.concat(mineList());
 export const nDrinks = () => allDrinks().length;
+export const drawDrink = (row, sz) => glass(row, sz);
+export const allRows = () => R0;
 const spirits = () => { const ks = [...new Set(B().items.filter((i) => (i.fill ?? 1) > 0 && ['spirit', 'likor'].includes((ING[i.key] || [])[1])).map((i) => i.key))]; const n = (k) => allDrinks().filter((r) => flat(r).includes(k)).length; return ks.sort((a, c) => n(c) - n(a)); };
 const fillTxt = (f) => (f >= 1 ? 'Uåbnet' : f >= 0.75 ? '¾ tilbage' : f >= 0.5 ? '½ tilbage' : f > 0 ? '¼ tilbage' : 'Tom');
 
@@ -213,14 +215,14 @@ const DCOL = { Highball: '#5fc4e8', Bobler: '#f7c948', Klassiker: '#e2563b', Sou
 /* Tegnede drinks (dec. 2026): glasset med drinkens egen farve (blandet af ingrediensernes farver), is, bobler og pynt tegnet ud fra opskriften
    (citrusskiver, mynte, bær, oliven, agurk, passionsfrugt, ananas, kaffebønner, sugerør). Alt er egne tegninger i SVG. */
 const G2 = { /* o = glasset, i = indersiden (væsken klippes til den), top = væskens overflade, rim = [x, y] hvor pynten sidder, w = halv bredde ved overfladen */
-  hb: { o: 'M29 14h42l-5 74a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4z', i: 'M32 17h36l-4.8 70a2 2 0 0 1-2 2H38.8a2 2 0 0 1-2-2z', top: 30, rim: [69, 15], ice: 1, tall: 1 },
-  rk: { o: 'M24 38h52l-4 46a5 5 0 0 1-5 5H33a5 5 0 0 1-5-5z', i: 'M27 41h46l-3.6 42a3 3 0 0 1-3 3H33.6a3 3 0 0 1-3-3z', top: 54, rim: [74, 39], ice: 1, base: 'M28 84h44l-1 5H29z' },
-  mt: { o: 'M18 24h64L52 56h-4z', i: 'M23 27h54L50 52.5z', top: 31, rim: [79, 25], stem: 'M50 56v26M35 84h30' },
-  cp: { o: 'M20 32h60c0 17-13 28-30 28S20 49 20 32z', i: 'M23.5 35h53c-1.5 13-12 21.5-26.5 21.5S25 48 23.5 35z', top: 38, rim: [78, 33], stem: 'M50 60v22M35 84h30' },
-  fl: { o: 'M39 10h22l-3 52H42z', i: 'M41 13h18l-2.7 46H43.7z', top: 22, rim: [60, 11], stem: 'M50 62v20M38 84h24', bub: 1 },
-  wn: { o: 'M28 14h44c0 26-9 42-22 42S28 40 28 14z', i: 'M31 17h38c-.5 22-8.5 36-19 36S31.5 39 31 17z', top: 30, rim: [71, 15], stem: 'M50 56v26M35 84h30' },
-  mg: { o: 'M24 28h44v52a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z', i: 'M27 31h38v48a5 5 0 0 1-5 5H32a5 5 0 0 1-5-5z', top: 42, rim: [67, 29], handle: 'M68 40h5a9 9 0 0 1 0 24h-5', ice: 1 },
-  sh: { o: 'M33 40h34l-4 48a3 3 0 0 1-3 3H40a3 3 0 0 1-3-3z', i: 'M35.5 43h29l-3.6 44H39.1z', top: 50, rim: [66, 41] },
+  hb: { o: 'M29 14h42l-5 74a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4z', i: 'M32 17h36l-4.8 70a2 2 0 0 1-2 2H38.8a2 2 0 0 1-2-2z', top: 30, rim: [69, 15], ice: 1, tall: 1, e: [50, 14, 21], s: [50, 30, 17.2] },
+  rk: { o: 'M24 38h52l-4 46a5 5 0 0 1-5 5H33a5 5 0 0 1-5-5z', i: 'M27 41h46l-3.6 42a3 3 0 0 1-3 3H33.6a3 3 0 0 1-3-3z', top: 54, rim: [74, 39], ice: 1, base: 'M28 84h44l-1 5H29z', e: [50, 38, 26], s: [50, 54, 21.8] },
+  mt: { o: 'M18 24h64L52 56h-4z', i: 'M23 27h54L50 52.5z', top: 31, rim: [79, 25], stem: 'M50 56v26M35 84h30', e: [50, 24, 32], s: [50, 31, 22.6] },
+  cp: { o: 'M20 32h60c0 17-13 28-30 28S20 49 20 32z', i: 'M23.5 35h53c-1.5 13-12 21.5-26.5 21.5S25 48 23.5 35z', top: 38, rim: [78, 33], stem: 'M50 60v22M35 84h30', e: [50, 32, 30], s: [50, 38, 25.8] },
+  fl: { o: 'M39 10h22l-3 52H42z', i: 'M41 13h18l-2.7 46H43.7z', top: 22, rim: [60, 11], stem: 'M50 62v20M38 84h24', bub: 1, e: [50, 10, 11], s: [50, 22, 8.6] },
+  wn: { o: 'M28 14h44c0 26-9 42-22 42S28 40 28 14z', i: 'M31 17h38c-.5 22-8.5 36-19 36S31.5 39 31 17z', top: 30, rim: [71, 15], stem: 'M50 56v26M35 84h30', e: [50, 14, 22], s: [50, 30, 18.6] },
+  mg: { o: 'M24 28h44v52a7 7 0 0 1-7 7H31a7 7 0 0 1-7-7z', i: 'M27 31h38v48a5 5 0 0 1-5 5H32a5 5 0 0 1-5-5z', top: 42, rim: [67, 29], handle: 'M68 40h5a9 9 0 0 1 0 24h-5', ice: 1, e: [50, 28, 22], s: [50, 42, 19] },
+  sh: { o: 'M33 40h34l-4 48a3 3 0 0 1-3 3H40a3 3 0 0 1-3-3z', i: 'M35.5 43h29l-3.6 44H39.1z', top: 50, rim: [66, 41], e: [50, 40, 17], s: [50, 50, 14] },
 };
 const hex = (c) => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); const n = m ? parseInt(m[1], 16) : 0xe58ad9; return [n >> 16, (n >> 8) & 255, n & 255]; };
 const rgb = (a) => `rgb(${a.map((v) => Math.round(Math.max(0, Math.min(255, v)))).join(',')})`;
@@ -242,29 +244,50 @@ const GARN = {
 };
 function glass(rc, sz = 64) {
   const g = G2[rc.g] || G2.rk; const id = 'bg' + (++GID); const ks = new Set(flat(rc).concat(rc.o || []));
-  const c = drinkCol(rc); const light = rgb(c.map((v) => v + (255 - v) * 0.28)); const dark = rgb(c.map((v) => v * 0.72));
+  const c = drinkCol(rc); const lit = (t) => rgb(c.map((v) => v + (255 - v) * t)); const drk = (t) => rgb(c.map((v) => v * t));
   const fizz = g.bub || ['danskvand', 'tonic', 'sprite', 'cola', 'prosecco', 'ginger_beer', 'ginger_ale', 'energidrik'].some((k) => ks.has(k));
+  const cold = g.ice || ['mt', 'cp', 'fl'].includes(rc.g); const [ex, ey, erx] = g.e || [50, 20, 20]; const [sx, sy, srx] = g.s || [50, g.top, 18];
   let liq;
   if (rc.g === 'sh') { const ls = flat(rc).filter((k) => ING[k]).slice(0, 3); const n = Math.max(1, ls.length); const h = (87 - g.top) / n;
     liq = ls.length ? ls.map((k, i) => `<rect x="0" y="${(g.top + i * h).toFixed(1)}" width="100" height="${(h + 0.5).toFixed(1)}" fill="${ING[k][2]}"/>`).join('') : `<rect x="0" y="${g.top}" width="100" height="60" fill="url(#${id}l)"/>`; }
-  else liq = `<rect x="0" y="${g.top}" width="100" height="70" fill="url(#${id}l)"/><rect x="0" y="${g.top}" width="100" height="1.6" fill="#fff" opacity=".45"/>`;
-  const ice = g.ice ? [[44, g.top + 4, 12], [53, g.top + 12, 14], [38, g.top + 18, -10]].map(([x, y, a]) => `<rect x="${x}" y="${y}" width="11" height="10" rx="2" transform="rotate(${a} ${x + 5} ${y + 5})" fill="#fff" opacity=".38" stroke="#fff" stroke-opacity=".6" stroke-width=".8"/>`).join('') : '';
-  const bub = fizz ? [[42, 70], [56, 60], [47, 50], [60, 76], [39, 58], [52, 82]].filter(([, y]) => y > g.top + 3).map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${0.9 + (i % 3) * 0.4}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".7"/>`).join('') : '';
+  else liq = `<rect x="0" y="${g.top}" width="100" height="70" fill="url(#${id}l)"/>`;
+  liq += `<rect x="0" y="${g.top}" width="100" height="70" fill="url(#${id}sd)"/>`;
+  const ice = g.ice ? [[41, g.top + 3, 14, 13], [53, g.top + 10, -12, 15], [37, g.top + 18, -8, 12]].map(([x, y, a, s], k) => `<g transform="rotate(${a} ${x + s / 2} ${y + s / 2})"><rect x="${x}" y="${y}" width="${s}" height="${s * 0.9}" rx="2.4" fill="url(#${id}ic)" stroke="#fff" stroke-opacity=".75" stroke-width=".7"/><path d="M${x + 2} ${y + 2.5}h${s * 0.45}" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".9"/></g>`).join('') : '';
+  const bub = fizz ? [[41, 72, 1.1], [57, 62, 0.9], [47, 50, 1.3], [61, 79, 1.2], [38, 60, 0.8], [53, 84, 1], [45, 66, 0.7], [59, 46, 0.8], [50, 76, 1.1]].filter(([, y]) => y > g.top + 3).map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-opacity=".85" stroke-width=".5"/>`).join('') : '';
   const [rx, ry] = g.rim; let gar = '';
-  const cit = ['lime', 'citron', 'appelsin'].find((k) => ks.has(k)); const CC = { lime: '#7cc243', citron: '#f4dc3c', appelsin: '#ff9a1f' };
+  const cit = ['lime', 'citron', 'appelsin'].find((k) => ks.has(k)); const CC = { lime: ['#8fd14f', '#4f9a22'], citron: ['#ffe44d', '#d4a514'], appelsin: ['#ffad3b', '#e0701a'] };
+  const wheel = (x, y, [c1, c2], r = 9.5) => `<g transform="translate(${x} ${y}) rotate(-20)"><circle r="${r}" fill="${c2}"/><circle r="${r - 1.4}" fill="#fffbe6"/><circle r="${r - 2.4}" fill="${c1}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = k * Math.PI / 4; return `<path d="M0 0L${((r - 2.6) * Math.cos(a)).toFixed(2)} ${((r - 2.6) * Math.sin(a)).toFixed(2)}" stroke="#fffbe6" stroke-width=".9"/>`; }).join('')}<circle r="1.3" fill="#fffbe6"/><circle cx="${-r * 0.35}" cy="${-r * 0.35}" r="${r * 0.28}" fill="#fff" opacity=".35"/><path d="M0 0V${r + 0.5}" stroke="#1a1008" stroke-width="1.6" opacity=".6"/></g>`;
   if (ks.has('oliven') && (rc.g === 'mt' || rc.g === 'cp')) gar += GARN.olive(rx - 2, ry - 10, 50, g.top + 10);
   else if (ks.has('ananas') && (rc.k === 'Tiki' || g.tall)) gar += GARN.pine(rx, ry - 2);
-  else if (cit) gar += GARN.wheel(rx, ry, CC[cit], rc.g === 'mt' || rc.g === 'cp' ? 7.5 : 9);
-  if (ks.has('agurk') && !cit) gar += GARN.wheel(rx, ry, '#5aa84a', 8);
-  if (ks.has('jordbaer') || ks.has('hindbaer')) gar += GARN.berry(cit ? rx - 15 : rx - 2, ry - 3, ks.has('jordbaer') ? '#e2253a' : '#d1245a');
+  else if (cit) gar += wheel(rx, ry, CC[cit], rc.g === 'mt' || rc.g === 'cp' ? 8 : 10);
+  if (ks.has('agurk') && !cit) gar += wheel(rx, ry, ['#bfe39a', '#2f6a2a'], 9);
+  if (ks.has('jordbaer') || ks.has('hindbaer')) gar += GARN.berry(cit ? rx - 16 : rx - 2, ry - 3, ks.has('jordbaer') ? '#e2253a' : '#d1245a');
+  if (ks.has('kirsebaer')) gar += `<g transform="translate(${cit ? rx - 15 : rx - 3} ${ry - 1})"><path d="M0 -3C2 -12 5 -15 9 -17" stroke="#3f7a2a" stroke-width="1.4" fill="none"/><circle r="5.5" fill="#b3122e"/><circle cx="-1.8" cy="-1.8" r="1.6" fill="#fff" opacity=".55"/></g>`;
   if (ks.has('passionsfrugt')) gar += GARN.passion(44, g.top + 1);
   if ((ks.has('kaffe') || ks.has('kaffelikor')) && (rc.g === 'mt' || rc.g === 'cp')) gar += GARN.beans(50, g.top + 1);
-  if (ks.has('mynte')) gar += GARN.mint(g.tall ? 42 : 40, g.top - 2);
-  const straw = (g.tall || rc.k === 'Tiki') && rc.g !== 'fl' ? GARN.straw(56, 4, g.top + 30 - 4) : '';
-  const salt = /saltkant|salt kant|sukkerkant/i.test(rc.how || '') ? `<path d="${g.o.split('h')[0]}h${(g.rim[0] - +g.o.slice(1).split('h')[0].split(' ')[0]).toFixed(1)}" stroke="#fff" stroke-width="3.2" stroke-dasharray=".6 1.4" stroke-linecap="round"/>` : '';
-  return `<svg class="bx-gls" viewBox="0 0 100 100" width="${sz}" height="${sz}"><defs><clipPath id="${id}c"><path d="${g.i}"/></clipPath><linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient><linearGradient id="${id}h" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".2" stop-color="#fff" stop-opacity=".35"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-    ${straw}<g clip-path="url(#${id}c)">${liq}${ice}${bub}</g>${g.stem ? `<path d="${g.stem}" class="st"/>` : ''}${g.handle ? `<path d="${g.handle}" class="st"/>` : ''}${g.base ? `<path d="${g.base}" fill="#fff" opacity=".22"/>` : ''}
-    <path d="${g.o}" class="gl"/><path d="${g.o}" fill="url(#${id}h)"/>${salt}${gar}</svg>`;
+  if (ks.has('mynte')) gar += `<g transform="translate(${g.tall ? 42 : 40} ${g.top - 2})"><path d="M0 9V-8" stroke="#2f7a3a" stroke-width="1.6"/>${[[-6, -4, -32], [6, -6, 30], [-4, -12, -15], [5, -13, 20], [0, -18, 0]].map(([dx, dy, a]) => `<g transform="rotate(${a} ${dx} ${dy})"><ellipse cx="${dx}" cy="${dy}" rx="3.6" ry="6.4" fill="url(#${id}mn)"/><path d="M${dx} ${dy - 5}V${dy + 5}" stroke="#2a7a3a" stroke-width=".6"/></g>`).join('')}</g>`;
+  const straw = (g.tall || rc.k === 'Tiki') && rc.g !== 'fl' ? `<g><path d="M55 ${g.top + 26}L66 2" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M55 ${g.top + 26}L66 2" stroke="#d9203a" stroke-width="3.6" stroke-dasharray="3.2 3.2" stroke-linecap="round"/><path d="M54.3 ${g.top + 26}L65.3 2" stroke="#fff" stroke-width=".8" opacity=".6"/></g>` : '';
+  const drops = cold ? [[33, g.top + 14], [62, g.top + 24], [36, g.top + 34], [65, g.top + 8], [58, g.top + 38]].filter(([, y]) => y < 86).map(([x, y], k) => `<ellipse cx="${x}" cy="${y}" rx="${0.8 + (k % 2) * 0.3}" ry="${1.2 + (k % 3) * 0.3}" fill="#fff" opacity=".55"/>`).join('') : '';
+  const salt = /saltkant|salt kant|sukkerkant/i.test(rc.how || '') ? `<ellipse cx="${ex}" cy="${ey}" rx="${erx}" ry="${(erx * 0.18).toFixed(1)}" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray=".6 1.3" stroke-linecap="round"/>` : '';
+  const foot = g.stem ? `<ellipse cx="50" cy="91" rx="18" ry="3" fill="rgba(0,0,0,.35)"/>` : `<ellipse cx="50" cy="${g.o.includes('a7') ? 91 : 93}" rx="${Math.min(26, erx)}" ry="3.2" fill="rgba(0,0,0,.35)"/>`;
+  return `<svg class="bx-gls" viewBox="0 0 100 100" width="${sz}" height="${sz}"><defs><clipPath id="${id}c"><path d="${g.i}"/></clipPath>
+    <linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lit(0.35)}"/><stop offset=".55" stop-color="${rgb(c)}"/><stop offset="1" stop-color="${drk(0.62)}"/></linearGradient>
+    <linearGradient id="${id}sd" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".72" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+    <linearGradient id="${id}gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".15" stop-color="#fff" stop-opacity=".05"/><stop offset=".85" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="${id}hl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${id}ic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".5" stop-color="#e6f4ff" stop-opacity=".35"/><stop offset="1" stop-color="#bfe0ff" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="${id}mn" x1="0" x2="1"><stop offset="0" stop-color="#5fcf6e"/><stop offset="1" stop-color="#2a8a40"/></linearGradient>
+    <linearGradient id="${id}st" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs>
+    ${foot}${straw}<ellipse cx="${ex}" cy="${ey}" rx="${erx}" ry="${(erx * 0.18).toFixed(1)}" fill="rgba(255,255,255,.05)" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
+    <path d="${g.o}" fill="url(#${id}gl)"/>
+    <g clip-path="url(#${id}c)">${liq}${ice}${bub}</g>
+    ${rc.g !== 'sh' ? `<ellipse cx="${sx}" cy="${sy}" rx="${srx}" ry="${(srx * 0.2).toFixed(1)}" fill="${lit(0.5)}" opacity=".9"/><ellipse cx="${sx - srx * 0.25}" cy="${sy - 0.3}" rx="${(srx * 0.45).toFixed(1)}" ry="${(srx * 0.07).toFixed(1)}" fill="#fff" opacity=".5"/>` : ''}
+    ${g.stem ? `<path d="${g.stem}" class="st" fill="none" stroke-width="3" stroke-linecap="round" stroke="url(#${id}st)"/>` : ''}${g.handle ? `<path d="${g.handle}" class="st" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round"/>` : ''}${g.base ? `<path d="${g.base}" fill="#fff" opacity=".28"/>` : ''}
+    <path d="${g.o}" class="gl" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M${ex - erx + 4} ${ey + 4}Q${ex - erx + 3} ${ey + 26} ${ex - erx + 7} ${ey + 46}" stroke="url(#${id}hl)" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".75"/>
+    <path d="M${ex + erx - 5} ${ey + 6}L${ex + erx - 6} ${ey + 16}" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
+    <ellipse cx="${ex}" cy="${ey}" rx="${erx}" ry="${(erx * 0.18).toFixed(1)}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.3" stroke-dasharray="${(erx * 1.6).toFixed(1)} ${(erx * 1.6).toFixed(1)}" stroke-dashoffset="${(erx * 0.8).toFixed(1)}"/>
+    ${drops}${salt}${gar}</svg>`;
 }
 const GLASS = G2;
 /* Lange ord på etiketten deles i midten (bindestreg kun hvis der deles), så teksten kan være der i to linjer */
@@ -968,7 +991,7 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx-ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#3a2016,#1c0d08);border:3px solid #c9a052}
 .bx-dr b{background:linear-gradient(#ffe7a3,#e9bf62);color:#4a2405;border-radius:10px;padding:5px 10px;font-size:14px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 6px rgba(0,0,0,.3)}
 .bx-dr small{font-size:12px;opacity:.85;text-align:center;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.bx-gls .gl{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.8);stroke-width:2.2;stroke-linejoin:round}
+.bx-gls .gl{fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.6;stroke-linejoin:round}
 .bx-gls .lq{fill:var(--lq);opacity:.9}.bx-gls .st{fill:none;stroke:rgba(255,255,255,.75);stroke-width:3;stroke-linecap:round}.bx-gls .ice{fill:rgba(255,255,255,.55)}
 .bx h3{margin:16px 0 8px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#ffd36a;font-weight:500}
 .bx-buys{display:flex;flex-direction:column;gap:10px}

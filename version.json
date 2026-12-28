@@ -1,5 +1,5 @@
 {
-  "version": "1.375.1",
+  "version": "1.376.0",
   "files": [
     "index.html",
     "app.js",
@@ -71,6 +71,14 @@
     "bar-b0.png"
   ],
   "notes": [
+    {
+      "version": "1.376.0",
+      "date": "29. december 2026",
+      "title": "Flottere drinks",
+      "items": [
+        "Drinksene er tegnet på ny med glas der skinner, væske med dybde, isterninger, bobler, dug på glasset og flottere pynt – lime, citron, mynte, kirsebær og mere."
+      ]
+    },
     {
       "version": "1.375.1",
       "date": "28. december 2026",
