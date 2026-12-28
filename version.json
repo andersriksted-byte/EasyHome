@@ -1,5 +1,5 @@
 {
-  "version": "1.368.1",
+  "version": "1.368.2",
   "files": [
     "index.html",
     "app.js",
@@ -66,6 +66,15 @@
     "bar-bg.jpg"
   ],
   "notes": [
+    {
+      "version": "1.368.2",
+      "date": "28. december 2026",
+      "title": "Bartenderen fylder hele baren",
+      "items": [
+        "Billedet af bartenderen fylder nu hele baren",
+        "Bestillingsknapperne står på en række i bunden"
+      ]
+    },
     {
       "version": "1.368.1",
       "date": "28. december 2026",

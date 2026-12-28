@@ -629,10 +629,14 @@ const CSS = `
 .bx-opt em{display:block;font-style:normal;font-weight:400;font-size:13px;opacity:.8}
 .bx-hdr.logo{padding:2px 16px 4px}
 .bx-logo{height:160px;width:auto;aspect-ratio:1;object-fit:contain;mix-blend-mode:screen;filter:saturate(1.15) brightness(1.05);display:block}
-.bx-home.photo{background:radial-gradient(80% 60% at 20% 70%,#2a160c,#0a0604);display:grid!important;grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
-.bx-ph{grid-column:2;grid-row:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;min-height:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%);mask-image:linear-gradient(90deg,transparent 0,#000 9%)}
+.bx-home.photo{background:#0a0604;display:block!important}
+.bx-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 52%;display:block}
 .bx-home.photo .bx-q2::after{display:none}
-.bx-home.photo .bx-order{position:relative;grid-column:1;grid-row:1;top:auto;right:auto;bottom:auto;width:auto;align-self:center;padding:0 6% 0 7%}
+.bx-home.photo .bx-order{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;padding:60px 3% 3%;background:linear-gradient(180deg,transparent,rgba(8,4,2,.82) 45%,rgba(8,4,2,.92));gap:10px}
+.bx-home.photo .bx-q2{background:none;box-shadow:none;border:0;padding:0 4px;color:#fff3d8;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.bx-home.photo .bx-q2 b{font-size:24px}.bx-home.photo .bx-q2 small{color:#e8d4a8;opacity:.9}
+.bx-home.photo .bx-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px}
+.bx-home.photo .bx-opt{text-align:center;min-height:56px}
 .bx-sheet.serve{padding:0;background:radial-gradient(80% 60% at 20% 60%,#2a160c,#050302);display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);overflow:hidden}
 .bx-vd{grid-column:2;grid-row:1;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;min-height:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8%);mask-image:linear-gradient(90deg,transparent 0,#000 8%)}
 .bx-x{position:absolute;top:12px;right:12px;z-index:3;width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,240,200,.6);background:rgba(20,10,4,.55);color:#fff;font-size:28px;line-height:1;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -778,7 +782,7 @@ const CSS = `
 .bx-card{border:3px solid transparent!important;background:linear-gradient(#2a160d,#160b06) padding-box,var(--brass) border-box!important}
 .bx-card.glass{background:linear-gradient(rgba(24,12,6,.66),rgba(14,7,4,.72)) padding-box,var(--brass) border-box!important}
 @media (max-width:640px){
-  .bx-home.photo{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.bx-home.photo .bx-ph{grid-column:1;grid-row:1;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 12%);mask-image:linear-gradient(0deg,transparent 0,#000 12%)}.bx-home.photo .bx-order{grid-column:1;grid-row:2;padding:6px 8px 8px}.bx-home.photo .bx-ph{object-position:50% 34%}.bx-home.photo .bx-q2{padding:8px 12px}.bx-home.photo .bx-q2 b{font-size:16px}.bx-home.photo .bx-q2 small{display:none}
+  .bx-home.photo{display:flex!important;flex-direction:column;height:100%}.bx-home.photo .bx-ph{position:relative;inset:auto;flex:1 1 auto;min-height:0;object-position:50% 30%}.bx-home.photo .bx-order{position:relative;padding:8px;background:linear-gradient(180deg,#140a05,#0a0604)}.bx-home.photo .bx-opts{grid-template-columns:1fr 1fr;grid-auto-flow:row}.bx-home.photo .bx-q2 b{font-size:17px}.bx-home.photo .bx-q2 small{display:none}.bx-home.photo .bx-opt{min-height:42px}
   .bx-sheet.serve{grid-template-columns:1fr;grid-template-rows:minmax(0,46fr) minmax(0,54fr)}.bx-vd{grid-column:1;grid-row:1;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 10%);mask-image:linear-gradient(0deg,transparent 0,#000 10%)}.bx-card.glass{grid-column:1;grid-row:2;align-self:stretch;margin:0 2% 2%;max-height:none;padding:14px}
   html.mob .md-page.bar-on>.auh{display:none}
   html.mob .md-page.bar-on>.auh-tabs,html.mob .md-page.bar-on>.md-tabs{margin-top:0!important}
