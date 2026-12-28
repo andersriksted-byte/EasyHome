@@ -219,9 +219,12 @@ const GLASS = {
 };
 const DCOL = { Highball: '#5fc4e8', Bobler: '#f7c948', Klassiker: '#e2563b', Sour: '#f2e05c', Dessert: '#a8744a', Varm: '#d98a3d', Tiki: '#ff9a3c', Shot: '#c47a3a', 'Uden alkohol': '#7fd47a', Egen: '#e58ad9' };
 const glass = (rc, sz = 64) => `<svg class="bx-gls" viewBox="0 0 100 100" width="${sz}" height="${sz}" style="--lq:${DCOL[rc.k] || '#e58ad9'}">${GLASS[rc.g] || GLASS.rk}</svg>`;
+/* Lange ord på etiketten deles i midten (bindestreg kun hvis der deles), så teksten kan være der i to linjer */
+const lblTxt = (t) => String(t).split(/\s+/).map((x) => { const s = e(x); return x.length > 8 ? e(x.slice(0, Math.ceil(x.length / 2))) + '&shy;' + e(x.slice(Math.ceil(x.length / 2))) : s; }).join(' ');
+const lblFs = (t) => { const w = Math.max(3, ...String(t).split(/\s+/).map((x) => (x.length > 8 ? Math.ceil(x.length / 2) + 1 : x.length))); return Math.max(0.42, Math.min(1, 6.2 / w)).toFixed(2); };
 const BIMG = (f) => (f >= 0.875 ? 'bar-b100' : f >= 0.625 ? 'bar-b75' : f >= 0.375 ? 'bar-b50' : f > 0 ? 'bar-b25' : 'bar-b0');
 const bottle = (it) => { const col = (ING[it.key] || ING.andet)[2]; const f = Math.max(0, Math.min(1, it.fill ?? 1));
-  const bi = BIMG(f); if (hasMed(bi)) return `<span class="bx-bimg"><img data-barmed="${bi}" alt=""><i>${e(ingName(it.key))}</i></span>`;
+  const bi = BIMG(f); return `<span class="bx-bimg"><img ${hasMed(bi) ? `data-barmed="${bi}"` : `src="${bi}.png?v=1"`} alt="" draggable="false"><i><b style="font-size:${lblFs(ingName(it.key))}em">${lblTxt(ingName(it.key))}</b></i></span>`;
   const top = 92 - 56 * f;
   return `<svg viewBox="0 0 60 100" class="bx-btl"><defs><clipPath id="bc${it.id}"><path d="M24 6h12v18c8 4 12 10 12 18v50a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V42c0-8 4-14 12-18z"/></clipPath></defs>
     <path d="M24 6h12v18c8 4 12 10 12 18v50a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V42c0-8 4-14 12-18z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
@@ -336,9 +339,9 @@ function makeRes() {
   list.sort(sortFn());
   const now = list.filter(ok); const rest = list.filter((r) => !ok(r));
   const grid = (xs) => `<div class="bx-grid">${xs.map((r) => card(r, 0, h)).join('')}</div>`;
-  if (ui.scope === 'alle') return list.length ? `${now.length ? `<h3>Kan laves nu · ${now.length}</h3>${grid(now)}` : ''}${rest.length ? `<h3>Mangler noget · ${rest.length}</h3>${grid(rest)}` : ''}` : `<div class="bx-empty">${say('Ingen opskrifter matcher.')}</div>`;
+  if (ui.scope === 'alle') return list.length ? `${now.length ? `<h3>Kan laves nu · ${now.length}</h3>${grid(now)}` : ''}${rest.length ? `<h3>Mangler noget · ${rest.length}</h3>${grid(rest)}` : ''}` : `<div class="bx-empty">${say('Ingen opskrifter matcher.')}</div>${q && C.gmOk() ? `<div class="bx-acts" style="justify-content:center">${btn('askfind', `Find “${e(ui.q.trim())}” og sæt den på barkortet`, `data-n="${e(ui.q.trim())}"`, 'bx-gold')}</div>` : ''}`;
   if (now.length || (q && rest.length)) return `${now.length ? grid(now) : `<div class="bx-empty sm">${say(q ? 'Det kan I ikke lave lige nu – men her er opskrifterne:' : 'Ingen drinks i den slags.')}</div>`}${q && rest.length ? `<h3>Andre opskrifter · mangler noget</h3>${grid(rest)}` : ''}`;
-  return `<div class="bx-empty">${say(B().items.length ? (q ? 'Ingen opskrifter matcher.' : 'Ingen drinks matcher – se Køb for flere.') : 'Tilføj jeres flasker under Min bar – eller tryk Alle opskrifter for at se dem alle.')}</div>`;
+  return `<div class="bx-empty">${say(B().items.length ? (q ? 'Ingen opskrifter matcher.' : 'Ingen drinks matcher – se Køb for flere.') : 'Tilføj jeres flasker under Min bar – eller tryk Alle opskrifter for at se dem alle.')}</div>${q && C.gmOk() ? `<div class="bx-acts" style="justify-content:center">${btn('askfind', `Find “${e(ui.q.trim())}” og sæt den på barkortet`, `data-n="${e(ui.q.trim())}"`, 'bx-gold')}</div>` : ''}`;
 }
 function vMake() {
   const h = have(); const base = ui.scope === 'alle' ? allDrinks() : allDrinks().filter((r) => !missing(r, h).length);
@@ -410,6 +413,8 @@ function vSheet() {
       <div class="bx-two"><label class="bx-lbl">Antal<span class="bx-step">${btn('n', '−', 'data-d="-1"')}<b>${it.n ?? 1}</b>${btn('n', '+', 'data-d="1"')}</span></label><label class="bx-lbl">Pris pr. flaske<input class="bx-in" data-barf="price" inputmode="numeric" value="${it.price ? Math.round(it.price) : ''}" placeholder="kr."></label></div>` : ''}
       <div class="bx-acts">${s.t === 'edit' ? btn('del', 'Fjern', '', 'bx-plate') : btn('close', 'Annullér', '', 'bx-plate')}${btn('saveit', s.t === 'new' ? 'Sæt på hylden' : 'Gem', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'wheel') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card bx-wcard" data-stop><h2>Bartenderen drejer hjulet</h2>${vWheel(canMake())}</div></div>`;
+  if (s.t === 'ask') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><h2>${e(s.name)}</h2><p class="bx-how">${e(s.busy ? 'Bartenderen finder opskriften …' : s.q || 'Den står ikke på barkortet. Skal jeg finde opskriften og sætte den på?')}</p>
+      <div class="bx-acts">${btn('close', 'Nej tak', s.busy ? 'disabled' : '', 'bx-plate')}${btn('findnew', s.busy ? 'Finder …' : 'Ja, find den', s.busy ? 'disabled' : '', 'bx-gold')}</div></div></div>`;
   if (s.t === 'recipe') { const f = s.f; const sel = new Set(f.r || []); const q = (s.q || '').toLowerCase();
     const kinds = ['Highball', 'Klassiker', 'Sour', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol', 'Egen'];
     const pick = Object.entries(ING).filter(([k, v]) => k !== 'andet' && (sel.has(k) || !q || v[0].toLowerCase().includes(q)));
@@ -456,15 +461,39 @@ async function mediaUrl(n) {
   const v = (B().media || {})[n]; if (!v) return ''; if (MED[n] && MED[n].v === v) return MED[n].u;
   if (MED[n] && MED[n].p && MED[n].pv === v) return MED[n].p;
   const p = (async () => { const path = `/media/${n}?v=${v}`; let blob; const cutKey = `/media/${n}-cut?v=${v}&k=1`;
-    if (n === 'bar-logo') { try { const hit = await (await caches.open('eh-bar')).match(cutKey); if (hit) { const u = URL.createObjectURL(await hit.blob()); MED[n] = { v, u }; return u; } } catch (err) { /* ingen cache */ } }
+    if (n === 'bar-logo' || /^bar-b\d/.test(n)) { try { const hit = await (await caches.open('eh-bar')).match(cutKey); if (hit) { const u = URL.createObjectURL(await hit.blob()); MED[n] = { v, u }; return u; } } catch (err) { /* ingen cache */ } }
     try { const c = await caches.open('eh-bar'); const hit = await c.match(path); if (hit) blob = await hit.blob(); else { blob = await (await C.wf(path)).blob(); c.put(path, new Response(blob)).catch(() => {}); (await c.keys()).forEach((k) => { if (k.url.includes('/media/' + n) && !k.url.endsWith('v=' + v)) c.delete(k); }); } }
     catch (err) { blob = await (await C.wf(path)).blob(); }
-    if (n === 'bar-logo') { try { blob = await cutLogo(blob); caches.open('eh-bar').then((c) => { c.put(cutKey, new Response(blob)); c.keys().then((ks) => ks.forEach((k) => { if (k.url.includes('/media/bar-logo-cut') && !k.url.includes('v=' + v + '&')) c.delete(k); })); }).catch(() => {}); } catch (err) { /* vis originalen */ } }
+    if (n === 'bar-logo' || /^bar-b\d/.test(n)) { try { blob = await (n === 'bar-logo' ? cutLogo(blob) : cutBottle(blob)); caches.open('eh-bar').then((c) => { c.put(cutKey, new Response(blob)); c.keys().then((ks) => ks.forEach((k) => { if (k.url.includes(`/media/${n}-cut`) && !k.url.includes('v=' + v + '&')) c.delete(k); })); }).catch(() => {}); } catch (err) { /* vis originalen */ } }
     const u = URL.createObjectURL(blob); if (MED[n] && MED[n].u) URL.revokeObjectURL(MED[n].u); MED[n] = { v, u }; return u; })();
   MED[n] = { ...(MED[n] || {}), p, pv: v }; return p;
 }
 /* Logoet fritlægges i skærmen: mørk baggrund og varme (ravfarvede) flasker bag skiltet bliver gennemsigtige, kun lyset bliver tilbage.
    Største sammenhængende figur beholdes (støj i kanterne fjernes), og billedet beskæres til figuren. */
+/* Flaskebilleder på hvid baggrund fritlægges i skærmen: den lyse baggrund, der hænger sammen med kanten, fjernes, skyggen ved siden af skæres væk,
+   og glasset bliver halvt gennemsigtigt, så baren kan ses igennem det */
+async function cutBottle(blob) {
+  const bmp = await createImageBitmap(blob); const k = Math.min(1, 640 / bmp.height); const W = Math.round(bmp.width * k), H = Math.round(bmp.height * k);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, W, H);
+  const im = x.getImageData(0, 0, W, H); const d = im.data; const N = W * H; const g = new Uint8Array(N);
+  for (let i = 0; i < N; i++) g[i] = Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]);
+  if (d[3] < 250 && d[(N - 1) * 4 + 3] < 250) return blob; /* allerede gennemsigtig */
+  const bg = new Uint8Array(N); const st = [];
+  const push = (i) => { if (!bg[i] && g[i] >= 238) { bg[i] = 1; st.push(i); } };
+  for (let xx = 0; xx < W; xx++) { push(xx); push((H - 1) * W + xx); } for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+  while (st.length) { const i = st.pop(); const xx = i % W; if (xx > 0) push(i - 1); if (xx < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < N - W) push(i + W); }
+  const lab = new Int32Array(N); let best = 0, bestN = 0, id = 0;
+  for (let s = 0; s < N; s++) { if (bg[s] || lab[s]) continue; id++; let n = 0; lab[s] = id; st.push(s);
+    while (st.length) { const i = st.pop(); n++; const xx = i % W; const nb = [xx > 0 ? i - 1 : -1, xx < W - 1 ? i + 1 : -1, i - W, i + W]; for (const j of nb) if (j >= 0 && j < N && !bg[j] && !lab[j]) { lab[j] = id; st.push(j); } }
+    if (n > bestN) { bestN = n; best = id; } }
+  if (!best) return blob;
+  let y0 = H, y1 = -1; for (let i = 0; i < N; i++) if (lab[i] === best) { const y = (i / W) | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  let xa = W, xb = -1; for (let y = Math.round(y0 + (y1 - y0) * 0.6); y < Math.round(y0 + (y1 - y0) * 0.85); y++) for (let xx = 0; xx < W; xx++) if (lab[y * W + xx] === best) { if (xx < xa) xa = xx; if (xx > xb) xb = xx; }
+  xa -= 3; xb += 3; let x0 = W, x1 = -1;
+  for (let i = 0; i < N; i++) { const xx = i % W; let a = 0; if (lab[i] === best && xx >= xa && xx <= xb) { a = Math.min(1, 0.3 + (1 - g[i] / 255) * 2.2); if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; } d[i * 4 + 3] = Math.round(a * 255); }
+  x.putImageData(im, 0, 0); const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  return await new Promise((res, rej) => o.toBlob((bb) => (bb ? res(bb) : rej(new Error('png'))), 'image/png'));
+}
 async function cutLogo(blob) {
   const bmp = await createImageBitmap(blob); const k = Math.min(1, 900 / Math.max(bmp.width, bmp.height)); const W = Math.round(bmp.width * k), H = Math.round(bmp.height * k);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, W, H);
@@ -542,12 +571,25 @@ async function talk() {
     ui.talk = `“${t}” …`; C.rerender();
     const all = allDrinks(); let hit = findDrink(t); let id = hit && hit.id; let say = '';
     if (!id && C.gmOk()) { const mk = new Set(canMake().map((x) => x.id));
-      const g = await C.gm.ask(C.settings, `Gæsten siger til bartenderen: "${t}". Drinks (id=navn, * = kan laves nu): ${all.map((d) => `${d.id}=${d.n}${mk.has(d.id) ? '*' : ''}`).join('; ')}. Vælg den drink, gæsten bestiller, eller den der passer bedst til ønsket (helst en med *). Svar som JSON {"id":"","svar":"kort, venlig bekræftelse på dansk"}. Bestiller gæsten ikke noget, så id "".`, { json: true, system: 'Du er en charmerende dansk bartender. Svar meget kort.' });
-      if (g && all.some((d) => d.id === g.id)) id = g.id; say = (g && g.svar) || ''; }
+      const g = await C.gm.ask(C.settings, `Gæsten siger til bartenderen: "${t}". Drinks (id=navn, * = kan laves nu): ${all.map((d) => `${d.id}=${d.n}${mk.has(d.id) ? '*' : ''}`).join('; ')}. Bestiller gæsten en bestemt drink, der IKKE står på listen, så svar {"id":"","ny":"drinkens navn"}. Ellers vælg den drink, gæsten bestiller, eller den der passer bedst til ønsket (helst en med *). Svar som JSON {"id":"","ny":"","svar":"kort, venlig bekræftelse på dansk"}. Bestiller gæsten ikke noget, så id "" og ny "".`, { json: true, system: 'Du er en charmerende dansk bartender. Svar meget kort.' });
+      if (g && all.some((d) => d.id === g.id)) id = g.id; say = (g && g.svar) || '';
+      if (!id && g && g.ny) { ui.talk = null; const q = `${g.ny} står ikke på barkortet. Skal jeg finde opskriften og sætte den på?`; if (C.say) C.say(q); ui.sheet = { t: 'ask', name: String(g.ny).slice(0, 60), q }; C.rerender(); return; } }
     ui.talk = null;
     if (id) { const d = all.find((x) => x.id === id); if (C.say) C.say(say || `Én ${d.n} – kommer straks!`); openDrink(id); }
     else { const m = say || 'Den drink kender jeg ikke – sig navnet igen.'; if (C.say) C.say(m); C.toast(m); }
   } catch (err) { ui.talk = null; C.toast(err.message); }
+  C.rerender();
+}
+/* Ukendt drink: Gemini finder opskriften med ingredienser fra barens liste, og den gemmes som egen opskrift på barkortet */
+async function findNew() {
+  const s = ui.sheet; if (!s || s.t !== 'ask' || s.busy) return; if (!C.gmOk()) { C.toast('Kræver Gemini'); return; } s.busy = true; C.rerender();
+  const kinds = ['Highball', 'Klassiker', 'Sour', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol'];
+  try { const r = await C.gm.ask(C.settings, `Find den rigtige opskrift på drinken "${s.name}". Ingredienser SKAL vælges blandt disse nøgler (nøgle=navn): ${Object.entries(ING).filter(([k]) => k !== 'andet').map(([k, v]) => `${k}=${v[0]}`).join('; ')}. Sukker, is, vand og salt skal ikke med. Svar som JSON {"navn":"drinkens rigtige navn","glas":"hb|rk|mt|cp|fl|wn|mg|sh","slags":"${kinds.join('|')}","genstande":tal,"r":["nøgler der skal bruges"],"o":["nøgler der kan undværes"],"fremgang":"mængder i cl og fremgangsmåde, kort på dansk"}. Findes drinken ikke, så {"navn":""}.`, { json: true, system: 'Du er en erfaren dansk bartender. Vær præcis.' });
+    if (!r || !r.navn) { s.busy = false; s.q = `Jeg kunne ikke finde en opskrift på ${s.name}.`; C.rerender(); return; }
+    const okK = (k) => ING[k] && !BASIS.includes(k); const rec = { id: 'egen-' + uid(), n: String(r.navn).slice(0, 60), g: GLASS[r.glas] ? r.glas : 'rk', k: kinds.includes(r.slags) ? r.slags : 'Klassiker', s: +r.genstande || 0, how: String(r.fremgang || '').trim(), r: (r.r || []).filter(okK), o: (r.o || []).filter(okK) };
+    const dup = allDrinks().find((x) => norm(x.n) === norm(rec.n)); if (dup) { openDrink(dup.id); C.rerender(); return; }
+    B().mine.push(rec); persist(); C.toast(`${rec.n} er sat på barkortet`); if (C.say) C.say(`${rec.n} – kommer straks!`); openDrink(rec.id);
+  } catch (err) { s.busy = false; C.toast(err.message); }
   C.rerender();
 }
 export function findDrink(text) { const t = ' ' + norm(text) + ' '; const tt = t.replace(/ /g, '');
@@ -580,6 +622,8 @@ export function act(b, el) {
   else if (b === 'f') ui.f = d.f;
   else if (b === 'noop') return;
   else if (b === 'talk') { talk(); return; }
+  else if (b === 'askfind') { ui.sheet = { t: 'ask', name: d.n }; }
+  else if (b === 'findnew') { findNew(); return; }
   else if (b === 'show') { ui.sheet = { t: 'show', id: d.id }; ui.last = null; ui.vt = { id: d.id, t: 0 }; ui.lnDone = null; }
   else if (b === 'sort') ui.sort = d.s;
   else if (b === 'scope') { ui.scope = d.s; ui.f = 'Alle'; }
@@ -749,13 +793,14 @@ const CSS = `
 .bx-bl{display:flex;flex-wrap:wrap;gap:6px;min-width:0}.bx-bl button{height:30px;border-radius:99px;border:1px solid rgba(255,230,168,.5);background:transparent;color:#ffe6a8;padding:0 10px;font-size:13px}.bx-bl span{font-size:13px;opacity:.7;align-self:center}
 .bx-mini{height:40px;border-radius:99px;border:1.5px solid #fff0b8;background:linear-gradient(#ffd36a,#f0a326);color:#4a2405;font-weight:600;padding:0 14px;white-space:nowrap}
 .bx-add{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.bx-add .bx-plate{flex-direction:row;padding:0 18px;min-height:48px;font-weight:600}
-.bx-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px 10px;background:repeating-linear-gradient(180deg,transparent 0 168px,#7a4a22 168px 176px,rgba(0,0,0,.35) 176px 180px);padding-bottom:4px}
-.bx-it{position:relative;height:180px;border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 14px;gap:2px}
+.bx-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px 10px;background:repeating-linear-gradient(180deg,transparent 0 194px,#7a4a22 194px 202px,rgba(0,0,0,.35) 202px 206px);padding-bottom:4px}
+.bx-it{position:relative;height:206px;border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 14px;gap:2px}
 .bx-it em{position:absolute;top:4px;right:16px;background:#c41c3c;color:#fff;font-style:normal;font-size:12px;font-weight:600;border-radius:99px;padding:2px 7px;box-shadow:0 0 0 2px #fff6}
-.bx-bimg{position:relative;display:block;width:64px;height:110px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
-.bx-bimg img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block}
-.bx-bimg i{position:absolute;left:22%;right:22%;top:var(--lbl-y,60%);transform:translateY(-50%);font-style:normal;font-weight:700;font-size:9px;line-height:1.05;color:#2a1a10;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-.bx-ct .bx-bimg{width:58px;height:100px}
+.bx-bimg{position:relative;display:inline-block;height:140px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.bx-bimg img{height:100%;width:auto;display:block;-webkit-user-drag:none}
+.bx-bimg i{position:absolute;left:9%;right:9%;top:57%;font-size:9px;transform:translateY(-50%);font-style:normal;padding:4px 2px;border-radius:2px;background:linear-gradient(180deg,#fbf3df,#efe0bd);box-shadow:inset 0 0 0 1px #b8913f,inset 0 0 0 2.5px #fbf3df,inset 0 0 0 3.5px #b8913f,0 1px 2px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;min-height:22px}
+.bx-bimg i b{font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1.1;color:#3a2412;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:normal;overflow-wrap:normal;hyphens:manual;-webkit-hyphens:manual}
+.bx-ct .bx-bimg{height:104px}
 .bx-btl{width:52px;height:88px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
 .bx-it b{font-size:13px;font-weight:600;max-width:100%;line-height:1.2;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-height:2.4em}.bx-it small{font-size:11px;opacity:.8}
 .bx-empty{display:flex;justify-content:center;padding:40px 0}.bx-empty .bx-say{max-width:420px;text-align:center}

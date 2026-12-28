@@ -1,5 +1,5 @@
 {
-  "version": "1.370.2",
+  "version": "1.371.0",
   "files": [
     "index.html",
     "app.js",
@@ -63,9 +63,23 @@
     "jb-bebas.woff2",
     "gemini.js",
     "bar.js",
-    "bar-bg.jpg"
+    "bar-bg.jpg",
+    "bar-b100.png",
+    "bar-b75.png",
+    "bar-b50.png",
+    "bar-b25.png",
+    "bar-b0.png"
   ],
   "notes": [
+    {
+      "version": "1.371.0",
+      "date": "28. december 2026",
+      "title": "Rigtige flasker og nye drinks",
+      "items": [
+        "Flaskerne i Min bar er nu rigtige, fritlagte flasker, der viser hvor meget der er tilbage – med en lille etiket, der siger hvad det er.",
+        "Findes en drink ikke på barkortet, spørger bartenderen, om hun skal finde opskriften og sætte den på – både når du søger og når du bestiller med stemmen."
+      ]
+    },
     {
       "version": "1.370.2",
       "date": "28. december 2026",
