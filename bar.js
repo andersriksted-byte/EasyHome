@@ -9,7 +9,12 @@ export const CATS = [['spirit', 'Spiritus'], ['likor', 'Likør'], ['bobler', 'Vi
 export const ING = {
   gin: ['Gin', 'spirit', '#6fc7d9'], vodka: ['Vodka', 'spirit', '#dfe6ee'], rom_lys: ['Lys rom', 'spirit', '#f2e3b3'], rom_mork: ['Mørk rom', 'spirit', '#8a4a1f'],
   whisky: ['Whisky', 'spirit', '#c98a2e'], bourbon: ['Bourbon', 'spirit', '#b5651d'], tequila: ['Tequila', 'spirit', '#e8d27a'], cognac: ['Cognac / brandy', 'spirit', '#a0521d'],
-  cachaca: ['Cachaça', 'spirit', '#e9efc8'],
+  cachaca: ['Cachaça', 'spirit', '#e9efc8'], mezcal: ['Mezcal', 'spirit', '#d9cf9a'],
+  ferskenlikor: ['Ferskenlikør', 'likor', '#ffb07a'], kokoslikor: ['Kokoslikør (Malibu)', 'likor', '#f4f1ea'], kirsebaerlikor: ['Kirsebærlikør (Heering)', 'likor', '#7a0f22'],
+  jagermeister: ['Jägermeister', 'likor', '#3a2a12'], lakrids: ['Lakridslikør / Ga-Jol', 'likor', '#1a1414'], sambuca: ['Sambuca', 'likor', '#eef2f4'], gammel_dansk: ['Gammel Dansk', 'likor', '#5a1a10'],
+  rodvin: ['Rødvin', 'bobler', '#6a1028'], hvidvin: ['Hvidvin', 'bobler', '#efe2a0'], portvin: ['Portvin', 'bobler', '#5a0f20'],
+  mangojuice: ['Mangojuice', 'mixer', '#ffb43a'], energidrik: ['Energidrik', 'mixer', '#c7e04a'], kakao: ['Kakao', 'mixer', '#6a3a1e'],
+  honning: ['Honning', 'andet', '#e8a31c'], ingefaer: ['Ingefær', 'frugt', '#d9b56a'], agurk: ['Agurk', 'frugt', '#5aa84a'], jordbaer: ['Jordbær', 'frugt', '#e2253a'], hindbaer: ['Hindbær', 'frugt', '#d1245a'], passionsfrugt: ['Passionsfrugt', 'frugt', '#7a3a6a'],
   triple_sec: ['Triple sec / Cointreau', 'likor', '#f0a14a'], aperol: ['Aperol', 'likor', '#ff6a2b'], campari: ['Campari', 'likor', '#d4122b'],
   vermouth_rod: ['Rød vermouth', 'likor', '#8b1e2d'], vermouth_tor: ['Tør vermouth', 'likor', '#e7e2c4'], kaffelikor: ['Kaffelikør', 'likor', '#3b2416'],
   irish_cream: ['Irish cream', 'likor', '#d9b98c'], amaretto: ['Amaretto', 'likor', '#b8621b'], limoncello: ['Limoncello', 'likor', '#f3e35a'],
@@ -78,14 +83,93 @@ const R = [
   ['Long Island iced tea', 'hb', 'Highball', 2.5, ['vodka', 'gin', 'rom_lys', 'tequila', 'triple_sec', 'citron', 'cola'], [], '1,5 cl af vodka, gin, rom, tequila og triple sec, 2 cl citron. Is og et skvæt cola.'],
   ['B52', 'sh', 'Shot', 0.9, ['kaffelikor', 'irish_cream', 'triple_sec'], [], 'I lag over en ske: kaffelikør, irish cream, triple sec øverst.'],
   ['Baby Guinness', 'sh', 'Shot', 0.6, ['kaffelikor', 'irish_cream'], [], '3 cl kaffelikør, irish cream forsigtigt ovenpå som skum.'],
+  ['Gin fizz', 'hb', 'Sour', 1.3, ['gin', 'citron', 'danskvand'], ['aeg'], '5 cl gin, 3 cl citron, 2 cl sukkerlage (og æggehvide). Ryst hårdt uden is, så med is, si op og top med danskvand.'],
+  ['Bee\u2019s knees', 'cp', 'Sour', 1.5, ['gin', 'citron', 'honning'], [], '5 cl gin, 2 cl citron, 2 cl honning rørt op i lidt varmt vand. Ryst med is og si op.'],
+  ['White lady', 'cp', 'Sour', 1.8, ['gin', 'triple_sec', 'citron'], ['aeg'], '4 cl gin, 2 cl triple sec, 2 cl citron (og æggehvide). Ryst og si op.'],
+  ['Clover club', 'cp', 'Sour', 1.5, ['gin', 'hindbaer', 'citron'], ['aeg'], '5 cl gin, 2 cl citron, 4–5 hindbær, sukker (og æggehvide). Ryst hårdt og si op.'],
+  ['Bramble med cassis', 'rk', 'Sour', 1.5, ['gin', 'citron', 'cassis'], [], '4 cl gin, 2 cl citron, 1 cl sukkerlage på knust is. Dryp 1,5 cl cassis over.'],
+  ['Gin rickey', 'hb', 'Highball', 1.3, ['gin', 'lime', 'danskvand'], [], '5 cl gin og ½ presset lime på is, top med danskvand.'],
+  ['Singapore sling', 'hb', 'Tiki', 1.8, ['gin', 'kirsebaerlikor', 'ananas', 'lime'], ['triple_sec', 'grenadine', 'angostura'], '3 cl gin, 1,5 cl kirsebærlikør, 12 cl ananas, 1,5 cl lime, lidt grenadine. Ryst og server på is.'],
+  ['Red snapper', 'hb', 'Highball', 1.3, ['gin', 'tomatjuice', 'citron'], [], 'Som en Bloody Mary, men med gin: 5 cl gin, 12 cl tomatjuice, citron, salt og peber.'],
+  ['Pink gin & tonic', 'hb', 'Highball', 1.3, ['gin', 'tonic', 'jordbaer'], ['hindbaer'], 'Mos 3 jordbær i glasset, is, 4 cl gin og tonic.'],
+  ['Agurk-gin & tonic', 'hb', 'Highball', 1.3, ['gin', 'tonic', 'agurk'], [], 'Lange agurkeskiver i glasset, is, 4 cl gin, top med tonic.'],
+  ['Gin hass', 'hb', 'Highball', 1.3, ['gin', 'mangojuice', 'sprite'], ['lime'], '4 cl gin, halvt mangojuice og halvt lemon soda, en limebåd.'],
+  ['Gin & juice', 'hb', 'Highball', 1.3, ['gin', 'appelsinjuice'], [], '5 cl gin på is, top med appelsinjuice.'],
+  ['Sex on the beach', 'hb', 'Highball', 1.6, ['vodka', 'ferskenlikor', 'appelsinjuice', 'tranebaer'], [], '4 cl vodka, 2 cl ferskenlikør, 6 cl appelsin og 6 cl tranebær på is.'],
+  ['Woo woo', 'hb', 'Highball', 1.6, ['vodka', 'ferskenlikor', 'tranebaer'], ['lime'], '4 cl vodka, 2 cl ferskenlikør, top med tranebær og et pres lime.'],
+  ['Lemon drop', 'mt', 'Sour', 1.6, ['vodka', 'triple_sec', 'citron'], [], 'Sukkerkant. 4 cl vodka, 2 cl triple sec, 2 cl citron, lidt sukker. Ryst og si op.'],
+  ['Kamikaze', 'sh', 'Shot', 1.2, ['vodka', 'triple_sec', 'lime'], [], 'Lige dele vodka, triple sec og lime. Ryst iskoldt og hæld i shotglas.'],
+  ['Bay breeze', 'hb', 'Highball', 1.3, ['vodka', 'tranebaer', 'ananas'], [], '5 cl vodka, tranebær og ananas på is.'],
+  ['Greyhound', 'hb', 'Highball', 1.3, ['vodka', 'grapefrugt'], [], '5 cl vodka på is, top med grapefrugtjuice. Med saltkant hedder den Salty dog.'],
+  ['Vodka tonic', 'hb', 'Highball', 1.3, ['vodka', 'tonic'], ['lime'], '4 cl vodka på is, top med tonic og en limebåd.'],
+  ['Vodka-energi', 'hb', 'Highball', 1.3, ['vodka', 'energidrik'], [], '4 cl vodka på is, top med energidrik.'],
+  ['Pornstar martini', 'mt', 'Klassiker', 1.8, ['vodka', 'passionsfrugt', 'prosecco'], ['lime'], '4 cl vodka, kødet fra 1 passionsfrugt, 1,5 cl lime, sukker. Ryst og si op – et lille glas prosecco ved siden af.'],
+  ['French martini', 'mt', 'Klassiker', 1.6, ['vodka', 'cassis', 'ananas'], [], '4 cl vodka, 1 cl cassis, 4 cl ananasjuice. Ryst hårdt, så den skummer.'],
+  ['Caipiroska', 'rk', 'Sour', 1.5, ['vodka', 'lime'], [], '½ lime i stykker og 2 tsk sukker muddles, knust is og 5 cl vodka.'],
+  ['Jordbær-daiquiri', 'cp', 'Sour', 1.5, ['rom_lys', 'lime', 'jordbaer'], [], 'Blend 5 cl lys rom, 2 cl lime, 1,5 cl sukkerlage, 5 jordbær og is.'],
+  ['Planter\u2019s punch', 'hb', 'Tiki', 1.6, ['rom_mork', 'appelsinjuice', 'ananas', 'lime'], ['grenadine', 'angostura'], '5 cl mørk rom, 4 cl appelsin, 4 cl ananas, 2 cl lime, skvæt grenadine. Ryst, server på is.'],
+  ['Painkiller', 'hb', 'Tiki', 1.6, ['rom_mork', 'ananas', 'appelsinjuice', 'kokos'], [], '5 cl mørk rom, 12 cl ananas, 3 cl appelsin, 3 cl kokosmælk. Ryst, muskatnød på toppen.'],
+  ['Hurricane', 'hb', 'Tiki', 2.2, ['rom_lys', 'rom_mork', 'passionsfrugt', 'lime'], ['grenadine', 'appelsinjuice'], '3 cl af begge rom, 1 passionsfrugt, 2 cl lime, lidt grenadine og appelsin. Ryst, server på is.'],
+  ['Rom & ginger', 'hb', 'Highball', 1.3, ['rom_mork', 'ginger_ale'], ['lime'], '5 cl mørk rom på is, top med ginger ale og lime.'],
+  ['Malibu-ananas', 'hb', 'Highball', 1.0, ['kokoslikor', 'ananas'], [], '4 cl kokoslikør på is, top med ananasjuice.'],
+  ['Bahama mama', 'hb', 'Tiki', 1.6, ['rom_mork', 'kokoslikor', 'ananas', 'appelsinjuice'], ['grenadine'], '3 cl mørk rom, 3 cl kokoslikør, ananas og appelsin, et skvæt grenadine. Ryst på is.'],
+  ['Mojito med jordbær', 'hb', 'Highball', 1.3, [['rom_lys', 'rom_mork'], 'lime', 'mynte', 'danskvand', 'jordbaer'], [], 'Som en mojito – mos 3 jordbær med mynte, lime og sukker.'],
+  ['Tommy\u2019s margarita', 'rk', 'Sour', 1.6, ['tequila', 'lime', 'honning'], [], '5 cl tequila, 2,5 cl lime, 1,5 cl honning (eller agavesirup). Ryst og server på is.'],
+  ['Jordbær-margarita', 'cp', 'Sour', 1.8, ['tequila', 'triple_sec', 'lime', 'jordbaer'], [], 'Blend tequila, triple sec, lime, 5 jordbær og is.'],
+  ['El diablo', 'hb', 'Highball', 1.4, ['tequila', 'cassis', 'ginger_beer', 'lime'], [], '4 cl tequila, 1,5 cl lime på is, top med ginger beer og dryp cassis over.'],
+  ['Mexican mule', 'hb', 'Highball', 1.3, ['tequila', 'ginger_beer', 'lime'], [], '5 cl tequila, ½ lime presset, top med ginger beer.'],
+  ['Tequila tonic', 'hb', 'Highball', 1.3, ['tequila', 'tonic'], ['lime'], '4 cl tequila på is, top med tonic og lime.'],
+  ['Tequila slammer', 'sh', 'Shot', 1.0, ['tequila', 'sprite'], [], 'Halvt tequila, halvt lemon soda i et tykt glas. Hånd over, slå i bordet og drik med det samme.'],
+  ['Tequila-shot', 'sh', 'Shot', 1.0, ['tequila', 'citron'], [], 'Salt på hånden, 3 cl tequila, en citronbåd bagefter.'],
+  ['Mezcal negroni', 'rk', 'Klassiker', 2.2, ['mezcal', 'campari', 'vermouth_rod'], [], 'Lige dele mezcal, Campari og rød vermouth, rørt med is – røget og bitter.'],
+  ['Penicillin', 'rk', 'Sour', 1.6, ['whisky', 'citron', 'honning', 'ingefaer'], [], 'Mos et stykke ingefær, 5 cl whisky, 2 cl citron, 2 cl honning. Ryst og server på is.'],
+  ['Rob Roy', 'mt', 'Klassiker', 2.0, ['whisky', 'vermouth_rod'], ['angostura'], 'En Manhattan med scotch: 5 cl whisky, 2 cl rød vermouth, angostura. Rør og si op.'],
+  ['Whisky ginger', 'hb', 'Highball', 1.3, [['whisky', 'bourbon'], 'ginger_ale'], ['lime'], '5 cl whisky på is, top med ginger ale.'],
+  ['Mint julep', 'rk', 'Klassiker', 1.8, ['bourbon', 'mynte'], [], 'Mos mynte med 2 tsk sukker, knust is og 6 cl bourbon. Rør til glasset dugger.'],
+  ['Gold rush', 'rk', 'Sour', 1.6, ['bourbon', 'citron', 'honning'], [], '5 cl bourbon, 2 cl citron, 2 cl honning. Ryst og server på is.'],
+  ['Kentucky mule', 'hb', 'Highball', 1.3, ['bourbon', 'ginger_beer', 'lime'], [], '5 cl bourbon, ½ lime presset, top med ginger beer.'],
+  ['Whiskey smash', 'rk', 'Sour', 1.6, [['bourbon', 'whisky'], 'citron', 'mynte'], [], 'Mos ½ citron og mynte med sukker, 5 cl whisky, ryst og server på knust is.'],
+  ['John Collins', 'hb', 'Sour', 1.3, ['bourbon', 'citron', 'danskvand'], [], '5 cl bourbon, 3 cl citron, 2 cl sukkerlage på is, top med danskvand.'],
+  ['New York sour', 'rk', 'Sour', 1.8, [['bourbon', 'whisky'], 'citron', 'rodvin'], ['aeg'], 'En whiskey sour med 2 cl rødvin hældt forsigtigt ovenpå som et lag.'],
+  ['Brandy sour', 'rk', 'Sour', 1.6, ['cognac', 'citron'], ['aeg', 'angostura'], '5 cl cognac, 3 cl citron, 2 cl sukkerlage. Ryst og server på is.'],
+  ['French connection', 'rk', 'Klassiker', 1.7, ['cognac', 'amaretto'], [], '4 cl cognac og 2 cl amaretto rørt over is.'],
+  ['Between the sheets', 'cp', 'Sour', 2.0, ['cognac', 'rom_lys', 'triple_sec', 'citron'], [], '3 cl cognac, 3 cl lys rom, 3 cl triple sec, 2 cl citron. Ryst og si op.'],
+  ['Champagnecocktail', 'fl', 'Bobler', 1.5, ['prosecco', 'cognac'], ['angostura'], 'Et sukkerstykke med 2 stænk angostura, 2 cl cognac, fyld op med bobler.'],
+  ['Aperol sour', 'rk', 'Sour', 1.0, ['aperol', 'citron'], ['aeg'], '5 cl Aperol, 2,5 cl citron, 1,5 cl sukkerlage (og æggehvide). Ryst og server på is.'],
+  ['Campari soda', 'hb', 'Klassiker', 0.9, ['campari', 'danskvand'], ['appelsin'], '5 cl Campari på is, top med danskvand og en appelsinskive.'],
+  ['Campari orange', 'hb', 'Klassiker', 0.9, ['campari', 'appelsinjuice'], [], '4 cl Campari på is, top med appelsinjuice.'],
+  ['Negroni sbagliato', 'rk', 'Bobler', 1.4, ['campari', 'vermouth_rod', 'prosecco'], [], '3 cl Campari og 3 cl rød vermouth på is, top med prosecco.'],
+  ['Bellini', 'fl', 'Bobler', 0.9, ['prosecco', 'ferskenlikor'], [], '2 cl ferskenlikør (eller ferskenmos) i bunden, fyld op med prosecco.'],
+  ['Rossini', 'fl', 'Bobler', 0.8, ['prosecco', 'jordbaer'], [], 'Mos 4 jordbær med lidt sukker, fyld op med kold prosecco.'],
+  ['Kir', 'wn', 'Bobler', 0.9, ['cassis', 'hvidvin'], [], '1 cl cassis i et glas kold hvidvin.'],
+  ['Hvidvinsspritz', 'wn', 'Bobler', 0.8, ['hvidvin', 'danskvand'], ['citron'], 'Halvt hvidvin, halvt danskvand, masser af is og citron.'],
+  ['Sangria', 'wn', 'Bobler', 1.2, ['rodvin', 'appelsin', 'appelsinjuice'], ['cognac', 'sprite', 'citron'], 'Rødvin, appelsinjuice, appelsin- og citronskiver, lidt sukker og et skvæt cognac. Træk en time, top med lemon soda.'],
+  ['Hvid portvin & tonic', 'hb', 'Bobler', 0.8, ['portvin', 'tonic'], [], '5 cl portvin på is, top med tonic og en citronskive.'],
+  ['Amaretto & cola', 'hb', 'Highball', 0.9, ['amaretto', 'cola'], [], '4 cl amaretto på is, top med cola.'],
+  ['Limoncello tonic', 'hb', 'Highball', 0.9, ['limoncello', 'tonic'], ['mynte'], '4 cl limoncello på is, top med tonic og mynte.'],
+  ['Baileys på is', 'rk', 'Dessert', 1.0, ['irish_cream'], [], '5 cl irish cream over store isterninger.'],
+  ['Jägerbomb', 'sh', 'Shot', 0.9, ['jagermeister', 'energidrik'], [], 'Et shot Jägermeister droppet ned i et halvt glas energidrik.'],
+  ['Lakridsshot', 'sh', 'Shot', 0.6, ['lakrids'], ['vodka'], '2 cl iskold lakridslikør (eller Ga-Jol) i et frossent shotglas.'],
+  ['Sambuca con la mosca', 'sh', 'Shot', 0.8, ['sambuca'], ['kaffe'], '3 cl sambuca med tre kaffebønner – de står for sundhed, lykke og velstand.'],
+  ['Gammel Dansk', 'sh', 'Shot', 0.8, ['gammel_dansk'], [], '3 cl Gammel Dansk ved stuetemperatur – godmorgen eller skål for fødselaren.'],
+  ['Brain hemorrhage', 'sh', 'Shot', 0.6, ['ferskenlikor', 'irish_cream', 'grenadine'], [], '2 cl ferskenlikør, dryp irish cream i og et par dråber grenadine.'],
+  ['Gløgg', 'mg', 'Varm', 1.0, ['rodvin', 'appelsin'], ['portvin', 'cognac', 'rom_mork'], 'Varm rødvin med appelsinskal, sukker, kanel og nelliker – ikke kogende. Et skvæt portvin eller rom.'],
+  ['Kakao med Baileys', 'mg', 'Varm', 0.8, ['kakao', 'irish_cream'], ['flode'], 'Varm kakao med 4 cl irish cream og flødeskum.'],
+  ['Kaffepunch', 'mg', 'Varm', 1.0, ['kaffe', 'cognac'], ['flode'], 'Varm kaffe med 3 cl cognac og et sukkerstykke.'],
+  ['Espresso tonic', 'hb', 'Uden alkohol', 0, ['kaffe', 'tonic'], [], 'Is og tonic i et højt glas, hæld en espresso forsigtigt ovenpå.'],
+  ['Virgin piña colada', 'hb', 'Uden alkohol', 0, ['ananas', 'kokos'], [], '12 cl ananasjuice og 4 cl kokosmælk, blendet med is.'],
+  ['Ingefær-nojito', 'hb', 'Uden alkohol', 0, ['ingefaer', 'lime', 'mynte', 'danskvand'], [], 'Mos ingefær, lime, mynte og sukker, knust is og danskvand.'],
+  ['Hjemmelavet lemonade', 'hb', 'Uden alkohol', 0, ['citron', 'danskvand'], ['mynte'], 'Saften af 1 citron, 2 tsk sukker, is og danskvand.'],
+  ['Virgin Mary', 'hb', 'Uden alkohol', 0, ['tomatjuice', 'citron'], [], 'Tomatjuice, citron, salt, peber og tabasco på is.'],
+  ['Mango-fizz', 'hb', 'Uden alkohol', 0, ['mangojuice', 'danskvand'], ['lime'], 'Halvt mangojuice, halvt danskvand og lime.'],
   ['Virgin mojito', 'hb', 'Uden alkohol', 0, ['lime', 'mynte', 'danskvand'], [], 'Muddl mynte, lime og sukker, knust is, top med danskvand.'],
   ['Shirley Temple', 'hb', 'Uden alkohol', 0, ['ginger_ale', 'grenadine'], ['citron'], 'Ginger ale på is med et skvæt grenadine og en kirsebær, hvis I har.'],
   ['Appelsin-tonic', 'hb', 'Uden alkohol', 0, ['appelsinjuice', 'tonic'], [], 'Halvt appelsinjuice, halvt tonic over is.'],
 ].map(([n, g, k, s, r, o, how]) => ({ id: n.toLowerCase().replace(/[^a-zæøå0-9]+/g, '-'), n, g, k, s, r, o, how }));
 
 /* ---------- Tilstand ---------- */
-const B = () => { const s = C.settings; if (!s.bar || typeof s.bar !== 'object') s.bar = {}; if (!Array.isArray(s.bar.items)) s.bar.items = []; if (!Array.isArray(s.bar.mine)) s.bar.mine = []; return s.bar; };
-const ui = { v: 'home', q: '', f: 'Alle', wheel: null, spin: null, sheet: null, mix: null, busy: false };
+const B = () => { const s = C.settings; if (!s.bar || typeof s.bar !== 'object') s.bar = {}; if (!Array.isArray(s.bar.items)) s.bar.items = []; if (!Array.isArray(s.bar.mine)) s.bar.mine = []; if (!s.bar.rates || typeof s.bar.rates !== 'object') s.bar.rates = {}; return s.bar; };
+const ui = { v: 'home', q: '', f: 'Alle', wheel: null, spin: null, sheet: null, mix: null, busy: false, sort: 'navn', tsort: 'stjerner', who: 'Gæst', last: null };
 const have = () => { const h = new Set(BASIS); B().items.forEach((i) => { if ((i.fill ?? 1) > 0 && (i.n ?? 1) > 0) h.add(i.key); }); return h; };
 const needOk = (need, h) => (Array.isArray(need) ? need.some((x) => h.has(x)) : h.has(need));
 const missing = (rc, h) => rc.r.filter((x) => !needOk(x, h));
@@ -110,6 +194,11 @@ function buyMore() {
 }
 const val = () => B().items.reduce((s, i) => s + (+i.price || 0) * Math.max(0, (i.n ?? 1) - 1 + (i.fill ?? 1)), 0);
 const nBottles = () => B().items.reduce((s, i) => s + ((ING[i.key] || [])[1] === 'frugt' || (ING[i.key] || [])[1] === 'mixer' ? 0 : (i.n ?? 1)), 0);
+/* Stjerner: hver bedømmelse gemmes for sig (gæster kan bedømme fra skærmen uden at logge ind) */
+const rateOf = (id) => { const l = (B().rates[id] || []); const n = l.length; return { n, avg: n ? l.reduce((a, x) => a + (+x.s || 0), 0) / n : 0, last: n ? l[n - 1].at : '' }; };
+const stars = (avg, sz = '') => `<span class="bx-st${sz}" style="--p:${Math.round((avg / 5) * 100)}%" aria-label="${avg.toFixed(1)} stjerner">★★★★★</span>`;
+const rateTag = (id) => { const r = rateOf(id); return r.n ? `<span class="bx-rt">${stars(r.avg)}<em>${r.avg.toFixed(1).replace('.', ',')} · ${r.n}</em></span>` : ''; };
+const allDrinks = () => R.concat(B().mine.map((m) => ({ ...m, k: 'Egen', g: m.g || 'rk', mine: true })));
 const fillTxt = (f) => (f >= 1 ? 'Uåbnet' : f >= 0.75 ? '¾ tilbage' : f >= 0.5 ? '½ tilbage' : f > 0 ? '¼ tilbage' : 'Tom');
 
 /* ---------- Tegninger (egne) ---------- */
@@ -157,7 +246,7 @@ const BUTLER = `<svg class="bx-butler" viewBox="0 0 220 300" aria-hidden="true">
 /* ---------- Visninger ---------- */
 const e = (s) => C.esc(s);
 const btn = (b, label, extra = '', cls = '') => `<button class="${cls}" data-act="bar" data-b="${b}" ${extra}>${label}</button>`;
-const card = (rc, i, h) => { const m = h ? missing(rc, h) : []; return `<button class="bx-dr" data-act="bar" data-b="show" data-id="${e(rc.id)}"><span class="bx-ring">${glass(rc, 58)}</span><b>${e(rc.n)}</b><small>${m.length ? `mangler ${e(m.map((x) => ingName(keyOfNeed(x))).join(', '))}` : `${String(rc.s).replace('.', ',')} genst.`}</small></button>`; };
+const card = (rc, i, h) => { const m = h ? missing(rc, h) : []; return `<button class="bx-dr" data-act="bar" data-b="show" data-id="${e(rc.id)}"><span class="bx-ring">${glass(rc, 58)}</span><b>${e(rc.n)}</b>${rateTag(rc.id)}<small>${m.length ? `mangler ${e(m.map((x) => ingName(keyOfNeed(x))).join(', '))}` : `${String(rc.s).replace('.', ',')} genst.`}</small></button>`; };
 const say = (t) => `<div class="bx-say">${e(t)}</div>`;
 
 function vHome() {
@@ -177,10 +266,24 @@ function vMake() {
   const q = ui.q.trim().toLowerCase();
   if (ui.f !== 'Alle') list = list.filter((r) => r.k === ui.f);
   if (q) list = list.filter((r) => (r.n + ' ' + (r.r || []).flat().map(ingName).join(' ')).toLowerCase().includes(q));
-  list.sort((a, b) => a.n.localeCompare(b.n, 'da'));
+  list.sort(ui.sort === 'stjerner' ? (a, b) => (rateOf(b.id).avg - rateOf(a.id).avg) || (rateOf(b.id).n - rateOf(a.id).n) || a.n.localeCompare(b.n, 'da') : ui.sort === 'mildest' ? (a, b) => (a.s || 0) - (b.s || 0) : ui.sort === 'staerkest' ? (a, b) => (b.s || 0) - (a.s || 0) : (a, b) => a.n.localeCompare(b.n, 'da'));
+  const sorts = [['navn', 'Navn'], ['stjerner', '★ Flest stjerner'], ['mildest', 'Mildest'], ['staerkest', 'Stærkest']];
   return `<div class="bx-h"><h2>Kan laves nu</h2><input class="bx-q" data-barq placeholder="Søg, fx gin" value="${e(ui.q)}"></div>
     <div class="bx-chips">${cats.map((c) => btn('f', `${e(c)} <em>${(c === 'Alle' ? canMake(h).length + B().mine.length : canMake(h).concat(B().mine.map((m) => ({ k: 'Egen' }))).filter((r) => r.k === c).length)}</em>`, `data-f="${e(c)}"`, ui.f === c ? 'on' : '')).join('')}</div>
+    <div class="bx-chips bx-sort">${sorts.map(([k, l]) => btn('sort', l, `data-s="${k}"`, ui.sort === k ? 'on' : '')).join('')}</div>
     ${list.length ? `<div class="bx-grid">${list.map((r, i) => card(r, i)).join('')}</div>` : `<div class="bx-empty">${say(B().items.length ? 'Ingen drinks matcher – se Køb for flere.' : 'Tilføj jeres flasker under Min bar, så finder jeg drinks.')}</div>`}`;
+}
+function vTop() {
+  const h = have(); const q = ui.q.trim().toLowerCase();
+  let list = allDrinks().map((r) => ({ r, ...rateOf(r.id) })).filter((x) => x.n);
+  if (q) list = list.filter((x) => x.r.n.toLowerCase().includes(q));
+  list.sort(ui.tsort === 'antal' ? (a, b) => (b.n - a.n) || (b.avg - a.avg) : ui.tsort === 'nyeste' ? (a, b) => String(b.last).localeCompare(String(a.last)) : (a, b) => (b.avg - a.avg) || (b.n - a.n));
+  const sorts = [['stjerner', '★ Flest stjerner'], ['antal', 'Flest bedømmelser'], ['nyeste', 'Nyeste']];
+  const total = Object.values(B().rates).reduce((a, l) => a + (l || []).length, 0);
+  return `<div class="bx-h"><h2>Topliste</h2><input class="bx-q" data-barq placeholder="Søg drink" value="${e(ui.q)}"></div>
+    <div class="bx-chips">${sorts.map(([k, l]) => btn('tsort', l, `data-s="${k}"`, ui.tsort === k ? 'on' : '')).join('')}<span class="bx-stat">${total} ${total === 1 ? 'bedømmelse' : 'bedømmelser'}</span></div>
+    ${list.length ? `<ol class="bx-top">${list.map((x, i) => `<li><button data-act="bar" data-b="show" data-id="${e(x.r.id)}"><span class="bx-no${i < 3 ? ' m' + i : ''}">${i + 1}</span><span class="bx-ring sm">${glass(x.r, 44)}</span><span class="bx-tn"><b>${e(x.r.n)}</b><small>${x.r.mine ? 'Egen drink' : e(x.r.k)}${!x.r.mine && !missing(x.r, h).length ? ' · kan laves nu' : ''}</small></span><span class="bx-ts">${stars(x.avg, ' lg')}<em><b>${x.avg.toFixed(1).replace('.', ',')}</b> · ${x.n} ${x.n === 1 ? 'bedømmelse' : 'bedømmelser'}</em></span></button></li>`).join('')}</ol>`
+      : `<div class="bx-empty">${say(q ? 'Ingen bedømte drinks matcher.' : 'Ingen har givet stjerner endnu. Åbn en drink og tryk på stjernerne – gæster må også gerne!')}</div>`}`;
 }
 function vBuy() {
   const { one, two, near } = buyMore(); const shop = (keys) => btn('shop', '＋ Indkøb', `data-k="${e(keys.join(','))}"`, 'bx-mini');
@@ -202,13 +305,20 @@ function vShelf() {
     ${list.length ? `<div class="bx-shelf">${list.map((i) => `<button class="bx-it" data-act="bar" data-b="edit" data-id="${e(i.id)}">${(i.n ?? 1) > 1 ? `<em>×${i.n}</em>` : ''}${bottle(i)}<b>${e(i.name || ingName(i.key))}</b><small>${catOf(i) === 'frugt' || catOf(i) === 'mixer' ? e(ingName(i.key)) : fillTxt(i.fill ?? 1)}</small></button>`).join('')}</div>` : `<div class="bx-empty">${say('Hylderne er tomme. Tag et billede af en flaske, eller vælg fra listen.')}</div>`}`;
 }
 
+function rateBox(rc) {
+  const r = rateOf(rc.id); const who = ['Gæst', ...(C.members ? C.members() : []).map((m) => (m.name || '').split(' ')[0]).filter(Boolean)];
+  const done = ui.last && ui.last.id === rc.id;
+  return `<div class="bx-rate"><div class="bx-rh"><b>Hvad synes du?</b>${r.n ? `<span>${stars(r.avg)} ${r.avg.toFixed(1).replace('.', ',')} · ${r.n} ${r.n === 1 ? 'bedømmelse' : 'bedømmelser'}</span>` : '<span>Ingen stjerner endnu</span>'}</div>
+    ${done ? `<div class="bx-thx">Tak, ${e(ui.last.by)}! ${'★'.repeat(ui.last.s)}${btn('unrate', 'Fortryd', '', 'bx-link')}${btn('again', 'En til', '', 'bx-link')}</div>`
+      : `<div class="bx-who">${who.map((w) => btn('who', e(w), `data-w="${e(w)}"`, ui.who === w ? 'on' : '')).join('')}</div><div class="bx-stars">${[1, 2, 3, 4, 5].map((k) => btn('rate', '★', `data-s="${k}" data-id="${e(rc.id)}" aria-label="${k} stjerner"`)).join('')}</div>`}</div>`;
+}
 function vSheet() {
   const s = ui.sheet; if (!s) return '';
   if (s.t === 'show') { const rc = R.find((r) => r.id === s.id) || B().mine.find((m) => m.id === s.id); if (!rc) return '';
     const h = have(); const req = (rc.r || []).map((x) => { const ok = needOk(x, h); const nm = Array.isArray(x) ? x.map(ingName).join(' eller ') : ingName(x); return `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${e(nm)}</li>`; }).join('') + (rc.o || []).map((x) => `<li class="opt">${h.has(x) ? '✓' : '○'} ${e(ingName(x))} <small>(kan undværes)</small></li>`).join('');
     const miss = missing(rc, h).map((x) => keyOfNeed(x));
     return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e(rc.k || 'Egen')}${rc.s ? ` · ca. ${String(rc.s).replace('.', ',')} genstande` : ''}</small></div></div>
-      ${req ? `<ul class="bx-ul">${req}</ul>` : ''}<p class="bx-how">${e(rc.how || '')}</p>
+      ${req ? `<ul class="bx-ul">${req}</ul>` : ''}<p class="bx-how">${e(rc.how || '')}</p>${rateBox(rc)}
       <div class="bx-acts">${miss.length ? btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${rc.mine ? btn('delmine', 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = cat !== 'frugt' && cat !== 'mixer';
     return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card" data-stop><div class="bx-ct">${bottle(it)}<div><h2>${s.t === 'new' ? 'Ny i baren' : e(it.name || ingName(it.key))}</h2><small>${e(ingName(it.key))}</small></div></div>
@@ -231,12 +341,13 @@ function vSheet() {
   return '';
 }
 
+function topSub() { const best = allDrinks().map((r) => ({ r, ...rateOf(r.id) })).filter((x) => x.n).sort((a, b) => (b.avg - a.avg) || (b.n - a.n))[0]; return best ? `★ ${best.r.n}` : 'giv stjerner'; }
 export function render() {
   const v = ui.v; const mk = canMake().length;
-  const nav = [['home', 'Baren', 'Butleren'], ['make', 'Kan laves nu', `${mk} drinks`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['shelf', 'Min bar', `${nBottles()} flasker`], ['value', 'Barens værdi', `${Math.round(val()).toLocaleString('da-DK')} kr.`]];
+  const nav = [['home', 'Baren', 'Butleren'], ['make', 'Kan laves nu', `${mk} drinks`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['top', 'Topliste', topSub()], ['shelf', 'Min bar', `${nBottles()} flasker`], ['value', 'Barens værdi', `${Math.round(val()).toLocaleString('da-DK')} kr.`]];
   return `<div class="bx"><div class="bx-lights">${Array.from({ length: 14 }, (_, i) => `<i style="--d:${(i * 0.37) % 2}s;--c:${['#ff7a5c', '#ffd25c', '#7ad1ff', '#9dff7a', '#ff8ad9'][i % 5]}"></i>`).join('')}</div>
     <div class="bx-top"><div class="bx-sign"><span>Baren</span></div></div>
-    <div class="bx-body">${v === 'make' ? vMake() : v === 'buy' ? vBuy() : v === 'shelf' || v === 'value' ? vShelf() : vHome()}</div>
+    <div class="bx-body">${v === 'top' ? vTop() : v === 'make' ? vMake() : v === 'buy' ? vBuy() : v === 'shelf' || v === 'value' ? vShelf() : vHome()}</div>
     <div class="bx-counter">${nav.map(([k, l, s]) => `<button class="bx-plate${(v === k || (k === 'value' && v === 'shelf' && false)) ? ' on' : ''}" data-act="bar" data-b="v" data-v="${k}"${k === 'mix' && !C.gmOk() ? ' disabled' : ''}><b>${l}</b><small>${e(s)}</small></button>`).join('')}</div>
     ${vSheet()}</div>`;
 }
@@ -301,7 +412,13 @@ export function act(b, el) {
   if (b === 'close') ui.sheet = null;
   else if (b === 'v') { if (d.v === 'mix') ui.sheet = { t: 'mix' }; else { ui.v = d.v; ui.f = 'Alle'; ui.q = ''; } }
   else if (b === 'f') ui.f = d.f;
-  else if (b === 'show') ui.sheet = { t: 'show', id: d.id };
+  else if (b === 'show') { ui.sheet = { t: 'show', id: d.id }; ui.last = null; }
+  else if (b === 'sort') ui.sort = d.s;
+  else if (b === 'tsort') ui.tsort = d.s;
+  else if (b === 'who') ui.who = d.w;
+  else if (b === 'rate') { const id = d.id; const r = B().rates; (r[id] = r[id] || []).push({ s: +d.s, by: ui.who || 'Gæst', at: new Date().toISOString() }); ui.last = { id, s: +d.s, by: ui.who || 'Gæst' }; persist(); }
+  else if (b === 'unrate') { const l = ui.last && B().rates[ui.last.id]; if (l && l.length) { l.pop(); if (!l.length) delete B().rates[ui.last.id]; persist(); } ui.last = null; }
+  else if (b === 'again') { ui.last = null; ui.who = 'Gæst'; }
   else if (b === 'spin') { spin(); return; }
   else if (b === 'reshuffle') ui.wheel = null;
   else if (b === 'shop') { const ks = (d.k || '').split(',').filter(Boolean); Promise.all(ks.map((k) => C.addShop(ingName(k)))).then(() => C.toast(`${ks.map(ingName).join(' og ')} er sat på indkøbslisten`)).catch((err) => C.toast(err.message)); return; }
@@ -429,6 +546,32 @@ const CSS = `
 .bx-card>.bx-in{width:100%;box-sizing:border-box;margin:10px 0}
 .bx-mixq{display:flex;gap:10px;margin:12px 0}.bx-mixq .bx-in{flex:1}
 .bx-mixres{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,211,106,.4)}
+.bx-st{position:relative;display:inline-block;font-size:14px;letter-spacing:1px;line-height:1;color:rgba(255,230,168,.25)}
+.bx-st::before{content:"★★★★★";position:absolute;inset:0;width:var(--p);overflow:hidden;color:#ffd36a;text-shadow:0 0 6px rgba(255,211,106,.6);white-space:nowrap}
+.bx-st.lg{font-size:22px}
+.bx-rt{display:inline-flex;align-items:center;gap:4px;font-size:12px}.bx-rt em{font-style:normal;opacity:.85}
+.bx-sort{margin-top:-4px}
+.bx-rate{margin:4px 0 14px;padding:14px;border-radius:16px;background:rgba(255,211,106,.08);border:1.5px solid rgba(255,211,106,.35)}
+.bx-rh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.bx-rh b{font-size:17px}.bx-rh span{font-size:14px;opacity:.9}
+.bx-who{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.bx-who button{height:40px;border-radius:99px;border:1.5px solid #c9a052;background:#2a1410;color:#ffe6a8;padding:0 14px;font-size:15px}.bx-who button.on{background:linear-gradient(#ffd36a,#f0a326);color:#4a2405;border-color:#fff0b8}
+.bx-stars{display:flex;gap:6px;justify-content:center}.bx-stars button{width:60px;height:60px;border:0;background:none;color:rgba(255,230,168,.35);font-size:48px;line-height:1;transition:transform .1s,color .1s}
+.bx-stars:hover button{color:#ffd36a}.bx-stars button:hover~button{color:rgba(255,230,168,.35)}.bx-stars button:active{transform:scale(1.2)}
+.bx-thx{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:18px;color:#ffd36a}
+.bx-link{border:0;background:none;color:#ffe6a8;text-decoration:underline;font-size:15px;height:40px;padding:0 4px}
+.bx-top{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.bx-top button{width:100%;display:grid;grid-template-columns:44px 64px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;border:1.5px solid rgba(201,160,82,.6);border-radius:18px;background:rgba(20,10,4,.55);color:inherit;padding:8px 14px}
+.bx-no{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:600;background:#2a1410;border:1.5px solid #c9a052}
+.bx-no.m0{background:linear-gradient(#ffe27a,#d9a21c);color:#4a2405}.bx-no.m1{background:linear-gradient(#f1f1f1,#a9a9a9);color:#333}.bx-no.m2{background:linear-gradient(#e9a46a,#a5622b);color:#3a1a05}
+.bx-ring.sm{width:60px;height:60px;border-width:2px}
+.bx-tn{min-width:0}.bx-tn b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bx-tn small{font-size:13px;opacity:.8}
+.bx-ts{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.bx-ts em{font-style:normal;font-size:13px;opacity:.9}.bx-ts em b{font-size:16px;color:#ffd36a}
+.bx-chips .bx-stat{margin-left:auto;align-self:center}
+.bx-counter{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media (max-width:640px){
+  .bx-counter{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .bx-top button{grid-template-columns:34px 48px minmax(0,1fr);row-gap:4px}.bx-ts{grid-column:3;align-items:flex-start}.bx-no{width:32px;height:32px;font-size:15px}.bx-ring.sm{width:46px;height:46px}.bx-ring.sm svg{width:34px;height:34px}
+  .bx-stars button{width:52px;height:52px;font-size:42px}
+}
 @media (max-width:640px){
   .bx{min-height:0}.bx-sign span{font-size:42px}.bx-body{padding:8px 12px 4px;min-height:0}
   .bx-stage{grid-template-columns:1fr}.bx-bm{min-height:200px}.bx-butler{width:170px}.bx-bm .bx-say{position:relative;transform:none;left:auto;top:auto;margin-right:-30px;align-self:flex-start;font-size:15px}

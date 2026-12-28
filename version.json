@@ -1,5 +1,5 @@
 {
-  "version": "1.362.0",
+  "version": "1.363.0",
   "files": [
     "index.html",
     "app.js",
@@ -65,6 +65,17 @@
     "bar.js"
   ],
   "notes": [
+    {
+      "version": "1.363.0",
+      "date": "28. december 2026",
+      "title": "Stjerner og 130 drinks i Baren",
+      "items": [
+        "Giv drinks stjerner – også gæster, direkte fra skærmen",
+        "Topliste: hvilke drinks har flest stjerner og flest bedømmelser",
+        "Butleren kender nu over 130 drinks – også shots, gløgg og drinks uden alkohol",
+        "Sortér Kan laves nu efter navn, stjerner, mildest eller stærkest"
+      ]
+    },
     {
       "version": "1.362.0",
       "date": "28. december 2026",

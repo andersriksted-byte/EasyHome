@@ -7797,7 +7797,7 @@ function mdShopSheet() {
 }
 /* Baren (Madro → Bar): bar.js hentes først, når knappen trykkes */
 let BARM = null;
-function barCtx() { return { settings, save, esc, toast, gm: GM, md: MD, gmOk: () => GM.configured(settings), addShop: (t) => MD.addItem(t), rerender: () => { if (ui.page === 'madro' && ui.mdView === 'bar') { const m = $('#main'); const y = m ? m.scrollTop : 0; renderMain(false); if (m) m.scrollTop = y; } } }; }
+function barCtx() { return { settings, save, esc, toast, members, gm: GM, md: MD, gmOk: () => GM.configured(settings), addShop: (t) => MD.addItem(t), rerender: () => { if (ui.page === 'madro' && ui.mdView === 'bar') { const m = $('#main'); const y = m ? m.scrollTop : 0; renderMain(false); if (m) m.scrollTop = y; } } }; }
 function barSub() { const it = (settings.bar && settings.bar.items) || []; return BARM ? `${BARM.canMake().length} drinks` : it.length ? `${it.length} på hylden` : 'butleren'; }
 function barView() {
   if (!BARM) { import('./bar.js?v=' + APP_VERSION).then((m) => { BARM = m; m.init(barCtx()); renderMain(false); }).catch((e) => toast('Kunne ikke åbne baren: ' + e.message)); return '<div class="bx-load">Butleren gør baren klar …</div>'; }
