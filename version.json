@@ -1,5 +1,5 @@
 {
-  "version": "1.368.2",
+  "version": "1.368.3",
   "files": [
     "index.html",
     "app.js",
@@ -66,6 +66,15 @@
     "bar-bg.jpg"
   ],
   "notes": [
+    {
+      "version": "1.368.3",
+      "date": "28. december 2026",
+      "title": "Barens logo uden baggrund",
+      "items": [
+        "Logoet er nu klippet fri – kun neonlyset er tilbage, uden baggrunden bag skiltet.",
+        "På barens forside hænger logoet oppe i hjørnet ovenpå billedet af bartenderen."
+      ]
+    },
     {
       "version": "1.368.2",
       "date": "28. december 2026",
