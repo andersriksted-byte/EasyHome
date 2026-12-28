@@ -839,15 +839,15 @@ function wTv(size, h = 1, wd = 1) {
 /* Indstillinger → Madro → Baren: bartenderens billede og video (private filer på jeres server) */
 function barMediaCard() {
   const m = (settings.bar && settings.bar.media) || {}; const row = (n, label, acc) => `<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><b style="min-width:70px">${label}</b><span class="small muted" style="flex:1">${m[n] ? 'Uploadet ' + esc(new Date(m[n]).toLocaleDateString('da-DK')) : 'Ingen'}</span><label class="btn line">${m[n] ? 'Skift' : 'Vælg'}<input type="file" accept="${acc}" data-barup="${n}" hidden></label>${m[n] ? `<button class="btn line" data-act="barMedDel" data-n="${n}">Fjern</button>` : ''}</div>`;
-  return `<section class="card"><b>Baren – bartender</b>${row('bar-photo', 'Billede', 'image/*')}${row('bar-video', 'Video', 'video/*')}${ui.barUp ? `<div class="small muted">${esc(ui.barUp)}</div>` : ''}</section>`;
+  return `<section class="card"><b>Baren – bartender</b>${row('bar-logo', 'Logo', 'image/*')}${row('bar-photo', 'Billede', 'image/*')}${row('bar-video', 'Video', 'video/*')}${ui.barUp ? `<div class="small muted">${esc(ui.barUp)}</div>` : ''}</section>`;
 }
 document.addEventListener('change', async (ev) => { const t = ev.target; if (!t.matches || !t.matches('[data-barup]') || !t.files || !t.files[0]) return; const n = t.dataset.barup; const f = t.files[0];
   try { ui.barUp = 'Sender …'; renderMain(false);
     let body = f; let ct = f.type || (n === 'bar-video' ? 'video/mp4' : 'image/jpeg');
-    if (n === 'bar-photo' && (f.size > 3_000_000 || !/^image\/(jpeg|png|webp)$/.test(ct))) { const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height)); const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); body = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.86)); ct = 'image/jpeg'; }
+    if (n !== 'bar-video' && (f.size > 3_000_000 || !/^image\/(jpeg|png|webp)$/.test(ct))) { const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height)); const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); body = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.86)); ct = 'image/jpeg'; }
     if (ct === 'video/quicktime' || ct === 'video/mp4' || ct === 'video/webm') { /* ok */ } else if (n === 'bar-video') ct = 'video/mp4';
     const r = await (await workerFetch(`/media/${n}`, { method: 'POST', body, headers: { 'Content-Type': ct } })).json();
-    settings.bar = settings.bar || {}; settings.bar.media = { ...(settings.bar.media || {}), [n]: r.at }; save(); ui.barUp = ''; toast(n === 'bar-video' ? 'Videoen er gemt' : 'Billedet er gemt');
+    settings.bar = settings.bar || {}; settings.bar.media = { ...(settings.bar.media || {}), [n]: r.at }; save(); ui.barUp = ''; toast(n === 'bar-video' ? 'Videoen er gemt' : n === 'bar-logo' ? 'Logoet er gemt' : 'Billedet er gemt');
   } catch (e) { ui.barUp = 'Fejl: ' + e.message; }
   renderMain(false); });
 function madroSettings() {

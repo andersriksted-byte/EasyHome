@@ -440,7 +440,7 @@ export function render() {
   const v = ui.v; const mk = canMake().length;
   const nav = [['home', 'Baren', 'Butleren'], ['make', 'Opskrifter', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['top', 'Topliste', topSub()], ['shelf', 'Min bar', `${nBottles()} flasker`], ['value', 'Barens værdi', `${Math.round(val()).toLocaleString('da-DK')} kr.`]];
   return `<div class="bx"><div class="bx-lights">${Array.from({ length: 14 }, (_, i) => `<i style="--d:${(i * 0.37) % 2}s;--c:${['#ff7a5c', '#ffd25c', '#7ad1ff', '#9dff7a', '#ff8ad9'][i % 5]}"></i>`).join('')}</div>
-    <div class="bx-hdr"><div class="bx-sign"><span>Baren</span></div></div>
+    <div class="bx-hdr${hasMed('bar-logo') ? ' logo' : ''}">${hasMed('bar-logo') ? '<img class="bx-logo" data-barmed="bar-logo" alt="">' : '<div class="bx-sign"><span>Baren</span></div>'}</div>
     <div class="bx-counter">${nav.map(([k, l, s]) => `<button class="bx-plate${(v === k || (k === 'value' && v === 'shelf' && false)) ? ' on' : ''}" data-act="bar" data-b="v" data-v="${k}"${k === 'mix' && !C.gmOk() ? ' disabled' : ''}><b>${l}</b><small>${e(s)}</small></button>`).join('')}</div>
     <div class="bx-body${v === 'home' ? ' home' : ''}">${v === 'top' ? vTop() : v === 'make' ? vMake() : v === 'buy' ? vBuy() : v === 'shelf' || v === 'value' ? vShelf() : vHome()}</div>
     ${vSheet()}</div>`;
@@ -621,6 +621,8 @@ const CSS = `
 .bx-opts{display:flex;flex-direction:column;gap:8px}
 .bx-opt{min-height:48px;border-radius:14px;border:1.5px solid #fff1c4;background:linear-gradient(#ffe7a3,#e9bf62);color:#4a2405;font-size:17px;font-weight:600;text-align:left;padding:8px 16px;box-shadow:0 0 0 1.5px #9a6a22,0 4px 10px rgba(0,0,0,.35)}
 .bx-opt em{display:block;font-style:normal;font-weight:400;font-size:13px;opacity:.8}
+.bx-hdr.logo{padding:2px 16px 4px}
+.bx-logo{height:160px;width:auto;aspect-ratio:1;object-fit:contain;mix-blend-mode:screen;filter:saturate(1.15) brightness(1.05);display:block}
 .bx-home.photo{background:radial-gradient(80% 60% at 20% 70%,#2a160c,#0a0604);display:grid!important;grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
 .bx-ph{grid-column:2;grid-row:1;width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;min-height:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%);mask-image:linear-gradient(90deg,transparent 0,#000 9%)}
 .bx-home.photo .bx-q2::after{display:none}
@@ -774,7 +776,7 @@ const CSS = `
   .bx-sheet.serve{grid-template-columns:1fr;grid-template-rows:minmax(0,46fr) minmax(0,54fr)}.bx-vd{grid-column:1;grid-row:1;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 10%);mask-image:linear-gradient(0deg,transparent 0,#000 10%)}.bx-card.glass{grid-column:1;grid-row:2;align-self:stretch;margin:0 2% 2%;max-height:none;padding:14px}
   html.mob .md-page.bar-on>.auh{display:none}
   html.mob .md-page.bar-on>.auh-tabs,html.mob .md-page.bar-on>.md-tabs{margin-top:0!important}
-  .bx-lights{height:16px}.bx-lights i{width:8px;height:8px}.bx-hdr{display:none}
+  .bx-lights{height:16px}.bx-lights i{width:8px;height:8px}.bx-hdr{display:none}.bx-hdr.logo{display:flex}.bx-logo{height:62px}
   .bx-counter{gap:6px;padding:8px 10px}.bx-plate{min-height:44px}.bx-plate small{font-size:11px}
   .bx{min-height:0}.bx-sign span{font-size:42px}.bx-body{padding:8px 12px 4px;min-height:0}
   .bx-body.home{overflow:hidden}.bx-home{display:flex;flex-direction:column;height:100%}.bx-scene{position:relative;inset:auto;height:auto;flex:1 1 40%;min-height:120px}.bx-order{position:relative;top:auto;right:auto;width:auto;padding:8px 10px 10px;flex:none;gap:6px}.bx-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bx-opt{min-height:40px;font-size:13px!important;padding:6px 10px;border-radius:12px}.bx-opt em{font-size:11px}.bx-q2{padding:10px 14px}.bx-q2 small{font-size:13px}.bx-q2::after{left:40px;top:-12px;border:12px solid transparent;border-bottom-color:#fff8ec;border-top:0}.bx-q2 b{font-size:18px}.bx-opt{font-size:15px}
