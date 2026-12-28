@@ -1,4 +1,4 @@
-/* Baren – familiens personlige butler (Madro → Bar, dec. 2026).
+/* Baren – familiens personlige bartender (Madro → Bar, dec. 2026).
    Flaskerne ligger i settings.bar (deles mellem skærmene). Opskrifterne ligger her i filen.
    Hentes først, når Bar-knappen trykkes (vægskærmen skal ikke bære den ellers). Egen barstemning – bevidst undtagelse som jukeboksen. */
 
@@ -413,7 +413,7 @@ function vSheet() {
   if (s.t === 'recipe') { const f = s.f; const sel = new Set(f.r || []); const q = (s.q || '').toLowerCase();
     const kinds = ['Highball', 'Klassiker', 'Sour', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol', 'Egen'];
     const pick = Object.entries(ING).filter(([k, v]) => k !== 'andet' && (sel.has(k) || !q || v[0].toLowerCase().includes(q)));
-    return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>${f.id ? 'Ret opskrift' : 'Ny opskrift'}</h2>${f.id && !String(f.id).startsWith('egen-') ? '<p class="bx-note">Dine rettelser gemmes – "Original" henter butlerens udgave igen.</p>' : ''}
+    return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>${f.id ? 'Ret opskrift' : 'Ny opskrift'}</h2>${f.id && !String(f.id).startsWith('egen-') ? '<p class="bx-note">Dine rettelser gemmes – "Original" henter bartenderens udgave igen.</p>' : ''}
       <label class="bx-lbl">Navn<input class="bx-in" data-rcf="n" value="${e(f.n || '')}" placeholder="Fx Fars fredagsdrink"></label>
       <div class="bx-lbl">Glas<div class="bx-glasses">${Object.keys(GLASS).map((g) => `<button data-act="bar" data-b="rcglas" data-g="${g}" class="${f.g === g ? 'on' : ''}">${glass({ g, k: f.k || 'Egen' }, 44)}</button>`).join('')}</div></div>
       <div class="bx-lbl">Slags<div class="bx-picks">${kinds.map((k) => btn('rckind', e(k), `data-k="${e(k)}"`, (f.k || 'Egen') === k ? 'on' : '')).join('')}</div></div>
@@ -440,7 +440,7 @@ function vSheet() {
 function topSub() { const best = allDrinks().map((r) => ({ r, ...rateOf(r.id) })).filter((x) => x.n).sort((a, b) => (b.avg - a.avg) || (b.n - a.n))[0]; return best ? `★ ${best.r.n}` : 'giv stjerner'; }
 export function render() {
   const v = ui.v; const mk = canMake().length;
-  const nav = [['home', 'Baren', 'Butleren'], ['make', 'Opskrifter', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['top', 'Topliste', topSub()], ['shelf', 'Min bar', `${nBottles()} flasker`]];
+  const nav = [['home', 'Baren', 'Bartenderen'], ['make', 'Opskrifter', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['top', 'Topliste', topSub()], ['shelf', 'Min bar', `${nBottles()} flasker`]];
   const back = hasMed('bar-back') && v !== 'home';
   const bu = back && MED['bar-back'] && MED['bar-back'].u;
   return `<div class="bx${back ? ' back' : ''}"${bu ? ` style="--bxbg:url(${bu})"` : ''}>${back ? '<img class="bx-bgimg" data-barmed="bar-back" alt="" hidden>' : ''}
@@ -560,7 +560,7 @@ async function photo(file) {
   const img = await new Promise((res, rej) => { const u = URL.createObjectURL(file); const im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = rej; im.src = u; });
   const s = Math.min(1, 900 / Math.max(img.width, img.height)); const cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
   cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); const data = cv.toDataURL('image/jpeg', 0.82).split(',')[1];
-  C.toast('Butleren kigger på flasken …');
+  C.toast('Bartenderen kigger på flasken …');
   const r = await C.gm.ask(C.settings, `Hvilken flaske/ingrediens er på billedet? Svar som JSON {"navn":"mærke og navn","type":"en af: ${keys().join(', ')}","pris_kr":anslået dansk butikspris for en hel flaske som tal}. Brug "andet", hvis ingen passer.`, { json: true, image: data });
   ui.sheet = { t: 'new', it: { key: ING[r.type] ? r.type : 'andet', name: r.navn || '', fill: 1, n: 1, price: +r.pris_kr || 0 } }; C.rerender();
 }
@@ -606,7 +606,7 @@ export function act(b, el) {
   else if (b === 'newrc') { ui.sheet = { t: 'recipe', f: { g: 'rk', k: 'Egen', r: [] }, q: '' }; }
   else if (b === 'editrc') { const m = allDrinks().find((x) => x.id === d.id); if (m) ui.sheet = { t: 'recipe', f: { id: m.id, n: m.n, g: m.g, k: m.k, s: m.s, how: m.how, o: (m.o || []).slice(), r: (m.r || []).map((x) => (Array.isArray(x) ? x.join('|') : x)) }, q: '' }; }
   else if (b === 'unhide') { B().hidden = []; persist(); C.toast('De slettede opskrifter er tilbage'); }
-  else if (b === 'restore') { const ov = B().over || {}; delete ov[d.id]; B().over = ov; persist(); C.toast('Butlerens opskrift er hentet igen'); }
+  else if (b === 'restore') { const ov = B().over || {}; delete ov[d.id]; B().over = ov; persist(); C.toast('Bartenderens opskrift er hentet igen'); }
   else if (b === 'rcglas' || b === 'rckind' || b === 'rcing') { rcGrab(el); const f = s.f; if (b === 'rcglas') f.g = d.g; else if (b === 'rckind') f.k = d.k; else { const r = f.r || (f.r = []); const i = r.indexOf(d.k); if (i >= 0) r.splice(i, 1); else r.push(d.k); } }
   else if (b === 'saverc') { rcGrab(el); const f = s.f; if (!(f.n || '').trim()) { C.toast('Giv opskriften et navn'); return; }
     const rec = { id: f.id || 'egen-' + uid(), n: f.n.trim(), g: f.g || 'rk', k: f.k || 'Egen', s: +String(f.s || '').replace(',', '.') || 0, how: (f.how || '').trim(), r: (f.r || []).map((x) => (String(x).includes('|') ? String(x).split('|') : x)), o: f.o || [] };
