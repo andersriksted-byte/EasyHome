@@ -23,7 +23,7 @@ export const ING = {
   tonic: ['Tonic', 'mixer', '#e9f4f7'], danskvand: ['Danskvand', 'mixer', '#dff1fb'], cola: ['Cola', 'mixer', '#3a1c10'], ginger_beer: ['Ginger beer', 'mixer', '#e2c27a'],
   ginger_ale: ['Ginger ale', 'mixer', '#e8cf8a'], sprite: ['Sprite / lemon soda', 'mixer', '#e6f7c9'], appelsinjuice: ['Appelsinjuice', 'mixer', '#ffa62b'],
   tranebaer: ['Tranebærjuice', 'mixer', '#c2183c'], ananas: ['Ananasjuice', 'mixer', '#f7d046'], grapefrugt: ['Grapefrugtjuice', 'mixer', '#f5a28c'],
-  tomatjuice: ['Tomatjuice', 'mixer', '#c4301d'], kaffe: ['Kaffe / espresso', 'mixer', '#4a2c1a'], flode: ['Fløde', 'mixer', '#fbf4e4'], kokos: ['Kokosmælk', 'mixer', '#f6f1e6'],
+  tomatjuice: ['Tomatjuice', 'mixer', '#c4301d'], kaffe: ['Kaffe / espresso', 'mixer', '#4a2c1a'], flode: ['Fløde', 'mixer', '#fbf4e4'], maelk: ['Mælk', 'mixer', '#f7f3ea'], kirsebaer: ['Cocktailkirsebær', 'frugt', '#b3122e'], kokos: ['Kokosmælk', 'mixer', '#f6f1e6'],
   grenadine: ['Grenadine', 'mixer', '#d2153c'], angostura: ['Angostura', 'andet', '#7a2a12'], aeg: ['Æg', 'andet', '#f6e7b0'],
   lime: ['Lime', 'frugt', '#7cc243'], citron: ['Citron', 'frugt', '#f4dc3c'], appelsin: ['Appelsin', 'frugt', '#ff9a1f'], mynte: ['Mynte', 'frugt', '#3fae5a'], oliven: ['Oliven', 'frugt', '#7d8a2c'],
   andet: ['Andet', 'andet', '#9b8c7a'],
@@ -381,14 +381,29 @@ function vWheel(mk) {
 /* Opskrifter: "Kan laves nu" eller alle opskrifter. Søgning søger altid i alle – resultaterne tegnes om uden at røre søgefeltet */
 const sortFn = () => (ui.sort === 'stjerner' ? (a, b) => (rateOf(b.id).avg - rateOf(a.id).avg) || (rateOf(b.id).n - rateOf(a.id).n) || a.n.localeCompare(b.n, 'da') : ui.sort === 'mildest' ? (a, b) => (a.s || 0) - (b.s || 0) : ui.sort === 'staerkest' ? (a, b) => (b.s || 0) - (a.s || 0) : (a, b) => a.n.localeCompare(b.n, 'da'));
 const hay = (r) => (r.n + ' ' + (r.r || []).flat().map(ingName).join(' ') + ' ' + (r.o || []).map(ingName).join(' ') + ' ' + (r.k || '') + ' ' + (r.how || '')).toLowerCase();
+/* Barkortet (dec. 2026): som et rigtigt barkort – mørkt kort med guldkant, afsnit pr. slags, hver drink med lille tegning, navn, ingredienser og genstande/stjerner */
+const KIND_T = { Highball: 'Highballs', Klassiker: 'Klassikere', Sour: 'Sours', Bobler: 'Bobler', Tiki: 'Tiki', Dessert: 'Desserter', Varm: 'Varme drinks', Shot: 'Shots', 'Uden alkohol': 'Uden alkohol', Egen: 'Husets egne' };
+const KIND_O = ['Klassiker', 'Sour', 'Highball', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol', 'Egen'];
+function menuRow(rc, h) { const m = h ? missing(rc, h) : []; const miss = new Set(m.map((x) => keyOfNeed(x)));
+  const ing = (rc.r || []).map((x) => { const k = Array.isArray(x) ? x[0] : x; const t = (Array.isArray(x) ? x.map(ingName).join('/') : ingName(x)).split(' (')[0].toLowerCase(); return miss.has(k) ? `<s>${e(t)}</s>` : e(t); }).join(' · ');
+  const rt = rateOf(rc.id);
+  return `<button class="bx-mr${m.length ? ' miss' : ''}" data-act="bar" data-b="show" data-id="${e(rc.id)}">${glass(rc, 58)}<span class="bx-mt"><b>${e(rc.n)}</b><i>${ing || e(rc.k || '')}</i>${m.length ? `<em>mangler ${e(m.map((x) => ingName(keyOfNeed(x)).split(' (')[0].toLowerCase()).join(', '))}</em>` : ''}</span><span class="bx-ml"></span><span class="bx-mp">${rt.n ? `<u>★ ${rt.avg.toFixed(1).replace('.', ',')}</u>` : ''}${rc.s ? `${String(rc.s).replace('.', ',')}<small> gen.</small>` : '<small>alkoholfri</small>'}</span></button>`; }
+function menu(xs, h) {
+  if (!xs.length) return '';
+  const sec = ui.sort === 'navn' && ui.f === 'Alle' && xs.length > 6;
+  if (!sec) return `<div class="bx-menu"><div class="bx-ms">${xs.map((r) => menuRow(r, h)).join('')}</div></div>`;
+  const by = {}; xs.forEach((r) => { (by[r.k || 'Egen'] = by[r.k || 'Egen'] || []).push(r); });
+  const ks = Object.keys(by).sort((a, c) => (KIND_O.indexOf(a) + 99 * (KIND_O.indexOf(a) < 0)) - (KIND_O.indexOf(c) + 99 * (KIND_O.indexOf(c) < 0)));
+  return `<div class="bx-menu">${ks.map((k) => `<div class="bx-ms"><h4><span>${e(KIND_T[k] || k)}</span></h4>${by[k].map((r) => menuRow(r, h)).join('')}</div>`).join('')}</div>`;
+}
 function makeRes() {
   const h = have(); const q = ui.q.trim().toLowerCase(); const ok = (r) => !missing(r, h).length;
   let list = allDrinks(); if (ui.f !== 'Alle') list = list.filter((r) => r.k === ui.f); if (ui.ing) list = list.filter((r) => flat(r).includes(ui.ing) || (r.r || []).some((x) => Array.isArray(x) && x.includes(ui.ing)) || (r.o || []).includes(ui.ing)); if (q) list = list.filter((r) => q.split(/\s+/).every((w) => hay(r).includes(w)));
   list.sort(sortFn());
   const now = list.filter(ok); const rest = list.filter((r) => !ok(r));
-  const grid = (xs) => `<div class="bx-grid">${xs.map((r) => card(r, 0, h)).join('')}</div>`;
+  const grid = (xs) => menu(xs, h);
   if (ui.scope === 'alle') return list.length ? `${now.length ? `<h3>Kan laves nu · ${now.length}</h3>${grid(now)}` : ''}${rest.length ? `<h3>Mangler noget · ${rest.length}</h3>${grid(rest)}` : ''}` : `<div class="bx-empty">${say('Ingen opskrifter matcher.')}</div>${q && C.gmOk() ? `<div class="bx-acts" style="justify-content:center">${btn('askfind', `Find “${e(ui.q.trim())}” og sæt den på barkortet`, `data-n="${e(ui.q.trim())}"`, 'bx-gold')}</div>` : ''}`;
-  if (now.length || (q && rest.length)) return `${now.length ? grid(now) : `<div class="bx-empty sm">${say(q ? 'Det kan I ikke lave lige nu – men her er opskrifterne:' : 'Ingen drinks i den slags.')}</div>`}${q && rest.length ? `<h3>Andre opskrifter · mangler noget</h3>${grid(rest)}` : ''}`;
+  if (now.length || (q && rest.length)) return `${now.length ? grid(now) : `<div class="bx-empty sm">${say(q ? 'Det kan I ikke lave lige nu – men her er de på barkortet:' : 'Ingen drinks i den slags.')}</div>`}${q && rest.length ? `<h3>Andre opskrifter · mangler noget</h3>${grid(rest)}` : ''}`;
   return `<div class="bx-empty">${say(B().items.length ? (q ? 'Ingen opskrifter matcher.' : 'Ingen drinks matcher – se Køb for flere.') : 'Tilføj jeres flasker under Min bar – eller tryk Alle opskrifter for at se dem alle.')}</div>${q && C.gmOk() ? `<div class="bx-acts" style="justify-content:center">${btn('askfind', `Find “${e(ui.q.trim())}” og sæt den på barkortet`, `data-n="${e(ui.q.trim())}"`, 'bx-gold')}</div>` : ''}`;
 }
 function vMake() {
@@ -396,7 +411,7 @@ function vMake() {
   const cats = ['Alle', ...new Set(allDrinks().map((r) => r.k))].filter((c) => c === 'Alle' || base.some((r) => r.k === c));
   const sorts = [['navn', 'Navn'], ['stjerner', '★ Stjerner'], ['mildest', 'Mildest'], ['staerkest', 'Stærkest']];
   return `<div class="bx-tl1"><input class="bx-q" data-barq type="search" enterkeyhint="search" placeholder="Søg drink eller ingrediens" value="${e(ui.q)}">
-      <div class="bx-tog">${btn('scope', `Kan laves nu <em>${allDrinks().filter((r) => !missing(r, h).length).length}</em>`, 'data-s="nu"', ui.scope !== 'alle' ? 'on' : '')}${btn('scope', `Alle <em>${allDrinks().length}</em>`, 'data-s="alle"', ui.scope === 'alle' ? 'on' : '')}</div>
+      <div class="bx-tog">${btn('scope', `Kan laves nu <em>${allDrinks().filter((r) => !missing(r, h).length).length}</em>`, 'data-s="nu"', ui.scope !== 'alle' ? 'on' : '')}${btn('scope', `Hele kortet <em>${allDrinks().length}</em>`, 'data-s="alle"', ui.scope === 'alle' ? 'on' : '')}</div>
       <select class="bx-sel" data-barsort aria-label="Sortér">${sorts.map(([k, l]) => `<option value="${k}"${ui.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
       ${btn('newrc', '＋', 'aria-label="Ny opskrift"', 'bx-plus')}</div>
     <div class="bx-chips bx-scrollx">${cats.map((c) => btn('f', `${e(c)} <em>${c === 'Alle' ? base.length : base.filter((r) => r.k === c).length}</em>`, `data-f="${e(c)}"`, ui.f === c ? 'on' : '')).join('')}${spirits().length ? `<i class="bx-div"></i>${spirits().map((k) => btn('ing', `${e(ingName(k).split(' (')[0])} <em>${base.filter((r) => flat(r).includes(k) || (r.r || []).some((x) => Array.isArray(x) && x.includes(k))).length}</em>`, `data-k="${k}"`, 'bx-ingc' + (ui.ing === k ? ' on' : ''))).join('')}` : ''}${(B().hidden || []).length ? btn('unhide', `Gendan slettede (${B().hidden.length})`, '', 'bx-unh') : ''}</div>
@@ -444,7 +459,7 @@ function rateBox(rc) {
   const done = ui.last && ui.last.id === rc.id;
   return `<div class="bx-rate"><div class="bx-rh"><b>Hvad synes du?</b>${r.n ? `<span>${stars(r.avg)} ${r.avg.toFixed(1).replace('.', ',')} · ${r.n} ${r.n === 1 ? 'bedømmelse' : 'bedømmelser'}</span>` : '<span>Ingen stjerner endnu</span>'}</div>
     ${done ? `<div class="bx-thx">Tak, ${e(ui.last.by)}! ${'★'.repeat(ui.last.s)}${btn('unrate', 'Fortryd', '', 'bx-link')}${btn('again', 'En til', '', 'bx-link')}</div>`
-      : `<div class="bx-who">${who.map((w) => btn('who', e(w), `data-w="${e(w)}"`, ui.who === w ? 'on' : '')).join('')}</div><div class="bx-stars">${[1, 2, 3, 4, 5].map((k) => btn('rate', '★', `data-s="${k}" data-id="${e(rc.id)}" aria-label="${k} stjerner"`)).join('')}</div>`}</div>`;
+      : `<div class="bx-who">${who.map((w) => btn('who', e(w), `data-w="${e(w)}"`, ui.who === w ? 'on' : '')).join('')}</div>${(ui.who || 'Gæst') === 'Gæst' ? `<input class="bx-in bx-gname" data-barguest maxlength="30" placeholder="Skriv dit navn" value="${e(ui.guest || '')}">` : ''}<div class="bx-stars">${[1, 2, 3, 4, 5].map((k) => btn('rate', '★', `data-s="${k}" data-id="${e(rc.id)}" aria-label="${k} stjerner"`)).join('')}</div>`}</div>`;
 }
 function vSheet() {
   const s = ui.sheet; if (!s) return '';
@@ -495,7 +510,7 @@ function vSheet() {
 function topSub() { const best = allDrinks().map((r) => ({ r, ...rateOf(r.id) })).filter((x) => x.n).sort((a, b) => (b.avg - a.avg) || (b.n - a.n))[0]; return best ? `★ ${best.r.n}` : 'giv stjerner'; }
 export function render() {
   const v = ui.v; const mk = canMake().length;
-  const nav = [['home', 'Baren', 'Bartenderen'], ['make', 'Opskrifter', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['top', 'Topliste', topSub()], ['shelf', 'Min bar', `${nBottles()} flasker`]];
+  const nav = [['home', 'Baren', 'Bartenderen'], ['make', 'Barkort', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['top', 'Topliste', topSub()], ['shelf', 'Min bar', `${nBottles()} flasker`]];
   const back = hasMed('bar-back') && v !== 'home';
   const bu = back && MED['bar-back'] && MED['bar-back'].u;
   return `<div class="bx${back ? ' back' : ''}"${bu ? ` style="--bxbg:url(${bu})"` : ''}>${back ? '<img class="bx-bgimg" data-barmed="bar-back" alt="" hidden>' : ''}
@@ -681,7 +696,7 @@ export function act(b, el) {
   else if (b === 'scope') { ui.scope = d.s; ui.f = 'Alle'; ui.ing = null; }
   else if (b === 'tsort') ui.tsort = d.s;
   else if (b === 'who') ui.who = d.w;
-  else if (b === 'rate') { const id = d.id; const r = B().rates; (r[id] = r[id] || []).push({ s: +d.s, by: ui.who || 'Gæst', at: new Date().toISOString() }); ui.last = { id, s: +d.s, by: ui.who || 'Gæst' }; persist(); }
+  else if (b === 'rate') { const id = d.id; const r = B().rates; const g = (ui.guest || '').trim(); const by = (ui.who || 'Gæst') === 'Gæst' ? (g ? g + ' (gæst)' : 'Gæst') : ui.who; (r[id] = r[id] || []).push({ s: +d.s, by, at: new Date().toISOString() }); ui.last = { id, s: +d.s, by: by.replace(' (gæst)', '') }; persist(); if (+d.s === 5 && C.gold) C.gold(); }
   else if (b === 'unrate') { const l = ui.last && B().rates[ui.last.id]; if (l && l.length) { l.pop(); if (!l.length) delete B().rates[ui.last.id]; persist(); } ui.last = null; }
   else if (b === 'again') { ui.last = null; ui.who = 'Gæst'; }
   else if (b === 'spin') { spin(); return; }
@@ -698,7 +713,7 @@ export function act(b, el) {
     if (s.t === 'new') addBottle(it); else persist(); ui.sheet = null; }
   else if (b === 'del') { B().items = B().items.filter((i) => i.id !== s.id); persist(); ui.sheet = null; }
   else if (b === 'mixgo') { const q = el.closest('.bx-card')?.querySelector('[data-barmix]'); if (q) s.q = q.value; mix(d.m || s.q); return; }
-  else if (b === 'mixsave') { const r = s.res; if (r) { B().mine.push({ id: 'egen-' + uid(), n: r.navn, g: r.g, s: +r.genstande || 0, how: [(r.ingredienser || []).join(', '), r.fremgang].filter(Boolean).join('. '), r: [], o: [] }); persist(); C.toast(`${r.navn} er gemt under Opskrifter`); } return; }
+  else if (b === 'mixsave') { const r = s.res; if (r) { B().mine.push({ id: 'egen-' + uid(), n: r.navn, g: r.g, s: +r.genstande || 0, how: [(r.ingredienser || []).join(', '), r.fremgang].filter(Boolean).join('. '), r: [], o: [] }); persist(); C.toast(`${r.navn} er sat på barkortet`); } return; }
   else if (b === 'newrc') { ui.sheet = { t: 'recipe', f: { g: 'rk', k: 'Egen', r: [] }, q: '' }; }
   else if (b === 'editrc') { const m = allDrinks().find((x) => x.id === d.id); if (m) ui.sheet = { t: 'recipe', f: { id: m.id, n: m.n, g: m.g, k: m.k, s: m.s, how: m.how, o: (m.o || []).slice(), r: (m.r || []).map((x) => (Array.isArray(x) ? x.join('|') : x)) }, q: '' }; }
   else if (b === 'unhide') { B().hidden = []; persist(); C.toast('De slettede opskrifter er tilbage'); }
@@ -737,6 +752,7 @@ export function init(ctx) {
     if (t.matches('[data-barq]')) { ui.q = t.value; clearTimeout(init.qt); init.qt = setTimeout(() => { const r = document.querySelector('.bx-res'); if (r) r.innerHTML = ui.v === 'top' ? vTop({ res: true }) : makeRes(); }, 200); }
     if (t.matches('[data-barpick]')) { ui.sheet.q = t.value; clearTimeout(init.qt); init.qt = setTimeout(() => { const pos = t.selectionStart; C.rerender(); const n = document.querySelector('[data-barpick]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); }
     if (t.matches('[data-barmix]') && ui.sheet) ui.sheet.q = t.value;
+    if (t.matches('[data-barguest]')) ui.guest = t.value;
     if (t.matches('[data-barsort]')) { ui.sort = t.value; const r = document.querySelector('.bx-res'); if (r) r.innerHTML = makeRes(); }
     if (t.matches('[data-rcf]') && ui.sheet && ui.sheet.f) ui.sheet.f[t.dataset.rcf] = t.value;
     if (t.matches('[data-rcpick]') && ui.sheet) { ui.sheet.q = t.value; clearTimeout(init.qt); init.qt = setTimeout(() => { const pos = t.selectionStart; C.rerender(); const n = document.querySelector('[data-rcpick]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 250); } });
@@ -843,6 +859,25 @@ const CSS = `
 .bx-div{flex:none;width:1.5px;align-self:stretch;margin:4px 4px;background:linear-gradient(transparent,#c9a052,transparent)}
 .bx-chips button.bx-ingc{border-style:dashed}.bx-chips button.bx-ingc.on{border-style:solid}
 .bx-shh{align-items:center}.bx-sht{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}.bx-sht .bx-stat{margin-left:0}.bx-shh .bx-add{margin:0 0 0 auto;display:flex;gap:10px;flex:none}
+.bx-menu{position:relative;margin:4px 0 14px;padding:26px 30px 18px;border-radius:20px;background:radial-gradient(120% 80% at 50% 0%,rgba(60,32,18,.92),rgba(16,9,5,.94));border:2px solid #c9a052;box-shadow:inset 0 0 0 5px rgba(16,9,5,.94),inset 0 0 0 6px rgba(201,160,82,.55);column-count:2;column-gap:44px;column-rule:1px solid rgba(201,160,82,.25)}
+.bx-ms{break-inside:auto}
+.bx-ms h4{break-after:avoid;display:flex;align-items:center;gap:12px;margin:4px 0 8px;color:#e9c67a;font-size:13px;font-weight:600;letter-spacing:.32em;text-transform:uppercase}
+.bx-ms h4::before,.bx-ms h4::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c9a052,transparent)}
+.bx-ms h4 span::before,.bx-ms h4 span::after{content:"◆";font-size:7px;margin:0 8px;vertical-align:middle;color:#c9a052}
+.bx-mr{break-inside:avoid;display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:#fff3dc;text-align:left;padding:6px 4px;border-radius:12px}
+.bx-mr:active{background:rgba(255,220,150,.08)}
+.bx-mr .bx-gls{flex:none}
+.bx-mt{display:flex;flex-direction:column;min-width:0;flex:0 1 auto}
+.bx-mt b{font-size:17px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#ffe9b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx-mt i{font-style:italic;font-size:13.5px;color:#d9c39a;opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bx-mt i s{color:#ff9a8a;text-decoration:none;border-bottom:1px dashed #ff9a8a}
+.bx-mt em{font-style:normal;font-size:12px;color:#ff9a8a}
+.bx-ml{flex:1 1 20px;min-width:14px;align-self:flex-start;margin-top:13px;border-bottom:2px dotted rgba(233,198,122,.45)}
+.bx-mp{flex:none;align-self:flex-start;margin-top:4px;text-align:right;color:#e9c67a;font-size:16px;font-weight:600;display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
+.bx-mp small{font-size:11px;font-weight:400;opacity:.8}.bx-mp u{text-decoration:none;font-size:13px;color:#ffd36a}
+.bx-mr.miss{opacity:.72}
+.bx-res>h3{color:#e9c67a;letter-spacing:.2em;text-transform:uppercase;font-size:13px;margin:6px 4px 6px}
+.bx-gname{margin:0 0 8px;height:44px}
 .bx-mixme{display:flex;justify-content:center;margin:-2px 0 12px}.bx-mixme button{min-height:48px;padding:0 22px;border-radius:99px;font-size:16px;font-weight:600}
 .bx-scrollx::-webkit-scrollbar{display:none}
 .bx-grid,.bx-shelf{contain:paint}.bx-dr,.bx-it{contain:layout paint}.bx-scrollx button{flex:none}
@@ -958,6 +993,7 @@ const CSS = `
 .bx-card.glass{background:linear-gradient(rgba(24,12,6,.66),rgba(14,7,4,.72)) padding-box,var(--brass) border-box!important}
 @media (max-width:640px){.bx-tl1{flex-wrap:wrap}.bx-tl1 .bx-q{flex:1 1 100%}.bx-tog{flex:1 1 0;min-width:0}.bx-tog button{flex:1 1 auto;min-width:0;padding:0 8px;font-size:13px;overflow:hidden}.bx-tog button em{display:none}.bx-sel{padding:0 28px 0 34px;background-position:right 10px center,left 10px center,0 0,0 0}.bx-ring{width:92px!important;height:92px!important}}
 @media (max-width:640px){.bx-shh{flex-wrap:wrap}.bx-shh .bx-add{margin:0;width:100%}.bx-shh .bx-add button{flex:1;white-space:nowrap;padding:0 10px;font-size:15px}}
+@media (max-width:640px){.bx-menu{column-count:1;padding:18px 14px 10px}.bx-mt b{font-size:15px}}
 @media (max-width:640px){
   .bx-home.photo{display:flex!important;flex-direction:column;height:100%}.bx-home.photo .bx-ph{position:relative;inset:auto;flex:1 1 auto;min-height:0;object-position:50% 30%}.bx-home.photo .bx-order{position:relative;padding:8px;background:linear-gradient(180deg,#140a05,#0a0604)}.bx-home.photo .bx-opts{grid-template-columns:1fr 1fr;grid-auto-flow:row}.bx-home.photo .bx-q2 b{font-size:17px}.bx-home.photo .bx-q2 small{display:none}.bx-home.photo .bx-opt{min-height:42px}
   .bx-sheet.serve{grid-template-columns:1fr;grid-template-rows:minmax(0,46fr) minmax(0,54fr)}.bx-vd{grid-column:1;grid-row:1;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 10%);mask-image:linear-gradient(0deg,transparent 0,#000 10%)}.bx-card.glass{grid-column:1;grid-row:2;align-self:stretch;margin:0 2% 2%;max-height:none;padding:14px}

@@ -1,5 +1,5 @@
 {
-  "version": "1.372.0",
+  "version": "1.373.0",
   "files": [
     "index.html",
     "app.js",
@@ -71,6 +71,17 @@
     "bar-b0.png"
   ],
   "notes": [
+    {
+      "version": "1.373.0",
+      "date": "28. december 2026",
+      "title": "Barkortet",
+      "items": [
+        "Opskrifter hedder nu Barkort og ser ud som et rigtigt barkort – afsnit for hver slags, ingredienser i kursiv og genstande ude til højre.",
+        "Gæster kan skrive deres navn, når de giver stjerner.",
+        "Giver nogen 5 stjerner, blinker lyset i stue og køkken guld to gange.",
+        "Mælk og cocktailkirsebær kan nu sættes ind i baren."
+      ]
+    },
     {
       "version": "1.372.0",
       "date": "28. december 2026",

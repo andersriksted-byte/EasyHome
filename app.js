@@ -5639,6 +5639,14 @@ async function discoStop() {
   toast('Festlys slukket');
 }
 const discoToggle = () => (DISCO.on ? discoStop() : discoStart());
+/* 5 stjerner i baren: lyset i stue og køkken (festlysets lamper) blinker guld to gange og sættes tilbage, som det var */
+let goldBusy = false;
+async function goldFlash() {
+  if (!LY.isHub() || goldBusy || DISCO.on) return; const macs = discoMacs(); if (!macs.length) return; goldBusy = true;
+  const all = lySnap(); const snap = Object.fromEntries(macs.filter((m) => all[m]).map((m) => [m, all[m]])); const w = (ms) => new Promise((r) => setTimeout(r, ms));
+  try { for (let i = 0; i < 2; i++) { await LY.set(macs, { state: true, r: 255, g: 165, b: 20, dimming: 100 }, true).catch(() => {}); await w(550); await LY.set(macs, { state: true, r: 255, g: 165, b: 20, dimming: 10 }, true).catch(() => {}); await w(400); } }
+  finally { await w(150); Object.entries(snap).forEach(([m, v]) => { if (!LY.state.lamps[m]) return; LY.set([m], v.on ? { state: true, dimming: v.dim || 100, ...(v.rgb ? { r: v.rgb[0], g: v.rgb[1], b: v.rgb[2] } : v.temp ? { temp: v.temp } : {}) } : { state: false }, true).catch(() => {}); }); goldBusy = false; }
+}
 function lyDiscoCard(R) {
   const sel = new Set(discoMacs()); const md = discoCfg().mode === 'pulse' ? 'pulse' : 'color';
   const rooms = R.map((r) => ({ name: r.name, lamps: r.lamps.filter((l) => l.dimm !== false) })).filter((r) => r.lamps.length);
@@ -7821,7 +7829,7 @@ function mdShopSheet() {
 }
 /* Baren (Madro → Bar): bar.js hentes først, når knappen trykkes */
 let BARM = null;
-function barCtx() { return { settings, save, esc, toast, members, wf: workerFetch, gm: GM, md: MD, gmOk: () => GM.configured(settings), hub: () => LY.isHub(), listen: () => voiceListen(), say: (t) => vaSay(t), addShop: (t) => MD.addItem(t), rerender: () => { if (ui.page === 'madro' && ui.mdView === 'bar') { const m = $('#main'); const y = m ? m.scrollTop : 0; renderMain(false); if (m) m.scrollTop = y; } } }; }
+function barCtx() { return { settings, save, esc, toast, members, wf: workerFetch, gm: GM, md: MD, gmOk: () => GM.configured(settings), hub: () => LY.isHub(), gold: () => goldFlash(), listen: () => voiceListen(), say: (t) => vaSay(t), addShop: (t) => MD.addItem(t), rerender: () => { if (ui.page === 'madro' && ui.mdView === 'bar') { const m = $('#main'); const y = m ? m.scrollTop : 0; renderMain(false); if (m) m.scrollTop = y; } } }; }
 function barSub() { const it = (settings.bar && settings.bar.items) || []; return BARM ? `${BARM.canMake().length} af ${BARM.nDrinks ? BARM.nDrinks() : '?'} kan laves` : it.length ? `${it.length} på hylden` : 'bartenderen'; }
 function barView() {
   if (!BARM) { import('./bar.js?v=' + APP_VERSION).then((m) => { BARM = m; m.init(barCtx()); renderMain(false); }).catch((e) => toast('Kunne ikke åbne baren: ' + e.message)); return '<div class="bx-load">Bartenderen gør baren klar …</div>'; }
