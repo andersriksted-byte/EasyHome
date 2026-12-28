@@ -112,9 +112,9 @@ async function icloudAlbum(token) {
 }
 const photosDirty = () => { PH_MEM = { at: 0, list: null }; return caches.default.delete(PH_LIST).catch(() => {}); };
 // Baren: bartenderens billede og video – private filer, som kun familiens skærme kan hente (ligger i KV, ikke i den offentlige kode)
-const MEDIA_T = { 'bar-logo': ['image/jpeg', 'image/png', 'image/webp'], 'bar-photo': ['image/jpeg', 'image/png', 'image/webp'], 'bar-video': ['video/mp4', 'video/webm', 'video/quicktime'] };
+const MEDIA_T = { 'bar-logo': ['image/jpeg', 'image/png', 'image/webp'], 'bar-photo': ['image/jpeg', 'image/png', 'image/webp'], 'bar-back': ['image/jpeg', 'image/png', 'image/webp'], 'bar-video': ['video/mp4', 'video/webm', 'video/quicktime'] };
 async function media(req, env, path) {
-  const m = /^\/media\/(bar-logo|bar-photo|bar-video)$/.exec(path); if (!m) return json(env, { error: 'Ukendt' }, 404);
+  const m = /^\/media\/(bar-logo|bar-photo|bar-back|bar-video)$/.exec(path); if (!m) return json(env, { error: 'Ukendt' }, 404);
   const name = m[1]; const key = 'media:' + name; const u = new URL(req.url);
   if (req.method === 'POST' && u.searchParams.get('del')) { await env.DASH_KV.delete(key); return json(env, { ok: true }); }
   if (req.method === 'POST') {

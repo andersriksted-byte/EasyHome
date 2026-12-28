@@ -1,5 +1,5 @@
 {
-  "version": "1.368.4",
+  "version": "1.369.0",
   "files": [
     "index.html",
     "app.js",
@@ -66,6 +66,15 @@
     "bar-bg.jpg"
   ],
   "notes": [
+    {
+      "version": "1.369.0",
+      "date": "28. december 2026",
+      "title": "Barbaggrund og færre knapper",
+      "items": [
+        "Baren kan få jeres eget barbillede som baggrund på alle visninger, hvor bartenderen ikke står – det uploades under Indstillinger → Madro → Baren → Baggrund.",
+        "Knappen Barens værdi er væk – værdien står stadig øverst under Min bar."
+      ]
+    },
     {
       "version": "1.368.4",
       "date": "28. december 2026",
