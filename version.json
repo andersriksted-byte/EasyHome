@@ -1,5 +1,5 @@
 {
-  "version": "1.371.0",
+  "version": "1.372.0",
   "files": [
     "index.html",
     "app.js",
@@ -71,6 +71,17 @@
     "bar-b0.png"
   ],
   "notes": [
+    {
+      "version": "1.372.0",
+      "date": "28. december 2026",
+      "title": "Tegnede drinks og smartere filtre",
+      "items": [
+        "Drinks er nu tegnet i deres glas med egen farve, is, bobler og pynt – citron, lime, mynte, bær, oliven og mere.",
+        "Søgning, Kan laves nu/Alle og sortering står på én linje, og slags og jeres egen spiritus står i én række, man kan stryge i.",
+        "Vælg fx Rom i rækken, og tryk \"Bland noget til mig med rom\".",
+        "Knapperne til at tilføje flasker står nu i højre side under Min bar."
+      ]
+    },
     {
       "version": "1.371.0",
       "date": "28. december 2026",
