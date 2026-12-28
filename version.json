@@ -1,5 +1,5 @@
 {
-  "version": "1.374.0",
+  "version": "1.374.1",
   "files": [
     "index.html",
     "app.js",
@@ -71,6 +71,14 @@
     "bar-b0.png"
   ],
   "notes": [
+    {
+      "version": "1.374.1",
+      "date": "28. december 2026",
+      "title": "Video uden play-ikon",
+      "items": [
+        "Videoen af bartenderen toner nu blødt frem uden det grå play-ikon først."
+      ]
+    },
     {
       "version": "1.374.0",
       "date": "28. december 2026",

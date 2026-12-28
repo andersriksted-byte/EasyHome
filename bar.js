@@ -467,7 +467,7 @@ function vSheet() {
     const h = have(); const req = (rc.r || []).map((x) => { const ok = needOk(x, h); const nm = Array.isArray(x) ? x.map(ingName).join(' eller ') : ingName(x); return `<li class="ln ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${e(nm)}</li>`; }).join('') + (rc.o || []).map((x) => `<li class="ln opt">${h.has(x) ? '✓' : '○'} ${e(ingName(x))} <small>(kan undværes)</small></li>`).join('');
     const miss = missing(rc, h).map((x) => keyOfNeed(x));
     const serve = hasMed('bar-video');
-    return `<div class="bx-sheet${serve ? ' serve' : ''}" data-act="bar" data-b="${serve ? 'noop' : 'close'}">${serve ? `<video class="bx-vd" data-barmed="bar-video" playsinline muted preload="auto"></video>${btn('close', '×', 'aria-label="Luk"', 'bx-x')}` : ''}<div class="bx-card${serve ? ' glass' + (ui.lnDone === s.id ? ' done' : '') : ''}" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e(rc.k || 'Egen')}</small></div></div>
+    return `<div class="bx-sheet${serve ? ' serve' : ''}" data-act="bar" data-b="${serve ? 'noop' : 'close'}">${serve ? `<video class="bx-vd" data-barmed="bar-video" playsinline muted autoplay disablepictureinpicture preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>${btn('close', '×', 'aria-label="Luk"', 'bx-x')}` : ''}<div class="bx-card${serve ? ' glass' + (ui.lnDone === s.id ? ' done' : '') : ''}" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e(rc.k || 'Egen')}</small></div></div>
       ${req ? `<ul class="bx-ul">${req}</ul>` : ''}${serve ? `<div class="bx-how">${String(rc.how || '').split(/(?<=[.!?])\s+/).filter(Boolean).map((t) => `<span class="ln">${e(t)}</span>`).join(' ')}</div>` : `<p class="bx-how">${e(rc.how || '')}</p>`}${rateBox(rc)}
       <div class="bx-acts">${miss.length ? btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${btn('editrc', 'Ret', `data-id="${e(rc.id)}"`, 'bx-plate')}${rc.edited ? btn('restore', 'Original', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('delmine', ui.delArm === rc.id ? 'Sikker? Slet' : 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate' + (ui.delArm === rc.id ? ' warn' : ''))}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = true;
@@ -587,7 +587,7 @@ async function cutLogo(blob) {
 }
 function fillMedia() {
   document.querySelectorAll('.bx [data-barmed]').forEach((el) => { const n = el.dataset.barmed; mediaUrl(n).then((u) => { if (!u || el.dataset.src === u) return; el.dataset.src = u; if (n === 'bar-back') { const bx = el.closest('.bx'); if (bx) bx.style.setProperty('--bxbg', `url(${u})`); return; } el.src = u;
-    if (el.tagName === 'VIDEO') { const t = ui.vt && ui.vt.id === (ui.sheet || {}).id ? ui.vt.t : 0; el.muted = true; el.currentTime = t; if (!(ui.vt && ui.vt.done)) el.play().catch(() => {}); } }).catch(() => {}); });
+    if (el.tagName === 'VIDEO') { const t = ui.vt && ui.vt.id === (ui.sheet || {}).id ? ui.vt.t : 0; el.muted = true; el.addEventListener('playing', () => el.classList.add('on'), { once: true }); el.currentTime = t; if (!(ui.vt && ui.vt.done)) el.play().catch(() => {}); else el.classList.add('on'); } }).catch(() => {}); });
 }
 
 /* ---------- Hjulet ---------- */
@@ -822,6 +822,7 @@ const CSS = `
 .bx-home.photo .bx-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px}
 .bx-home.photo .bx-opt{text-align:center;min-height:56px}
 .bx-sheet.serve{padding:0;background:radial-gradient(80% 60% at 20% 60%,#2a160c,#050302);display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);overflow:hidden}
+.bx-vd{opacity:0;transition:opacity .35s;background:transparent}.bx-vd.on{opacity:1}.bx-vd::-webkit-media-controls,.bx-vd::-webkit-media-controls-start-playback-button,.bx-vd::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
 .bx-vd{grid-column:2;grid-row:1;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;min-height:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8%);mask-image:linear-gradient(90deg,transparent 0,#000 8%)}
 .bx-x{position:absolute;top:12px;right:12px;z-index:3;width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,240,200,.6);background:rgba(20,10,4,.55);color:#fff;font-size:28px;line-height:1;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .bx-card.glass{position:relative;grid-column:1;grid-row:1;align-self:center;margin:0 4% 0 5%;width:auto;max-height:92%;overflow:auto;z-index:2;background:rgba(24,12,6,.62);border:1.5px solid rgba(255,211,106,.65);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2); animation:none}
