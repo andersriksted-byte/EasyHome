@@ -5639,12 +5639,12 @@ async function discoStop() {
   toast('Festlys slukket');
 }
 const discoToggle = () => (DISCO.on ? discoStop() : discoStart());
-/* 5 stjerner i baren: lyset i stue og køkken (festlysets lamper) blinker guld to gange og sættes tilbage, som det var */
+/* 5 stjerner i baren: lyset i stue og køkken (festlysets lamper) blinker hurtigt gult to gange og sættes tilbage, som det var */
 let goldBusy = false;
 async function goldFlash() {
   if (!LY.isHub() || goldBusy || DISCO.on) return; const macs = discoMacs(); if (!macs.length) return; goldBusy = true;
   const all = lySnap(); const snap = Object.fromEntries(macs.filter((m) => all[m]).map((m) => [m, all[m]])); const w = (ms) => new Promise((r) => setTimeout(r, ms));
-  try { for (let i = 0; i < 2; i++) { await LY.set(macs, { state: true, r: 255, g: 165, b: 20, dimming: 100 }, true).catch(() => {}); await w(550); await LY.set(macs, { state: true, r: 255, g: 165, b: 20, dimming: 10 }, true).catch(() => {}); await w(400); } }
+  try { for (let i = 0; i < 2; i++) { await LY.set(macs, { state: true, r: 255, g: 210, b: 0, dimming: 100 }, true).catch(() => {}); await w(220); await LY.set(macs, { state: false }, true).catch(() => {}); await w(180); } }
   finally { await w(150); Object.entries(snap).forEach(([m, v]) => { if (!LY.state.lamps[m]) return; LY.set([m], v.on ? { state: true, dimming: v.dim || 100, ...(v.rgb ? { r: v.rgb[0], g: v.rgb[1], b: v.rgb[2] } : v.temp ? { temp: v.temp } : {}) } : { state: false }, true).catch(() => {}); }); goldBusy = false; }
 }
 function lyDiscoCard(R) {

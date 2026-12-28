@@ -1,5 +1,5 @@
 {
-  "version": "1.373.0",
+  "version": "1.374.0",
   "files": [
     "index.html",
     "app.js",
@@ -71,6 +71,17 @@
     "bar-b0.png"
   ],
   "notes": [
+    {
+      "version": "1.374.0",
+      "date": "28. december 2026",
+      "title": "Bestil hos bartenderen",
+      "items": [
+        "Barens forside har nu én stor knap: Bestil hos bartenderen (stemmen) – og Overrask mig.",
+        "Opret selv ingredienser: skriv navnet i Vælg fra listen eller i en opskrift, og tryk Opret.",
+        "Tag et screenshot af en opskrift, og tryk billedknappen ved ＋ på barkortet – så sættes drinken på kortet.",
+        "Genstande er fjernet fra barkortet, og lyset blinker nu hurtigt gult to gange ved 5 stjerner."
+      ]
+    },
     {
       "version": "1.373.0",
       "date": "28. december 2026",

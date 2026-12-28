@@ -170,7 +170,7 @@ const R0 = [
 const R = { get list() { const b = B(); const ov = b.over || {}; const hid = new Set(b.hidden || []); return R0.filter((r) => !hid.has(r.id)).map((r) => (ov[r.id] ? { ...r, ...ov[r.id], id: r.id, edited: true } : r)); } };
 
 /* ---------- Tilstand ---------- */
-const B = () => { const s = C.settings; if (!s.bar || typeof s.bar !== 'object') s.bar = {}; if (!Array.isArray(s.bar.items)) s.bar.items = []; if (!Array.isArray(s.bar.mine)) s.bar.mine = []; if (!s.bar.rates || typeof s.bar.rates !== 'object') s.bar.rates = {}; return s.bar; };
+const B = () => { const s = C.settings; if (!s.bar || typeof s.bar !== 'object') s.bar = {}; if (!Array.isArray(s.bar.items)) s.bar.items = []; if (!Array.isArray(s.bar.mine)) s.bar.mine = []; if (!s.bar.rates || typeof s.bar.rates !== 'object') s.bar.rates = {}; if (s.bar.ing && typeof s.bar.ing === 'object') for (const k in s.bar.ing) if (!ING[k] && Array.isArray(s.bar.ing[k])) ING[k] = s.bar.ing[k]; return s.bar; };
 const ui = { v: 'home', q: '', f: 'Alle', wheel: null, spin: null, sheet: null, mix: null, busy: false, sort: 'navn', tsort: 'stjerner', who: 'Gæst', last: null };
 const have = () => { const h = new Set(BASIS); B().items.forEach((i) => { if ((i.fill ?? 1) > 0 && (i.n ?? 1) > 0) h.add(i.key); }); return h; };
 const needOk = (need, h) => (Array.isArray(need) ? need.some((x) => h.has(x)) : h.has(need));
@@ -303,7 +303,7 @@ const BUTLER = `<svg class="bx-butler" viewBox="0 0 220 300" aria-hidden="true">
 /* ---------- Visninger ---------- */
 const e = (s) => C.esc(s);
 const btn = (b, label, extra = '', cls = '') => `<button class="${cls}" data-act="bar" data-b="${b}" ${extra}>${label}</button>`;
-const card = (rc, i, h) => { const m = h ? missing(rc, h) : []; return `<button class="bx-dr" data-act="bar" data-b="show" data-id="${e(rc.id)}"><span class="bx-ring">${glass(rc, 92)}</span><b>${e(rc.n)}</b>${rateTag(rc.id)}<small>${m.length ? `mangler ${e(m.map((x) => ingName(keyOfNeed(x))).join(', '))}` : `${String(rc.s).replace('.', ',')} genst.`}</small></button>`; };
+const card = (rc, i, h) => { const m = h ? missing(rc, h) : []; return `<button class="bx-dr" data-act="bar" data-b="show" data-id="${e(rc.id)}"><span class="bx-ring">${glass(rc, 92)}</span><b>${e(rc.n)}</b>${rateTag(rc.id)}${m.length ? `<small>mangler ${e(m.map((x) => ingName(keyOfNeed(x))).join(', '))}</small>` : ''}</button>`; };
 const say = (t) => `<div class="bx-say">${e(t)}</div>`;
 
 /* Forsiden: filmisk bar – baggrunden (bar-bg.jpg) er tegnet på forhånd med lys og dybde; flaskerne (jeres egne) og bartenderens silhuet tegnes ovenpå */
@@ -370,8 +370,8 @@ function vHome() {
   const sub = B().items.length ? (mk.length ? `Jeg kan lave ${mk.length} ${mk.length === 1 ? 'drink' : 'drinks'} med det, I har.` : 'Med lidt flere ingredienser kan jeg lave noget godt.') : '';
   const opt = (b, label, extra = '') => `<button class="bx-opt" data-act="bar" data-b="${b}" ${extra}>${label}</button>`;
   return `<div class="bx-home${hasMed('bar-photo') ? ' photo' : ''}">${hasMed('bar-photo') ? '<img class="bx-ph" data-barmed="bar-photo" alt="">' + (hasMed('bar-logo') ? '<img class="bx-logo on-ph" data-barmed="bar-logo" alt="">' : '') : scene()}
-    <div class="bx-order"><div class="bx-q2">${C.hub && C.hub() ? `<button class="bx-talk${ui.talk ? ' on' : ''}" data-act="bar" data-b="talk" aria-label="Bestil med stemmen"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>` : ''}<b>${e(ui.talk || line)}</b>${!ui.talk && sub ? `<small>${e(sub)}</small>` : ''}</div>
-      <div class="bx-opts">${B().items.length ? opt('v', '🍸 Hvad kan du lave?', 'data-v="make"') + (mk.length > 1 ? opt('wheel', '🎡 Overrask mig') : '') + (C.gmOk() ? opt('v', '✨ Bland noget til mig', 'data-v="mix"') : '') + (best ? opt('v', `🛒 Hvad skal vi købe? <em>+${best.rs.length} med ${e(best.keys.map(ingName).join(' og '))}</em>`, 'data-v="buy"') : '') : opt('v', '🍾 Vis hvad vi har', 'data-v="shelf"') + opt('v', '📖 Se alle opskrifter', 'data-v="make"')}${opt('v', '⭐ Hvad er populært?', 'data-v="top"')}</div></div></div>`;
+    <div class="bx-order"><div class="bx-q2"><b>${e(ui.talk || line)}</b>${!ui.talk && sub ? `<small>${e(sub)}</small>` : ''}</div>
+      <div class="bx-opts bx-opts2">${C.hub && C.hub() ? `<button class="bx-opt bx-order-mic${ui.talk ? ' on' : ''}" data-act="bar" data-b="talk"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>${ui.talk ? 'Jeg lytter …' : 'Bestil hos bartenderen'}</button>` : ''}${B().items.length ? (mk.length > 1 ? opt('wheel', '🎡 Overrask mig') : '') : opt('v', '🍾 Vis hvad vi har', 'data-v="shelf"')}</div></div></div>`;
 }
 function vWheel(mk) {
   if (!ui.wheel || ui.wheel.some((id) => !mk.find((r) => r.id === id))) ui.wheel = shuffle(mk.map((r) => r.id)).slice(0, 8);
@@ -387,7 +387,7 @@ const KIND_O = ['Klassiker', 'Sour', 'Highball', 'Bobler', 'Tiki', 'Dessert', 'V
 function menuRow(rc, h) { const m = h ? missing(rc, h) : []; const miss = new Set(m.map((x) => keyOfNeed(x)));
   const ing = (rc.r || []).map((x) => { const k = Array.isArray(x) ? x[0] : x; const t = (Array.isArray(x) ? x.map(ingName).join('/') : ingName(x)).split(' (')[0].toLowerCase(); return miss.has(k) ? `<s>${e(t)}</s>` : e(t); }).join(' · ');
   const rt = rateOf(rc.id);
-  return `<button class="bx-mr${m.length ? ' miss' : ''}" data-act="bar" data-b="show" data-id="${e(rc.id)}">${glass(rc, 58)}<span class="bx-mt"><b>${e(rc.n)}</b><i>${ing || e(rc.k || '')}</i>${m.length ? `<em>mangler ${e(m.map((x) => ingName(keyOfNeed(x)).split(' (')[0].toLowerCase()).join(', '))}</em>` : ''}</span><span class="bx-ml"></span><span class="bx-mp">${rt.n ? `<u>★ ${rt.avg.toFixed(1).replace('.', ',')}</u>` : ''}${rc.s ? `${String(rc.s).replace('.', ',')}<small> gen.</small>` : '<small>alkoholfri</small>'}</span></button>`; }
+  return `<button class="bx-mr${m.length ? ' miss' : ''}" data-act="bar" data-b="show" data-id="${e(rc.id)}">${glass(rc, 58)}<span class="bx-mt"><b>${e(rc.n)}</b><i>${ing || e(rc.k || '')}</i>${m.length ? `<em>mangler ${e(m.map((x) => ingName(keyOfNeed(x)).split(' (')[0].toLowerCase()).join(', '))}</em>` : ''}</span>${rt.n ? `<span class="bx-ml"></span><span class="bx-mp"><u>★ ${rt.avg.toFixed(1).replace('.', ',')}</u></span>` : ''}</button>`; }
 function menu(xs, h) {
   if (!xs.length) return '';
   const sec = ui.sort === 'navn' && ui.f === 'Alle' && xs.length > 6;
@@ -413,7 +413,7 @@ function vMake() {
   return `<div class="bx-tl1"><input class="bx-q" data-barq type="search" enterkeyhint="search" placeholder="Søg drink eller ingrediens" value="${e(ui.q)}">
       <div class="bx-tog">${btn('scope', `Kan laves nu <em>${allDrinks().filter((r) => !missing(r, h).length).length}</em>`, 'data-s="nu"', ui.scope !== 'alle' ? 'on' : '')}${btn('scope', `Hele kortet <em>${allDrinks().length}</em>`, 'data-s="alle"', ui.scope === 'alle' ? 'on' : '')}</div>
       <select class="bx-sel" data-barsort aria-label="Sortér">${sorts.map(([k, l]) => `<option value="${k}"${ui.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      ${btn('newrc', '＋', 'aria-label="Ny opskrift"', 'bx-plus')}</div>
+      ${btn('newrc', '＋', 'aria-label="Ny opskrift"', 'bx-plus')}${C.gmOk() ? `<label class="bx-plus" aria-label="Opskrift fra billede"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*" id="bxShot" hidden></label>` : ''}</div>
     <div class="bx-chips bx-scrollx">${cats.map((c) => btn('f', `${e(c)} <em>${c === 'Alle' ? base.length : base.filter((r) => r.k === c).length}</em>`, `data-f="${e(c)}"`, ui.f === c ? 'on' : '')).join('')}${spirits().length ? `<i class="bx-div"></i>${spirits().map((k) => btn('ing', `${e(ingName(k).split(' (')[0])} <em>${base.filter((r) => flat(r).includes(k) || (r.r || []).some((x) => Array.isArray(x) && x.includes(k))).length}</em>`, `data-k="${k}"`, 'bx-ingc' + (ui.ing === k ? ' on' : ''))).join('')}` : ''}${(B().hidden || []).length ? btn('unhide', `Gendan slettede (${B().hidden.length})`, '', 'bx-unh') : ''}</div>
     ${ui.ing && C.gmOk() ? `<div class="bx-mixme">${btn('mixwith', `✨ Bland noget til mig med ${e(ingName(ui.ing).split(' (')[0].toLowerCase())}`, `data-k="${ui.ing}"`, 'bx-gold')}</div>` : ''}
     <div class="bx-res">${makeRes()}</div>`;
@@ -467,7 +467,7 @@ function vSheet() {
     const h = have(); const req = (rc.r || []).map((x) => { const ok = needOk(x, h); const nm = Array.isArray(x) ? x.map(ingName).join(' eller ') : ingName(x); return `<li class="ln ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${e(nm)}</li>`; }).join('') + (rc.o || []).map((x) => `<li class="ln opt">${h.has(x) ? '✓' : '○'} ${e(ingName(x))} <small>(kan undværes)</small></li>`).join('');
     const miss = missing(rc, h).map((x) => keyOfNeed(x));
     const serve = hasMed('bar-video');
-    return `<div class="bx-sheet${serve ? ' serve' : ''}" data-act="bar" data-b="${serve ? 'noop' : 'close'}">${serve ? `<video class="bx-vd" data-barmed="bar-video" playsinline muted preload="auto"></video>${btn('close', '×', 'aria-label="Luk"', 'bx-x')}` : ''}<div class="bx-card${serve ? ' glass' + (ui.lnDone === s.id ? ' done' : '') : ''}" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e(rc.k || 'Egen')}${rc.s ? ` · ca. ${String(rc.s).replace('.', ',')} genstande` : ''}</small></div></div>
+    return `<div class="bx-sheet${serve ? ' serve' : ''}" data-act="bar" data-b="${serve ? 'noop' : 'close'}">${serve ? `<video class="bx-vd" data-barmed="bar-video" playsinline muted preload="auto"></video>${btn('close', '×', 'aria-label="Luk"', 'bx-x')}` : ''}<div class="bx-card${serve ? ' glass' + (ui.lnDone === s.id ? ' done' : '') : ''}" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e(rc.k || 'Egen')}</small></div></div>
       ${req ? `<ul class="bx-ul">${req}</ul>` : ''}${serve ? `<div class="bx-how">${String(rc.how || '').split(/(?<=[.!?])\s+/).filter(Boolean).map((t) => `<span class="ln">${e(t)}</span>`).join(' ')}</div>` : `<p class="bx-how">${e(rc.how || '')}</p>`}${rateBox(rc)}
       <div class="bx-acts">${miss.length ? btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${btn('editrc', 'Ret', `data-id="${e(rc.id)}"`, 'bx-plate')}${rc.edited ? btn('restore', 'Original', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('delmine', ui.delArm === rc.id ? 'Sikker? Slet' : 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate' + (ui.delArm === rc.id ? ' warn' : ''))}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = true;
@@ -489,13 +489,14 @@ function vSheet() {
       <div class="bx-lbl">Slags<div class="bx-picks">${kinds.map((k) => btn('rckind', e(k), `data-k="${e(k)}"`, (f.k || 'Egen') === k ? 'on' : '')).join('')}</div></div>
       <div class="bx-lbl">Ingredienser (tryk for at vælge)<input class="bx-in" data-rcpick placeholder="Søg, fx gin, lime" value="${e(s.q || '')}">
         ${sel.size ? `<div class="bx-picks">${[...sel].map((k) => `<button data-act="bar" data-b="rcing" data-k="${k}" class="on" style="--ic:${(ING[k.split('|')[0]] || ING.andet)[2]}">${e(k.split('|').map(ingName).join(' eller '))} ×</button>`).join('')}</div>` : ''}
-        <div class="bx-picks bx-scroll">${pick.filter(([k]) => !sel.has(k)).map(([k, v]) => `<button data-act="bar" data-b="rcing" data-k="${k}" style="--ic:${v[2]}">${e(v[0])}</button>`).join('')}</div></div>
+        ${q.trim() && !Object.values(ING).some((v) => v[0].toLowerCase() === q.trim()) ? `<div class="bx-picks">${btn('mkIng', `＋ Opret “${e(s.q.trim())}”`, 'data-c="andet" data-rc="1"', '')}</div>` : ''}<div class="bx-picks bx-scroll">${pick.filter(([k]) => !sel.has(k)).map(([k, v]) => `<button data-act="bar" data-b="rcing" data-k="${k}" style="--ic:${v[2]}">${e(v[0])}</button>`).join('')}</div></div>
       <label class="bx-lbl">Mængder og fremgangsmåde<textarea class="bx-in bx-ta" data-rcf="how" placeholder="4 cl gin, 2 cl citron … Ryst med is og si op.">${e(f.how || '')}</textarea></label>
       <label class="bx-lbl">Genstande (ca.)<input class="bx-in" data-rcf="s" inputmode="decimal" value="${f.s ? String(f.s).replace('.', ',') : ''}" placeholder="fx 1,5"></label>
       <div class="bx-acts">${btn('close', 'Annullér', '', 'bx-plate')}${btn('saverc', 'Gem opskrift', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'pick') { const q = (s.q || '').toLowerCase(); const hit = Object.entries(ING).filter(([k, v]) => k !== 'andet' && (!q || v[0].toLowerCase().includes(q)));
     return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>Vælg fra listen</h2><input class="bx-in" data-barpick placeholder="Søg, fx gin, lime, tonic" value="${e(s.q || '')}">
       ${CATS.map(([c, l]) => { const xs = hit.filter(([, v]) => v[1] === c); return xs.length ? `<h3>${l}</h3><div class="bx-picks">${xs.map(([k, v]) => `<button data-act="bar" data-b="pickone" data-k="${k}" style="--ic:${v[2]}" class="${have().has(k) ? 'on' : ''}">${e(v[0])}</button>`).join('')}</div>` : ''; }).join('')}
+      ${q.trim() && !Object.values(ING).some((v) => v[0].toLowerCase() === q.trim()) ? `<div class="bx-mk"><b>Opret “${e(s.q.trim())}” som</b><div class="bx-picks">${CATS.map(([c, l]) => btn('mkIng', e(l), `data-c="${c}"`, '')).join('')}</div></div>` : ''}
       <div class="bx-acts">${btn('close', 'Færdig', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'mix') { const own = spirits().slice(0, 8).map((k) => 'Med ' + ingName(k).split(' (')[0].toLowerCase()); const moods = ['Klassiker', 'Frisk og sommerlig', 'Søde desserter', 'Stærk og bitter', ...(own.length ? own : ['Med gin', 'Med whisky', 'Med rom', 'Med vodka']), 'Vinter & varm', 'Shots til fest', 'Lav alkohol', 'Uden alkohol', 'Overrask mig'];
     const r = s.res;
@@ -646,6 +647,21 @@ async function talk() {
   C.rerender();
 }
 /* Ukendt drink: Gemini finder opskriften med ingredienser fra barens liste, og den gemmes som egen opskrift på barkortet */
+/* Opskrift fra et billede (fx et screenshot): Gemini læser opskriften og finder ingredienserne i barens liste – nye ingredienser oprettes – og drinken sættes på barkortet */
+async function shotRecipe(file) {
+  if (!C.gmOk()) return; const kinds = ['Highball', 'Klassiker', 'Sour', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol'];
+  try { const img = await new Promise((res, rej) => { const u = URL.createObjectURL(file); const im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = rej; im.src = u; });
+    const sc = Math.min(1, 1400 / Math.max(img.width, img.height)); const cv = document.createElement('canvas'); cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    const data = cv.toDataURL('image/jpeg', 0.85).split(',')[1]; C.toast('Bartenderen læser opskriften …');
+    const r = await C.gm.ask(C.settings, `Billedet viser en drinkopskrift (fx et screenshot). Læs den. Ingredienser vælges blandt disse nøgler (nøgle=navn): ${Object.entries(ING).filter(([k]) => k !== 'andet').map(([k, v]) => `${k}=${v[0]}`).join('; ')}. Findes en ingrediens ikke på listen, så skriv den i "nye" med dansk navn og slags (spirit|likor|bobler|mixer|frugt|andet). Sukker, is, vand og salt skal ikke med. Svar som JSON {"navn":"","glas":"hb|rk|mt|cp|fl|wn|mg|sh","slags":"${kinds.join('|')}","r":["nøgler"],"nye":[{"navn":"","slags":""}],"fremgang":"mængder og fremgangsmåde på dansk, kort"}. Er der ingen opskrift på billedet, så {"navn":""}.`, { json: true, image: data, system: 'Du er en erfaren dansk bartender. Vær præcis og oversæt til dansk.' });
+    if (!r || !r.navn) { C.toast('Jeg kunne ikke finde en opskrift på billedet'); return; }
+    const ing = B().ing || (B().ing = {}); const COLS = { spirit: '#e9e4d0', likor: '#c46a3a', bobler: '#efe2a0', mixer: '#e9f4f7', frugt: '#7cc243', andet: '#9b8c7a' };
+    const extra = (r.nye || []).filter((x) => x && x.navn).map((x) => { const nm = String(x.navn).trim().replace(/^./, (c) => c.toUpperCase()); const ex = Object.entries(ING).find(([, v]) => v[0].toLowerCase() === nm.toLowerCase()); if (ex) return ex[0];
+      const key = 'c_' + norm(nm).replace(/[^a-z0-9æøå]+/g, '_').slice(0, 24) + '_' + uid().slice(-3); const cat = COLS[x.slags] ? x.slags : 'andet'; ing[key] = [nm, cat, COLS[cat]]; ING[key] = ing[key]; return key; });
+    const rec = { id: 'egen-' + uid(), n: String(r.navn).slice(0, 60), g: G2[r.glas] ? r.glas : 'rk', k: kinds.includes(r.slags) ? r.slags : 'Klassiker', s: 0, how: String(r.fremgang || '').trim(), r: [...new Set((r.r || []).filter((k) => ING[k] && !BASIS.includes(k)).concat(extra))], o: [] };
+    B().mine.push(rec); persist(); C.toast(`${rec.n} er sat på barkortet`); ui.sheet = { t: 'recipe', f: { ...rec, r: rec.r.slice() }, q: '' }; C.rerender();
+  } catch (err) { C.toast(err.message || 'Kunne ikke læse billedet'); }
+}
 async function findNew() {
   const s = ui.sheet; if (!s || s.t !== 'ask' || s.busy) return; if (!C.gmOk()) { C.toast('Kræver Gemini'); return; } s.busy = true; C.rerender();
   const kinds = ['Highball', 'Klassiker', 'Sour', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol'];
@@ -705,6 +721,9 @@ export function act(b, el) {
   else if (b === 'shop') { const ks = (d.k || '').split(',').filter(Boolean); Promise.all(ks.map((k) => C.addShop(ingName(k)))).then(() => C.toast(`${ks.map(ingName).join(' og ')} er sat på indkøbslisten`)).catch((err) => C.toast(err.message)); return; }
   else if (b === 'photo') { const f = document.getElementById('bxCam'); if (f) { f.value = ''; f.click(); } return; }
   else if (b === 'pick') ui.sheet = { t: 'pick', q: '' };
+  else if (b === 'mkIng') { const name = String(s.q || '').trim().replace(/^./, (c) => c.toUpperCase()); if (!name) return; const key = 'c_' + norm(name).replace(/[^a-z0-9æøå]+/g, '_').slice(0, 24) + '_' + uid().slice(-3);
+    const COLS = { spirit: '#e9e4d0', likor: '#c46a3a', bobler: '#efe2a0', mixer: '#e9f4f7', frugt: '#7cc243', andet: '#9b8c7a' }; const ing = B().ing || (B().ing = {}); ing[key] = [name, d.c || 'andet', COLS[d.c] || '#9b8c7a']; ING[key] = ing[key];
+    if (d.rc) { rcGrab(el); (s.f.r = s.f.r || []).push(key); s.q = ''; } else { addBottle({ key, name: '' }, true); s.q = ''; } persist(); C.toast(`${name} er oprettet`); }
   else if (b === 'pickone') { const k = d.k; const ex = B().items.find((i) => i.key === k); if (ex && !ex.name) { B().items = B().items.filter((i) => i !== ex); persist(); } else addBottle({ key: k, name: '' }, true); }
   else if (b === 'edit') ui.sheet = { t: 'edit', id: d.id };
   else if (b === 'fill' || b === 'n') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return; if (b === 'fill') it.fill = +d.v; else it.n = Math.max(1, (it.n ?? 1) + +d.d); if (s.t === 'edit') persist(); }
@@ -761,7 +780,7 @@ export function init(ctx) {
   // Tryk inde i et vindue må ikke lukke det (baggrunden lukker)
   document.addEventListener('click', (ev) => { const c = ev.target.closest && ev.target.closest('.bx-card'); if (!c) return; const a = ev.target.closest('[data-act]'); if (a && a.classList.contains('bx-sheet')) ev.stopPropagation(); }, true);
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('[data-barmix]')) { ui.sheet.q = ev.target.value; mix(ev.target.value); } });
-  document.addEventListener('change', (ev) => { if (ev.target.id === 'bxCam' && ev.target.files && ev.target.files[0]) photo(ev.target.files[0]).catch((err) => { C.toast(err.message || 'Kunne ikke læse billedet'); ui.sheet = { t: 'new', it: { key: 'andet', name: '', fill: 1, n: 1 } }; C.rerender(); }); });
+  document.addEventListener('change', (ev) => { if (ev.target.id === 'bxShot' && ev.target.files && ev.target.files[0]) { shotRecipe(ev.target.files[0]); ev.target.value = ''; return; } if (ev.target.id === 'bxCam' && ev.target.files && ev.target.files[0]) photo(ev.target.files[0]).catch((err) => { C.toast(err.message || 'Kunne ikke læse billedet'); ui.sheet = { t: 'new', it: { key: 'andet', name: '', fill: 1, n: 1 } }; C.rerender(); }); });
 }
 
 const CSS = `
@@ -878,6 +897,11 @@ const CSS = `
 .bx-mr.miss{opacity:.72}
 .bx-res>h3{color:#e9c67a;letter-spacing:.2em;text-transform:uppercase;font-size:13px;margin:6px 4px 6px}
 .bx-gname{margin:0 0 8px;height:44px}
+.bx-opts.bx-opts2,.bx-home.photo .bx-opts.bx-opts2{display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px}
+.bx-opts2 .bx-opt{flex:0 1 auto;height:64px;min-height:64px;padding:0 30px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:12px}
+.bx-order-mic{flex:0 1 460px!important;min-width:300px}.bx-order-mic.on{background:linear-gradient(180deg,#5a1420,#320a12) padding-box,var(--brass) border-box!important;color:#fff!important;animation:bxTalk 1.2s ease-in-out infinite}
+.bx-mk{margin:10px 0 4px;padding:10px 12px;border:1.5px dashed #c9a052;border-radius:14px}.bx-mk b{display:block;margin-bottom:6px;color:#ffe6a8}
+label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx-mixme{display:flex;justify-content:center;margin:-2px 0 12px}.bx-mixme button{min-height:48px;padding:0 22px;border-radius:99px;font-size:16px;font-weight:600}
 .bx-scrollx::-webkit-scrollbar{display:none}
 .bx-grid,.bx-shelf{contain:paint}.bx-dr,.bx-it{contain:layout paint}.bx-scrollx button{flex:none}
