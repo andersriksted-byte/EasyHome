@@ -271,7 +271,21 @@ const GLASS = G2;
 const lblTxt = (t) => String(t).split(/\s+/).map((x) => { const s = e(x); return x.length > 8 ? e(x.slice(0, Math.ceil(x.length / 2))) + '&shy;' + e(x.slice(Math.ceil(x.length / 2))) : s; }).join(' ');
 const lblFs = (t) => { const w = Math.max(3, ...String(t).split(/\s+/).map((x) => (x.length > 8 ? Math.ceil(x.length / 2) + 1 : x.length))); return Math.max(0.42, Math.min(1, 6.2 / w)).toFixed(2); };
 const BIMG = (f) => (f >= 0.875 ? 'bar-b100' : f >= 0.625 ? 'bar-b75' : f >= 0.375 ? 'bar-b50' : f > 0 ? 'bar-b25' : 'bar-b0');
-const bottle = (it) => { const col = (ING[it.key] || ING.andet)[2]; const f = Math.max(0, Math.min(1, it.fill ?? 1));
+/* Frugt og urter tegnes (dec. 2026, brugerens ønske) – antallet viser, hvor meget der er tilbage: 4 = fyldt, 3 = ¾, 2 = ½, 1 = ¼, 0 = tom (svag skitse) */
+function fruitOne(k, col) {
+  if (['lime', 'citron', 'appelsin', 'grapefrugt'].includes(k) || /lime|citron|lemon|appelsin|orange/i.test(k)) return `<circle r="15" fill="${col}"/><circle r="12.5" fill="#fff7d6"/><circle r="11" fill="${col}" opacity=".6"/>${[0, 45, 90, 135].map((a) => `<path d="M${-11 * Math.cos(a * Math.PI / 180)} ${-11 * Math.sin(a * Math.PI / 180)}L${11 * Math.cos(a * Math.PI / 180)} ${11 * Math.sin(a * Math.PI / 180)}" stroke="#fff7d6" stroke-width="1.4"/>`).join('')}`;
+  if (k === 'mynte' || /mynte|basilikum|urt/i.test(k)) return `<path d="M0 16V-14" stroke="#2f7a3a" stroke-width="2"/>${[[-7, -2, -35], [7, -5, 35], [-6, -12, -20], [6, -15, 25], [0, -20, 0], [-7, 8, -40], [7, 6, 40]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="8.5" transform="rotate(${a} ${x} ${y})" fill="#3fae5a" stroke="#2a8a40" stroke-width="1"/>`).join('')}`;
+  if (['jordbaer', 'hindbaer', 'kirsebaer'].includes(k)) return k === 'kirsebaer' ? `<path d="M0 -4C2 -14 6 -18 10 -20" stroke="#3f7a2a" stroke-width="1.6" fill="none"/><circle cy="4" r="10" fill="${col}"/><circle cx="-3" cy="1" r="2.5" fill="#fff" opacity=".4"/>` : `<path d="M0 -12c10 0 13 7 11 13s-6 11-11 14c-5-3-9-8-11-14s1-13 11-13z" fill="${col}"/>${[[-4, -4], [3, -6], [0, 2], [5, 1], [-3, 7], [2, 9]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#ffe9a8"/>`).join('')}<path d="M-7 -12l7 3 7-3-3-5h-8z" fill="#3fae5a"/>`;
+  if (k === 'passionsfrugt') return `<circle r="15" fill="#5a2a4a"/><circle r="11.5" fill="#f2c230"/>${[[-4, -3], [3, -5], [0, 2], [5, 3], [-5, 5], [2, 8], [-1, -8]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#2a1a10"/>`).join('')}`;
+  if (k === 'oliven') return `<ellipse rx="11" ry="8" fill="${col}" stroke="#5a6420" stroke-width="1.5"/><circle cx="4" r="2.6" fill="#c4301d"/>`;
+  if (k === 'agurk') return `<circle r="14" fill="#2f6a2a"/><circle r="12" fill="#cfe8a8"/>${[[-4, -3], [4, -3], [0, 4], [-5, 4], [5, 4]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.4" ry="2" fill="#e9f6d6"/>`).join('')}`;
+  if (k === 'ingefaer') return `<path d="M-14 4c0-6 6-8 10-6 2-6 8-6 10-1 5-1 9 3 7 8-3 5-10 4-14 2-4 3-13 3-13-3z" fill="${col}" stroke="#a8843a" stroke-width="1.2"/>`;
+  return `<circle r="14" fill="${col}"/><circle cx="-4" cy="-4" r="4" fill="#fff" opacity=".3"/><path d="M0 -14c2-5 6-8 10-8-1 5-5 8-10 8z" fill="#3fae5a"/>`;
+}
+function fruitArt(it) { const [, , col] = ING[it.key] || ING.andet; const f = Math.max(0, Math.min(1, it.fill ?? 1)); const n = f >= 0.875 ? 4 : f >= 0.625 ? 3 : f >= 0.375 ? 2 : f > 0 ? 1 : 0;
+  const L = { 1: [[50, 84]], 2: [[30, 88], [70, 88]], 3: [[28, 92], [72, 92], [50, 56]], 4: [[27, 94], [73, 94], [33, 54], [67, 58]] }; const pos = L[n] || []; const one = fruitOne(it.key, col);
+  return `<svg class="bx-fru" viewBox="0 0 100 120" aria-hidden="true"><ellipse cx="50" cy="112" rx="40" ry="6" fill="rgba(0,0,0,.35)"/>${n ? pos.map(([x, y]) => `<g transform="translate(${x} ${y}) scale(1.35)">${one}</g>`).join('') : `<g transform="translate(50 82) scale(1.35)" opacity=".28">${one}</g>`}</svg>`; }
+const bottle = (it) => { const col = (ING[it.key] || ING.andet)[2]; const f = Math.max(0, Math.min(1, it.fill ?? 1)); if ((ING[it.key] || ING.andet)[1] === 'frugt') return fruitArt(it);
   const bi = BIMG(f); return `<span class="bx-bimg"><img ${hasMed(bi) ? `data-barmed="${bi}"` : `src="${bi}.png?v=1"`} alt="" draggable="false"><i><b style="font-size:${lblFs(ingName(it.key))}em">${lblTxt(ingName(it.key))}</b></i></span>`;
   const top = 92 - 56 * f;
   return `<svg viewBox="0 0 60 100" class="bx-btl"><defs><clipPath id="bc${it.id}"><path d="M24 6h12v18c8 4 12 10 12 18v50a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V42c0-8 4-14 12-18z"/></clipPath></defs>
@@ -945,7 +959,8 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx-mp .bx-stars2,.bx-mp span{font-size:15px}
 .bx-mixme{display:flex;justify-content:center;margin:-2px 0 12px}.bx-mixme button{min-height:48px;padding:0 22px;border-radius:99px;font-size:16px;font-weight:600}
 .bx-scrollx::-webkit-scrollbar{display:none}
-.bx-grid,.bx-shelf{contain:paint}.bx-dr,.bx-it{contain:layout paint}.bx-scrollx button{flex:none}
+.bx-dr{contain:layout paint}
+.bx-body{touch-action:pan-y;overscroll-behavior:contain}.bx-scrollx button{flex:none}
 .bx-dr .bx-ring{width:112px!important;height:112px!important}
 
 .bx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 12px;padding-bottom:6px}
@@ -969,6 +984,7 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx-it{position:relative;height:206px;border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 14px;gap:2px}
 .bx-it em{position:absolute;top:4px;right:16px;background:#c41c3c;color:#fff;font-style:normal;font-size:12px;font-weight:600;border-radius:99px;padding:2px 7px;box-shadow:0 0 0 2px #fff6}
 .bx-bimg{position:relative;display:inline-block;height:140px}
+.bx-fru{width:110px;height:132px;display:block;margin-bottom:6px}.bx-ct .bx-fru{width:84px;height:100px}
 .bx-bimg img{height:100%;width:auto;display:block;-webkit-user-drag:none}
 .bx-bimg i{position:absolute;left:9%;right:9%;top:57%;font-size:9px;transform:translateY(-50%);font-style:normal;padding:4px 2px;border-radius:2px;background:linear-gradient(180deg,#fbf3df,#efe0bd);box-shadow:inset 0 0 0 1px #b8913f,inset 0 0 0 2.5px #fbf3df,inset 0 0 0 3.5px #b8913f,0 1px 2px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;min-height:22px}
 .bx-bimg i b{font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1.1;color:#3a2412;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:normal;overflow-wrap:normal;hyphens:manual;-webkit-hyphens:manual}

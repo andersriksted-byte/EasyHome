@@ -1,5 +1,5 @@
 {
-  "version": "1.375.0",
+  "version": "1.375.1",
   "files": [
     "index.html",
     "app.js",
@@ -71,6 +71,15 @@
     "bar-b0.png"
   ],
   "notes": [
+    {
+      "version": "1.375.1",
+      "date": "28. december 2026",
+      "title": "Tegnet frugt og urter",
+      "items": [
+        "Frugt og urter i Min bar er nu tegnet – antallet viser hvor meget der er tilbage (4 = fyldt, 1 = ¼, svag skitse = tom).",
+        "Min bar kan rulles op og ned med fingeren."
+      ]
+    },
     {
       "version": "1.375.0",
       "date": "28. december 2026",
