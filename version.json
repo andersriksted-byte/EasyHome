@@ -1,5 +1,5 @@
 {
-  "version": "1.365.0",
+  "version": "1.366.0",
   "files": [
     "index.html",
     "app.js",
@@ -62,9 +62,20 @@
     "jb-script.woff2",
     "jb-bebas.woff2",
     "gemini.js",
-    "bar.js"
+    "bar.js",
+    "bar-bg.jpg"
   ],
   "notes": [
+    {
+      "version": "1.366.0",
+      "date": "28. december 2026",
+      "title": "Ny stemning i Baren",
+      "items": [
+        "Baren har fået et nyt, filmisk udseende med varmt lys bag flaskerne – bartenderen står som silhuet bag disken",
+        "Alle opskrifter kan nu rettes – også butlerens egne – og \"Original\" henter hans udgave igen",
+        "Opskrifter kan slettes, og \"Gendan slettede\" henter dem tilbage"
+      ]
+    },
     {
       "version": "1.365.0",
       "date": "28. december 2026",

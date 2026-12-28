@@ -33,7 +33,7 @@ const ingName = (k) => (ING[k] ? ING[k][0] : k);
 
 /* ---------- Opskrifter: r = skal bruges (en liste = én af dem), o = kan undværes ---------- */
 // g: glas (hb highball · rk rocks · mt martini · cp coupe · fl fløjte · mg krus · sh shot · wn vinglas), k: kategori, s: genstande
-const R = [
+const R0 = [
   ['Gin & tonic', 'hb', 'Highball', 1.3, ['gin', 'tonic'], ['lime'], '4 cl gin over masser af is, top med tonic. Pynt med lime.'],
   ['Mojito', 'hb', 'Highball', 1.3, [['rom_lys', 'rom_mork'], 'lime', 'mynte', 'danskvand'], [], 'Muddl 8 myntblade, ½ lime i både og 2 tsk sukker. Fyld med knust is, 5 cl rom, top med danskvand.'],
   ['Cuba libre', 'hb', 'Highball', 1.3, [['rom_lys', 'rom_mork'], 'cola'], ['lime'], '5 cl rom over is, pres en limebåd i og top med cola.'],
@@ -166,6 +166,8 @@ const R = [
   ['Shirley Temple', 'hb', 'Uden alkohol', 0, ['ginger_ale', 'grenadine'], ['citron'], 'Ginger ale på is med et skvæt grenadine og en kirsebær, hvis I har.'],
   ['Appelsin-tonic', 'hb', 'Uden alkohol', 0, ['appelsinjuice', 'tonic'], [], 'Halvt appelsinjuice, halvt tonic over is.'],
 ].map(([n, g, k, s, r, o, how]) => ({ id: n.toLowerCase().replace(/[^a-zæøå0-9]+/g, '-'), n, g, k, s, r, o, how }));
+/* Opskrifterne kan rettes og slettes – rettelser ligger i settings.bar.over, slettede i settings.bar.hidden */
+const R = { get list() { const b = B(); const ov = b.over || {}; const hid = new Set(b.hidden || []); return R0.filter((r) => !hid.has(r.id)).map((r) => (ov[r.id] ? { ...r, ...ov[r.id], id: r.id, edited: true } : r)); } };
 
 /* ---------- Tilstand ---------- */
 const B = () => { const s = C.settings; if (!s.bar || typeof s.bar !== 'object') s.bar = {}; if (!Array.isArray(s.bar.items)) s.bar.items = []; if (!Array.isArray(s.bar.mine)) s.bar.mine = []; if (!s.bar.rates || typeof s.bar.rates !== 'object') s.bar.rates = {}; return s.bar; };
@@ -173,23 +175,24 @@ const ui = { v: 'home', q: '', f: 'Alle', wheel: null, spin: null, sheet: null, 
 const have = () => { const h = new Set(BASIS); B().items.forEach((i) => { if ((i.fill ?? 1) > 0 && (i.n ?? 1) > 0) h.add(i.key); }); return h; };
 const needOk = (need, h) => (Array.isArray(need) ? need.some((x) => h.has(x)) : h.has(need));
 const missing = (rc, h) => rc.r.filter((x) => !needOk(x, h));
-export const canMake = (h = have()) => R.filter((rc) => !missing(rc, h).length);
+export const canMake = (h = have()) => R.list.filter((rc) => !missing(rc, h).length);
 const keyOfNeed = (need, h) => (Array.isArray(need) ? need[0] : need);
 function buyMore() {
+  const RL = R.list;
   const h = have(); const now = new Set(canMake(h).map((r) => r.id));
   // Hvilken ene ting giver flest nye drinks?
   const singles = new Map();
-  R.forEach((rc) => { if (now.has(rc.id)) return; const m = missing(rc, h); if (m.length === 1) { const k = keyOfNeed(m[0], h); (singles.get(k) || singles.set(k, []).get(k)).push(rc); } });
+  RL.forEach((rc) => { if (now.has(rc.id)) return; const m = missing(rc, h); if (m.length === 1) { const k = keyOfNeed(m[0], h); (singles.get(k) || singles.set(k, []).get(k)).push(rc); } });
   const one = [...singles.entries()].map(([k, rs]) => ({ keys: [k], rs })).sort((a, b) => b.rs.length - a.rs.length);
   // …og hvilke to ting sammen?
-  const cand = [...new Set(R.flatMap((rc) => (now.has(rc.id) ? [] : missing(rc, h).map((m) => keyOfNeed(m, h)))))];
+  const cand = [...new Set(RL.flatMap((rc) => (now.has(rc.id) ? [] : missing(rc, h).map((m) => keyOfNeed(m, h)))))];
   const pairs = [];
   for (let i = 0; i < cand.length; i++) for (let j = i + 1; j < cand.length; j++) {
-    const h2 = new Set([...h, cand[i], cand[j]]); const rs = R.filter((rc) => !now.has(rc.id) && !missing(rc, h2).length);
+    const h2 = new Set([...h, cand[i], cand[j]]); const rs = RL.filter((rc) => !now.has(rc.id) && !missing(rc, h2).length);
     const solo = Math.max((singles.get(cand[i]) || []).length, (singles.get(cand[j]) || []).length);
     if (rs.length > solo + 1) pairs.push({ keys: [cand[i], cand[j]], rs }); }
   pairs.sort((a, b) => b.rs.length - a.rs.length);
-  const near = R.filter((rc) => !now.has(rc.id) && missing(rc, h).length === 1);
+  const near = RL.filter((rc) => !now.has(rc.id) && missing(rc, h).length === 1);
   return { one: one.slice(0, 8), two: pairs.slice(0, 4), near };
 }
 const val = () => B().items.reduce((s, i) => s + (+i.price || 0) * Math.max(0, (i.n ?? 1) - 1 + (i.fill ?? 1)), 0);
@@ -199,7 +202,7 @@ const rateOf = (id) => { const l = (B().rates[id] || []); const n = l.length; re
 const stars = (avg, sz = '') => `<span class="bx-st${sz}" style="--p:${Math.round((avg / 5) * 100)}%" aria-label="${avg.toFixed(1)} stjerner">★★★★★</span>`;
 const rateTag = (id) => { const r = rateOf(id); return r.n ? `<span class="bx-rt">${stars(r.avg)}<em>${r.avg.toFixed(1).replace('.', ',')} · ${r.n}</em></span>` : ''; };
 const mineList = () => B().mine.map((m) => ({ ...m, k: m.k || 'Egen', g: m.g || 'rk', r: m.r || [], o: m.o || [], mine: true }));
-const allDrinks = () => R.concat(mineList());
+const allDrinks = () => R.list.concat(mineList());
 const fillTxt = (f) => (f >= 1 ? 'Uåbnet' : f >= 0.75 ? '¾ tilbage' : f >= 0.5 ? '½ tilbage' : f > 0 ? '¼ tilbage' : 'Tom');
 
 /* ---------- Tegninger (egne) ---------- */
@@ -250,76 +253,61 @@ const btn = (b, label, extra = '', cls = '') => `<button class="${cls}" data-act
 const card = (rc, i, h) => { const m = h ? missing(rc, h) : []; return `<button class="bx-dr" data-act="bar" data-b="show" data-id="${e(rc.id)}"><span class="bx-ring">${glass(rc, 58)}</span><b>${e(rc.n)}</b>${rateTag(rc.id)}<small>${m.length ? `mangler ${e(m.map((x) => ingName(keyOfNeed(x))).join(', '))}` : `${String(rc.s).replace('.', ',')} genst.`}</small></button>`; };
 const say = (t) => `<div class="bx-say">${e(t)}</div>`;
 
-/* Forsiden: en rigtig bar – bartenderen står bag disken med flaskerne på hylderne bag sig og tager imod bestillingen */
-function bottleShape(x, y, h, col, k) {
-  const w = h * 0.3, nk = h * 0.32, sh = h * 0.12;
-  const id = 'bg' + k;
-  return `<g transform="translate(${x},${y - h})"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${col}" stop-opacity=".55"/><stop offset=".35" stop-color="${col}"/><stop offset=".7" stop-color="${col}" stop-opacity=".85"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient></defs>
-    <path d="M${-w * 0.18} 0h${w * 0.36}v${nk}c${w * 0.32} ${sh * 0.4} ${w * 0.32} ${sh} ${w * 0.32} ${sh * 1.6}V${h - 3}a3 3 0 0 1-3 3H${-w * 0.5 + 3}a3 3 0 0 1-3-3V${nk + sh * 1.6}c0-${sh * 0.6} 0-${sh * 1.2} ${w * 0.32}-${sh * 1.6}z" fill="url(#${id})"/>
-    <rect x="${-w * 0.2}" y="-4" width="${w * 0.4}" height="7" rx="1.5" fill="#1d1410"/>
-    <rect x="${-w * 0.38}" y="${h * 0.56}" width="${w * 0.76}" height="${h * 0.22}" rx="2" fill="#f2e6cc" opacity=".9"/>
-    <path d="M${-w * 0.3} ${nk + sh * 2}V${h - 8}" stroke="#fff" stroke-opacity=".35" stroke-width="${Math.max(2, w * 0.1)}" stroke-linecap="round"/></g>`;
+/* Forsiden: filmisk bar – baggrunden (bar-bg.jpg) er tegnet på forhånd med lys og dybde; flaskerne (jeres egne) og bartenderens silhuet tegnes ovenpå */
+const SHELF = [205, 325, 445];
+function bottleSvg(x, base, h, col, k, kind) {
+  const w = kind === 1 ? h * 0.36 : kind === 2 ? h * 0.24 : h * 0.3; const nk = kind === 3 ? h * 0.42 : h * 0.34; const sh = h * 0.1;
+  const id = 'bb' + k; const body = kind === 1
+    ? `M${-w * 0.16} 0h${w * 0.32}v${nk}h${w * 0.34}v${h - nk - 2}a2 2 0 0 1-2 2H${-w * 0.5 + 2}a2 2 0 0 1-2-2V${nk}h${w * 0.34}z`
+    : kind === 3 ? `M${-w * 0.14} 0h${w * 0.28}v${nk}c${w * 0.5} ${sh} ${w * 0.5} ${h - nk - 4} 0 ${h - nk}h${-w * 0.28}c${-w * 0.5} -${sh} ${-w * 0.5} -${h - nk - 4} 0 -${h - nk}z`
+    : `M${-w * 0.17} 0h${w * 0.34}v${nk}c${w * 0.33} ${sh * 0.5} ${w * 0.33} ${sh} ${w * 0.33} ${sh * 1.8}V${h - 2}a2 2 0 0 1-2 2H${-w * 0.5 + 2}a2 2 0 0 1-2-2V${nk + sh * 1.8}c0-${sh * 0.8} 0-${sh * 1.3} ${w * 0.33}-${sh * 1.8}z`;
+  return `<g transform="translate(${x.toFixed(1)},${base - h})"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset=".22" stop-color="${col}" stop-opacity=".75"/><stop offset=".5" stop-color="${col}"/><stop offset=".78" stop-color="${col}" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></linearGradient></defs>
+    <path d="${body}" fill="url(#${id})" stroke="#ffd9a6" stroke-opacity=".45" stroke-width=".8"/>
+    <rect x="${-w * 0.36}" y="${h * 0.55}" width="${w * 0.72}" height="${h * 0.2}" rx="1.5" fill="#1a110a" opacity=".55"/>
+    <rect x="${-w * 0.36}" y="${h * 0.55}" width="${w * 0.72}" height="1.2" fill="#ffe2b0" opacity=".5"/>
+    <rect x="${-w * 0.19}" y="-3" width="${w * 0.38}" height="6" rx="1" fill="#120a06"/>
+    <path d="M${-w * 0.28} ${nk + sh * 2}V${h - 6}" stroke="#fff" stroke-opacity=".28" stroke-width="${Math.max(1.2, w * 0.08).toFixed(1)}" stroke-linecap="round"/></g>`;
 }
 function scene() {
   const its = B().items.filter((i) => { const c = (ING[i.key] || ING.andet)[1]; return c !== 'frugt' && c !== 'mixer'; });
-  const cols = its.length ? its.flatMap((i) => Array(Math.min(3, i.n ?? 1)).fill((ING[i.key] || ING.andet)[2])) : ['#5a4a3a', '#4a3a2e', '#6a5a46', '#3e3226', '#5a4a3a', '#4a3e30'];
-  const shelves = [150, 268, 386]; let k = 0; let bottles = '';
-  shelves.forEach((y, si) => { const n = 15; for (let i = 0; i < n; i++) { const col = cols[(si * n + i) % cols.length]; if (!its.length && (i + si) % 2) continue; const x = 70 + i * 61 + (si % 2) * 18; const h = 74 + ((i * 7 + si * 13) % 4) * 9; bottles += bottleShape(x, y, h, col, k++); } });
-  const lamp = (x) => `<g><line x1="${x}" y1="0" x2="${x}" y2="34" stroke="#1a1008" stroke-width="2"/><path d="M${x - 26} 54q26-26 52 0z" fill="#2a1a0e"/><ellipse cx="${x}" cy="55" rx="26" ry="5" fill="#ffd27a"/><ellipse cx="${x}" cy="60" rx="10" ry="6" fill="#fff4c8"/></g>`;
-  return `<svg class="bx-scene" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  const cols = its.length ? its.flatMap((i) => Array(Math.min(2, i.n ?? 1)).fill((ING[i.key] || ING.andet)[2])) : [];
+  let k = 0; let bottles = '';
+  SHELF.forEach((y, si) => { const n = 17; for (let i = 0; i < n; i++) { if (!cols.length) break; const idx = si * n + i; if (idx >= cols.length * 3 && idx > 20) break; const col = cols[idx % cols.length]; const x = 96 + i * 49 + (si % 2) * 14; const kind = (i * 3 + si) % 4; const h = 70 + ((i * 7 + si * 11) % 5) * 7; bottles += bottleSvg(x, y, h, col, k++, kind); } });
+  return `<svg class="bx-scene" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
-    <linearGradient id="bxWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a160c"/><stop offset="1" stop-color="#4a2a16"/></linearGradient>
-    <linearGradient id="bxMirror" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2a22"/><stop offset=".5" stop-color="#5a4434"/><stop offset="1" stop-color="#2e2018"/></linearGradient>
-    <radialGradient id="bxGlow" cx=".5" cy="0" r=".7"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
-    <linearGradient id="bxTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8743a"/><stop offset=".25" stop-color="#8a4e22"/><stop offset="1" stop-color="#5a2e12"/></linearGradient>
-    <linearGradient id="bxFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2410"/><stop offset="1" stop-color="#2a1208"/></linearGradient>
-    <linearGradient id="bxShelf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6234"/><stop offset="1" stop-color="#5a3216"/></linearGradient>
-    <linearGradient id="bxSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3cfae"/><stop offset="1" stop-color="#d9a37e"/></linearGradient>
-    <linearGradient id="bxVest" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1e1a20"/><stop offset=".5" stop-color="#34303a"/><stop offset="1" stop-color="#18141a"/></linearGradient>
-    <linearGradient id="bxShirt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8d4cc"/><stop offset=".5" stop-color="#fbf8f2"/><stop offset="1" stop-color="#cfcac0"/></linearGradient>
+    <linearGradient id="bxCt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a160c"/><stop offset=".35" stop-color="#160b06"/><stop offset="1" stop-color="#0c0604"/></linearGradient>
+    <linearGradient id="bxCf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#160c07"/><stop offset="1" stop-color="#070403"/></linearGradient>
+    <linearGradient id="bxRefl" x1="0" x2="1"><stop offset="0" stop-color="#ffb468" stop-opacity="0"/><stop offset=".5" stop-color="#ffc888" stop-opacity=".55"/><stop offset="1" stop-color="#ffb468" stop-opacity="0"/></linearGradient>
+    <linearGradient id="bxRim" x1="0" x2="1"><stop offset="0" stop-color="#ffc07a" stop-opacity=".55"/><stop offset=".5" stop-color="#ffc07a" stop-opacity=".1"/><stop offset="1" stop-color="#ffc07a" stop-opacity=".6"/></linearGradient>
+    <radialGradient id="bxCandle" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd38a" stop-opacity=".8"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+    <filter id="bxBl" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="3"/></filter>
   </defs>
-  <rect width="1000" height="640" fill="url(#bxWall)"/>
-  <rect x="30" y="40" width="940" height="370" rx="6" fill="url(#bxMirror)" opacity=".85"/>
-  <path d="M120 40l120 370M560 40l90 370" stroke="#fff" stroke-opacity=".05" stroke-width="40"/>
-  ${shelves.map((y) => `<rect x="30" y="${y}" width="940" height="12" fill="url(#bxShelf)"/><rect x="30" y="${y + 12}" width="940" height="6" fill="#000" opacity=".35"/>`).join('')}
+  <image href="bar-bg.jpg" x="0" y="0" width="1000" height="700" preserveAspectRatio="none"/>
   ${bottles}
-  <rect width="1000" height="640" fill="url(#bxGlow)"/>
-  ${lamp(220)}${lamp(500)}${lamp(780)}
-  <!-- bartenderen -->
-  <g transform="translate(500 0)">
-    <path d="M-150 640c0-120 22-210 70-240l80-14 80 14c48 30 70 120 70 240z" fill="url(#bxShirt)"/>
-    <path d="M-112 640c6-112 22-200 58-232l54 70 54-70c36 32 52 120 58 232z" fill="url(#bxVest)"/>
-    <path d="M-2 478v150M-2 500" stroke="#0e0c10" stroke-width="2"/><circle cx="-2" cy="502" r="4" fill="#c9a052"/><circle cx="-2" cy="540" r="4" fill="#c9a052"/><circle cx="-2" cy="578" r="4" fill="#c9a052"/>
-    <path d="M-40 396l38 82 38-82-38 10z" fill="url(#bxShirt)"/>
-    <path d="M-26 404l24 10 24-10-6 18-18-6-18 6z" fill="#7a1424"/><rect x="-6" y="406" width="8" height="10" rx="2" fill="#5a0e1a"/>
-    <path d="M-26 340h48v52c-8 10-40 10-48 0z" fill="#d9a37e"/>
-    <ellipse cx="-2" cy="292" rx="52" ry="64" fill="url(#bxSkin)"/>
-    <path d="M-54 292c-6 18 2 30 8 30l2-30zM50 292c6 18-2 30-8 30l-2-30z" fill="#d9a37e"/>
-    <path d="M-52 280c-6-56 20-86 54-86 38 0 58 26 52 78-4-24-16-40-40-46-18 10-44 12-66 12z" fill="#2a1a12"/>
-    <path d="M-30 210c20-12 50-12 70 4" stroke="#4a3022" stroke-width="3" fill="none"/>
-    <path d="M-30 278q10-6 20 0M12 278q10-6 20 0" stroke="#3a2418" stroke-width="4" stroke-linecap="round" fill="none"/>
-    <ellipse cx="-20" cy="292" rx="5" ry="4" fill="#2a1a12"/><ellipse cx="22" cy="292" rx="5" ry="4" fill="#2a1a12"/>
-    <circle cx="-18" cy="291" r="1.4" fill="#fff"/><circle cx="24" cy="291" r="1.4" fill="#fff"/>
-    <path d="M0 296c-3 12-5 20 0 24 3 2 7 1 9-1" stroke="#b07a58" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M-22 332q22 16 44 0" stroke="#9a4a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <path d="M-40 322c4 30 72 30 76 0" stroke="#2a1a12" stroke-opacity=".18" stroke-width="10" fill="none"/>
-    <!-- arm med notesblok -->
-    <path d="M100 420c40 10 66 50 70 100l-34 10c-6-36-22-62-46-74z" fill="url(#bxShirt)"/>
-    <path d="M138 520c4-20 14-40 22-48l26 12c-4 14-14 34-26 46z" fill="#e2b48e"/>
-    <g transform="rotate(-14 170 470)"><rect x="140" y="420" width="64" height="84" rx="4" fill="#fbf6ea"/><rect x="140" y="420" width="64" height="12" rx="3" fill="#8a1a24"/><path d="M150 448h44M150 462h40M150 476h44M150 490h30" stroke="#9a9488" stroke-width="2.5"/></g>
-    <!-- arm hvilende på disken -->
-    <path d="M-100 420c-40 14-62 56-64 86l38 4c4-28 18-46 40-56z" fill="url(#bxShirt)"/>
+  <!-- bartenderen som silhuet mod det varme lys -->
+  <g class="bx-sil">
+    <path d="M300 545C302 462 318 414 356 400l34-14 22 8h44l22-8 34 14c38 14 54 62 56 145z" fill="#080504"/>
+    <path d="M412 372h44v26c-8 8-36 8-44 0z" fill="#080504"/>
+    <path d="M434 280c-26 0-41 18-41 44 0 14 3 26 8 36 7 14 19 22 33 22s26-8 33-22c5-10 8-22 8-36 0-26-15-44-41-44z" fill="#080504"/>
+    <path d="M393 318c-3-30 14-46 41-46s44 16 41 46c-6-12-20-20-41-20s-35 8-41 20z" fill="#080504"/>
+    <ellipse cx="398" cy="336" rx="6" ry="11" fill="#080504"/><ellipse cx="470" cy="336" rx="6" ry="11" fill="#080504"/>
+    <path d="M312 432c-20 30-26 70-22 113h38c-2-36 2-62 14-84z" fill="#080504"/>
+    <path d="M556 432c20 30 26 70 22 113h-38c2-36-2-62-14-84z" fill="#080504"/>
+    <path d="M300 545C302 462 318 414 356 400l34-14M478 386l34 14c38 14 54 62 56 145" fill="none" stroke="url(#bxRim)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M401 348c-8-30 4-60 33-60s41 30 33 60" fill="none" stroke="#ffc07a" stroke-opacity=".28" stroke-width="1.6"/>
   </g>
   <!-- disken -->
-  <rect x="0" y="494" width="1000" height="146" fill="url(#bxFront)"/>
-  ${Array.from({ length: 8 }, (_, i) => `<rect x="${18 + i * 124}" y="516" width="108" height="98" rx="6" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="3"/><rect x="${20 + i * 124}" y="518" width="104" height="94" rx="5" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="2"/>`).join('')}
-  <rect x="0" y="600" width="1000" height="8" fill="#c9a052" opacity=".9"/><rect x="0" y="606" width="1000" height="3" fill="#000" opacity=".3"/>
-  <path d="M-10 466h1020l-14 30H4z" fill="url(#bxTop)"/><rect x="-10" y="462" width="1020" height="6" fill="#d89656"/>
-  <path d="M180 470h80" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
-  <!-- glas på disken -->
-  <g transform="translate(140 466)"><path d="M-22-58h44c0 18-10 28-22 28s-22-10-22-28z" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M-19-54h38c-2 13-10 20-19 20s-17-7-19-20z" fill="#e8452c" opacity=".9"/><path d="M0-30v26M-14-2h28" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></g>
-  <g transform="translate(860 466)"><path d="M-20-78h40l-4 76h-32z" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M-17-52h34l-3 48h-28z" fill="#f2c94c" opacity=".9"/><circle cx="12" cy="-76" r="10" fill="#7cc243"/><path d="M6-90l8 30" stroke="#ff5a7a" stroke-width="3"/></g>
-  <g transform="translate(770 466)"><path d="M-14-70h28l-4 70h-20z" fill="#cfd4da"/><path d="M-11-86h22l3 16h-28z" fill="#e4e8ec"/><rect x="-7" y="-96" width="14" height="10" rx="3" fill="#b8bec6"/><path d="M-8-60v52" stroke="#fff" stroke-opacity=".6" stroke-width="3"/></g>
+  <rect x="0" y="545" width="1000" height="155" fill="url(#bxCf)"/>
+  ${Array.from({ length: 9 }, (_, i) => `<rect x="${12 + i * 110}" y="572" width="96" height="92" rx="4" fill="none" stroke="#ffb468" stroke-opacity=".06" stroke-width="1.5"/>`).join('')}
+  <rect x="0" y="664" width="1000" height="6" fill="#b88a3e" opacity=".85"/><rect x="0" y="664" width="1000" height="1.5" fill="#ffe2a0" opacity=".8"/>
+  <path d="M-10 520h1020v28H-10z" fill="url(#bxCt)"/>
+  <rect x="-10" y="518" width="1020" height="3" fill="#ffcf8f" opacity=".55"/>
+  <rect x="120" y="524" width="760" height="9" fill="url(#bxRefl)" filter="url(#bxBl)"/>
+  <!-- glas og lys på disken -->
+  <ellipse cx="770" cy="512" rx="60" ry="26" fill="url(#bxCandle)"/>
+  <g transform="translate(770 520)"><rect x="-9" y="-26" width="18" height="26" rx="2" fill="#f4e6cc" opacity=".9"/><path d="M0-27c-4-6 0-12 0-16 3 5 6 10 0 16z" fill="#ffd27a"/></g>
+  <g transform="translate(640 520)"><path d="M-20-62h40c0 16-9 26-20 26s-20-10-20-26z" fill="#ffd8a8" fill-opacity=".12" stroke="#ffe2b8" stroke-opacity=".8" stroke-width="1.6"/><path d="M-17-58h34c-2 12-9 18-17 18s-15-6-17-18z" fill="#d8342a" opacity=".85"/><path d="M0-36v34M-12 0h24" stroke="#ffe2b8" stroke-opacity=".75" stroke-width="2"/></g>
+  <g transform="translate(220 520)"><path d="M-18-74h36l-3 74h-30z" fill="#ffd8a8" fill-opacity=".1" stroke="#ffe2b8" stroke-opacity=".75" stroke-width="1.6"/><path d="M-15-46h30l-2 44h-26z" fill="#f2b84c" opacity=".85"/><circle cx="11" cy="-72" r="8" fill="#9ccf4a" opacity=".9"/></g>
 </svg>`;
 }
 function vHome() {
@@ -355,7 +343,7 @@ function vMake() {
   const cats = ['Alle', ...new Set(allDrinks().map((r) => r.k))].filter((c) => c === 'Alle' || base.some((r) => r.k === c));
   const sorts = [['navn', 'Navn'], ['stjerner', '★ Flest stjerner'], ['mildest', 'Mildest'], ['staerkest', 'Stærkest']];
   return `<div class="bx-h"><h2>Opskrifter</h2><input class="bx-q" data-barq type="search" enterkeyhint="search" placeholder="Søg drink eller ingrediens" value="${e(ui.q)}"></div>
-    <div class="bx-seg2">${btn('scope', `Kan laves nu <em>${allDrinks().filter((r) => !missing(r, h).length).length}</em>`, 'data-s="nu"', ui.scope !== 'alle' ? 'on' : '')}${btn('scope', `Alle opskrifter <em>${allDrinks().length}</em>`, 'data-s="alle"', ui.scope === 'alle' ? 'on' : '')}${btn('newrc', '＋ Ny opskrift', '', 'bx-newrc')}</div>
+    <div class="bx-seg2">${btn('scope', `Kan laves nu <em>${allDrinks().filter((r) => !missing(r, h).length).length}</em>`, 'data-s="nu"', ui.scope !== 'alle' ? 'on' : '')}${btn('scope', `Alle opskrifter <em>${allDrinks().length}</em>`, 'data-s="alle"', ui.scope === 'alle' ? 'on' : '')}${btn('newrc', '＋ Ny opskrift', '', 'bx-newrc')}${(B().hidden || []).length ? btn('unhide', `Gendan slettede (${B().hidden.length})`, '', '') : ''}</div>
     <div class="bx-chips">${cats.map((c) => btn('f', `${e(c)} <em>${c === 'Alle' ? base.length : base.filter((r) => r.k === c).length}</em>`, `data-f="${e(c)}"`, ui.f === c ? 'on' : '')).join('')}</div>
     <div class="bx-chips bx-sort">${sorts.map(([k, l]) => btn('sort', l, `data-s="${k}"`, ui.sort === k ? 'on' : '')).join('')}</div>
     <div class="bx-res">${makeRes()}</div>`;
@@ -405,12 +393,12 @@ function rateBox(rc) {
 }
 function vSheet() {
   const s = ui.sheet; if (!s) return '';
-  if (s.t === 'show') { const rc = R.find((r) => r.id === s.id) || mineList().find((m) => m.id === s.id); if (!rc) return '';
+  if (s.t === 'show') { const rc = R.list.find((r) => r.id === s.id) || mineList().find((m) => m.id === s.id); if (!rc) return '';
     const h = have(); const req = (rc.r || []).map((x) => { const ok = needOk(x, h); const nm = Array.isArray(x) ? x.map(ingName).join(' eller ') : ingName(x); return `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${e(nm)}</li>`; }).join('') + (rc.o || []).map((x) => `<li class="opt">${h.has(x) ? '✓' : '○'} ${e(ingName(x))} <small>(kan undværes)</small></li>`).join('');
     const miss = missing(rc, h).map((x) => keyOfNeed(x));
     return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e(rc.k || 'Egen')}${rc.s ? ` · ca. ${String(rc.s).replace('.', ',')} genstande` : ''}</small></div></div>
       ${req ? `<ul class="bx-ul">${req}</ul>` : ''}<p class="bx-how">${e(rc.how || '')}</p>${rateBox(rc)}
-      <div class="bx-acts">${miss.length ? btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${rc.mine ? btn('editrc', 'Ret', `data-id="${e(rc.id)}"`, 'bx-plate') + btn('delmine', 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
+      <div class="bx-acts">${miss.length ? btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${btn('editrc', 'Ret', `data-id="${e(rc.id)}"`, 'bx-plate')}${rc.edited ? btn('restore', 'Original', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('delmine', ui.delArm === rc.id ? 'Sikker? Slet' : 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate' + (ui.delArm === rc.id ? ' warn' : ''))}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = cat !== 'frugt' && cat !== 'mixer';
     return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card" data-stop><div class="bx-ct">${bottle(it)}<div><h2>${s.t === 'new' ? 'Ny i baren' : e(it.name || ingName(it.key))}</h2><small>${e(ingName(it.key))}</small></div></div>
       <label class="bx-lbl">Navn<input class="bx-in" data-barf="name" value="${e(it.name || '')}" placeholder="${e(ingName(it.key))}"></label>
@@ -422,12 +410,12 @@ function vSheet() {
   if (s.t === 'recipe') { const f = s.f; const sel = new Set(f.r || []); const q = (s.q || '').toLowerCase();
     const kinds = ['Highball', 'Klassiker', 'Sour', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol', 'Egen'];
     const pick = Object.entries(ING).filter(([k, v]) => k !== 'andet' && (sel.has(k) || !q || v[0].toLowerCase().includes(q)));
-    return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>${f.id ? 'Ret opskrift' : 'Ny opskrift'}</h2>
+    return `<div class="bx-sheet" data-act="bar" data-b="close"><div class="bx-card wide" data-stop><h2>${f.id ? 'Ret opskrift' : 'Ny opskrift'}</h2>${f.id && !String(f.id).startsWith('egen-') ? '<p class="bx-note">Dine rettelser gemmes – "Original" henter butlerens udgave igen.</p>' : ''}
       <label class="bx-lbl">Navn<input class="bx-in" data-rcf="n" value="${e(f.n || '')}" placeholder="Fx Fars fredagsdrink"></label>
       <div class="bx-lbl">Glas<div class="bx-glasses">${Object.keys(GLASS).map((g) => `<button data-act="bar" data-b="rcglas" data-g="${g}" class="${f.g === g ? 'on' : ''}">${glass({ g, k: f.k || 'Egen' }, 44)}</button>`).join('')}</div></div>
       <div class="bx-lbl">Slags<div class="bx-picks">${kinds.map((k) => btn('rckind', e(k), `data-k="${e(k)}"`, (f.k || 'Egen') === k ? 'on' : '')).join('')}</div></div>
       <div class="bx-lbl">Ingredienser (tryk for at vælge)<input class="bx-in" data-rcpick placeholder="Søg, fx gin, lime" value="${e(s.q || '')}">
-        ${sel.size ? `<div class="bx-picks">${[...sel].map((k) => `<button data-act="bar" data-b="rcing" data-k="${k}" class="on" style="--ic:${(ING[k] || ING.andet)[2]}">${e(ingName(k))} ×</button>`).join('')}</div>` : ''}
+        ${sel.size ? `<div class="bx-picks">${[...sel].map((k) => `<button data-act="bar" data-b="rcing" data-k="${k}" class="on" style="--ic:${(ING[k.split('|')[0]] || ING.andet)[2]}">${e(k.split('|').map(ingName).join(' eller '))} ×</button>`).join('')}</div>` : ''}
         <div class="bx-picks bx-scroll">${pick.filter(([k]) => !sel.has(k)).map(([k, v]) => `<button data-act="bar" data-b="rcing" data-k="${k}" style="--ic:${v[2]}">${e(v[0])}</button>`).join('')}</div></div>
       <label class="bx-lbl">Mængder og fremgangsmåde<textarea class="bx-in bx-ta" data-rcf="how" placeholder="4 cl gin, 2 cl citron … Ryst med is og si op.">${e(f.how || '')}</textarea></label>
       <label class="bx-lbl">Genstande (ca.)<input class="bx-in" data-rcf="s" inputmode="decimal" value="${f.s ? String(f.s).replace('.', ',') : ''}" placeholder="fx 1,5"></label>
@@ -467,7 +455,7 @@ function drawWheel(rot = 0) {
   g.beginPath(); g.arc(0, 0, r - 18, 0, Math.PI * 2); g.fillStyle = '#7a5418'; g.fill();
   for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; g.beginPath(); g.arc(Math.cos(a) * (r - 11), Math.sin(a) * (r - 11), 4.5, 0, Math.PI * 2); g.fillStyle = '#fff3cf'; g.fill(); }
   g.rotate(rot);
-  ids.forEach((id, i) => { const rc = R.find((x) => x.id === id); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r - 24, i * step - Math.PI / 2, (i + 1) * step - Math.PI / 2); g.closePath(); g.fillStyle = WCOL[i % WCOL.length]; g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3; g.stroke();
+  ids.forEach((id, i) => { const rc = R.list.find((x) => x.id === id); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r - 24, i * step - Math.PI / 2, (i + 1) * step - Math.PI / 2); g.closePath(); g.fillStyle = WCOL[i % WCOL.length]; g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3; g.stroke();
     g.save(); g.rotate(i * step + step / 2 - Math.PI / 2); g.fillStyle = '#fff'; g.font = '600 26px Outfit, system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 4;
     let t = rc ? rc.n : ''; while (g.measureText(t).width > r - 110 && t.length > 4) t = t.slice(0, -2) + '…'; g.fillText(t, r - 40, 0); g.restore(); });
   g.restore();
@@ -543,13 +531,17 @@ export function act(b, el) {
   else if (b === 'mixgo') { const q = el.closest('.bx-card')?.querySelector('[data-barmix]'); if (q) s.q = q.value; mix(d.m || s.q); return; }
   else if (b === 'mixsave') { const r = s.res; if (r) { B().mine.push({ id: 'egen-' + uid(), n: r.navn, g: r.g, s: +r.genstande || 0, how: [(r.ingredienser || []).join(', '), r.fremgang].filter(Boolean).join('. '), r: [], o: [] }); persist(); C.toast(`${r.navn} er gemt under Opskrifter`); } return; }
   else if (b === 'newrc') { ui.sheet = { t: 'recipe', f: { g: 'rk', k: 'Egen', r: [] }, q: '' }; }
-  else if (b === 'editrc') { const m = B().mine.find((x) => x.id === d.id); if (m) ui.sheet = { t: 'recipe', f: { ...m, r: (m.r || []).slice() }, q: '' }; }
+  else if (b === 'editrc') { const m = allDrinks().find((x) => x.id === d.id); if (m) ui.sheet = { t: 'recipe', f: { id: m.id, n: m.n, g: m.g, k: m.k, s: m.s, how: m.how, o: (m.o || []).slice(), r: (m.r || []).map((x) => (Array.isArray(x) ? x.join('|') : x)) }, q: '' }; }
+  else if (b === 'unhide') { B().hidden = []; persist(); C.toast('De slettede opskrifter er tilbage'); }
+  else if (b === 'restore') { const ov = B().over || {}; delete ov[d.id]; B().over = ov; persist(); C.toast('Butlerens opskrift er hentet igen'); }
   else if (b === 'rcglas' || b === 'rckind' || b === 'rcing') { rcGrab(el); const f = s.f; if (b === 'rcglas') f.g = d.g; else if (b === 'rckind') f.k = d.k; else { const r = f.r || (f.r = []); const i = r.indexOf(d.k); if (i >= 0) r.splice(i, 1); else r.push(d.k); } }
   else if (b === 'saverc') { rcGrab(el); const f = s.f; if (!(f.n || '').trim()) { C.toast('Giv opskriften et navn'); return; }
-    const rec = { id: f.id || 'egen-' + uid(), n: f.n.trim(), g: f.g || 'rk', k: f.k || 'Egen', s: +String(f.s || '').replace(',', '.') || 0, how: (f.how || '').trim(), r: f.r || [], o: [] };
-    const mine = B().mine; const i = mine.findIndex((x) => x.id === rec.id); if (i >= 0) mine[i] = rec; else mine.push(rec); persist();
+    const rec = { id: f.id || 'egen-' + uid(), n: f.n.trim(), g: f.g || 'rk', k: f.k || 'Egen', s: +String(f.s || '').replace(',', '.') || 0, how: (f.how || '').trim(), r: (f.r || []).map((x) => (String(x).includes('|') ? String(x).split('|') : x)), o: f.o || [] };
+    if (R0.some((x) => x.id === rec.id)) { const ov = B().over || (B().over = {}); const { id, ...rest } = rec; ov[id] = rest; }
+    else { const mine = B().mine; const i = mine.findIndex((x) => x.id === rec.id); if (i >= 0) mine[i] = rec; else mine.push(rec); } persist();
     C.toast(`${rec.n} er gemt`); ui.sheet = { t: 'show', id: rec.id }; }
-  else if (b === 'delmine') { B().mine = B().mine.filter((m) => m.id !== d.id); persist(); ui.sheet = null; }
+  else if (b === 'delmine') { if (ui.delArm !== d.id) { ui.delArm = d.id; setTimeout(() => { if (ui.delArm === d.id) { ui.delArm = null; C.rerender(); } }, 4000); }
+    else { ui.delArm = null; if (R0.some((x) => x.id === d.id)) { const h = B().hidden || (B().hidden = []); if (!h.includes(d.id)) h.push(d.id); if (B().over) delete B().over[d.id]; } else B().mine = B().mine.filter((m) => m.id !== d.id); persist(); ui.sheet = null; C.toast('Opskriften er slettet'); } }
   C.rerender();
 }
 
@@ -706,6 +698,8 @@ const CSS = `
 .bx-ts{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.bx-ts em{font-style:normal;font-size:13px;opacity:.9}.bx-ts em b{font-size:16px;color:#ffd36a}
 .bx-chips .bx-stat{margin-left:auto;align-self:center}
 .bx-counter{grid-template-columns:repeat(7,minmax(0,1fr))}
+.bx-plate.warn{background:linear-gradient(#e2453a,#a8182a);color:#fff}
+.bx-note{margin:4px 0 6px;font-size:13px;opacity:.75}
 .bx-newrc{background:linear-gradient(#ffd36a,#f0a326)!important;color:#4a2405!important;border-color:#fff0b8!important;font-weight:600}
 .bx-glasses{display:flex;gap:8px;flex-wrap:wrap}.bx-glasses button{width:60px;height:60px;border-radius:14px;border:1.5px solid #c9a052;background:#2a1410;display:grid;place-items:center;padding:0}.bx-glasses button.on{background:#5a3016;border-color:#ffd36a;box-shadow:0 0 10px rgba(255,211,106,.5)}
 .bx-scroll{max-height:170px;overflow:auto}
