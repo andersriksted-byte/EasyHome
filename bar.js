@@ -5,6 +5,7 @@
 let C = null; // { settings, save, esc, toast, gm, md, rerender, gmOk, addShop }
 
 /* ---------- Ingredienser ---------- */
+import { drinkArt } from './drinkart.js';
 export const CATS = [['spirit', 'Spiritus'], ['likor', 'Likør'], ['bobler', 'Vin & bobler'], ['mixer', 'Mixere'], ['frugt', 'Frugt & urter'], ['andet', 'Andet']];
 export const ING = {
   gin: ['Gin', 'spirit', '#6fc7d9'], vodka: ['Vodka', 'spirit', '#dfe6ee'], rom_lys: ['Lys rom', 'spirit', '#f2e3b3'], rom_mork: ['Mørk rom', 'spirit', '#8a4a1f'],
@@ -232,63 +233,7 @@ function drinkCol(rc) { /* juice, mixere og likører farver mest; klar spiritus 
   ks.forEach((k) => { const [, cat, col] = ING[k]; const w = cat === 'mixer' ? 3 : cat === 'likor' || cat === 'bobler' ? 2.4 : cat === 'frugt' ? (['lime', 'citron', 'mynte', 'oliven', 'agurk'].includes(k) ? 0.3 : 1.6) : cat === 'spirit' ? 0.7 : 0.5; const c = hex(col); s[0] += c[0] * w; s[1] += c[1] * w; s[2] += c[2] * w; W += w; });
   return W ? s.map((v) => v / W) : hex(DCOL[rc.k] || '#e58ad9'); }
 let GID = 0;
-const GARN = {
-  wheel: (x, y, c, r = 9) => `<g transform="translate(${x} ${y}) rotate(-18)"><circle r="${r}" fill="${c}"/><circle r="${r - 1.6}" fill="#fff7d6"/><circle r="${r - 2.6}" fill="${c}" opacity=".55"/>${[0, 45, 90, 135].map((a) => `<path d="M0 0L${(r - 2.6) * Math.cos(a * Math.PI / 180)} ${(r - 2.6) * Math.sin(a * Math.PI / 180)}M0 0L${-(r - 2.6) * Math.cos(a * Math.PI / 180)} ${-(r - 2.6) * Math.sin(a * Math.PI / 180)}" stroke="#fff7d6" stroke-width="1"/>`).join('')}<path d="M0 0V${r}" stroke="#2a1a10" stroke-width="1.4" opacity=".55"/></g>`,
-  mint: (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 8V-6" stroke="#2f7a3a" stroke-width="1.6"/>${[[-6, -4, -30], [6, -6, 30], [-4, -12, -15], [5, -13, 20], [0, -17, 0]].map(([dx, dy, a]) => `<ellipse cx="${dx}" cy="${dy}" rx="3.4" ry="6" transform="rotate(${a} ${dx} ${dy})" fill="#3fae5a" stroke="#2a8a40" stroke-width=".8"/>`).join('')}</g>`,
-  straw: (x, y, h) => `<path d="M${x} ${y + h}L${x + 9} ${y - 6}" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M${x} ${y + h}L${x + 9} ${y - 6}" stroke="#e2253a" stroke-width="3.4" stroke-dasharray="3 3" stroke-linecap="round"/>`,
-  berry: (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M0 -7c6 0 8 4 7 8s-4 7-7 9c-3-2-6-5-7-9s1-8 7-8z" fill="${c}"/>${[[-3, -2], [2, -3], [0, 2], [3, 1], [-2, 4]].map(([a, b2]) => `<circle cx="${a}" cy="${b2}" r=".7" fill="#ffe9a8"/>`).join('')}<path d="M-4 -7l4 2 4-2-2-3h-4z" fill="#3fae5a"/></g>`,
-  olive: (x0, y0, x1, y1) => `<path d="M${x0} ${y0}L${x1} ${y1}" stroke="#d9b56a" stroke-width="1.6"/><ellipse cx="${x0 + (x1 - x0) * 0.55}" cy="${y0 + (y1 - y0) * 0.55}" rx="4.6" ry="3.6" fill="#7d8a2c" stroke="#5a6420"/><ellipse cx="${x0 + (x1 - x0) * 0.78}" cy="${y0 + (y1 - y0) * 0.78}" rx="4.6" ry="3.6" fill="#7d8a2c" stroke="#5a6420"/><circle cx="${x0 + (x1 - x0) * 0.55 + 1.6}" cy="${y0 + (y1 - y0) * 0.55}" r="1.2" fill="#c4301d"/>`,
-  passion: (x, y) => `<g transform="translate(${x} ${y})"><ellipse rx="8" ry="3.6" fill="#5a2a4a"/><ellipse rx="6.4" ry="2.6" fill="#f2c230"/>${[-3, 0, 3].map((d) => `<circle cx="${d}" cy="${d % 2 ? -.6 : .6}" r=".8" fill="#2a1a10"/>`).join('')}</g>`,
-  beans: (x, y) => [-5, 0, 5].map((d, i) => `<g transform="translate(${x + d} ${y + (i === 1 ? -0.6 : 0)}) rotate(${i * 30 - 30})"><ellipse rx="2.6" ry="1.8" fill="#3b2416"/><path d="M-2 0h4" stroke="#7a4a22" stroke-width=".6"/></g>`).join(''),
-  pine: (x, y) => `<g transform="translate(${x} ${y}) rotate(20)"><path d="M-8 4L8 4L0 -8z" fill="#f7d046" stroke="#c9a032"/><path d="M0 -8l-4 -8M0 -8l0 -10M0 -8l4 -8" stroke="#3fae5a" stroke-width="2"/></g>`,
-};
-function glass(rc, sz = 64) {
-  const g = G2[rc.g] || G2.rk; const id = 'bg' + (++GID); const ks = new Set(flat(rc).concat(rc.o || []));
-  const c = drinkCol(rc); const lit = (t) => rgb(c.map((v) => v + (255 - v) * t)); const drk = (t) => rgb(c.map((v) => v * t));
-  const fizz = g.bub || ['danskvand', 'tonic', 'sprite', 'cola', 'prosecco', 'ginger_beer', 'ginger_ale', 'energidrik'].some((k) => ks.has(k));
-  const cold = g.ice || ['mt', 'cp', 'fl'].includes(rc.g); const [ex, ey, erx] = g.e || [50, 20, 20]; const [sx, sy, srx] = g.s || [50, g.top, 18];
-  let liq;
-  if (rc.g === 'sh') { const ls = flat(rc).filter((k) => ING[k]).slice(0, 3); const n = Math.max(1, ls.length); const h = (87 - g.top) / n;
-    liq = ls.length ? ls.map((k, i) => `<rect x="0" y="${(g.top + i * h).toFixed(1)}" width="100" height="${(h + 0.5).toFixed(1)}" fill="${ING[k][2]}"/>`).join('') : `<rect x="0" y="${g.top}" width="100" height="60" fill="url(#${id}l)"/>`; }
-  else liq = `<rect x="0" y="${g.top}" width="100" height="70" fill="url(#${id}l)"/>`;
-  liq += `<rect x="0" y="${g.top}" width="100" height="70" fill="url(#${id}sd)"/>`;
-  const ice = g.ice ? [[41, g.top + 3, 14, 13], [53, g.top + 10, -12, 15], [37, g.top + 18, -8, 12]].map(([x, y, a, s], k) => `<g transform="rotate(${a} ${x + s / 2} ${y + s / 2})"><rect x="${x}" y="${y}" width="${s}" height="${s * 0.9}" rx="2.4" fill="url(#${id}ic)" stroke="#fff" stroke-opacity=".75" stroke-width=".7"/><path d="M${x + 2} ${y + 2.5}h${s * 0.45}" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".9"/></g>`).join('') : '';
-  const bub = fizz ? [[41, 72, 1.1], [57, 62, 0.9], [47, 50, 1.3], [61, 79, 1.2], [38, 60, 0.8], [53, 84, 1], [45, 66, 0.7], [59, 46, 0.8], [50, 76, 1.1]].filter(([, y]) => y > g.top + 3).map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-opacity=".85" stroke-width=".5"/>`).join('') : '';
-  const [rx, ry] = g.rim; let gar = '';
-  const cit = ['lime', 'citron', 'appelsin'].find((k) => ks.has(k)); const CC = { lime: ['#8fd14f', '#4f9a22'], citron: ['#ffe44d', '#d4a514'], appelsin: ['#ffad3b', '#e0701a'] };
-  const wheel = (x, y, [c1, c2], r = 9.5) => `<g transform="translate(${x} ${y}) rotate(-20)"><circle r="${r}" fill="${c2}"/><circle r="${r - 1.4}" fill="#fffbe6"/><circle r="${r - 2.4}" fill="${c1}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = k * Math.PI / 4; return `<path d="M0 0L${((r - 2.6) * Math.cos(a)).toFixed(2)} ${((r - 2.6) * Math.sin(a)).toFixed(2)}" stroke="#fffbe6" stroke-width=".9"/>`; }).join('')}<circle r="1.3" fill="#fffbe6"/><circle cx="${-r * 0.35}" cy="${-r * 0.35}" r="${r * 0.28}" fill="#fff" opacity=".35"/><path d="M0 0V${r + 0.5}" stroke="#1a1008" stroke-width="1.6" opacity=".6"/></g>`;
-  if (ks.has('oliven') && (rc.g === 'mt' || rc.g === 'cp')) gar += GARN.olive(rx - 2, ry - 10, 50, g.top + 10);
-  else if (ks.has('ananas') && (rc.k === 'Tiki' || g.tall)) gar += GARN.pine(rx, ry - 2);
-  else if (cit) gar += wheel(rx, ry, CC[cit], rc.g === 'mt' || rc.g === 'cp' ? 8 : 10);
-  if (ks.has('agurk') && !cit) gar += wheel(rx, ry, ['#bfe39a', '#2f6a2a'], 9);
-  if (ks.has('jordbaer') || ks.has('hindbaer')) gar += GARN.berry(cit ? rx - 16 : rx - 2, ry - 3, ks.has('jordbaer') ? '#e2253a' : '#d1245a');
-  if (ks.has('kirsebaer')) gar += `<g transform="translate(${cit ? rx - 15 : rx - 3} ${ry - 1})"><path d="M0 -3C2 -12 5 -15 9 -17" stroke="#3f7a2a" stroke-width="1.4" fill="none"/><circle r="5.5" fill="#b3122e"/><circle cx="-1.8" cy="-1.8" r="1.6" fill="#fff" opacity=".55"/></g>`;
-  if (ks.has('passionsfrugt')) gar += GARN.passion(44, g.top + 1);
-  if ((ks.has('kaffe') || ks.has('kaffelikor')) && (rc.g === 'mt' || rc.g === 'cp')) gar += GARN.beans(50, g.top + 1);
-  if (ks.has('mynte')) gar += `<g transform="translate(${g.tall ? 42 : 40} ${g.top - 2})"><path d="M0 9V-8" stroke="#2f7a3a" stroke-width="1.6"/>${[[-6, -4, -32], [6, -6, 30], [-4, -12, -15], [5, -13, 20], [0, -18, 0]].map(([dx, dy, a]) => `<g transform="rotate(${a} ${dx} ${dy})"><ellipse cx="${dx}" cy="${dy}" rx="3.6" ry="6.4" fill="url(#${id}mn)"/><path d="M${dx} ${dy - 5}V${dy + 5}" stroke="#2a7a3a" stroke-width=".6"/></g>`).join('')}</g>`;
-  const straw = (g.tall || rc.k === 'Tiki') && rc.g !== 'fl' ? `<g><path d="M55 ${g.top + 26}L66 2" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M55 ${g.top + 26}L66 2" stroke="#d9203a" stroke-width="3.6" stroke-dasharray="3.2 3.2" stroke-linecap="round"/><path d="M54.3 ${g.top + 26}L65.3 2" stroke="#fff" stroke-width=".8" opacity=".6"/></g>` : '';
-  const drops = cold ? [[33, g.top + 14], [62, g.top + 24], [36, g.top + 34], [65, g.top + 8], [58, g.top + 38]].filter(([, y]) => y < 86).map(([x, y], k) => `<ellipse cx="${x}" cy="${y}" rx="${0.8 + (k % 2) * 0.3}" ry="${1.2 + (k % 3) * 0.3}" fill="#fff" opacity=".55"/>`).join('') : '';
-  const salt = /saltkant|salt kant|sukkerkant/i.test(rc.how || '') ? `<ellipse cx="${ex}" cy="${ey}" rx="${erx}" ry="${(erx * 0.18).toFixed(1)}" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray=".6 1.3" stroke-linecap="round"/>` : '';
-  const foot = g.stem ? `<ellipse cx="50" cy="91" rx="18" ry="3" fill="rgba(0,0,0,.35)"/>` : `<ellipse cx="50" cy="${g.o.includes('a7') ? 91 : 93}" rx="${Math.min(26, erx)}" ry="3.2" fill="rgba(0,0,0,.35)"/>`;
-  return `<svg class="bx-gls" viewBox="0 0 100 100" width="${sz}" height="${sz}"><defs><clipPath id="${id}c"><path d="${g.i}"/></clipPath>
-    <linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lit(0.35)}"/><stop offset=".55" stop-color="${rgb(c)}"/><stop offset="1" stop-color="${drk(0.62)}"/></linearGradient>
-    <linearGradient id="${id}sd" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".72" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
-    <linearGradient id="${id}gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".15" stop-color="#fff" stop-opacity=".05"/><stop offset=".85" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>
-    <linearGradient id="${id}hl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="${id}ic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".5" stop-color="#e6f4ff" stop-opacity=".35"/><stop offset="1" stop-color="#bfe0ff" stop-opacity=".55"/></linearGradient>
-    <linearGradient id="${id}mn" x1="0" x2="1"><stop offset="0" stop-color="#5fcf6e"/><stop offset="1" stop-color="#2a8a40"/></linearGradient>
-    <linearGradient id="${id}st" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs>
-    ${foot}${straw}<ellipse cx="${ex}" cy="${ey}" rx="${erx}" ry="${(erx * 0.18).toFixed(1)}" fill="rgba(255,255,255,.05)" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
-    <path d="${g.o}" fill="url(#${id}gl)"/>
-    <g clip-path="url(#${id}c)">${liq}${ice}${bub}</g>
-    ${rc.g !== 'sh' ? `<ellipse cx="${sx}" cy="${sy}" rx="${srx}" ry="${(srx * 0.2).toFixed(1)}" fill="${lit(0.5)}" opacity=".9"/><ellipse cx="${sx - srx * 0.25}" cy="${sy - 0.3}" rx="${(srx * 0.45).toFixed(1)}" ry="${(srx * 0.07).toFixed(1)}" fill="#fff" opacity=".5"/>` : ''}
-    ${g.stem ? `<path d="${g.stem}" class="st" fill="none" stroke-width="3" stroke-linecap="round" stroke="url(#${id}st)"/>` : ''}${g.handle ? `<path d="${g.handle}" class="st" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round"/>` : ''}${g.base ? `<path d="${g.base}" fill="#fff" opacity=".28"/>` : ''}
-    <path d="${g.o}" class="gl" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M${ex - erx + 4} ${ey + 4}Q${ex - erx + 3} ${ey + 26} ${ex - erx + 7} ${ey + 46}" stroke="url(#${id}hl)" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".75"/>
-    <path d="M${ex + erx - 5} ${ey + 6}L${ex + erx - 6} ${ey + 16}" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
-    <ellipse cx="${ex}" cy="${ey}" rx="${erx}" ry="${(erx * 0.18).toFixed(1)}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.3" stroke-dasharray="${(erx * 1.6).toFixed(1)} ${(erx * 1.6).toFixed(1)}" stroke-dashoffset="${(erx * 0.8).toFixed(1)}"/>
-    ${drops}${salt}${gar}</svg>`;
-}
+const glass = (rc, sz = 64) => drinkArt(rc, sz, ING);
 const GLASS = G2;
 /* Lange ord på etiketten deles i midten (bindestreg kun hvis der deles), så teksten kan være der i to linjer */
 const lblTxt = (t) => String(t).split(/\s+/).map((x) => { const s = e(x); return x.length > 8 ? e(x.slice(0, Math.ceil(x.length / 2))) + '&shy;' + e(x.slice(Math.ceil(x.length / 2))) : s; }).join(' ');

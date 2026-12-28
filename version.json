@@ -1,5 +1,5 @@
 {
-  "version": "1.376.0",
+  "version": "1.377.0",
   "files": [
     "index.html",
     "app.js",
@@ -68,9 +68,20 @@
     "bar-b75.png",
     "bar-b50.png",
     "bar-b25.png",
-    "bar-b0.png"
+    "bar-b0.png",
+    "drinkart.js"
   ],
   "notes": [
+    {
+      "version": "1.377.0",
+      "date": "29. december 2026",
+      "title": "Nye drink-illustrationer",
+      "items": [
+        "Alle drinks er tegnet helt forfra, så hver drink ligner sig selv – Moscow mule i kobberkrus, Mint julep i sølvbæger og tiki-drinks i høje glas med paraply.",
+        "Farver og lag passer til drinken: Tequila sunrise går fra orange til rød, White russian har fløde på toppen, og Espresso martini har crema med tre bønner.",
+        "Pynten er med: appelsinskal, oliven på pind, kirsebær, ananas, mynte, knust is og damp på de varme."
+      ]
+    },
     {
       "version": "1.376.0",
       "date": "29. december 2026",
