@@ -1,5 +1,5 @@
 {
-  "version": "1.378.0",
+  "version": "1.379.0",
   "files": [
     "index.html",
     "app.js",
@@ -72,6 +72,17 @@
     "drinkart.js"
   ],
   "notes": [
+    {
+      "version": "1.379.0",
+      "date": "29. december 2026",
+      "title": "Anledninger, nemme drinks og 25 nye mocktails",
+      "items": [
+        "Barkortet kan nu vise drinks efter anledning – Nytår, Velkomst, Fest, Date night, After dinner, Brunch, Sommer og Jul – og knappen Nem viser dem, der bare hældes i glasset.",
+        "Hver opskrift er delt op i ingredienser, trin for trin og pynt.",
+        "25 nye drinks uden alkohol, bl.a. Passionssky, Tropisk kokos, Fersken-fizz, Rabarber-lemonade, Virgin hugo og Tiramisu uden.",
+        "Min bar: vælg flaskens størrelse, og har I flere af samme slags, vises fx \"1 uåbnet + ½\"."
+      ]
+    },
     {
       "version": "1.378.0",
       "date": "29. december 2026",

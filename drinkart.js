@@ -60,7 +60,7 @@ const sparkle = (x, y, s = 1) => `<path transform="translate(${f(x)} ${f(y)}) sc
 const cream = (cx, y, w) => `<g>${[[-0.62, 1.5, 0.34], [-0.2, -1.5, 0.42], [0.28, -1, 0.4], [0.64, 1.8, 0.32], [0, -5.5, 0.34], [-0.38, -4, 0.26], [0.36, -4.4, 0.26]].map(([dx, dy, r]) => `<circle cx="${f(cx + dx * w)}" cy="${f(y + dy)}" r="${f(r * w)}" fill="#fffaf0"/>`).join('')}<path d="M${f(cx - w * 0.55)} ${f(y - 2)}Q${f(cx - w * 0.2)} ${f(y - 9)} ${f(cx + w * 0.2)} ${f(y - 7)}" stroke="#e8dcc4" stroke-width="1" fill="none"/></g>`;
 
 /* ---------- farver ---------- */
-const CLEAR = new Set(['gin', 'vodka', 'rom_lys', 'tequila', 'cachaca', 'mezcal', 'sambuca']);
+const CLEAR = new Set(['gin0', 'gin', 'vodka', 'rom_lys', 'tequila', 'cachaca', 'mezcal', 'sambuca']);
 const SODA = new Set(['tonic', 'danskvand', 'sprite']);
 const OVR = { lime: '#dbe89c', citron: '#f5eba0', passionsfrugt: '#f6b21e', appelsin: '#ffa62b', mynte: '#dfeec0', agurk: '#dcefc0', ingefaer: '#ecd9a0', aeg: '#f6ecd0', jordbaer: '#ee3b52', hindbaer: '#e22c63', kokos: '#fff8e8', honning: '#f0b030' };
 const NAMED = [[/blue lagoon/, '#1b86ee'], [/long island/, '#b8651c'], [/espresso martini/, '#24110a'], [/old fashioned/, '#c8701c'], [/pi[ñn]a colada/, '#fff2c0'], [/painkiller/, '#ffd98a'], [/mojito|nojito/, '#e4f1c6'], [/cosmopolitan/, '#ee3d63'], [/aperol spritz/, '#ff7a1a'], [/manhattan|rob roy/, '#9a2412'], [/mai tai/, '#e0801c'], [/gløgg/, '#6a0f22'], [/hugo/, '#eef3c4'], [/sangria/, '#8a1230'], [/^kir$/, '#d2425c'], [/kir royal/, '#d0304e'], [/hvid portvin/, '#f2da8c'], [/mudslide/, '#b8895a'], [/singapore/, '#ea4a5c'], [/french martini/, '#cc4a7a'], [/negroni|boulevardier/, '#c9142c'], [/whisky highball|whisky ginger|rom & ginger|presbyterian|mamie/, '#e2b04a'], [/sazerac|rusty nail|bobby burns|tequila old fashioned|oaxaca/, '#c8701c'], [/ranch water/, '#eaf4e0']];
@@ -79,10 +79,10 @@ export function drinkArt(rc, sz, ING) {
   const req = (rc.r || []).map((x) => (Array.isArray(x) ? x[0] : x)); const ks = new Set([...req, ...(rc.o || [])]);
   const has = (...k) => k.some((x) => ks.has(x)); const need = (...k) => k.some((x) => req.includes(x));
   let t = GL[rc.g] ? rc.g : 'rk'; if (/mule/.test(name)) t = 'cu'; else if (/julep/.test(name)) t = 'ju'; else if (rc.k === 'Tiki' && t === 'hb') t = 'hu';
-  const g = GL[t]; const cx = g.cx || 50; const [rx0, ry0, rrx, rry] = g.rim; const metal = !!g.metal; const hot = rc.k === 'Varm';
+  const g = GL[t]; const cx = g.cx || 50; const [rx0, ry0, rrx, rry] = g.rim; const metal = !!g.metal; const hot = rc.k === 'Varm' || /^varm /.test(name);
   const c = baseCol(req, ING, name);
   const creamy = need('kokos', 'irish_cream', 'kakao', 'maelk', 'tomatjuice') || (need('flode') && !need('kaffe', 'kaffelikor'));
-  const fizz = !hot && (t === 'fl' || has('danskvand', 'tonic', 'sprite', 'cola', 'prosecco', 'ginger_beer', 'ginger_ale', 'energidrik'));
+  const fizz = !hot && (t === 'fl' || has('danskvand', 'tonic', 'sprite', 'cola', 'prosecco', 'bobler0', 'ginger_beer', 'ginger_ale', 'energidrik'));
   const crushed = !hot && (metal || need('mynte') || t === 'hu' || /caipir|bramble|smash|mai tai|nojito/.test(name));
   const noIce = /sazerac/.test(name);
   const big = !noIce && !crushed && t === 'rk' && (rc.k === 'Klassiker' || /godfather|connection|penicillin|gold rush|baileys/.test(name));
@@ -101,7 +101,7 @@ export function drinkArt(rc, sz, ING) {
   if (hot && need('flode') && need('kaffe')) stops = [[0, hex('#fffaf0')], [0.2, hex('#f1e6d0')], [0.23, hex('#3b2416')], [1, hex('#170c06')]], surf = hex('#fffdf6');
   if (need('aeg') || (has('aeg') && /sour|fizz|lady|clover/.test(name)) || /pisco/.test(name)) foam = ['#fff8ea', '#efe3c8'];
   if (need('kaffe') && (t === 'mt' || t === 'cp')) foam = ['#dcae7c', '#b9844e'];
-  if (/colada|painkiller/.test(name)) foam = ['#fffdf2', '#f2e7c0'];
+  if (/colada|painkiller|kokos|sky$|vaniljemælk/.test(name)) foam = ['#fffdf2', '#f2e7c0'];
   if (foam) surf = hex(foam[0]);
   const gs = (arr) => arr.map(([o, col]) => `<stop offset="${o}" stop-color="${rgb(col)}"/>`).join('');
   let liq = '';
@@ -155,6 +155,7 @@ export function drinkArt(rc, sz, ING) {
   if (cherryOn) front += stemmed || t === 'rk' ? pick(rx0 - rrx * 0.25, ry0 - 10, cx + hwT * 0.3, top + 5, [(x, y) => cherry(x, y, 0.9).replace(/<path[^>]*stroke="#4d7a2a"[^>]*>/, '')]) : cherry(cx - hwT * 0.2, top - 4);
   if (need('jordbaer')) front += strawberry(rx0 - rrx + 5, ry0 - 1, t === 'fl' ? 0.8 : 1);
   if (need('hindbaer')) front += pick(rx0 - rrx * 0.2, ry0 - 9, cx + hwT * 0.35, top + 4, [(x, y) => berry(x, y, '#e22c63', '#b81a4a'), (x, y) => berry(x, y, '#e22c63', '#b81a4a')]);
+  if (need('blaabaer')) front += pick(rx0 - rrx * 0.2, ry0 - 9, cx + hwT * 0.35, top + 4, [(x, y) => berry(x, y, '#3a2a7a', '#5a4aa8'), (x, y) => berry(x, y, '#3a2a7a', '#5a4aa8')]);
   if (/bramble/.test(name)) front += berry(cx - 4, top - 5, '#3a1040', '#5a1a5e') + berry(cx + 5, top - 4, '#3a1040', '#5a1a5e');
   if (need('passionsfrugt') && stemmed) front += passion(cx + 2, top + 0.5);
   if (need('kaffe', 'kaffelikor') && (t === 'mt' || t === 'cp')) front += beans(cx, top);
@@ -164,7 +165,7 @@ export function drinkArt(rc, sz, ING) {
   if (/gløgg/.test(name)) front += wedge(edgeX - 3, edgeY, 8.5, CIT.appelsin, -60);
   if (hot) front += steam(cx, ry0 - 6);
   if (/margarita|paloma|tequila-shot|batanga|cantarito/.test(name) || /salt ?kant|sukkerkant/i.test(rc.how || '') || /lemon drop/.test(name)) front += `<ellipse cx="${rx0}" cy="${ry0}" rx="${rrx}" ry="${rry}" fill="none" stroke="#fff" stroke-width="2.8" stroke-dasharray=".7 1.2" stroke-linecap="round"/>`;
-  if (t === 'fl' || (need('prosecco') && stemmed)) front += sparkle(rx0 + rrx + 5, ry0 + 6, 0.9) + sparkle(rx0 - rrx - 6, ry0 + 20, 0.6);
+  if (t === 'fl' || (need('prosecco', 'bobler0') && stemmed)) front += sparkle(rx0 + rrx + 5, ry0 + 6, 0.9) + sparkle(rx0 - rrx - 6, ry0 + 20, 0.6);
   /* glasset */
   const glow = `<circle cx="${cx}" cy="${f((top + Math.min(bot, 80)) / 2)}" r="46" fill="url(#${id}g)"/>`;
   const shadow = `<ellipse cx="${g.sh[0]}" cy="${g.sh[1]}" rx="${g.sh[2]}" ry="3.2" fill="#000" opacity=".4"/><ellipse cx="${g.sh[0]}" cy="${g.sh[1] + 0.6}" rx="${f(g.sh[2] * 0.6)}" ry="1.6" fill="${rgb(c)}" opacity=".3"/>`;
