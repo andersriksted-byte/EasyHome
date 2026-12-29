@@ -1,5 +1,5 @@
 {
-  "version": "1.402.0",
+  "version": "1.403.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,16 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.403.0",
+      "date": "29. december 2026",
+      "title": "Historien bag drinken",
+      "items": [
+        "Hver drink kan nu have en lille historie om oprindelse eller en sjov kendsgerning – lige til at fortælle gæsterne.",
+        "Nye drinks får historien med, når de hentes. På de gamle trykker I Fortæl historien.",
+        "Historien kan rettes eller skrives selv under Ret."
+      ]
+    },
     {
       "version": "1.402.0",
       "date": "29. december 2026",
