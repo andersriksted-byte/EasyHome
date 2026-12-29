@@ -1,5 +1,5 @@
 {
-  "version": "1.397.1",
+  "version": "1.397.2",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,14 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.397.2",
+      "date": "29. december 2026",
+      "title": "Samme tykkelse på al skrift i baren",
+      "items": [
+        "Den lyse skrift på mørk bund er gjort tyndere, så den ikke længere ser fed ud ved siden af skriften på guldknapperne."
+      ]
+    },
     {
       "version": "1.397.1",
       "date": "29. december 2026",

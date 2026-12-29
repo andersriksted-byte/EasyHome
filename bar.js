@@ -1485,4 +1485,9 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx .ln.no[data-b]{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}.bx .ln.bx-ingp{display:block;padding:6px 0 10px}.bx .ln.bx-ingp .bx-picks{max-height:150px;overflow:auto}
 .bx-dimg{object-fit:cover;border-radius:14px;flex:none;display:block;background:#1a0e08}.bx-ct .bx-dimg{width:150px!important;height:150px!important;border-radius:18px;border:2px solid #c9a052}.bx-mr .bx-dimg{border-radius:10px}.bx .bx-amt{font-weight:500;color:#ffe6a8;margin-right:2px}
 /* Beskeder i baren (tomt barkort m.m.) står som almindelig tekst i barens egen stil – den gamle hvide taleboble fra den tegnede butler så ud som en fremmed skrift (brugeren, dec. 2026) */
-.bx .bx-say{position:static!important;transform:none!important;margin:0!important;max-width:560px;background:none!important;box-shadow:none!important;border-radius:0;padding:0;color:#ffe6a8;font-size:19px;font-weight:500;line-height:1.35;text-align:center}.bx .bx-say::after{display:none!important}`;
+.bx .bx-say{position:static!important;transform:none!important;margin:0!important;max-width:560px;background:none!important;box-shadow:none!important;border-radius:0;padding:0;color:#ffe6a8;font-size:19px;font-weight:500;line-height:1.35;text-align:center}.bx .bx-say::after{display:none!important}
+/* ENS TYKKELSE FOR ØJET (brugeren, 29. dec. 2026: lys skrift på mørk bund så fed ud, mørk skrift på guld så tynd ud – "to skrifttyper"): lys tekst på mørk bund er altid 400, mørk tekst på guld/lys flade er 500. */
+.bx button,.bx select,.bx label.bx-tup,.bx h2,.bx h3,.bx h4,.bx b,.bx .bx-say,.bx .bx-mr b,.bx .bx-webr b{font-weight:400!important}
+.bx small,.bx em,.bx input,.bx textarea,.bx .bx-sign{font-weight:400!important}
+.bx .bx-gold,.bx .bx-gold *,.bx .bx-bimg i,.bx .bx-bimg i *{font-weight:500!important}
+.bx .bx-say{font-size:17px}`;
