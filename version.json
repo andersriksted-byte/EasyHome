@@ -1,5 +1,5 @@
 {
-  "version": "1.388.1",
+  "version": "1.388.2",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.388.2",
+      "date": "29. december 2026",
+      "title": "Rund mikrofon i baren",
+      "items": [
+        "Bestil-knappen i barens menulinje er nu en rund mikrofonknap helt til højre.",
+        "Tryk på den, og sig hvilken drink I vil have."
+      ]
+    },
     {
       "version": "1.388.1",
       "date": "29. december 2026",

@@ -652,13 +652,13 @@ function vSheet() {
 function topSub() { const best = allDrinks().map((r) => ({ r, ...rateOf(r.id) })).filter((x) => x.n).sort((a, b) => (b.avg - a.avg) || (b.n - a.n))[0]; return best ? `★ ${best.r.n}` : 'giv stjerner'; }
 export function render() {
   const v = ui.v; const mk = canMake().length;
-  const nav = [['home', 'Baren', 'Bartenderen'], ['make', 'Barkort', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ...(C.hub && C.hub() ? [['talk', `${ICO.mic} Bestil`, 'sig en drink']] : []), ['top', 'Topliste', topSub()], ['shelf', 'Barskabet', `${nBottles()} flasker`]];
+  const nav = [['home', 'Baren', 'Bartenderen'], ['make', 'Barkort', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['top', 'Topliste', topSub()], ['shelf', 'Barskabet', `${nBottles()} flasker`]];
   const bgN = 'bar-back';
   const back = hasMed(bgN) && v !== 'home';
   const bu = back && MED[bgN] && MED[bgN].u;
   return `<div class="bx${back ? ' back' : ''}${back && bgN === 'bar-cab' ? ' cab' : ''}"${bu ? ` style="--bxbg:url(${bu})"` : ''}>${back ? `<img class="bx-bgimg" data-barmed="${bgN}" alt="" hidden>` : ''}
     ${v !== 'home' || hasMed('bar-photo') ? '' : `<div class="bx-hdr${hasMed('bar-logo') ? ' logo' : ''}">${hasMed('bar-logo') ? '<img class="bx-logo" data-barmed="bar-logo" alt="">' : '<div class="bx-sign"><span>Baren</span></div>'}</div>`}
-    <div class="bx-counter">${nav.map(([k, l, s]) => `<button class="bx-plate${(v === k || (k === 'value' && v === 'shelf' && false)) ? ' on' : ''}" data-act="bar" data-b="${k === 'talk' ? 'talk' : 'v'}" data-v="${k}"><b>${l}</b><small>${e(s)}</small></button>`).join('')}</div>
+    <div class="bx-counter${C.hub && C.hub() ? ' mic' : ''}">${nav.map(([k, l, s]) => `<button class="bx-plate${(v === k || (k === 'value' && v === 'shelf' && false)) ? ' on' : ''}" data-act="bar" data-b="${k === 'talk' ? 'talk' : 'v'}" data-v="${k}"><b>${l}</b><small>${e(s)}</small></button>`).join('')}${C.hub && C.hub() ? `<button class="bx-micb${ui.talk ? ' on' : ''}" data-act="bar" data-b="talk" aria-label="Bestil med stemmen">${ICO.mic}</button>` : ''}</div>
     <div class="bx-body${v === 'home' ? ' home' : ''}">${v === 'top' ? vTop() : v === 'make' ? vMake() : v === 'buy' ? vBuy() : v === 'shelf' || v === 'value' ? vShelf() : vHome()}</div>
     ${vSheet()}</div>`;
 }
@@ -1084,6 +1084,9 @@ const CSS = `
    Spærrede versaler bruges kun til små etiketter: menuknappernes titel, afsnitsoverskrifter og drinknavne på barkortet. */
 .bx,.bx button,.bx input,.bx select,.bx textarea,.bx label,.bx h1,.bx h2,.bx h3,.bx h4,.bx h5{font-family:Outfit,system-ui,sans-serif}
 .bx-gold,.bx-mini,.bx-newrc,.bx-opt,.bx-chips button,.bx-tog button,.bx-seg button,.bx-seg2 button,.bx-who button,.bx-tup,.bx-add .bx-plate{letter-spacing:0!important;font-weight:600}
+/* rund mikrofon helt til højre i menulinjen (brugerens valg dec. 2026) – kun vægskærmen */
+.bx .bx-counter.mic{grid-template-columns:repeat(5,minmax(0,1fr)) 58px}
+.bx-micb{width:58px;height:58px;align-self:center;border-radius:50%;border:2px solid transparent;background:var(--lak) padding-box,var(--brass) border-box;color:#ffe6a8;display:grid;place-items:center;padding:0}.bx-micb .bx-ic{width:28px;height:28px;margin:0}.bx-micb.on{background:linear-gradient(180deg,#e0354a,#8a0f20);border-color:#fff3c8;color:#fff}
 .bx-ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.35em}
 .bx-sec{margin:12px 0 4px;font:600 12px Outfit,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#e9c46a}
 .bx-steps{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.bx-steps .ln{display:flex;gap:10px;align-items:flex-start}
@@ -1232,7 +1235,7 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx-tn{min-width:0}.bx-tn b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bx-tn small{font-size:13px;opacity:.8}
 .bx-ts{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.bx-ts em{font-style:normal;font-size:13px;opacity:.9}.bx-ts em b{font-size:16px;color:#ffd36a}
 .bx-chips .bx-stat{margin-left:auto;align-self:center}
-.bx-counter{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bx-counter{grid-template-columns:repeat(5,minmax(0,1fr))}
 .bx-plate.warn{background:linear-gradient(#e2453a,#a8182a);color:#fff}
 .bx-note{margin:4px 0 6px;font-size:13px;opacity:.75}
 .bx-newrc{background:linear-gradient(#ffd36a,#f0a326)!important;color:#4a2405!important;border-color:#fff0b8!important;font-weight:600}
