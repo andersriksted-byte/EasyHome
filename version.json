@@ -1,5 +1,5 @@
 {
-  "version": "1.379.2",
+  "version": "1.380.0",
   "files": [
     "index.html",
     "app.js",
@@ -72,6 +72,16 @@
     "drinkart.js"
   ],
   "notes": [
+    {
+      "version": "1.380.0",
+      "date": "29. december 2026",
+      "title": "Barkortets kartotek",
+      "items": [
+        "Barkortet filtreres nu i et gammeldags kartotek: små træskuffer med messingskilte.",
+        "Tre rækker skuffer – slags, jeres flasker og anledning – og den valgte skuffe er trukket ud.",
+        "Tallet på hver skuffe viser, hvor mange drinks der ligger i den."
+      ]
+    },
     {
       "version": "1.379.2",
       "date": "29. december 2026",

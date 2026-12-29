@@ -470,6 +470,17 @@ function makeRes() {
   if (now.length || (q && rest.length)) return `${now.length ? grid(now) : `<div class="bx-empty sm">${say(q ? 'Det kan I ikke lave lige nu – men her er de på barkortet:' : 'Ingen drinks i den slags.')}</div>`}${q && rest.length ? `<h3>Andre opskrifter · mangler noget</h3>${grid(rest)}` : ''}`;
   return `<div class="bx-empty">${say(B().items.length ? (q ? 'Ingen opskrifter matcher.' : 'Ingen drinks matcher – se Køb for flere.') : 'Tilføj jeres flasker under Min bar – eller tryk Alle opskrifter for at se dem alle.')}</div>${q && C.gmOk() ? `<div class="bx-acts" style="justify-content:center">${btn('askfind', `Find “${e(ui.q.trim())}” og sæt den på barkortet`, `data-n="${e(ui.q.trim())}"`, 'bx-gold')}</div>` : ''}`;
 }
+/* Kartoteket (dec. 2026, brugerens valg): filtrene som et gammelt kartoteksskab – tre rækker små træskuffer med messingskilt (slags · flasker · anledning);
+   den valgte skuffe er trukket ud (kort stikker op). Første skuffe i hver række = alt i rækken. Ingen slørede skygger (prikker på vægskærmen). */
+function kartotek(h, scoped, base, cats) {
+  const dr = (b, name, n, extra, on) => `<button class="kx-d${on ? ' on' : ''}" data-act="bar" data-b="${b}" ${extra}><span class="kx-l"><b>${e(name)}</b><i>${n}</i></span><u></u></button>`;
+  const hasIng = (r, k) => flat(r).includes(k) || (r.r || []).some((x) => Array.isArray(x) && x.includes(k));
+  const kinds = cats.map((c) => dr('f', c === 'Alle' ? 'Slags' : (KIND_T[c] || c), c === 'Alle' ? base.length : base.filter((r) => r.k === c).length, `data-f="${e(c)}"`, ui.f === c)).join('');
+  const sp = spirits(); const bottles = sp.length ? dr('ing', 'Flasker', base.length, 'data-k=""', !ui.ing) + sp.map((k) => dr('ing', ingName(k).split(' (')[0].split(' / ')[0], base.filter((r) => hasIng(r, k)).length, `data-k="${k}"`, ui.ing === k)).join('') : '';
+  const pool = scoped.filter((r) => !ui.easy || easy(r));
+  const occ = dr('occ', 'Anledning', pool.length, 'data-o=""', !ui.occ) + OCCS.map((o) => dr('occ', o, pool.filter((r) => occOf(r).includes(o)).length, `data-o="${e(o)}"`, ui.occ === o)).join('') + dr('easy', 'Nemme', scoped.filter((r) => easy(r) && (!ui.occ || occOf(r).includes(ui.occ))).length, '', !!ui.easy);
+  return `<div class="kx"><div class="kx-r">${kinds}</div>${bottles ? `<div class="kx-r">${bottles}</div>` : ''}<div class="kx-r">${occ}</div></div>${(B().hidden || []).length ? `<div class="bx-chips">${btn('unhide', `Gendan slettede (${B().hidden.length})`, '', 'bx-unh')}</div>` : ''}`;
+}
 function vMake() {
   const h = have(); const scoped = ui.scope === 'alle' ? allDrinks() : allDrinks().filter((r) => !missing(r, h).length); const base = scoped.filter(occOk);
   const cats = ['Alle', ...new Set(allDrinks().map((r) => r.k))].filter((c) => c === 'Alle' || base.some((r) => r.k === c));
@@ -477,9 +488,8 @@ function vMake() {
   return `<div class="bx-tl1 bx-tlm"><input class="bx-q" data-barq type="search" enterkeyhint="search" placeholder="Søg drink eller ingrediens" value="${e(ui.q)}">
       <div class="bx-tog">${btn('scope', `Kan laves nu <em>${allDrinks().filter((r) => !missing(r, h).length).length}</em>`, 'data-s="nu"', ui.scope !== 'alle' ? 'on' : '')}${btn('scope', `Hele kortet <em>${allDrinks().length}</em>`, 'data-s="alle"', ui.scope === 'alle' ? 'on' : '')}</div>
       <select class="bx-sel" data-barsort aria-label="Sortér">${sorts.map(([k, l]) => `<option value="${k}"${ui.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      <select class="bx-sel bx-occ${ui.occ ? ' on' : ''}" data-barocc aria-label="Anledning"><option value="">Anledning</option>${OCCS.map((o) => `<option value="${o}"${ui.occ === o ? ' selected' : ''}>${o}</option>`).join('')}</select>
       ${btn('newrc', '＋', 'aria-label="Ny opskrift"', 'bx-plus')}${C.gmOk() ? `<label class="bx-plus" aria-label="Opskrift fra billede"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*" id="bxShot" hidden></label>` : ''}</div>
-    <div class="bx-chips bx-scrollx">${cats.map((c) => btn('f', `${e(c)} <em>${c === 'Alle' ? base.length : base.filter((r) => r.k === c).length}</em>`, `data-f="${e(c)}"`, ui.f === c ? 'on' : '') + (c === 'Alle' ? btn('easy', `Nem <em>${scoped.filter((r) => easy(r) && (!ui.occ || occOf(r).includes(ui.occ))).length}</em>`, '', 'bx-easy' + (ui.easy ? ' on' : '')) : '')).join('')}${spirits().length ? `<i class="bx-div"></i>${spirits().map((k) => btn('ing', `${e(ingName(k).split(' (')[0])} <em>${base.filter((r) => flat(r).includes(k) || (r.r || []).some((x) => Array.isArray(x) && x.includes(k))).length}</em>`, `data-k="${k}"`, 'bx-ingc' + (ui.ing === k ? ' on' : ''))).join('')}` : ''}${(B().hidden || []).length ? btn('unhide', `Gendan slettede (${B().hidden.length})`, '', 'bx-unh') : ''}</div>
+    ${kartotek(h, scoped, base, cats)}
     ${ui.ing && C.gmOk() ? `<div class="bx-mixme">${btn('mixwith', `✨ Bland noget til mig med ${e(ingName(ui.ing).split(' (')[0].toLowerCase())}`, `data-k="${ui.ing}"`, 'bx-gold')}</div>` : ''}
     <div class="bx-res">${makeRes()}</div>`;
 }
@@ -776,7 +786,8 @@ export function act(b, el) {
   else if (b === 'f') ui.f = d.f;
   else if (b === 'easy') ui.easy = !ui.easy;
   else if (b === 'buymode') ui.buy = d.m;
-  else if (b === 'ing') ui.ing = ui.ing === d.k ? null : d.k;
+  else if (b === 'ing') ui.ing = !d.k || ui.ing === d.k ? null : d.k;
+  else if (b === 'occ') ui.occ = !d.o || ui.occ === d.o ? '' : d.o;
   else if (b === 'mixwith') { ui.sheet = { t: 'mix', q: 'Med ' + ingName(d.k).split(' (')[0].toLowerCase() }; C.rerender(); mix(ui.sheet.q); return; }
   else if (b === 'noop') return;
   else if (b === 'talk') { talk(); return; }
@@ -825,7 +836,7 @@ export function act(b, el) {
 }
 
 /* Tegn hjulet, når siden er tegnet; søgefelter */
-export function after() { if (!ui.spin) drawWheel(ui.rot || 0); fit(); fillMedia(); stagger(); }
+export function after() { if (!ui.spin) drawWheel(ui.rot || 0); fit(); fillMedia(); stagger(); document.querySelectorAll('.kx-r').forEach((r) => { const o = r.querySelector('.kx-d.on'); if (o && r.scrollWidth > r.clientWidth) r.scrollLeft = Math.max(0, o.offsetLeft - r.offsetLeft - (r.clientWidth - o.offsetWidth) / 2); }); }
 /* Opskriften kommer frem linje for linje (kun første gang drinken åbnes) */
 function stagger() {
   const c = document.querySelector('.bx-card.glass:not(.done)'); if (!c || c._st) return; c._st = true; const id = (ui.sheet || {}).id;
@@ -953,6 +964,19 @@ const CSS = `
 .bx-sel option{background:#1a0c08;color:#ffe6a8}
 .bx-sel.bx-occ{padding:0 34px 0 14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffe6a8' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center,var(--lak) padding-box,var(--brass) border-box}
 .bx-sel.bx-occ.on{color:#fff;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center,linear-gradient(180deg,#5a1420,#320a12) padding-box,var(--brass) border-box}
+.kx{margin:0 0 14px;padding:8px;border-radius:12px;border:3px solid #120703;display:flex;flex-direction:column;gap:5px;background:linear-gradient(180deg,#241108,#120703)}
+.kx-r{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-top:7px}.kx-r::-webkit-scrollbar{display:none}
+.kx-d{position:relative;flex:1 0 104px;min-width:104px;height:72px;padding:8px 8px 0;border-radius:5px;border:1px solid #1c0d06;border-top-color:#a8693a;border-left-color:#8a5028;color:#3a2210;
+  background:repeating-linear-gradient(92deg,rgba(0,0,0,0) 0 7px,rgba(30,12,4,.16) 7px 8px,rgba(0,0,0,0) 8px 19px,rgba(255,200,140,.05) 19px 20px),linear-gradient(180deg,#7a4322 0%,#5e3117 55%,#4a2511 100%);display:flex;flex-direction:column;align-items:center;gap:6px;font-family:Outfit,system-ui,sans-serif}
+.kx-l{width:100%;height:36px;border-radius:3px;border:2px solid transparent;background:linear-gradient(#f4e8c8,#e6d6ac) padding-box,var(--brass) border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;overflow:hidden}
+.kx-l b{max-width:100%;padding:0 3px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kx-l i{position:absolute;right:8px;bottom:5px;font-style:normal;font-size:12px;font-weight:600;color:#f0d9a8}.kx-d.on .kx-l i{color:#fff3c8}
+.kx-d u{width:38px;height:11px;border-radius:2px 2px 19px 19px;background:var(--brass);border:1px solid #5a3a10;text-decoration:none}
+.kx-d::before{content:"";position:absolute;left:5px;right:5px;top:-7px;height:7px;border-radius:2px 2px 0 0;background:repeating-linear-gradient(90deg,#f4e8c8 0 5px,#cdb98a 5px 6px);opacity:0}
+.kx-d.on{border-color:#ffe2a0;background:repeating-linear-gradient(92deg,rgba(0,0,0,0) 0 7px,rgba(30,12,4,.12) 7px 8px,rgba(0,0,0,0) 8px 19px,rgba(255,220,160,.08) 19px 20px),linear-gradient(180deg,#a86434 0%,#8a4c24 55%,#6e3a1a 100%)}
+.kx-d.on::before{opacity:1}.kx-d.on .kx-l{background:linear-gradient(#fffbe8,#ffeeb8) padding-box,var(--brass) border-box}.kx-d.on .kx-l b{color:#6a0f1c}
+.kx-d:active{transform:translateY(1px)}
+@media (max-width:640px){.kx{padding:6px}.kx-d{flex:0 0 100px;min-width:100px;height:68px}.kx-l{height:34px}}
 .bx-sec{margin:12px 0 4px;font:600 12px Outfit,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#e9c46a}
 .bx-steps{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.bx-steps .ln{display:flex;gap:10px;align-items:flex-start}
 .bx-steps .ln b{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid #c9a052;color:#ffe6a8;font-size:14px;font-weight:600;display:grid;place-items:center;margin-top:-1px}
