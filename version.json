@@ -1,5 +1,5 @@
 {
-  "version": "1.389.0",
+  "version": "1.389.1",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,16 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.389.1",
+      "date": "29. december 2026",
+      "title": "Ens skrift i baren",
+      "items": [
+        "Al tekst i baren har nu samme skrift og tykkelse – knapper i to faste størrelser.",
+        "Plus, flueben, hjerte og lykkehjul i knapperne er tegnet i samme streg i stedet for farvede tegn.",
+        "Den skrå skrift på barkortet er væk."
+      ]
+    },
     {
       "version": "1.389.0",
       "date": "29. december 2026",
