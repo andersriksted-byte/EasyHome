@@ -1,5 +1,5 @@
 {
-  "version": "1.389.2",
+  "version": "1.389.3",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.389.3",
+      "date": "29. december 2026",
+      "title": "Hver flaske sit eget billede",
+      "items": [
+        "Et billede vises aldrig længere på flere flasker på én gang.",
+        "Billeder, der før kom på flere flasker af samme slags, er taget af – læg det på den rigtige flaske igen."
+      ]
+    },
     {
       "version": "1.389.2",
       "date": "29. december 2026",

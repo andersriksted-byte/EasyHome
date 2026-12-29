@@ -324,7 +324,7 @@ const tImg = (k) => 'bar-t-' + String(k || '').toLowerCase().replace(/[^a-z0-9_]
 const hasT = (k) => !!((B().media || {})[tImg(k)]);
 /* billedet hører til DEN ENE flaske (brugerens krav dec. 2026: et Monin-billede må ikke komme på alle sirupper) – gamle typebilleder bruges kun, hvor flasken ikke har sit eget */
 const bImg = (it) => tImg('i_' + ((it && it.id) || ''));
-const imgOf = (it) => { const m = B().media || {}; return it && it.id && m[bImg(it)] ? bImg(it) : (it && m[tImg(it.key)] ? tImg(it.key) : ''); };
+const imgOf = (it) => { const m = B().media || {}; return it && it.id && m[bImg(it)] ? bImg(it) : (it && m[tImg(it.key)] && (B().items || []).filter((x) => x.key === it.key).length === 1 ? tImg(it.key) : ''); }; /* gammelt typebillede bruges kun, når typen har én flaske – ellers ville det komme på flere */
 const bottle = (it) => { if (imgOf(it)) return `<span class="bx-bimg own"><img data-barmed="${imgOf(it)}" alt="" draggable="false"></span>`; const col = (ING[it.key] || ING.andet)[2]; const f = Math.max(0, Math.min(1, it.fill ?? 1)); if ((ING[it.key] || ING.andet)[1] === 'frugt') return fruitArt(it);
   const bi = BIMG(f); return `<span class="bx-bimg"><img ${hasMed(bi) ? `data-barmed="${bi}"` : `src="${bi}.png?v=1"`} alt="" draggable="false"><i><b style="font-size:${lblFs(lblName(it.key))}em">${lblTxt(lblName(it.key))}</b></i></span>`;
   const top = 92 - 56 * f;
