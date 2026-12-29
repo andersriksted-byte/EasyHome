@@ -5054,10 +5054,21 @@ const EH_IC = {"forside": "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", 
 const KAL_GROUP = ['kalender', 'todo', 'tavle', 'holdsport', 'kampklar', 'traening'];
 const kalGroupOn = () => ui2() && KAL_GROUP.includes(ui.page);
 const soloMode = () => LY.isHub(); // vægskærmen: ingen sidemenu (dec. 2026) – værktøjerne ligger i bunden, siderne nås fra startsiden og knapperne
+/* BAREN TEGNES UDEN GRAFIKKORT PÅ VÆGSKÆRMEN (29. dec. 2026): de farvede firkanter om tekst, tegninger og knapper kom igen og igen i baren, uanset hvor fladt den blev tegnet. Mens baren vises, slås appens "Uden grafikkort" derfor selv til – undtagen mens bartenderens video vises (video kræver grafikkortet). Brugerens eget valg under Indstillinger huskes i localStorage og sættes tilbage, når baren forlades (også efter en genstart midt i baren). */
+let SW_AUTO = null;
+function swAuto() {
+  if (!LY.isHub() || SW_AUTO === 'old') return; const KEY = 'easyhome.swUser'; const inBar = ui.page === 'madro' && ui.mdView === 'bar';
+  if (SW_AUTO === null) { let st = null; try { st = localStorage.getItem(KEY); } catch (_) { /* intet */ } if (!inBar && st === null) return;
+    SW_AUTO = { user: null, cur: null }; LY.native('render', {}, 4000).then((r) => { if (!SW_AUTO || SW_AUTO === 'old') return; SW_AUTO.user = st === null ? !!r.sw : st === '1'; SW_AUTO.cur = !!r.sw; try { localStorage.setItem(KEY, SW_AUTO.user ? '1' : '0'); } catch (_) { /* intet */ } swAuto(); }).catch(() => { SW_AUTO = 'old'; }); return; }
+  if (SW_AUTO.user === null) return;
+  const vid = !!document.querySelector('.bx-sheet.serve video'); const tgt = inBar ? !vid : SW_AUTO.user;
+  if (SW_AUTO.cur !== tgt) { SW_AUTO.cur = tgt; LY.native('render', { sw: tgt }, 4000).catch(() => {}); }
+  if (!inBar) { try { localStorage.removeItem(KEY); } catch (_) { /* intet */ } SW_AUTO = null; }
+}
 function renderMain(keepScroll = true) {
   document.documentElement.classList.toggle('solo', soloMode()); document.documentElement.classList.toggle('mob', mob()); document.documentElement.dataset.page = ui.page; if (mob() && $('#nav')._pg !== ui.page) renderNav();
   queueMicrotask(bindHold);
-  requestAnimationFrame(padBottom);
+  requestAnimationFrame(padBottom); requestAnimationFrame(swAuto);
   const m = $('#main'); const y = m.scrollTop;
   if (ui.hdrPage !== ui.page) { ui.hdrPage = ui.page; renderHeader(); }
   showMadroFrame(ui.page === 'madro' && (!ui2() || ui.mdFull)); // vægskærmen: egen Madro-side – hele appen kun, når man trykker "Åbn Madro"

@@ -1,5 +1,5 @@
 {
-  "version": "1.403.0",
+  "version": "1.403.1",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.403.1",
+      "date": "29. december 2026",
+      "title": "Baren tegnes på en ny måde",
+      "items": [
+        "På den store skærm tegnes baren nu uden grafikkortet for at slippe af med de farvede firkanter.",
+        "Bartenderens video vises som før."
+      ]
+    },
     {
       "version": "1.403.0",
       "date": "29. december 2026",
