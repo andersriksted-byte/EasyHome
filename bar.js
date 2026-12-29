@@ -226,10 +226,11 @@ const R0 = [
   ['Appelsin-tonic', 'hb', 'Uden alkohol', 0, ['appelsinjuice', 'tonic'], [], 'Halvt appelsinjuice, halvt tonic over is.'],
 ].map(([n, g, k, s, r, o, how]) => ({ id: n.toLowerCase().replace(/[^a-zæøå0-9]+/g, '-'), n, g, k, s, r, o, how }));
 /* Opskrifterne kan rettes og slettes – rettelser ligger i settings.bar.over, slettede i settings.bar.hidden */
-const R = { get list() { const b = B(); const ov = b.over || {}; const hid = new Set(b.hidden || []); return R0.filter((r) => !hid.has(r.id)).map((r) => (ov[r.id] ? { ...r, ...ov[r.id], id: r.id, edited: true } : r)); } };
+/* FORFRA (brugerens valg 29. dec. 2026: "slet alle opskrifter og start forfra"): de indbyggede opskrifter vises ikke længere – barkortet er kun det, familien selv henter (link, billede, søgning, egen). De står stadig i R0 og kan tændes igen med settings.bar.base = true. */
+const R = { get list() { const b = B(); if (!b.base) return []; const ov = b.over || {}; const hid = new Set(b.hidden || []); return R0.filter((r) => !hid.has(r.id)).map((r) => (ov[r.id] ? { ...r, ...ov[r.id], id: r.id, edited: true } : r)); } };
 
 /* ---------- Tilstand ---------- */
-const B = () => { const s = C.settings; if (!s.bar || typeof s.bar !== 'object') s.bar = {}; if (!Array.isArray(s.bar.items)) s.bar.items = []; if (!Array.isArray(s.bar.mine)) s.bar.mine = []; if (!s.bar.rates || typeof s.bar.rates !== 'object') s.bar.rates = {}; if (s.bar.ing && typeof s.bar.ing === 'object') for (const k in s.bar.ing) if (!ING[k] && Array.isArray(s.bar.ing[k])) ING[k] = s.bar.ing[k]; return s.bar; };
+const B = () => { const s = C.settings; if (!s.bar || typeof s.bar !== 'object') s.bar = {}; if (!Array.isArray(s.bar.items)) s.bar.items = []; if (!Array.isArray(s.bar.mine)) s.bar.mine = []; if (!s.bar.rates || typeof s.bar.rates !== 'object') s.bar.rates = {}; if (!s.bar.reset1 && typeof R0 !== 'undefined') { const ids = new Set(R0.map((r) => r.id)); Object.keys(s.bar.rates).forEach((k) => { if (ids.has(k)) delete s.bar.rates[k]; }); if (Array.isArray(s.bar.fav)) s.bar.fav = s.bar.fav.filter((k) => !ids.has(k)); s.bar.reset1 = 1; } /* forfra: stjerner og favoritter på de indbyggede drinks nulstilles én gang */ if (s.bar.ing && typeof s.bar.ing === 'object') for (const k in s.bar.ing) if (!ING[k] && Array.isArray(s.bar.ing[k])) ING[k] = s.bar.ing[k]; return s.bar; };
 const ui = { v: 'home', q: '', f: 'Alle', wheel: null, spin: null, sheet: null, mix: null, busy: false, sort: 'navn', tsort: 'stjerner', who: 'Gæst', last: null };
 /* En flaske kan tælle som flere ingredienser (brugerens krav dec. 2026: "jeg HAR den, men den er ikke registreret"):
    – `also` på flasken: valgt af brugeren ved tryk på en manglende ingrediens i en drink
@@ -241,10 +242,10 @@ const keysOf = (i) => { const out = [i.key, ...(i.also || [])]; if ((i.key === '
 const have = () => { const h = new Set(BASIS); B().items.forEach((i) => { if ((i.fill ?? 1) > 0 && (i.n ?? 1) > 0) keysOf(i).forEach((k) => h.add(k)); }); return h; };
 const needOk = (need, h) => (Array.isArray(need) ? need.some((x) => h.has(x)) : h.has(need));
 const missing = (rc, h) => rc.r.filter((x) => !needOk(x, h));
-export const canMake = (h = have()) => R.list.filter((rc) => !missing(rc, h).length);
+export const canMake = (h = have()) => allDrinks().filter((rc) => !missing(rc, h).length);
 const keyOfNeed = (need, h) => (Array.isArray(need) ? need[0] : need);
 function buyMore() {
-  const RL = R.list;
+  const RL = allDrinks();
   const h = have(); const now = new Set(canMake(h).map((r) => r.id));
   // Hvilken ene ting giver flest nye drinks?
   const singles = new Map();
@@ -434,7 +435,7 @@ function vHome() {
   const mk = canMake(); const bm = buyMore(); const best = bm.one[0];
   const hi = new Date().getHours(); const greet = hi < 10 ? 'Godmorgen' : hi < 17 ? 'Goddag' : 'Godaften';
   const line = !B().items.length ? `${greet}! Hylderne er tomme – vis mig, hvad I har, i Barskabet.` : `${greet}! Hvad må det være?`;
-  const sub = B().items.length ? (mk.length ? `Jeg kan lave ${mk.length} ${mk.length === 1 ? 'drink' : 'drinks'} med det, I har.` : 'Med lidt flere ingredienser kan jeg lave noget godt.') : '';
+  const sub = B().items.length ? (mk.length ? `Jeg kan lave ${mk.length} ${mk.length === 1 ? 'drink' : 'drinks'} med det, I har.` : (allDrinks().length ? 'Med lidt flere ingredienser kan jeg lave noget godt.' : 'Barkortet er tomt. Find jeres første drink under Barkort.')) : '';
   const opt = (b, label, extra = '') => `<button class="bx-opt" data-act="bar" data-b="${b}" ${extra}>${sym(label)}</button>`;
   return `<div class="bx-home${hasMed('bar-photo') ? ' photo' : ''}">${hasMed('bar-photo') ? '<img class="bx-ph" data-barmed="bar-photo" alt="">' + (hasMed('bar-logo') ? '<img class="bx-logo on-ph" data-barmed="bar-logo" alt="">' : '') : scene()}
     <div class="bx-order"><div class="bx-q2"><b>${e(ui.talk || line)}</b>${!ui.talk && sub ? `<small>${e(sub)}</small>` : ''}</div>
@@ -530,9 +531,9 @@ function makeRes() {
   const now = list.filter(ok); const rest = list.filter((r) => !ok(r));
   const grid = (xs) => menu(xs, h);
   if (ui.scope === 'fav' && !list.length && !q && ui.f === 'Alle' && !ui.ing) return `<div class="bx-empty">${say('Ingen favoritter endnu – tryk på hjertet i en drink.')}</div>`;
-  if (ui.scope === 'alle' || ui.scope === 'fav') return list.length ? `${now.length ? `<h3>Kan laves nu · ${now.length}</h3>${grid(now)}` : ''}${rest.length ? `<h3>Mangler noget · ${rest.length}</h3>${grid(rest)}` : ''}` : `<div class="bx-empty">${say('Ingen opskrifter matcher.')}</div>${q && C.gmOk() ? `<div class="bx-acts" style="justify-content:center">${btn('askfind', `Find “${e(ui.q.trim())}” og sæt den på barkortet`, `data-n="${e(ui.q.trim())}"`, 'bx-gold')}</div>` : ''}`;
+  if (ui.scope === 'alle' || ui.scope === 'fav') return list.length ? `${now.length ? `<h3>Kan laves nu · ${now.length}</h3>${grid(now)}` : ''}${rest.length ? `<h3>Mangler noget · ${rest.length}</h3>${grid(rest)}` : ''}` : `<div class="bx-empty">${say((allDrinks().length ? 'Ingen opskrifter matcher.' : 'Barkortet er tomt. Søg efter en drink, eller hent en med linket eller billedet.'))}</div>${q && C.gmOk() ? `<div class="bx-acts" style="justify-content:center">${btn('askfind', `Find “${e(ui.q.trim())}” og sæt den på barkortet`, `data-n="${e(ui.q.trim())}"`, 'bx-gold')}</div>` : ''}`;
   if (now.length || (q && rest.length)) return `${now.length ? grid(now) : `<div class="bx-empty sm">${say(q ? 'Det kan I ikke lave lige nu – men her er de på barkortet:' : 'Ingen drinks i den slags.')}</div>`}${q && rest.length ? `<h3>Andre opskrifter · mangler noget</h3>${grid(rest)}` : ''}`;
-  return `<div class="bx-empty">${say(B().items.length ? (q ? 'Ingen opskrifter matcher.' : 'Ingen drinks matcher – se Køb for flere.') : 'Tilføj jeres flasker i Barskabet – eller tryk Alle opskrifter for at se dem alle.')}</div>${q && C.gmOk() ? `<div class="bx-acts" style="justify-content:center">${btn('askfind', `Find “${e(ui.q.trim())}” og sæt den på barkortet`, `data-n="${e(ui.q.trim())}"`, 'bx-gold')}</div>` : ''}`;
+  return `<div class="bx-empty">${say(B().items.length ? (q ? (allDrinks().length ? 'Ingen opskrifter matcher.' : 'Barkortet er tomt. Søg efter en drink, eller hent en med linket eller billedet.') : (allDrinks().length ? 'Ingen drinks matcher – se Køb for flere.' : 'Barkortet er tomt. Søg efter en drink, eller hent en med linket eller billedet.')) : 'Tilføj jeres flasker i Barskabet – eller tryk Alle opskrifter for at se dem alle.')}</div>${q && C.gmOk() ? `<div class="bx-acts" style="justify-content:center">${btn('askfind', `Find “${e(ui.q.trim())}” og sæt den på barkortet`, `data-n="${e(ui.q.trim())}"`, 'bx-gold')}</div>` : ''}`;
 }
 /* Barkortets filtre (brugerens valg dec. 2026: "alt for mange filtre" – kun de gængse spruttyper + Mocktails). Slags, Nem og Anledning er IKKE filtre længere. */
 const SPG = [['gin', 'Gin', ['gin']], ['vodka', 'Vodka', ['vodka']], ['rom', 'Rom', ['rom_lys', 'rom_mork', 'cachaca']], ['whisky', 'Whisky', ['whisky', 'bourbon']], ['tequila', 'Tequila', ['tequila', 'mezcal']], ['cognac', 'Cognac', ['cognac']]];
@@ -576,7 +577,7 @@ function vBuy() {
     <p>${e(x.rs.slice(0, 4).map((r) => r.n).join(' · '))}${x.rs.length > 4 ? ` <u>+${x.rs.length - 4}</u>` : ''}</p>
     <div class="bx-btb">${btn('haveit', '✓ Har den', `data-k="${e(x.keys.join(','))}"`, 'bx-mini bx-have')}${btn('shop', '＋ Indkøb', `data-k="${e(x.keys.join(','))}"`, 'bx-mini')}</div></div>`;
   return `<div class="bx-tl1 bx-buyh"><div class="bx-tog">${btn('buymode', `Én ting <em>${one.length}</em>`, 'data-m="one"', mode === 'one' ? 'on' : '')}${two.length ? btn('buymode', `To ting <em>${two.length}</em>`, 'data-m="two"', mode === 'two' ? 'on' : '') : ''}</div></div>
-    ${list.length ? `<div class="bx-bts">${list.map(tile).join('')}</div>` : say('I kan lave alt, jeg kender – skål!')}`;
+    ${list.length ? `<div class="bx-bts">${list.map(tile).join('')}</div>` : say((allDrinks().length ? 'I kan lave alt, jeg kender – skål!' : 'Barkortet er tomt. Find jeres første drink under Barkort.'))}`;
 }
 /* Barskabet (hed Min bar): søgning på tværs af grupperne, og den sidst sete gruppe huskes på skærmen (localStorage – ikke delt) */
 const MEM_K = 'easyhome.barUi';
@@ -814,7 +815,7 @@ function drawWheel(rot = 0) {
   g.beginPath(); g.arc(0, 0, r - 18, 0, Math.PI * 2); g.fillStyle = '#7a5418'; g.fill();
   for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; g.beginPath(); g.arc(Math.cos(a) * (r - 11), Math.sin(a) * (r - 11), 4.5, 0, Math.PI * 2); g.fillStyle = '#fff3cf'; g.fill(); }
   g.rotate(rot);
-  ids.forEach((id, i) => { const rc = R.list.find((x) => x.id === id); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r - 24, i * step - Math.PI / 2, (i + 1) * step - Math.PI / 2); g.closePath(); g.fillStyle = WCOL[i % WCOL.length]; g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3; g.stroke();
+  ids.forEach((id, i) => { const rc = allDrinks().find((x) => x.id === id); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r - 24, i * step - Math.PI / 2, (i + 1) * step - Math.PI / 2); g.closePath(); g.fillStyle = WCOL[i % WCOL.length]; g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3; g.stroke();
     g.save(); g.rotate(i * step + step / 2 - Math.PI / 2); g.fillStyle = '#fff'; g.font = '600 26px Outfit, system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 4;
     let t = rc ? rc.n : ''; while (g.measureText(t).width > r - 110 && t.length > 4) t = t.slice(0, -2) + '…'; g.fillText(t, r - 40, 0); g.restore(); });
   g.restore();

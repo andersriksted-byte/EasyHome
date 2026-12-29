@@ -1,5 +1,5 @@
 {
-  "version": "1.395.0",
+  "version": "1.396.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,16 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.396.0",
+      "date": "29. december 2026",
+      "title": "Barkortet starter forfra",
+      "items": [
+        "Alle bartenderens egne opskrifter er taget af barkortet. Nu står der kun de drinks, I selv henter.",
+        "Find en drink ved at søge, indsætte et link eller tage et billede af opskriften.",
+        "Stjerner og favoritter på de gamle drinks er nulstillet."
+      ]
+    },
     {
       "version": "1.395.0",
       "date": "29. december 2026",
