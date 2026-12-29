@@ -1,5 +1,5 @@
 {
-  "version": "1.381.0",
+  "version": "1.382.0",
   "files": [
     "index.html",
     "app.js",
@@ -72,6 +72,15 @@
     "drinkart.js"
   ],
   "notes": [
+    {
+      "version": "1.382.0",
+      "date": "29. december 2026",
+      "title": "Mocktails på barkortet",
+      "items": [
+        "Barkortet har fået en knap, der hedder Mocktails – alle drinks uden alkohol.",
+        "Den står lige efter Nem og er der altid, også når ingen af dem kan laves lige nu."
+      ]
+    },
     {
       "version": "1.381.0",
       "date": "29. december 2026",

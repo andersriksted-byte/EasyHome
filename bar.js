@@ -425,7 +425,7 @@ function vWheel(mk) {
 const sortFn = () => (ui.sort === 'stjerner' ? (a, b) => (rateOf(b.id).avg - rateOf(a.id).avg) || (rateOf(b.id).n - rateOf(a.id).n) || a.n.localeCompare(b.n, 'da') : ui.sort === 'mildest' ? (a, b) => (a.s || 0) - (b.s || 0) : ui.sort === 'staerkest' ? (a, b) => (b.s || 0) - (a.s || 0) : (a, b) => a.n.localeCompare(b.n, 'da'));
 const hay = (r) => (r.n + ' ' + (r.r || []).flat().map(ingName).join(' ') + ' ' + (r.o || []).map(ingName).join(' ') + ' ' + (r.k || '') + ' ' + (r.how || '')).toLowerCase();
 /* Barkortet (dec. 2026): som et rigtigt barkort – mørkt kort med guldkant, afsnit pr. slags, hver drink med lille tegning, navn, ingredienser og genstande/stjerner */
-const KIND_T = { Highball: 'Highballs', Klassiker: 'Klassikere', Sour: 'Sours', Bobler: 'Bobler', Tiki: 'Tiki', Dessert: 'Desserter', Varm: 'Varme drinks', Shot: 'Shots', 'Uden alkohol': 'Uden alkohol', Egen: 'Husets egne' };
+const KIND_T = { Highball: 'Highballs', Klassiker: 'Klassikere', Sour: 'Sours', Bobler: 'Bobler', Tiki: 'Tiki', Dessert: 'Desserter', Varm: 'Varme drinks', Shot: 'Shots', 'Uden alkohol': 'Mocktails', Egen: 'Husets egne' };
 const KIND_O = ['Klassiker', 'Sour', 'Highball', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol', 'Egen'];
 /* Anledninger og "Nem" (dec. 2026): udledes af opskriften – ingen mærkning pr. drink, så egne drinks også kommer med */
 const OCCS = ['Nytår', 'Velkomst', 'Fest', 'Date night', 'After dinner', 'Brunch', 'Sommer', 'Jul & vinter'];
@@ -472,14 +472,15 @@ function makeRes() {
 }
 function vMake() {
   const h = have(); const scoped = ui.scope === 'alle' ? allDrinks() : allDrinks().filter((r) => !missing(r, h).length); const base = scoped.filter(occOk);
-  const cats = ['Alle', ...new Set(allDrinks().map((r) => r.k))].filter((c) => c === 'Alle' || base.some((r) => r.k === c));
+  const NA = 'Uden alkohol'; /* vises som Mocktails – altid lige efter Nem, også når ingen kan laves (brugerens ønske dec. 2026) */
+  const cats = ['Alle', NA, ...[...new Set(allDrinks().map((r) => r.k))].filter((c) => c !== NA && base.some((r) => r.k === c))];
   const sorts = [['navn', 'Navn'], ['stjerner', '★ Stjerner'], ['mildest', 'Mildest'], ['staerkest', 'Stærkest']];
   return `<div class="bx-tl1 bx-tlm"><input class="bx-q" data-barq type="search" enterkeyhint="search" placeholder="Søg drink eller ingrediens" value="${e(ui.q)}">
       <div class="bx-tog">${btn('scope', `Kan laves nu <em>${allDrinks().filter((r) => !missing(r, h).length).length}</em>`, 'data-s="nu"', ui.scope !== 'alle' ? 'on' : '')}${btn('scope', `Hele kortet <em>${allDrinks().length}</em>`, 'data-s="alle"', ui.scope === 'alle' ? 'on' : '')}</div>
       <select class="bx-sel" data-barsort aria-label="Sortér">${sorts.map(([k, l]) => `<option value="${k}"${ui.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <select class="bx-sel bx-occ${ui.occ ? ' on' : ''}" data-barocc aria-label="Anledning"><option value="">Anledning</option>${OCCS.map((o) => `<option value="${o}"${ui.occ === o ? ' selected' : ''}>${o}</option>`).join('')}</select>
       ${btn('newrc', '＋', 'aria-label="Ny opskrift"', 'bx-plus')}${C.gmOk() ? `<label class="bx-plus" aria-label="Opskrift fra billede"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*" id="bxShot" hidden></label>` : ''}</div>
-    <div class="bx-chips bx-scrollx">${cats.map((c) => btn('f', `${e(c)} <em>${c === 'Alle' ? base.length : base.filter((r) => r.k === c).length}</em>`, `data-f="${e(c)}"`, ui.f === c ? 'on' : '') + (c === 'Alle' ? btn('easy', `Nem <em>${scoped.filter((r) => easy(r) && (!ui.occ || occOf(r).includes(ui.occ))).length}</em>`, '', 'bx-easy' + (ui.easy ? ' on' : '')) : '')).join('')}${spirits().length ? `<i class="bx-div"></i>${spirits().map((k) => btn('ing', `${e(ingName(k).split(' (')[0])} <em>${base.filter((r) => flat(r).includes(k) || (r.r || []).some((x) => Array.isArray(x) && x.includes(k))).length}</em>`, `data-k="${k}"`, 'bx-ingc' + (ui.ing === k ? ' on' : ''))).join('')}` : ''}${(B().hidden || []).length ? btn('unhide', `Gendan slettede (${B().hidden.length})`, '', 'bx-unh') : ''}</div>
+    <div class="bx-chips bx-scrollx">${cats.map((c) => btn('f', `${e(c === NA ? 'Mocktails' : c)} <em>${c === 'Alle' ? base.length : base.filter((r) => r.k === c).length}</em>`, `data-f="${e(c)}"`, ui.f === c ? 'on' : '') + (c === 'Alle' ? btn('easy', `Nem <em>${scoped.filter((r) => easy(r) && (!ui.occ || occOf(r).includes(ui.occ))).length}</em>`, '', 'bx-easy' + (ui.easy ? ' on' : '')) : '')).join('')}${spirits().length ? `<i class="bx-div"></i>${spirits().map((k) => btn('ing', `${e(ingName(k).split(' (')[0])} <em>${base.filter((r) => flat(r).includes(k) || (r.r || []).some((x) => Array.isArray(x) && x.includes(k))).length}</em>`, `data-k="${k}"`, 'bx-ingc' + (ui.ing === k ? ' on' : ''))).join('')}` : ''}${(B().hidden || []).length ? btn('unhide', `Gendan slettede (${B().hidden.length})`, '', 'bx-unh') : ''}</div>
     ${ui.ing && C.gmOk() ? `<div class="bx-mixme">${btn('mixwith', `✨ Bland noget til mig med ${e(ingName(ui.ing).split(' (')[0].toLowerCase())}`, `data-k="${ui.ing}"`, 'bx-gold')}</div>` : ''}
     <div class="bx-res">${makeRes()}</div>`;
 }
@@ -536,7 +537,7 @@ function vSheet() {
     const h = have(); const req = (rc.r || []).map((x) => { const ok = needOk(x, h); const nm = Array.isArray(x) ? x.map(ingName).join(' eller ') : ingName(x); return `<li class="ln ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${e(nm)}</li>`; }).join('') + (rc.o || []).map((x) => `<li class="ln opt">${h.has(x) ? '✓' : '○'} ${e(ingName(x))} <small>(kan undværes)</small></li>`).join('');
     const miss = missing(rc, h).map((x) => keyOfNeed(x)); const pt = parts(rc);
     const serve = hasMed('bar-video');
-    return `<div class="bx-sheet${serve ? ' serve' : ''}" data-act="bar" data-b="${serve ? 'noop' : 'close'}">${serve ? `<video class="bx-vd" data-barmed="bar-video" playsinline muted autoplay disablepictureinpicture preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>${btn('close', '×', 'aria-label="Luk"', 'bx-x')}` : ''}<div class="bx-card${serve ? ' glass' + (ui.lnDone === s.id ? ' done' : '') : ''}" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e([rc.k || 'Egen', ...occOf(rc).slice(0, 3)].join(' · '))}</small></div></div>
+    return `<div class="bx-sheet${serve ? ' serve' : ''}" data-act="bar" data-b="${serve ? 'noop' : 'close'}">${serve ? `<video class="bx-vd" data-barmed="bar-video" playsinline muted autoplay disablepictureinpicture preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>${btn('close', '×', 'aria-label="Luk"', 'bx-x')}` : ''}<div class="bx-card${serve ? ' glass' + (ui.lnDone === s.id ? ' done' : '') : ''}" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e([rc.k === 'Uden alkohol' ? 'Mocktail' : (rc.k || 'Egen'), ...occOf(rc).slice(0, 3)].join(' · '))}</small></div></div>
       ${req ? `<h5 class="bx-sec ln">Ingredienser</h5><ul class="bx-ul">${req}</ul>` : ''}${pt.steps.length ? `<h5 class="bx-sec ln">Sådan gør du</h5><div class="bx-how bx-steps">${pt.steps.map((t, i) => `<span class="ln"><b>${i + 1}</b><span>${e(t)}</span></span>`).join('')}</div>` : ''}${pt.g ? `<h5 class="bx-sec ln">Pynt</h5><p class="bx-how bx-garn ln">${e(pt.g)}</p>` : ''}${rateBox(rc)}
       <div class="bx-acts">${miss.length ? btn('haveit', '✓ Har det', `data-k="${e(miss.join(','))}"`, 'bx-plate') + btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${btn('editrc', 'Ret', `data-id="${e(rc.id)}"`, 'bx-plate')}${rc.edited ? btn('restore', 'Original', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('delmine', ui.delArm === rc.id ? 'Sikker? Slet' : 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate' + (ui.delArm === rc.id ? ' warn' : ''))}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = true;
@@ -770,7 +771,7 @@ export function act(b, el) {
   const d = el.dataset; const s = ui.sheet;
   if (b === 'close') ui.sheet = null;
   else if (b === 'v') { if (d.v === 'mix') ui.sheet = { t: 'mix' }; else { ui.v = d.v; ui.f = 'Alle'; ui.q = ''; ui.occ = ''; ui.easy = false; if (d.v === 'make' && !ui.scope) ui.scope = B().items.length ? 'nu' : 'alle'; } }
-  else if (b === 'f') ui.f = d.f;
+  else if (b === 'f') { ui.f = d.f; /* ingen mocktails kan laves nu → vis dem alle i stedet for en tom side */ if (d.f === 'Uden alkohol' && ui.scope !== 'alle' && !allDrinks().some((r) => r.k === d.f && !missing(r, have()).length)) ui.scope = 'alle'; }
   else if (b === 'easy') ui.easy = !ui.easy;
   else if (b === 'buymode') ui.buy = d.m;
   else if (b === 'ing') ui.ing = ui.ing === d.k ? null : d.k;
@@ -781,7 +782,7 @@ export function act(b, el) {
   else if (b === 'findnew') { findNew(); return; }
   else if (b === 'show') { ui.sheet = { t: 'show', id: d.id }; ui.last = null; ui.vt = { id: d.id, t: 0 }; ui.lnDone = null; }
   else if (b === 'sort') ui.sort = d.s;
-  else if (b === 'scope') { ui.scope = d.s; ui.f = 'Alle'; ui.ing = null; }
+  else if (b === 'scope') { ui.scope = d.s; if (ui.f !== 'Uden alkohol') ui.f = 'Alle'; /* Mocktails bliver stående, når man skifter mellem Kan laves nu og Hele kortet */ ui.ing = null; }
   else if (b === 'tsort') ui.tsort = d.s;
   else if (b === 'who') ui.who = d.w;
   else if (b === 'unrate2') { const me = ui.who; const r = B().rates; r[d.id] = (r[d.id] || []).filter((x) => String(x.by || '').toLowerCase() !== String(me).toLowerCase()); if (!r[d.id].length) delete r[d.id]; persist(); C.toast('Bedømmelsen er slettet'); }
