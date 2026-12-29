@@ -1,5 +1,5 @@
 {
-  "version": "1.397.0",
+  "version": "1.397.1",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,14 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.397.1",
+      "date": "29. december 2026",
+      "title": "Beskeder i barens egen skrift",
+      "items": [
+        "Beskeder som \"Barkortet er tomt\" står nu som almindelig tekst i barens farver i stedet for i en hvid boble."
+      ]
+    },
     {
       "version": "1.397.0",
       "date": "29. december 2026",
