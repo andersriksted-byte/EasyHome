@@ -67,7 +67,7 @@ const NAMED = [[/blue lagoon/, '#1b86ee'], [/long island/, '#b8651c'], [/espress
 function baseCol(req, ING, name) {
   const nm = NAMED.find(([re]) => re.test(name)); if (nm) return hex(nm[1]);
   let W = 0; const s = [0, 0, 0];
-  req.forEach((k) => { const d = ING[k]; if (!d) return; const cat = d[1]; let w = cat === 'mixer' ? 3 : cat === 'likor' ? 2.4 : cat === 'bobler' ? 1.5 : cat === 'frugt' ? 1.6 : cat === 'spirit' ? 0.8 : 0.5;
+  req.forEach((k) => { const d = ING[k]; if (!d) return; const cat = d[1]; let w = cat === 'mixer' || cat === 'soda' ? 3 : cat === 'likor' ? 2.4 : cat === 'bobler' ? 1.5 : cat === 'frugt' ? 1.6 : cat === 'spirit' ? 0.8 : 0.5;
     if (CLEAR.has(k)) w = 0.2; if (SODA.has(k)) w = 0.9; if (['lime', 'citron'].includes(k)) w = 0.9; if (['mynte', 'oliven', 'agurk', 'ingefaer', 'aeg', 'appelsin'].includes(k)) w = 0.25; if (k === 'rodvin') w = 3; if (k === 'angostura') w = 0.3; if (k === 'grenadine') w = 1.2; if (k === 'kirsebaer') w = 0;
     const c = hex(CLEAR.has(k) ? '#f2f7f5' : OVR[k] || d[2]); s[0] += c[0] * w; s[1] += c[1] * w; s[2] += c[2] * w; W += w; });
   const c = W ? s.map((v) => v / W) : hex('#e9a23a'); return Math.min(...c) > 215 ? mix(c, [196, 232, 242], 0.4) : Math.min(...c) > 200 ? c : sat(c, 1.3);

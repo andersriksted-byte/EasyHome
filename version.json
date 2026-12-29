@@ -1,5 +1,5 @@
 {
-  "version": "1.386.0",
+  "version": "1.387.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.387.0",
+      "date": "29. december 2026",
+      "title": "Sodavand i Barskabet",
+      "items": [
+        "Sodavand har fået sin egen gruppe i Barskabet: tonic, danskvand, cola, ginger beer, ginger ale, lemon soda og energidrik.",
+        "Juice, saft, kaffe og mælk ligger stadig under Mixere."
+      ]
+    },
     {
       "version": "1.386.0",
       "date": "29. december 2026",

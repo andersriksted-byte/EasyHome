@@ -6,7 +6,7 @@ let C = null; // { settings, save, esc, toast, gm, md, rerender, gmOk, addShop }
 
 /* ---------- Ingredienser ---------- */
 import { drinkArt } from './drinkart.js';
-export const CATS = [['spirit', 'Spiritus'], ['likor', 'Likør'], ['bobler', 'Vin & bobler'], ['mixer', 'Mixere'], ['frugt', 'Frugt & urter'], ['andet', 'Andet']];
+export const CATS = [['spirit', 'Spiritus'], ['likor', 'Likør'], ['bobler', 'Vin & bobler'], ['soda', 'Sodavand'], ['mixer', 'Mixere'], ['frugt', 'Frugt & urter'], ['andet', 'Andet']];
 export const ING = {
   gin: ['Gin', 'spirit', '#6fc7d9'], vodka: ['Vodka', 'spirit', '#dfe6ee'], rom_lys: ['Lys rom', 'spirit', '#f2e3b3'], rom_mork: ['Mørk rom', 'spirit', '#8a4a1f'],
   whisky: ['Whisky', 'spirit', '#c98a2e'], bourbon: ['Bourbon', 'spirit', '#b5651d'], tequila: ['Tequila', 'spirit', '#e8d27a'], cognac: ['Cognac / brandy', 'spirit', '#a0521d'],
@@ -14,7 +14,7 @@ export const ING = {
   ferskenlikor: ['Ferskenlikør', 'likor', '#ffb07a'], kokoslikor: ['Kokoslikør (Malibu)', 'likor', '#f4f1ea'], kirsebaerlikor: ['Kirsebærlikør (Heering)', 'likor', '#7a0f22'],
   jagermeister: ['Jägermeister', 'likor', '#3a2a12'], lakrids: ['Lakridslikør / Ga-Jol', 'likor', '#1a1414'], sambuca: ['Sambuca', 'likor', '#eef2f4'], gammel_dansk: ['Gammel Dansk', 'likor', '#5a1a10'],
   rodvin: ['Rødvin', 'bobler', '#6a1028'], hvidvin: ['Hvidvin', 'bobler', '#efe2a0'], portvin: ['Portvin', 'bobler', '#5a0f20'],
-  mangojuice: ['Mangojuice', 'mixer', '#ffb43a'], energidrik: ['Energidrik', 'mixer', '#c7e04a'], kakao: ['Kakao', 'mixer', '#6a3a1e'],
+  mangojuice: ['Mangojuice', 'mixer', '#ffb43a'], energidrik: ['Energidrik', 'soda', '#c7e04a'], kakao: ['Kakao', 'mixer', '#6a3a1e'],
   vanilje: ['Vaniljesirup', 'andet', '#f0dca0'], aeblejuice: ['Æblejuice', 'mixer', '#e6c860'], hyldesaft: ['Hyldeblomstsaft', 'mixer', '#eef0c0'], rabarber: ['Rabarbersaft', 'mixer', '#f29aa8'], fersken: ['Ferskenjuice', 'mixer', '#ffb98a'],
   gin0: ['Alkoholfri gin', 'mixer', '#dff0ec'], bobler0: ['Alkoholfri bobler', 'bobler', '#f3e7a6'], blaabaer: ['Blåbær', 'frugt', '#4a3a8a'],
   honning: ['Honning', 'andet', '#e8a31c'], ingefaer: ['Ingefær', 'frugt', '#d9b56a'], agurk: ['Agurk', 'frugt', '#5aa84a'], jordbaer: ['Jordbær', 'frugt', '#e2253a'], hindbaer: ['Hindbær', 'frugt', '#d1245a'], passionsfrugt: ['Passionsfrugt', 'frugt', '#7a3a6a'],
@@ -23,8 +23,8 @@ export const ING = {
   irish_cream: ['Irish cream', 'likor', '#d9b98c'], amaretto: ['Amaretto', 'likor', '#b8621b'], limoncello: ['Limoncello', 'likor', '#f3e35a'],
   blue_curacao: ['Blue curaçao', 'likor', '#1f7fe0'], hyldeblomst: ['Hyldeblomstlikør', 'likor', '#f1f0c9'], cassis: ['Crème de cassis', 'likor', '#5a1438'],
   prosecco: ['Prosecco / champagne', 'bobler', '#f3e7a6'],
-  tonic: ['Tonic', 'mixer', '#e9f4f7'], danskvand: ['Danskvand', 'mixer', '#dff1fb'], cola: ['Cola', 'mixer', '#3a1c10'], ginger_beer: ['Ginger beer', 'mixer', '#e2c27a'],
-  ginger_ale: ['Ginger ale', 'mixer', '#e8cf8a'], sprite: ['Sprite / lemon soda', 'mixer', '#e6f7c9'], appelsinjuice: ['Appelsinjuice', 'mixer', '#ffa62b'],
+  tonic: ['Tonic', 'soda', '#e9f4f7'], danskvand: ['Danskvand', 'soda', '#dff1fb'], cola: ['Cola', 'soda', '#3a1c10'], ginger_beer: ['Ginger beer', 'soda', '#e2c27a'],
+  ginger_ale: ['Ginger ale', 'soda', '#e8cf8a'], sprite: ['Sprite / lemon soda', 'soda', '#e6f7c9'], appelsinjuice: ['Appelsinjuice', 'mixer', '#ffa62b'],
   tranebaer: ['Tranebærjuice', 'mixer', '#c2183c'], ananas: ['Ananasjuice', 'mixer', '#f7d046'], grapefrugt: ['Grapefrugtjuice', 'mixer', '#f5a28c'],
   tomatjuice: ['Tomatjuice', 'mixer', '#c4301d'], kaffe: ['Kaffe / espresso', 'mixer', '#4a2c1a'], flode: ['Fløde', 'mixer', '#fbf4e4'], maelk: ['Mælk', 'mixer', '#f7f3ea'], kirsebaer: ['Cocktailkirsebær', 'frugt', '#b3122e'], kokos: ['Kokosmælk', 'mixer', '#f6f1e6'],
   grenadine: ['Grenadine', 'mixer', '#d2153c'], angostura: ['Angostura', 'andet', '#7a2a12'], aeg: ['Æg', 'andet', '#f6e7b0'],
@@ -291,7 +291,7 @@ const rgb = (a) => `rgb(${a.map((v) => Math.round(Math.max(0, Math.min(255, v)))
 const flat = (rc) => [].concat(...(rc.r || []).map((x) => (Array.isArray(x) ? [x[0]] : [x])));
 function drinkCol(rc) { /* juice, mixere og likører farver mest; klar spiritus næsten intet */
   const ks = flat(rc).filter((k) => ING[k] && !BASIS.includes(k)); let W = 0; const s = [0, 0, 0];
-  ks.forEach((k) => { const [, cat, col] = ING[k]; const w = cat === 'mixer' ? 3 : cat === 'likor' || cat === 'bobler' ? 2.4 : cat === 'frugt' ? (['lime', 'citron', 'mynte', 'oliven', 'agurk'].includes(k) ? 0.3 : 1.6) : cat === 'spirit' ? 0.7 : 0.5; const c = hex(col); s[0] += c[0] * w; s[1] += c[1] * w; s[2] += c[2] * w; W += w; });
+  ks.forEach((k) => { const [, cat, col] = ING[k]; const w = cat === 'mixer' || cat === 'soda' ? 3 : cat === 'likor' || cat === 'bobler' ? 2.4 : cat === 'frugt' ? (['lime', 'citron', 'mynte', 'oliven', 'agurk'].includes(k) ? 0.3 : 1.6) : cat === 'spirit' ? 0.7 : 0.5; const c = hex(col); s[0] += c[0] * w; s[1] += c[1] * w; s[2] += c[2] * w; W += w; });
   return W ? s.map((v) => v / W) : hex(DCOL[rc.k] || '#e58ad9'); }
 let GID = 0;
 const glass = (rc, sz = 64) => drinkArt(rc, sz, ING);
@@ -365,7 +365,7 @@ function bottleSvg(x, base, h, col, k, kind) {
     <path d="M${-w * 0.28} ${nk + sh * 2}V${h - 6}" stroke="#fff" stroke-opacity=".28" stroke-width="${Math.max(1.2, w * 0.08).toFixed(1)}" stroke-linecap="round"/></g>`;
 }
 function scene() {
-  const its = B().items.filter((i) => { const c = (ING[i.key] || ING.andet)[1]; return c !== 'frugt' && c !== 'mixer'; });
+  const its = B().items.filter((i) => { const c = (ING[i.key] || ING.andet)[1]; return c !== 'frugt' && c !== 'mixer' && c !== 'soda'; });
   const cols = its.length ? its.flatMap((i) => Array(Math.min(2, i.n ?? 1)).fill((ING[i.key] || ING.andet)[2])) : [];
   let k = 0; let bottles = '';
   SHELF.forEach((y, si) => { const n = 17; for (let i = 0; i < n; i++) { if (!cols.length) break; const idx = si * n + i; if (idx >= cols.length * 3 && idx > 20) break; const col = cols[idx % cols.length]; const x = 96 + i * 49 + (si % 2) * 14; const kind = (i * 3 + si) % 4; const h = 70 + ((i * 7 + si * 11) % 5) * 7; bottles += bottleSvg(x, y, h, col, k++, kind); } });
