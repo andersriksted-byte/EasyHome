@@ -1,5 +1,5 @@
 {
-  "version": "1.399.0",
+  "version": "1.400.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,17 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.400.0",
+      "date": "29. december 2026",
+      "title": "Baren kender flaskerne bedre",
+      "items": [
+        "Hjertet virker nu: favoritter kan markeres, også når bartenderens video vises.",
+        "Flasker genkendes nu på navnet – fx tæller Passoa som passionsfrugtlikør og Monin vanilje som vaniljesirup.",
+        "Når I vælger, hvad en manglende ingrediens passer til, er flaskerne delt i grupper (Spiritus, Likør, Mixere …).",
+        "Øverst vises forslag til de flasker, der ligner mest."
+      ]
+    },
     {
       "version": "1.399.0",
       "date": "29. december 2026",
