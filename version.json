@@ -1,5 +1,5 @@
 {
-  "version": "1.394.0",
+  "version": "1.395.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,17 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.395.0",
+      "date": "29. december 2026",
+      "title": "Drinks med rigtige billeder og mængder",
+      "items": [
+        "Henter I en opskrift fra et billede eller et link, følger drinkens foto nu med i stedet for tegningen.",
+        "Mængderne står nu ud for hver ingrediens.",
+        "Pynt står som noget, der kan undværes, og en sirup forveksles ikke længere med likøren af samme navn.",
+        "I Ret kan I selv vælge eller indsætte et billede til en hvilken som helst drink."
+      ]
+    },
     {
       "version": "1.394.0",
       "date": "29. december 2026",
