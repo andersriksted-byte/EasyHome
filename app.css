@@ -6841,6 +6841,8 @@ html.solo .hdr-menu{display:none}
 .md-card{border-radius:28px;padding:20px}
 .md-wk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .md-wk .muted{margin-left:auto;font-weight:300}
+/* samme lette skrift som resten (brugeren, 29. dec. 2026): knapperne i linjen var fede (.chip er 700) og havde farvede emoji fra en anden skrift */
+:root .md-wk .chip{font-weight:400}:root .md-wk .chip.on{font-weight:500}
 :root .md-page .chip.on{background:var(--mc);color:var(--hon);box-shadow:0 6px 16px -8px color-mix(in srgb,var(--mc) 70%,transparent)}
 .md-days{display:flex;flex-direction:column;gap:10px}
 .md-day{display:flex;align-items:center;gap:16px;border:0;border-radius:20px;background:color-mix(in srgb,var(--text) 4%,var(--card));color:var(--text);padding:10px 16px 10px 10px;text-align:left;font:inherit;cursor:pointer;min-height:96px}
@@ -8192,8 +8194,9 @@ body:has(#updBanner) .upd-banner.upd-app{bottom:auto;top:130px}
 :root .upd-banner.upd-rich{flex-direction:column;align-items:stretch;gap:10px;width:min(720px,calc(100vw - 32px));padding:16px 16px 16px 24px}
 .upd-rich .upd-top{display:flex;align-items:center;gap:18px}.upd-rich .upd-top>div{flex:1;min-width:0}
 .upd-rich .upd-list{max-height:34vh;overflow:auto;display:grid;gap:10px;padding-right:6px}
-.upd-rich .upd-list h4{margin:0 0 2px;font-size:17px;font-weight:600}
-.upd-rich .upd-list ul{margin:0;padding-left:20px;font-size:16px;line-height:1.45;opacity:.85}
+/* samme lette skrift som resten af easyHome (brugeren, 29. dec. 2026: fed titel lignede en anden skrifttype) */
+.upd-rich .upd-list h4{margin:0 0 2px;font-size:19px;font-weight:400}
+.upd-rich .upd-list ul{margin:0;padding-left:20px;font-size:16px;font-weight:300;line-height:1.45;opacity:.9}
 .cam-act.cam-actw.sm{top:6px;right:6px;height:22px;padding:0 8px;font-size:11px}
 
 /* "+" ved et nummer: Spil nu / som næste / bagest i køen */

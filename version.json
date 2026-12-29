@@ -1,5 +1,5 @@
 {
-  "version": "1.398.1",
+  "version": "1.398.2",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,14 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.398.2",
+      "date": "29. december 2026",
+      "title": "Samme lette skrift overalt",
+      "items": [
+        "Opskrifterne i baren og beskeden om opdateringer bruger nu samme lette skrift som resten af easyHome."
+      ]
+    },
     {
       "version": "1.398.1",
       "date": "29. december 2026",

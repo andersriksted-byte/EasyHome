@@ -1504,4 +1504,9 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx small,.bx em,.bx input,.bx textarea,.bx .bx-sign{font-weight:400!important}
 .bx .bx-gold,.bx .bx-gold *,.bx .bx-bimg i,.bx .bx-bimg i *{font-weight:500!important}
 .bx .bx-say{font-size:17px}
-.bx-scanl{max-height:46vh;overflow:auto}.bx-webr small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}.bx-scx{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid #c9a052;background:#160b06;color:#ffb3a6;display:grid;place-items:center;padding:0}.bx-scx .bx-ic{margin:0}`;
+.bx-scanl{max-height:46vh;overflow:auto}.bx-webr small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}.bx-scx{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid #c9a052;background:#160b06;color:#ffb3a6;display:grid;place-items:center;padding:0}.bx-scx .bx-ic{margin:0}
+/* SAMME LETTE SKRIFT SOM RESTEN AF EASYHOME (brugeren, 29. dec. 2026): løbende tekst 300, titler/knapper/navne 400, kun mørk tekst på guld 500 – intet andet i baren må være tykkere */
+.bx,.bx *{font-weight:400!important}
+.bx .ln,.bx .ln *,.bx .bx-how,.bx .bx-steps,.bx .bx-steps *,.bx p,.bx small,.bx li,.bx .bx-stat,.bx .bx-say,.bx .bx-mr i,.bx .bx-webr small,.bx .bx-bt p{font-weight:300!important}
+.bx .ln .bx-amt{font-weight:400!important}
+.bx .bx-gold,.bx .bx-gold *,.bx .bx-bimg i,.bx .bx-bimg i *{font-weight:500!important}`;
