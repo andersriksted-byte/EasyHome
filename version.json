@@ -1,5 +1,5 @@
 {
-  "version": "1.384.0",
+  "version": "1.384.1",
   "files": [
     "index.html",
     "app.js",
@@ -72,6 +72,16 @@
     "drinkart.js"
   ],
   "notes": [
+    {
+      "version": "1.384.1",
+      "date": "29. december 2026",
+      "title": "Favoritter flyttet op",
+      "items": [
+        "♥ Favoritter står nu ved siden af Kan laves nu og Hele kortet.",
+        "Filtrene under (Mocktails, Gin, Vodka …) virker også inde i favoritterne.",
+        "På vægskærmen tegnes barens lister nu helt fladt – samme rettelse, som fjernede firkanterne på Lys-siden."
+      ]
+    },
     {
       "version": "1.384.0",
       "date": "29. december 2026",

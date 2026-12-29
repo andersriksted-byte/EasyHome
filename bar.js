@@ -472,12 +472,12 @@ function menu(xs, h) {
 }
 function makeRes() {
   const h = have(); const q = ui.q.trim().toLowerCase(); const ok = (r) => !missing(r, h).length;
-  let list = allDrinks().filter(occOk); if (ui.f === 'Fav') list = list.filter((r) => isFav(r.id)); else if (ui.f !== 'Alle') list = list.filter((r) => r.k === ui.f); if (ui.ing) list = list.filter((r) => inSp(r, ui.ing)); if (q) list = list.filter((r) => q.split(/\s+/).every((w) => hay(r).includes(w)));
+  let list = allDrinks().filter(occOk); if (ui.scope === 'fav') list = list.filter((r) => isFav(r.id)); if (ui.f !== 'Alle') list = list.filter((r) => r.k === ui.f); if (ui.ing) list = list.filter((r) => inSp(r, ui.ing)); if (q) list = list.filter((r) => q.split(/\s+/).every((w) => hay(r).includes(w)));
   list.sort(sortFn());
   const now = list.filter(ok); const rest = list.filter((r) => !ok(r));
   const grid = (xs) => menu(xs, h);
-  if (ui.f === 'Fav' && !list.length && !q) return `<div class="bx-empty">${say('Ingen favoritter endnu – tryk på hjertet i en drink.')}</div>`;
-  if (ui.scope === 'alle' || ui.f === 'Fav') return list.length ? `${now.length ? `<h3>Kan laves nu · ${now.length}</h3>${grid(now)}` : ''}${rest.length ? `<h3>Mangler noget · ${rest.length}</h3>${grid(rest)}` : ''}` : `<div class="bx-empty">${say('Ingen opskrifter matcher.')}</div>${q && C.gmOk() ? `<div class="bx-acts" style="justify-content:center">${btn('askfind', `Find “${e(ui.q.trim())}” og sæt den på barkortet`, `data-n="${e(ui.q.trim())}"`, 'bx-gold')}</div>` : ''}`;
+  if (ui.scope === 'fav' && !list.length && !q && ui.f === 'Alle' && !ui.ing) return `<div class="bx-empty">${say('Ingen favoritter endnu – tryk på hjertet i en drink.')}</div>`;
+  if (ui.scope === 'alle' || ui.scope === 'fav') return list.length ? `${now.length ? `<h3>Kan laves nu · ${now.length}</h3>${grid(now)}` : ''}${rest.length ? `<h3>Mangler noget · ${rest.length}</h3>${grid(rest)}` : ''}` : `<div class="bx-empty">${say('Ingen opskrifter matcher.')}</div>${q && C.gmOk() ? `<div class="bx-acts" style="justify-content:center">${btn('askfind', `Find “${e(ui.q.trim())}” og sæt den på barkortet`, `data-n="${e(ui.q.trim())}"`, 'bx-gold')}</div>` : ''}`;
   if (now.length || (q && rest.length)) return `${now.length ? grid(now) : `<div class="bx-empty sm">${say(q ? 'Det kan I ikke lave lige nu – men her er de på barkortet:' : 'Ingen drinks i den slags.')}</div>`}${q && rest.length ? `<h3>Andre opskrifter · mangler noget</h3>${grid(rest)}` : ''}`;
   return `<div class="bx-empty">${say(B().items.length ? (q ? 'Ingen opskrifter matcher.' : 'Ingen drinks matcher – se Køb for flere.') : 'Tilføj jeres flasker under Min bar – eller tryk Alle opskrifter for at se dem alle.')}</div>${q && C.gmOk() ? `<div class="bx-acts" style="justify-content:center">${btn('askfind', `Find “${e(ui.q.trim())}” og sæt den på barkortet`, `data-n="${e(ui.q.trim())}"`, 'bx-gold')}</div>` : ''}`;
 }
@@ -487,14 +487,14 @@ const spKeys = (id) => (SPG.find((g) => g[0] === id) || [0, 0, [id]])[2];
 const spName = (id) => (SPG.find((g) => g[0] === id) || [0, ingName(id).split(' (')[0]])[1];
 const inSp = (r, id) => { const ks = spKeys(id); return (r.r || []).some((x) => [].concat(x).some((k) => ks.includes(k))); };
 function vMake() {
-  const h = have(); const scoped = ui.scope === 'alle' ? allDrinks() : allDrinks().filter((r) => !missing(r, h).length); const base = scoped.filter(occOk);
+  const h = have(); const scoped = ui.scope === 'alle' ? allDrinks() : ui.scope === 'fav' ? allDrinks().filter((r) => isFav(r.id)) : allDrinks().filter((r) => !missing(r, h).length); const base = scoped.filter(occOk);
   const NA = 'Uden alkohol'; /* vises som Mocktails – altid lige efter Nem, også når ingen kan laves (brugerens ønske dec. 2026) */
   const sorts = [['navn', 'Navn'], ['stjerner', '★ Stjerner'], ['mildest', 'Mildest'], ['staerkest', 'Stærkest']];
   return `<div class="bx-tl1 bx-tlm"><input class="bx-q" data-barq type="search" enterkeyhint="search" placeholder="Søg drink eller ingrediens" value="${e(ui.q)}">
-      <div class="bx-tog">${btn('scope', `Kan laves nu <em>${allDrinks().filter((r) => !missing(r, h).length).length}</em>`, 'data-s="nu"', ui.scope !== 'alle' ? 'on' : '')}${btn('scope', `Hele kortet <em>${allDrinks().length}</em>`, 'data-s="alle"', ui.scope === 'alle' ? 'on' : '')}</div>
+      <div class="bx-tog">${btn('scope', `Kan laves nu <em>${allDrinks().filter((r) => !missing(r, h).length).length}</em>`, 'data-s="nu"', ui.scope !== 'alle' && ui.scope !== 'fav' ? 'on' : '')}${btn('scope', `Hele kortet <em>${allDrinks().length}</em>`, 'data-s="alle"', ui.scope === 'alle' ? 'on' : '')}${btn('scope', `♥ Favoritter <em>${allDrinks().filter((r) => isFav(r.id)).length}</em>`, 'data-s="fav"', ui.scope === 'fav' ? 'on' : '')}</div>
       <select class="bx-sel" data-barsort aria-label="Sortér">${sorts.map(([k, l]) => `<option value="${k}"${ui.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
       ${btn('newrc', '＋', 'aria-label="Ny opskrift"', 'bx-plus')}${C.gmOk() ? `<label class="bx-plus" aria-label="Opskrift fra billede"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*" id="bxShot" hidden></label>` : ''}</div>
-    <div class="bx-chips bx-scrollx">${btn('f', `Alle <em>${scoped.length}</em>`, 'data-f="Alle"', ui.f === 'Alle' && !ui.ing ? 'on' : '')}${btn('f', `♥ Favoritter <em>${allDrinks().filter((r) => isFav(r.id)).length}</em>`, 'data-f="Fav"', 'bx-favc' + (ui.f === 'Fav' ? ' on' : ''))}${btn('f', `Mocktails <em>${scoped.filter((r) => r.k === NA).length}</em>`, `data-f="${NA}"`, ui.f === NA ? 'on' : '')}<i class="bx-div"></i>${SPG.map(([id, l]) => btn('ing', `${l} <em>${scoped.filter((r) => inSp(r, id)).length}</em>`, `data-k="${id}"`, 'bx-ingc' + (ui.ing === id ? ' on' : ''))).join('')}${(B().hidden || []).length ? btn('unhide', `Gendan slettede (${B().hidden.length})`, '', 'bx-unh') : ''}</div>
+    <div class="bx-chips bx-scrollx">${btn('f', `Alle <em>${scoped.length}</em>`, 'data-f="Alle"', ui.f === 'Alle' && !ui.ing ? 'on' : '')}${btn('f', `Mocktails <em>${scoped.filter((r) => r.k === NA).length}</em>`, `data-f="${NA}"`, ui.f === NA ? 'on' : '')}<i class="bx-div"></i>${SPG.map(([id, l]) => btn('ing', `${l} <em>${scoped.filter((r) => inSp(r, id)).length}</em>`, `data-k="${id}"`, 'bx-ingc' + (ui.ing === id ? ' on' : ''))).join('')}${(B().hidden || []).length ? btn('unhide', `Gendan slettede (${B().hidden.length})`, '', 'bx-unh') : ''}</div>
     ${ui.ing && C.gmOk() ? `<div class="bx-mixme">${btn('mixwith', `✨ Bland noget til mig med ${e(spName(ui.ing).toLowerCase())}`, `data-k="${spKeys(ui.ing)[0]}"`, 'bx-gold')}</div>` : ''}
     <div class="bx-res">${makeRes()}</div>`;
 }
@@ -785,7 +785,7 @@ export function act(b, el) {
   const d = el.dataset; const s = ui.sheet;
   if (b === 'close') ui.sheet = null;
   else if (b === 'v') { if (d.v === 'mix') ui.sheet = { t: 'mix' }; else { ui.v = d.v; ui.f = 'Alle'; ui.q = ''; ui.occ = ''; ui.easy = false; if (d.v === 'make' && !ui.scope) ui.scope = B().items.length ? 'nu' : 'alle'; } }
-  else if (b === 'f') { ui.f = d.f; ui.ing = null; /* ingen mocktails kan laves nu → vis dem alle i stedet for en tom side */ if (d.f === 'Uden alkohol' && ui.scope !== 'alle' && !allDrinks().some((r) => r.k === d.f && !missing(r, have()).length)) ui.scope = 'alle'; }
+  else if (b === 'f') { ui.f = d.f; ui.ing = null; /* ingen mocktails kan laves nu → vis dem alle i stedet for en tom side */ if (d.f === 'Uden alkohol' && ui.scope !== 'alle' && ui.scope !== 'fav' && !allDrinks().some((r) => r.k === d.f && !missing(r, have()).length)) ui.scope = 'alle'; }
   else if (b === 'easy') ui.easy = !ui.easy;
   else if (b === 'buymode') ui.buy = d.m;
   else if (b === 'ing') { ui.ing = ui.ing === d.k ? null : d.k; ui.f = 'Alle'; }
@@ -796,7 +796,7 @@ export function act(b, el) {
   else if (b === 'findnew') { findNew(); return; }
   else if (b === 'show') { ui.sheet = { t: 'show', id: d.id }; ui.last = null; ui.vt = { id: d.id, t: 0 }; ui.lnDone = null; }
   else if (b === 'sort') ui.sort = d.s;
-  else if (b === 'scope') { ui.scope = d.s; if (ui.f !== 'Uden alkohol' && ui.f !== 'Fav') ui.f = 'Alle'; /* Mocktails bliver stående, når man skifter mellem Kan laves nu og Hele kortet */ ui.ing = null; }
+  else if (b === 'scope') { ui.scope = d.s; if (ui.f !== 'Uden alkohol') ui.f = 'Alle'; /* Mocktails bliver stående, når man skifter mellem Kan laves nu og Hele kortet */ ui.ing = null; }
   else if (b === 'tsort') ui.tsort = d.s;
   else if (b === 'who') ui.who = d.w;
   else if (b === 'unrate2') { const me = ui.who; const r = B().rates; r[d.id] = (r[d.id] || []).filter((x) => String(x.by || '').toLowerCase() !== String(me).toLowerCase()); if (!r[d.id].length) delete r[d.id]; persist(); C.toast('Bedømmelsen er slettet'); }
@@ -960,7 +960,7 @@ const CSS = `
 .bx-tl1 .bx-q{flex:1 1 0;width:auto!important;min-width:0;height:48px}
 .bx-tog{display:flex;flex:none;border-radius:14px;padding:2px;background:var(--brass);box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .bx-tog button{height:44px;border:0;white-space:nowrap;background:var(--lak);color:#ffe6a8;padding:0 16px;font-size:15px;font-weight:600}
-.bx-tog button:first-child{border-radius:12px 0 0 12px}.bx-tog button:last-child{border-radius:0 12px 12px 0;margin-left:2px}
+.bx-tog button:first-child{border-radius:12px 0 0 12px}.bx-tog button:last-child{border-radius:0 12px 12px 0}.bx-tog button+button{margin-left:2px}
 .bx-tog button em{font-style:normal;font-weight:400;opacity:.7;margin-left:4px}
 .bx-tog button.on{background:linear-gradient(180deg,#5a1420,#320a12);color:#fff;box-shadow:inset 0 0 10px rgba(255,90,120,.35)}
 .bx-sel{flex:none;width:auto!important;height:48px;border-radius:14px;border:2px solid transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffe6a8' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 2v12M1 11l3 3 3-3M12 14V2M9 5l3-3 3 3' fill='none' stroke='%23ffe6a8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat left 13px center,var(--lak) padding-box,var(--brass) border-box;color:#ffe6a8;padding:0 34px 0 38px;font:600 15px Outfit,system-ui,sans-serif;-webkit-appearance:none;appearance:none}
@@ -969,6 +969,9 @@ const CSS = `
 .bx-sel.bx-occ.on{color:#fff;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center,linear-gradient(180deg,#5a1420,#320a12) padding-box,var(--brass) border-box}
 .bx-mr.top1 .bx-rk,.bx-mr.top2 .bx-rk,.bx-mr.top3 .bx-rk{height:30px;line-height:28px;border-radius:50%;border:1px solid;font-size:16px}.bx-mr.top1 .bx-rk{background:linear-gradient(135deg,#fff0bf,#d9a52a);color:#3a2204;border-color:#fff0bf}.bx-mr.top2 .bx-rk{background:linear-gradient(135deg,#f4f4f4,#a9adb3);color:#22262c;border-color:#fff}.bx-mr.top3 .bx-rk{background:linear-gradient(135deg,#f0b98a,#a8622a);color:#2c1404;border-color:#f6cfa8}
 .bx-card{position:relative}.bx-fav{position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;border:2px solid #c9a052;background:#160b06;color:#e9c67a;font-size:24px;line-height:1;display:grid;place-items:center;padding:0}.bx-fav.on{color:#ff5a6e;border-color:#ff8a98}.bx-ct{padding-right:54px}.bx-hf{text-decoration:none;color:#ff6a7c;font-size:.85em}.bx-favc.on{color:#fff}
+/* Vægskærmen: alt i barens rulleområde tegnes FLADT som på Lys-siden (det rettede firkanterne dér): ingen slørede skygger, glød, overgange eller ekstra lag */
+.app-lite .bx-body:not(.home) *,.app-lite .bx-body:not(.home) *::before,.app-lite .bx-body:not(.home) *::after{box-shadow:none!important;text-shadow:none!important;transition:none!important;filter:none!important}
+.app-lite .bx-ms h4::before,.app-lite .bx-ms h4::after{display:none}
 .bx-sec{margin:12px 0 4px;font:600 12px Outfit,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#e9c46a}
 .bx-steps{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.bx-steps .ln{display:flex;gap:10px;align-items:flex-start}
 .bx-steps .ln b{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid #c9a052;color:#ffe6a8;font-size:14px;font-weight:600;display:grid;place-items:center;margin-top:-1px}
@@ -1148,7 +1151,7 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx-q,.bx-in{box-shadow:0 0 0 2px #b8862e}
 .bx-card{border:3px solid transparent!important;background:linear-gradient(#2a160d,#160b06) padding-box,var(--brass) border-box!important}
 .bx-card.glass{background:linear-gradient(rgba(24,12,6,.66),rgba(14,7,4,.72)) padding-box,var(--brass) border-box!important}
-@media (max-width:640px){.bx-tl1{flex-wrap:wrap}.bx-tlm .bx-tog{flex:1 1 100%}.bx-tlm .bx-sel{flex:1 1 0;min-width:0;text-overflow:ellipsis}.bx-tlm .bx-sel.bx-occ{padding:0 26px 0 12px;background-position:right 10px center,0 0,0 0}.bx-tl1 .bx-q{flex:1 1 100%}.bx-tog{flex:1 1 0;min-width:0}.bx-tog button{flex:1 1 auto;min-width:0;padding:0 8px;font-size:13px;overflow:hidden}.bx-tog button em{display:none}.bx-sel{padding:0 28px 0 34px;background-position:right 10px center,left 10px center,0 0,0 0}.bx-dr .bx-ring{width:92px!important;height:92px!important}}
+@media (max-width:640px){.bx-tl1{flex-wrap:wrap}.bx-tlm .bx-tog button{padding:0 6px;font-size:13.5px}.bx-tlm .bx-tog em{display:none}.bx-tlm .bx-tog{flex:1 1 100%}.bx-tlm .bx-sel{flex:1 1 0;min-width:0;text-overflow:ellipsis}.bx-tlm .bx-sel.bx-occ{padding:0 26px 0 12px;background-position:right 10px center,0 0,0 0}.bx-tl1 .bx-q{flex:1 1 100%}.bx-tog{flex:1 1 0;min-width:0}.bx-tog button{flex:1 1 auto;min-width:0;padding:0 8px;font-size:13px;overflow:hidden}.bx-tog button em{display:none}.bx-sel{padding:0 28px 0 34px;background-position:right 10px center,left 10px center,0 0,0 0}.bx-dr .bx-ring{width:92px!important;height:92px!important}}
 @media (max-width:640px){.bx-shh{flex-wrap:wrap}.bx-shh .bx-add{margin:0;width:100%}.bx-shh .bx-add button{flex:1;white-space:nowrap;padding:0 10px;font-size:15px}}
 @media (max-width:640px){.bx-menu{flex-direction:column;gap:0;padding:18px 14px 10px}.bx-ms{flex:none;width:100%}.bx-ms+.bx-ms{border-left:0;padding-left:0}.bx-mt b{font-size:15px}}
 @media (max-width:640px){.bx-bts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bx-bt{padding:12px 8px}.bx-btn b{font-size:30px}.bx-btk{font-size:14px}.bx-btg svg{width:34px;height:34px}}
