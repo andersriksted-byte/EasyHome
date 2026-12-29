@@ -114,13 +114,14 @@ const photosDirty = () => { PH_MEM = { at: 0, list: null }; return caches.defaul
 // Baren: bartenderens billede og video – private filer, som kun familiens skærme kan hente (ligger i KV, ikke i den offentlige kode)
 const MEDIA_T = { 'bar-logo': ['image/jpeg', 'image/png', 'image/webp'], 'bar-photo': ['image/jpeg', 'image/png', 'image/webp'], 'bar-back': ['image/jpeg', 'image/png', 'image/webp'], 'bar-cab': ['image/jpeg', 'image/png', 'image/webp'], 'bar-b100': ['image/png', 'image/webp', 'image/jpeg'], 'bar-b75': ['image/png', 'image/webp', 'image/jpeg'], 'bar-b50': ['image/png', 'image/webp', 'image/jpeg'], 'bar-b25': ['image/png', 'image/webp', 'image/jpeg'], 'bar-b0': ['image/png', 'image/webp', 'image/jpeg'], 'bar-video': ['video/mp4', 'video/webm', 'video/quicktime'] };
 async function media(req, env, path) {
-  const m = /^\/media\/(bar-logo|bar-photo|bar-back|bar-cab|bar-video|bar-b100|bar-b75|bar-b50|bar-b25|bar-b0)$/.exec(path); if (!m) return json(env, { error: 'Ukendt' }, 404);
+  const m = /^\/media\/(bar-logo|bar-photo|bar-back|bar-cab|bar-video|bar-b100|bar-b75|bar-b50|bar-b25|bar-b0|bar-t-[a-z0-9_]{1,48})$/.exec(path); if (!m) return json(env, { error: 'Ukendt' }, 404);
   const name = m[1]; const key = 'media:' + name; const u = new URL(req.url);
   if (req.method === 'POST' && u.searchParams.get('del')) { await env.DASH_KV.delete(key); return json(env, { ok: true }); }
   if (req.method === 'POST') {
     const ct = (req.headers.get('Content-Type') || '').split(';')[0].trim();
-    if (!MEDIA_T[name].includes(ct)) return json(env, { error: 'Forkert filtype' }, 400);
+    if (!(MEDIA_T[name] || ['image/jpeg', 'image/png', 'image/webp']).includes(ct)) return json(env, { error: 'Forkert filtype' }, 400);
     const buf = await req.arrayBuffer();
+    if (/^bar-t-/.test(name) && buf.byteLength > 3_000_000) return json(env, { error: 'Billedet er for stort' }, 413); /* typebilleder (flaske/mærke) er små */
     if (!buf.byteLength || buf.byteLength > 24_000_000) return json(env, { error: 'Filen er for stor (højst 24 MB)' }, 413);
     const at = Date.now(); await env.DASH_KV.put(key, buf, { metadata: { ct, at, size: buf.byteLength } });
     return json(env, { ok: true, at, size: buf.byteLength });

@@ -7831,7 +7831,7 @@ function mdShopSheet() {
 /* Baren (Madro → Bar): bar.js hentes først, når knappen trykkes */
 let BARM = null;
 function barCtx() { return { settings, save, esc, toast, members, wf: workerFetch, gm: GM, md: MD, gmOk: () => GM.configured(settings), hub: () => LY.isHub(), gold: () => goldFlash(), listen: () => voiceListen(), say: (t) => vaSay(t), addShop: async (t) => { /* vent på Madro (telefonen er ofte ikke nået at forbinde) og sig tydeligt, hvis der ikke er logget ind */ if (MD.state.status !== 'ok') { MD.start(); for (let i = 0; i < 40 && ['idle', 'loading'].includes(MD.state.status); i++) await new Promise((res) => setTimeout(res, 200)); } if (MD.state.status === 'nologin') throw new Error('Log ind i Madro først – tryk Indkøb øverst'); return MD.addItem(t); }, rerender: () => { if (ui.page === 'madro' && ui.mdView === 'bar') { const m = $('#main'); const y = m ? m.scrollTop : 0; renderMain(false); if (m) m.scrollTop = y; } } }; }
-function barSub() { const it = (settings.bar && settings.bar.items) || []; return BARM ? `${BARM.canMake().length} af ${BARM.nDrinks ? BARM.nDrinks() : '?'} kan laves` : it.length ? `${it.length} på hylden` : 'bartenderen'; }
+function barSub() { const it = (settings.bar && settings.bar.items) || []; return BARM ? `${BARM.canMake().length} af ${BARM.nDrinks ? BARM.nDrinks() : '?'} kan laves` : it.length ? `${it.length} i barskabet` : 'bartenderen'; }
 function barView() {
   if (!BARM) { import('./bar.js?v=' + APP_VERSION).then((m) => { BARM = m; m.init(barCtx()); renderMain(false); }).catch((e) => toast('Kunne ikke åbne baren: ' + e.message)); return '<div class="bx-load">Bartenderen gør baren klar …</div>'; }
   BARM.init(barCtx()); requestAnimationFrame(() => BARM && BARM.after()); return BARM.render();

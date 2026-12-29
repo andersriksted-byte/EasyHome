@@ -1,5 +1,5 @@
 {
-  "version": "1.387.0",
+  "version": "1.388.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,17 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.388.0",
+      "date": "29. december 2026",
+      "title": "Baren: billeder, mængder og flere navne",
+      "items": [
+        "Når I har blandet, vælger I antal og trykker Træk fra barskabet – så falder flaskerne, og baren siger til, når noget er ved at være tomt.",
+        "Hver type (fx cola eller tonic) kan få sit eget billede: tryk på flasken i Barskabet og vælg Billede.",
+        "Drinks kan findes under flere navne – \"rom og cola\" finder Cuba libre – og I kan selv skrive Andre navne i opskriften.",
+        "Mikrofonen (Bestil) ligger nu i barens menulinje i stedet for Bland noget, navnene i skabet står i to linjer, og skriften er ens på alle knapper."
+      ]
+    },
     {
       "version": "1.387.0",
       "date": "29. december 2026",

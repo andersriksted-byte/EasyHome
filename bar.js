@@ -265,6 +265,7 @@ const allDrinks = () => R.list.concat(mineList());
 export const nDrinks = () => allDrinks().length;
 export const drawDrink = (row, sz) => glass(row, sz);
 export const allRows = () => R0;
+export const amountsOf = (row) => amounts(row);
 const spirits = () => { const ks = [...new Set(B().items.filter((i) => (i.fill ?? 1) > 0 && ['spirit', 'likor'].includes((ING[i.key] || [])[1])).map((i) => i.key))]; const n = (k) => allDrinks().filter((r) => flat(r).includes(k)).length; return ks.sort((a, c) => n(c) - n(a)); };
 const fShort = (f) => (f >= 1 ? '' : f >= 0.75 ? '¾' : f >= 0.5 ? '½' : f > 0 ? '¼' : 'tom');
 const leftTxt = (i) => { const n = i.n ?? 1; const f = i.fill ?? 1; if (n < 2) return fillTxt(f); return f >= 1 ? `${n} uåbnede` : `${n - 1} ${n - 1 === 1 ? 'uåbnet' : 'uåbnede'} + ${fShort(f)}`; };
@@ -297,8 +298,9 @@ let GID = 0;
 const glass = (rc, sz = 64) => drinkArt(rc, sz, ING);
 const GLASS = G2;
 /* Lange ord på etiketten deles i midten (bindestreg kun hvis der deles), så teksten kan være der i to linjer */
+const lblName = (k) => ingName(k).split(/\s*\/\s*|\s*\(/)[0].trim().split(/\s+/).slice(0, 2).join(' '); /* "Prosecco / champagne" → Prosecco, "Sprite / lemon soda" → Sprite */
 const lblTxt = (t) => String(t).split(/\s+/).map((x) => { const s = e(x); return x.length > 8 ? e(x.slice(0, Math.ceil(x.length / 2))) + '&shy;' + e(x.slice(Math.ceil(x.length / 2))) : s; }).join(' ');
-const lblFs = (t) => { const w = Math.max(3, ...String(t).split(/\s+/).map((x) => (x.length > 8 ? Math.ceil(x.length / 2) + 1 : x.length))); return Math.max(0.42, Math.min(1, 6.2 / w)).toFixed(2); };
+const lblFs = (t) => { const w = Math.max(3, ...String(t).split(/\s+/).map((x) => (x.length > 8 ? Math.ceil(x.length / 2) + 1 : x.length))); return Math.max(0.42, Math.min(1, 5.4 / w)).toFixed(2); };
 const BIMG = (f) => (f >= 0.875 ? 'bar-b100' : f >= 0.625 ? 'bar-b75' : f >= 0.375 ? 'bar-b50' : f > 0 ? 'bar-b25' : 'bar-b0');
 /* Frugt og urter tegnes (dec. 2026, brugerens ønske) – antallet viser, hvor meget der er tilbage: 4 = fyldt, 3 = ¾, 2 = ½, 1 = ¼, 0 = tom (svag skitse) */
 function fruitOne(k, col) {
@@ -314,8 +316,13 @@ function fruitOne(k, col) {
 function fruitArt(it) { const [, , col] = ING[it.key] || ING.andet; const f = Math.max(0, Math.min(1, it.fill ?? 1)); const n = f >= 0.875 ? 4 : f >= 0.625 ? 3 : f >= 0.375 ? 2 : f > 0 ? 1 : 0;
   const L = { 1: [[50, 84]], 2: [[30, 88], [70, 88]], 3: [[28, 92], [72, 92], [50, 56]], 4: [[27, 94], [73, 94], [33, 54], [67, 58]] }; const pos = L[n] || []; const one = fruitOne(it.key, col);
   return `<svg class="bx-fru" viewBox="0 0 100 120" aria-hidden="true"><ellipse cx="50" cy="112" rx="40" ry="6" fill="rgba(0,0,0,.35)"/>${n ? pos.map(([x, y]) => `<g transform="translate(${x} ${y}) scale(1.35)">${one}</g>`).join('') : `<g transform="translate(50 82) scale(1.35)" opacity=".28">${one}</g>`}</svg>`; }
-const bottle = (it) => { const col = (ING[it.key] || ING.andet)[2]; const f = Math.max(0, Math.min(1, it.fill ?? 1)); if ((ING[it.key] || ING.andet)[1] === 'frugt') return fruitArt(it);
-  const bi = BIMG(f); return `<span class="bx-bimg"><img ${hasMed(bi) ? `data-barmed="${bi}"` : `src="${bi}.png?v=1"`} alt="" draggable="false"><i><b style="font-size:${lblFs(ingName(it.key))}em">${lblTxt(ingName(it.key))}</b></i></span>`;
+/* Eget billede pr. TYPE (brugerens ønske dec. 2026, fx et sodavandsmærke): uploades i flaskens vindue, gemmes PRIVAT på serveren som /media/bar-t-<nøgle> – aldrig i den offentlige kode */
+/* Ikoner i baren er enkle stregtegninger (ingen farvede emoji i knapper – de ligner en anden skrift) */
+const ICO = { cam: '<svg class="bx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', mic: '<svg class="bx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>' };
+const tImg = (k) => 'bar-t-' + String(k || '').toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 48);
+const hasT = (k) => !!((B().media || {})[tImg(k)]);
+const bottle = (it) => { if (hasT(it.key)) return `<span class="bx-bimg own"><img data-barmed="${tImg(it.key)}" alt="" draggable="false"></span>`; const col = (ING[it.key] || ING.andet)[2]; const f = Math.max(0, Math.min(1, it.fill ?? 1)); if ((ING[it.key] || ING.andet)[1] === 'frugt') return fruitArt(it);
+  const bi = BIMG(f); return `<span class="bx-bimg"><img ${hasMed(bi) ? `data-barmed="${bi}"` : `src="${bi}.png?v=1"`} alt="" draggable="false"><i><b style="font-size:${lblFs(lblName(it.key))}em">${lblTxt(lblName(it.key))}</b></i></span>`;
   const top = 92 - 56 * f;
   return `<svg viewBox="0 0 60 100" class="bx-btl"><defs><clipPath id="bc${it.id}"><path d="M24 6h12v18c8 4 12 10 12 18v50a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V42c0-8 4-14 12-18z"/></clipPath></defs>
     <path d="M24 6h12v18c8 4 12 10 12 18v50a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V42c0-8 4-14 12-18z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
@@ -423,7 +430,10 @@ function vWheel(mk) {
 }
 /* Opskrifter: "Kan laves nu" eller alle opskrifter. Søgning søger altid i alle – resultaterne tegnes om uden at røre søgefeltet */
 const sortFn = () => (ui.sort === 'stjerner' ? (a, b) => (rateOf(b.id).avg - rateOf(a.id).avg) || (rateOf(b.id).n - rateOf(a.id).n) || a.n.localeCompare(b.n, 'da') : ui.sort === 'mildest' ? (a, b) => (a.s || 0) - (b.s || 0) : ui.sort === 'staerkest' ? (a, b) => (b.s || 0) - (a.s || 0) : (a, b) => a.n.localeCompare(b.n, 'da'));
-const hay = (r) => (r.n + ' ' + (r.r || []).flat().map(ingName).join(' ') + ' ' + (r.o || []).map(ingName).join(' ') + ' ' + (r.k || '') + ' ' + (r.how || '')).toLowerCase();
+/* Andre navne for samme drink (brugerens ønske dec. 2026: "rom og cola" skal finde Cuba libre): faste her + egne i opskriftens felt "Andre navne" (rc.aka). Bruges i søgning og stemme. */
+const ALIAS = { 'cuba libre': ['Rom og cola', 'Rom cola'], 'gin og tonic': ['GT', 'Gin tonic'], 'vodka tonic': ['Vodka og tonic'], 'whisky og cola': ['Whisky cola', 'Jack og cola', 'Bourbon og cola'], screwdriver: ['Vodka juice', 'Vodka og appelsinjuice', 'Vodka appelsin'], 'moscow mule': ['Vodka og ginger beer'], 'dark n stormy': ['Rom og ginger beer', 'Dark and stormy'], 'gin hass': ['Gin og mango'], mimosa: ['Bobler og appelsinjuice', 'Bucks fizz'], 'cape codder': ['Vodka og tranebær', 'Vodka cranberry'], greyhound: ['Vodka og grapefrugt'], 'vodka energi': ['Vodka redbull', 'Vodka red bull', 'Vodka og energidrik'], 'rom og ginger': ['Rom og ginger ale'], 'malibu ananas': ['Malibu og ananas', 'Kokosrom og ananas'], 'whisky ginger': ['Whisky og ginger ale'], 'amaretto og cola': ['Amaretto cola'], 'tequila tonic': ['Tequila og tonic'], 'hvid portvin og tonic': ['Portonic', 'Porto tonic'], 'gin og juice': ['Gin juice'], 'aperol spritz': ['Spritz'], 'jägerbomb': ['Jäger og redbull', 'Jægerbomb'], 'whisky highball': ['Whisky og danskvand', 'Whisky soda'], hugo: ['Hugo spritz'], 'pornstar martini': ['Passion martini'], 'espresso martini': ['Kaffe martini'], 'tequila shot': ['Tequila med salt og citron'], 'irish coffee': ['Irsk kaffe'] };
+const akaOf = (r) => (Array.isArray(r.aka) ? r.aka : ALIAS[norm(r.n)] || []);
+const hay = (r) => (r.n + ' ' + akaOf(r).join(' ') + ' ' + (r.r || []).flat().map(ingName).join(' ') + ' ' + (r.o || []).map(ingName).join(' ') + ' ' + (r.k || '') + ' ' + (r.how || '')).toLowerCase();
 /* Barkortet (dec. 2026): som et rigtigt barkort – mørkt kort med guldkant, afsnit pr. slags, hver drink med lille tegning, navn, ingredienser og genstande/stjerner */
 const KIND_T = { Highball: 'Highballs', Klassiker: 'Klassikere', Sour: 'Sours', Bobler: 'Bobler', Tiki: 'Tiki', Dessert: 'Desserter', Varm: 'Varme drinks', Shot: 'Shots', 'Uden alkohol': 'Mocktails', Egen: 'Husets egne' };
 const KIND_O = ['Klassiker', 'Sour', 'Highball', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol', 'Egen'];
@@ -448,6 +458,32 @@ function parts(rc) { const all = String(rc.how || '').split(/(?<=[.!?])\s+/).map
   const steps = all.filter((t) => !isG(t)); let g = all.filter(isG).map((t) => t.replace(/^pynt(es)? med\s+/i, '').replace(/[.]$/, '')).join(' · ');
   if (!g) { const ks = [...(rc.o || []), ...flat(rc)].filter((k, i, a) => GARN_T[k] && a.indexOf(k) === i).slice(0, 2); g = ks.map((k) => GARN_T[k]).join(' og '); }
   return { steps, g: g ? g.charAt(0).toUpperCase() + g.slice(1) : '' }; }
+/* Blandet = trukket fra (brugerens ønske dec. 2026): mængden pr. drink læses i opskriftens tekst ("5 cl lys rom"); står den ikke der, bruges et skøn pr. slags.
+   Kun det, der står i flasker/kartoner (spiritus, likør, vin, sodavand, mixere) trækkes fra – ikke frugt, urter og småting. Fyldningen er derfor et frit tal 0–1. */
+const DEF_CL = { spirit: 4, likor: 2, bobler: 10, soda: 12, mixer: 8 }; const DEF_K = { grenadine: 1, flode: 3, kaffe: 4, kokos: 4, maelk: 10, kakao: 2, gin0: 5 };
+function amounts(rc) {
+  const out = []; const txt = String(rc.how || '').toLowerCase(); const found = [];
+  txt.replace(/(\d+(?:[.,]\d+)?)\s*cl\s+([^,.;:()–]+)/g, (m, n, rest) => { found.push([parseFloat(n.replace(',', '.')), rest.split(/\s+og\s+|\s+rystes|\s+røres|\s+over\s|\s+i\s+e[nt]\s/)[0]]); return m; });
+  txt.replace(/(\d+(?:[.,]\d+)?)\s*cl\s+af\s+([^.]+)/g, (m, n, list) => { found.push([parseFloat(n.replace(',', '.')), list.replace(/^hver:?/, '')]); return m; }); /* "3 cl af hver: gin, Campari og rød vermouth" */
+  txt.replace(/(\d+)\s+dele?\s+([^,.;]+)/g, (m, n, rest) => { found.push([+n * 3, rest]); return m; }); /* "3 dele prosecco" ≈ 9 cl */
+  (rc.r || []).forEach((need) => { const alts = [].concat(need); const cat = (ING[alts[0]] || ING.andet)[1]; if (!DEF_CL[cat]) return;
+    let cl = null; let best = 0;
+    alts.forEach((k) => String((ING[k] || [''])[0]).toLowerCase().split(/\s*\/\s*|\s*\(|\)/).map((t) => t.trim()).filter((t) => t.length > 2).forEach((t) => found.forEach(([n, chunk]) => { if (chunk.includes(t) && t.length > best) { best = t.length; cl = n; } })));
+    if (cl == null) { const w = alts.map((k) => String((ING[k] || [''])[0]).toLowerCase().split(/[\s/]+/).pop()).filter((t) => t.length > 2); found.forEach(([n, chunk]) => { if (cl == null && w.some((t) => chunk.includes(t))) cl = n; }); }
+    if (cl == null) cl = DEF_K[alts[0]] || (rc.g === 'sh' && cat === 'spirit' ? 2 : DEF_CL[cat]);
+    out.push({ alts, cl }); });
+  return out;
+}
+const totCl = (i) => ((i.n ?? 1) - 1 + (i.fill ?? 1)) * (+i.cl || 70);
+function useUp(rc, count) {
+  const b = B(); const snap = JSON.stringify(b.items); const used = []; const low = [];
+  amounts(rc).forEach(({ alts, cl }) => { const cands = b.items.filter((i) => alts.includes(i.key) && totCl(i) > 0).sort((x, y) => alts.indexOf(x.key) - alts.indexOf(y.key) || totCl(x) - totCl(y)); const it = cands[0]; if (!it) return;
+    const size = +it.cl || 70; const rest = Math.max(0, totCl(it) - cl * count);
+    if (rest <= 0) { it.n = 1; it.fill = 0; } else { it.n = Math.ceil(rest / size - 1e-9); it.fill = Math.round((rest / size - (it.n - 1)) * 1000) / 1000; }
+    const nm = it.name || ingName(it.key).split(' (')[0]; used.push(`${String(Math.round(cl * count * 10) / 10).replace('.', ',')} cl ${nm}`);
+    if (rest <= 0) low.push(`${nm} er tom`); else if (rest <= size * 0.25) low.push(`${nm} er ved at være tom`); });
+  ui.made = { id: rc.id, snap, n: count, used, low }; persist(); return ui.made;
+}
 /* Favoritter (dec. 2026): hjertet i drinken → settings.bar.fav [id]; knappen ♥ Favoritter viser dem alle, uanset om de kan laves */
 const isFav = (id) => (B().fav || []).includes(id);
 function menuRow(rc, h) { const m = h ? missing(rc, h) : []; const miss = new Set(m.map((x) => keyOfNeed(x)));
@@ -472,7 +508,7 @@ function menu(xs, h) {
 }
 function makeRes() {
   const h = have(); const q = ui.q.trim().toLowerCase(); const ok = (r) => !missing(r, h).length;
-  let list = allDrinks().filter(occOk); if (ui.scope === 'fav') list = list.filter((r) => isFav(r.id)); if (ui.f !== 'Alle') list = list.filter((r) => r.k === ui.f); if (ui.ing) list = list.filter((r) => inSp(r, ui.ing)); if (q) list = list.filter((r) => q.split(/\s+/).every((w) => hay(r).includes(w)));
+  let list = allDrinks().filter(occOk); if (ui.scope === 'fav') list = list.filter((r) => isFav(r.id)); if (ui.f !== 'Alle') list = list.filter((r) => r.k === ui.f); if (ui.ing) list = list.filter((r) => inSp(r, ui.ing)); if (q) { const qw = q.split(/\s+/).filter((w) => !['og', 'med', '&', '+'].includes(w)); list = list.filter((r) => qw.every((w) => hay(r).includes(w))); }
   list.sort(sortFn());
   const now = list.filter(ok); const rest = list.filter((r) => !ok(r));
   const grid = (xs) => menu(xs, h);
@@ -539,7 +575,7 @@ function shelfRes() {
      Målt i billedet: lysenes midte (x) og hyldebrætternes overkant (y). 4 hylder ses ad gangen, resten rulles frem; flere end 48 → et skab mere nedenunder. */
   const CX = [127, 281, 433, 584, 737, 893]; const BY = [245, 453, 660, 867, 1075, 1284, 1492, 1703];
   const blocks = Math.max(1, Math.ceil(list.length / 48));
-  const slot = (i, k) => { const c = k % 6; const r = Math.floor(k / 6) % 8; return `<button class="bx-slot" style="left:${((CX[c] - 76) / 10.08).toFixed(2)}%;top:${((BY[r] - 190) / 17.92).toFixed(2)}%" data-act="bar" data-b="edit" data-id="${e(i.id)}">${(i.n ?? 1) > 1 ? `<em>×${i.n}</em>` : ''}${bottle(i)}<b>${e(i.name || ingName(i.key))}</b></button>`; };
+  const slot = (i, k) => { const c = k % 6; const r = Math.floor(k / 6) % 8; return `<button class="bx-slot${shCat(i) !== 'frugt' && ((i.n ?? 1) - 1 + (i.fill ?? 1)) <= 0.25 ? ' low' : ''}" style="left:${((CX[c] - 76) / 10.08).toFixed(2)}%;top:${((BY[r] - 190) / 17.92).toFixed(2)}%" data-act="bar" data-b="edit" data-id="${e(i.id)}">${(i.n ?? 1) > 1 ? `<em>×${i.n}</em>` : ''}${bottle(i)}<b>${e(i.name || ingName(i.key))}${hasT(i.key) && fShort(i.fill ?? 1) ? ' · ' + fShort(i.fill ?? 1) : ''}</b></button>`; };
   return `<div class="bx-cabw">${Array.from({ length: blocks }, (_, bk) => `<div class="bx-cab">${list.slice(bk * 48, bk * 48 + 48).map(slot).join('')}</div>`).join('')}</div>`;
 }
 function vShelf() {
@@ -548,7 +584,7 @@ function vShelf() {
   const cats = ['Alle', ...CATS.filter(([c]) => items.some((i) => shCat(i) === c)).map(([, l]) => l)];
   if (!cats.includes(ui.sf)) ui.sf = 'Alle';
   return `<div class="bx-h bx-shh"><div class="bx-sht"><h2>Barskabet</h2><span class="bx-stat">${nBottles()} flasker · ca. ${Math.round(val()).toLocaleString('da-DK')} kr.</span></div>
-    <div class="bx-add">${C.gmOk() ? btn('photo', '📷 Tag billede', '', 'bx-gold') : ''}${btn('pick', '＋ Vælg fra listen', '', 'bx-plate')}<input type="file" accept="image/*" capture="environment" id="bxCam" hidden></div></div>
+    <div class="bx-add">${C.gmOk() ? btn('photo', `${ICO.cam} Tag billede`, '', 'bx-gold') : ''}${btn('pick', '＋ Vælg fra listen', '', 'bx-plate')}<input type="file" accept="image/*" capture="environment" id="bxCam" hidden></div></div>
     <div class="bx-tl1 bx-tls"><input class="bx-q" data-barsq type="search" enterkeyhint="search" placeholder="Søg i barskabet" value="${e(ui.sq || '')}"></div>
     ${cats.length > 2 ? `<div class="bx-chips bx-scrollx">${cats.map((c) => btn('sf', e(c), `data-f="${e(c)}"`, ui.sf === c && !(ui.sq || '').trim() ? 'on' : '')).join('')}</div>` : ''}
     <div class="bx-sres">${shelfRes()}</div>`;
@@ -568,17 +604,19 @@ function vSheet() {
     const h = have(); const req = (rc.r || []).map((x) => { const ok = needOk(x, h); const nm = Array.isArray(x) ? x.map(ingName).join(' eller ') : ingName(x); return `<li class="ln ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${e(nm)}</li>`; }).join('') + (rc.o || []).map((x) => `<li class="ln opt">${h.has(x) ? '✓' : '○'} ${e(ingName(x))} <small>(kan undværes)</small></li>`).join('');
     const miss = missing(rc, h).map((x) => keyOfNeed(x)); const pt = parts(rc);
     const serve = hasMed('bar-video');
-    return `<div class="bx-sheet${serve ? ' serve' : ''}" data-act="bar" data-b="${serve ? 'noop' : 'close'}">${serve ? `<video class="bx-vd" data-barmed="bar-video" playsinline muted autoplay disablepictureinpicture preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>${btn('close', '×', 'aria-label="Luk"', 'bx-x')}` : ''}<div class="bx-card${serve ? ' glass' + (ui.lnDone === s.id ? ' done' : '') : ''}" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}${btn('fav', isFav(rc.id) ? '♥' : '♡', `data-id="${e(rc.id)}" aria-label="Favorit"`, 'bx-fav' + (isFav(rc.id) ? ' on' : ''))}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e([rc.k === 'Uden alkohol' ? 'Mocktail' : (rc.k || 'Egen'), ...occOf(rc).slice(0, 3)].join(' · '))}</small></div></div>
+    return `<div class="bx-sheet${serve ? ' serve' : ''}" data-act="bar" data-b="${serve ? 'noop' : 'close'}">${serve ? `<video class="bx-vd" data-barmed="bar-video" playsinline muted autoplay disablepictureinpicture preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>${btn('close', '×', 'aria-label="Luk"', 'bx-x')}` : ''}<div class="bx-card${serve ? ' glass' + (ui.lnDone === s.id ? ' done' : '') : ''}" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}${btn('fav', isFav(rc.id) ? '♥' : '♡', `data-id="${e(rc.id)}" aria-label="Favorit"`, 'bx-fav' + (isFav(rc.id) ? ' on' : ''))}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e([rc.k === 'Uden alkohol' ? 'Mocktail' : (rc.k || 'Egen'), ...occOf(rc).slice(0, 3)].join(' · '))}${akaOf(rc).length ? `<br>Også: ${e(akaOf(rc).slice(0, 2).join(', '))}` : ''}</small></div></div>
       ${req ? `<h5 class="bx-sec ln">Ingredienser</h5><ul class="bx-ul">${req}</ul>` : ''}${pt.steps.length ? `<h5 class="bx-sec ln">Sådan gør du</h5><div class="bx-how bx-steps">${pt.steps.map((t, i) => `<span class="ln"><b>${i + 1}</b><span>${e(t)}</span></span>`).join('')}</div>` : ''}${pt.g ? `<h5 class="bx-sec ln">Pynt</h5><p class="bx-how bx-garn ln">${e(pt.g)}</p>` : ''}${rateBox(rc)}
+      ${amounts(rc).length ? (ui.made && ui.made.id === rc.id ? `<div class="bx-made done"><span>Trukket fra: ${e(ui.made.used.join(' · ') || 'ingenting')}${ui.made.low.length ? `<em>${e(ui.made.low.join(' · '))}</em>` : ''}</span>${btn('unmade', 'Fortryd', '', 'bx-plate')}</div>` : `<div class="bx-made"><span>Jeg laver</span><span class="bx-step">${btn('mk', '−', 'data-d="-1"')}<b>${ui.mk || 1}</b>${btn('mk', '+', 'data-d="1"')}</span>${btn('made', 'Træk fra barskabet', `data-id="${e(rc.id)}"`, 'bx-gold')}</div>`) : ''}
       <div class="bx-acts">${miss.length ? btn('haveit', '✓ Har det', `data-k="${e(miss.join(','))}"`, 'bx-plate') + btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${btn('editrc', 'Ret', `data-id="${e(rc.id)}"`, 'bx-plate')}${rc.edited ? btn('restore', 'Original', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('delmine', ui.delArm === rc.id ? 'Sikker? Slet' : 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate' + (ui.delArm === rc.id ? ' warn' : ''))}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = true;
     return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><div class="bx-ct">${bottle(it)}<div><h2>${s.t === 'new' ? 'Ny i baren' : e(it.name || ingName(it.key))}</h2><small>${e(ingName(it.key))}${cat !== 'frugt' ? ` · ca. ${clLeft(it)} cl tilbage` : ''}</small></div></div>
       <label class="bx-lbl">Navn<input class="bx-in" data-barf="name" value="${e(it.name || '')}" placeholder="${e(ingName(it.key))}"></label>
       <label class="bx-lbl">Type<select class="bx-in" data-barf="key">${CATS.map(([c, l]) => `<optgroup label="${l}">${Object.entries(ING).filter(([, v]) => v[1] === c).map(([k, v]) => `<option value="${k}"${k === it.key ? ' selected' : ''}>${e(v[0])}</option>`).join('')}</optgroup>`).join('')}</select></label>
-      ${btl ? `<div class="bx-lbl">${(it.n ?? 1) > 1 ? 'Tilbage i den åbne' : 'Tilbage'}<div class="bx-seg">${[[1, 'Uåbnet'], [0.75, '¾'], [0.5, '½'], [0.25, '¼'], [0, 'Tom']].map(([v, l]) => btn('fill', l, `data-v="${v}"`, Math.abs((it.fill ?? 1) - v) < 0.01 ? 'on' : '')).join('')}</div></div>
+      ${btl ? `<div class="bx-lbl">${(it.n ?? 1) > 1 ? 'Tilbage i den åbne' : 'Tilbage'}<div class="bx-seg">${[[1, 'Uåbnet'], [0.75, '¾'], [0.5, '½'], [0.25, '¼'], [0, 'Tom']].map(([v, l]) => btn('fill', l, `data-v="${v}"`, Math.abs(Math.round((it.fill ?? 1) * 4) / 4 - v) < 0.01 ? 'on' : '')).join('')}</div></div>
       ${cat !== 'frugt' ? `<div class="bx-lbl">Størrelse<div class="bx-seg">${[35, 50, 70, 100].map((v) => btn('cl', v + ' cl', `data-v="${v}"`, (+it.cl || 70) === v ? 'on' : '')).join('')}</div></div>` : ''}
       <div class="bx-two"><label class="bx-lbl">Antal<span class="bx-step">${btn('n', '−', 'data-d="-1"')}<b>${it.n ?? 1}</b>${btn('n', '+', 'data-d="1"')}</span></label><label class="bx-lbl">Pris pr. flaske<input class="bx-in" data-barf="price" inputmode="numeric" value="${it.price ? Math.round(it.price) : ''}" placeholder="kr."></label></div>` : ''}
-      <div class="bx-acts">${s.t === 'edit' ? btn('del', 'Fjern', '', 'bx-plate') : btn('close', 'Annullér', '', 'bx-plate')}${btn('saveit', s.t === 'new' ? 'Sæt på hylden' : 'Gem', '', 'bx-gold')}</div></div></div>`; }
+      <div class="bx-lbl">Billede af ${e(ingName(it.key).split(' (')[0].toLowerCase())}<div class="bx-seg bx-timg"><label class="bx-tup">${hasT(it.key) ? 'Skift billede' : 'Vælg billede'}<input type="file" accept="image/*" data-bartup="${e(it.key)}" hidden></label>${hasT(it.key) ? btn('tdel', 'Fjern billede', `data-k="${e(it.key)}"`) : ''}</div></div>
+      <div class="bx-acts">${s.t === 'edit' ? btn('del', 'Fjern', '', 'bx-plate') : btn('close', 'Annullér', '', 'bx-plate')}${btn('saveit', s.t === 'new' ? 'Sæt i barskabet' : 'Gem', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'wheel') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card bx-wcard" data-stop><h2>Bartenderen drejer hjulet</h2>${vWheel(canMake())}</div></div>`;
   if (s.t === 'ask') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><h2>${e(s.name)}</h2><p class="bx-how">${e(s.busy ? 'Bartenderen finder opskriften …' : s.q || 'Den står ikke på barkortet. Skal jeg finde opskriften og sætte den på?')}</p>
       <div class="bx-acts">${btn('close', 'Nej tak', s.busy ? 'disabled' : '', 'bx-plate')}${btn('findnew', s.busy ? 'Finder …' : 'Ja, find den', s.busy ? 'disabled' : '', 'bx-gold')}</div></div></div>`;
@@ -592,6 +630,7 @@ function vSheet() {
       <div class="bx-lbl">Ingredienser (tryk for at vælge)<input class="bx-in" data-rcpick placeholder="Søg, fx gin, lime" value="${e(s.q || '')}">
         ${sel.size ? `<div class="bx-picks">${[...sel].map((k) => `<button data-act="bar" data-b="rcing" data-k="${k}" class="on" style="--ic:${(ING[k.split('|')[0]] || ING.andet)[2]}">${e(k.split('|').map(ingName).join(' eller '))} ×</button>`).join('')}</div>` : ''}
         ${q.trim() && !Object.values(ING).some((v) => v[0].toLowerCase() === q.trim()) ? `<div class="bx-picks">${btn('mkIng', `＋ Opret “${e(s.q.trim())}”`, 'data-c="andet" data-rc="1"', '')}</div>` : ''}<div class="bx-picks bx-scroll">${pick.filter(([k]) => !sel.has(k)).map(([k, v]) => `<button data-act="bar" data-b="rcing" data-k="${k}" style="--ic:${v[2]}">${e(v[0])}</button>`).join('')}</div></div>
+      <label class="bx-lbl">Andre navne<input class="bx-in" data-rcf="aka" value="${e(f.aka || '')}" placeholder="fx Rom og cola"></label>
       <label class="bx-lbl">Mængder og fremgangsmåde<textarea class="bx-in bx-ta" data-rcf="how" placeholder="4 cl gin, 2 cl citron … Ryst med is og si op.">${e(f.how || '')}</textarea></label>
       <label class="bx-lbl">Genstande (ca.)<input class="bx-in" data-rcf="s" inputmode="decimal" value="${f.s ? String(f.s).replace('.', ',') : ''}" placeholder="fx 1,5"></label>
       <div class="bx-acts">${btn('close', 'Annullér', '', 'bx-plate')}${btn('saverc', 'Gem opskrift', '', 'bx-gold')}</div></div></div>`; }
@@ -613,13 +652,13 @@ function vSheet() {
 function topSub() { const best = allDrinks().map((r) => ({ r, ...rateOf(r.id) })).filter((x) => x.n).sort((a, b) => (b.avg - a.avg) || (b.n - a.n))[0]; return best ? `★ ${best.r.n}` : 'giv stjerner'; }
 export function render() {
   const v = ui.v; const mk = canMake().length;
-  const nav = [['home', 'Baren', 'Bartenderen'], ['make', 'Barkort', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['mix', 'Bland noget', C.gmOk() ? 'forslag til mig' : 'kræver Gemini'], ['top', 'Topliste', topSub()], ['shelf', 'Barskabet', `${nBottles()} flasker`]];
+  const nav = [['home', 'Baren', 'Bartenderen'], ['make', 'Barkort', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ...(C.hub && C.hub() ? [['talk', `${ICO.mic} Bestil`, 'sig en drink']] : []), ['top', 'Topliste', topSub()], ['shelf', 'Barskabet', `${nBottles()} flasker`]];
   const bgN = 'bar-back';
   const back = hasMed(bgN) && v !== 'home';
   const bu = back && MED[bgN] && MED[bgN].u;
   return `<div class="bx${back ? ' back' : ''}${back && bgN === 'bar-cab' ? ' cab' : ''}"${bu ? ` style="--bxbg:url(${bu})"` : ''}>${back ? `<img class="bx-bgimg" data-barmed="${bgN}" alt="" hidden>` : ''}
     ${v !== 'home' || hasMed('bar-photo') ? '' : `<div class="bx-hdr${hasMed('bar-logo') ? ' logo' : ''}">${hasMed('bar-logo') ? '<img class="bx-logo" data-barmed="bar-logo" alt="">' : '<div class="bx-sign"><span>Baren</span></div>'}</div>`}
-    <div class="bx-counter">${nav.map(([k, l, s]) => `<button class="bx-plate${(v === k || (k === 'value' && v === 'shelf' && false)) ? ' on' : ''}" data-act="bar" data-b="v" data-v="${k}"${k === 'mix' && !C.gmOk() ? ' disabled' : ''}><b>${l}</b><small>${e(s)}</small></button>`).join('')}</div>
+    <div class="bx-counter">${nav.map(([k, l, s]) => `<button class="bx-plate${(v === k || (k === 'value' && v === 'shelf' && false)) ? ' on' : ''}" data-act="bar" data-b="${k === 'talk' ? 'talk' : 'v'}" data-v="${k}"><b>${l}</b><small>${e(s)}</small></button>`).join('')}</div>
     <div class="bx-body${v === 'home' ? ' home' : ''}">${v === 'top' ? vTop() : v === 'make' ? vMake() : v === 'buy' ? vBuy() : v === 'shelf' || v === 'value' ? vShelf() : vHome()}</div>
     ${vSheet()}</div>`;
 }
@@ -630,10 +669,10 @@ async function mediaUrl(n) {
   const v = (B().media || {})[n]; if (!v) return ''; if (MED[n] && MED[n].v === v) return MED[n].u;
   if (MED[n] && MED[n].p && MED[n].pv === v) return MED[n].p;
   const p = (async () => { const path = `/media/${n}?v=${v}`; let blob; const cutKey = `/media/${n}-cut?v=${v}&k=1`;
-    if (n === 'bar-logo' || /^bar-b\d/.test(n)) { try { const hit = await (await caches.open('eh-bar')).match(cutKey); if (hit) { const u = URL.createObjectURL(await hit.blob()); MED[n] = { v, u }; return u; } } catch (err) { /* ingen cache */ } }
+    if (n === 'bar-logo' || /^bar-b\d/.test(n) || /^bar-t-/.test(n)) { try { const hit = await (await caches.open('eh-bar')).match(cutKey); if (hit) { const u = URL.createObjectURL(await hit.blob()); MED[n] = { v, u }; return u; } } catch (err) { /* ingen cache */ } }
     try { const c = await caches.open('eh-bar'); const hit = await c.match(path); if (hit) blob = await hit.blob(); else { blob = await (await C.wf(path)).blob(); c.put(path, new Response(blob)).catch(() => {}); (await c.keys()).forEach((k) => { if (k.url.includes('/media/' + n) && !k.url.endsWith('v=' + v)) c.delete(k); }); } }
     catch (err) { blob = await (await C.wf(path)).blob(); }
-    if (n === 'bar-logo' || /^bar-b\d/.test(n)) { try { blob = await (n === 'bar-logo' ? cutLogo(blob) : cutBottle(blob)); caches.open('eh-bar').then((c) => { c.put(cutKey, new Response(blob)); c.keys().then((ks) => ks.forEach((k) => { if (k.url.includes(`/media/${n}-cut`) && !k.url.includes('v=' + v + '&')) c.delete(k); })); }).catch(() => {}); } catch (err) { /* vis originalen */ } }
+    if (n === 'bar-logo' || /^bar-b\d/.test(n) || /^bar-t-/.test(n)) { try { blob = await (n === 'bar-logo' ? cutLogo(blob) : /^bar-t-/.test(n) ? cutPlain(blob) : cutBottle(blob)); caches.open('eh-bar').then((c) => { c.put(cutKey, new Response(blob)); c.keys().then((ks) => ks.forEach((k) => { if (k.url.includes(`/media/${n}-cut`) && !k.url.includes('v=' + v + '&')) c.delete(k); })); }).catch(() => {}); } catch (err) { /* vis originalen */ } }
     const u = URL.createObjectURL(blob); if (MED[n] && MED[n].u) URL.revokeObjectURL(MED[n].u); MED[n] = { v, u }; return u; })();
   MED[n] = { ...(MED[n] || {}), p, pv: v }; return p;
 }
@@ -641,6 +680,34 @@ async function mediaUrl(n) {
    Største sammenhængende figur beholdes (støj i kanterne fjernes), og billedet beskæres til figuren. */
 /* Flaskebilleder på hvid baggrund fritlægges i skærmen: den lyse baggrund, der hænger sammen med kanten, fjernes, skyggen ved siden af skæres væk,
    og glasset bliver halvt gennemsigtigt, så baren kan ses igennem det */
+/* Typebilleder (produktfotos): kun den lyse baggrund, der hænger sammen med kanten, fjernes – selve varen røres ikke – og billedet beskæres */
+async function cutPlain(blob) {
+  const bmp = await createImageBitmap(blob); const k = Math.min(1, 640 / Math.max(bmp.width, bmp.height)); const W = Math.max(1, Math.round(bmp.width * k)), H = Math.max(1, Math.round(bmp.height * k));
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, W, H);
+  const im = x.getImageData(0, 0, W, H); const d = im.data; const N = W * H;
+  if (d[3] < 250 || d[(N - 1) * 4 + 3] < 250) return blob; /* allerede gennemsigtig */
+  const bg = new Uint8Array(N); const st = []; const lite = (i) => Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) >= 236;
+  const push = (i) => { if (!bg[i] && lite(i)) { bg[i] = 1; st.push(i); } };
+  for (let xx = 0; xx < W; xx++) { push(xx); push((H - 1) * W + xx); } for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+  if (st.length < (W + H) * 0.8) return blob; /* ingen lys baggrund – lad billedet være */
+  while (st.length) { const i = st.pop(); const xx = i % W; if (xx > 0) push(i - 1); if (xx < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < N - W) push(i + W); }
+  /* en hvid etiket, der når helt ud til kanten af flasken, hænger sammen med baggrunden – alt lyst, der har vare både over og under sig i samme lodrette linje, er derfor en del af varen */
+  for (let xx = 0; xx < W; xx++) { let a = -1, b = -1; for (let y = 0; y < H; y++) if (!bg[y * W + xx]) { if (a < 0) a = y; b = y; } for (let y = a; a >= 0 && y <= b; y++) bg[y * W + xx] = 0; }
+  let x0 = W, x1 = -1, y0 = H, y1 = -1;
+  for (let i = 0; i < N; i++) { if (bg[i]) { d[i * 4 + 3] = 0; continue; } const xx = i % W; const y = (i / W) | 0; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < x0 || y1 < y0) return blob;
+  x.putImageData(im, 0, 0); const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  return await new Promise((res, rej) => o.toBlob((bb) => (bb ? res(bb) : rej(new Error('png'))), 'image/png'));
+}
+/* Upload/fjern typebillede (fra flaskens vindue) */
+async function tUpload(key, f) {
+  const n = tImg(key); C.toast('Sender billedet …');
+  const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); const k = Math.min(1, 900 / Math.max(bmp.width, bmp.height)); const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const png = /png|webp/.test(f.type); const body = await new Promise((res) => c.toBlob(res, png ? 'image/png' : 'image/jpeg', 0.9));
+  const r = await (await C.wf(`/media/${n}`, { method: 'POST', body, headers: { 'Content-Type': png ? 'image/png' : 'image/jpeg' } })).json();
+  if (!r || !r.at) throw new Error((r && r.error) || 'Billedet kunne ikke gemmes');
+  const b = B(); b.media = { ...(b.media || {}), [n]: r.at }; persist(); C.toast(`Billedet bruges nu til ${ingName(key).split(' (')[0]}`); C.rerender();
+}
 async function cutBottle(blob) {
   const bmp = await createImageBitmap(blob); const k = Math.min(1, 640 / bmp.height); const W = Math.round(bmp.width * k), H = Math.round(bmp.height * k);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, W, H);
@@ -777,7 +844,7 @@ async function findNew() {
   C.rerender();
 }
 export function findDrink(text) { const t = ' ' + norm(text) + ' '; const tt = t.replace(/ /g, '');
-  let best = null; allDrinks().forEach((r) => { const n = norm(r.n); if (!n) return; const hit = t.includes(' ' + n + ' ') || (n.length > 5 && tt.includes(n.replace(/ /g, ''))); if (hit && (!best || n.length > norm(best.n).length)) best = r; });
+  let best = null; let bl = 0; allDrinks().forEach((r) => [r.n, ...akaOf(r)].forEach((nm) => { const n = norm(nm); if (!n || n.length < 2) return; const hit = t.includes(' ' + n + ' ') || (n.length > 5 && tt.includes(n.replace(/ /g, ''))); if (hit && n.length > bl) { best = r; bl = n.length; } }));
   return best ? { id: best.id, n: best.n } : null; }
 export function openDrink(id) { ui.v = 'home'; ui.sheet = { t: 'show', id }; ui.last = null; ui.vt = { id, t: 0 }; ui.lnDone = null; }
 export const keys = () => Object.keys(ING).filter((k) => k !== 'andet');
@@ -813,7 +880,7 @@ export function act(b, el) {
   else if (b === 'talk') { talk(); return; }
   else if (b === 'askfind') { ui.sheet = { t: 'ask', name: d.n }; }
   else if (b === 'findnew') { findNew(); return; }
-  else if (b === 'show') { ui.sheet = { t: 'show', id: d.id }; ui.last = null; ui.vt = { id: d.id, t: 0 }; ui.lnDone = null; }
+  else if (b === 'show') { ui.sheet = { t: 'show', id: d.id }; ui.last = null; ui.made = null; ui.mk = 1; ui.vt = { id: d.id, t: 0 }; ui.lnDone = null; }
   else if (b === 'sort') ui.sort = d.s;
   else if (b === 'scope') { ui.scope = d.s; mem({ scope: d.s }); if (ui.f !== 'Uden alkohol') ui.f = 'Alle'; /* Mocktails bliver stående, når man skifter mellem Kan laves nu og Hele kortet */ ui.ing = null; }
   else if (b === 'tsort') ui.tsort = d.s;
@@ -826,6 +893,10 @@ export function act(b, el) {
   else if (b === 'wheel') ui.sheet = { t: 'wheel' };
   else if (b === 'reshuffle') ui.wheel = null;
   else if (b === 'fav') { const bb = B(); bb.fav = bb.fav || []; const i = bb.fav.indexOf(d.id); if (i >= 0) bb.fav.splice(i, 1); else bb.fav.push(d.id); persist(); }
+  else if (b === 'mk') { ui.mk = Math.max(1, Math.min(20, (ui.mk || 1) + (+d.d || 0))); }
+  else if (b === 'made') { const rc = allDrinks().find((r) => r.id === d.id); if (rc) { const m = useUp(rc, ui.mk || 1); ui.mk = 1; C.toast(m.low.length ? m.low.join(' · ') : 'Trukket fra barskabet'); } }
+  else if (b === 'unmade') { if (ui.made) { B().items = JSON.parse(ui.made.snap); ui.made = null; persist(); C.toast('Fortrudt'); } }
+  else if (b === 'tdel') { const n = tImg(d.k); C.wf(`/media/${n}?del=1`, { method: 'POST' }).catch(() => {}); const bb = B(); if (bb.media) { delete bb.media[n]; } delete MED[n]; persist(); }
   else if (b === 'haveit') { /* "Har den": sæt ingrediensen på hylden (eller fyld en tom op) uden at gå omkring Min bar */ const ks = (d.k || '').split(',').filter(Boolean); ks.forEach((k) => { const old = B().items.find((i) => i.key === k); if (old) { old.fill = 1; old.n = Math.max(1, old.n ?? 1); } else addBottle({ key: k, name: ingName(k).split(' (')[0] }, true); }); persist(); C.toast(`${ks.map((k) => ingName(k).split(' (')[0]).join(' og ')} står nu i baren`); }
   else if (b === 'shop') { const ks = (d.k || '').split(',').filter(Boolean); Promise.all(ks.map((k) => C.addShop(ingName(k)))).then(() => C.toast(`${ks.map(ingName).join(' og ')} er sat på indkøbslisten`)).catch((err) => C.toast(err.message)); return; }
   else if (b === 'photo') { const f = document.getElementById('bxCam'); if (f) { f.value = ''; f.click(); } return; }
@@ -843,12 +914,12 @@ export function act(b, el) {
   else if (b === 'mixgo') { const q = el.closest('.bx-card')?.querySelector('[data-barmix]'); if (q) s.q = q.value; mix(d.m || s.q); return; }
   else if (b === 'mixsave') { const r = s.res; if (r) { B().mine.push({ id: 'egen-' + uid(), n: r.navn, g: r.g, s: +r.genstande || 0, how: [(r.ingredienser || []).join(', '), r.fremgang].filter(Boolean).join('. '), r: [], o: [] }); persist(); C.toast(`${r.navn} er sat på barkortet`); } return; }
   else if (b === 'newrc') { ui.sheet = { t: 'recipe', f: { g: 'rk', k: 'Egen', r: [] }, q: '' }; }
-  else if (b === 'editrc') { const m = allDrinks().find((x) => x.id === d.id); if (m) ui.sheet = { t: 'recipe', f: { id: m.id, n: m.n, g: m.g, k: m.k, s: m.s, how: m.how, o: (m.o || []).slice(), r: (m.r || []).map((x) => (Array.isArray(x) ? x.join('|') : x)) }, q: '' }; }
+  else if (b === 'editrc') { const m = allDrinks().find((x) => x.id === d.id); if (m) ui.sheet = { t: 'recipe', f: { id: m.id, n: m.n, g: m.g, k: m.k, s: m.s, how: m.how, aka: akaOf(m).join(', '), o: (m.o || []).slice(), r: (m.r || []).map((x) => (Array.isArray(x) ? x.join('|') : x)) }, q: '' }; }
   else if (b === 'unhide') { B().hidden = []; persist(); C.toast('De slettede opskrifter er tilbage'); }
   else if (b === 'restore') { const ov = B().over || {}; delete ov[d.id]; B().over = ov; persist(); C.toast('Bartenderens opskrift er hentet igen'); }
   else if (b === 'rcglas' || b === 'rckind' || b === 'rcing') { rcGrab(el); const f = s.f; if (b === 'rcglas') f.g = d.g; else if (b === 'rckind') f.k = d.k; else { const r = f.r || (f.r = []); const i = r.indexOf(d.k); if (i >= 0) r.splice(i, 1); else r.push(d.k); } }
   else if (b === 'saverc') { rcGrab(el); const f = s.f; if (!(f.n || '').trim()) { C.toast('Giv opskriften et navn'); return; }
-    const rec = { id: f.id || 'egen-' + uid(), n: f.n.trim(), g: f.g || 'rk', k: f.k || 'Egen', s: +String(f.s || '').replace(',', '.') || 0, how: (f.how || '').trim(), r: (f.r || []).map((x) => (String(x).includes('|') ? String(x).split('|') : x)), o: f.o || [] };
+    const rec = { id: f.id || 'egen-' + uid(), n: f.n.trim(), g: f.g || 'rk', k: f.k || 'Egen', s: +String(f.s || '').replace(',', '.') || 0, how: (f.how || '').trim(), aka: String(f.aka || '').split(',').map((x) => x.trim()).filter(Boolean), r: (f.r || []).map((x) => (String(x).includes('|') ? String(x).split('|') : x)), o: f.o || [] };
     if (R0.some((x) => x.id === rec.id)) { const ov = B().over || (B().over = {}); const { id, ...rest } = rec; ov[id] = rest; }
     else { const mine = B().mine; const i = mine.findIndex((x) => x.id === rec.id); if (i >= 0) mine[i] = rec; else mine.push(rec); } persist();
     C.toast(`${rec.n} er gemt`); ui.sheet = { t: 'show', id: rec.id }; }
@@ -893,7 +964,7 @@ export function init(ctx) {
   // Tryk inde i et vindue må ikke lukke det (baggrunden lukker)
   document.addEventListener('click', (ev) => { const c = ev.target.closest && ev.target.closest('.bx-card'); if (!c) return; const a = ev.target.closest('[data-act]'); if (a && a.classList.contains('bx-sheet')) ev.stopPropagation(); }, true);
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('[data-barmix]')) { ui.sheet.q = ev.target.value; mix(ev.target.value); } });
-  document.addEventListener('change', (ev) => { if (ev.target.id === 'bxShot' && ev.target.files && ev.target.files[0]) { shotRecipe(ev.target.files[0]); ev.target.value = ''; return; } if (ev.target.id === 'bxCam' && ev.target.files && ev.target.files[0]) photo(ev.target.files[0]).catch((err) => { C.toast(err.message || 'Kunne ikke læse billedet'); ui.sheet = { t: 'new', it: { key: 'andet', name: '', fill: 1, n: 1 } }; C.rerender(); }); });
+  document.addEventListener('change', (ev) => { if (ev.target.matches && ev.target.matches('[data-bartup]') && ev.target.files && ev.target.files[0]) { const k = ev.target.dataset.bartup; const f = ev.target.files[0]; ev.target.value = ''; tUpload(k, f).catch((err) => C.toast(err.message || 'Billedet kunne ikke gemmes')); return; } if (ev.target.id === 'bxShot' && ev.target.files && ev.target.files[0]) { shotRecipe(ev.target.files[0]); ev.target.value = ''; return; } if (ev.target.id === 'bxCam' && ev.target.files && ev.target.files[0]) photo(ev.target.files[0]).catch((err) => { C.toast(err.message || 'Kunne ikke læse billedet'); ui.sheet = { t: 'new', it: { key: 'andet', name: '', fill: 1, n: 1 } }; C.rerender(); }); });
 }
 
 const CSS = `
@@ -1002,8 +1073,18 @@ const CSS = `
 .bx-slot .bx-bimg{height:calc(var(--cw)*.139);margin-bottom:calc(var(--cw)*.0195)}
 .bx-slot .bx-bimg i{font-size:calc(var(--cw)*.0088);min-height:0;padding:calc(var(--cw)*.003) 1px;box-shadow:inset 0 0 0 1px #b8913f}
 .bx-slot .bx-fru{width:calc(var(--cw)*.11);height:calc(var(--cw)*.125);margin-bottom:calc(var(--cw)*.0195)}
-.bx-slot>b{position:absolute;left:0;right:0;bottom:0;height:calc(var(--cw)*.0195);line-height:calc(var(--cw)*.0195);font-size:calc(var(--cw)*.0125);font-weight:600;color:#f3dfb4;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+/* navnet står på hyldekanten i op til 2 linjer (brugerens ønske) – anden linje går lidt ned i det mørke over næste felt */
+.bx-slot>b{position:absolute;left:-4%;right:-4%;top:calc(100% - var(--cw)*.0185);line-height:1.12;font-size:calc(var(--cw)*.0118);font-weight:600;color:#f3dfb4;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;padding:0 1px}
+.bx-slot.low>b{color:#ff9a8a}
 .bx-slot em{position:absolute;top:22%;right:6%;z-index:1;background:#c41c3c;color:#fff;font-style:normal;font-size:calc(var(--cw)*.012);font-weight:700;border-radius:99px;padding:1px 6px;border:1.5px solid #fff3c8}
+.bx-bimg.own{display:flex;align-items:flex-end;justify-content:center;max-width:120px}.bx-bimg.own img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:50% 100%}.bx-slot .bx-bimg.own{max-width:calc(var(--cw)*.14)}
+.bx-made{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 4px;padding:10px 12px;border-radius:14px;border:1.5px solid #6a4a22;background:#1a0e08;font-size:15px;color:#ffe6a8}.bx-made>span:first-child{flex:1;min-width:120px}.bx-made em{display:block;font-style:normal;color:#ff9a8a;font-weight:600;margin-top:2px}.bx-made .bx-gold,.bx-made .bx-plate{height:44px;border-radius:12px;padding:0 14px}
+.bx-timg{align-items:center}.bx-tup{flex:1;height:40px;border-radius:10px;border:1.5px solid #c9a052;background:#2a1410;color:#ffe6a8;display:grid;place-items:center;font-size:15px}
+/* SKRIFTSTANDARD i baren (brugerens krav dec. 2026): alt er Outfit. Knapper, felter og almindelig tekst har INGEN spærring og vægt 600 (knapper) / 400–500 (tekst).
+   Spærrede versaler bruges kun til små etiketter: menuknappernes titel, afsnitsoverskrifter og drinknavne på barkortet. */
+.bx,.bx button,.bx input,.bx select,.bx textarea,.bx label,.bx h1,.bx h2,.bx h3,.bx h4,.bx h5{font-family:Outfit,system-ui,sans-serif}
+.bx-gold,.bx-mini,.bx-newrc,.bx-opt,.bx-chips button,.bx-tog button,.bx-seg button,.bx-seg2 button,.bx-who button,.bx-tup,.bx-add .bx-plate{letter-spacing:0!important;font-weight:600}
+.bx-ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.35em}
 .bx-sec{margin:12px 0 4px;font:600 12px Outfit,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#e9c46a}
 .bx-steps{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.bx-steps .ln{display:flex;gap:10px;align-items:flex-start}
 .bx-steps .ln b{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid #c9a052;color:#ffe6a8;font-size:14px;font-weight:600;display:grid;place-items:center;margin-top:-1px}
@@ -1168,7 +1249,7 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx-plate,.bx-opt,.bx-chips button,.bx-seg2 button,.bx-who button,.bx-picks button,.bx-seg button,.bx-round,.bx-step button,.bx-bl button,.bx-glasses button{
   border:2px solid transparent!important;background:var(--lak) padding-box,var(--brass) border-box!important;color:#f1d48a!important;
   box-shadow:inset 0 1px 0 rgba(255,236,190,.18),inset 0 -2px 6px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.45)!important;text-shadow:0 1px 0 rgba(0,0,0,.6);transition:transform .12s,filter .2s}
-.bx-plate b,.bx-opt{letter-spacing:.06em}
+.bx-plate b{letter-spacing:.06em}
 .bx-plate b{text-transform:uppercase;font-size:13px;font-weight:600}
 .bx-plate small,.bx-opt em{color:#c9b07a!important;opacity:.9}
 .bx-plate:active,.bx-opt:active,.bx-chips button:active{transform:translateY(1px) scale(.99);filter:brightness(1.15)}
@@ -1176,7 +1257,7 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
   background:linear-gradient(180deg,#e0354a 0%,#b3172c 55%,#8a0f20 100%)!important;border-color:#fff3c8!important;color:#fff!important;font-weight:700!important;
   box-shadow:0 0 0 2px #fff3c8!important}
 .bx-plate.on small{color:#ffe3c0!important;opacity:1}.bx-chips button.on em,.bx-tog button.on em{opacity:1;color:#ffe3c0}
-.bx-gold,.bx-mini,.bx-newrc{border:2px solid transparent!important;background:linear-gradient(180deg,#fff0bf,#e8bf62 45%,#b8862e 100%) padding-box,linear-gradient(135deg,#7a4a12,#ffe8a8,#7a4a12) border-box!important;color:#2a1604!important;text-shadow:0 1px 0 rgba(255,240,200,.6);letter-spacing:.05em;box-shadow:inset 0 1px 0 #fff8dc,inset 0 -2px 4px rgba(120,70,10,.45),0 6px 16px rgba(0,0,0,.45),0 0 12px rgba(240,190,90,.3)!important}
+.bx-gold,.bx-mini,.bx-newrc{border:2px solid transparent!important;background:linear-gradient(180deg,#fff0bf,#e8bf62 45%,#b8862e 100%) padding-box,linear-gradient(135deg,#7a4a12,#ffe8a8,#7a4a12) border-box!important;color:#2a1604!important;text-shadow:0 1px 0 rgba(255,240,200,.6);box-shadow:inset 0 1px 0 #fff8dc,inset 0 -2px 4px rgba(120,70,10,.45),0 6px 16px rgba(0,0,0,.45),0 0 12px rgba(240,190,90,.3)!important}
 .bx-opt{border-radius:14px!important}
 .bx-q2{background:linear-gradient(180deg,#fffaf0,#f4e6c8);border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px #c99a46,0 10px 24px rgba(0,0,0,.45)}
 .bx-q2::after{border-right-color:#c99a46}
