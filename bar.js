@@ -441,7 +441,7 @@ function occOf(rc) { const n = String(rc.n || '').toLowerCase(); const ks = new 
   if (hot || has('kakao') || (has('portvin') && !has('tonic')) || /gløgg|toddy|\bjul(e(?!p)|\b)|milk punch|vaniljemælk|white russian/.test(n)) o.push('Jul & vinter');
   return o; }
 const easy = (rc) => (rc.r || []).length <= 3 && !/ryst|mos |muddl|blend|kog|varm |pisk|riv |\bsi(es)? /i.test(rc.how || '');
-const occOk = (r) => (!ui.occ || occOf(r).includes(ui.occ)) && (!ui.easy || easy(r));
+const occOk = () => true; /* Anledning og Nem er ikke filtre længere (dec. 2026) */
 /* Opskriften deles i trin og pynt: sætninger med "pynt" er pynten; ellers foreslås pynt ud fra ingredienserne (samme som tegningen) */
 const GARN_T = { lime: 'en limebåd', citron: 'en citronskive', appelsin: 'appelsinskal', mynte: 'en myntekvist', agurk: 'agurkeskiver', oliven: 'oliven på pind', kirsebaer: 'et cocktailkirsebær', jordbaer: 'et jordbær', hindbaer: 'hindbær', blaabaer: 'blåbær' };
 function parts(rc) { const all = String(rc.how || '').split(/(?<=[.!?])\s+/).map((t) => t.trim()).filter(Boolean); const isG = (t) => /\bpynt/i.test(t);
@@ -462,7 +462,7 @@ function menu(xs, h) {
 }
 function makeRes() {
   const h = have(); const q = ui.q.trim().toLowerCase(); const ok = (r) => !missing(r, h).length;
-  let list = allDrinks().filter(occOk); if (ui.f !== 'Alle') list = list.filter((r) => r.k === ui.f); if (ui.ing) list = list.filter((r) => flat(r).includes(ui.ing) || (r.r || []).some((x) => Array.isArray(x) && x.includes(ui.ing)) || (r.o || []).includes(ui.ing)); if (q) list = list.filter((r) => q.split(/\s+/).every((w) => hay(r).includes(w)));
+  let list = allDrinks().filter(occOk); if (ui.f !== 'Alle') list = list.filter((r) => r.k === ui.f); if (ui.ing) list = list.filter((r) => inSp(r, ui.ing)); if (q) list = list.filter((r) => q.split(/\s+/).every((w) => hay(r).includes(w)));
   list.sort(sortFn());
   const now = list.filter(ok); const rest = list.filter((r) => !ok(r));
   const grid = (xs) => menu(xs, h);
@@ -470,18 +470,21 @@ function makeRes() {
   if (now.length || (q && rest.length)) return `${now.length ? grid(now) : `<div class="bx-empty sm">${say(q ? 'Det kan I ikke lave lige nu – men her er de på barkortet:' : 'Ingen drinks i den slags.')}</div>`}${q && rest.length ? `<h3>Andre opskrifter · mangler noget</h3>${grid(rest)}` : ''}`;
   return `<div class="bx-empty">${say(B().items.length ? (q ? 'Ingen opskrifter matcher.' : 'Ingen drinks matcher – se Køb for flere.') : 'Tilføj jeres flasker under Min bar – eller tryk Alle opskrifter for at se dem alle.')}</div>${q && C.gmOk() ? `<div class="bx-acts" style="justify-content:center">${btn('askfind', `Find “${e(ui.q.trim())}” og sæt den på barkortet`, `data-n="${e(ui.q.trim())}"`, 'bx-gold')}</div>` : ''}`;
 }
+/* Barkortets filtre (brugerens valg dec. 2026: "alt for mange filtre" – kun de gængse spruttyper + Mocktails). Slags, Nem og Anledning er IKKE filtre længere. */
+const SPG = [['gin', 'Gin', ['gin']], ['vodka', 'Vodka', ['vodka']], ['rom', 'Rom', ['rom_lys', 'rom_mork', 'cachaca']], ['whisky', 'Whisky', ['whisky', 'bourbon']], ['tequila', 'Tequila', ['tequila', 'mezcal']], ['cognac', 'Cognac', ['cognac']]];
+const spKeys = (id) => (SPG.find((g) => g[0] === id) || [0, 0, [id]])[2];
+const spName = (id) => (SPG.find((g) => g[0] === id) || [0, ingName(id).split(' (')[0]])[1];
+const inSp = (r, id) => { const ks = spKeys(id); return (r.r || []).some((x) => [].concat(x).some((k) => ks.includes(k))); };
 function vMake() {
   const h = have(); const scoped = ui.scope === 'alle' ? allDrinks() : allDrinks().filter((r) => !missing(r, h).length); const base = scoped.filter(occOk);
   const NA = 'Uden alkohol'; /* vises som Mocktails – altid lige efter Nem, også når ingen kan laves (brugerens ønske dec. 2026) */
-  const cats = ['Alle', NA, ...[...new Set(allDrinks().map((r) => r.k))].filter((c) => c !== NA && base.some((r) => r.k === c))];
   const sorts = [['navn', 'Navn'], ['stjerner', '★ Stjerner'], ['mildest', 'Mildest'], ['staerkest', 'Stærkest']];
   return `<div class="bx-tl1 bx-tlm"><input class="bx-q" data-barq type="search" enterkeyhint="search" placeholder="Søg drink eller ingrediens" value="${e(ui.q)}">
       <div class="bx-tog">${btn('scope', `Kan laves nu <em>${allDrinks().filter((r) => !missing(r, h).length).length}</em>`, 'data-s="nu"', ui.scope !== 'alle' ? 'on' : '')}${btn('scope', `Hele kortet <em>${allDrinks().length}</em>`, 'data-s="alle"', ui.scope === 'alle' ? 'on' : '')}</div>
       <select class="bx-sel" data-barsort aria-label="Sortér">${sorts.map(([k, l]) => `<option value="${k}"${ui.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      <select class="bx-sel bx-occ${ui.occ ? ' on' : ''}" data-barocc aria-label="Anledning"><option value="">Anledning</option>${OCCS.map((o) => `<option value="${o}"${ui.occ === o ? ' selected' : ''}>${o}</option>`).join('')}</select>
       ${btn('newrc', '＋', 'aria-label="Ny opskrift"', 'bx-plus')}${C.gmOk() ? `<label class="bx-plus" aria-label="Opskrift fra billede"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*" id="bxShot" hidden></label>` : ''}</div>
-    <div class="bx-chips bx-scrollx">${cats.map((c) => btn('f', `${e(c === NA ? 'Mocktails' : c)} <em>${c === 'Alle' ? base.length : base.filter((r) => r.k === c).length}</em>`, `data-f="${e(c)}"`, ui.f === c ? 'on' : '') + (c === 'Alle' ? btn('easy', `Nem <em>${scoped.filter((r) => easy(r) && (!ui.occ || occOf(r).includes(ui.occ))).length}</em>`, '', 'bx-easy' + (ui.easy ? ' on' : '')) : '')).join('')}${spirits().length ? `<i class="bx-div"></i>${spirits().map((k) => btn('ing', `${e(ingName(k).split(' (')[0])} <em>${base.filter((r) => flat(r).includes(k) || (r.r || []).some((x) => Array.isArray(x) && x.includes(k))).length}</em>`, `data-k="${k}"`, 'bx-ingc' + (ui.ing === k ? ' on' : ''))).join('')}` : ''}${(B().hidden || []).length ? btn('unhide', `Gendan slettede (${B().hidden.length})`, '', 'bx-unh') : ''}</div>
-    ${ui.ing && C.gmOk() ? `<div class="bx-mixme">${btn('mixwith', `✨ Bland noget til mig med ${e(ingName(ui.ing).split(' (')[0].toLowerCase())}`, `data-k="${ui.ing}"`, 'bx-gold')}</div>` : ''}
+    <div class="bx-chips bx-scrollx">${btn('f', `Alle <em>${scoped.length}</em>`, 'data-f="Alle"', ui.f === 'Alle' && !ui.ing ? 'on' : '')}${btn('f', `Mocktails <em>${scoped.filter((r) => r.k === NA).length}</em>`, `data-f="${NA}"`, ui.f === NA ? 'on' : '')}<i class="bx-div"></i>${SPG.map(([id, l]) => btn('ing', `${l} <em>${scoped.filter((r) => inSp(r, id)).length}</em>`, `data-k="${id}"`, 'bx-ingc' + (ui.ing === id ? ' on' : ''))).join('')}${(B().hidden || []).length ? btn('unhide', `Gendan slettede (${B().hidden.length})`, '', 'bx-unh') : ''}</div>
+    ${ui.ing && C.gmOk() ? `<div class="bx-mixme">${btn('mixwith', `✨ Bland noget til mig med ${e(spName(ui.ing).toLowerCase())}`, `data-k="${spKeys(ui.ing)[0]}"`, 'bx-gold')}</div>` : ''}
     <div class="bx-res">${makeRes()}</div>`;
 }
 function vTop(o) {
@@ -771,10 +774,10 @@ export function act(b, el) {
   const d = el.dataset; const s = ui.sheet;
   if (b === 'close') ui.sheet = null;
   else if (b === 'v') { if (d.v === 'mix') ui.sheet = { t: 'mix' }; else { ui.v = d.v; ui.f = 'Alle'; ui.q = ''; ui.occ = ''; ui.easy = false; if (d.v === 'make' && !ui.scope) ui.scope = B().items.length ? 'nu' : 'alle'; } }
-  else if (b === 'f') { ui.f = d.f; /* ingen mocktails kan laves nu → vis dem alle i stedet for en tom side */ if (d.f === 'Uden alkohol' && ui.scope !== 'alle' && !allDrinks().some((r) => r.k === d.f && !missing(r, have()).length)) ui.scope = 'alle'; }
+  else if (b === 'f') { ui.f = d.f; ui.ing = null; /* ingen mocktails kan laves nu → vis dem alle i stedet for en tom side */ if (d.f === 'Uden alkohol' && ui.scope !== 'alle' && !allDrinks().some((r) => r.k === d.f && !missing(r, have()).length)) ui.scope = 'alle'; }
   else if (b === 'easy') ui.easy = !ui.easy;
   else if (b === 'buymode') ui.buy = d.m;
-  else if (b === 'ing') ui.ing = ui.ing === d.k ? null : d.k;
+  else if (b === 'ing') { ui.ing = ui.ing === d.k ? null : d.k; ui.f = 'Alle'; }
   else if (b === 'mixwith') { ui.sheet = { t: 'mix', q: 'Med ' + ingName(d.k).split(' (')[0].toLowerCase() }; C.rerender(); mix(ui.sheet.q); return; }
   else if (b === 'noop') return;
   else if (b === 'talk') { talk(); return; }
