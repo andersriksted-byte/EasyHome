@@ -322,7 +322,10 @@ const IC = (d, c = '') => `<svg class="bx-ic${c}" viewBox="0 0 24 24" fill="none
 const ICO = { cam: '<svg class="bx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', plus: IC('<path d="M12 5v14M5 12h14"/>'), ok: IC('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), no: IC('<path d="M6 6l12 12M18 6L6 18"/>'), heart: IC('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', ' f'), heartO: IC('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'), redo: IC('<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/>'), spark: IC('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'), wheel: IC('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 3.5v7M12 13.5v7M3.5 12h7M13.5 12h7"/>'), bottle: IC('<path d="M10 3h4v4l2 3v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10l2-3z"/>'), glass: IC('<path d="M5 4h14l-7 8zM12 12v8M8 20h8"/>'), mic: '<svg class="bx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>' };
 const tImg = (k) => 'bar-t-' + String(k || '').toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 48);
 const hasT = (k) => !!((B().media || {})[tImg(k)]);
-const bottle = (it) => { if (hasT(it.key)) return `<span class="bx-bimg own"><img data-barmed="${tImg(it.key)}" alt="" draggable="false"></span>`; const col = (ING[it.key] || ING.andet)[2]; const f = Math.max(0, Math.min(1, it.fill ?? 1)); if ((ING[it.key] || ING.andet)[1] === 'frugt') return fruitArt(it);
+/* billedet hører til DEN ENE flaske (brugerens krav dec. 2026: et Monin-billede må ikke komme på alle sirupper) – gamle typebilleder bruges kun, hvor flasken ikke har sit eget */
+const bImg = (it) => tImg('i_' + ((it && it.id) || ''));
+const imgOf = (it) => { const m = B().media || {}; return it && it.id && m[bImg(it)] ? bImg(it) : (it && m[tImg(it.key)] ? tImg(it.key) : ''); };
+const bottle = (it) => { if (imgOf(it)) return `<span class="bx-bimg own"><img data-barmed="${imgOf(it)}" alt="" draggable="false"></span>`; const col = (ING[it.key] || ING.andet)[2]; const f = Math.max(0, Math.min(1, it.fill ?? 1)); if ((ING[it.key] || ING.andet)[1] === 'frugt') return fruitArt(it);
   const bi = BIMG(f); return `<span class="bx-bimg"><img ${hasMed(bi) ? `data-barmed="${bi}"` : `src="${bi}.png?v=1"`} alt="" draggable="false"><i><b style="font-size:${lblFs(lblName(it.key))}em">${lblTxt(lblName(it.key))}</b></i></span>`;
   const top = 92 - 56 * f;
   return `<svg viewBox="0 0 60 100" class="bx-btl"><defs><clipPath id="bc${it.id}"><path d="M24 6h12v18c8 4 12 10 12 18v50a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V42c0-8 4-14 12-18z"/></clipPath></defs>
@@ -578,7 +581,7 @@ function shelfRes() {
      Målt i billedet: lysenes midte (x) og hyldebrætternes overkant (y). 4 hylder ses ad gangen, resten rulles frem; flere end 48 → et skab mere nedenunder. */
   const CX = [127, 281, 433, 584, 737, 893]; const BY = [245, 453, 660, 867, 1075, 1284, 1492, 1703];
   const blocks = Math.max(1, Math.ceil(list.length / 48));
-  const slot = (i, k) => { const c = k % 6; const r = Math.floor(k / 6) % 8; return `<button class="bx-slot${shCat(i) !== 'frugt' && ((i.n ?? 1) - 1 + (i.fill ?? 1)) <= 0.25 ? ' low' : ''}" style="left:${((CX[c] - 76) / 10.08).toFixed(2)}%;top:${((BY[r] - 190) / 17.92).toFixed(2)}%" data-act="bar" data-b="edit" data-id="${e(i.id)}">${(i.n ?? 1) > 1 ? `<em>×${i.n}</em>` : ''}${bottle(i)}<b>${e(i.name || ingName(i.key))}${hasT(i.key) && fShort(i.fill ?? 1) ? ' · ' + fShort(i.fill ?? 1) : ''}</b></button>`; };
+  const slot = (i, k) => { const c = k % 6; const r = Math.floor(k / 6) % 8; return `<button class="bx-slot${shCat(i) !== 'frugt' && ((i.n ?? 1) - 1 + (i.fill ?? 1)) <= 0.25 ? ' low' : ''}" style="left:${((CX[c] - 76) / 10.08).toFixed(2)}%;top:${((BY[r] - 190) / 17.92).toFixed(2)}%" data-act="bar" data-b="edit" data-id="${e(i.id)}">${(i.n ?? 1) > 1 ? `<em>×${i.n}</em>` : ''}${bottle(i)}<b>${e(i.name || ingName(i.key))}${imgOf(i) && fShort(i.fill ?? 1) ? ' · ' + fShort(i.fill ?? 1) : ''}</b></button>`; };
   return `<div class="bx-cabw">${Array.from({ length: blocks }, (_, bk) => `<div class="bx-cab">${list.slice(bk * 48, bk * 48 + 48).map(slot).join('')}</div>`).join('')}</div>`;
 }
 function vShelf() {
@@ -618,7 +621,7 @@ function vSheet() {
       ${btl ? `<div class="bx-lbl">${(it.n ?? 1) > 1 ? 'Tilbage i den åbne' : 'Tilbage'}<div class="bx-seg">${[[1, 'Uåbnet'], [0.75, '¾'], [0.5, '½'], [0.25, '¼'], [0, 'Tom']].map(([v, l]) => btn('fill', l, `data-v="${v}"`, Math.abs(Math.round((it.fill ?? 1) * 4) / 4 - v) < 0.01 ? 'on' : '')).join('')}</div></div>
       ${cat !== 'frugt' ? `<div class="bx-lbl">Størrelse<div class="bx-seg">${[35, 50, 70, 100].map((v) => btn('cl', v + ' cl', `data-v="${v}"`, (+it.cl || 70) === v ? 'on' : '')).join('')}</div></div>` : ''}
       <div class="bx-two"><label class="bx-lbl">Antal<span class="bx-step">${btn('n', '−', 'data-d="-1"')}<b>${it.n ?? 1}</b>${btn('n', '+', 'data-d="1"')}</span></label><label class="bx-lbl">Pris pr. flaske<input class="bx-in" data-barf="price" inputmode="numeric" value="${it.price ? Math.round(it.price) : ''}" placeholder="kr."></label></div>` : ''}
-      <div class="bx-lbl">Billede af ${e(ingName(it.key).split(' (')[0].toLowerCase())}<div class="bx-seg bx-timg"><label class="bx-tup">${hasT(it.key) ? 'Skift billede' : 'Vælg billede'}<input type="file" accept="image/*" data-bartup="${e(it.key)}" hidden></label>${navigator.clipboard && navigator.clipboard.read ? btn('tpaste', 'Indsæt', `data-k="${e(it.key)}"`) : ''}${hasT(it.key) ? btn('tdel', 'Fjern billede', `data-k="${e(it.key)}"`) : ''}</div></div>
+      ${it.id ? `<div class="bx-lbl">Billede<div class="bx-seg bx-timg"><label class="bx-tup">${imgOf(it) ? 'Skift billede' : 'Vælg billede'}<input type="file" accept="image/*" data-bartup="${e(it.id)}" hidden></label>${navigator.clipboard && navigator.clipboard.read ? btn('tpaste', 'Indsæt', `data-k="${e(it.id)}"`) : ''}${imgOf(it) ? btn('tdel', 'Fjern billede', `data-k="${e(it.id)}"`) : ''}</div></div>` : ''}
       <div class="bx-acts">${s.t === 'edit' ? btn('del', 'Fjern', '', 'bx-plate') : btn('close', 'Annullér', '', 'bx-plate')}${btn('saveit', s.t === 'new' ? 'Sæt i barskabet' : 'Gem', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'wheel') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card bx-wcard" data-stop><h2>Bartenderen drejer hjulet</h2>${vWheel(canMake())}</div></div>`;
   if (s.t === 'ask') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><h2>${e(s.name)}</h2><p class="bx-how">${e(s.busy ? 'Bartenderen finder opskriften …' : s.q || 'Den står ikke på barkortet. Skal jeg finde opskriften og sætte den på?')}</p>
@@ -709,12 +712,12 @@ async function tPaste(key) {
   throw new Error('Kopiér et billede først');
 }
 async function tUpload(key, f) {
-  const n = tImg(key); C.toast('Sender billedet …');
+  const it0 = (B().items || []).find((x) => x.id === key); if (!it0) throw new Error('Gem flasken først'); const n = bImg(it0); C.toast('Sender billedet …');
   const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); const k = Math.min(1, 900 / Math.max(bmp.width, bmp.height)); const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   const png = /png|webp/.test(f.type); const body = await new Promise((res) => c.toBlob(res, png ? 'image/png' : 'image/jpeg', 0.9));
   const r = await (await C.wf(`/media/${n}`, { method: 'POST', body, headers: { 'Content-Type': png ? 'image/png' : 'image/jpeg' } })).json();
   if (!r || !r.at) throw new Error((r && r.error) || 'Billedet kunne ikke gemmes');
-  const b = B(); b.media = { ...(b.media || {}), [n]: r.at }; persist(); C.toast(`Billedet bruges nu til ${ingName(key).split(' (')[0]}`); C.rerender();
+  const b = B(); b.media = { ...(b.media || {}), [n]: r.at }; persist(); C.toast(`Billedet bruges nu til ${it0.name || ingName(it0.key).split(' (')[0]}`); C.rerender();
 }
 async function cutBottle(blob) {
   const bmp = await createImageBitmap(blob); const k = Math.min(1, 640 / bmp.height); const W = Math.round(bmp.width * k), H = Math.round(bmp.height * k);
@@ -905,7 +908,7 @@ export function act(b, el) {
   else if (b === 'made') { const rc = allDrinks().find((r) => r.id === d.id); if (rc) { const m = useUp(rc, ui.mk || 1); ui.mk = 1; C.toast(m.low.length ? m.low.join(' · ') : 'Trukket fra barskabet'); } }
   else if (b === 'unmade') { if (ui.made) { B().items = JSON.parse(ui.made.snap); ui.made = null; persist(); C.toast('Fortrudt'); } }
   else if (b === 'tpaste') { tPaste(d.k).catch((err) => C.toast(err.message || 'Billedet kunne ikke indsættes')); return; }
-  else if (b === 'tdel') { const n = tImg(d.k); C.wf(`/media/${n}?del=1`, { method: 'POST' }).catch(() => {}); const bb = B(); if (bb.media) { delete bb.media[n]; } delete MED[n]; persist(); }
+  else if (b === 'tdel') { const n = imgOf((B().items || []).find((x) => x.id === d.k)); if (!n) return; C.wf(`/media/${n}?del=1`, { method: 'POST' }).catch(() => {}); const bb = B(); if (bb.media) { delete bb.media[n]; } delete MED[n]; persist(); }
   else if (b === 'haveit') { /* "Har den": sæt ingrediensen på hylden (eller fyld en tom op) uden at gå omkring Min bar */ const ks = (d.k || '').split(',').filter(Boolean); ks.forEach((k) => { const old = B().items.find((i) => i.key === k); if (old) { old.fill = 1; old.n = Math.max(1, old.n ?? 1); } else addBottle({ key: k, name: ingName(k).split(' (')[0] }, true); }); persist(); C.toast(`${ks.map((k) => ingName(k).split(' (')[0]).join(' og ')} står nu i baren`); }
   else if (b === 'shop') { const ks = (d.k || '').split(',').filter(Boolean); Promise.all(ks.map((k) => C.addShop(ingName(k)))).then(() => C.toast(`${ks.map(ingName).join(' og ')} er sat på indkøbslisten`)).catch((err) => C.toast(err.message)); return; }
   else if (b === 'photo') { const f = document.getElementById('bxCam'); if (f) { f.value = ''; f.click(); } return; }

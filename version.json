@@ -1,5 +1,5 @@
 {
-  "version": "1.389.1",
+  "version": "1.389.2",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.389.2",
+      "date": "29. december 2026",
+      "title": "Billedet gælder kun den ene flaske",
+      "items": [
+        "Et billede, I lægger på en flaske, vises nu kun på netop den flaske – ikke på alle af samme slags.",
+        "Sidder et billede på for mange flasker fra før: åbn en af dem, tryk Fjern billede, og læg det på den rigtige flaske igen."
+      ]
+    },
     {
       "version": "1.389.1",
       "date": "29. december 2026",
