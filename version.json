@@ -1,5 +1,5 @@
 {
-  "version": "1.393.0",
+  "version": "1.394.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,16 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.394.0",
+      "date": "29. december 2026",
+      "title": "Opskrifter fra link bliver rigtige",
+      "items": [
+        "Opskrifter fra et link holder sig nu til sidens egen ingrediensliste – ikke noget fra andre drinks på siden.",
+        "Mangler en ingrediens, som I har? Tryk på den i drinken og vælg flasken, så tæller den fremover.",
+        "Flasker med egne navne, fx Monin vaniljesirup eller Passoã, genkendes nu selv."
+      ]
+    },
     {
       "version": "1.393.0",
       "date": "29. december 2026",

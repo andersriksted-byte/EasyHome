@@ -45,13 +45,13 @@ function friendly(e) {
 }
 
 // Spørg Gemini. json: true giver et JavaScript-objekt tilbage (Gemini svarer i JSON).
-export async function ask(settings, prompt, { json = false, system = '', image = '' } = {}) {
+export async function ask(settings, prompt, { json = false, system = '', image = '', temp = null } = {}) {
   try {
     const { ai, mods } = await init(settings);
     const model = mods.getGenerativeModel(ai, {
       model: (settings.gemini || {}).model || MODELS[0][0],
       ...(system ? { systemInstruction: system } : {}),
-      ...(json ? { generationConfig: { responseMimeType: 'application/json' } } : {}),
+      ...(json || temp !== null ? { generationConfig: { ...(json ? { responseMimeType: 'application/json' } : {}), ...(temp !== null ? { temperature: temp } : {}) } } : {}), /* temp 0 = hold dig til teksten (opskrift fra link) */
     });
     const r = await model.generateContent(image ? [prompt, { inlineData: { mimeType: 'image/jpeg', data: image } }] : prompt);
     const txt = r.response.text();
