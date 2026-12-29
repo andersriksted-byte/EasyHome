@@ -1,5 +1,5 @@
 {
-  "version": "1.390.1",
+  "version": "1.391.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,17 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.391.0",
+      "date": "29. december 2026",
+      "title": "Arkiv i Barskabet",
+      "items": [
+        "Alt, I fjerner fra Barskabet, lægges i Arkiv med navn, pris og billede.",
+        "Tryk Arkiv og vælg flasken for at sætte den i barskabet igen.",
+        "Vælger I samme flaske fra listen, hentes den selv fra arkivet.",
+        "Slettede egne opskrifter kan også hentes igen med Gendan slettede."
+      ]
+    },
     {
       "version": "1.390.1",
       "date": "29. december 2026",

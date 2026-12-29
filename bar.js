@@ -536,7 +536,7 @@ function vMake() {
       <div class="bx-tog">${btn('scope', `Kan laves nu <em>${allDrinks().filter((r) => !missing(r, h).length).length}</em>`, 'data-s="nu"', ui.scope !== 'alle' && ui.scope !== 'fav' ? 'on' : '')}${btn('scope', `Hele kortet <em>${allDrinks().length}</em>`, 'data-s="alle"', ui.scope === 'alle' ? 'on' : '')}${btn('scope', `♥ Favoritter <em>${allDrinks().filter((r) => isFav(r.id)).length}</em>`, 'data-s="fav"', ui.scope === 'fav' ? 'on' : '')}</div>
       <select class="bx-sel" data-barsort aria-label="Sortér">${sorts.map(([k, l]) => `<option value="${k}"${ui.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
       ${btn('newrc', '＋', 'aria-label="Ny opskrift"', 'bx-plus')}${C.gmOk() ? `<label class="bx-plus" aria-label="Opskrift fra billede"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*" id="bxShot" hidden></label>` : ''}</div>
-    <div class="bx-chips bx-scrollx">${btn('f', `Alle <em>${scoped.length}</em>`, 'data-f="Alle"', ui.f === 'Alle' && !ui.ing ? 'on' : '')}${btn('f', `Mocktails <em>${scoped.filter((r) => r.k === NA).length}</em>`, `data-f="${NA}"`, ui.f === NA ? 'on' : '')}<i class="bx-div"></i>${SPG.map(([id, l]) => btn('ing', `${l} <em>${scoped.filter((r) => inSp(r, id)).length}</em>`, `data-k="${id}"`, 'bx-ingc' + (ui.ing === id ? ' on' : ''))).join('')}${(B().hidden || []).length ? btn('unhide', `Gendan slettede (${B().hidden.length})`, '', 'bx-unh') : ''}</div>
+    <div class="bx-chips bx-scrollx">${btn('f', `Alle <em>${scoped.length}</em>`, 'data-f="Alle"', ui.f === 'Alle' && !ui.ing ? 'on' : '')}${btn('f', `Mocktails <em>${scoped.filter((r) => r.k === NA).length}</em>`, `data-f="${NA}"`, ui.f === NA ? 'on' : '')}<i class="bx-div"></i>${SPG.map(([id, l]) => btn('ing', `${l} <em>${scoped.filter((r) => inSp(r, id)).length}</em>`, `data-k="${id}"`, 'bx-ingc' + (ui.ing === id ? ' on' : ''))).join('')}${(B().hidden || []).length + (B().mineArch || []).length ? btn('unhide', `Gendan slettede (${(B().hidden || []).length + (B().mineArch || []).length})`, '', 'bx-unh') : ''}</div>
     ${ui.ing && C.gmOk() ? `<div class="bx-mixme">${btn('mixwith', `✨ Bland noget til mig med ${e(spName(ui.ing).toLowerCase())}`, `data-k="${spKeys(ui.ing)[0]}"`, 'bx-gold')}</div>` : ''}
     <div class="bx-res">${makeRes()}</div>`;
 }
@@ -573,27 +573,28 @@ const mem = (o) => { try { const m = JSON.parse(localStorage.getItem(MEM_K) || '
 /* sirup hører til Mixere (brugerens valg dec. 2026) – også egne typer og flasker under Andet, der hedder noget med sirup */
 const shCat = (i) => { const g = ING[i.key] || ING.andet; if (i.cat && CATS.some(([c]) => c === i.cat)) return i.cat; /* gruppen kan vælges pr. flaske i flaskens vindue (dec. 2026) */ return g[1] === 'andet' && /sirup|syrup|monin/i.test(g[0] + ' ' + (i.name || '')) ? 'mixer' : g[1]; };
 function shelfRes() {
-  const items = B().items.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'da'));
+  const arch = ui.sf === 'Arkiv' && !(ui.sq || '').trim(); /* Arkiv: alt, der er fjernet fra barskabet, gemmes og kan sættes ind igen (brugerens krav dec. 2026) */
+  const items = (arch ? (B().arch || []) : B().items).slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'da'));
   const cmap = Object.fromEntries(CATS.map(([c, l]) => [l, c])); const lmap = Object.fromEntries(CATS);
   const q = (ui.sq || '').trim().toLowerCase();
-  const list = q ? items.filter((i) => q.split(/\s+/).every((w) => `${i.name || ''} ${ingName(i.key)} ${lmap[shCat(i)] || ''}`.toLowerCase().includes(w))) : (ui.sf === 'Alle' || !cmap[ui.sf] ? items : items.filter((i) => shCat(i) === cmap[ui.sf]));
+  const list = q ? items.filter((i) => q.split(/\s+/).every((w) => `${i.name || ''} ${ingName(i.key)} ${lmap[shCat(i)] || ''}`.toLowerCase().includes(w))) : (arch || ui.sf === 'Alle' || !cmap[ui.sf] ? items : items.filter((i) => shCat(i) === cmap[ui.sf]));
   if (!list.length && q) return `<div class="bx-empty">${say('Det står ikke i barskabet.')}</div>`;
   /* Skabet (brugerens billede bar-cab.jpg, 1008×1792: 6 felter × 8 hylder): hver flaske står midt i sit oplyste felt på hyldebrættet; navnet står på brættets forkant.
      Målt i billedet: lysenes midte (x) og hyldebrætternes overkant (y). 4 hylder ses ad gangen, resten rulles frem; flere end 48 → et skab mere nedenunder. */
   const CX = [127, 281, 433, 584, 737, 893]; const BY = [245, 453, 660, 867, 1075, 1284, 1492, 1703];
   const blocks = Math.max(1, Math.ceil(list.length / 48));
-  const slot = (i, k) => { const c = k % 6; const r = Math.floor(k / 6) % 8; return `<button class="bx-slot${shCat(i) !== 'frugt' && ((i.n ?? 1) - 1 + (i.fill ?? 1)) <= 0.25 ? ' low' : ''}" style="left:${((CX[c] - 76) / 10.08).toFixed(2)}%;top:${((BY[r] - 190) / 17.92).toFixed(2)}%" data-act="bar" data-b="edit" data-id="${e(i.id)}">${(i.n ?? 1) > 1 ? `<em>×${i.n}</em>` : ''}${bottle(i)}<b>${e(i.name || ingName(i.key))}${imgOf(i) && fShort(i.fill ?? 1) ? ' · ' + fShort(i.fill ?? 1) : ''}</b></button>`; };
+  const slot = (i, k) => { const c = k % 6; const r = Math.floor(k / 6) % 8; return `<button class="bx-slot${shCat(i) !== 'frugt' && ((i.n ?? 1) - 1 + (i.fill ?? 1)) <= 0.25 ? ' low' : ''}" style="left:${((CX[c] - 76) / 10.08).toFixed(2)}%;top:${((BY[r] - 190) / 17.92).toFixed(2)}%" data-act="bar" data-b="${arch ? 'arch' : 'edit'}" data-id="${e(i.id)}">${(i.n ?? 1) > 1 ? `<em>×${i.n}</em>` : ''}${bottle(i)}<b>${e(i.name || ingName(i.key))}${imgOf(i) && fShort(i.fill ?? 1) ? ' · ' + fShort(i.fill ?? 1) : ''}</b></button>`; };
   return `<div class="bx-cabw">${Array.from({ length: blocks }, (_, bk) => `<div class="bx-cab">${list.slice(bk * 48, bk * 48 + 48).map(slot).join('')}</div>`).join('')}</div>`;
 }
 function vShelf() {
   const items = B().items;
   if (ui.sf === undefined) ui.sf = mem().sf || 'Alle';
-  const cats = ['Alle', ...CATS.filter(([c]) => items.some((i) => shCat(i) === c)).map(([, l]) => l)];
+  const cats = ['Alle', ...CATS.filter(([c]) => items.some((i) => shCat(i) === c)).map(([, l]) => l), ...((B().arch || []).length ? ['Arkiv'] : [])];
   if (!cats.includes(ui.sf)) ui.sf = 'Alle';
   return `<div class="bx-h bx-shh"><div class="bx-sht"><h2>Barskabet</h2><span class="bx-stat">${nBottles()} flasker · ca. ${Math.round(val()).toLocaleString('da-DK')} kr.</span></div>
     <div class="bx-add">${C.gmOk() ? btn('photo', `${ICO.cam} Tag billede`, '', 'bx-gold') : ''}${btn('pick', '＋ Vælg fra listen', '', 'bx-plate')}<input type="file" accept="image/*" capture="environment" id="bxCam" hidden></div></div>
     <div class="bx-tl1 bx-tls"><input class="bx-q" data-barsq type="search" enterkeyhint="search" placeholder="Søg i barskabet" value="${e(ui.sq || '')}"></div>
-    ${cats.length > 2 ? `<div class="bx-chips bx-scrollx">${cats.map((c) => btn('sf', e(c), `data-f="${e(c)}"`, ui.sf === c && !(ui.sq || '').trim() ? 'on' : '')).join('')}</div>` : ''}
+    ${cats.length > 2 ? `<div class="bx-chips bx-scrollx">${cats.map((c) => btn('sf', c === 'Arkiv' ? `Arkiv <em>${B().arch.length}</em>` : e(c), `data-f="${e(c)}"`, ui.sf === c && !(ui.sq || '').trim() ? 'on' : '')).join('')}</div>` : ''}
     <div class="bx-sres">${shelfRes()}</div>`;
 }
 
@@ -615,6 +616,9 @@ function vSheet() {
       ${req ? `<h5 class="bx-sec ln">Ingredienser</h5><ul class="bx-ul">${req}</ul>` : ''}${pt.steps.length ? `<h5 class="bx-sec ln">Sådan gør du</h5><div class="bx-how bx-steps">${pt.steps.map((t, i) => `<span class="ln"><b>${i + 1}</b><span>${e(t)}</span></span>`).join('')}</div>` : ''}${pt.g ? `<h5 class="bx-sec ln">Pynt</h5><p class="bx-how bx-garn ln">${e(pt.g)}</p>` : ''}${rateBox(rc)}
       ${amounts(rc).length ? (ui.made && ui.made.id === rc.id ? `<div class="bx-made done"><span>Trukket fra: ${e(ui.made.used.join(' · ') || 'ingenting')}${ui.made.low.length ? `<em>${e(ui.made.low.join(' · '))}</em>` : ''}</span>${btn('unmade', 'Fortryd', '', 'bx-plate')}</div>` : `<div class="bx-made"><span>Jeg laver</span><span class="bx-step">${btn('mk', '−', 'data-d="-1"')}<b>${ui.mk || 1}</b>${btn('mk', '+', 'data-d="1"')}</span>${btn('made', 'Træk fra barskabet', `data-id="${e(rc.id)}"`, 'bx-gold')}</div>`) : ''}
       <div class="bx-acts">${miss.length ? btn('haveit', '✓ Har det', `data-k="${e(miss.join(','))}"`, 'bx-plate') + btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${btn('editrc', 'Ret', `data-id="${e(rc.id)}"`, 'bx-plate')}${rc.edited ? btn('restore', 'Original', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('delmine', ui.delArm === rc.id ? 'Sikker? Slet' : 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate' + (ui.delArm === rc.id ? ' warn' : ''))}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
+  if (s.t === 'arch') { const it = (B().arch || []).find((i) => i.id === s.id); if (!it) return '';
+    return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><div class="bx-ct">${bottle(it)}<div><h2>${e(it.name || ingName(it.key))}</h2><small>${e(ingName(it.key))} · i arkivet</small></div></div>
+      <div class="bx-acts">${btn('archdel', ui.delArm === 'a' + it.id ? 'Tryk igen for at slette' : 'Slet helt', `data-id="${e(it.id)}"`, 'bx-plate')}${btn('unarch', 'Sæt i barskabet', `data-id="${e(it.id)}"`, 'bx-gold')}</div></div></div>`; }
   if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = true;
     return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><div class="bx-ct">${bottle(it)}<div><h2>${s.t === 'new' ? 'Ny i baren' : e(it.name || ingName(it.key))}</h2><small>${e(ingName(it.key))}${cat !== 'frugt' ? ` · ca. ${clLeft(it)} cl tilbage` : ''}</small></div></div>
       <label class="bx-lbl">Navn<input class="bx-in" data-barf="name" value="${e(it.name || '')}" placeholder="${e(ingName(it.key))}"></label>
@@ -811,6 +815,7 @@ const persist = () => C.save();
 function addBottle(it, quiet) { const b = B(); const same = b.items.find((x) => x.key === it.key && (x.name || '').toLowerCase() === (it.name || '').toLowerCase());
   /* tom flaske fyldes op i stedet for at få en ekstra; en fjernet flaskes billede venter i b.keep og følger med, når samme flaske købes igen (brugerens krav dec. 2026) */
   let kk = keepKey(it); if (!same && !it.name && b.keep && !b.keep[kk]) { const c = Object.keys(b.keep).filter((x) => x.startsWith(`${it.key}|`)); if (c.length === 1) { kk = c[0]; it = { ...it, name: b.keep[kk].name || '' }; } } /* valgt fra listen uden navn: den ene gemte flaske af typen kommer tilbage med navn og billede */
+  const ar = !same ? (b.arch || []).filter((x) => x.key === it.key && (it.name ? (x.name || '').toLowerCase() === it.name.toLowerCase() : true)) : []; if (ar.length === 1 || (ar.length && it.name)) { const a0 = ar[0]; b.arch = b.arch.filter((x) => x !== a0); const { gone, ...rest } = a0; b.items.push({ ...rest, fill: 1, n: 1 }); persist(); if (!quiet) C.toast(`${rest.name || ingName(rest.key)} er hentet fra arkivet`); return; } /* samme flaske fra arkivet kommer tilbage med navn, pris, gruppe og billede */
   const kp = !same && b.keep && b.keep[kk]; const kid = kp && !b.items.some((x) => x.id === kp.id) ? kp.id : ''; if (kp) delete b.keep[kk];
   if (same && (same.fill ?? 1) <= 0 && (same.n ?? 1) <= 1) { same.fill = 1; same.n = 1; } else if (same) { same.n = (same.n ?? 1) + 1; } else b.items.push({ id: kid || uid(), key: it.key || 'andet', name: it.name || '', fill: it.fill ?? 1, n: it.n ?? 1, price: it.price || 0, at: new Date().toISOString() });
   persist(); if (!quiet) C.toast(`${it.name || ingName(it.key)} står nu i baren`); }
@@ -922,7 +927,7 @@ export function act(b, el) {
   else if (b === 'mkIng') { const name = String(s.q || '').trim().replace(/^./, (c) => c.toUpperCase()); if (!name) return; const key = 'c_' + norm(name).replace(/[^a-z0-9æøå]+/g, '_').slice(0, 24) + '_' + uid().slice(-3);
     const COLS = { spirit: '#e9e4d0', likor: '#c46a3a', bobler: '#efe2a0', mixer: '#e9f4f7', frugt: '#7cc243', andet: '#9b8c7a' }; const ing = B().ing || (B().ing = {}); ing[key] = [name, d.c || 'andet', COLS[d.c] || '#9b8c7a']; ING[key] = ing[key];
     if (d.rc) { rcGrab(el); (s.f.r = s.f.r || []).push(key); s.q = ''; } else { addBottle({ key, name: '' }, true); s.q = ''; } persist(); C.toast(`${name} er oprettet`); }
-  else if (b === 'pickone') { const k = d.k; const ex = B().items.find((i) => i.key === k); if (ex && !ex.name) { B().items = B().items.filter((i) => i !== ex); persist(); } else addBottle({ key: k, name: '' }, true); }
+  else if (b === 'pickone') { const k = d.k; const ex = B().items.find((i) => i.key === k); if (ex && !ex.name) { B().arch = [{ ...ex, gone: Date.now() }, ...(B().arch || []).filter((x) => x.id !== ex.id)].slice(0, 300); B().items = B().items.filter((i) => i !== ex); persist(); } else addBottle({ key: k, name: '' }, true); }
   else if (b === 'edit') ui.sheet = { t: 'edit', id: d.id };
   else if (b === 'fill' || b === 'n' || b === 'cl') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return; if (b === 'fill') it.fill = +d.v; else if (b === 'cl') it.cl = +d.v; else it.n = Math.max(1, (it.n ?? 1) + +d.d); if (s.t === 'edit') persist(); }
   else if (b === 'saveit') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; const card = el.closest('.bx-card');
@@ -930,12 +935,15 @@ export function act(b, el) {
     card.querySelectorAll('[data-barf]').forEach((x) => { const f = x.dataset.barf; it[f] = f === 'price' ? (+String(x.value).replace(/[^\d,.]/g, '').replace(',', '.') || 0) : x.value.trim(); });
     if (it.cat && ((it.key !== k0 && it.cat === c0) || it.cat === shCat({ ...it, cat: '' }))) delete it.cat; /* ny type følger sin egen gruppe, medmindre gruppen blev valgt om */
     if (s.t === 'new') addBottle(it); else persist(); ui.sheet = null; }
-  else if (b === 'del') { const gone = B().items.find((i) => i.id === s.id); if (gone && (B().media || {})[bImg(gone)]) B().keep = { ...(B().keep || {}), [keepKey(gone)]: { id: gone.id, name: gone.name || '' } }; B().items = B().items.filter((i) => i.id !== s.id); persist(); ui.sheet = null; }
+  else if (b === 'del') { const gone = B().items.find((i) => i.id === s.id); if (gone) B().arch = [{ ...gone, gone: Date.now() }, ...(B().arch || []).filter((x) => x.id !== gone.id)].slice(0, 300); B().items = B().items.filter((i) => i.id !== s.id); persist(); ui.sheet = null; if (gone) C.toast(`${gone.name || ingName(gone.key)} ligger i arkivet`); }
+  else if (b === 'arch') ui.sheet = { t: 'arch', id: d.id };
+  else if (b === 'unarch') { const it = (B().arch || []).find((i) => i.id === d.id); if (it) { B().arch = B().arch.filter((i) => i !== it); const { gone, ...rest } = it; B().items.push({ ...rest, fill: 1, n: 1 }); persist(); C.toast(`${it.name || ingName(it.key)} står i barskabet igen`); } ui.sheet = null; if (!(B().arch || []).length) ui.sf = 'Alle'; }
+  else if (b === 'archdel') { if (ui.delArm !== 'a' + d.id) { ui.delArm = 'a' + d.id; } else { ui.delArm = null; const it = (B().arch || []).find((i) => i.id === d.id); if (it) { const n = bImg(it); if ((B().media || {})[n]) { C.wf(`/media/${n}?del=1`, { method: 'POST' }).catch(() => {}); delete B().media[n]; delete MED[n]; } B().arch = B().arch.filter((i) => i !== it); persist(); } ui.sheet = null; if (!(B().arch || []).length) ui.sf = 'Alle'; } }
   else if (b === 'mixgo') { const q = el.closest('.bx-card')?.querySelector('[data-barmix]'); if (q) s.q = q.value; mix(d.m || s.q); return; }
   else if (b === 'mixsave') { const r = s.res; if (r) { B().mine.push({ id: 'egen-' + uid(), n: r.navn, g: r.g, s: +r.genstande || 0, how: [(r.ingredienser || []).join(', '), r.fremgang].filter(Boolean).join('. '), r: [], o: [] }); persist(); C.toast(`${r.navn} er sat på barkortet`); } return; }
   else if (b === 'newrc') { ui.sheet = { t: 'recipe', f: { g: 'rk', k: 'Egen', r: [] }, q: '' }; }
   else if (b === 'editrc') { const m = allDrinks().find((x) => x.id === d.id); if (m) ui.sheet = { t: 'recipe', f: { id: m.id, n: m.n, g: m.g, k: m.k, s: m.s, how: m.how, aka: akaOf(m).join(', '), o: (m.o || []).slice(), r: (m.r || []).map((x) => (Array.isArray(x) ? x.join('|') : x)) }, q: '' }; }
-  else if (b === 'unhide') { B().hidden = []; persist(); C.toast('De slettede opskrifter er tilbage'); }
+  else if (b === 'unhide') { (B().mineArch || []).forEach((m) => { if (!B().mine.some((x) => x.id === m.id)) B().mine.push(m); }); B().mineArch = []; B().hidden = []; persist(); C.toast('De slettede opskrifter er tilbage'); }
   else if (b === 'restore') { const ov = B().over || {}; delete ov[d.id]; B().over = ov; persist(); C.toast('Bartenderens opskrift er hentet igen'); }
   else if (b === 'rcglas' || b === 'rckind' || b === 'rcing') { rcGrab(el); const f = s.f; if (b === 'rcglas') f.g = d.g; else if (b === 'rckind') f.k = d.k; else { const r = f.r || (f.r = []); const i = r.indexOf(d.k); if (i >= 0) r.splice(i, 1); else r.push(d.k); } }
   else if (b === 'saverc') { rcGrab(el); const f = s.f; if (!(f.n || '').trim()) { C.toast('Giv opskriften et navn'); return; }
@@ -944,7 +952,7 @@ export function act(b, el) {
     else { const mine = B().mine; const i = mine.findIndex((x) => x.id === rec.id); if (i >= 0) mine[i] = rec; else mine.push(rec); } persist();
     C.toast(`${rec.n} er gemt`); ui.sheet = { t: 'show', id: rec.id }; }
   else if (b === 'delmine') { if (ui.delArm !== d.id) { ui.delArm = d.id; setTimeout(() => { if (ui.delArm === d.id) { ui.delArm = null; C.rerender(); } }, 4000); }
-    else { ui.delArm = null; if (R0.some((x) => x.id === d.id)) { const h = B().hidden || (B().hidden = []); if (!h.includes(d.id)) h.push(d.id); if (B().over) delete B().over[d.id]; } else B().mine = B().mine.filter((m) => m.id !== d.id); persist(); ui.sheet = null; C.toast('Opskriften er slettet'); } }
+    else { ui.delArm = null; if (R0.some((x) => x.id === d.id)) { const h = B().hidden || (B().hidden = []); if (!h.includes(d.id)) h.push(d.id); if (B().over) delete B().over[d.id]; } else { const gm = B().mine.find((m) => m.id === d.id); if (gm) B().mineArch = [gm, ...(B().mineArch || []).filter((m) => m.id !== gm.id)].slice(0, 200); B().mine = B().mine.filter((m) => m.id !== d.id); } persist(); ui.sheet = null; C.toast('Opskriften er slettet'); } }
   C.rerender();
 }
 
