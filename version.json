@@ -1,5 +1,5 @@
 {
-  "version": "1.380.0",
+  "version": "1.380.1",
   "files": [
     "index.html",
     "app.js",
@@ -72,6 +72,15 @@
     "drinkart.js"
   ],
   "notes": [
+    {
+      "version": "1.380.1",
+      "date": "29. december 2026",
+      "title": "Kartoteket er væk igen",
+      "items": [
+        "Skufferne på barkortet er fjernet.",
+        "Barkortet filtreres igen med de runde knapper, Nem og Anledning-vælgeren."
+      ]
+    },
     {
       "version": "1.380.0",
       "date": "29. december 2026",
