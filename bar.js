@@ -719,13 +719,27 @@ function vSheet() {
 }
 
 function topSub() { const best = allDrinks().map((r) => ({ r, ...rateOf(r.id) })).filter((x) => x.n).sort((a, b) => (b.avg - a.avg) || (b.n - a.n))[0]; return best ? `★ ${best.r.n}` : 'giv stjerner'; }
+/* VÆGSKÆRMEN TEGNER BAREN UDEN GRAFIKKORT (swAuto i app.js) – dér er det dyrt at skalere baggrundsbilledet og lægge mørk overtoning på ved HVER gentegning (brugeren: "skærmen reagerer meget sløvt", 29. dec. 2026). Billedet tegnes derfor én gang i præcis den størrelse, baren har, med overtoningen bagt ind, og bruges uskaleret. Samme udseende som før. */
+let BAKED = null;
+async function bakeBg(u, bx) {
+  if (!C.hub() || (BAKED && BAKED.src === u) || bakeBg.busy === u) return; bakeBg.busy = u;
+  try { const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = u; });
+    const w = Math.round(bx.clientWidth); const h = Math.round(Math.max(bx.clientHeight, window.innerHeight)); if (!w || !h) return;
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const sc = Math.max(w / img.width, h / img.height); const dw = img.width * sc; const dh = img.height * sc;
+    g.fillStyle = '#0a0604'; g.fillRect(0, 0, w, h); g.drawImage(img, (w - dw) / 2, (h - dh) * 0.4, dw, dh);
+    const lg = g.createLinearGradient(0, 0, 0, h); lg.addColorStop(0, 'rgba(8,4,2,.25)'); lg.addColorStop(0.3, 'rgba(8,4,2,.55)'); lg.addColorStop(1, 'rgba(8,4,2,.62)'); g.fillStyle = lg; g.fillRect(0, 0, w, h);
+    const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.86)); if (!blob) return; if (BAKED) URL.revokeObjectURL(BAKED.url);
+    BAKED = { src: u, url: URL.createObjectURL(blob), w, h }; const now = document.querySelector('.bx.back'); if (now) now.style.background = `url(${BAKED.url}) 0 0/${w}px ${h}px no-repeat,#0a0604`;
+  } catch (_) { /* behold det almindelige billede */ } finally { bakeBg.busy = null; }
+}
 export function render() {
   const v = ui.v; const mk = canMake().length;
   const nav = [['home', 'Baren', 'Bartenderen'], ['make', 'Barkort', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['top', 'Topliste', topSub()], ['shelf', 'Barskabet', `${nBottles()} flasker`]];
   const bgN = 'bar-back';
   const back = hasMed(bgN) && v !== 'home';
   const bu = back && MED[bgN] && MED[bgN].u;
-  return `<div class="bx${back ? ' back' : ''}${back && bgN === 'bar-cab' ? ' cab' : ''}"${bu ? ` style="--bxbg:url(${bu})"` : ''}>${back ? `<img class="bx-bgimg" data-barmed="${bgN}" alt="" hidden>` : ''}
+  const bk = bu && BAKED && BAKED.src === bu ? BAKED : null;
+  return `<div class="bx${back ? ' back' : ''}${back && bgN === 'bar-cab' ? ' cab' : ''}"${bk ? ` style="background:url(${bk.url}) 0 0/${bk.w}px ${bk.h}px no-repeat,#0a0604"` : (bu ? ` style="--bxbg:url(${bu})"` : '')}>${back ? `<img class="bx-bgimg" data-barmed="${bgN}" alt="" hidden>` : ''}
     ${v !== 'home' || hasMed('bar-photo') ? '' : `<div class="bx-hdr${hasMed('bar-logo') ? ' logo' : ''}">${hasMed('bar-logo') ? '<img class="bx-logo" data-barmed="bar-logo" alt="">' : '<div class="bx-sign"><span>Baren</span></div>'}</div>`}
     <div class="bx-counter${C.hub && C.hub() ? ' mic' : ''}">${nav.map(([k, l, s]) => `<button class="bx-plate${(v === k || (k === 'value' && v === 'shelf' && false)) ? ' on' : ''}" data-act="bar" data-b="${k === 'talk' ? 'talk' : 'v'}" data-v="${k}"><b>${l}</b><small>${e(s)}</small></button>`).join('')}${C.hub && C.hub() ? `<button class="bx-micb${ui.talk ? ' on' : ''}" data-act="bar" data-b="talk" aria-label="Bestil med stemmen">${ICO.mic}</button>` : ''}</div>
     <div class="bx-body${v === 'home' ? ' home' : ''}">${v === 'top' ? vTop() : v === 'make' ? vMake() : v === 'buy' ? vBuy() : v === 'shelf' || v === 'value' ? vShelf() : vHome()}</div>
@@ -840,7 +854,7 @@ async function cutLogo(blob) {
   return await new Promise((res, rej) => o.toBlob((b) => (b ? res(b) : rej(new Error('png'))), 'image/png'));
 }
 function fillMedia() {
-  document.querySelectorAll('.bx [data-barmed]').forEach((el) => { const n = el.dataset.barmed; mediaUrl(n).then((u) => { if (!u || el.dataset.src === u) return; el.dataset.src = u; if (n === 'bar-back') { const bx = el.closest('.bx'); if (bx) bx.style.setProperty('--bxbg', `url(${u})`); return; } el.src = u;
+  document.querySelectorAll('.bx [data-barmed]').forEach((el) => { const n = el.dataset.barmed; mediaUrl(n).then((u) => { if (!u || el.dataset.src === u) return; el.dataset.src = u; if (n === 'bar-back') { const bx = el.closest('.bx'); if (bx) { if (!(BAKED && BAKED.src === u)) bx.style.setProperty('--bxbg', `url(${u})`); bakeBg(u, bx); } return; } el.src = u;
     if (el.tagName === 'VIDEO') { const t = ui.vt && ui.vt.id === (ui.sheet || {}).id ? ui.vt.t : 0; el.muted = true; el.addEventListener('playing', () => el.classList.add('on'), { once: true }); el.currentTime = t; if (!(ui.vt && ui.vt.done)) el.play().catch(() => {}); else el.classList.add('on'); } }).catch(() => {}); });
 }
 
@@ -1554,6 +1568,8 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx .bx-fav{z-index:6}
 .bx-irows{display:grid;gap:6px;margin:8px 0}.bx-irow{display:grid;grid-template-columns:110px minmax(0,1fr) auto 44px;gap:8px;align-items:center}.bx-irow .bx-in{margin:0;min-height:44px;padding:6px 10px}.bx-irow span{color:#fff3dc;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:4px solid var(--ic,#c9a052);padding-left:10px}.bx-irow button{min-height:44px;border:1.5px solid #c9a052;border-radius:99px;background:#160b06;color:#ffe6a8;padding:0 14px;font-size:15px;white-space:nowrap}.bx-irow button.opt{color:#b9a580;border-style:dashed}.bx-irow .bx-idel{width:44px;padding:0;font-size:22px;border-radius:50%}@media (max-width:640px){.bx-irow{grid-template-columns:78px minmax(0,1fr) auto 40px;gap:6px}}
 .bx .bx-story{color:#f3e2bd}
+/* uden grafikkort (html.sw-bar): ingen overgange eller løbende bevægelse i baren – hver bevægelse tegnes af processoren */
+.sw-bar .bx *,.sw-bar .bx *::before,.sw-bar .bx *::after{transition:none!important}.sw-bar .bx-body *,.sw-bar .bx-body *::before,.sw-bar .bx-body *::after{animation:none!important}
 .bx .bx-ingl{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#c9a052;margin:2px 0 4px}
 .bx-dimg{object-fit:cover;border-radius:14px;flex:none;display:block;background:#1a0e08}.bx-ct .bx-dimg{width:150px!important;height:150px!important;border-radius:18px;border:2px solid #c9a052}.bx-mr .bx-dimg{border-radius:10px}.bx .bx-amt{font-weight:500;color:#ffe6a8;margin-right:2px}
 /* Beskeder i baren (tomt barkort m.m.) står som almindelig tekst i barens egen stil – den gamle hvide taleboble fra den tegnede butler så ud som en fremmed skrift (brugeren, dec. 2026) */

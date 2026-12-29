@@ -1,5 +1,5 @@
 {
-  "version": "1.403.2",
+  "version": "1.403.3",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,14 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.403.3",
+      "date": "29. december 2026",
+      "title": "Hurtigere bar på den store skærm",
+      "items": [
+        "Baren reagerede sløvt efter den nye tegnemåde. Baggrunden tegnes nu én gang i stedet for hele tiden, så skærmen skulle svare hurtigere."
+      ]
+    },
     {
       "version": "1.403.2",
       "date": "29. december 2026",
