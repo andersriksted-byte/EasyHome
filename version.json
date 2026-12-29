@@ -1,5 +1,5 @@
 {
-  "version": "1.385.0",
+  "version": "1.386.0",
   "files": [
     "index.html",
     "app.js",
@@ -69,9 +69,20 @@
     "bar-b50.png",
     "bar-b25.png",
     "bar-b0.png",
-    "drinkart.js"
+    "drinkart.js",
+    "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.386.0",
+      "date": "29. december 2026",
+      "title": "Flaskerne står i barskabet",
+      "items": [
+        "Barskabet bruger nu jeres billede af skabet, og hver flaske står i sit eget oplyste felt.",
+        "Fire hylder ses ad gangen – rul ned i skabet for at se resten.",
+        "Navnet står på hyldekanten under flasken."
+      ]
+    },
     {
       "version": "1.385.0",
       "date": "29. december 2026",
