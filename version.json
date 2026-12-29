@@ -1,5 +1,5 @@
 {
-  "version": "1.400.0",
+  "version": "1.400.1",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.400.1",
+      "date": "29. december 2026",
+      "title": "Baren skåner Gemini",
+      "items": [
+        "Når I opretter mange drinks på én gang, går det lidt langsommere, så Gemini ikke siger stop.",
+        "Siger Gemini alligevel stop, venter baren selv et minut og fortsætter."
+      ]
+    },
     {
       "version": "1.400.0",
       "date": "29. december 2026",

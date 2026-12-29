@@ -989,10 +989,17 @@ async function scanRun() {
 /* Opret dem, der står tilbage på listen (brugeren har fjernet dem, han ikke vil have) – én ad gangen med en lille pause, så Geminis gratis kvote holder */
 async function scanMake() {
   const sh = ui.sheet; if (!sh || sh.t !== 'scan' || sh.busy || !(sh.cands || []).length) return; sh.busy = true; sh.made = sh.made || []; sh.err = ''; const live = () => ui.sheet === sh; const list = sh.cands.slice(); let n = 0;
-  for (const c of list) { if (!live()) break; n += 1; sh.msg = `Opretter ${c.n} … ${n} af ${list.length}`; C.rerender();
-    try { const rec = await linkRecipe(c.url, true); if (rec) sh.made.push({ id: rec.id, n: rec.n, m: missing(rec, have()).length }); sh.cands = sh.cands.filter((x) => x !== c); }
-    catch (err) { if (/kvote|quota|limit|for mange|429/i.test(err.message || '')) { sh.err = 'Gemini holder pause – tryk Opret igen om lidt.'; break; } B().scanNo = [...new Set([...(B().scanNo || []), c.slug])].slice(-600); sh.cands = sh.cands.filter((x) => x !== c); }
-    if (n < list.length) await new Promise((res) => setTimeout(res, 2500)); }
+  /* Skån gratis-kvoten (brugerens valg 29. dec. 2026): 6,5 sek. mellem drinks (under minutgrænsen); siger Gemini stop, ventes der selv 65 sek. med nedtælling og prøves igen – først anden gang i træk stoppes der (så er det dagskvoten, som fornyes kl. 9) */
+  const wait = (ms) => new Promise((res) => setTimeout(res, ms)); const full = (err) => /kvote|quota|limit|for mange|429|exhaust/i.test((err && err.message) || ''); let stop = false;
+  for (const c of list) { if (!live() || stop) break; n += 1;
+    for (let tryNo = 0; tryNo < 2; tryNo += 1) { sh.msg = `Opretter ${c.n} … ${n} af ${list.length}`; C.rerender();
+      try { const rec = await linkRecipe(c.url, true); if (rec) sh.made.push({ id: rec.id, n: rec.n, m: missing(rec, have()).length }); sh.cands = sh.cands.filter((x) => x !== c); break; }
+      catch (err) {
+        if (!full(err)) { B().scanNo = [...new Set([...(B().scanNo || []), c.slug])].slice(-600); sh.cands = sh.cands.filter((x) => x !== c); break; }
+        if (tryNo) { sh.err = 'Gemini er brugt op for i dag – prøv igen efter kl. 9.'; stop = true; break; }
+        persist(); for (let t = 65; t > 0 && live(); t -= 5) { sh.msg = `Gemini holder pause – fortsætter om ${t} sek.`; C.rerender(); await wait(5000); } if (!live()) { stop = true; break; }
+      } }
+    if (!stop && n < list.length) await wait(6500); }
   persist(); sh.busy = false; sh.msg = ''; if (live()) C.rerender();
 }
 async function linkRecipe(url, quiet) {
