@@ -1,5 +1,5 @@
 {
-  "version": "1.397.2",
+  "version": "1.398.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,17 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.398.0",
+      "date": "29. december 2026",
+      "title": "I vælger selv, hvilke drinks der oprettes",
+      "items": [
+        "Find drinks, vi kan lave viser nu først en liste over alt, den har fundet, og hvad I mangler.",
+        "Fjern dem, I ikke vil have, med krydset, og tryk Opret.",
+        "Den læser 150 opskrifter ad gangen i stedet for 45, så der kommer flere forslag.",
+        "Flormelis og andet sukker tæller ikke længere som noget, I mangler."
+      ]
+    },
     {
       "version": "1.397.2",
       "date": "29. december 2026",

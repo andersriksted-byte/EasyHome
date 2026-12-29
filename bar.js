@@ -643,10 +643,12 @@ function vSheet() {
       ${it.id ? `<div class="bx-lbl">Billede<div class="bx-seg bx-timg"><label class="bx-tup">${imgOf(it) ? 'Skift billede' : 'Vælg billede'}<input type="file" accept="image/*" data-bartup="${e(it.id)}" hidden></label>${navigator.clipboard && navigator.clipboard.read ? btn('tpaste', 'Indsæt', `data-k="${e(it.id)}"`) : ''}${imgOf(it) ? btn('tdel', 'Fjern billede', `data-k="${e(it.id)}"`) : ''}</div></div>` : ''}
       <div class="bx-acts">${s.t === 'edit' ? btn('del', 'Fjern', '', 'bx-plate') : btn('close', 'Annullér', '', 'bx-plate')}${btn('saveit', s.t === 'new' ? 'Sæt i barskabet' : 'Gem', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'wheel') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card bx-wcard" data-stop><h2>Bartenderen drejer hjulet</h2>${vWheel(canMake())}</div></div>`;
-  if (s.t === 'scan') return `<div class="bx-sheet${low()}" data-act="bar" data-b="${s.busy ? 'noop' : 'close'}"><div class="bx-card" data-stop><h2>Find drinks, vi kan lave</h2>
-      ${s.busy ? `<p class="bx-how">${e(s.msg || 'Arbejder …')}</p>` : s.ran ? `<p class="bx-how">${e(s.err || ((s.made || []).length ? `${s.made.length} nye på barkortet` : 'Ingen nye denne gang.'))}</p>` : '<p class="bx-how">Drinksdatabasen · det I har, og det I mangler højst 2 ting til</p>'}
-      ${(s.made || []).length ? `<div class="bx-webl">${s.made.map((x) => `<button class="bx-webr" data-act="bar" data-b="show" data-id="${e(x.id)}"><b>${e(x.n)}</b><small>${x.m ? `mangler ${x.m}` : 'kan laves nu'}</small></button>`).join('')}</div>` : ''}
-      <div class="bx-acts">${btn('close', s.ran ? 'Luk' : 'Annullér', '', 'bx-plate')}${s.busy ? '' : btn('scango', s.ran ? 'Find flere' : 'Find drinks', '', 'bx-gold')}</div></div></div>`;
+  if (s.t === 'scan') { const cs = s.cands || []; const made = s.made || [];
+    return `<div class="bx-sheet${low()}" data-act="bar" data-b="${s.busy ? 'noop' : 'close'}"><div class="bx-card wide" data-stop><h2>Find drinks, vi kan lave</h2>
+      <p class="bx-how">${e(s.busy ? (s.msg || 'Arbejder …') : s.err ? s.err : !s.ran ? 'Drinksdatabasen · det I har, og det I mangler højst 2 ting til' : cs.length ? `${cs.length} fundet · fjern dem, I ikke vil have` : made.length ? `${made.length} nye på barkortet` : 'Ingen fundet i dette hold.')}</p>
+      ${!s.busy && cs.length ? `<div class="bx-webl bx-scanl">${cs.map((x) => `<div class="bx-webr"><b>${e(x.n)}</b><small>${x.m ? `mangler ${e(x.miss.join(', '))}` : 'kan laves nu'}</small><button class="bx-scx" data-act="bar" data-b="scanrm" data-s="${e(x.slug)}" aria-label="Fjern">${ICO.no}</button></div>`).join('')}</div>` : ''}
+      ${made.length ? `<div class="bx-lbl">Oprettet</div><div class="bx-webl bx-scanl">${made.map((x) => `<button class="bx-webr" data-act="bar" data-b="show" data-id="${e(x.id)}"><b>${e(x.n)}</b><small>${x.m ? `mangler ${x.m}` : 'kan laves nu'}</small></button>`).join('')}</div>` : ''}
+      <div class="bx-acts">${btn('close', s.ran ? 'Luk' : 'Annullér', '', 'bx-plate')}${s.busy ? '' : btn('scango', !s.ran ? 'Find drinks' : s.left ? `Læs flere (${s.left} tilbage)` : 'Søg igen', '', cs.length ? 'bx-plate' : 'bx-gold')}${!s.busy && cs.length ? btn('scanmake', `Opret ${cs.length}`, '', 'bx-gold') : ''}</div></div></div>`; }
   if (s.t === 'link') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><h2>Opskrift fra link</h2>
       <label class="bx-lbl">Link<input class="bx-in" data-barlink type="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://" value="${e(s.url || '')}"${s.busy ? ' disabled' : ''}></label>
       ${s.err ? `<p class="bx-how">${e(s.err)}</p>` : ''}<div class="bx-acts">${btn('close', 'Annullér', '', 'bx-plate')}${navigator.clipboard && navigator.clipboard.readText ? btn('linkpaste', 'Indsæt', '', 'bx-plate') : ''}${btn('linkgo', s.busy ? 'Henter …' : 'Hent opskrift', s.busy ? 'disabled' : '', 'bx-gold')}</div></div></div>`;
@@ -885,7 +887,7 @@ function ingFind(name) {
 function rcSave(r, kinds, src, quiet) {
   const ing = B().ing || (B().ing = {}); const COLS = { spirit: '#e9e4d0', likor: '#c46a3a', bobler: '#efe2a0', mixer: '#e9f4f7', frugt: '#7cc243', andet: '#9b8c7a' };
   const amt = {}; Object.entries(r.m || {}).forEach(([k, v]) => { if (ING[k] && v) amt[k] = String(v).slice(0, 24); }); const extraO = [];
-  const extra = (r.nye || []).filter((x) => x && x.navn).map((x) => { const nm = String(x.navn).trim().replace(/^./, (c) => c.toUpperCase()); let key = ingFind(nm);
+  const extra = (r.nye || []).filter((x) => x && x.navn && !BASIS_RE.test(String(x.navn).toLowerCase().trim())).map((x) => { const nm = String(x.navn).trim().replace(/^./, (c) => c.toUpperCase()); let key = ingFind(nm);
     if (!key) { key = 'c_' + norm(nm).replace(/[^a-z0-9æøå]+/g, '_').slice(0, 24) + '_' + uid().slice(-3); const cat = COLS[x.slags] ? x.slags : 'andet'; ing[key] = [nm, cat, COLS[cat]]; ING[key] = ing[key]; }
     const a = x['mængde'] || (r.m || {})[x.navn]; if (a && !amt[key]) amt[key] = String(a).slice(0, 24); if (x.pynt) { extraO.push(key); return ''; } return key; }).filter(Boolean);
   const rec = { id: 'egen-' + uid(), n: String(r.navn).slice(0, 60), g: G2[r.glas] ? r.glas : 'rk', k: kinds.includes(r.slags) ? r.slags : 'Klassiker', s: 0, how: String(r.fremgang || '').trim(), r: [...new Set((r.r || []).filter((k) => ING[k] && !BASIS.includes(k)).concat(extra))], o: [] };
@@ -932,14 +934,15 @@ function askOpen(name, q) { const sh = { t: 'ask', name: String(name || '').slic
 /* FIND DRINKS VI KAN LAVE (brugerens ønske 29. dec. 2026): bartenderen går selv Drinksdatabasens A–Å-liste igennem, læser ingredienslisten på hver opskrift HER i skærmen (uden Gemini),
    og opretter kun dem, familien kan lave nu eller mangler højst 2 ting til. Gemini bruges først, når en opskrift skal oprettes. Skånsomt: højst SCAN_PAGES sider og SCAN_MAKE nye opskrifter pr. tryk,
    og det læste huskes på skærmen (localStorage easyhome.barScan {slug:{k:[nøgler],u:ukendte,n:navn}}), så ingen side hentes to gange. Difford's er ikke med her (ingen liste at gå igennem) – den bruges ved søgning. */
-const SCAN_PAGES = 45; const SCAN_MAKE = 8; const SCAN_KEY = 'easyhome.barScan';
+const SCAN_PAGES = 150; const SCAN_KEY = 'easyhome.barScan';
 const scanMem = (add) => { let m = {}; try { m = JSON.parse(localStorage.getItem(SCAN_KEY) || '{}'); } catch (err) { m = {}; } if (add) { m = { ...m, ...add }; try { localStorage.setItem(SCAN_KEY, JSON.stringify(m)); } catch (err) { /* fuldt lager */ } } return m; };
 /* Én linje fra en ingrediensliste → nøgle | '' (tæller ikke: is, sukker, vand, pynt) | null (kender den ikke) */
+const BASIS_RE = /^(knust is|is|isterninger?|isterning|stor isterning|sukker|hvidt sukker|rørsukker|brun farin|farin|flormelis|sukkerknald|sukkerstykke|vaniljesukker|sukkersirup|sukkerlage|simple syrup|gomme sirup|vand|koldt vand|kogende vand|varmt vand|salt|groft salt|peber|sugerør|paraply)$/;
 function lineKey(line) {
   let t = ` ${String(line || '').toLowerCase()} `; if (/\b(til pynt|pynt|garnering|garnish)\b/.test(t)) return '';
   t = t.replace(/\([^)]*\)/g, ' ').replace(/^[\s\d½¼¾⅓⅔.,\-–\/x]+/, ' ').replace(/^\s*(cl|ml|dl|l|tsk|spsk|tsp|stk|stænk|dash|dråber?|skiver?|blade?|kviste?|både?|stykker?|nip|knsp|håndfuld|kugler?|del|dele)\.?\s+/, ' ')
     .replace(/\b(friske?|friskpresset|presset|kolde?|koldt|iskolde?|efter behov|efter smag|ca|eller mere|til at toppe med|til top|i både|i skiver|i tern|god|gode|af)\b/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!t) return ''; if (/^(knust is|is|isterninger?|sukker|rørsukker|flormelis|sukkersirup|sukkerlage|simple syrup|vand|kogende vand|varmt vand|salt|peber)$/.test(t)) return '';
+  if (!t) return ''; if (BASIS_RE.test(t)) return '';
   const f = ingFind(t); if (f) return f; const n = fold(t); let best = ''; let bl = 0;
   Object.entries(ING).forEach(([k, v]) => { if (k === 'andet') return; v[0].split(/[/()]/).map((x) => fold(x)).filter((x) => x.length >= 4).forEach((b) => { if (b.length > bl && (n.includes(b) || (n.length >= 5 && b.includes(n)))) { best = k; bl = b.length; } }); });
   return best || null;
@@ -947,7 +950,7 @@ function lineKey(line) {
 const SCAN_SP = { rom: ['rom_lys', 'rom_mork', 'cachaca'], vodka: ['vodka'], gin: ['gin'], tequila: ['tequila', 'mezcal'], whisky: ['whisky', 'bourbon'], whiskey: ['whisky', 'bourbon'], cognac: ['cognac'], brandy: ['cognac'] };
 async function scanRun() {
   const sh = ui.sheet; if (!sh || sh.t !== 'scan' || sh.busy) return; if (!C.gmOk()) { C.toast('Kræver Gemini'); return; }
-  sh.busy = true; sh.made = []; sh.err = ''; sh.msg = 'Henter listen …'; C.rerender(); const live = () => ui.sheet === sh; const show = (m) => { sh.msg = m; if (live()) C.rerender(); };
+  sh.busy = true; sh.err = ''; sh.msg = 'Henter listen …'; C.rerender(); const live = () => ui.sheet === sh; const show = (m) => { sh.msg = m; if (live()) C.rerender(); };
   try {
     const get = async (url) => { const r = await C.wf(`/proxy?url=${encodeURIComponent(url)}`); if (!r.ok) throw new Error('Drinksdatabasen svarede ikke'); return r.text(); };
     if (!WEB.dd) WEB.dd = new DOMParser().parseFromString(await get('https://drinksdatabasen.dk/opskrifter'), 'text/html');
@@ -961,13 +964,21 @@ async function scanRun() {
     const unseen = pool.filter((c) => !mem[c.slug]).sort(() => Math.random() - 0.5).slice(0, SCAN_PAGES); let done = 0; const add = {};
     const one = async (c) => { try { pageRecipe(await get(c.url)); const lines = PAGE_ING.split('\n').map((x) => x.trim()).filter((x) => x && x.length < 80); const ks = lines.map(lineKey); const rec = { k: [...new Set(ks.filter(Boolean))], u: ks.filter((x) => x === null).length, n: c.n }; add[c.slug] = rec; if (rec.k.length && miss(rec) <= 2) todo.push({ c, m: miss(rec) }); } catch (err) { /* siden springes over denne gang */ }
       done += 1; show(`Læser opskrifter … ${done} af ${unseen.length}`); };
-    for (let i = 0; i < unseen.length && todo.length < SCAN_MAKE * 2 && live(); i += 3) await Promise.all(unseen.slice(i, i + 3).map(one));
-    scanMem(add); todo.sort((a, b) => a.m - b.m); const pick = todo.slice(0, SCAN_MAKE); let n = 0;
-    for (const t of pick) { if (!live()) break; n += 1; show(`Opretter ${t.c.n} … ${n} af ${pick.length}`);
-      try { const rec = await linkRecipe(t.c.url, true); if (rec) sh.made.push({ id: rec.id, n: rec.n, m: missing(rec, have()).length }); } catch (err) { if (/kvote|quota|limit|for mange/i.test(err.message || '')) { sh.err = 'Gemini holder pause – prøv igen om lidt.'; break; } B().scanNo = [...new Set([...(B().scanNo || []), t.c.slug])].slice(-400); } }
-    persist(); sh.left = Math.max(0, todo.length - pick.length) + pool.filter((c) => !mem[c.slug] && !add[c.slug]).length; sh.msg = '';
+    for (let i = 0; i < unseen.length && live(); i += 4) await Promise.all(unseen.slice(i, i + 4).map(one));
+    scanMem(add); const nm = (k) => ingName(k).split(' (')[0].toLowerCase(); const memAll = { ...mem, ...add };
+    sh.cands = todo.sort((x, y) => x.m - y.m || x.c.n.localeCompare(y.c.n, 'da')).map((t) => { const r = memAll[t.c.slug]; return { slug: t.c.slug, url: t.c.url, n: t.c.n, m: t.m, miss: r.k.filter((k) => !h.has(k)).map(nm).concat(r.u ? [`${r.u} ukendt`] : []) }; });
+    sh.left = pool.filter((c) => !memAll[c.slug]).length; sh.msg = '';
   } catch (err) { sh.err = err.message || 'Det lykkedes ikke'; sh.msg = ''; }
   sh.busy = false; sh.ran = true; if (live()) C.rerender();
+}
+/* Opret dem, der står tilbage på listen (brugeren har fjernet dem, han ikke vil have) – én ad gangen med en lille pause, så Geminis gratis kvote holder */
+async function scanMake() {
+  const sh = ui.sheet; if (!sh || sh.t !== 'scan' || sh.busy || !(sh.cands || []).length) return; sh.busy = true; sh.made = sh.made || []; sh.err = ''; const live = () => ui.sheet === sh; const list = sh.cands.slice(); let n = 0;
+  for (const c of list) { if (!live()) break; n += 1; sh.msg = `Opretter ${c.n} … ${n} af ${list.length}`; C.rerender();
+    try { const rec = await linkRecipe(c.url, true); if (rec) sh.made.push({ id: rec.id, n: rec.n, m: missing(rec, have()).length }); sh.cands = sh.cands.filter((x) => x !== c); }
+    catch (err) { if (/kvote|quota|limit|for mange|429/i.test(err.message || '')) { sh.err = 'Gemini holder pause – tryk Opret igen om lidt.'; break; } B().scanNo = [...new Set([...(B().scanNo || []), c.slug])].slice(-600); sh.cands = sh.cands.filter((x) => x !== c); }
+    if (n < list.length) await new Promise((res) => setTimeout(res, 2500)); }
+  persist(); sh.busy = false; sh.msg = ''; if (live()) C.rerender();
 }
 async function linkRecipe(url, quiet) {
   let u; try { u = new URL(/^https?:\/\//i.test(url.trim()) ? url.trim() : 'https://' + url.trim()); } catch (err) { throw new Error('Det ligner ikke et link'); }
@@ -1084,6 +1095,8 @@ export function act(b, el) {
   else if (b === 'mixsave') { const r = s.res; if (r) { B().mine.push({ id: 'egen-' + uid(), n: r.navn, g: r.g, s: +r.genstande || 0, how: [(r.ingredienser || []).join(', '), r.fremgang].filter(Boolean).join('. '), r: [], o: [] }); persist(); C.toast(`${r.navn} er sat på barkortet`); } return; }
   else if (b === 'scan') { ui.sheet = { t: 'scan' }; }
   else if (b === 'scango') { scanRun(); return; }
+  else if (b === 'scanmake') { scanMake(); return; }
+  else if (b === 'scanrm') { if (s && s.cands) { s.cands = s.cands.filter((x) => x.slug !== d.s); B().scanNo = [...new Set([...(B().scanNo || []), d.s])].slice(-600); persist(); } }
   else if (b === 'linkrc') { ui.sheet = { t: 'link', url: '' }; }
   else if (b === 'linkpaste') { const inp = document.querySelector('[data-barlink]'); navigator.clipboard.readText().then((t) => { if (inp && t) { inp.value = t.trim(); } }).catch(() => C.toast('Kunne ikke læse udklipsholderen')); return; }
   else if (b === 'linkgo') { const inp = document.querySelector('[data-barlink]'); const url = (inp && inp.value || '').trim(); if (!url || s.busy) return; ui.sheet = { t: 'link', url, busy: true }; C.rerender(); linkRecipe(url).catch((err) => { ui.sheet = { t: 'link', url, err: err.message || 'Det lykkedes ikke' }; C.rerender(); }); return; }
@@ -1490,4 +1503,5 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx button,.bx select,.bx label.bx-tup,.bx h2,.bx h3,.bx h4,.bx b,.bx .bx-say,.bx .bx-mr b,.bx .bx-webr b{font-weight:400!important}
 .bx small,.bx em,.bx input,.bx textarea,.bx .bx-sign{font-weight:400!important}
 .bx .bx-gold,.bx .bx-gold *,.bx .bx-bimg i,.bx .bx-bimg i *{font-weight:500!important}
-.bx .bx-say{font-size:17px}`;
+.bx .bx-say{font-size:17px}
+.bx-scanl{max-height:46vh;overflow:auto}.bx-webr small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}.bx-scx{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid #c9a052;background:#160b06;color:#ffb3a6;display:grid;place-items:center;padding:0}.bx-scx .bx-ic{margin:0}`;
