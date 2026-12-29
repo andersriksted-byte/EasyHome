@@ -33,14 +33,14 @@ function frameDoc(inner) {
 <style>
 html{background:${cssVar('card')}}
 body{margin:0 auto;max-width:980px;padding:22px 28px 40px;font:17px/1.55 Manrope,system-ui,sans-serif;color:${cssVar('text')};background:${cssVar('card')}}
-h1{font-size:26px;line-height:1.2;margin:4px 0 10px;font-weight:800}
+h1{font-size:26px;line-height:1.2;margin:4px 0 10px;font-weight:400}
 p{margin:0 0 .8em}
 h2,h3{line-height:1.3;font-size:20px;margin:1.1em 0 .4em;clear:right}
 ul,ol{padding-left:22px}li{margin:.2em 0}
 h1+.by,.by{clear:none}
-.meta{font-size:13px;font-weight:800;color:${cssVar('hot')};text-transform:none}
+.meta{font-size:13px;font-weight:400;color:${cssVar('hot')};text-transform:none}
 .by{font-size:14px;color:${cssVar('muted')};margin:-6px 0 16px}
-.lead{font-size:20px;font-weight:600;color:${cssVar('text2')}}
+.lead{font-size:20px;font-weight:400;color:${cssVar('text2')}}
 img,video{max-width:100%;max-height:260px;width:auto;height:auto;border-radius:12px;display:block;object-fit:cover}
 p:empty,div:empty,figure:empty{display:none}
 *{max-width:100%;box-sizing:border-box}

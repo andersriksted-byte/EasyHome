@@ -21,6 +21,7 @@ Familie-dashboard (web-app på GitHub Pages) til en touchskærm/iPad på væggen
 
 ## Designsystem (Regelsæt, aftalt december 2026 – udgave E "luftig mosaik")
 - Tre temaer: **Lys** (dag), **Mørk** og **Blå** (aften). Samme kort, knapper, tal og opbygning i alle tre – KUN farverne skifter. Alle farver kommer fra temaets værdier i `THEMES` (app.js: card, text, muted, track, accent, pastel1–3, batt, mus* …). Ingen faste farver i et kort, der ikke findes i temaet.
+- **SKRIFTSTANDARD FOR HELE EASYHOME (brugerens krav 29. dec. 2026 – gælder alt, medmindre brugeren siger andet; eneste undtagelse hidtil: jukeboksen):** tynd Outfit er standard. Løbende tekst og store tal = 300 (body), titler/knapper/navne = 400, 500 KUN til små spærrede versal-etiketter. Skriv ALDRIG font-weight 600–900 og aldrig 500 uden versaler; `b`, `strong`, `h1–h6`, `th` er sat til 400 øverst i app.css. Ingen farvede emoji i knapper (de hentes fra en anden skrift). Nyt arbejde kontrolleres mod dette, før det sendes op – brugeren har bedt om konsistens flere gange.
 - Kort: temaets kortfarve, hjørner 28 (indre elementer 16), ingen mørke skygger (glød er tilladt, se nedenfor). Skrift Outfit.
 - Ét stort tal pr. kort – resten småt.
 - Områdefarver (pastel, pr. tema i THEMES): lys = gul/lime (pastel1), musik = mint/blå (pastel2 / mus*), aftaler = lavendel (pastel3), bil/energi = rav/fersken (pastel4, ægte pastel – også i de mørke temaer), vejr = himmelblå (pastel5), Aula = koral (pastel6, aftalt dec. 2026 – før delte Aula gul med EasyHome).

@@ -1,5 +1,5 @@
 {
-  "version": "1.398.2",
+  "version": "1.399.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,16 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.399.0",
+      "date": "29. december 2026",
+      "title": "Tynd skrift overalt",
+      "items": [
+        "Hele easyHome bruger nu den tynde skrift som standard – ingen fed skrift på nogen sider.",
+        "Kun de små etiketter med store bogstaver er lidt kraftigere. Jukeboksen er uændret.",
+        "Barkortet tegnes enklere på den store skærm for at undgå de farvede firkanter."
+      ]
+    },
     {
       "version": "1.398.2",
       "date": "29. december 2026",
