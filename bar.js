@@ -15,7 +15,7 @@ export const ING = {
   jagermeister: ['Jägermeister', 'likor', '#3a2a12'], lakrids: ['Lakridslikør / Ga-Jol', 'likor', '#1a1414'], sambuca: ['Sambuca', 'likor', '#eef2f4'], gammel_dansk: ['Gammel Dansk', 'likor', '#5a1a10'],
   rodvin: ['Rødvin', 'bobler', '#6a1028'], hvidvin: ['Hvidvin', 'bobler', '#efe2a0'], portvin: ['Portvin', 'bobler', '#5a0f20'],
   mangojuice: ['Mangojuice', 'mixer', '#ffb43a'], energidrik: ['Energidrik', 'soda', '#c7e04a'], kakao: ['Kakao', 'mixer', '#6a3a1e'],
-  vanilje: ['Vaniljesirup', 'andet', '#f0dca0'], aeblejuice: ['Æblejuice', 'mixer', '#e6c860'], hyldesaft: ['Hyldeblomstsaft', 'mixer', '#eef0c0'], rabarber: ['Rabarbersaft', 'mixer', '#f29aa8'], fersken: ['Ferskenjuice', 'mixer', '#ffb98a'],
+  vanilje: ['Vaniljesirup', 'mixer', '#f0dca0'], aeblejuice: ['Æblejuice', 'mixer', '#e6c860'], hyldesaft: ['Hyldeblomstsaft', 'mixer', '#eef0c0'], rabarber: ['Rabarbersaft', 'mixer', '#f29aa8'], fersken: ['Ferskenjuice', 'mixer', '#ffb98a'],
   gin0: ['Alkoholfri gin', 'mixer', '#dff0ec'], bobler0: ['Alkoholfri bobler', 'bobler', '#f3e7a6'], blaabaer: ['Blåbær', 'frugt', '#4a3a8a'],
   honning: ['Honning', 'andet', '#e8a31c'], ingefaer: ['Ingefær', 'frugt', '#d9b56a'], agurk: ['Agurk', 'frugt', '#5aa84a'], jordbaer: ['Jordbær', 'frugt', '#e2253a'], hindbaer: ['Hindbær', 'frugt', '#d1245a'], passionsfrugt: ['Passionsfrugt', 'frugt', '#7a3a6a'],
   triple_sec: ['Triple sec / Cointreau', 'likor', '#f0a14a'], aperol: ['Aperol', 'likor', '#ff6a2b'], campari: ['Campari', 'likor', '#d4122b'],
@@ -570,7 +570,8 @@ function vBuy() {
 /* Barskabet (hed Min bar): søgning på tværs af grupperne, og den sidst sete gruppe huskes på skærmen (localStorage – ikke delt) */
 const MEM_K = 'easyhome.barUi';
 const mem = (o) => { try { const m = JSON.parse(localStorage.getItem(MEM_K) || '{}'); if (!o) return m; localStorage.setItem(MEM_K, JSON.stringify({ ...m, ...o })); } catch { /* privat tilstand */ } return {}; };
-const shCat = (i) => (ING[i.key] || ING.andet)[1];
+/* sirup hører til Mixere (brugerens valg dec. 2026) – også egne typer og flasker under Andet, der hedder noget med sirup */
+const shCat = (i) => { const g = ING[i.key] || ING.andet; return g[1] === 'andet' && /sirup|syrup|monin/i.test(g[0] + ' ' + (i.name || '')) ? 'mixer' : g[1]; };
 function shelfRes() {
   const items = B().items.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'da'));
   const cmap = Object.fromEntries(CATS.map(([c, l]) => [l, c])); const lmap = Object.fromEntries(CATS);

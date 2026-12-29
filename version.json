@@ -1,5 +1,5 @@
 {
-  "version": "1.389.3",
+  "version": "1.389.4",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,14 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.389.4",
+      "date": "29. december 2026",
+      "title": "Sirup står under Mixere",
+      "items": [
+        "Sirup – også jeres egne, fx Monin – ligger nu under Mixere i Barskabet i stedet for Andet."
+      ]
+    },
     {
       "version": "1.389.3",
       "date": "29. december 2026",
