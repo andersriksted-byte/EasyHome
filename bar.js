@@ -527,8 +527,23 @@ function menu(xs, h) {
   const col = (a) => `<div class="bx-ms">${a.map((x) => x[1]).join('')}</div>`;
   return `<div class="bx-menu">${col(bl.slice(0, cut))}${cut < bl.length ? col(bl.slice(cut)) : ''}</div>`;
 }
+/* HVAD KAN GÆSTEN LIDE (brugerens ønske 29. dec. 2026): søges der på et navn, der har givet stjerner (familie eller gæst), vises personens drinks efter stjerner (4–5), hvad de oftest er lavet på, og drinks i samme stil, som kan laves nu og som personen ikke har prøvet */
+function tasteRes(q, h) {
+  if (q.length < 2) return ''; const rates = B().rates || {}; const nm = (x) => String(x.by || '').replace(' (gæst)', '').trim(); const people = {};
+  Object.entries(rates).forEach(([id, xs]) => (xs || []).forEach((x) => { const n = nm(x); if (n && n.toLowerCase().includes(q)) (people[n] = people[n] || {})[id] = +x.s || 0; }));
+  const all = allDrinks(); const ok = (r) => !missing(r, h).length;
+  return Object.entries(people).slice(0, 3).map(([n, st]) => {
+    const mine = all.filter((r) => st[r.id]).sort((a, c) => st[c.id] - st[a.id] || ok(c) - ok(a)); const liked = mine.filter((r) => st[r.id] >= 4); if (!mine.length) return '';
+    const cnt = {}; const add = (k, w) => { cnt[k] = (cnt[k] || 0) + w; }; liked.forEach((r) => { SPG.forEach(([id, t]) => { if (inSp(r, id)) add(t, st[r.id]); }); if (r.k === 'Uden alkohol') add('Mocktails', st[r.id]); });
+    const top = Object.entries(cnt).sort((a, c) => c[1] - a[1]).slice(0, 2).map(([k]) => k); const topId = SPG.filter(([, t]) => top.includes(t)).map(([id]) => id);
+    const more = all.filter((r) => !st[r.id] && ok(r) && (topId.some((id) => inSp(r, id)) || (top.includes('Mocktails') && r.k === 'Uden alkohol'))).slice(0, 4);
+    const grp = (lbl, xs) => (xs.length ? `<h3>${e(n)} · ${lbl}</h3>${menu(xs, h)}` : '');
+    return `${top.length ? `<h3>${e(n)} kan bedst lide ${e(top.join(' og ').toLowerCase())}</h3>` : ''}${grp('5 stjerner', mine.filter((r) => st[r.id] === 5))}${grp('4 stjerner', mine.filter((r) => st[r.id] === 4))}${liked.length ? '' : grp('har smagt', mine)}${grp('måske også · kan laves nu', more)}`;
+  }).join('');
+}
 function makeRes() {
   const h = have(); const q = ui.q.trim().toLowerCase(); const ok = (r) => !missing(r, h).length;
+  { const t = tasteRes(q, h); if (t) { const qw = q.split(/\s+/); const hits = allDrinks().filter((r) => qw.every((w) => hay(r).includes(w))); return t + (hits.length ? `<h3>Drinks</h3>${menu(hits, h)}` : ''); } }
   let list = allDrinks().filter(occOk); if (ui.scope === 'fav') list = list.filter((r) => isFav(r.id)); if (ui.f !== 'Alle') list = list.filter((r) => r.k === ui.f); if (ui.ing) list = list.filter((r) => inSp(r, ui.ing)); if (q) { const qw = q.split(/\s+/).filter((w) => !['og', 'med', '&', '+'].includes(w)); list = list.filter((r) => qw.every((w) => hay(r).includes(w))); }
   list.sort(sortFn());
   const now = list.filter(ok); const rest = list.filter((r) => !ok(r));
@@ -547,7 +562,7 @@ function vMake() {
   const h = have(); const scoped = ui.scope === 'alle' ? allDrinks() : ui.scope === 'fav' ? allDrinks().filter((r) => isFav(r.id)) : allDrinks().filter((r) => !missing(r, h).length); const base = scoped.filter(occOk);
   const NA = 'Uden alkohol'; /* vises som Mocktails – altid lige efter Nem, også når ingen kan laves (brugerens ønske dec. 2026) */
   const sorts = [['navn', 'Navn'], ['stjerner', '★ Stjerner'], ['mildest', 'Mildest'], ['staerkest', 'Stærkest']];
-  return `<div class="bx-tl1 bx-tlm"><input class="bx-q" data-barq type="search" enterkeyhint="search" placeholder="Søg drink" value="${e(ui.q)}">
+  return `<div class="bx-tl1 bx-tlm"><input class="bx-q" data-barq type="search" enterkeyhint="search" placeholder="Søg drink eller gæst" value="${e(ui.q)}">
       <div class="bx-tog">${btn('scope', `Kan laves nu <em>${allDrinks().filter((r) => !missing(r, h).length).length}</em>`, 'data-s="nu"', ui.scope !== 'alle' && ui.scope !== 'fav' ? 'on' : '')}${btn('scope', `Hele kortet <em>${allDrinks().length}</em>`, 'data-s="alle"', ui.scope === 'alle' ? 'on' : '')}${btn('scope', `♥ Favoritter <em>${allDrinks().filter((r) => isFav(r.id)).length}</em>`, 'data-s="fav"', ui.scope === 'fav' ? 'on' : '')}</div>
       <select class="bx-sel" data-barsort aria-label="Sortér">${sorts.map(([k, l]) => `<option value="${k}"${ui.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
       ${btn('newrc', '＋', 'aria-label="Ny opskrift"', 'bx-plus')}${C.gmOk() ? `<label class="bx-plus" aria-label="Opskrift fra billede"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*" id="bxShot" hidden></label>${btn('linkrc', ICO.link, 'aria-label="Opskrift fra link"', 'bx-plus')}${btn('scan', ICO.spark, 'aria-label="Find drinks, vi kan lave"', 'bx-plus')}` : ''}</div>
@@ -563,7 +578,7 @@ function vTop(o) {
   const sorts = [['stjerner', '★ Stjerner'], ['antal', 'Flest'], ['nyeste', 'Nyeste']];
   const total = Object.values(B().rates).reduce((a, l) => a + (l || []).length, 0);
   if (o && o.res) return topRes(list, h, q);
-  return `<div class="bx-tl1"><input class="bx-q" data-barq type="search" enterkeyhint="search" placeholder="Søg drink" value="${e(ui.q)}"><div class="bx-tog">${sorts.map(([k, l]) => btn('tsort', l, `data-s="${k}"`, ui.tsort === k ? 'on' : '')).join('')}</div><span class="bx-stat">${total} ${total === 1 ? 'bedømmelse' : 'bedømmelser'}</span></div>
+  return `<div class="bx-tl1"><input class="bx-q" data-barq type="search" enterkeyhint="search" placeholder="Søg drink eller gæst" value="${e(ui.q)}"><div class="bx-tog">${sorts.map(([k, l]) => btn('tsort', l, `data-s="${k}"`, ui.tsort === k ? 'on' : '')).join('')}</div><span class="bx-stat">${total} ${total === 1 ? 'bedømmelse' : 'bedømmelser'}</span></div>
     <div class="bx-res">${topRes(list, h, q)}</div>`;
 }
 function topRes(list, h, q) {

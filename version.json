@@ -1,5 +1,5 @@
 {
-  "version": "1.401.0",
+  "version": "1.402.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.402.0",
+      "date": "29. december 2026",
+      "title": "Se hvad gæsten kan lide",
+      "items": [
+        "Søg på en gæsts eller et familiemedlems navn på barkortet – så vises de drinks, de har givet 4 og 5 stjerner.",
+        "I ser også, hvad de bedst kan lide (fx gin), og forslag i samme stil, som kan laves nu."
+      ]
+    },
     {
       "version": "1.401.0",
       "date": "29. december 2026",
