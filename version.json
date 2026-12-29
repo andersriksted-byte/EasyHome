@@ -1,5 +1,5 @@
 {
-  "version": "1.391.0",
+  "version": "1.391.1",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.391.1",
+      "date": "29. december 2026",
+      "title": "Gin Hass som den skal være",
+      "items": [
+        "Gin Hass laves nu rigtigt: gin, mangosirup, frisk lime og lemon soda.",
+        "Mangosirup er kommet på listen over ting, I kan sætte i Barskabet."
+      ]
+    },
     {
       "version": "1.391.0",
       "date": "29. december 2026",
