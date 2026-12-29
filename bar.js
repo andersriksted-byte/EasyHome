@@ -571,7 +571,7 @@ function vBuy() {
 const MEM_K = 'easyhome.barUi';
 const mem = (o) => { try { const m = JSON.parse(localStorage.getItem(MEM_K) || '{}'); if (!o) return m; localStorage.setItem(MEM_K, JSON.stringify({ ...m, ...o })); } catch { /* privat tilstand */ } return {}; };
 /* sirup hører til Mixere (brugerens valg dec. 2026) – også egne typer og flasker under Andet, der hedder noget med sirup */
-const shCat = (i) => { const g = ING[i.key] || ING.andet; return g[1] === 'andet' && /sirup|syrup|monin/i.test(g[0] + ' ' + (i.name || '')) ? 'mixer' : g[1]; };
+const shCat = (i) => { const g = ING[i.key] || ING.andet; if (i.cat && CATS.some(([c]) => c === i.cat)) return i.cat; /* gruppen kan vælges pr. flaske i flaskens vindue (dec. 2026) */ return g[1] === 'andet' && /sirup|syrup|monin/i.test(g[0] + ' ' + (i.name || '')) ? 'mixer' : g[1]; };
 function shelfRes() {
   const items = B().items.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'da'));
   const cmap = Object.fromEntries(CATS.map(([c, l]) => [l, c])); const lmap = Object.fromEntries(CATS);
@@ -619,6 +619,7 @@ function vSheet() {
     return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><div class="bx-ct">${bottle(it)}<div><h2>${s.t === 'new' ? 'Ny i baren' : e(it.name || ingName(it.key))}</h2><small>${e(ingName(it.key))}${cat !== 'frugt' ? ` · ca. ${clLeft(it)} cl tilbage` : ''}</small></div></div>
       <label class="bx-lbl">Navn<input class="bx-in" data-barf="name" value="${e(it.name || '')}" placeholder="${e(ingName(it.key))}"></label>
       <label class="bx-lbl">Type<select class="bx-in" data-barf="key">${CATS.map(([c, l]) => `<optgroup label="${l}">${Object.entries(ING).filter(([, v]) => v[1] === c).map(([k, v]) => `<option value="${k}"${k === it.key ? ' selected' : ''}>${e(v[0])}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <label class="bx-lbl">Gruppe<select class="bx-in" data-barf="cat">${CATS.map(([c, l]) => `<option value="${c}"${c === shCat(it) ? ' selected' : ''}>${e(l)}</option>`).join('')}</select></label>
       ${btl ? `<div class="bx-lbl">${(it.n ?? 1) > 1 ? 'Tilbage i den åbne' : 'Tilbage'}<div class="bx-seg">${[[1, 'Uåbnet'], [0.75, '¾'], [0.5, '½'], [0.25, '¼'], [0, 'Tom']].map(([v, l]) => btn('fill', l, `data-v="${v}"`, Math.abs(Math.round((it.fill ?? 1) * 4) / 4 - v) < 0.01 ? 'on' : '')).join('')}</div></div>
       ${cat !== 'frugt' ? `<div class="bx-lbl">Størrelse<div class="bx-seg">${[35, 50, 70, 100].map((v) => btn('cl', v + ' cl', `data-v="${v}"`, (+it.cl || 70) === v ? 'on' : '')).join('')}</div></div>` : ''}
       <div class="bx-two"><label class="bx-lbl">Antal<span class="bx-step">${btn('n', '−', 'data-d="-1"')}<b>${it.n ?? 1}</b>${btn('n', '+', 'data-d="1"')}</span></label><label class="bx-lbl">Pris pr. flaske<input class="bx-in" data-barf="price" inputmode="numeric" value="${it.price ? Math.round(it.price) : ''}" placeholder="kr."></label></div>` : ''}
@@ -921,7 +922,9 @@ export function act(b, el) {
   else if (b === 'edit') ui.sheet = { t: 'edit', id: d.id };
   else if (b === 'fill' || b === 'n' || b === 'cl') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return; if (b === 'fill') it.fill = +d.v; else if (b === 'cl') it.cl = +d.v; else it.n = Math.max(1, (it.n ?? 1) + +d.d); if (s.t === 'edit') persist(); }
   else if (b === 'saveit') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; const card = el.closest('.bx-card');
+    const k0 = it.key; const c0 = shCat(it);
     card.querySelectorAll('[data-barf]').forEach((x) => { const f = x.dataset.barf; it[f] = f === 'price' ? (+String(x.value).replace(/[^\d,.]/g, '').replace(',', '.') || 0) : x.value.trim(); });
+    if (it.cat && ((it.key !== k0 && it.cat === c0) || it.cat === shCat({ ...it, cat: '' }))) delete it.cat; /* ny type følger sin egen gruppe, medmindre gruppen blev valgt om */
     if (s.t === 'new') addBottle(it); else persist(); ui.sheet = null; }
   else if (b === 'del') { B().items = B().items.filter((i) => i.id !== s.id); persist(); ui.sheet = null; }
   else if (b === 'mixgo') { const q = el.closest('.bx-card')?.querySelector('[data-barmix]'); if (q) s.q = q.value; mix(d.m || s.q); return; }

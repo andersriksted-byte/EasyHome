@@ -1,5 +1,5 @@
 {
-  "version": "1.389.4",
+  "version": "1.390.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,14 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.390.0",
+      "date": "29. december 2026",
+      "title": "Flyt en flaske til en anden gruppe",
+      "items": [
+        "Tryk på en flaske i Barskabet og vælg Gruppe – fx Mixere, Sodavand eller Likør – hvis den står det forkerte sted."
+      ]
+    },
     {
       "version": "1.389.4",
       "date": "29. december 2026",
