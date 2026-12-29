@@ -1,5 +1,5 @@
 {
-  "version": "1.390.0",
+  "version": "1.390.1",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,16 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.390.1",
+      "date": "29. december 2026",
+      "title": "Billedet bliver, når flasken er tom",
+      "items": [
+        "En tom flaske bliver stående i Barskabet med sit billede, til der er købt ny.",
+        "Fjerner I flasken helt, gemmes billedet og kommer tilbage, når samme flaske sættes ind igen.",
+        "Sætter I en tom flaske ind igen, fyldes den op i stedet for at blive til to."
+      ]
+    },
     {
       "version": "1.390.0",
       "date": "29. december 2026",

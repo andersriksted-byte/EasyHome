@@ -805,10 +805,14 @@ function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--
 /* ---------- Handlinger ---------- */
 // Gem det, der er skrevet i formularen, før den tegnes om
 function rcGrab(el) { const s = ui.sheet; const card = el.closest('.bx-card'); if (!s || !s.f || !card) return; card.querySelectorAll('[data-rcf]').forEach((x) => { s.f[x.dataset.rcf] = x.value; }); }
+const keepKey = (it) => `${it.key || 'andet'}|${String(it.name || '').toLowerCase().trim()}`;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const persist = () => C.save();
 function addBottle(it, quiet) { const b = B(); const same = b.items.find((x) => x.key === it.key && (x.name || '').toLowerCase() === (it.name || '').toLowerCase());
-  if (same) { same.n = (same.n ?? 1) + 1; } else b.items.push({ id: uid(), key: it.key || 'andet', name: it.name || '', fill: it.fill ?? 1, n: it.n ?? 1, price: it.price || 0, at: new Date().toISOString() });
+  /* tom flaske fyldes op i stedet for at få en ekstra; en fjernet flaskes billede venter i b.keep og følger med, når samme flaske købes igen (brugerens krav dec. 2026) */
+  let kk = keepKey(it); if (!same && !it.name && b.keep && !b.keep[kk]) { const c = Object.keys(b.keep).filter((x) => x.startsWith(`${it.key}|`)); if (c.length === 1) { kk = c[0]; it = { ...it, name: b.keep[kk].name || '' }; } } /* valgt fra listen uden navn: den ene gemte flaske af typen kommer tilbage med navn og billede */
+  const kp = !same && b.keep && b.keep[kk]; const kid = kp && !b.items.some((x) => x.id === kp.id) ? kp.id : ''; if (kp) delete b.keep[kk];
+  if (same && (same.fill ?? 1) <= 0 && (same.n ?? 1) <= 1) { same.fill = 1; same.n = 1; } else if (same) { same.n = (same.n ?? 1) + 1; } else b.items.push({ id: kid || uid(), key: it.key || 'andet', name: it.name || '', fill: it.fill ?? 1, n: it.n ?? 1, price: it.price || 0, at: new Date().toISOString() });
   persist(); if (!quiet) C.toast(`${it.name || ingName(it.key)} står nu i baren`); }
 export function addFromVoice(list) { (list || []).forEach((x) => addBottle({ key: ING[x.type] ? x.type : 'andet', name: x.navn || '' }, true)); C.rerender(); }
 /* Stemmen: "lav en pornstar martini" – find drinken i teksten (længste navn, der passer) og åbn den */
@@ -926,7 +930,7 @@ export function act(b, el) {
     card.querySelectorAll('[data-barf]').forEach((x) => { const f = x.dataset.barf; it[f] = f === 'price' ? (+String(x.value).replace(/[^\d,.]/g, '').replace(',', '.') || 0) : x.value.trim(); });
     if (it.cat && ((it.key !== k0 && it.cat === c0) || it.cat === shCat({ ...it, cat: '' }))) delete it.cat; /* ny type følger sin egen gruppe, medmindre gruppen blev valgt om */
     if (s.t === 'new') addBottle(it); else persist(); ui.sheet = null; }
-  else if (b === 'del') { B().items = B().items.filter((i) => i.id !== s.id); persist(); ui.sheet = null; }
+  else if (b === 'del') { const gone = B().items.find((i) => i.id === s.id); if (gone && (B().media || {})[bImg(gone)]) B().keep = { ...(B().keep || {}), [keepKey(gone)]: { id: gone.id, name: gone.name || '' } }; B().items = B().items.filter((i) => i.id !== s.id); persist(); ui.sheet = null; }
   else if (b === 'mixgo') { const q = el.closest('.bx-card')?.querySelector('[data-barmix]'); if (q) s.q = q.value; mix(d.m || s.q); return; }
   else if (b === 'mixsave') { const r = s.res; if (r) { B().mine.push({ id: 'egen-' + uid(), n: r.navn, g: r.g, s: +r.genstande || 0, how: [(r.ingredienser || []).join(', '), r.fremgang].filter(Boolean).join('. '), r: [], o: [] }); persist(); C.toast(`${r.navn} er sat på barkortet`); } return; }
   else if (b === 'newrc') { ui.sheet = { t: 'recipe', f: { g: 'rk', k: 'Egen', r: [] }, q: '' }; }
