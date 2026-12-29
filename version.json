@@ -1,5 +1,5 @@
 {
-  "version": "1.388.2",
+  "version": "1.389.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,16 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.389.0",
+      "date": "29. december 2026",
+      "title": "Indsæt billeder af drikkevarer",
+      "items": [
+        "Kopiér et billede af en flaske eller sodavand, og tryk Indsæt i flaskens vindue i Barskabet.",
+        "På en computer kan I også bare trykke Cmd+V, mens vinduet er åbent.",
+        "Billedet bruges til alle flasker af samme type."
+      ]
+    },
     {
       "version": "1.388.2",
       "date": "29. december 2026",

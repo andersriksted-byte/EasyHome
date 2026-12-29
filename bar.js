@@ -615,7 +615,7 @@ function vSheet() {
       ${btl ? `<div class="bx-lbl">${(it.n ?? 1) > 1 ? 'Tilbage i den åbne' : 'Tilbage'}<div class="bx-seg">${[[1, 'Uåbnet'], [0.75, '¾'], [0.5, '½'], [0.25, '¼'], [0, 'Tom']].map(([v, l]) => btn('fill', l, `data-v="${v}"`, Math.abs(Math.round((it.fill ?? 1) * 4) / 4 - v) < 0.01 ? 'on' : '')).join('')}</div></div>
       ${cat !== 'frugt' ? `<div class="bx-lbl">Størrelse<div class="bx-seg">${[35, 50, 70, 100].map((v) => btn('cl', v + ' cl', `data-v="${v}"`, (+it.cl || 70) === v ? 'on' : '')).join('')}</div></div>` : ''}
       <div class="bx-two"><label class="bx-lbl">Antal<span class="bx-step">${btn('n', '−', 'data-d="-1"')}<b>${it.n ?? 1}</b>${btn('n', '+', 'data-d="1"')}</span></label><label class="bx-lbl">Pris pr. flaske<input class="bx-in" data-barf="price" inputmode="numeric" value="${it.price ? Math.round(it.price) : ''}" placeholder="kr."></label></div>` : ''}
-      <div class="bx-lbl">Billede af ${e(ingName(it.key).split(' (')[0].toLowerCase())}<div class="bx-seg bx-timg"><label class="bx-tup">${hasT(it.key) ? 'Skift billede' : 'Vælg billede'}<input type="file" accept="image/*" data-bartup="${e(it.key)}" hidden></label>${hasT(it.key) ? btn('tdel', 'Fjern billede', `data-k="${e(it.key)}"`) : ''}</div></div>
+      <div class="bx-lbl">Billede af ${e(ingName(it.key).split(' (')[0].toLowerCase())}<div class="bx-seg bx-timg"><label class="bx-tup">${hasT(it.key) ? 'Skift billede' : 'Vælg billede'}<input type="file" accept="image/*" data-bartup="${e(it.key)}" hidden></label>${navigator.clipboard && navigator.clipboard.read ? btn('tpaste', 'Indsæt', `data-k="${e(it.key)}"`) : ''}${hasT(it.key) ? btn('tdel', 'Fjern billede', `data-k="${e(it.key)}"`) : ''}</div></div>
       <div class="bx-acts">${s.t === 'edit' ? btn('del', 'Fjern', '', 'bx-plate') : btn('close', 'Annullér', '', 'bx-plate')}${btn('saveit', s.t === 'new' ? 'Sæt i barskabet' : 'Gem', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'wheel') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card bx-wcard" data-stop><h2>Bartenderen drejer hjulet</h2>${vWheel(canMake())}</div></div>`;
   if (s.t === 'ask') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><h2>${e(s.name)}</h2><p class="bx-how">${e(s.busy ? 'Bartenderen finder opskriften …' : s.q || 'Den står ikke på barkortet. Skal jeg finde opskriften og sætte den på?')}</p>
@@ -700,6 +700,11 @@ async function cutPlain(blob) {
   return await new Promise((res, rej) => o.toBlob((bb) => (bb ? res(bb) : rej(new Error('png'))), 'image/png'));
 }
 /* Upload/fjern typebillede (fra flaskens vindue) */
+async function tPaste(key) {
+  let items; try { items = await navigator.clipboard.read(); } catch (err) { throw new Error('Kunne ikke læse udklipsholderen'); }
+  for (const it of items) { const t = it.types.find((x) => x.startsWith('image/')); if (t) return tUpload(key, await it.getType(t)); }
+  throw new Error('Kopiér et billede først');
+}
 async function tUpload(key, f) {
   const n = tImg(key); C.toast('Sender billedet …');
   const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); const k = Math.min(1, 900 / Math.max(bmp.width, bmp.height)); const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
@@ -896,6 +901,7 @@ export function act(b, el) {
   else if (b === 'mk') { ui.mk = Math.max(1, Math.min(20, (ui.mk || 1) + (+d.d || 0))); }
   else if (b === 'made') { const rc = allDrinks().find((r) => r.id === d.id); if (rc) { const m = useUp(rc, ui.mk || 1); ui.mk = 1; C.toast(m.low.length ? m.low.join(' · ') : 'Trukket fra barskabet'); } }
   else if (b === 'unmade') { if (ui.made) { B().items = JSON.parse(ui.made.snap); ui.made = null; persist(); C.toast('Fortrudt'); } }
+  else if (b === 'tpaste') { tPaste(d.k).catch((err) => C.toast(err.message || 'Billedet kunne ikke indsættes')); return; }
   else if (b === 'tdel') { const n = tImg(d.k); C.wf(`/media/${n}?del=1`, { method: 'POST' }).catch(() => {}); const bb = B(); if (bb.media) { delete bb.media[n]; } delete MED[n]; persist(); }
   else if (b === 'haveit') { /* "Har den": sæt ingrediensen på hylden (eller fyld en tom op) uden at gå omkring Min bar */ const ks = (d.k || '').split(',').filter(Boolean); ks.forEach((k) => { const old = B().items.find((i) => i.key === k); if (old) { old.fill = 1; old.n = Math.max(1, old.n ?? 1); } else addBottle({ key: k, name: ingName(k).split(' (')[0] }, true); }); persist(); C.toast(`${ks.map((k) => ingName(k).split(' (')[0]).join(' og ')} står nu i baren`); }
   else if (b === 'shop') { const ks = (d.k || '').split(',').filter(Boolean); Promise.all(ks.map((k) => C.addShop(ingName(k)))).then(() => C.toast(`${ks.map(ingName).join(' og ')} er sat på indkøbslisten`)).catch((err) => C.toast(err.message)); return; }
@@ -964,6 +970,7 @@ export function init(ctx) {
   // Tryk inde i et vindue må ikke lukke det (baggrunden lukker)
   document.addEventListener('click', (ev) => { const c = ev.target.closest && ev.target.closest('.bx-card'); if (!c) return; const a = ev.target.closest('[data-act]'); if (a && a.classList.contains('bx-sheet')) ev.stopPropagation(); }, true);
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('[data-barmix]')) { ui.sheet.q = ev.target.value; mix(ev.target.value); } });
+  document.addEventListener('paste', (ev) => { const inp = document.querySelector('[data-bartup]'); if (!inp || !ev.clipboardData) return; const f = [...ev.clipboardData.files].find((x) => x.type.startsWith('image/')); if (!f) return; ev.preventDefault(); tUpload(inp.dataset.bartup, f).catch((err) => C.toast(err.message || 'Billedet kunne ikke gemmes')); });
   document.addEventListener('change', (ev) => { if (ev.target.matches && ev.target.matches('[data-bartup]') && ev.target.files && ev.target.files[0]) { const k = ev.target.dataset.bartup; const f = ev.target.files[0]; ev.target.value = ''; tUpload(k, f).catch((err) => C.toast(err.message || 'Billedet kunne ikke gemmes')); return; } if (ev.target.id === 'bxShot' && ev.target.files && ev.target.files[0]) { shotRecipe(ev.target.files[0]); ev.target.value = ''; return; } if (ev.target.id === 'bxCam' && ev.target.files && ev.target.files[0]) photo(ev.target.files[0]).catch((err) => { C.toast(err.message || 'Kunne ikke læse billedet'); ui.sheet = { t: 'new', it: { key: 'andet', name: '', fill: 1, n: 1 } }; C.rerender(); }); });
 }
 
