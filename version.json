@@ -1,5 +1,5 @@
 {
-  "version": "1.391.1",
+  "version": "1.391.2",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,16 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.391.2",
+      "date": "29. december 2026",
+      "title": "Barkortet er set efter",
+      "items": [
+        "Alle opskrifter er gennemgået. Fem var forkerte og er rettet: Pornstar martini, French martini, Mai tai, Bellini og Kaffepunch.",
+        "Cosmopolitan, Tequila sunrise og Bloody Mary har fået de mængder, der manglede.",
+        "Nyt på listen: hindbærlikør, passionsfrugtlikør, mandelsirup og snaps."
+      ]
+    },
     {
       "version": "1.391.1",
       "date": "29. december 2026",
