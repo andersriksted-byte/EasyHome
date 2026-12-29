@@ -1,5 +1,5 @@
 {
-  "version": "1.388.0",
+  "version": "1.388.1",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,14 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.388.1",
+      "date": "29. december 2026",
+      "title": "Bar-knappen viser drinks",
+      "items": [
+        "Bar-knappen under Madro viser nu altid, hvor mange drinks der er på kortet, og hvor mange I kan lave – fx \"24 af 186 kan laves\"."
+      ]
+    },
     {
       "version": "1.388.0",
       "date": "29. december 2026",
