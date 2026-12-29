@@ -5063,6 +5063,7 @@ function swAuto() {
   if (SW_AUTO.user === null) return;
   const vid = !!document.querySelector('.bx-sheet.serve video'); const tgt = inBar ? !vid : SW_AUTO.user;
   if (SW_AUTO.cur !== tgt) { SW_AUTO.cur = tgt; LY.native('render', { sw: tgt }, 4000).catch(() => {}); }
+  document.documentElement.classList.toggle('sw-bar', inBar && tgt); /* nyhedsbjælken står stille imens – den hakkede uden grafikkortet */
   if (!inBar) { try { localStorage.removeItem(KEY); } catch (_) { /* intet */ } SW_AUTO = null; }
 }
 function renderMain(keepScroll = true) {

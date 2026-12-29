@@ -1,5 +1,5 @@
 {
-  "version": "1.403.1",
+  "version": "1.403.2",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,14 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.403.2",
+      "date": "29. december 2026",
+      "title": "Nyhederne står stille i baren",
+      "items": [
+        "Nyhedsbjælken i bunden hakkede, når baren var åben. Nu står den stille dér og ruller igen, når I forlader baren."
+      ]
+    },
     {
       "version": "1.403.1",
       "date": "29. december 2026",
