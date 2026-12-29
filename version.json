@@ -1,5 +1,5 @@
 {
-  "version": "1.391.2",
+  "version": "1.392.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,16 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.392.0",
+      "date": "29. december 2026",
+      "title": "Drinkopskrift fra et link",
+      "items": [
+        "På barkortet er der en ny knap med en kæde: indsæt et link til en drinkopskrift, så sætter bartenderen den på kortet.",
+        "Opskriften åbnes med det samme, så I kan rette navn, glas og ingredienser.",
+        "Ingredienser, baren ikke kender, oprettes selv."
+      ]
+    },
     {
       "version": "1.391.2",
       "date": "29. december 2026",
