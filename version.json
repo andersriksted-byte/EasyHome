@@ -1,5 +1,5 @@
 {
-  "version": "1.380.3",
+  "version": "1.381.0",
   "files": [
     "index.html",
     "app.js",
@@ -72,6 +72,15 @@
     "drinkart.js"
   ],
   "notes": [
+    {
+      "version": "1.381.0",
+      "date": "29. december 2026",
+      "title": "\"Har den\" i baren",
+      "items": [
+        "Under Køb for flere er der nu en knap ✓ Har den ved siden af ＋ Indkøb – så står ingrediensen i baren med det samme.",
+        "Mangler en drink noget, I faktisk har, kan I trykke ✓ Har det inde i drinken."
+      ]
+    },
     {
       "version": "1.380.3",
       "date": "29. december 2026",

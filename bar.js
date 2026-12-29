@@ -506,7 +506,7 @@ function vBuy() {
     <div class="bx-btn"><b>+${x.rs.length}</b><small>${x.rs.length === 1 ? 'drink' : 'drinks'}</small></div>
     <div class="bx-btg">${x.rs.slice(0, 4).map((r) => `<button data-act="bar" data-b="show" data-id="${e(r.id)}" title="${e(r.n)}">${glass(r, 44)}</button>`).join('')}</div>
     <p>${e(x.rs.slice(0, 4).map((r) => r.n).join(' · '))}${x.rs.length > 4 ? ` <u>+${x.rs.length - 4}</u>` : ''}</p>
-    ${btn('shop', '＋ Indkøb', `data-k="${e(x.keys.join(','))}"`, 'bx-mini')}</div>`;
+    <div class="bx-btb">${btn('haveit', '✓ Har den', `data-k="${e(x.keys.join(','))}"`, 'bx-mini bx-have')}${btn('shop', '＋ Indkøb', `data-k="${e(x.keys.join(','))}"`, 'bx-mini')}</div></div>`;
   return `<div class="bx-tl1 bx-buyh"><div class="bx-tog">${btn('buymode', `Én ting <em>${one.length}</em>`, 'data-m="one"', mode === 'one' ? 'on' : '')}${two.length ? btn('buymode', `To ting <em>${two.length}</em>`, 'data-m="two"', mode === 'two' ? 'on' : '') : ''}</div></div>
     ${list.length ? `<div class="bx-bts">${list.map(tile).join('')}</div>` : say('I kan lave alt, jeg kender – skål!')}`;
 }
@@ -538,7 +538,7 @@ function vSheet() {
     const serve = hasMed('bar-video');
     return `<div class="bx-sheet${serve ? ' serve' : ''}" data-act="bar" data-b="${serve ? 'noop' : 'close'}">${serve ? `<video class="bx-vd" data-barmed="bar-video" playsinline muted autoplay disablepictureinpicture preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>${btn('close', '×', 'aria-label="Luk"', 'bx-x')}` : ''}<div class="bx-card${serve ? ' glass' + (ui.lnDone === s.id ? ' done' : '') : ''}" data-stop>${s.wheel ? '<p class="bx-kick">Hjulet har talt – i aften laver I:</p>' : ''}<div class="bx-ct">${glass(rc, 84)}<div><h2>${e(rc.n)}</h2><small>${e([rc.k || 'Egen', ...occOf(rc).slice(0, 3)].join(' · '))}</small></div></div>
       ${req ? `<h5 class="bx-sec ln">Ingredienser</h5><ul class="bx-ul">${req}</ul>` : ''}${pt.steps.length ? `<h5 class="bx-sec ln">Sådan gør du</h5><div class="bx-how bx-steps">${pt.steps.map((t, i) => `<span class="ln"><b>${i + 1}</b><span>${e(t)}</span></span>`).join('')}</div>` : ''}${pt.g ? `<h5 class="bx-sec ln">Pynt</h5><p class="bx-how bx-garn ln">${e(pt.g)}</p>` : ''}${rateBox(rc)}
-      <div class="bx-acts">${miss.length ? btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${btn('editrc', 'Ret', `data-id="${e(rc.id)}"`, 'bx-plate')}${rc.edited ? btn('restore', 'Original', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('delmine', ui.delArm === rc.id ? 'Sikker? Slet' : 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate' + (ui.delArm === rc.id ? ' warn' : ''))}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
+      <div class="bx-acts">${miss.length ? btn('haveit', '✓ Har det', `data-k="${e(miss.join(','))}"`, 'bx-plate') + btn('shop', '＋ Indkøb', `data-k="${e(miss.join(','))}"`, 'bx-plate') : ''}${s.wheel ? btn('spin', 'Spin igen', '', 'bx-plate') : ''}${btn('editrc', 'Ret', `data-id="${e(rc.id)}"`, 'bx-plate')}${rc.edited ? btn('restore', 'Original', `data-id="${e(rc.id)}"`, 'bx-plate') : ''}${btn('delmine', ui.delArm === rc.id ? 'Sikker? Slet' : 'Slet', `data-id="${e(rc.id)}"`, 'bx-plate' + (ui.delArm === rc.id ? ' warn' : ''))}${btn('close', 'Skål! 🥂', '', 'bx-gold')}</div></div></div>`; }
   if (s.t === 'edit' || s.t === 'new') { const it = s.t === 'edit' ? B().items.find((i) => i.id === s.id) : s.it; if (!it) return ''; const cat = (ING[it.key] || ING.andet)[1]; const btl = true;
     return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><div class="bx-ct">${bottle(it)}<div><h2>${s.t === 'new' ? 'Ny i baren' : e(it.name || ingName(it.key))}</h2><small>${e(ingName(it.key))}${cat !== 'frugt' ? ` · ca. ${clLeft(it)} cl tilbage` : ''}</small></div></div>
       <label class="bx-lbl">Navn<input class="bx-in" data-barf="name" value="${e(it.name || '')}" placeholder="${e(ingName(it.key))}"></label>
@@ -791,6 +791,7 @@ export function act(b, el) {
   else if (b === 'spin') { spin(); return; }
   else if (b === 'wheel') ui.sheet = { t: 'wheel' };
   else if (b === 'reshuffle') ui.wheel = null;
+  else if (b === 'haveit') { /* "Har den": sæt ingrediensen på hylden (eller fyld en tom op) uden at gå omkring Min bar */ const ks = (d.k || '').split(',').filter(Boolean); ks.forEach((k) => { const old = B().items.find((i) => i.key === k); if (old) { old.fill = 1; old.n = Math.max(1, old.n ?? 1); } else addBottle({ key: k, name: ingName(k).split(' (')[0] }, true); }); persist(); C.toast(`${ks.map((k) => ingName(k).split(' (')[0]).join(' og ')} står nu i baren`); }
   else if (b === 'shop') { const ks = (d.k || '').split(',').filter(Boolean); Promise.all(ks.map((k) => C.addShop(ingName(k)))).then(() => C.toast(`${ks.map(ingName).join(' og ')} er sat på indkøbslisten`)).catch((err) => C.toast(err.message)); return; }
   else if (b === 'photo') { const f = document.getElementById('bxCam'); if (f) { f.value = ''; f.click(); } return; }
   else if (b === 'pick') ui.sheet = { t: 'pick', q: '' };
@@ -994,7 +995,7 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx-btn{display:flex;align-items:baseline;gap:6px;color:#9dff9a}.bx-btn b{font-size:40px;font-weight:300;line-height:1}.bx-btn small{font-size:13px;color:#d9c39a}
 .bx-btg{display:flex;justify-content:center;gap:2px;max-width:100%;overflow:hidden}.bx-btg button{border:0;background:none;padding:0;border-radius:10px}
 .bx-bt p{margin:0;font-size:13px;color:#d9c39a;font-style:italic;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}.bx-bt p u{text-decoration:none;color:#ffd36a;font-style:normal}
-.bx-bt .bx-mini{margin-top:auto}
+.bx-btb{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.bx .bx-mini.bx-have{background:var(--lak) padding-box,var(--brass) border-box!important;color:#ffe6a8!important;text-shadow:none!important}
 .bx-top button{grid-template-columns:48px 88px minmax(0,1fr) auto!important;gap:16px!important;padding:10px 18px!important;background:linear-gradient(180deg,rgba(40,22,12,.9),rgba(16,9,5,.92))!important}
 .bx-tg{display:grid;place-items:center;width:88px;height:88px}
 .bx-tn b{display:block;font-size:20px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#ffe9b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
