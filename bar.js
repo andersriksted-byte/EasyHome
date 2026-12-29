@@ -497,11 +497,8 @@ function vTop(o) {
 function topRes(list, h, q) {
   if (!list.length) return `<div class="bx-empty">${say(q ? 'Ingen bedømte drinks matcher.' : 'Ingen har givet stjerner endnu. Åbn en drink og tryk på stjernerne – gæster må også gerne!')}</div>`;
   const sub = (x) => `${x.avg.toFixed(1).replace('.', ',')} · ${x.n} ${x.n === 1 ? 'bedømmelse' : 'bedømmelser'}`;
-  const pod = list.slice(0, 3); const order = pod.length === 3 ? [1, 0, 2] : pod.length === 2 ? [1, 0] : [0];
   const MED = ['Guld', 'Sølv', 'Bronze'];
-  const podium = `<div class="bx-pod">${order.map((i) => { const x = pod[i]; return `<button class="bx-pd p${i}" data-act="bar" data-b="show" data-id="${e(x.r.id)}"><span class="bx-pdl"></span>${glass(x.r, i === 0 ? 150 : 118)}<span class="bx-pdm">${i + 1}</span><span class="bx-pdp"><b>${e(x.r.n)}</b>${stars(x.avg, '')}<small>${sub(x)}</small></span><span class="bx-pds">${MED[i]}</span></button>`; }).join('')}</div>`;
-  const rest = list.slice(3);
-  return `${podium}${rest.length ? `<div class="bx-menu bx-topm"><div class="bx-ms"><h4><span>Resten af listen</span></h4>${rest.map((x, k) => `<button class="bx-mr" data-act="bar" data-b="show" data-id="${e(x.r.id)}"><span class="bx-rk">${k + 4}</span>${glass(x.r, 58)}<span class="bx-mt"><b>${e(x.r.n)}</b><i>${x.r.mine ? 'Egen drink' : e(x.r.k)}${!x.r.mine && !missing(x.r, h).length ? ' · kan laves nu' : ''}</i></span><span class="bx-ml"></span><span class="bx-mp">${stars(x.avg, '')}<small>${sub(x)}</small></span></button>`).join('')}</div></div>` : ''}`;
+  return `<div class="bx-menu bx-topm"><div class="bx-ms">${list.map((x, k) => `<button class="bx-mr${k < 3 ? ' top' + (k + 1) : ''}" data-act="bar" data-b="show" data-id="${e(x.r.id)}"><span class="bx-rk" aria-label="${k < 3 ? MED[k] : ''}">${k + 1}</span>${glass(x.r, 58)}<span class="bx-mt"><b>${e(x.r.n)}</b><i>${x.r.mine ? 'Egen drink' : e(x.r.k)}${!x.r.mine && !missing(x.r, h).length ? ' · kan laves nu' : ''}</i></span><span class="bx-ml"></span><span class="bx-mp">${stars(x.avg, '')}<small>${sub(x)}</small></span></button>`).join('')}</div></div>`;
 }
 function vBuy() {
   const { one, two } = buyMore(); const mode = ui.buy === 'two' && two.length ? 'two' : 'one'; const list = (mode === 'two' ? two : one).slice(0, 9);
@@ -953,6 +950,7 @@ const CSS = `
 .bx-sel option{background:#1a0c08;color:#ffe6a8}
 .bx-sel.bx-occ{padding:0 34px 0 14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffe6a8' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center,var(--lak) padding-box,var(--brass) border-box}
 .bx-sel.bx-occ.on{color:#fff;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center,linear-gradient(180deg,#5a1420,#320a12) padding-box,var(--brass) border-box}
+.bx-mr.top1 .bx-rk,.bx-mr.top2 .bx-rk,.bx-mr.top3 .bx-rk{height:30px;line-height:28px;border-radius:50%;border:1px solid;font-size:16px}.bx-mr.top1 .bx-rk{background:linear-gradient(135deg,#fff0bf,#d9a52a);color:#3a2204;border-color:#fff0bf}.bx-mr.top2 .bx-rk{background:linear-gradient(135deg,#f4f4f4,#a9adb3);color:#22262c;border-color:#fff}.bx-mr.top3 .bx-rk{background:linear-gradient(135deg,#f0b98a,#a8622a);color:#2c1404;border-color:#f6cfa8}
 .bx-sec{margin:12px 0 4px;font:600 12px Outfit,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#e9c46a}
 .bx-steps{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.bx-steps .ln{display:flex;gap:10px;align-items:flex-start}
 .bx-steps .ln b{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid #c9a052;color:#ffe6a8;font-size:14px;font-weight:600;display:grid;place-items:center;margin-top:-1px}

@@ -1,5 +1,5 @@
 {
-  "version": "1.380.2",
+  "version": "1.380.3",
   "files": [
     "index.html",
     "app.js",
@@ -72,6 +72,15 @@
     "drinkart.js"
   ],
   "notes": [
+    {
+      "version": "1.380.3",
+      "date": "29. december 2026",
+      "title": "Toplisten som liste",
+      "items": [
+        "Toplisten vises nu som én liste fra nr. 1 og ned – podiet er væk.",
+        "De tre bedste har guld, sølv og bronze på deres nummer."
+      ]
+    },
     {
       "version": "1.380.2",
       "date": "29. december 2026",
