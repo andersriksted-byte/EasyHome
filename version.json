@@ -1,5 +1,5 @@
 {
-  "version": "1.396.0",
+  "version": "1.397.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,16 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.397.0",
+      "date": "29. december 2026",
+      "title": "Bartenderen finder drinks, I kan lave",
+      "items": [
+        "Ny knap på barkortet: Find drinks, vi kan lave. Bartenderen kigger på Drinksdatabasen og sætter dem på kortet, som passer til jeres barskab.",
+        "Både dem, I kan lave nu, og dem, I mangler højst 2 ting til, kommer med.",
+        "Den tager nogle stykker ad gangen – tryk Find flere for at få flere."
+      ]
+    },
     {
       "version": "1.396.0",
       "date": "29. december 2026",
