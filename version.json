@@ -1,5 +1,5 @@
 {
-  "version": "1.380.1",
+  "version": "1.380.2",
   "files": [
     "index.html",
     "app.js",
@@ -72,6 +72,15 @@
     "drinkart.js"
   ],
   "notes": [
+    {
+      "version": "1.380.2",
+      "date": "29. december 2026",
+      "title": "＋ Indkøb fra baren",
+      "items": [
+        "Knappen ＋ Indkøb i baren venter nu på, at Madro er klar, før varen lægges på listen.",
+        "Er der ikke logget ind i Madro på den skærm, står der nu, hvad du skal gøre."
+      ]
+    },
     {
       "version": "1.380.1",
       "date": "29. december 2026",
