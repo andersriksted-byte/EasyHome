@@ -1,5 +1,5 @@
 {
-  "version": "1.383.0",
+  "version": "1.384.0",
   "files": [
     "index.html",
     "app.js",
@@ -72,6 +72,16 @@
     "drinkart.js"
   ],
   "notes": [
+    {
+      "version": "1.384.0",
+      "date": "29. december 2026",
+      "title": "Favoritdrinks og rent barkort",
+      "items": [
+        "Tryk på hjertet øverst i en drink for at gøre den til favorit.",
+        "Knappen ♥ Favoritter på barkortet viser dem alle – også dem, I mangler noget til.",
+        "Barkortet er bygget om, så de farvede firkanter omkring teksten på vægskærmen skulle være væk."
+      ]
+    },
     {
       "version": "1.383.0",
       "date": "29. december 2026",
