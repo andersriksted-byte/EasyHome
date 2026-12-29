@@ -4137,6 +4137,8 @@ nav button.logo .lbl{}
 .nb-run:active{animation-play-state:paused}
 /* i baren tegner vægskærmen uden grafikkort (swAuto) – dér hakker den rullende bjælke, så den står stille, til baren forlades */
 .sw-bar .nb-run{animation-play-state:paused}
+/* brugerens valg 29. dec. 2026: nyhedsbjælken er helt væk på vægskærmen, mens baren er åben (den hakkede uden grafikkortet) */
+.app-lite:has(.bx) .newsbar{display:none}
 .nb-dup{flex:none;display:inline-flex;align-items:center}
 .nb-i{flex:none;display:inline-flex;align-items:center;gap:9px;padding:0 26px;color:var(--text);text-decoration:none;font-size:16px;font-weight:400;position:relative;white-space:nowrap}
 .nb-i::after{content:'';position:absolute;right:-3px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--hot);opacity:.55}
