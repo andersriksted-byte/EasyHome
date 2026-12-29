@@ -1,5 +1,5 @@
 {
-  "version": "1.392.0",
+  "version": "1.393.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,16 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.393.0",
+      "date": "29. december 2026",
+      "title": "Bartenderen søger på nettet",
+      "items": [
+        "Søger I efter en drink, der ikke står på barkortet – med tastatur eller mikrofon – kigger bartenderen på Drinksdatabasen og Difford’s Guide.",
+        "Vælg den opskrift, I vil have, så bliver den sat på barkortet.",
+        "Mængderne regnes om til cl."
+      ]
+    },
     {
       "version": "1.392.0",
       "date": "29. december 2026",

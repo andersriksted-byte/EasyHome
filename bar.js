@@ -633,8 +633,9 @@ function vSheet() {
   if (s.t === 'link') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><h2>Opskrift fra link</h2>
       <label class="bx-lbl">Link<input class="bx-in" data-barlink type="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://" value="${e(s.url || '')}"${s.busy ? ' disabled' : ''}></label>
       ${s.err ? `<p class="bx-how">${e(s.err)}</p>` : ''}<div class="bx-acts">${btn('close', 'Annullér', '', 'bx-plate')}${navigator.clipboard && navigator.clipboard.readText ? btn('linkpaste', 'Indsæt', '', 'bx-plate') : ''}${btn('linkgo', s.busy ? 'Henter …' : 'Hent opskrift', s.busy ? 'disabled' : '', 'bx-gold')}</div></div></div>`;
-  if (s.t === 'ask') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><h2>${e(s.name)}</h2><p class="bx-how">${e(s.busy ? 'Bartenderen finder opskriften …' : s.q || 'Den står ikke på barkortet. Skal jeg finde opskriften og sætte den på?')}</p>
-      <div class="bx-acts">${btn('close', 'Nej tak', s.busy ? 'disabled' : '', 'bx-plate')}${btn('findnew', s.busy ? 'Finder …' : 'Ja, find den', s.busy ? 'disabled' : '', 'bx-gold')}</div></div></div>`;
+  if (s.t === 'ask') return `<div class="bx-sheet${low()}" data-act="bar" data-b="close"><div class="bx-card" data-stop><h2>${e(s.name)}</h2><p class="bx-how">${e(s.busy ? 'Bartenderen finder opskriften …' : s.q || 'Den står ikke på barkortet.')}</p>
+      ${s.busy ? '' : s.web === undefined ? '<p class="bx-how">Søger på nettet …</p>' : s.web.length ? `<div class="bx-lbl">Fundet på nettet</div><div class="bx-webl">${s.web.map((x) => `<button class="bx-webr" data-act="bar" data-b="webpick" data-u="${e(x.url)}"><b>${e(x.n)}</b><small>${e(x.site)}</small></button>`).join('')}</div>` : '<p class="bx-how">Ingen fundet på nettet.</p>'}
+      <div class="bx-acts">${btn('close', 'Nej tak', s.busy ? 'disabled' : '', 'bx-plate')}${C.gmOk() ? btn('linkrc', `${ICO.link} Indsæt link`, s.busy ? 'disabled' : '', 'bx-plate') : ''}${C.gmOk() ? btn('findnew', s.busy ? 'Finder …' : 'Lad bartenderen finde den', s.busy ? 'disabled' : '', s.web && s.web.length ? 'bx-plate' : 'bx-gold') : ''}</div></div></div>`;
   if (s.t === 'recipe') { const f = s.f; const sel = new Set(f.r || []); const q = (s.q || '').toLowerCase();
     const kinds = ['Highball', 'Klassiker', 'Sour', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol', 'Egen'];
     const pick = Object.entries(ING).filter(([k, v]) => k !== 'andet' && (sel.has(k) || !q || v[0].toLowerCase().includes(q)));
@@ -834,7 +835,7 @@ async function talk() {
     if (!id && C.gmOk()) { const mk = new Set(canMake().map((x) => x.id));
       const g = await C.gm.ask(C.settings, `Gæsten siger til bartenderen: "${t}". Drinks (id=navn, * = kan laves nu): ${all.map((d) => `${d.id}=${d.n}${mk.has(d.id) ? '*' : ''}`).join('; ')}. Bestiller gæsten en bestemt drink, der IKKE står på listen, så svar {"id":"","ny":"drinkens navn"}. Ellers vælg den drink, gæsten bestiller, eller den der passer bedst til ønsket (helst en med *). Svar som JSON {"id":"","ny":"","svar":"kort, venlig bekræftelse på dansk"}. Bestiller gæsten ikke noget, så id "" og ny "".`, { json: true, system: 'Du er en charmerende dansk bartender. Svar meget kort.' });
       if (g && all.some((d) => d.id === g.id)) id = g.id; say = (g && g.svar) || '';
-      if (!id && g && g.ny) { ui.talk = null; const q = `${g.ny} står ikke på barkortet. Skal jeg finde opskriften og sætte den på?`; if (C.say) C.say(q); ui.sheet = { t: 'ask', name: String(g.ny).slice(0, 60), q }; C.rerender(); return; } }
+      if (!id && g && g.ny) { ui.talk = null; if (C.say) C.say(`${g.ny} står ikke på barkortet. Jeg kigger efter den på nettet.`); askOpen(g.ny, `${g.ny} står ikke på barkortet.`); C.rerender(); return; } }
     ui.talk = null;
     if (id) { const d = all.find((x) => x.id === id); if (C.say) C.say(say || `Én ${d.n} – kommer straks!`); openDrink(id); }
     else { const m = say || 'Den drink kender jeg ikke – sig navnet igen.'; if (C.say) C.say(m); C.toast(m); }
@@ -845,7 +846,7 @@ async function talk() {
 /* Opskrift fra et billede (fx et screenshot): Gemini læser opskriften og finder ingredienserne i barens liste – nye ingredienser oprettes – og drinken sættes på barkortet */
 /* Fælles for opskrift fra billede og fra link: hvad Gemini skal svare, og hvordan svaret bliver til en egen opskrift (nye ingredienser oprettes) */
 const RC_KINDS = ['Highball', 'Klassiker', 'Sour', 'Bobler', 'Tiki', 'Dessert', 'Varm', 'Shot', 'Uden alkohol'];
-const rcAsk = (kinds) => `Ingredienser vælges blandt disse nøgler (nøgle=navn): ${Object.entries(ING).filter(([k]) => k !== 'andet').map(([k, v]) => `${k}=${v[0]}`).join('; ')}. Findes en ingrediens ikke på listen, så skriv den i "nye" med dansk navn og slags (spirit|likor|bobler|mixer|frugt|andet). Sukker, is, vand og salt skal ikke med. Svar som JSON {"navn":"","glas":"hb|rk|mt|cp|fl|wn|mg|sh","slags":"${kinds.join('|')}","r":["nøgler"],"nye":[{"navn":"","slags":""}],"fremgang":"mængder i cl og fremgangsmåde på dansk med dine egne ord, korte sætninger; pynten som sin egen sætning, der begynder med Pynt med"}.`;
+const rcAsk = (kinds) => `Ingredienser vælges blandt disse nøgler (nøgle=navn): ${Object.entries(ING).filter(([k]) => k !== 'andet').map(([k, v]) => `${k}=${v[0]}`).join('; ')}. Findes en ingrediens ikke på listen, så skriv den i "nye" med dansk navn og slags (spirit|likor|bobler|mixer|frugt|andet). Sukker, is, vand og salt skal ikke med. Svar som JSON {"navn":"","glas":"hb|rk|mt|cp|fl|wn|mg|sh","slags":"${kinds.join('|')}","r":["nøgler"],"nye":[{"navn":"","slags":""}],"fremgang":"mængder i cl (regn om: 1 oz = 3 cl, ½ oz = 1,5 cl, 10 ml = 1 cl, dash = stænk, tsp/barspoon = tsk, shot = 3 cl; afrund til pæne halve cl) og fremgangsmåde på dansk med dine egne ord, korte sætninger; pynten som sin egen sætning, der begynder med Pynt med"}.`;
 function rcSave(r, kinds, src) {
   const ing = B().ing || (B().ing = {}); const COLS = { spirit: '#e9e4d0', likor: '#c46a3a', bobler: '#efe2a0', mixer: '#e9f4f7', frugt: '#7cc243', andet: '#9b8c7a' };
   const extra = (r.nye || []).filter((x) => x && x.navn).map((x) => { const nm = String(x.navn).trim().replace(/^./, (c) => c.toUpperCase()); const ex = Object.entries(ING).find(([, v]) => v[0].toLowerCase() === nm.toLowerCase()); if (ex) return ex[0];
@@ -864,6 +865,22 @@ function pageRecipe(html) {
   const main = doc.querySelector('article') || doc.querySelector('main') || doc.body; const title = (doc.querySelector('h1') || {}).textContent || doc.title || '';
   return `Titel: ${title.trim()}\n${(main ? main.textContent : '').replace(/[ \t\r]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim()}`.slice(0, 7000);
 }
+/* Drinken står ikke på barkortet (søgning eller stemme): der søges på Drinksdatabasen og Difford's Guide, brugeren vælger selv linket, og opskriften oprettes fra det (brugerens ønske dec. 2026).
+   Drinksdatabasen har ingen søgeadresse – dens A–Å-liste hentes én gang og gennemsøges her; Difford's søges med keyword[]. Alt går gennem workerens /proxy. */
+const WEB = { dd: null };
+async function webFind(q) {
+  const words = norm(q).split(' ').filter((w) => w.length > 1 && !['og', 'med', 'the', 'en', 'et'].includes(w)); if (!words.length) return [];
+  const get = async (url) => { const r = await C.wf(`/proxy?url=${encodeURIComponent(url)}`); if (!r.ok) throw new Error('x'); return new DOMParser().parseFromString(await r.text(), 'text/html'); };
+  const pick = (doc, base, re, site) => { const m = new Map(); doc.querySelectorAll('a[href]').forEach((a) => { let u; try { u = new URL(a.getAttribute('href'), base); } catch (err) { return; } if (u.origin !== new URL(base).origin || !re.test(u.pathname)) return; const t = (a.textContent || '').replace(/\s+/g, ' ').trim(); const old = m.get(u.pathname); if (!old || (!old.t && t)) m.set(u.pathname, { t, url: u.origin + u.pathname }); });
+    return [...m.values()].map((x) => { const slug = decodeURIComponent(x.url.replace(/\/$/, '').split('/').pop()).replace(/[-_]+/g, ' '); const n = (x.t || slug.replace(/^./, (c) => c.toUpperCase())).slice(0, 60); const h = norm(`${n} ${slug}`); return { site, n, url: x.url, sc: words.filter((w) => h.includes(w)).length }; })
+      .filter((x) => x.sc >= Math.max(1, Math.ceil(words.length * 0.6))).sort((a, b) => b.sc - a.sc || a.n.length - b.n.length).slice(0, 4); };
+  const [dd, df] = await Promise.all([
+    (WEB.dd ? Promise.resolve(WEB.dd) : get('https://drinksdatabasen.dk/opskrifter').then((doc) => { WEB.dd = doc; return doc; })).then((doc) => pick(doc, 'https://drinksdatabasen.dk', /^\/drinks\/[^/]+\/?$/, 'Drinksdatabasen')).catch(() => []),
+    get(`https://www.diffordsguide.com/cocktails/search?keyword%5B%5D=${encodeURIComponent(q)}`).then((doc) => pick(doc, 'https://www.diffordsguide.com', /^\/cocktails\/recipe\/\d+\//, 'Difford\u2019s Guide')).catch(() => []),
+  ]);
+  return [...dd, ...df];
+}
+function askOpen(name, q) { const sh = { t: 'ask', name: String(name || '').slice(0, 60), q: q || '' }; ui.sheet = sh; webFind(sh.name).then((xs) => { sh.web = xs; }).catch(() => { sh.web = []; }).then(() => { if (ui.sheet === sh) C.rerender(); }); }
 async function linkRecipe(url) {
   let u; try { u = new URL(/^https?:\/\//i.test(url.trim()) ? url.trim() : 'https://' + url.trim()); } catch (err) { throw new Error('Det ligner ikke et link'); }
   if (!u.hostname.includes('.')) throw new Error('Det ligner ikke et link');
@@ -929,7 +946,8 @@ export function act(b, el) {
   else if (b === 'mixwith') { ui.sheet = { t: 'mix', q: 'Med ' + ingName(d.k).split(' (')[0].toLowerCase() }; C.rerender(); mix(ui.sheet.q); return; }
   else if (b === 'noop') return;
   else if (b === 'talk') { talk(); return; }
-  else if (b === 'askfind') { ui.sheet = { t: 'ask', name: d.n }; }
+  else if (b === 'askfind') { askOpen(d.n); }
+  else if (b === 'webpick') { const url = d.u; if (!C.gmOk()) { C.toast('Kræver Gemini'); return; } ui.sheet = { t: 'link', url, busy: true }; C.rerender(); linkRecipe(url).catch((err) => { ui.sheet = { t: 'link', url, err: err.message || 'Det lykkedes ikke' }; C.rerender(); }); return; }
   else if (b === 'findnew') { findNew(); return; }
   else if (b === 'show') { ui.sheet = { t: 'show', id: d.id }; ui.last = null; ui.made = null; ui.mk = 1; ui.vt = { id: d.id, t: 0 }; ui.lnDone = null; }
   else if (b === 'sort') ui.sort = d.s;
@@ -1364,4 +1382,5 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx .bx-gold,.bx .bx-opt,.bx .bx-mini,.bx .bx-newrc,.bx button.bx-plate{font-size:var(--bxf-btn)}
 .bx .bx-ic{width:1.1em;height:1.1em;vertical-align:-.18em;margin:0 .15em 0 0;flex:none}.bx .bx-ic.f{fill:currentColor}.bx .bx-ic:only-child{margin:0}
 .bx .bx-micb .bx-ic{width:28px;height:28px}
-.bx button.bx-mr,.bx .bx-mr i,.bx .bx-bt p{font-weight:400!important}.bx .bx-mr b{font-weight:500!important}.bx .bx-lbl,.bx .bx-step b{letter-spacing:0}.bx i,.bx em{font-style:normal}`;
+.bx button.bx-mr,.bx .bx-mr i,.bx .bx-bt p{font-weight:400!important}.bx .bx-mr b{font-weight:500!important}.bx .bx-lbl,.bx .bx-step b{letter-spacing:0}.bx i,.bx em{font-style:normal}
+.bx-webl{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}.bx-webr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 14px;border-radius:12px;border:1.5px solid #c9a052;background:#2a1410;color:#ffe6a8;text-align:left;font-size:var(--bxf-btn)}.bx-webr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bx-webr small{flex:none;font-size:13px;color:#c9a37a;font-weight:400}`;
