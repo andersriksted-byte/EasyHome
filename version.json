@@ -1,5 +1,5 @@
 {
-  "version": "1.398.0",
+  "version": "1.398.1",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,14 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.398.1",
+      "date": "29. december 2026",
+      "title": "Opskriften kommer hurtigere frem",
+      "items": [
+        "Når I åbner en drink, står hele opskriften der efter cirka et sekund i stedet for seks."
+      ]
+    },
     {
       "version": "1.398.0",
       "date": "29. december 2026",

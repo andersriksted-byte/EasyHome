@@ -1122,8 +1122,8 @@ function cabFit() { const w = document.querySelector('.bx-cabw'); const c = w &&
 /* Opskriften kommer frem linje for linje (kun første gang drinken åbnes) */
 function stagger() {
   const c = document.querySelector('.bx-card.glass:not(.done)'); if (!c || c._st) return; c._st = true; const id = (ui.sheet || {}).id;
-  const parts = c.querySelectorAll('.bx-ct, .bx-kick, .ln, .bx-rate, .bx-acts'); parts.forEach((el, i) => { el.style.animationDelay = (0.5 + i * 0.32).toFixed(2) + 's'; el.classList.add('bx-in2'); });
-  clearTimeout(stagger.t); stagger.t = setTimeout(() => { ui.lnDone = id; }, 800 + parts.length * 320);
+  const parts = c.querySelectorAll('.bx-ct, .bx-kick, .ln, .bx-rate, .bx-acts'); parts.forEach((el, i) => { el.style.animationDelay = (0.1 + Math.min(i, 14) * 0.06).toFixed(2) + 's'; el.classList.add('bx-in2'); }); /* hurtigt (brugeren, 29. dec. 2026): hele opskriften står der efter ca. 1 sek. – før tog det 6 */
+  clearTimeout(stagger.t); stagger.t = setTimeout(() => { ui.lnDone = id; }, 1400);
 }
 /* Baren fylder resten af skærmen, så intet skal rulles (lister ruller inde i baren) */
 function fit() {
@@ -1200,7 +1200,7 @@ const CSS = `
 .bx-vd{grid-column:2;grid-row:1;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;min-height:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8%);mask-image:linear-gradient(90deg,transparent 0,#000 8%)}
 .bx-x{position:absolute;top:12px;right:12px;z-index:3;width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,240,200,.6);background:rgba(20,10,4,.55);color:#fff;font-size:28px;line-height:1;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .bx-card.glass{position:relative;grid-column:1;grid-row:1;align-self:center;margin:0 4% 0 5%;width:auto;max-height:92%;overflow:auto;z-index:2;background:rgba(24,12,6,.62);border:1.5px solid rgba(255,211,106,.65);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2); animation:none}
-.bx-card.glass:not(.done) .bx-in2{animation:bxLn .55s cubic-bezier(.2,.8,.2,1) both}
+.bx-card.glass:not(.done) .bx-in2{animation:bxLn .25s cubic-bezier(.2,.8,.2,1) both}
 @keyframes bxLn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 .bx-card.glass .bx-how{display:flex;flex-direction:column;gap:6px}.bx-card.glass .bx-how .ln{display:block}.bx-card.glass .bx-steps .ln{display:flex}
 .bx-card.glass .bx-ul{grid-template-columns:1fr}
