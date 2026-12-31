@@ -1,5 +1,5 @@
 {
-  "version": "1.404.1",
+  "version": "1.405.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,16 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.405.0",
+      "date": "31. december 2026",
+      "title": "Antal på indkøbslisten og en bar uden firkanter",
+      "items": [
+        "Tryk på tallet foran en vare på indkøbslisten, så kommer − og + frem, og I kan ændre antallet.",
+        "Baren på den store skærm tegnes nu med rene farver i stedet for farveforløb – det fjerner de farvede firkanter, og baren er stadig hurtig.",
+        "Barkortet hopper ikke længere op til toppen, mens I ruller."
+      ]
+    },
     {
       "version": "1.404.1",
       "date": "31. december 2026",

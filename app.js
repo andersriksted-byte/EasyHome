@@ -7242,7 +7242,7 @@ const auBinSet = (B) => { settings.auBin = { ...(settings.auBin || {}), [setting
 /* Madro-indkøb: hold fingeren på en vare for at rette den (et kort tryk sætter kryds som før) */
 (() => {
   let t = null; let el = null; let x0 = 0; let y0 = 0; let fired = 0;
-  document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.md-page .md-it[data-act="mdTick"]'); if (!b) return; el = b; x0 = e.clientX; y0 = e.clientY;
+  document.addEventListener('pointerdown', (e) => { const b = e.target.closest && !e.target.closest('.md-qt') && e.target.closest('.md-page .md-it[data-act="mdTick"]'); if (!b) return; el = b; x0 = e.clientX; y0 = e.clientY;
     clearTimeout(t); t = setTimeout(() => { fired = Date.now(); ui.mdEdit = b.dataset.id; ui.mdItemDelAsk = false; try { navigator.vibrate && navigator.vibrate(10); } catch (er) { /* ignorer */ } renderMain(false); }, 550); });
   document.addEventListener('pointermove', (e) => { if (el && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) { clearTimeout(t); el = null; } });
   ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => { clearTimeout(t); el = null; }));
@@ -7624,12 +7624,22 @@ function mdPlan() {
   return `<section class="card md-card md-plan"><div class="md-wk"><button class="chip${!ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="0">Denne uge</button><button class="chip${ui.mdWk ? ' on' : ''}" data-act="mdWk" data-v="1">Næste uge</button><span class="muted">Uge ${isoWeek(mon)}</span><button class="chip md-addbtn" data-act="mdAddDay" data-d="">+ Tilføj</button><button class="chip md-shopbtn" data-act="mdShopWeek">Handl ind</button><button class="chip md-sugbtn" data-act="mdSuggest">Foreslå uge</button></div>
     ${ui.mdLay === 'b' ? `<div class="md-strip">${hero}${rest.map(cell).join('')}</div>` : `${hero}<div class="md-grid2${ui.mdLay === 'a' ? ' lay-a' : ''}">${rest.map(cell).join('')}</div>`}</section>`;
 }
+const BAR_SCROLLERS = ['.bx-body', '.bx-cabw', '.bx-sheet .bx-card', '.bx-sheet .bx-scroll'];
+const barScrollKey = () => { const on = document.querySelector('.bx-counter .on[data-v], .bx-counter [aria-selected="true"][data-v]'); const sh = document.querySelector('.bx-sheet'); return (on ? on.dataset.v : '') + '|' + (sh ? sh.className : ''); };
+function barScrollGet() { if (!document.querySelector('.bx')) return null; return { key: barScrollKey(), tops: BAR_SCROLLERS.map((q) => { const el = document.querySelector(q); return el ? [el.scrollTop, el.scrollLeft] : null; }) }; }
+function barScrollSet(k) { if (!k || k.key !== barScrollKey()) return; BAR_SCROLLERS.forEach((q, i) => { const el = document.querySelector(q); const t = k.tops[i]; if (el && t && (t[0] || t[1])) { el.scrollTop = t[0]; el.scrollLeft = t[1]; } }); }
+const mdQtyStepOf = (x) => (/^(g|ml)$/.test(x.unit || '') ? 50 : 1);
 function mdShop() {
   const items = MD.state.shopping || []; const open = items.filter((x) => !x.checked); const done = items.filter((x) => x.checked);
   const G = ui.mdGroup || settings.mdGroup || 'cat';
   const amt = (x) => [x.amount != null ? String(x.amount).replace('.', ',') : '', x.unit || ''].filter(Boolean).join(' ');
   const it = (x, inDish) => { const others = inDish ? (x.from || []).filter((t) => t !== inDish) : (x.from || []);
-    return `<button class="md-it${x.checked ? ' done' : ''}" data-act="mdTick" data-id="${esc(x.id)}"><i class="md-cb" aria-hidden="true"></i><b>${esc(x.name)}</b>${amt(x) ? `<small>${esc(amt(x))}</small>` : ''}${others.length ? `<em>${esc((inDish ? 'også til ' : '') + others.join(', '))}</em>` : ''}</button>`; };
+    /* ANTAL SOM I MADRO-APPEN (brugerens ønske 31. dec. 2026): antallet står i en rund knap foran varen; et tryk folder den ud til − antal +, så teksten skubbes til højre. Rækken er derfor en div (knapper må ikke ligge i knapper). */
+    const n = x.amount != null && x.amount !== '' ? +x.amount || 1 : 1; const nt = String(n).replace('.', ','); const st = mdQtyStepOf(x); const id = esc(x.id);
+    const qty = x.checked ? `<span class="md-qt">${nt}</span>` : ui.mdQty === x.id
+      ? `<span class="md-qt open"><button class="${n - st <= 0 ? 'off' : ''}" data-act="mdQtyStep" data-id="${id}" data-d="-1" aria-label="Færre">−</button><button class="n" data-act="mdQty" data-id="${id}">${nt}</button><button data-act="mdQtyStep" data-id="${id}" data-d="1" aria-label="Flere">+</button></span>`
+      : `<button class="md-qt" data-act="mdQty" data-id="${id}" aria-label="Antal">${nt}</button>`;
+    return `<div class="md-it q${others.length ? '' : ' one'}${x.checked ? ' done' : ''}" role="button" tabindex="0" data-act="mdTick" data-id="${id}"><i class="md-cb" aria-hidden="true"></i>${qty}<b>${esc(x.name)}</b>${x.unit ? `<small>${esc(x.unit)}</small>` : ''}${others.length ? `<em>${esc((inDish ? 'også til ' : '') + others.join(', '))}</em>` : ''}</div>`; };
   // Grupper som i Madro-appen: kategori, butik eller ret (en vare til flere retter står under hver af dem)
   const groups = {}; const OTHER = 'Øvrige indkøb'; const showFound = !settings.mdHideFound;
   (showFound ? open.concat(done) : open).forEach((x) => { const ks = G === 'store' ? [MD.storeOf(x)] : G === 'dish' ? ((x.from || []).length ? x.from : [OTHER]) : [MD.catOf(x)]; ks.forEach((k) => { (groups[k] = groups[k] || []).push(x); }); });
@@ -7858,7 +7868,8 @@ function barSub() {
 }
 function barView() {
   if (!BARM) { import('./bar.js?v=' + APP_VERSION).then((m) => { BARM = m; m.init(barCtx()); renderMain(false); }).catch((e) => toast('Kunne ikke åbne baren: ' + e.message)); return '<div class="bx-load">Bartenderen gør baren klar …</div>'; }
-  BARM.init(barCtx()); requestAnimationFrame(() => BARM && BARM.after()); return BARM.render();
+  /* Baren tegnes helt om, hver gang siden opdateres (fx når indkøbslisten ændres fra telefonen) – så hoppede barkortet til toppen (brugeren, 31. dec. 2026). Rullepositionen i barens lister huskes derfor og sættes tilbage, når det er samme visning. */
+  const keep = barScrollGet(); BARM.init(barCtx()); requestAnimationFrame(() => { if (!BARM) return; BARM.after(); barScrollSet(keep); }); return BARM.render();
 }
 function pageMadro() {
   if (!ui2()) return '';
@@ -8544,6 +8555,8 @@ const act = {
   mdWk: (b) => { ui.mdWk = +b.dataset.v; renderMain(); },
   mdMeal: (b) => { ui.mdMeal = b.dataset.v; renderMain(); },
   mdTick: (b) => { MD.toggleItem(b.dataset.id); },
+  mdQty: (b) => { ui.mdQty = ui.mdQty === b.dataset.id ? null : b.dataset.id; renderMain(); },
+  mdQtyStep: (b) => { const x = (MD.state.shopping || []).find((i) => i.id === b.dataset.id); if (!x) return; const cur = x.amount != null && x.amount !== '' ? +x.amount || 1 : 1; const nx = Math.round((cur + (+b.dataset.d) * mdQtyStepOf(x)) * 100) / 100; if (nx <= 0) return; MD.updateItem(x.id, { amount: nx }).catch((e) => toast('Madro: ' + e.message)); },
   // Tal ind → opsummering i et vindue, hvor varerne kan rettes, før de sendes til indkøbslisten
   vaMic: () => vaListen(),
   vaAgain: () => vaListen(),

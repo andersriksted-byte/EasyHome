@@ -6885,6 +6885,18 @@ html.solo .hdr-menu{display:none}
 .md-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 14px;border:0;border-radius:16px;background:color-mix(in srgb,var(--text) 4%,var(--card));color:var(--text);padding:14px 16px;text-align:left;font:inherit;cursor:pointer;min-height:64px}
 .md-it b{font-size:18px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-it small{font-size:14px;font-weight:300;color:var(--muted)}
+/* antal foran varen som i Madro-appen: rund knap, der foldes ud til − antal + */
+.md-it.q{grid-template-columns:auto auto minmax(0,1fr) auto}.md-it.q em{grid-column:3 / -1}
+.md-qt{grid-row:span 2;display:inline-flex;align-items:center;justify-content:center;min-width:var(--h-ctl,40px);height:var(--h-ctl,40px);padding:0 10px;border:0;border-radius:99px;background:var(--mc);color:#2a1f4a;font:inherit;font-size:17px;font-weight:400;cursor:pointer}
+.md-qt.open{padding:0;gap:0;background:color-mix(in srgb,var(--text) 12%,var(--card))}
+.md-qt.open button{min-width:var(--h-ctl,40px);height:var(--h-ctl,40px);border:0;border-radius:99px;background:none;color:var(--text);font:inherit;font-size:22px;font-weight:300;cursor:pointer;padding:0 6px}
+.md-qt.open button.n{background:var(--mc);color:#2a1f4a;font-size:17px;font-weight:400}
+.md-qt.open button:last-child{background:color-mix(in srgb,var(--mc) 55%,var(--card))}
+.md-qt.open button.off{opacity:.35}
+.md-it.done .md-qt{background:color-mix(in srgb,var(--text) 10%,var(--card));color:var(--muted)}
+.md-it.q.one b,.md-it.q.one small{grid-row:span 2;align-self:center}
+/* telefonen: én spalte som i Madro-appen – ellers er der ikke plads til både antal og varenavn */
+.mob .md-glist{columns:1}
 .md-it em{grid-column:2 / -1;font-style:normal;font-size:12px;font-weight:300;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-cb{grid-row:span 2;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--text) 30%,transparent)}
 .md-it.done{opacity:.55}.md-it.done b{text-decoration:line-through}
