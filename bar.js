@@ -741,7 +741,36 @@ function flatSvg(html) {
     map[id] = (kind === 'radial' && fades) || mid.o < 0.12 ? null : mid; return ''; });
   return html.replace(/\b(fill|stroke)="url\(#([^)]+)\)"/g, (m, attr, id) => { if (!(id in map)) return m; const t = map[id]; return t ? `${attr}="${t.c}"${t.o < 1 ? ` ${attr}-opacity="${t.o}"` : ''}` : `${attr}="none"`; });
 }
-export function render() { const h = render0(); return C.hub && C.hub() && ui.v !== 'home' ? flatSvg(h) : h; }
+/* TEGNEDE DRINKS SOM BILLEDER PÅ VÆGSKÆRMEN (31. dec. 2026): også uden forløb gav tegningerne firkanter (udklip med clip-path). På vægskærmen tegnes hver drink derfor én gang til et almindeligt billede (PNG, med forløbene i behold) og vises som <img> – billeder tegner skærmen rigtigt. Første gang vises den flade tegning, til billedet er klar. */
+const ART = new Map(); let artQ = [];
+const artKey = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return 'a' + (h >>> 0).toString(36) + s.length; };
+const artImg = (u, sz) => `<img class="bx-gls" src="${u}" width="${sz}" height="${sz}" alt="" draggable="false">`;
+function rasterSvg(html) {
+  return html.replace(/<svg class="bx-gls"[\s\S]*?<\/svg>/g, (m) => {
+    const src = m.replace(/\bda\d+/g, 'da0'), k = artKey(src), sz = (m.match(/ width="(\d+)"/) || [])[1] || 64, u = ART.get(k);
+    if (u) return artImg(u, sz);
+    if (u === undefined) { ART.set(k, ''); artQ.push([k, src, +sz]); }
+    return flatSvg(m).replace('<svg class="bx-gls"', `<svg class="bx-gls" data-art="${k}"`);
+  });
+}
+async function artRun() {
+  if (artRun.busy || !artQ.length) return; artRun.busy = true;
+  try {
+    while (artQ.length) {
+      const [k, src, sz] = artQ.shift();
+      try {
+        const su = URL.createObjectURL(new Blob([src.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')], { type: 'image/svg+xml' }));
+        const im = new Image(); await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = su; });
+        const px = Math.min(360, Math.max(192, sz * 3)), c = document.createElement('canvas'); c.width = c.height = px;
+        c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, px, px); URL.revokeObjectURL(su);
+        const blob = await new Promise((res) => c.toBlob(res, 'image/png')); if (!blob) throw 0;
+        const u = URL.createObjectURL(blob); ART.set(k, u);
+        document.querySelectorAll(`svg[data-art="${k}"]`).forEach((el) => { const t = document.createElement('template'); t.innerHTML = artImg(u, el.getAttribute('width') || sz); el.replaceWith(t.content); });
+      } catch (_) { ART.delete(k); if ((artRun.bad = (artRun.bad || 0) + 1) > 20) { artQ = []; break; } }
+    }
+  } finally { artRun.busy = false; }
+}
+export function render() { const h = render0(); if (!(C.hub && C.hub())) return h; return ui.v !== 'home' ? flatSvg(rasterSvg(h)) : rasterSvg(h); }
 function render0() {
   const v = ui.v; const mk = canMake().length;
   const nav = [['home', 'Baren', 'Bartenderen'], ['make', 'Barkort', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['top', 'Topliste', topSub()], ['shelf', 'Barskabet', `${nBottles()} flasker`]];
@@ -1193,7 +1222,7 @@ export function act(b, el) {
 }
 
 /* Tegn hjulet, når siden er tegnet; søgefelter */
-export function after() { if (!ui.spin) drawWheel(ui.rot || 0); fit(); fillMedia(); stagger(); cabFit(); }
+export function after() { if (!ui.spin) drawWheel(ui.rot || 0); fit(); fillMedia(); stagger(); cabFit(); artRun(); }
 /* Skabets flasker og skrift følger skabets bredde (px-variabel – ingen container-enheder, vægskærmens browser kan være gammel) */
 function cabFit() { const w = document.querySelector('.bx-cabw'); const c = w && w.querySelector('.bx-cab'); if (c) w.style.setProperty('--cw', c.clientWidth + 'px'); }
 /* Opskriften kommer frem linje for linje (kun første gang drinken åbnes) */
