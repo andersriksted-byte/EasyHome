@@ -6702,6 +6702,9 @@ function jbLoadQ() { if (ui.jbQLoad) return; ui.jbQLoad = true;
 function jbItems(cat, q) {
   const ql = (q || '').trim().toLowerCase(); const nowFav = S.playingFavId(); const out = [];
   if (cat === 'queue') { const Q = ui.jbQL; if (!Q || !Q.at) jbLoadQ(); /* kun når Kø vælges eller efter egne ændringer – ingen løbende spørgen til højttaleren */ if (!Q) return out;
+    /* Køen følger med, når nummeret skifter (brugerens ønske 31. dec. 2026): det nye nummer findes i den hentede kø uden at spørge højttaleren; kun hvis det ikke står der, hentes køen én gang igen. */
+    const nk = String((S.nowPlaying() || {}).title || '').trim().toLowerCase(); if (nk && Q.at && Q.items.length && Q.np !== nk) { Q.np = nk; const same = (x) => String(x.title || '').trim().toLowerCase() === nk; const ci = Q.items.find((x) => x.n === Q.cur);
+      if (!ci || !same(ci)) { const hit = Q.items.find((x) => x.n > Q.cur && same(x)) || Q.items.find(same); if (hit) Q.cur = hit.n; else if (Date.now() - Q.at > 5000) Q.at = 0; } }
     Q.items.filter((x) => x.n >= Q.cur && (!ql || (x.title + ' ' + x.artist).toLowerCase().includes(ql))).forEach((x) => out.push({ k: 'q', n: x.n, name: x.title, sub: x.artist, on: x.n === Q.cur })); return out; }
   if (cat === 'apple') {
     const R = ui.jbRes; if (ql.length >= 2 && R && R.q === ql) { (R.songs || []).forEach((t) => out.push({ k: 'a', t, name: t.title, sub: t.artist, img: t.img })); (R.albums || []).forEach((t) => out.push({ k: 'a', t, name: t.title, sub: 'Album · ' + t.artist, img: t.img })); return out; }

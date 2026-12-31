@@ -1,5 +1,5 @@
 {
-  "version": "1.405.3",
+  "version": "1.405.4",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.405.4",
+      "date": "31. december 2026",
+      "title": "Jukeboksen: køen følger med musikken",
+      "items": [
+        "Køen i jukeboksen rykker nu selv videre, når nummeret skifter",
+        "Det nummer, der spiller, står altid øverst og er markeret"
+      ]
+    },
     {
       "version": "1.405.3",
       "date": "31. december 2026",
