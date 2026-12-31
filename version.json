@@ -1,5 +1,5 @@
 {
-  "version": "1.404.0",
+  "version": "1.404.1",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,14 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.404.1",
+      "date": "31. december 2026",
+      "title": "Bar-testens knapper",
+      "items": [
+        "Knapperne i Bar-testen under Indstillinger reagerede ikke på den store skærm. Nu viser de valget og giver en besked, når der trykkes."
+      ]
+    },
     {
       "version": "1.404.0",
       "date": "31. december 2026",

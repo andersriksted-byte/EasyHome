@@ -5963,7 +5963,8 @@ window.__easyWake = () => { resyncSoon(); if (BLACK) blackOff(); if (ui.page ===
 // Tegning med eller uden grafikkort (kun skærmen med appen) – forsøg mod fejlprikker på skærmen
 /* BAR-TEST (31. dec. 2026): baren tegnes igen med grafikkortet (hurtig), og firkanterne skal findes i opsætningen. Indstillinger → Denne skærm → Bar-test fjerner ÉN ting ad gangen i baren på denne skærm, så brugeren kan se, hvilken der får firkanterne væk. 0 = fra, 1 baggrund, 2 tegninger, 3 guld/forløb, 4 skrift, 5 hjørner, 6 billeder, 7 uden grafikkort (det langsomme, der virkede). Gemmes kun på skærmen (localStorage easyhome.barTest). */
 const BAR_TESTS = [[0, 'Fra'], [1, 'Baggrund'], [2, 'Tegninger'], [3, 'Guld'], [4, 'Skrift'], [5, 'Hjørner'], [6, 'Billeder'], [7, 'Uden grafikkort']];
-function barTest() { try { return +(localStorage.getItem('easyhome.barTest') || 0) || 0; } catch (_) { return 0; } }
+let BT_MEM = null; /* valget huskes også i hukommelsen: på vægskærmen reagerede knapperne ikke (31. dec. 2026) – kan skyldes, at skærmens lager er fuldt, så det ikke kunne gemmes */
+function barTest() { if (BT_MEM !== null) return BT_MEM; try { return +(localStorage.getItem('easyhome.barTest') || 0) || 0; } catch (_) { return 0; } }
 function barTestApply() { if (!LY.isHub()) return; const n = barTest(); const c = document.documentElement.classList; for (let i = 1; i <= 7; i += 1) c.toggle('bt-' + i, i === n); }
 function barTestRow() { const n = barTest(); return `<div class="small muted">Bar-test</div><div class="seg">${BAR_TESTS.map(([v, t]) => `<button class="${n === v ? 'on' : ''}" data-act="barTest" data-v="${v}">${v ? v + ' ' : ''}${t}</button>`).join('')}</div>`; }
 function renderRow() {
@@ -8408,7 +8409,7 @@ const act = {
   },
   camForget: async () => { if (!ui.camForgetAsk) { ui.camForgetAsk = true; renderMain(false); setTimeout(() => { ui.camForgetAsk = false; }, 4000); return; } ui.camForgetAsk = false; await CM.forget().catch(() => {}); renderMain(false); },
   camRefresh: () => { CM.list().then(() => renderMain(false)).catch(() => renderMain(false)); },
-  barTest: (b) => { try { localStorage.setItem('easyhome.barTest', b.dataset.v); } catch (_) { /* intet */ } barTestApply(); renderMain(false); },
+  barTest: (b) => { BT_MEM = +b.dataset.v || 0; let saved = true; try { localStorage.setItem('easyhome.barTest', String(BT_MEM)); saved = localStorage.getItem('easyhome.barTest') === String(BT_MEM); } catch (_) { saved = false; } barTestApply(); renderMain(); const t = BAR_TESTS.find(([v]) => v === BT_MEM); toast('Bar-test: ' + (BT_MEM ? BT_MEM + ' ' : '') + (t ? t[1] : '') + (saved ? '' : ' · kan ikke gemmes')); },
   swRender: (b) => { const sw = b.dataset.v === '1'; LY.native('render', { sw }, 4000).then((r) => { ui.swRender = !!r.sw; renderMain(false); toast(r.sw ? 'Tegner uden grafikkort' : 'Tegner med grafikkort'); }).catch(() => toast('Kræver den nyeste app')); },
   smOpen: () => { ui.smOpen = !ui.smOpen; renderMain(false); },
   usOpen: () => { ui.usOpen = !ui.usOpen; if (ui.usOpen) US.all(true).then(usRender); renderMain(false); },
