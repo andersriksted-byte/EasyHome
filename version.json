@@ -1,5 +1,5 @@
 {
-  "version": "1.405.2",
+  "version": "1.405.3",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.405.3",
+      "date": "31. december 2026",
+      "title": "Whiskey med e",
+      "items": [
+        "Whiskey staves nu med e overalt i baren – også i de drinks, I allerede har hentet",
+        "Søgning finder stadig drinken, uanset om man skriver whisky eller whiskey"
+      ]
+    },
     {
       "version": "1.405.2",
       "date": "31. december 2026",
