@@ -1,5 +1,5 @@
 {
-  "version": "1.406.0",
+  "version": "1.406.1",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.406.1",
+      "date": "1. januar 2027",
+      "title": "Godt nytår flyttet ned",
+      "items": [
+        "Godt nytår står nu midt på musikpauseskærmen, så det ikke dækker uret",
+        "I jukeboksen står det stadig øverst"
+      ]
+    },
     {
       "version": "1.406.0",
       "date": "31. december 2026",
