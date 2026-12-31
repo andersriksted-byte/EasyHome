@@ -1,5 +1,5 @@
 {
-  "version": "1.405.0",
+  "version": "1.405.1",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.405.1",
+      "date": "31. december 2026",
+      "title": "Baren: de sidste firkanter og forsiden",
+      "items": [
+        "Knappen Har den og de tegnede drinks gav stadig farvede firkanter på den store skærm. De tegnes nu også med rene farver.",
+        "Bartenderens forside er rettet: hilsenen står igen direkte på den mørke bund uden den lyse bjælke."
+      ]
+    },
     {
       "version": "1.405.0",
       "date": "31. december 2026",

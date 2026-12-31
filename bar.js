@@ -732,7 +732,17 @@ async function bakeBg(u, bx) {
     BAKED = { src: u, url: URL.createObjectURL(blob), w, h }; const now = document.querySelector('.bx.back'); if (now) now.style.background = `url(${BAKED.url}) 0 0/${w}px ${h}px no-repeat,#0a0604`;
   } catch (_) { /* behold det almindelige billede */ } finally { bakeBg.busy = null; }
 }
-export function render() {
+/* TEGNINGER UDEN FORLØB PÅ VÆGSKÆRMEN (31. dec. 2026): efter at knapper og kort fik rene farver, var der stadig firkanter ved de tegnede drinks – de bruger SVG-forløb (væske, glasrefleks, farveskær). På vægskærmen byttes hvert forløb til sin midterste farve; forløb, der toner helt ud (skær, glød), fjernes. */
+function flatSvg(html) {
+  const map = {};
+  html = html.replace(/<(linear|radial)Gradient\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/\1Gradient>/g, (m, kind, id, body) => {
+    const stops = [...body.matchAll(/<stop\b([^>]*)>/g)].map((x) => ({ c: (x[1].match(/stop-color="([^"]+)"/) || [])[1] || '#000', o: +((x[1].match(/stop-opacity="([^"]+)"/) || [])[1] ?? 1) }));
+    if (!stops.length) { map[id] = null; return ''; } const mid = stops[Math.floor((stops.length - 1) / 2)]; const fades = stops.some((t) => t.o < 0.12);
+    map[id] = (kind === 'radial' && fades) || mid.o < 0.12 ? null : mid; return ''; });
+  return html.replace(/\b(fill|stroke)="url\(#([^)]+)\)"/g, (m, attr, id) => { if (!(id in map)) return m; const t = map[id]; return t ? `${attr}="${t.c}"${t.o < 1 ? ` ${attr}-opacity="${t.o}"` : ''}` : `${attr}="none"`; });
+}
+export function render() { const h = render0(); return C.hub && C.hub() && ui.v !== 'home' ? flatSvg(h) : h; }
+function render0() {
   const v = ui.v; const mk = canMake().length;
   const nav = [['home', 'Baren', 'Bartenderen'], ['make', 'Barkort', `${mk} kan laves`], ['buy', 'Køb for flere', 'forslag'], ['top', 'Topliste', topSub()], ['shelf', 'Barskabet', `${nBottles()} flasker`]];
   const bgN = 'bar-back';
@@ -1586,60 +1596,61 @@ label.bx-plus{display:grid;place-items:center;cursor:pointer}
 .bx .ln .bx-amt{font-weight:400!important}
 .bx .bx-gold,.bx .bx-gold *,.bx .bx-bimg i,.bx .bx-bimg i *{font-weight:500!important}
 /* FLADT PÅ VÆGSKÆRMEN (31. dec. 2026 – Bar-test nr. 3 på brugerens skærm: uden farveforløb er der INGEN firkanter, med grafikkortet og fuld fart). Skærmens grafikkort tegner forløb (messing/lak, også som kant med padding-box/border-box) forkert, så på vægskærmen (.app-lite) er alle forløb i baren erstattet af rene farver: sort lak #160b06, messing #c9a052, guld #e8bf62, valgt rød. Telefon og Mac er uændrede. Nye elementer i baren: brug rene farver på vægskærmen – eller tilføj dem her. Listen er lavet af et script ud fra reglerne ovenfor (midterste farve i hvert forløb). */
-.app-lite .bx *,.app-lite .bx *::before,.app-lite .bx *::after{background-image:none!important;border-image:none!important}
-.app-lite .bx-sign{background-color:#1a0b08!important}
-.app-lite .bx-opt{background-color:#e9bf62!important}
-.app-lite .bx-home.photo .bx-order{background-color:rgba(8,4,2,.92)!important}
-.app-lite .bx-talk{background-color:#160b06!important;border-color:#c9a052!important}
-.app-lite .bx-talk.on{background-color:#4a0a1a!important;border-color:#c9a052!important}
-.app-lite .bx-sheet.serve{background-color:#050302!important}
-.app-lite .bx-gold{background-color:#f0a326!important}
-.app-lite .bx-counter{background-color:#5a3016!important}
-.app-lite .bx-plate{background-color:#e9bf62!important}
-.app-lite .bx-plate.on{background-color:#a8182a!important}
-.app-lite .bx-chips button.on{background-color:#f0a326!important}
-.app-lite .bx-tog{background-color:#c9a052!important}
-.app-lite .bx-tog button{background-color:#160b06!important}
-.app-lite .bx-tog button.on{background-color:#b3172c!important}
-.app-lite .bx-mr.top1 .bx-rk{background-color:#d9a52a!important}
-.app-lite .bx-mr.top2 .bx-rk{background-color:#a9adb3!important}
-.app-lite .bx-mr.top3 .bx-rk{background-color:#a8622a!important}
-.app-lite .bx-micb{background-color:#160b06!important;border-color:#c9a052!important}
-.app-lite .bx-micb.on{background-color:#8a0f20!important}
-.app-lite .bx-plus{background-color:#160b06!important;border-color:#c9a052!important}
-.app-lite .bx-div{background-color:#c9a052!important}
-.app-lite .bx-menu{background-color:#150b06!important}
-.app-lite .bx-ms h4::before,.app-lite .bx-ms h4::after{background-color:#c9a052!important}
-.app-lite .bx-order-mic.on{background-color:#320a12!important;border-color:#c9a052!important}
-.app-lite .bx-bt{background-color:rgba(16,9,5,.92)!important}
-.app-lite .bx .bx-mini.bx-have{background-color:#160b06!important;border-color:#c9a052!important}
-.app-lite .bx-top button{background-color:rgba(16,9,5,.92)!important}
-.app-lite .bx-pdm{background-color:#e7b84a!important}
-.app-lite .bx-pd.p1 .bx-pdm{background-color:#c9ccd2!important}
-.app-lite .bx-pd.p2 .bx-pdm{background-color:#c4813f!important}
-.app-lite .bx-pdp{background-color:#140a05!important;border-color:#c9a052!important}
-.app-lite .bx-ring{background-color:#1c0d08!important}
-.app-lite .bx-dr b{background-color:#e9bf62!important}
-.app-lite .bx-mini{background-color:#f0a326!important}
-.app-lite .bx-bimg i{background-color:#efe0bd!important}
-.app-lite .bx-card{background-color:#24120b!important}
-.app-lite .bx-seg button.on{background-color:#f0a326!important}
-.app-lite .bx-picks button.on{background-color:#f0a326!important}
-.app-lite .bx-seg2 button.on{background-color:#a8182a!important}
-.app-lite .bx-who button.on{background-color:#f0a326!important}
-.app-lite .bx-no.m0{background-color:#d9a21c!important}
-.app-lite .bx-no.m1{background-color:#a9a9a9!important}
-.app-lite .bx-no.m2{background-color:#a5622b!important}
-.app-lite .bx-plate.warn{background-color:#a8182a!important}
-.app-lite .bx-newrc{background-color:#f0a326!important}
-.app-lite .bx-plate,.app-lite .bx-opt,.app-lite .bx-chips button,.app-lite .bx-seg2 button,.app-lite .bx-who button,.app-lite .bx-picks button,.app-lite .bx-seg button,.app-lite .bx-round,.app-lite .bx-step button,.app-lite .bx-bl button,.app-lite .bx-glasses button{background-color:#160b06!important;border-color:#c9a052!important}
-.app-lite .bx-plate.on,.app-lite .bx-chips button.on,.app-lite .bx-seg2 button.on,.app-lite .bx-who button.on,.app-lite .bx-picks button.on,.app-lite .bx-seg button.on,.app-lite .bx-glasses button.on{background-color:#b3172c!important}
-.app-lite .bx-gold,.app-lite .bx-mini,.app-lite .bx-newrc{background-color:#e8bf62!important;border-color:#ffe8a8!important}
-.app-lite .bx-q2{background-color:#f4e6c8!important}
-.app-lite .bx-sign{background-color:#120806!important;border-color:#c9a052!important}
-.app-lite .bx-counter{background-color:#160b06!important}
-.app-lite .bx-card{background-color:#160b06!important;border-color:#c9a052!important}
-.app-lite .bx-card.glass{background-color:rgba(14,7,4,.72)!important;border-color:#c9a052!important}
-.app-lite .bx .bx-cab{background-image:url(bar-cab.jpg?v=1)!important}
-.app-lite .bx .bx-sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffe6a8' stroke-width='2'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-color:#160b06!important;border-color:#c9a052!important}
-.app-lite .bx .bx-sel.bx-occ.on{background-color:#8a0f20!important}`;
+.app-lite:not(#_):not(#_) .bx *,.app-lite:not(#_):not(#_) .bx *::before,.app-lite:not(#_):not(#_) .bx *::after{background-image:none!important;border-image:none!important}
+.app-lite:not(#_):not(#_) .bx-sign{background-color:#1a0b08!important}
+.app-lite:not(#_):not(#_) .bx-opt{background-color:#e9bf62!important}
+.app-lite:not(#_):not(#_) .bx-home.photo .bx-order{background-color:#0c0704!important;padding-top:14px!important}
+.app-lite:not(#_):not(#_) .bx-talk{background-color:#160b06!important;border-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx-talk.on{background-color:#4a0a1a!important;border-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx-sheet.serve{background-color:#050302!important}
+.app-lite:not(#_):not(#_) .bx-gold{background-color:#f0a326!important}
+.app-lite:not(#_):not(#_) .bx-counter{background-color:#5a3016!important}
+.app-lite:not(#_):not(#_) .bx-plate{background-color:#e9bf62!important}
+.app-lite:not(#_):not(#_) .bx-plate.on{background-color:#a8182a!important}
+.app-lite:not(#_):not(#_) .bx-chips button.on{background-color:#f0a326!important}
+.app-lite:not(#_):not(#_) .bx-tog{background-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx-tog button{background-color:#160b06!important}
+.app-lite:not(#_):not(#_) .bx-tog button.on{background-color:#b3172c!important}
+.app-lite:not(#_):not(#_) .bx-mr.top1 .bx-rk{background-color:#d9a52a!important}
+.app-lite:not(#_):not(#_) .bx-mr.top2 .bx-rk{background-color:#a9adb3!important}
+.app-lite:not(#_):not(#_) .bx-mr.top3 .bx-rk{background-color:#a8622a!important}
+.app-lite:not(#_):not(#_) .bx-micb{background-color:#160b06!important;border-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx-micb.on{background-color:#8a0f20!important}
+.app-lite:not(#_):not(#_) .bx-plus{background-color:#160b06!important;border-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx-div{background-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx-menu{background-color:#24130a!important}
+.app-lite:not(#_):not(#_) .bx-ms h4::before,.app-lite:not(#_):not(#_) .bx-ms h4::after{background-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx-order-mic.on{background-color:#320a12!important;border-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx-bt{background-color:rgba(16,9,5,.92)!important}
+.app-lite:not(#_):not(#_) .bx .bx-mini.bx-have{background-color:#160b06!important;border-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx-top button{background-color:rgba(16,9,5,.92)!important}
+.app-lite:not(#_):not(#_) .bx-pdm{background-color:#e7b84a!important}
+.app-lite:not(#_):not(#_) .bx-pd.p1 .bx-pdm{background-color:#c9ccd2!important}
+.app-lite:not(#_):not(#_) .bx-pd.p2 .bx-pdm{background-color:#c4813f!important}
+.app-lite:not(#_):not(#_) .bx-pdp{background-color:#140a05!important;border-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx-ring{background-color:#1c0d08!important}
+.app-lite:not(#_):not(#_) .bx-dr b{background-color:#e9bf62!important}
+.app-lite:not(#_):not(#_) .bx-mini{background-color:#f0a326!important}
+.app-lite:not(#_):not(#_) .bx-bimg i{background-color:#efe0bd!important}
+.app-lite:not(#_):not(#_) .bx-card{background-color:#24120b!important}
+.app-lite:not(#_):not(#_) .bx-seg button.on{background-color:#f0a326!important}
+.app-lite:not(#_):not(#_) .bx-picks button.on{background-color:#f0a326!important}
+.app-lite:not(#_):not(#_) .bx-seg2 button.on{background-color:#a8182a!important}
+.app-lite:not(#_):not(#_) .bx-who button.on{background-color:#f0a326!important}
+.app-lite:not(#_):not(#_) .bx-no.m0{background-color:#d9a21c!important}
+.app-lite:not(#_):not(#_) .bx-no.m1{background-color:#a9a9a9!important}
+.app-lite:not(#_):not(#_) .bx-no.m2{background-color:#a5622b!important}
+.app-lite:not(#_):not(#_) .bx-plate.warn{background-color:#a8182a!important}
+.app-lite:not(#_):not(#_) .bx-newrc{background-color:#f0a326!important}
+.app-lite:not(#_):not(#_) .bx-plate,.app-lite:not(#_):not(#_) .bx-opt,.app-lite:not(#_):not(#_) .bx-chips button,.app-lite:not(#_):not(#_) .bx-seg2 button,.app-lite:not(#_):not(#_) .bx-who button,.app-lite:not(#_):not(#_) .bx-picks button,.app-lite:not(#_):not(#_) .bx-seg button,.app-lite:not(#_):not(#_) .bx-round,.app-lite:not(#_):not(#_) .bx-step button,.app-lite:not(#_):not(#_) .bx-bl button,.app-lite:not(#_):not(#_) .bx-glasses button{background-color:#160b06!important;border-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx-plate.on,.app-lite:not(#_):not(#_) .bx-chips button.on,.app-lite:not(#_):not(#_) .bx-seg2 button.on,.app-lite:not(#_):not(#_) .bx-who button.on,.app-lite:not(#_):not(#_) .bx-picks button.on,.app-lite:not(#_):not(#_) .bx-seg button.on,.app-lite:not(#_):not(#_) .bx-glasses button.on{background-color:#b3172c!important}
+.app-lite:not(#_):not(#_) .bx-gold,.app-lite:not(#_):not(#_) .bx-mini,.app-lite:not(#_):not(#_) .bx-newrc{background-color:#e8bf62!important;border-color:#ffe8a8!important}
+.app-lite:not(#_):not(#_) .bx-home:not(.photo) .bx-q2{background-color:#f4e6c8!important}
+.app-lite:not(#_):not(#_) .bx-sign{background-color:#120806!important;border-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx-counter{background-color:#160b06!important}
+.app-lite:not(#_):not(#_) .bx-card{background-color:#160b06!important;border-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx-card.glass{background-color:rgba(14,7,4,.72)!important;border-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx .bx-cab{background-image:url(bar-cab.jpg?v=1)!important}
+.app-lite:not(#_):not(#_) .bx .bx-sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffe6a8' stroke-width='2'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-color:#160b06!important;border-color:#c9a052!important}
+.app-lite:not(#_):not(#_) .bx .bx-sel.bx-occ.on{background-color:#8a0f20!important}
+.app-lite:not(#_):not(#_) .bx:not(.back){background-image:none!important;background-color:#120905!important}`;
