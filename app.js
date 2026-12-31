@@ -6214,6 +6214,30 @@ function discoBall(cv) {
   };
   requestAnimationFrame(draw);
 }
+/* Nytår (brugerens ønske 31. dec. 2026): hele 1. januar er der fyrværkeri og "Godt nytår" på musikpauseskærmen (begge skins). Ét lærred i halv opløsning, ca. 30 billeder/sek., kun mens pauseskærmen med musik vises. */
+function nyTick(sv, d, on) {
+  let w = sv.querySelector('.ny-fw'); const ny = !!on && d.getMonth() === 0 && d.getDate() === 1;
+  if (!ny) { if (w) w.remove(); return; }
+  if (!w) { sv.insertAdjacentHTML('beforeend', '<div class="ny-fw" aria-hidden="true"><canvas></canvas><div class="ny-t">Godt nytår</div></div>'); w = sv.querySelector('.ny-fw'); }
+  const cv = w.querySelector('canvas'); if (cv && !cv._run) nyFire(cv);
+}
+function nyFire(cv) {
+  cv._run = true; const COL = ['#ffd76a', '#ff6b6b', '#7fe3ff', '#b6ff8a', '#ff9ff3', '#ffffff', '#ffa94d']; let rk = [], pt = [], last = 0, next = 0;
+  const draw = (t) => {
+    if (!cv.isConnected || document.hidden) { cv._run = false; return; }
+    requestAnimationFrame(draw); if (t - last < 32) return; const dt = last ? Math.min(80, t - last) : 32; last = t;
+    const host = cv.parentElement; const W = host.clientWidth, H = host.clientHeight; if (!W) return;
+    const k = 0.5; if (cv.width !== (W * k | 0)) { cv.width = W * k | 0; cv.height = H * k | 0; }
+    if (t > next && rk.length < 5) { next = t + 350 + Math.random() * 700; rk.push({ x: W * (0.12 + Math.random() * 0.76), y: H, vy: -(0.9 + Math.random() * 0.3) * H / 1000, top: H * (0.12 + Math.random() * 0.42), c: COL[Math.random() * COL.length | 0] }); }
+    const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
+    rk = rk.filter((r) => { r.y += r.vy * dt; g.globalAlpha = 0.9; g.fillStyle = '#fff3c4'; g.fillRect(r.x - 2, r.y, 4, 16);
+      if (r.y > r.top) return true; const n = pt.length > 520 ? 0 : 80 + (Math.random() * 30 | 0), sp = (0.34 + Math.random() * 0.2) * Math.min(W, H) / 1000;
+      for (let i = 0; i < n; i++) { const a = Math.random() * 6.2832, v = sp * (i % 3 ? 1 : 0.55) * (0.85 + Math.random() * 0.3); pt.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, d: 0.0005 + Math.random() * 0.0003, c: Math.random() < 0.2 ? '#ffffff' : r.c, s: 5 + Math.random() * 4 }); } return false; });
+    pt = pt.filter((q) => { q.l -= q.d * dt; if (q.l <= 0) return false; const f = Math.pow(0.9975, dt); q.vy += 0.00011 * dt; q.vx *= f; q.vy *= f; const ox = q.x, oy = q.y; q.x += q.vx * dt; q.y += q.vy * dt;
+      g.globalAlpha = Math.min(1, q.l * 1.6); g.strokeStyle = q.c; g.lineWidth = q.s * (0.45 + q.l * 0.55); g.lineCap = 'round'; g.beginPath(); g.moveTo(ox - q.vx * 60, oy - q.vy * 60); g.lineTo(q.x, q.y); g.stroke(); return true; });
+    g.globalAlpha = 1;
+  }; requestAnimationFrame(draw);
+}
 function phMusTick(c, now) {
   const sv = document.getElementById('phSaver'); if (!sv) return;
   const on = phMusOn(c); let el = document.getElementById('phMus');
@@ -6223,9 +6247,9 @@ function phMusTick(c, now) {
   // Ur, vejr og nyheder skjules kun, mens musikken faktisk vises – tjekkes hvert sekund, så de aldrig bliver hængende skjult
   sv.classList.toggle('mus', !!(on && el));
   { const jb = !!(on && c.skin === 'jukebox'), ready = jb && !!(el && el._jb && el._jbShown); sv.classList.toggle('jbon', ready); sv.classList.toggle('jbload', jb && !ready); } // altid sand/falsk – en tom værdi ville skifte klassen hvert sekund (ur og vejr blinkede)
-  if (!on) { PHS.mus = false; if (el && !el._bye) { el._bye = 1; el.classList.remove('show'); setTimeout(() => { if (!PHS.mus) el.remove(); else el._bye = 0; }, 900); } return; }
+  if (!on) { nyTick(sv, new Date(now), false); PHS.mus = false; if (el && !el._bye) { el._bye = 1; el.classList.remove('show'); setTimeout(() => { if (!PHS.mus) el.remove(); else el._bye = 0; }, 900); } return; }
   PHS.mus = true;
-  const np = S.nowPlaying(); const p = S.position(); const d = new Date(now);
+  const np = S.nowPlaying(); const p = S.position(); const d = new Date(now); nyTick(sv, d, true);
   if (!el) { sv.insertAdjacentHTML('beforeend', '<div class="pm" id="phMus" data-nocap></div>'); el = document.getElementById('phMus'); sv.classList.add('mus'); requestAnimationFrame(() => { if (PHS.mus) el.classList.add('show'); }); }
   if (el._bye) { el._bye = 0; el.classList.add('show'); }
   // Skin: Jukebox (eget modul, hentes først når det vælges) – ellers den klassiske plade

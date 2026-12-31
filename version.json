@@ -1,5 +1,5 @@
 {
-  "version": "1.405.4",
+  "version": "1.406.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.406.0",
+      "date": "31. december 2026",
+      "title": "Godt nytår på musikpauseskærmen",
+      "items": [
+        "Hele 1. januar er der fyrværkeri på musikpauseskærmen",
+        "Øverst står der Godt nytår – både på pladen og i jukeboksen"
+      ]
+    },
     {
       "version": "1.405.4",
       "date": "31. december 2026",
