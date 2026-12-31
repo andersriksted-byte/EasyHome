@@ -4138,7 +4138,14 @@ nav button.logo .lbl{}
 /* i baren tegner vægskærmen uden grafikkort (swAuto) – dér hakker den rullende bjælke, så den står stille, til baren forlades */
 .sw-bar .nb-run{animation-play-state:paused}
 /* brugerens valg 29. dec. 2026: nyhedsbjælken er helt væk på vægskærmen, mens baren er åben (den hakkede uden grafikkortet) */
-.app-lite:has(.bx) .newsbar{display:none}
+.sw-bar .newsbar{display:none}
+/* Bar-test (kun vægskærmen, Indstillinger → Denne skærm): fjerner én ting ad gangen i baren for at finde det, der udløser firkanterne */
+.bt-1 .bx,.bt-1 .bx.back{background:#0a0604!important}
+.bt-2 .bx svg{display:none!important}
+.bt-3 .bx *,.bt-3 .bx *::before,.bt-3 .bx *::after{background-image:none!important;border-image:none!important}
+.bt-4 .bx,.bt-4 .bx *{font-family:sans-serif!important;letter-spacing:0!important}
+.bt-5 .bx,.bt-5 .bx *,.bt-5 .bx *::before,.bt-5 .bx *::after{border-radius:0!important}
+.bt-6 .bx img{display:none!important}
 .nb-dup{flex:none;display:inline-flex;align-items:center}
 .nb-i{flex:none;display:inline-flex;align-items:center;gap:9px;padding:0 26px;color:var(--text);text-decoration:none;font-size:16px;font-weight:400;position:relative;white-space:nowrap}
 .nb-i::after{content:'';position:absolute;right:-3px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--hot);opacity:.55}

@@ -5057,7 +5057,7 @@ const soloMode = () => LY.isHub(); // vægskærmen: ingen sidemenu (dec. 2026) �
 /* BAREN TEGNES UDEN GRAFIKKORT PÅ VÆGSKÆRMEN (29. dec. 2026): de farvede firkanter om tekst, tegninger og knapper kom igen og igen i baren, uanset hvor fladt den blev tegnet. Mens baren vises, slås appens "Uden grafikkort" derfor selv til – undtagen mens bartenderens video vises (video kræver grafikkortet). Brugerens eget valg under Indstillinger huskes i localStorage og sættes tilbage, når baren forlades (også efter en genstart midt i baren). */
 let SW_AUTO = null;
 function swAuto() {
-  if (!LY.isHub() || SW_AUTO === 'old') return; const KEY = 'easyhome.swUser'; const inBar = ui.page === 'madro' && ui.mdView === 'bar';
+  if (!LY.isHub() || SW_AUTO === 'old') return; const KEY = 'easyhome.swUser'; const inBar = barTest() === 7 && ui.page === 'madro' && ui.mdView === 'bar'; /* SLÅET FRA som standard 31. dec. 2026: brugeren kunne ikke leve med, at baren blev langsom – kun Bar-test nr. 7 slår det til */
   if (SW_AUTO === null) { let st = null; try { st = localStorage.getItem(KEY); } catch (_) { /* intet */ } if (!inBar && st === null) return;
     SW_AUTO = { user: null, cur: null }; LY.native('render', {}, 4000).then((r) => { if (!SW_AUTO || SW_AUTO === 'old') return; SW_AUTO.user = st === null ? !!r.sw : st === '1'; SW_AUTO.cur = !!r.sw; try { localStorage.setItem(KEY, SW_AUTO.user ? '1' : '0'); } catch (_) { /* intet */ } swAuto(); }).catch(() => { SW_AUTO = 'old'; }); return; }
   if (SW_AUTO.user === null) return;
@@ -5069,7 +5069,7 @@ function swAuto() {
 function renderMain(keepScroll = true) {
   document.documentElement.classList.toggle('solo', soloMode()); document.documentElement.classList.toggle('mob', mob()); document.documentElement.dataset.page = ui.page; if (mob() && $('#nav')._pg !== ui.page) renderNav();
   queueMicrotask(bindHold);
-  requestAnimationFrame(padBottom); requestAnimationFrame(swAuto);
+  barTestApply(); requestAnimationFrame(padBottom); requestAnimationFrame(swAuto);
   const m = $('#main'); const y = m.scrollTop;
   if (ui.hdrPage !== ui.page) { ui.hdrPage = ui.page; renderHeader(); }
   showMadroFrame(ui.page === 'madro' && (!ui2() || ui.mdFull)); // vægskærmen: egen Madro-side – hele appen kun, når man trykker "Åbn Madro"
@@ -5961,10 +5961,15 @@ window.addEventListener('online', resyncSoon);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) resyncSoon(); });
 window.__easyWake = () => { resyncSoon(); if (BLACK) blackOff(); if (ui.page === 'indstillinger' && ui.offAdmin !== true) { ui.offAdmin = undefined; renderMain(); } };
 // Tegning med eller uden grafikkort (kun skærmen med appen) – forsøg mod fejlprikker på skærmen
+/* BAR-TEST (31. dec. 2026): baren tegnes igen med grafikkortet (hurtig), og firkanterne skal findes i opsætningen. Indstillinger → Denne skærm → Bar-test fjerner ÉN ting ad gangen i baren på denne skærm, så brugeren kan se, hvilken der får firkanterne væk. 0 = fra, 1 baggrund, 2 tegninger, 3 guld/forløb, 4 skrift, 5 hjørner, 6 billeder, 7 uden grafikkort (det langsomme, der virkede). Gemmes kun på skærmen (localStorage easyhome.barTest). */
+const BAR_TESTS = [[0, 'Fra'], [1, 'Baggrund'], [2, 'Tegninger'], [3, 'Guld'], [4, 'Skrift'], [5, 'Hjørner'], [6, 'Billeder'], [7, 'Uden grafikkort']];
+function barTest() { try { return +(localStorage.getItem('easyhome.barTest') || 0) || 0; } catch (_) { return 0; } }
+function barTestApply() { if (!LY.isHub()) return; const n = barTest(); const c = document.documentElement.classList; for (let i = 1; i <= 7; i += 1) c.toggle('bt-' + i, i === n); }
+function barTestRow() { const n = barTest(); return `<div class="small muted">Bar-test</div><div class="seg">${BAR_TESTS.map(([v, t]) => `<button class="${n === v ? 'on' : ''}" data-act="barTest" data-v="${v}">${v ? v + ' ' : ''}${t}</button>`).join('')}</div>`; }
 function renderRow() {
   if (ui.swRender === undefined) { ui.swRender = null; LY.native('render', {}, 4000).then((r) => { ui.swRender = !!r.sw; }).catch(() => { ui.swRender = 'old'; }).finally(() => { if (ui.page === 'indstillinger') renderMain(false); }); }
   if (ui.swRender === null || ui.swRender === 'old') return '';
-  return `<div class="small muted">Tegning</div><div class="seg"><button class="${!ui.swRender ? 'on' : ''}" data-act="swRender" data-v="0">Grafikkort</button><button class="${ui.swRender ? 'on' : ''}" data-act="swRender" data-v="1">Uden grafikkort</button></div>`;
+  return `<div class="small muted">Tegning</div><div class="seg"><button class="${!ui.swRender ? 'on' : ''}" data-act="swRender" data-v="0">Grafikkort</button><button class="${ui.swRender ? 'on' : ''}" data-act="swRender" data-v="1">Uden grafikkort</button></div>${barTestRow()}`;
 }
 // Nattilstand: kl. 00–06, når ingen har rørt skærmen i 10 minutter, hentes der meget sjældnere (mindre trafik, køligere skærm)
 const quietNight = () => { const h = new Date().getHours(); return h < 6 && Date.now() - (PHS.last || 0) > 10 * 60000; };
@@ -8403,6 +8408,7 @@ const act = {
   },
   camForget: async () => { if (!ui.camForgetAsk) { ui.camForgetAsk = true; renderMain(false); setTimeout(() => { ui.camForgetAsk = false; }, 4000); return; } ui.camForgetAsk = false; await CM.forget().catch(() => {}); renderMain(false); },
   camRefresh: () => { CM.list().then(() => renderMain(false)).catch(() => renderMain(false)); },
+  barTest: (b) => { try { localStorage.setItem('easyhome.barTest', b.dataset.v); } catch (_) { /* intet */ } barTestApply(); renderMain(false); },
   swRender: (b) => { const sw = b.dataset.v === '1'; LY.native('render', { sw }, 4000).then((r) => { ui.swRender = !!r.sw; renderMain(false); toast(r.sw ? 'Tegner uden grafikkort' : 'Tegner med grafikkort'); }).catch(() => toast('Kræver den nyeste app')); },
   smOpen: () => { ui.smOpen = !ui.smOpen; renderMain(false); },
   usOpen: () => { ui.usOpen = !ui.usOpen; if (ui.usOpen) US.all(true).then(usRender); renderMain(false); },

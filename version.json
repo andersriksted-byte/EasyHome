@@ -1,5 +1,5 @@
 {
-  "version": "1.403.4",
+  "version": "1.404.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.404.0",
+      "date": "31. december 2026",
+      "title": "Baren er hurtig igen",
+      "items": [
+        "Baren tegnes igen med grafikkortet, så den reagerer hurtigt. Nyhedsbjælken er tilbage i baren.",
+        "De farvede firkanter kan komme igen. Under Indstillinger → Denne skærm er der en Bar-test, som skal hjælpe med at finde årsagen."
+      ]
+    },
     {
       "version": "1.403.4",
       "date": "29. december 2026",
