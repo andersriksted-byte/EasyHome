@@ -1,5 +1,5 @@
 {
-  "version": "1.408.0",
+  "version": "1.408.1",
   "files": [
     "index.html",
     "app.js",
@@ -74,6 +74,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.408.1",
+      "date": "1. januar 2027",
+      "title": "Fjernsyn i stedet for en lang kode",
+      "items": [
+        "Når højttalerne spiller lyd fra fjernsynet, står der nu Fjernsyn i afspilleren",
+        "Før viste den højttalerens interne nummer"
+      ]
+    },
     {
       "version": "1.408.0",
       "date": "1. januar 2027",

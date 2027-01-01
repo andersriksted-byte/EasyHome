@@ -261,7 +261,9 @@ export function nowPlaying() {
   const next = nx ? { title: nx.name || '', artist: nx.artist ? nx.artist.name : '', image: art(nx) || lookupArt(nx.artist && nx.artist.name, nx.name) } : null;
   const modes = (state.playback && state.playback.playModes) || {};
   // TV-lyd (soundbar/line-in) er ikke musik – fx skal pauseskærmen så vise billeder
-  const tv = /linein|line_in|hometheater|home_theater|htastream|\btv\b/i.test([container.type, container.id && container.id.objectId, m.currentItem && m.currentItem.track && m.currentItem.track.type, L.uri].filter(Boolean).join(' ')) || /^\s*(tv|tv[ -]?(audio|lyd)|line[ -]?in|lydindgang)\s*$/i.test(title || '');
+  const tv = /linein|line_in|hometheater|home_theater|htastream|\btv\b/i.test([container.type, container.id && container.id.objectId, m.currentItem && m.currentItem.track && m.currentItem.track.type, L.uri].filter(Boolean).join(' ')) || /^\s*(tv|tv[ -]?(audio|lyd)|line[ -]?in|lydindgang)\s*$/i.test(title || '') || /^\s*tv[ -]?(audio|lyd)\s*$/i.test(artistOut || '') || /^RINCON_[0-9A-F]{8,}/i.test(title || '');
+  /* TV-lyd har intet nummer: Sonos giver højttalerens eget id (RINCON_…) som titel og "TV Audio" som kunstner – vis "Fjernsyn" i stedet (brugerens billede 1. jan. 2027) */
+  if (tv) return { tv, title: 'Fjernsyn', artist: 'Lyd fra tv', image: '', playing, group: group ? (group.playerIds || []).map(playerName).sort((a, b) => a.localeCompare(b, 'da')).join(' + ') : '', volume: state.volume ? state.volume.volume : null, next: null, source: '', modes };
   return { tv, title, artist: artistOut, image, playing, group: group ? (group.playerIds || []).map(playerName).sort((a, b) => a.localeCompare(b, 'da')).join(' + ') : '', volume: state.volume ? state.volume.volume : null, next, source: container.name && container.name !== title ? container.name : '', modes };
 }
 
