@@ -385,6 +385,11 @@ export async function queueMoveNext(n) {
   const cur = +xv(await soap(ip, AVT, 'GetPositionInfo', { InstanceID: 0 }), 'Track') || 0; if (n === cur + 1 || n === cur) return;
   await soap(ip, AVT, 'ReorderTracksInQueue', { InstanceID: 0, StartingIndex: n, NumberOfTracks: 1, InsertBefore: cur + 1, UpdateID: 0 }); LOC.metaAt = 0;
 }
+// Flyt et nummer i køen (n = nuværende plads, before = pladsen det skal stå foran; sidst = antal + 1)
+export async function queueMove(n, before) {
+  const ip = locIp(); if (!ip) throw new Error('Kun på vægskærmen'); if (n === before || n + 1 === before) return;
+  await soap(ip, AVT, 'ReorderTracksInQueue', { InstanceID: 0, StartingIndex: n, NumberOfTracks: 1, InsertBefore: before, UpdateID: 0 }); LOC.metaAt = 0;
+}
 // Fjern et nummer fra køen (n = plads i køen, 1 = første)
 export async function queueRemove(n) {
   const ip = locIp(); if (!ip) throw new Error('Kun på vægskærmen');

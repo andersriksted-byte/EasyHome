@@ -293,7 +293,7 @@ export function mountJukebox(host) {
   let st0 = document.getElementById('jbx-css'); if (!st0) { st0 = document.createElement('style'); st0.id = 'jbx-css'; document.head.appendChild(st0); } if (st0.textContent !== CSS) st0.textContent = CSS;
   const root = document.createElement('div'); root.className = 'jbx'; root.setAttribute('data-nocap', '');
   root.innerHTML = `<div class="jbx-s"><canvas class="jbx-base" width="${W}" height="${H}"></canvas><canvas class="jbx-rec" width="${WIN.w}" height="${WIN.h}"></canvas><canvas class="jbx-glow" width="${W / 2}" height="${H / 2}"></canvas><canvas class="jbx-gls" width="${W / 2}" height="${H / 2}"></canvas><canvas class="jbx-top" width="400" height="220"></canvas>
-<div class="jbx-date"></div><button class="jbx-skin" data-act="jbSkin" aria-label="Skift til pladen">◐ Plade</button>
+<div class="jbx-date"></div><button class="jbx-skin" data-act="jbSkin" aria-label="Skift udseende">◐ Udseende</button>
 <div class="jbx-meta"><b class="jbx-t"></b><span class="jbx-a"></span><i class="jbx-bar"><b></b></i></div><div class="jbx-tl"></div><div class="jbx-tr"></div>
 <div class="jbx-ui"><button class="jbx-disco" data-act="jbDisco" data-disco aria-label="Festlys">✦ DISCO</button><button class="jbx-hit prev" data-act="jbCtl" data-k="prev" aria-label="Forrige"></button><button class="jbx-hit play" data-act="jbCtl" data-k="play" aria-label="Afspil/pause"></button><button class="jbx-hit next" data-act="jbCtl" data-k="next" aria-label="Næste"></button>
 <div class="jbx-rooms"></div><div class="jbx-vol"><button data-act="jbCtl" data-k="vdn" aria-label="Lavere">−</button><i><b></b></i><button data-act="jbCtl" data-k="vup" aria-label="Højere">+</button><span></span></div>

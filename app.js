@@ -5923,7 +5923,7 @@ function chapSettingsCard() {
 function phSaverCard() {
   const c = phCfg(); const L = svcUsed('billeder') ? PH.shown() : []; const pics = svcUsed('billeder'); const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-act="phSet" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${l}</button>`).join('')}</div>`;
   if (c.holdMs === undefined) c.holdMs = 1000;
-  return `<section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}${LY.isHub() ? `<div class="small muted">Musik</div>${seg('skin', [['plade', 'Plade'], ['jukebox', 'Jukebox']])}` : ''}<div class="small muted">Hold fingeren nede for at lukke</div>${seg('holdMs', [[500, '½ sek.'], [1000, '1 sek.'], [1500, '1½ sek.'], [2000, '2 sek.'], [3000, '3 sek.']])}<div class="ph-tg">${[['clock', 'Ur'], ['wx', 'Vejret'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos'], ['news', 'Nyheder']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}${svcUsed('musik') ? (() => { const on = c.mus !== false; return `<button class="chip${on ? ' on' : ''}" data-act="phMusT" aria-pressed="${on}">${on ? '✓ ' : ''}Musik fylder skærmen</button>`; })() : ''}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length || phMode() === 'weather' || phMusAvail() ? '' : 'disabled'}>Vis nu</button></div></section>
+  return `<section class="card"><div class="sechead2"><b>Pauseskærm</b></div>${seg('saver', [[0, 'Fra'], [1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']])}${LY.isHub() ? `<div class="small muted">Musik</div>${seg('skin', [['plade', 'Plade'], ['jukebox', 'Jukebox'], ['deck', 'Pladespiller']])}` : ''}<div class="small muted">Hold fingeren nede for at lukke</div>${seg('holdMs', [[500, '½ sek.'], [1000, '1 sek.'], [1500, '1½ sek.'], [2000, '2 sek.'], [3000, '3 sek.']])}<div class="ph-tg">${[['clock', 'Ur'], ['wx', 'Vejret'], ['cal', 'Næste aftale'], ['bell', 'Beskeder'], ['music', 'Sonos'], ['news', 'Nyheder']].map(([k, l]) => `<button class="chip${c[k] ? ' on' : ''}" data-act="phToggle" data-k="${k}" aria-pressed="${!!c[k]}">${c[k] ? '✓ ' : ''}${l}</button>`).join('')}${svcUsed('musik') ? (() => { const on = c.mus !== false; return `<button class="chip${on ? ' on' : ''}" data-act="phMusT" aria-pressed="${on}">${on ? '✓ ' : ''}Musik fylder skærmen</button>`; })() : ''}</div><div class="row"><button class="btn line" data-act="phSaverNow" ${L.length || phMode() === 'weather' || phMusAvail() ? '' : 'disabled'}>Vis nu</button></div></section>
 ${pics ? `<section class="card"><div class="sechead2"><b>Billeder på pauseskærmen</b></div>${seg('src', [['all', 'Begge'], ['up', 'Uploadede'], ['album', 'iCloud-album']])}<div class="ph-tg">${(() => { const on = c.video !== false; return `<button class="chip${on ? ' on' : ''}" data-act="phToggle" data-k="video" aria-pressed="${on}">${on ? '✓ ' : ''}Videoer fra album</button>`; })()}</div><div class="small muted">Skift billede</div>${seg('sec', [[8, '8 sek'], [15, '15 sek'], [30, '30 sek'], [60, '1 min']])}</section>` : ''}`;
 }
 // Pauseskærmens tilvalg: næste aftale, beskeder (klokken) og hvad der spiller på Sonos
@@ -6258,7 +6258,7 @@ function phMusTick(c, now) {
   if (avail && !tg) sv.insertAdjacentHTML('beforeend', `<button class="pm-tg pm-tg2" id="phMusTg" data-mtg>${svg('musik', 20)}<span>Musik</span></button>`); else if (!avail && tg) tg.remove();
   // Ur, vejr og nyheder skjules kun, mens musikken faktisk vises – tjekkes hvert sekund, så de aldrig bliver hængende skjult
   sv.classList.toggle('mus', !!(on && el));
-  { const jb = !!(on && c.skin === 'jukebox'), ready = jb && !!(el && el._jb && el._jbShown); sv.classList.toggle('jbon', ready); sv.classList.toggle('jbload', jb && !ready); } // altid sand/falsk – en tom værdi ville skifte klassen hvert sekund (ur og vejr blinkede)
+  { const jb = !!(on && c.skin === 'jukebox'), ready = jb && !!(el && el._jb && el._jbShown); sv.classList.toggle('jbon', ready); sv.classList.toggle('jbload', jb && !ready); sv.classList.toggle('dkon', !!(on && c.skin === 'deck')); } // altid sand/falsk – en tom værdi ville skifte klassen hvert sekund (ur og vejr blinkede)
   if (!on) { nyTick(sv, new Date(now), false); PHS.mus = false; if (el && !el._bye) { el._bye = 1; el.classList.remove('show'); setTimeout(() => { if (!PHS.mus) el.remove(); else el._bye = 0; }, 900); } return; }
   PHS.mus = true;
   const np = S.nowPlaying(); const p = S.position(); const d = new Date(now); nyTick(sv, d, true);
@@ -6266,8 +6266,10 @@ function phMusTick(c, now) {
   if (el._bye) { el._bye = 0; el.classList.add('show'); }
   // Skin: Jukebox (eget modul, hentes først når det vælges) – ellers den klassiske plade
   if (c.skin !== 'jukebox' && el) el._jbShown = false;
+  if (c.skin !== 'jukebox' && (el._jb || el._jbLoading)) { if (el._jb) el._jb.destroy(); el._jb = null; el._jbLoading = false; el._sig = null; el.classList.remove('jbm'); el.innerHTML = ''; }
+  if (c.skin !== 'deck' && (el._dk || el._dkLoading)) { if (el._dk) el._dk.destroy(); el._dk = null; el._dkLoading = false; el._sig = null; el.classList.remove('dkm'); el.innerHTML = ''; ui.dkOpen = ''; }
+  if (c.skin === 'deck') { document.documentElement.style.setProperty('--jbs', Math.min(innerWidth / 1080, innerHeight / 1920).toFixed(4)); dkTick(el, now); return; }
   if (c.skin === 'jukebox') { sv.classList.toggle('jbon', !!(el._jb && el._jbShown)); sv.classList.toggle('jbload', !(el._jb && el._jbShown)); document.documentElement.style.setProperty('--jbs', Math.min(innerWidth / 1080, innerHeight / 1920).toFixed(4)); jbTick(el, now); return; }
-  if (el._jb || el._jbLoading) { if (el._jb) el._jb.destroy(); el._jb = null; el._jbLoading = false; el._sig = null; el.classList.remove('jbm'); el.innerHTML = ''; }
   const sig = [np.title, np.artist, np.image, np.group, (np.next || {}).title].join('|');
   if (el._sig !== sig) {
     el._sig = sig; el._wx = ''; PHS.keepX = [el.querySelector('.pm-snow'), el.querySelector('.pm-xs')].filter(Boolean); if (!PHS.keepX.length) PHS.keepX = null; const cov = np.image ? `background-image:url('${esc(np.image)}')` : '';
@@ -6279,7 +6281,7 @@ function phMusTick(c, now) {
 </div>
 <div class="pm-ctl"><div class="pm-pl"><button class="pm-b" data-mctl="prev" aria-label="Forrige">${fillSvg('prev', 30)}</button><button class="pm-b main" data-mctl="play" aria-label="Afspil/pause" id="pmPlay"></button><button class="pm-b" data-mctl="next" aria-label="Næste">${fillSvg('next', 30)}</button></div>
 <div class="pm-vol"><button class="pm-b sm" data-mctl="vdn" aria-label="Lavere">−</button><b id="pmVol"></b><button class="pm-b sm" data-mctl="vup" aria-label="Højere">+</button></div></div>
-<div class="pm-tgw">${LY.isHub() && svcUsed('lys') ? `<button class="pm-tg pm-disco${DISCO.on ? ' on' : ''}" data-mctl="disco" data-disco aria-pressed="${DISCO.on}" aria-label="Festlys">${DISCO_BALL}</button>` : ''}<button class="pm-tg" data-mctl="open">${svg('musik', 20)}<span>Sonos</span></button>${LY.isHub() ? '<button class="pm-tg" data-mctl="skin"><span>◐ Jukebox</span></button>' : ''}<button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button></div>`;
+<div class="pm-tgw">${LY.isHub() && svcUsed('lys') ? `<button class="pm-tg pm-disco${DISCO.on ? ' on' : ''}" data-mctl="disco" data-disco aria-pressed="${DISCO.on}" aria-label="Festlys">${DISCO_BALL}</button>` : ''}<button class="pm-tg" data-mctl="open">${svg('musik', 20)}<span>Sonos</span></button>${LY.isHub() ? '<button class="pm-tg" data-mctl="skin"><span>◐ Udseende</span></button>' : ''}<button class="pm-tg" data-mtg>${svg('billede', 20)}<span>Billeder</span></button></div>`;
     // Sne og juleoptrin bliver stående i DOM'en (de flyttes aldrig), så deres animationer kører videre, når billedet på pladen skifter
     const kx = PHS.keepX || []; PHS.keepX = null; [...el.children].forEach((c) => { if (!kx.includes(c)) c.remove(); });
     const nw = [...pmT.children]; const cut = nw.findIndex((c) => c.classList.contains('pm-shade')) + 1;
@@ -6401,7 +6403,7 @@ function phSaverClose() { tvSaverClose(); document.getElementById('svBell')?.rem
   PHS.last = Date.now(); US.touch();
   if (BLACK) { e.preventDefault(); e.stopPropagation(); PHS.swallow = Date.now(); blackOff(); return; }
   // Stemmen virker oven på pauseskærmen: mikrofonen og bekræftelsesvinduerne må trykkes, uden at pauseskærmen lukker
-  if (e.target && e.target.closest && e.target.closest('#camPop, #vaBox, #vaInfo, #amQm, #tvEd, #tvSv, #svBell, #mdRev, .jbx-ui, .jbx-skin, .ph-mic, .ph-tv, .ph-bellb, .ph-day, .ph-eye, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
+  if (e.target && e.target.closest && e.target.closest('#camPop, #vaBox, #vaInfo, #amQm, #tvEd, #tvSv, #svBell, #mdRev, .jbx-ui, .jbx-skin, .dk-ui, .dk-q, .dk-col, .ph-mic, .ph-tv, .ph-bellb, .ph-day, .ph-eye, .dict-mic, .upd-banner, .upd-modal')) return; // opdateringsbokse kan også godkendes oven på pauseskærmen
   // Pauseskærm: hold fingeren nede ét sekund (en ring fyldes op, hvor man trykker) = luk. Et kort tryk = næste billede.
   // Trykket når aldrig det, der ligger bagved
   // Sikkerhedsnet: en pauseskærm, der hænger tilbage uden at være aktiv, fjernes ved første tryk
@@ -6729,7 +6731,32 @@ function lytSettings(all) {
 
 /* ---------- Jukebox-skin på musikpauseskærmen (jukebox.js) ---------- */
 // Kilder: Radio, Podcasts, Apple Music (søgning) og Playlister – med søgefelt. Spilles i den gruppe, skærmen styrer.
-function jbSkin() { const c = phCfg(); settings.photos = { ...c, skin: c.skin === 'jukebox' ? 'plade' : 'jukebox' }; save(); phMusTick(phCfg(), Date.now()); }
+const SKINS = [['plade', 'Plade'], ['jukebox', 'Jukebox'], ['deck', 'Pladespiller']];
+function jbSkin() { const c = phCfg(); const i = SKINS.findIndex(([k]) => k === (c.skin || 'plade')); settings.photos = { ...c, skin: SKINS[(i + 1) % SKINS.length][0] }; save(); phMusTick(phCfg(), Date.now()); }
+/* ---------- Pladespiller-skin (deck.js, 1. jan. 2027): egen tegnet pladespiller i 3D, LP-omslag, køen som papirkort og LP-samling ---------- */
+function dkColItems() { const out = jbItems('playlist', ''); lsGet(AM_REC).forEach((t) => { if (!t.radio) out.push({ k: 'a', t, name: t.title, sub: t.artist || '', img: t.img }); }); return out; }
+function dkState(now) {
+  const np = S.nowPlaying(); const p = S.position(); const d = new Date(now); const open = ui.dkOpen || ''; let items = [], msg = '';
+  if (open === 'q') { items = jbItems('queue', ''); const Q = ui.jbQL; msg = Q ? (Q.err || (Q.noQueue ? 'Der spilles ikke fra en kø' : 'Køen er tom')) : 'Henter køen …'; }
+  else if (open === 'col') { items = dkColItems(); msg = 'Ingen playlister endnu'; }
+  if (open) ui.jbItems = items;
+  const rack = S.favorites().map((f) => S.art(f)).concat(S.state.playlists.map((pl) => S.art(pl))).filter(Boolean).slice(0, 5);
+  const key = p && p.dur ? (np.title || '') + '|' + (np.artist || '') : 'radio|' + (np.source || np.container || np.group || '');
+  return { key, title: np.title || '', artist: np.artist || '', image: np.image || '', playing: !!np.playing, volume: np.volume, pos: p ? p.pos : 0, dur: p ? p.dur : 0, group: np.group || '', open, items, msg, rack,
+    time: hhmm(d), date: cap(longDate(d)), disco: !!DISCO.on, canDisco: LY.isHub() && svcUsed('lys'), hub: LY.isHub() };
+}
+/* et nummer trukket til en ny plads i køen: vises med det samme, og højttaleren får besked */
+function dkMove(n, before) { const Q = ui.jbQL; if (Q && Q.items) { const it = Q.items; const base = it.length ? it[0].n : 1; const a = it.findIndex((x) => x.n === n); if (a >= 0) { const [m] = it.splice(a, 1); let bi = it.findIndex((x) => x.n === before); if (bi < 0) bi = it.length; it.splice(bi, 0, m); it.forEach((x, i) => { x.n = base + i; }); } }
+  phMusTick(phCfg(), Date.now()); S.queueMove(n, before).catch((e) => { toast('Sonos: ' + e.message); ui.jbQL = null; phMusTick(phCfg(), Date.now()); }); }
+function dkTick(el, now) {
+  if (!el._dk) {
+    if (el._dkLoading) return; el._dkLoading = true;
+    import('./deck.js?v=' + APP_VERSION).then((m) => { el._dkLoading = false; if (phCfg().skin !== 'deck' || !el.isConnected) return; el.innerHTML = ''; el._sig = null; el.classList.add('dkm'); el._dk = m.mountDeck(el, { move: dkMove }); el._dk.update(dkState(Date.now())); })
+      .catch(() => { el._dkLoading = false; toast('Pladespilleren kunne ikke hentes'); settings.photos = { ...phCfg(), skin: 'plade' }; save(); });
+    return;
+  }
+  el._dk.update(dkState(now));
+}
 /* jukeboksens Kø-knap: højttalerens kø hentes, når den vises (og igen efter 8 sek.) */
 function jbLoadQ() { if (ui.jbQLoad) return; ui.jbQLoad = true;
   S.queueList().then((q) => { ui.jbQL = { ...q, at: Date.now() }; ui.jbQTry = 0; }).catch((e) => { const slow = /timed? ?out|timeout|svarer ikke/i.test(e.message); ui.jbQTry = (ui.jbQTry || 0) + 1;
@@ -9025,6 +9052,8 @@ const act = {
       if (ch) { settings.lyTmin = T; save();  softRender(); } }, 10000); },
   // Scener: faste indstillinger af lyset (gemmes under Indstillinger → Lys, bruges på Lys-siden)
   jbSkin: () => jbSkin(),
+  dkOpen: (b) => { const k = b.dataset.k || ''; ui.dkOpen = ui.dkOpen === k ? '' : k; if (ui.dkOpen === 'q') ui.jbQL = null; phMusTick(phCfg(), Date.now()); },
+  dkPics: () => { phMusTap({ closest: () => ({ dataset: { mtg: '' } }) }); },
   jbCtl: (b) => { const sel = jbSel(); if ((b.dataset.k === 'vup' || b.dataset.k === 'vdn') && sel.length) { ui.jbSelAt = Date.now(); const d = b.dataset.k === 'vup' ? 4 : -4;
       sel.forEach((pid) => { const v = Math.max(0, Math.min(100, (S.state.playerVol[pid] ?? S.nowPlaying().volume ?? 0) + d)); S.state.playerVol = { ...S.state.playerVol, [pid]: v }; sonosDo(() => S.setRoomVol(pid, v)); }); phMusTick(phCfg(), Date.now()); return; }
     if (b.dataset.k === 'play' && S.state.playback) { S.state.playback = { ...S.state.playback, playbackState: /PLAYING|BUFFERING/.test(S.state.playback.playbackState || '') ? 'PLAYBACK_STATE_PAUSED' : 'PLAYBACK_STATE_PLAYING' }; phMusTick(phCfg(), Date.now()); }

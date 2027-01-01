@@ -1,5 +1,5 @@
 {
-  "version": "1.407.0",
+  "version": "1.408.0",
   "files": [
     "index.html",
     "app.js",
@@ -59,6 +59,7 @@
     "madro-logo.png",
     "bilen.webp",
     "jukebox.js",
+    "deck.js",
     "jb-script.woff2",
     "jb-bebas.woff2",
     "gemini.js",
@@ -73,6 +74,16 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.408.0",
+      "date": "1. januar 2027",
+      "title": "Ny pladespiller på musikpauseskærmen",
+      "items": [
+        "Et tredje udseende: en pladespiller, hvor pladen drejer med albummets billede, og låget åbner, når nummeret skifter",
+        "LP-omslag ved siden af, køen som et papirkort, hvor numre kan trækkes op og ned, og en LP-samling at bladre i",
+        "Skift med knappen Udseende på musikpauseskærmen: Plade, Jukebox eller Pladespiller"
+      ]
+    },
     {
       "version": "1.407.0",
       "date": "1. januar 2027",

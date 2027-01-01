@@ -8851,3 +8851,4 @@ button.tv-chip{color:var(--text)}
 .lg-l{max-height:520px;overflow:auto;margin:6px 0;font-size:14px;font-weight:300}
 .lg-r{display:grid;grid-template-columns:128px 92px minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--line,rgba(128,128,128,.2))}
 .lg-r span{opacity:.6}.lg-r b{font-weight:400}.lg-r em{font-style:normal;overflow-wrap:anywhere}.lg-r.bad b{color:#e0354a}
+.ph-saver.dkon>.ny-fw .ny-t{top:3%;left:auto;right:56px;text-align:right;font-size:86px}
