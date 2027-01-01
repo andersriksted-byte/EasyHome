@@ -1,5 +1,5 @@
 {
-  "version": "1.406.1",
+  "version": "1.407.0",
   "files": [
     "index.html",
     "app.js",
@@ -73,6 +73,15 @@
     "bar-cab.jpg"
   ],
   "notes": [
+    {
+      "version": "1.407.0",
+      "date": "1. januar 2027",
+      "title": "Fejllog på skærmen",
+      "items": [
+        "Skærmen husker nu selv, når noget driller: fejl, beskeder fra musikken og tryk, der er længe om at svare",
+        "Loggen ligger under Indstillinger → Server og skærme → Denne skærm → Fejllog"
+      ]
+    },
     {
       "version": "1.406.1",
       "date": "1. januar 2027",

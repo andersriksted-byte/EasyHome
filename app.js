@@ -245,7 +245,19 @@ const placeById = (id) => settings.places.find((p) => p.id === id) || home();
 const ui = { n1Idx: 0, n1At: Date.now(), sfMsg: '', inspIdx: 0, inspAt: Date.now(), calEdit: null, famMsg: null, cdIdx: 0, cdAt: Date.now(), cdMsg: null, bgMsg: null, sizeFor: null, newsIdx: 0, newsAt: Date.now(), feedMsg: null, feedDraft: null, page: pageFromHash(), setTab: 'familie', wPlace: null, fpPlace: 0, fpTouched: 0, editing: false, calWeek: 0, geo: null, geoMsg: '', tick: 0, connMsg: '' };
 function pageFromHash() { const h = location.hash.slice(1); return [...PAGES.map((p) => p.id), 'indstillinger'].includes(h) && (h === 'indstillinger' || pageOn(h)) ? h : 'forside'; }
 
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), String(msg).length > 80 ? 15000 : 2600); }
+/* FEJLLOG (1. jan. 2027, brugerens ønske efter at skærmen drillede under en fremvisning): de sidste 200 hændelser gemmes på skærmen (localStorage easyhome.log) – fejl, beskeder (fx "Sonos: …"), sløve tryk (over 0,5 sek.), lange stop (over 0,6 sek.) og sideskift. Vises under Indstillinger → Server og skærme → Denne skærm → Fejllog. Sender intet ud af huset. */
+const LOG_KEY = 'easyhome.log'; let LOG = null;
+function logAdd(k, t) { try { if (!LOG) LOG = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); const s = String(t || '').replace(/\s+/g, ' ').slice(0, 160), last = LOG[LOG.length - 1];
+  if (last && last[1] === k && last[2] === s && Date.now() - last[0] < 60000) last[3] = (last[3] || 1) + 1; else LOG.push([Date.now(), k, s]); if (LOG.length > 200) LOG = LOG.slice(-200);
+  clearTimeout(logAdd.t); logAdd.t = setTimeout(() => { try { localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); } catch (_) { /* fuldt lager */ } }, 1500); } catch (_) { /* loggen må aldrig vælte siden */ } }
+window.addEventListener('error', (e) => logAdd('fejl', (e.message || 'fejl') + ' · ' + String(e.filename || '').split('/').pop().split('?')[0] + ':' + (e.lineno || '')));
+window.addEventListener('unhandledrejection', (e) => logAdd('fejl', (e.reason && (e.reason.message || e.reason)) || 'afvist'));
+try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (e.duration >= 600) logAdd('stop', Math.round(e.duration) + ' ms · ' + (ui.page || '')); })).observe({ entryTypes: ['longtask'] }); } catch (_) { /* findes ikke her */ }
+try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (e.duration >= 500 && /^(click|pointerup|pointerdown)$/.test(e.name)) { const t = e.target; logAdd('sløvt tryk', Math.round(e.duration) + ' ms · ' + (ui.page || '') + (t && t.closest && t.closest('[data-act]') ? ' · ' + t.closest('[data-act]').dataset.act : '')); } })).observe({ type: 'event', durationThreshold: 496, buffered: false }); } catch (_) { /* findes ikke her */ }
+function logRow() { let L = LOG; try { if (!L) L = JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch (_) { L = []; } const two = (n) => String(n).padStart(2, '0');
+  const rows = L.slice().reverse().map(([at, k, t, n]) => { const d = new Date(at); return `<div class="lg-r${k === 'fejl' ? ' bad' : ''}"><span>${d.getDate()}/${d.getMonth() + 1} ${two(d.getHours())}.${two(d.getMinutes())}.${two(d.getSeconds())}</span><b>${esc(k)}</b><em>${esc(t)}${n ? ' ×' + n : ''}</em></div>`; }).join('');
+  return `<details class="lg"><summary class="small muted">Fejllog · ${L.length}</summary><div class="lg-l">${rows || '<div class="small muted">Tom</div>'}</div><div class="actions"><button class="btn" data-act="logClr">Ryd</button></div></details>`; }
+function toast(msg) { logAdd('besked', msg); const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), String(msg).length > 80 ? 15000 : 2600); }
 
 /* ---------- Hjælpere ---------- */
 function lighten(hex, amt = 0.72) {
@@ -5969,8 +5981,8 @@ function barTestApply() { if (!LY.isHub()) return; const n = barTest(); const c 
 function barTestRow() { const n = barTest(); return `<div class="small muted">Bar-test</div><div class="seg">${BAR_TESTS.map(([v, t]) => `<button class="${n === v ? 'on' : ''}" data-act="barTest" data-v="${v}">${v ? v + ' ' : ''}${t}</button>`).join('')}</div>`; }
 function renderRow() {
   if (ui.swRender === undefined) { ui.swRender = null; LY.native('render', {}, 4000).then((r) => { ui.swRender = !!r.sw; }).catch(() => { ui.swRender = 'old'; }).finally(() => { if (ui.page === 'indstillinger') renderMain(false); }); }
-  if (ui.swRender === null || ui.swRender === 'old') return '';
-  return `<div class="small muted">Tegning</div><div class="seg"><button class="${!ui.swRender ? 'on' : ''}" data-act="swRender" data-v="0">Grafikkort</button><button class="${ui.swRender ? 'on' : ''}" data-act="swRender" data-v="1">Uden grafikkort</button></div>${barTestRow()}`;
+  if (ui.swRender === null || ui.swRender === 'old') return logRow();
+  return `${logRow()}<div class="small muted">Tegning</div><div class="seg"><button class="${!ui.swRender ? 'on' : ''}" data-act="swRender" data-v="0">Grafikkort</button><button class="${ui.swRender ? 'on' : ''}" data-act="swRender" data-v="1">Uden grafikkort</button></div>${barTestRow()}`;
 }
 // Nattilstand: kl. 00–06, når ingen har rørt skærmen i 10 minutter, hentes der meget sjældnere (mindre trafik, køligere skærm)
 const quietNight = () => { const h = new Date().getHours(); return h < 6 && Date.now() - (PHS.last || 0) > 10 * 60000; };
@@ -8374,7 +8386,8 @@ function loadAll() { loadVand(); if (svcUsed('billeder')) PH.load().then(() => {
 
 /* ---------- Handlinger ---------- */
 const act = {
-  nav: (b) => { if (LY.isHub() && b.dataset.page === 'forside' && !b.dataset.direct) { chapOpen(); return; } // vægskærmen: huset åbner startsiden – dashboardet nås via EasyHome-knappen
+  logClr: () => { LOG = []; try { localStorage.removeItem(LOG_KEY); } catch (_) { /* intet */ } renderMain(false); },
+  nav: (b) => { logAdd('side', b.dataset.page); if (LY.isHub() && b.dataset.page === 'forside' && !b.dataset.direct) { chapOpen(); return; } // vægskærmen: huset åbner startsiden – dashboardet nås via EasyHome-knappen
     ui.lySetOrder = null; if (b.dataset.page === 'aula' && ui.page !== 'aula') { ui.auSeenShown = undefined; setTimeout(() => loadAula(true), 0); } if (b.dataset.page === 'traening' && ui.page !== 'traening') setTimeout(tsSync, 0); if (b.dataset.page === 'holdsport' && ui.page !== 'holdsport') setTimeout(() => loadHS(true), 0); if (b.dataset.page === 'kampklar' && ui.page !== 'kampklar') { ui.dbSeenShown = DB.seenActs(); ui.dbSeenAt = DB.seenAt(); setTimeout(() => loadDbu(true), 0); } if (settings.navOpen && !settings.navPin) { settings.navOpen = false; save(); } ui.page = b.dataset.page; US.page(ui.page); ui.editing = false; ui.fbDay = null; history.replaceState(null, '', '#' + ui.page); renderNav(); { const pgNow = ui.page; requestAnimationFrame(() => setTimeout(() => { if (ui.page !== pgNow) return; renderMain(false); $('#main').focus({ preventScroll: true }); }, 0)); } if (ui.page === 'musik') loadSonos(); if (ui.page === 'sport') { ui.spOff = 0; loadFootball(); spLoad(); } if (ui.page === 'stroem') { loadEl(); EL.loadHistory().then(() => { if (ui.page === 'stroem') softRender(); }); } },
   toggleNav: () => { if (settings.navPin) { settings.navPin = false; settings.navOpen = false; } else settings.navOpen = !settings.navOpen; save(); renderNav(); },
   pinNav: () => { settings.navPin = !settings.navPin; settings.navOpen = true; save(); renderNav(); },
